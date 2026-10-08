@@ -1,0 +1,56 @@
+# Dependencies and package-manager caches
+node_modules/
+.npm/
+.pnpm-store/
+
+# Local environment values; keep shareable configuration templates
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+
+# Generated builds and tool caches
+/dist/
+/build/
+/out/
+.cache/
+.vite/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+
+# Generated coverage and browser-test output
+/coverage/
+.nyc_output/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# Runtime logs and local temporary files
+*.log
+/logs/
+/tmp/
+/temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Personal editor state; shared editor configuration remains trackable
+.vscode/*.local.json
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+
+# Operating-system metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Local meeting preparation
+/MEETING_PREP.md
+
+# Keep lockfiles, shared documentation, sprites, and editable artwork tracked.
