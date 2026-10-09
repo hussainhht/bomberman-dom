@@ -1,0 +1,23 @@
+{
+  "name": "bomberman-dom",
+  "version": "1.0.0",
+  "description": "A three-person project to build a multiplayer Bomberman-style DOM game using Rel3c.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server/main.ts",
+    "start": "tsx src/server/main.ts",
+    "check": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
