@@ -43,27 +43,27 @@ curl http://localhost:8080/health
 
 ### Server Configuration
 
-- [ ] Create:
+- [X] Create:
 
 ```text
 src/server/config.ts
 ```
 
-- [ ] Move server constants such as `PORT` into `config.ts`
+- [X] Move server constants such as `PORT` into `config.ts`
 
 ---
 
 ### Shared Types
 
-- [ ] Create:
+- [X] Create:
 
 ```text
 src/shared/types.ts
 ```
 
-- [ ] Define `Player`
-- [ ] Define `Room`
-- [ ] Define `RoomPhase`
+- [X] Define `Player`
+- [X] Define `Room`
+- [X] Define `RoomPhase`
 
 Suggested room phases:
 
@@ -78,18 +78,18 @@ finished
 
 ### Room Management
 
-- [ ] Create:
+- [X] Create:
 
 ```text
 src/server/rooms.ts
 ```
 
-- [ ] Create an in-memory room store using `Map`
-- [ ] Implement `createRoom()`
-- [ ] Implement `getRoom()`
-- [ ] Implement `addPlayer()`
-- [ ] Implement `removePlayer()`
-- [ ] Prevent more than 4 players from joining a room
+- [X] Create an in-memory room store using `Map`
+- [X] Implement `createRoom()`
+- [X] Implement `getRoom()`ٍ
+- [X] Implement `addPlayer()`
+- [X] Implement `removePlayer()`
+- [X] Prevent more than 4 players from joining a room
 
 ---
 

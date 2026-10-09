@@ -1,6 +1,6 @@
 import http from "node:http";
+import { config } from "./config.js";
 
-const PORT = 8080;
 
 const server = http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/health") {
@@ -28,6 +28,6 @@ const server = http.createServer((req, res) => {
   );
 });
 
-server.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+server.listen(config.port, () => {
+  console.log(`Server running on http://localhost:${config.port}`);
 });
