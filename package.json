@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server/main.ts",
     "start": "tsx src/server/main.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "tsx --test tests/server/rooms.test.ts"
   },
   "repository": {
     "type": "git",
