@@ -2,7 +2,7 @@
 
 **Status:** Draft for team review; proposed decisions are not yet approved.
 
-**Team:** Bader (project lead), Person 2, and Person 3.
+**Team:** Bader (project lead), qalnasha (gameplay), and hussainali7 (networking).
 
 **Framework:** [Rel3c](https://github.com/l3acler/Rel3c).
 
@@ -65,8 +65,11 @@ Measure recording/playback overhead against the performance target. See
 
 **Confirmed direction:** The game is 2D. Theme/design agreement and preparing the
 visual assets are explicit project tasks. Sprites will be found free online or
-generated with AI; manual drawing is not planned. The top-down view and remaining
-asset details below are proposed for team review.
+generated with AI; manual drawing is not planned. Two display views will be tested
+with the initial assets: isometric and a classic-style 3/4 view; the team chooses
+one after initial production. Game rules use a view-neutral square grid (see
+[docs/GAME_RULES.md](docs/GAME_RULES.md)). Remaining asset details below are
+proposed for team review.
 
 Agree a short visual brief before producing final sprites: theme, art style
 (pixel art or illustrated), palette, character concept, arena appearance, and UI
@@ -101,9 +104,12 @@ backgrounds, resolution, framing, and consistent animation states before integra
 
 Sprite work includes theme selection, finding/downloading or AI generation, file
 preparation, a sample set, integration, and in-game visual/performance review.
-One person owns sourcing/generating and preparing the complete set for consistency;
-Bader is the owner, with team review of the theme and samples.
-The other two people continue development using placeholders. Do not split sprite
+Bader is in charge of assets: he sets the visual brief, reviews every group, and
+has allocated work by asset group (for now): hussainali7 owns the character
+(player) assets; qalnasha owns power-up and interface/HUD assets; Bader owns arena,
+bomb, and explosion assets. Everyone follows Bader's brief and pack or AI style
+reference so the set stays consistent.
+Development continues with placeholders until final assets are ready. Do not split sprite
 groups into separately chosen styles, assume manual drawing, or add a fourth artist.
 
 ## 3. Player journey
@@ -163,7 +169,8 @@ of the assignment.
 
 | Decision | Starting proposal | Status |
 | --- | --- | --- |
-| Map size and controls | Whole map fits the agreed desktop viewport; keyboard controls with visible instructions | Open |
+| Map size | 15 wide x 13 tall including border walls (13x11 walkable); fixed size, no size setting | Decided; layout rules in [docs/GAME_RULES.md](docs/GAME_RULES.md) |
+| Controls | Whole map fits the agreed desktop viewport; keyboard controls with visible instructions | Open |
 | Bomb fuse and initial range/capacity | Choose values together and verify escape paths before tuning | Open |
 | Bomb collision | Placer can leave their newly placed bomb; bombs then obstruct entry | Proposed |
 | Blast blocking | Walls stop flames; the first destructible block is destroyed and stops that ray | Proposed |
@@ -197,6 +204,9 @@ of the assignment.
   environments. Background rendering follows browser behavior; authoritative
   matches continue on the server.
 
+The shared ID, position, time-unit, and message-name contract is recorded in
+[docs/INTERFACES.md](docs/INTERFACES.md).
+
 Backend language, allowed transport libraries, deployment, and dependency policy
 remain open. Confirm any evaluator restrictions before choosing dependencies.
 
@@ -206,14 +216,16 @@ Assignments below are proposed and should be adjusted to teammate strengths.
 
 | Owner | Primary responsibility |
 | --- | --- |
-| Bader — project lead | Priorities, reviews/integration, game display/controls, replay, complete sprite-set sourcing/preparation, performance |
-| Gameplay developer | Map, movement/collision, bombs, damage/lives, power-ups, match outcome |
-| Networking developer | Name-entry/waiting/chat screens using Rel3c; server sessions, rooms, WebSockets, countdown, disconnects |
+| Bader — project lead | Priorities, reviews/integration, game display/controls, replay, asset lead (visual brief, review), arena/bomb/explosion sprites, performance |
+| qalnasha — gameplay | Map, movement/collision, bombs, damage/lives, power-ups, match outcome; power-up and interface/HUD sprites |
+| hussainali7 — networking | Name-entry/waiting/chat screens using Rel3c; server sessions, rooms, WebSockets, countdown, disconnects; character sprites |
 
-Bader is the single sprite owner. Bader coordinates the visual brief,
-sources/generates and prepares every
-asset group, and records sources. The team reviews representative samples by Day 4;
-the complete set is due Day 7. Include this work in the owner's time estimates.
+Bader leads asset work: he sets the visual brief, reviews every group, and
+sources/prepares the arena, bomb, and explosion assets. hussainali7 prepares the
+character assets and qalnasha the power-up and interface/HUD assets, in the same
+style. Each owner records sources. The team
+reviews representative samples by Day 4; the complete set is due Day 7. Include
+this work in each owner's time estimates.
 
 | Milestone | Exit gate |
 | --- | --- |

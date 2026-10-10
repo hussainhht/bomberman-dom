@@ -86,19 +86,21 @@ files. Keep fixtures/helpers small. Generated build/test output is excluded by
 the root .gitignore. Commit original assets, runtime sprites, source code,
 documentation, and the chosen dependency lockfile.
 
-Only this architecture document has been added under docs so far. The other
+This architecture document, [GAME_RULES.md](GAME_RULES.md), and
+[INTERFACES.md](INTERFACES.md) exist so far. The other
 listed documents are recommendations to prepare as the relevant decisions are made.
+The game rules are written in TypeScript (`src/game/*.ts`), matching the server setup.
 
 ## 2. Who owns each part
 
 | Owner | Main files/folders |
 | --- | --- |
-| Bader | Client startup/state coordination, game/results/replay screens, rendering, input, replay, and all sprite files |
-| Person 2 | Game rules in src/game and their tests |
-| Person 3 | Server, client/network, nickname/waiting screens, chat component, and connection/room tests |
+| Bader | Client startup/state coordination, game/results/replay screens, rendering, input, replay; asset lead and arena/bomb/explosion sprites |
+| qalnasha | Game rules in src/game and their tests; power-up and interface/HUD sprites |
+| hussainali7 | Server, client/network, nickname/waiting screens, chat component, and connection/room tests; character sprites |
 | Shared agreement | src/shared, message/data examples, root setup, and interfaces between modules |
 
-Bader coordinates the shared state/action definitions. Person 3's screen modules
+Bader coordinates the shared state/action definitions. hussainali7's screen modules
 use the agreed Rel3c actions/context instead of creating a competing app lifecycle.
 Coordinate changes to shared setup/definitions so two people do not silently
 change the same interface differently.
@@ -108,10 +110,10 @@ change the same interface differently.
 Example: a player presses a key to place a bomb.
 
 1. Bader's input code recognizes the key and asks the connection code to send a request.
-2. Person 3's connection code sends the request over WebSocket.
-3. The server identifies the player and validates the request, then calls Person 2's rules.
-4. Person 2's rules decide whether the bomb is allowed and update the match.
-5. Person 3 sends the updated match information to every connected player.
+2. hussainali7's connection code sends the request over WebSocket.
+3. The server identifies the player and validates the request, then calls qalnasha's rules.
+4. qalnasha's rules decide whether the bomb is allowed and update the match.
+5. hussainali7 sends the updated match information to every connected player.
 6. Bader applies the received information through Rel3c and displays the bomb.
 
 The backend is one application with separate connection and game-rule modules.
@@ -130,7 +132,8 @@ display/interpolation affects appearance, not authoritative results.
 - Rel3c is a pinned dependency accessed through its public entry. Agree the actual
   installation method; the sibling framework checkout is not sufficient portable setup.
 - Runtime sprite files are served from public/assets. Originals are kept outside
-  the publicly served asset folder; Bader keeps one complete set and source records.
+  the publicly served asset folder; each asset owner adds their files and source
+  records, and Bader keeps the combined set consistent.
 - Replay uses recorded match updates in a separate view. It can reuse rendering,
   while playback controls remain outside the read-only replay app.
 - Confirm how the development/build server serves public files and browser source
@@ -142,9 +145,9 @@ display/interpolation affects appearance, not authoritative results.
 
 | Document | What to put in it | Owner / timing |
 | --- | --- | --- |
-| INTERFACES.md | Example movement/bomb/chat messages; joined-player and match-update data; IDs/coordinates/time units; how the server calls the game rules; error and cleanup behavior | All three agree on Day 1; Bader maintains it, Person 2/3 supply examples |
-| GAME_RULES.md | Map dimensions, controls, bomb timing/range, collisions/blast blocking, lives/recovery, upgrade behavior, disconnect/outcome policies, and clarified lobby timing | Person 2 maintains gameplay; Person 3 contributes lobby/session rules; agree details before their tasks |
-| ASSETS.md | Chosen theme/style, required sprite list, image sizes/states, file paths, source/license/credits, or AI tool/prompts; ready/missing status | Bader starts it when theme is chosen; samples Day 4, complete set Day 7 |
+| INTERFACES.md | Example movement/bomb/chat messages; joined-player and match-update data; IDs/coordinates/time units; how the server calls the game rules; error and cleanup behavior | All three agree on Day 1; Bader maintains it, qalnasha/hussainali7 supply examples |
+| GAME_RULES.md | Map dimensions, controls, bomb timing/range, collisions/blast blocking, lives/recovery, upgrade behavior, disconnect/outcome policies, and clarified lobby timing | qalnasha maintains gameplay; hussainali7 contributes lobby/session rules; agree details before their tasks |
+| ASSETS.md | Chosen theme/style, required sprite list, image sizes/states, file paths, source/license/credits, or AI tool/prompts; ready/missing status | Bader starts it when theme is chosen; each asset owner records their group; samples Day 4, complete set Day 7 |
 | TEST_PLAN.md | Map PRD requirements and replay scope to manual/automated checks; record browsers/machines, four-player tests, performance evidence, failures, and fixes | Each person adds checks as features arrive; use it together on Days 11–12 |
 
 Keep these short and useful. PRD remains the product requirement reference;
