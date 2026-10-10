@@ -271,7 +271,7 @@ For a nominal 64 × 32 diamond, the 13 × 11 floor footprint is 768 × 384 px
 before props/player overhang and HUD/chat space. Test actual composition before
 choosing minimum viewport/scaling and the remaining HUD/RV dimensions. Network
 units/anchors are separately Approved in
-[INTERFACES.md](../technical/INTERFACES.md#approved-coordinate-units-and-anchors):
+[CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors):
 project player-body centers and cell centers, then apply the Approved sprite anchors.
 
 Use positioned DOM images/CSS backgrounds, keyed entities, and Rel3c property

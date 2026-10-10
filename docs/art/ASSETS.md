@@ -3,7 +3,7 @@
 **Decision status:** Mixed — Approved theme/designs/sprite owners and Bader's
 supplied UI/art direction, export/animation contract, character selection,
 Los Pollos Hermanos lobby, and RV departure;
-Proposed/Open reference, map use/RV role, viewport, and remaining display details.
+Proposed/Open reference, exact wall layouts/RV role, viewport, and remaining display details.
 **Implementation status:** Not started; verification pending.
 No artwork has been sourced/generated, delivered, or integrated.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.

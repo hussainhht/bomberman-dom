@@ -3,7 +3,7 @@
 **Updated:** 2026-10-10. Keep approved and unresolved initial-release decisions
 visible here. Existing proposals are starting points, not approvals.
 
-**Decision status:** Mixed — 48 Approved, 1 Provisional, 5 Proposed, and 16 Open decisions (48/70 approved).
+**Decision status:** Mixed — 50 Approved, 1 Provisional, 5 Proposed, and 14 Open decisions (50/70 approved).
 **Implementation status:** Not started; verification pending.
 
 ## Decision status guide
@@ -13,18 +13,18 @@ describe the subject, not whether every choice inside is approved.
 
 | Mark | Decision status | Count | Meaning |
 | --- | --- | --- | --- |
-| ✅ | Approved | 48 | Bader/team chose this behavior; record approver and date where known |
+| ✅ | Approved | 50 | Bader/team chose this behavior; record approver and date where known |
 | 🟨 | Provisional | 1 | Selected for development with an explicit condition still to resolve |
 | 📝 | Proposed | 5 | A concrete recommendation exists but has not been approved |
-| ⬜ | Open | 16 | A choice still needs to be made; options or partial recommendations may exist |
-| **Total** | | **70** | **48 Approved** across sections 1–6 (22 pending resolution) |
+| ⬜ | Open | 14 | A choice still needs to be made; options or partial recommendations may exist |
+| **Total** | | **70** | **50 Approved** across sections 1–6 (20 pending resolution) |
 
 ### Approved decision count by section
 
 - **Section 1 (Movement and playable maps):** 5 approved / 7 tracked (2 proposed)
 - **Section 2 (Bombs, lives, upgrades, and outcomes):** 7 approved / 7 tracked (100% approved)
 - **Section 3 (Rooms, player names, chat, and results):** 19 approved / 23 tracked (1 provisional, 2 proposed, 1 open)
-- **Section 4 (Shared data and update timing):** 12 approved / 20 tracked (1 proposed, 7 open)
+- **Section 4 (Shared data and update timing):** 14 approved / 20 tracked (1 proposed, 5 open)
 - **Section 5 (Shared artwork and screen presentation):** 4 approved / 6 tracked (2 open)
 - **Section 6 (Setup details, ownership, and delivery):** 1 approved / 7 tracked (6 open)
 
@@ -36,7 +36,10 @@ requirements are requirements, rather than team proposals awaiting approval.
 Keep **Implementation status** separate: Not started, In progress, or Implemented.
 Record verification separately as Pending or Verified with evidence. A check mark
 approves a choice; it never marks implementation or testing complete. In this
-planning-only repository, implementation is Not started and verification Pending.
+repository, game/transport implementation is Not started and verification Pending.
+Standalone common-contract helpers have separate implementation/check evidence in
+[CONTRACT_CHECKS.md](../technical/CONTRACT_CHECKS.md); they do not complete a gameplay
+or integrated-protocol decision.
 
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 Discussion coordinators below follow the proposed coding split; they do not
@@ -96,7 +99,7 @@ Agree these before the relevant session/screen behavior. Record policies in
 | 📝 | Code allocation tuning | Review the [bounded retry recommendation](../product/LOBBIES.md#proposed-allocation-tuning): at most 16 generation attempts; numeric budgets and protocol fields remain separate Open details | Hussain + Bader + Qasim |
 | ✅ | Public lobby-list scope | Approved by Bader on 2026-10-10: defer a searchable/browsable list; keep Quick play/Create lobby/Join by code/Copy code for the initial release; see [LOBBIES.md](../product/LOBBIES.md#approved-public-lobby-list-scope); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Rejoining and connection failure | Approved by Bader on 2026-10-10: explicit manual rejoining with preserved nickname/code drafts, new UUIDs, normal code admission, and deferred automatic reconnection/session restoration; see [LOBBIES.md](../product/LOBBIES.md#approved-connection-recovery). Active-match forfeiture/no reconnect and manual results fallback remain Approved; schemas/implementation/checks pending | Hussain + Bader + Qasim |
-| ✅ | Heartbeat and disconnect detection | Approved by Bader on 2026-10-10: server WebSocket ping/pong probes scheduled 5,000 ms after a matching response, a 10,000 ms response window, immediate known-close handling, one departure path, and re-probing after a prolonged server stall; see [INTERFACES.md](../technical/INTERFACES.md#approved-heartbeat-and-disconnect-detection). Implementation and real-network timing verification pending; movement-input expiry is separately Approved below; sequence fields and congestion budgets remain Open | Hussain + Qasim + Bader |
+| ✅ | Heartbeat and disconnect detection | Approved by Bader on 2026-10-10: server WebSocket ping/pong probes scheduled 5,000 ms after a matching response, a 10,000 ms response window, immediate known-close handling, one departure path, and re-probing after a prolonged server stall; see [TIMING.md](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection). Implementation and real-network timing verification pending; movement-input expiry is separately Approved below; sequence fields and congestion budgets remain Open | Hussain + Qasim + Bader |
 | ✅ | Unique nickname requirement | Bader requires no duplicate nicknames on 2026-10-10; see [section 8](../product/GAME_RULES.md#8-nickname-and-chat-decisions). Scope/comparison are separately Approved below | Hussain + Bader |
 | ✅ | Visible player identification | Approved by Bader on 2026-10-10: remove P1–P4 badges; use unique nicknames/distinct characters plus a separate Host label and keep internal UUIDs. Supersedes the previous badge display decision; see [GAME_RULES.md](../product/GAME_RULES.md#approved-visible-player-identification); implementation/checks pending | All three |
 | ✅ | Nickname uniqueness scope and comparison | Approved by Bader on 2026-10-10: room-local uniqueness ignoring case/extra spaces, explicit conflict feedback without rerouting, membership-bound name claims, and protected returnee names during approved rematch reservations; see [approved policy](../product/GAME_RULES.md#approved-nickname-uniqueness); implementation/checks pending | Hussain + Bader; Qasim reviews rematches |
@@ -116,23 +119,23 @@ measurement; label provisional values explicitly.
 
 | Status | Decision | Agreement or next decision | Discuss with |
 | --- | --- | --- | --- |
-| ✅ | Core multiplayer conventions | Server-generated UUID player/room IDs, x/y axes, millisecond timers, authority, and namespace:event naming; see [INTERFACES.md section 2](../technical/INTERFACES.md#2-confirmed-decisions-and-remaining-conventions) | All three |
-| ✅ | Internal player identity lifecycle | Approved by Bader on 2026-10-10: connection-derived server UUID, retained across healthy-connection rematches, fresh gameplay and separate room/match identities, new UUID for fresh manual joins, and IDs distinct from names/artwork or credentials; see [INTERFACES.md](../technical/INTERFACES.md#approved-internal-player-identity-lifecycle); implementation/checks pending | All three |
-| ✅ | Gameplay processing order | Approved whole-step damage, chains, pickup, and final-outcome order; exact scheduling rates remain open below | All three |
+| ✅ | Core multiplayer conventions | Server-generated UUID player/room IDs, x/y axes, millisecond timers, authority, and namespace:event naming; see [CONVENTIONS.md section 2](../technical/CONVENTIONS.md#2-confirmed-decisions-and-remaining-conventions) | All three |
+| ✅ | Internal player identity lifecycle | Approved by Bader on 2026-10-10: connection-derived server UUID, retained across healthy-connection rematches, fresh gameplay and separate room/match identities, new UUID for fresh manual joins, and IDs distinct from names/artwork or credentials; see [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle); implementation/checks pending | All three |
+| ✅ | Gameplay processing order | Approved whole-step damage, chains, pickup, and final-outcome order; server interval/catch-up are separately Approved and network publication is Approved below | All three |
 | ✅ | Basic replay scope | Latest completed match in the browser session; Watch, Play/Pause, Restart, and Back to results; see [PROJECT_PLAN.md section 8](PROJECT_PLAN.md#8-replay-scope-and-checks) | Bader |
-| ✅ | Coordinate units and anchors | Approved by Bader on 2026-10-10 in [INTERFACES.md](../technical/INTERFACES.md#approved-coordinate-units-and-anchors): tile units, fractional collision-body center coordinates, integer cell indices, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors; schemas, implementation, and checks pending | Bader + Qasim; Hussain reviews delivery |
-| ✅ | Message encoding and protocol version | Approved by Bader on 2026-10-10: [JSON text messages with version 1/type/object payload](../technical/INTERFACES.md#approved-message-encoding-and-protocol-version), validation before dispatch, refresh notice for unsupported versions, and invalid-message errors for malformed versions; schemas/implementation/checks pending | All three |
+| ✅ | Coordinate units and anchors | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors): tile units, fractional collision-body center coordinates, integer cell indices, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors; schemas, implementation, and checks pending | Bader + Qasim; Hussain reviews delivery |
+| ✅ | Message encoding and protocol version | Approved by Bader on 2026-10-10: [JSON text messages with version 1/type/object payload](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version), validation before dispatch, refresh notice for unsupported versions, and invalid-message errors for malformed versions; schemas/implementation/checks pending | All three |
 | ⬜ | Message and entity data | Per-event payload fields/directions; map/player/bomb/flame/pickup/outcome schemas; character/map appearance IDs; extra acknowledgement/error events | All three |
-| ✅ | Player, room, match, and entity ID formats | Approved by Bader on 2026-10-10: [UUID v4 players/rooms/matches](../technical/INTERFACES.md#approved-player-room-match-and-entity-id-formats), room_/match_ prefixes, per-match numbered bomb/flame/pickup IDs, stable lifetime/no reuse within a match, and replay capture; implementation/checks pending | All three |
-| ✅ | Request and chat message identifiers | Approved by Bader on 2026-10-10 in [INTERFACES.md](../technical/INTERFACES.md#approved-request-and-chat-identifiers): connection-scoped req_N, room-scoped chat_N, one execution for duplicate requests, stale-request rejection after result eviction, and bounded history/live deduplication; schemas, numeric cache budgets, implementation, and checks pending | All three |
-| ✅ | Timer clock origins | Approved by Bader on 2026-10-10 in [INTERFACES.md](../technical/INTERFACES.md#approved-timer-clock-origins): server-process monotonic time for session deadlines, elapsed logical match time starting at 0 for gameplay/replay, separate playback clock, fractional-ms support; synchronization/rates/implementation/checks pending | All three |
-| ✅ | Match update ordering and snapshot recovery | Approved by Bader on 2026-10-10 in [INTERFACES.md](../technical/INTERFACES.md#approved-match-update-ordering-and-snapshot-recovery): numbered full snapshots, apply once, ignore stale context, recover live state on the same healthy connection, and mark missed replay history incomplete; bounded recovery failure/actual loss uses existing manual policy. Schemas, extra events, exact recovery budgets, implementation, and checks remain pending | All three |
+| ✅ | Player, room, match, and entity ID formats | Approved by Bader on 2026-10-10: [UUID v4 players/rooms/matches](../technical/CONVENTIONS.md#approved-player-room-match-and-entity-id-formats), room_/match_ prefixes, per-match numbered bomb/flame/pickup IDs, stable lifetime/no reuse within a match, and replay capture; implementation/checks pending | All three |
+| ✅ | Request and chat message identifiers | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-request-and-chat-identifiers): connection-scoped req_N, room-scoped chat_N, one execution for duplicate requests, stale-request rejection after result eviction, and bounded history/live deduplication; schemas, numeric cache budgets, implementation, and checks pending | All three |
+| ✅ | Timer clock origins | Approved by Bader on 2026-10-10 in [TIMING.md](../technical/TIMING.md#approved-timer-clock-origins): server-process monotonic time for session deadlines, elapsed logical match time starting at 0 for gameplay/replay, separate playback clock, fractional-ms support; synchronization/rates/implementation/checks pending | All three |
+| ✅ | Match update ordering and snapshot recovery | Approved by Bader on 2026-10-10 in [MATCH_SYNC.md](../technical/MATCH_SYNC.md#approved-match-update-ordering-and-snapshot-recovery): numbered full snapshots, apply once, ignore stale context, recover live state on the same healthy connection, and mark missed replay history incomplete; bounded recovery failure/actual loss uses existing manual policy. Schemas, extra events, exact recovery budgets, implementation, and checks remain pending | All three |
 | ⬜ | Remaining ordering and clock synchronization | Input/request sequences, room revisions, and local-to-server clock estimation/messages/tolerances | All three |
-| ✅ | Movement delivery | Approved by Bader on 2026-10-10: [INTERFACES.md policy](../technical/INTERFACES.md#approved-movement-delivery), immediate direction changes, 100 ms held-direction refresh, 500 ms stale-input stop without departure, validated fresh input, lifecycle cleanup, and key fallback. Implementation/timing checks pending; sequence fields and congestion budgets remain Open | Hussain + Qasim + Bader |
-| ✅ | Server simulation interval | Approved by Bader on 2026-10-10: [INTERFACES.md policy](../technical/INTERFACES.md#approved-server-simulation-interval), 60 fixed steps per second (1,000/60 ms), tick-derived match time, due deadlines at the first eligible step, and separate rendering/network rates; implementation and profiling pending | All three |
-| 📝 | Server catch-up and overload | Review [INTERFACES.md recommendation](../technical/INTERFACES.md#server-catch-up-and-overload-recommendation): maximum five fixed steps per room/pass and 5 ms shared work budget, fair rotation, excess elapsed-time discard/shared slowdown, receipt-time input handling, independent session deadlines, and complete replay transitions. Approval/profiling pending; capacity limits/feedback remain Open | All three |
-| ⬜ | Network and display rates | Network update frequency and interpolation/client prediction approach; server step interval is Approved and catch-up/overload is separately Proposed above | All three |
-| ⬜ | Update publication | Complete snapshots with live recovery are Approved above; preservation of short-lived effects for live display/replay, transition delivery, publication rates, batching/backpressure, and budgets remain Open | All three |
+| ✅ | Movement delivery | Approved by Bader on 2026-10-10: [TIMING.md policy](../technical/TIMING.md#approved-movement-delivery), immediate direction changes, 100 ms held-direction refresh, 500 ms stale-input stop without departure, validated fresh input, lifecycle cleanup, and key fallback. Implementation/timing checks pending; sequence fields and congestion budgets remain Open | Hussain + Qasim + Bader |
+| ✅ | Server simulation interval | Approved by Bader on 2026-10-10: [TIMING.md policy](../technical/TIMING.md#approved-server-simulation-interval), 60 fixed steps per second (1,000/60 ms), tick-derived match time, due deadlines at the first eligible step, and separate rendering/network rates; implementation and profiling pending | All three |
+| ✅ | Server catch-up and overload | Approved by Bader on 2026-10-10: [TIMING.md policy](../technical/TIMING.md#approved-server-catch-up-and-overload), five-step batches/5 ms shared work budget with fair rotation, retained pending work across passes, separate 1,000 ms emergency backlog cap, receipt-time input handling, independent session deadlines, and complete replay transitions. Implementation/profiling pending; capacity limits/feedback remain Open | All three |
+| 📝 | Display smoothing and prediction | Review [MATCH_SYNC.md recommendation](../technical/MATCH_SYNC.md#movement-display-recommendation): immediate local movement prediction with server correction, buffered confirmed movement for others, authoritative hazards, bounded display work separate from replay, and lifecycle cleanup. Approval/browser/latency checks pending; schemas/helper signatures and budgets Open | All three |
+| ✅ | Network publication and transition preservation | Approved by Bader on 2026-10-10: [MATCH_SYNC.md policy](../technical/MATCH_SYNC.md#network-publication-recommendation), routine complete snapshots every three steps (20/s), extra publications after important changes, one message per completed step at most, and ordered effect data for changes a final snapshot cannot represent; preserve catch-up history. Implementation/checks pending; exact schemas, backpressure, and resource budgets remain Open | All three |
 | ⬜ | Module boundaries and signatures | Exact game-rule functions, their inputs/results, and browser network/screen interfaces using the coordinated application state | All three |
 | ⬜ | Validation and resource limits | Maximum message size, request/input rate limits, and disconnection thresholds for invalid/abusive requests; lost-connection detection is separately Approved | Hussain + Qasim + Bader |
 | ⬜ | Replay capture budget | Recording limits and expected supported match duration; behavior/message when a complete recording cannot be retained | Bader + Qasim + Hussain |

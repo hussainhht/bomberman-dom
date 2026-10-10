@@ -333,7 +333,7 @@ outside the initial release under this approved scope.
 Defer automatic reconnection, resume tokens, and restoration of an old membership.
 This extends the Approved fresh-manual-join identity and manual results fallback;
 active-match forfeiture/no reconnect stays Approved. Heartbeat/disconnect-detection
-follows the separate [Approved timing policy](../technical/INTERFACES.md#approved-heartbeat-and-disconnect-detection);
+follows the separate [Approved timing policy](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection);
 message/error schemas remain Open.
 
 | Situation | Approved player flow |

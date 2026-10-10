@@ -10,11 +10,12 @@ choices below are confirmed. Folder/module ownership remains proposed. The game
 has not been scaffolded; dependencies, startup scripts, and version pins have not
 been installed or verified. The planned tree reflects the selected JavaScript/Vite setup.
 
-The [confirmed interface decisions](INTERFACES.md#2-confirmed-decisions-and-remaining-conventions)
+The [confirmed interface decisions](CONVENTIONS.md#2-confirmed-decisions-and-remaining-conventions)
 record server-generated UUID player/room IDs, `x`/`y` axes, millisecond timers,
 server authority, and `namespace:event` naming. Bader confirmed them to prevent
-different implementations from depending on incompatible formats. Payloads,
-coordinate units, and remaining protocol details are still drafts.
+different implementations from depending on incompatible formats. Per-event
+payload fields are still drafts. Coordinate units/anchors are Approved
+in [CONVENTIONS.md](CONVENTIONS.md#approved-coordinate-units-and-anchors).
 
 ## Confirmed technology and setup
 
@@ -45,15 +46,17 @@ pins and running affected checks.
 
 **Impact:** Setup can proceed with the selected tools. Move the planned HTML entry
 to the repository root for Vite; keep runtime assets in `public/assets` and source
-art outside it. No application or setup commands are made available by this
+art outside it. No application startup commands are made available by this
 planning decision. The initial setup task and its planned acceptance checks are
 in [PROJECT_PLAN.md](../planning/PROJECT_PLAN.md#first-setup-task).
 
 ## 1. Suggested folder structure
 
 Documentation uses the grouped layout below; see the [documentation index](../README.md).
-Application, dependency, asset, and test files remain planned until their tasks
-start. The future TEST_PLAN.md is also planned, not an existing test record.
+Most application, dependency, asset, and test files remain planned until their tasks
+start. The standalone `src/shared/protocol/common.mjs`, its JSON fixtures, and
+Node checks now exist; see [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md). This is not
+a playable application scaffold. The future TEST_PLAN.md remains planned.
 
 ```text
 bomberman-dom/
@@ -75,7 +78,13 @@ bomberman-dom/
 │   │   └── POST_MATCH.md      Results, rematches, replay access, and cleanup
 │   ├── technical/
 │   │   ├── ARCHITECTURE.md    This structure and the selected stack
-│   │   └── INTERFACES.md      Messages, shared data, and module boundaries
+│   │   ├── INTERFACES.md      Contract index and module boundaries
+│   │   ├── CONVENTIONS.md     Approved common formats and coordinates
+│   │   ├── TIMING.md          Clocks, input, simulation, and heartbeat
+│   │   ├── MATCH_SYNC.md      Publication order and snapshot recovery
+│   │   ├── MESSAGES.md        Proposed event/entity field examples
+│   │   ├── REPLAY.md          Rel3c state/capture/playback boundary
+│   │   └── CONTRACT_CHECKS.md Implemented subset and schema handoff
 │   ├── planning/
 │   │   ├── PROJECT_PLAN.md    Owners, tasks, dates, and completion checks
 │   │   ├── OPEN_DECISIONS.md  Decision status guide and checklist
@@ -131,14 +140,17 @@ bomberman-dom/
 │   │   └── matches.js         Call game rules and send results to browsers
 │   │
 │   └── shared/                Small definitions used by more than one part
-│       ├── messages.js        Message names and common validation definitions
+│       ├── protocol/
+│       │   └── common.mjs     Existing standalone Approved common-format helpers
+│       ├── messages.js        Planned event registry; agree schemas before dispatch
 │       └── constants.js       Agreed common values; no duplicate rule authority
 │
 └── tests/
+    ├── contracts/             Existing standalone common-format checks
     ├── game/                  Rule checks without a browser/server
     ├── server/                Connections, rooms, chat, and timer checks
     ├── client/                Screens, keyboard, rendering, and replay checks
-    ├── fixtures/              Small example maps, players, and messages
+    ├── fixtures/              Existing common-contract JSON plus future rule fixtures
     └── helpers/               Temporary replacements used by development/tests
 ```
 
@@ -147,29 +159,14 @@ files. Keep fixtures/helpers small. Generated build/test output is excluded by
 the root .gitignore. Commit original assets, runtime sprites, source code,
 documentation, and the chosen dependency lockfile.
 
-This architecture document, [ASSETS.md](../art/ASSETS.md), and the draft
-[INTERFACES.md](INTERFACES.md) exist under docs. [GAME_RULES.md](../product/GAME_RULES.md)
-now records the selected provisional lobby policy; other gameplay rules remain
-open except the bomb/life/upgrade/outcome and active-match departure rules
-[approved on 2026-10-10](../product/GAME_RULES.md#5-approved-bombs-lives-upgrades-and-outcomes).
-Movement/controls are also [approved](../product/GAME_RULES.md#4-approved-movement-and-controls);
-[shared map rules and distinct layout directions](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
-are approved too; exact wall layouts and remaining interface choices remain open.
-[Room assignment and full-room behavior](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior)
-were approved on 2026-10-10; implementation and verification remain pending.
-[Lobby discovery and codes](../product/LOBBIES.md) extend automatic assignment to
-public Quick play and add server-controlled code joins for public/private
-rooms. Every lobby shows a six-letter code; rematches get new codes and invite
-links are deferred. Lookup/visibility payloads remain to be agreed.
-
-The approved lobby is Los Pollos Hermanos. The current host chooses the map,
-characters board the RV, it drives off, then the server initializes arena spawns;
-see [LOBBIES.md](../product/LOBBIES.md#approved-los-pollos-hermanos-lobby-and-rv-departure).
-Free lobby movement followed by automatic boarding is Approved; exact departure
-timing remains Proposed. Agree the room/input
-schemas before integration; keep cosmetic motion separate from authoritative
-simulation and use the shared Rel3c lifecycle for the view transition.
-`docs/planning/TEST_PLAN.md` remains a recommendation to prepare as features arrive.
+The source documents and their approval status are listed in the
+[documentation authority/task map](../README.md#document-authority). Gameplay and
+lobby decisions live in product documents; contract details live in the topics
+linked from [INTERFACES.md](INTERFACES.md). Read those sources before implementing
+an interaction. The [common-contract check record](CONTRACT_CHECKS.md) distinguishes
+existing helpers from pending event schemas, transport, and application startup.
+Keep cosmetic lobby/RV animation separate from server match start and approved
+logical coordinates. TEST_PLAN.md remains planned as real feature checks arrive.
 
 ## 2. Who owns each part
 
@@ -194,7 +191,7 @@ conflicts. All three maintain their sections of docs/art/ASSETS.md.
 The confirmed brief covers five characters, super meth lab and desert-with-cooking-RV
 map settings, and the three themed pickups. Keep character identity separate from
 player identity; the match still has 2–4 participants. Agree map identifiers,
-layouts, selection/rotation, and selection request/update schemas before extending
+layouts and selection request/update schemas before extending
 message examples. Follow the approved ASSETS.md section 8 character assignment
 rules. Include the chosen map and character appearances in initial match data
 so live display and replay use the same assets. Lily of the Valley, the Fulminated
@@ -245,7 +242,7 @@ display/interpolation affects appearance, not authoritative results.
 
 | Document      | What to put in it                                                                                                                                                     | Owner / timing                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [INTERFACES.md](INTERFACES.md) | Example movement/bomb/chat messages; joined-player and match-update data; IDs/coordinates/time units; how the server calls the game rules; error and cleanup behavior | Draft created for review; all three agree on Day 1; Bader maintains it, Qasim and Hussain supply examples |
+| [INTERFACES.md](INTERFACES.md) and linked contract topics | Common formats, timing, ordering/recovery, Proposed message/entity fields, module signatures, and replay boundary | Bader maintains the entry point; Qasim/Hussain supply rule/transport data. Detailed decisions have one topic source |
 | [GAME_RULES.md](../product/GAME_RULES.md) | Selected provisional lobby policy, approved movement/controls, bomb/life/upgrade/outcome/departure rules, room assignment/admission, shared map rules, and planned checks; record remaining decisions as agreed | Bader approved sections 4–7 on 2026-10-10; Qasim maintains gameplay and Hussain contributes sessions under the proposed coding split; evaluator clarification remains pending for lobby timing |
 | [ASSETS.md](../art/ASSETS.md) | Confirmed Breaking Bad theme, shared style decisions, sprite owners/checklist, sizes/states, file paths, sources/credits or AI records, and status | Created; each owner maintains their groups, Bader coordinates; samples Day 4, required files Day 7 |
 | [STYLE_GUIDE.md](../art/STYLE_GUIDE.md) | Bombing Bad industrial pixel-art palette, isometric DOM presentation, top HUD, corrected pickup mapping, and generation prompts | Bader supplied direction on 2026-10-10; all three review references, sample integration, dimensions, and performance before full production |

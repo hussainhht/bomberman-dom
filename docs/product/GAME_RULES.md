@@ -146,13 +146,14 @@ on alignment first, then on travel in the requested direction. Do not teleport,
 increase total speed, cross obstacles, or continue alignment after input stops.
 Use collision sweeps or bounded movement steps so faster upgrades cannot skip
 through obstacles. The fixed 60-step server interval is separately Approved in
-INTERFACES.md; network rates and catch-up policy remain pending.
+INTERFACES.md; catch-up/overload is also Approved there. Network timing has a
+separate [Approved policy](../technical/MATCH_SYNC.md#network-publication-recommendation).
 
 Use the server's logical elapsed time to calculate travel distance. Clients send
 direction intentions, never authoritative positions or elapsed time. Display
 authoritative movement through stable Rel3c DOM nodes; any visual smoothing must
 not advance gameplay or change collision timing. Smoothing/prediction policy is
-still open in INTERFACES.md.
+[Proposed in MATCH_SYNC.md](../technical/MATCH_SYNC.md#movement-display-recommendation).
 
 Use a focusable arena input scope through public Rel3c handlers. Clear held keys
 and send a stop intention on arena focus loss, chat focus, window blur, or hidden
@@ -160,7 +161,7 @@ document; returning to play requires a new key press. Ignore gameplay shortcuts
 in text fields/composition and preserve browser shortcuts. Prevent arrow/Space
 scrolling only while handling gameplay keys in the focused arena. Delivery timing,
 stale-input expiry, and keyboard fallback are Approved in
-[INTERFACES.md](../technical/INTERFACES.md#approved-movement-delivery);
+[TIMING.md](../technical/TIMING.md#approved-movement-delivery);
 implementation and network/browser checks remain pending.
 
 Rel3c's inspected public guide provides `onKey` snapshots with ordered held keys,
@@ -197,8 +198,8 @@ This adopts the recommendation prepared on
 No gameplay code or playtest exists. The numbers below are approved initial
 settings; balance and escape safety still require testing. This approval covers
 the rules and processing order below; movement is approved separately in section
-4. Exact map wall layouts, message schemas, network rates, and catch-up policy
-remain pending; the fixed server interval is separately Approved.
+4. Exact map wall layouts, message schemas, and network rates remain pending;
+the fixed server interval and catch-up/overload policy are separately Approved.
 
 **Reason:** Predictable bomb blocking, one-hit protection, reproducible random
 drops, and whole-step outcome resolution give every client one consistent result.
@@ -328,7 +329,7 @@ leave forfeits the player immediately: eliminate them, clear held input, and
 retain their placed bombs until the match ends. No active-match reconnect/grace
 period is allowed initially; a retry joins a future match under the eventual
 room policy. Tell the remaining players that the participant left. Transport detection
-follows the [Approved heartbeat policy](../technical/INTERFACES.md#approved-heartbeat-and-disconnect-detection);
+follows the [Approved heartbeat policy](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection);
 a quiet connection alone must not instantly count as a detected departure.
 
 ### Simulation order and planned checks
@@ -341,10 +342,10 @@ Use the pre-explosion terrain/bomb positions for all blasts in that step. Reject
 commands for participants already eliminated by a departure, and do not apply pickups to
 players eliminated by that step's damage. A 60-step-per-second fixed interval and
 step-boundary deadline handling are Approved in
-[INTERFACES.md](../technical/INTERFACES.md#approved-server-simulation-interval);
-implementation/profiling remain pending. Bounded catch-up and shared slowdown
-under server stalls are separately Proposed in
-[INTERFACES.md](../technical/INTERFACES.md#server-catch-up-and-overload-recommendation). Browser frames never drive these rules.
+[TIMING.md](../technical/TIMING.md#approved-server-simulation-interval);
+implementation/profiling remain pending. Retained bounded catch-up work with an
+emergency backlog cap is separately Approved in
+[TIMING.md](../technical/TIMING.md#approved-server-catch-up-and-overload). Browser frames never drive these rules.
 Separating fixed simulation steps from rendering supports repeatable behavior:
 [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/).
 
@@ -438,7 +439,7 @@ Process each new join in this order:
    configured resource budget. The exact room/connection limit remains open.
 4. Recheck eligibility and add the identified player as one synchronous operation.
    The connection has at most one room membership. Generate player/room UUIDs on
-   the server using the [Approved UUID v4 formats](../technical/INTERFACES.md#approved-player-room-match-and-entity-id-formats);
+   the server using the [Approved UUID v4 formats](../technical/CONVENTIONS.md#approved-player-room-match-and-entity-id-formats);
    request/response schemas and resource limits remain separate decisions.
 5. Apply section 1's membership transition: the second arrival starts the wait,
    the fourth arrival during the wait starts countdown, and a countdown arrival
@@ -715,7 +716,7 @@ earlier approval of P1–P4 display labels.
 The confirmed no-duplicate-character policy and Approved room-local unique
 nicknames already distinguish participants. Internal server UUIDs continue to
 identify players in state, requests, ownership, rematch reservations, and replay;
-see [INTERFACES.md](../technical/INTERFACES.md#approved-internal-player-identity-lifecycle).
+see [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle).
 Host transfer and starting-corner assignment follow their separate policies.
 
 **Reason/impact:** Numeric badges add little information beside a name and a
@@ -1196,7 +1197,7 @@ also Approved, as are finished-room cleanup/replay integration and the manual
 results connection-loss fallback. Manual connection recovery is Approved in
 [LOBBIES.md](LOBBIES.md#approved-connection-recovery); automatic reconnect/session
 restoration is deferred. Heartbeat/disconnect detection is Approved in
-[INTERFACES.md](../technical/INTERFACES.md#approved-heartbeat-and-disconnect-detection);
+[TIMING.md](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection);
 remaining protocol schemas are Open.
 Protocol/scheduling choices remain in INTERFACES.md. Section 5 settles gameplay
 and active-match forfeiture; section 6 settles automatic room assignment and

@@ -52,8 +52,9 @@ for tasks A5/B2/C5; exact map layouts and protocol decisions/playtesting remain 
 8. Press **Watch replay** to watch the completed match again, with Play/Pause,
    Restart, and Back to results controls.
 
-If the connection fails, the player should see an understandable message such as
-“Could not connect. Try again.” Agree the wording and recovery behavior together.
+If the connection fails, show understandable feedback and follow the
+[Approved manual recovery policy](../product/LOBBIES.md#approved-connection-recovery).
+Exact error wording/wire fields remain Open; recovery behavior is already selected.
 
 ## 2. Who builds what
 
@@ -220,7 +221,7 @@ remain interface dependencies. Tasks and checks above are planned, not completed
 | C4 | Days 2–3 | Build the shared countdown and display “Game starts in 10,” then 9, 8, etc., using the selected provisional GAME_RULES.md policy; apply evaluator clarification when received | Every browser uses the same server deadline; planned checks cover two/three/four players and joins/leaves; final R04 sign-off waits for evaluator confirmation |
 | C5 | Days 3–4 | Write the browser connection code and connect Qasim's movement rules to it | Bader's client sends movement requests; the server calculates positions and sends them to both real browsers by Day 4 |
 | C6 | Days 5–8 | Send updated bombs, flames, blocks, lives, power-ups, and results to everyone | Connected players see the same changes during a real match |
-| C7 | Days 5–10 | Deliver active-match departures to the forfeiture rules and implement approved rematch/transfer/reset/finished-room cleanup in [POST_MATCH.md](../product/POST_MATCH.md), coordinating results/replay with Bader; follow [Approved manual recovery](../product/LOBBIES.md#approved-connection-recovery) and [Approved heartbeat/detection](../technical/INTERFACES.md#approved-heartbeat-and-disconnect-detection); agree remaining message fields before integration | Active departures clear input/forfeit with no reconnect while owned bombs persist during play. Clients agree on outcome and shared rematch admission; finished rooms expire at 60 seconds/when empty without losing local results/replay. References, memberships, timers, and subscriptions clean up; old state cannot affect a new match. Re-estimate the added lifecycle work before committing these proposed dates |
+| C7 | Days 5–10 | Deliver active-match departures to the forfeiture rules and implement approved rematch/transfer/reset/finished-room cleanup in [POST_MATCH.md](../product/POST_MATCH.md), coordinating results/replay with Bader; follow [Approved manual recovery](../product/LOBBIES.md#approved-connection-recovery) and [Approved heartbeat/detection](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection); agree remaining message fields before integration | Active departures clear input/forfeit with no reconnect while owned bombs persist during play. Clients agree on outcome and shared rematch admission; finished rooms expire at 60 seconds/when empty without losing local results/replay. References, memberships, timers, and subscriptions clean up; old state cannot affect a new match. Re-estimate the added lifecycle work before committing these proposed dates |
 | C8 | Days 5–6 | Test joining/waiting/chat with five separate browser sessions, including countdown departures, deadline joins, and full rooms | Four clients share one room and the fifth enters another lobby; membership/countdown/chat/match updates stay within their room; agreed join/leave policies work and capacity failures have clear messages |
 | C9 | Days 11–12 | Test four players, test across computers, and document server startup | Four players see the same match; another teammate can start the server from the instructions |
 | C10 | Days 2–7 target; re-estimate added lobby art | Find or AI-generate both map sets plus Los Pollos lobby/RV environment under ASSETS.md; floor, wall, block tiles, restaurant/gathering scenery, and RV/door layering | Shared style followed; samples from maps and lobby reviewed by Day 4; files/source records target Day 7. Exact lobby/RV boxes and layout agreed before full export; boarding paths and hazards stay readable |
@@ -252,13 +253,13 @@ Spend part of Day 1 writing a small shared reference with examples:
 split:** Qasim provides the game-rule functions; Hussain calls them and sends their
 results; Bader displays those results through Rel3c. Use the approved JavaScript
 ES-module backend on Node.js 24 with `ws`; agree actual module signatures and
-remaining protocol details. Follow the [Approved JSON/version envelope](../technical/INTERFACES.md#approved-message-encoding-and-protocol-version),
+remaining protocol details. Follow the [Approved JSON/version envelope](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version),
 including validation before dispatch and readable version/invalid-message feedback;
-follow the [Approved ID formats](../technical/INTERFACES.md#approved-player-room-match-and-entity-id-formats)
+follow the [Approved ID formats](../technical/CONVENTIONS.md#approved-player-room-match-and-entity-id-formats)
 for allocation, entity lifetime, and replay identity. Hussain reviews UUID
 allocation, Qasim reviews deterministic entity counters, and Bader reviews keyed
 display/capture; actual schemas, signatures, and runtime checks remain pending.
-Follow [Approved timer clock origins](../technical/INTERFACES.md#approved-timer-clock-origins)
+Follow [Approved timer clock origins](../technical/TIMING.md#approved-timer-clock-origins)
 for session deadlines, logical match timing, and replay pacing; synchronization
 and scheduler rates remain dependencies. Use remaining draft payloads in
 INTERFACES.md as examples to agree.

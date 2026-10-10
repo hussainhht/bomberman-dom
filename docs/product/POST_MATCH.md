@@ -129,7 +129,7 @@ Reuse a healthy session connection for Play again. Retain the nickname and the
 server-issued player UUID while that same connection remains alive; the shared
 rematch room and new match have their own identities. This approves identity
 retention on the existing connection. The
-[Approved internal identity lifecycle](../technical/INTERFACES.md#approved-internal-player-identity-lifecycle)
+[Approved internal identity lifecycle](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle)
 also gives a fresh manual join on a new connection a new UUID. Approved manual
 recovery in LOBBIES.md defers automatic reconnect/session restoration.
 

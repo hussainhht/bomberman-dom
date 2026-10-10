@@ -1,0 +1,468 @@
+# Multiplayer conventions and common formats
+
+**Decision status:** Approved conventions below; event registry, payload fields, appearance IDs, and resource limits remain Open/Proposed.
+**Implementation status:** Common-envelope/value helpers implemented; session/game behavior not implemented.
+**Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+
+Start with [INTERFACES.md](INTERFACES.md). The executable subset and its limits
+are documented in [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md). This document owns
+common wire/value conventions; [MESSAGES.md](MESSAGES.md) contains Proposed examples.
+
+Contents:
+
+- [2. Confirmed decisions and remaining conventions](#2-confirmed-decisions-and-remaining-conventions)
+- [Approved message encoding and protocol version](#approved-message-encoding-and-protocol-version)
+- [Approved internal player identity lifecycle](#approved-internal-player-identity-lifecycle)
+- [Approved player, room, match, and entity ID formats](#approved-player-room-match-and-entity-id-formats)
+- [Approved coordinate units and anchors](#approved-coordinate-units-and-anchors)
+- [Approved request and chat identifiers](#approved-request-and-chat-identifiers)
+- [Approved request duplicate handling](#approved-request-duplicate-handling)
+- [Approved chat history and live delivery](#approved-chat-history-and-live-delivery)
+
+## 2. Confirmed decisions and remaining conventions
+
+**Confirmed by Bader, project lead, on 2026-10-09:** The team standardized these
+points so all three implementations use the same identity, position, time, and
+message conventions. This replaces the earlier generic-ID and dotted-message
+proposals; examples below now follow the agreement. These are planning decisions,
+not evidence of implementation.
+
+| Confirmed decision | Contract |
+| --- | --- |
+| Player ID | The server generates a UUID for each player. Nickname is display text, never the player ID. |
+| Room ID | The server generates a UUID for each room; `room_<uuid>` is the supplied example representation. |
+| Position format | Use `x` / `y`, with the origin at the map's top-left; `x` increases right and `y` increases down. |
+| Time unit | All timer values use milliseconds (`ms`), including countdowns and bomb timers. |
+| Authority | Clients send intentions; the server decides positions, collisions, lives, bombs, pickups, and final results. |
+| Message naming | Use `namespace:event`; the supplied vocabulary is listed below. |
+
+The agreed message-name examples are `player:join`, `player:leave`, `player:move`,
+`player:bomb`, `chat:send`, `chat:message`, `room:update`, `game:start`,
+`game:update`, and `game:end`. Their payloads and delivery directions in
+[MESSAGES.md](MESSAGES.md) are Proposed. Additional names such as `player:joined` and `system:error` follow the
+confirmed pattern but are not yet agreed events.
+
+The table below includes the approved encoding/version choice and remaining
+conventions to agree; each linked section records its decision status.
+
+| Convention | Decision or proposal and reason | Review |
+| --- | --- | --- |
+| Encoding/version | Approved on 2026-10-10: [one JSON object per WebSocket text message](#approved-message-encoding-and-protocol-version), required version 1/type/object payload, validation before dispatch, incompatible-version refresh notice, and invalid-message feedback for malformed versions | All three |
+| ID details | Approved on 2026-10-10: [UUID v4 player/room/match IDs](#approved-player-room-match-and-entity-id-formats), `room_`/`match_` prefixes, and per-match numbered bomb/flame/pickup IDs, stable and never reused within a match. Internal player lifetime/manual fresh joins and request/chat IDs are Approved; automatic recovery/session restoration is deferred under LOBBIES.md's Approved manual recovery policy | All three |
+| Identity/appearance | `playerId` identifies a participant; `characterId` identifies artwork. [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection) approves automatic free-character assignment, optional lobby/countdown selection, no room duplicates, and match-start lock. Appearance IDs and selection request/update schemas remain open | Bader + Hussain |
+| Coordinate units and anchors | Approved by Bader on 2026-10-10: [tile units and collision-body centers](#approved-coordinate-units-and-anchors), integer map/entity cells, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors | Bader + Qasim; Hussain reviews delivery |
+| Match time origin | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): finite logical milliseconds since initial match state at 0, allowing fractions; integer tick counts completed steps; reset only for a new match | All three |
+| Lobby clock | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): monotonic server-process milliseconds for session deadlines; local-to-server synchronization algorithm remains Open | Bader + Hussain |
+| Requests | Approved by Bader on 2026-10-10: [connection-scoped numbered request IDs and room-scoped chat IDs](#approved-request-and-chat-identifiers), duplicate/stale request handling, and history/live chat deduplication. Input sequencing, schemas, and numeric cache budgets remain Open | Bader + Hussain |
+| Match ordering | Approved by Bader on 2026-10-10: [shared consecutive seq and full-snapshot recovery](MATCH_SYNC.md#approved-match-update-ordering-and-snapshot-recovery), duplicate/stale handling, same-connection live recovery, and incomplete replay after gaps. Schemas, extra event names, and recovery budgets remain Open | All three |
+| Room ordering | `revision` increases for each published room state; chat has separate server-issued message IDs; neither consumes match `seq` | Hussain |
+| Data values | Plain JSON data only; finite numbers, explicit `null` where unavailable, keyed objects for entities | All three |
+
+Under the Approved tile units, `{ "x": 1.5, "y": 1.5 }` is the center of the
+cell at `{ "x": 1, "y": 1 }`. Network frequency and display interpolation remain
+pending; the fixed server interval is separately [Approved in TIMING.md](TIMING.md#approved-server-simulation-interval). Movement style, base speed,
+collision body, player pass-through, and corner assistance are approved in
+[GAME_RULES.md](../product/GAME_RULES.md#4-approved-movement-and-controls). The tile-relative
+gameplay dimensions and coordinate representation now share the Approved tile unit.
+Rendering never advances the authoritative simulation.
+
+### Approved message encoding and protocol version
+
+**Decision status:** Approved by Bader on 2026-10-10.
+**Implementation status:** Common preflight implemented; event/server/browser integration checks pending.
+
+**Approved decision:** Send one JSON object per WebSocket text message in both
+directions. Require the same three common fields on every application message:
+`protocolVersion: 1`, `type` using the approved `namespace:event` names, and an
+object `payload`. Keep event-specific request, room, match, ordering, and timing
+fields in the agreed schema for that event. Do not bundle multiple application
+messages in an array or introduce a binary encoding for the initial release.
+
+**Reason:** A readable format fits the selected JavaScript browser/server stack
+and lets the team inspect join, movement, chat, and update examples directly.
+An explicit version makes incompatible builds detectable before their data is
+applied. [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) defines JSON's text
+format and supported data values; the envelope and compatibility policy below
+are approved project choices, not requirements imposed by that standard.
+No binary-compression performance benefit or JSON workload has been measured.
+
+**Proposed owner:** Hussain for transport parsing and dispatch; Qasim reviews
+normalized gameplay inputs; Bader reviews client validation and replay capture.
+**Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
+message directions, setup, and acknowledgement/error definitions. Ownership
+remains proposed. Common-envelope preflight and primitive format helpers are
+implemented in src/shared/protocol/common.mjs; event schemas and live transport
+validation have not been implemented. See [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
+
+| Choice | Approved behavior |
+| --- | --- |
+| Wire format | One complete JSON object per WebSocket text message; top-level arrays, primitives, null, and binary messages are invalid application messages |
+| Version | Require an integer `protocolVersion` equal to `1` on every message, including initial admission, chat, updates, and errors; no omitted-version default or automatic downgrade |
+| Event | Require a known `type` allowed in that direction and current session phase; retain the approved `namespace:event` convention. The final event registry remains a separate decision |
+| Payload | Require a JSON object, using `{}` when an event has no fields. Validate the event's required fields and types before dispatch; do not coerce strings into numbers or missing values into defaults |
+| Values | Use JSON strings, finite numbers, booleans, arrays, objects, and explicit null as the event schema permits; no functions, native events, sockets, Date objects, or runtime classes in transport/state inputs |
+| Extra fields | Unknown additive fields may be ignored; explicitly copy only validated, supported fields into normalized inputs. An extra field never overrides server-derived identity, authority, or a required field |
+| Invalid inbound request | Reject malformed JSON, invalid shape/types, unknown events, or wrong-direction requests before any admission/gameplay/chat change. Send readable feedback when possible; preserve drafts and do not silently resend actions |
+| Unsupported version | Reject the message and show: "Your game version is incompatible with the server. Please refresh the page to load the latest version." Ask the player to refresh; do not automatically reload or reinterpret it as version 1. Invalid server match data marks capture incomplete and follows the agreed connection/recovery policy |
+| Malformed version | A missing or incorrectly typed `protocolVersion` is an invalid-message error; distinguish it from an integer version the receiver does not support. Reject before changing state |
+| Compatibility changes | Optional fields that old receivers can ignore may stay in version 1. Changed field meanings/types, newly required fields, or changed required flows need a new protocol version and reviewed examples |
+| Replay | Retain the protocol version with the completed recording. Playback requires a compatible decoder; show a readable unsupported-recording notice instead of applying incompatible data |
+
+Illustrative message using the existing chat request draft:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "chat:send",
+  "requestId": "req_2",
+  "payload": { "text": "Ready?" }
+}
+```
+
+This approval settles encoding, common fields, and version compatibility only.
+The example's `requestId` allocation/lifetime is separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload);
+acknowledgement details remain Open. Encoding approval does not approve all
+existing payload examples, extra event names,
+entity/appearance IDs, sequence fields, clock origins, snapshot publication,
+numeric resource limits, reconnect behavior, or a replay-storage format.
+Malformed-message abuse thresholds and socket closure policy remain separate
+resource/connection decisions; ordinary rejection alone adds no new forfeit rule.
+
+**Acceptance checks when implemented; not run:**
+
+- Existing join/chat/game fixtures round-trip through the shared codec, preserving
+  Unicode text and fractional positions; required types survive without coercion.
+- Malformed JSON, binary input, arrays/primitives/null, missing common fields,
+  wrong field types, unknown events, and invalid directions fail before state changes.
+- Missing or incorrectly typed versions produce invalid-message feedback; an
+  unsupported integer version produces the approved refresh/update notice. None
+  applies an intention or update. Admission validation precedes player creation.
+- Supported optional additions are ignored without changing server identity or
+  gameplay. A changed required field/meaning is rejected under the old version.
+- Four browser sessions use the same agreed contract, and offline replay checks
+  its recorded version. Invalid authoritative data never yields a complete capture.
+
+### Approved internal player identity lifecycle
+
+**Approved:** Bader, 2026-10-10. **Decision status:** Approved.
+**Implementation status:** Not started; verification pending.
+This extends the confirmed server-generated player/room UUID conventions and
+approved same-connection rematch retention. Visible P1–P4 labels have separately
+been removed under GAME_RULES.md section 8; UUIDs remain internal identity keys.
+
+| Stage or concept | Approved behavior |
+| --- | --- |
+| First successful admission | After validation, the server assigns a player UUID and associates it with the admitted connection. Rejected joins create no player/membership; no UUID is required just to view nickname entry |
+| Request identity | Determine the sender from the connection and validate current membership/match. A client cannot control another player by supplying that player's ID |
+| Nickname and appearance | Nickname is display text and character ID identifies artwork. Changing the permitted character choice does not change the player UUID; accepted nickname editing follows the approved fixed-name policy |
+| Repeated join on an admitted connection | Return the existing assignment; create no second player ID/membership and restart no timers |
+| Same healthy connection across results/rematch | Retain the player UUID and nickname through the approved transfer; use the new room/match identities and reset gameplay data |
+| Finished-room expiry | Release membership and room resources under POST_MATCH.md; preserve the identity on a healthy continuing connection for a later admission |
+| Leave and a fresh manual join | The approved Leave flow closes the connection. A later successful join on a fresh connection receives a new UUID even if it uses the same nickname or browser. No account or permanent cross-visit player identity is introduced |
+| Connection loss followed by a fresh manual join | Treat it as a new identity; it does not restore active-match membership. Automatic waiting/results recovery and resume mechanisms are deferred under LOBBIES.md's Approved manual recovery policy |
+| Other identifiers | Room UUID identifies membership, its shareable code finds that room, and match ID identifies one game. New matches have distinct identities so previous-match updates cannot affect a rematch; the UUID v4 `match_` format is Approved below |
+| Historical data | Attribute movement, lives, bombs, chat senders, results, and replay participants to player identity within their room/match context. Preserve completed-match identity/labels when live membership is released |
+
+Player IDs may travel in authoritative data but are not passwords or proof of
+ownership. Socket objects remain outside serializable gameplay/replay state;
+normalized inputs receive server-derived identity. A name match or a client-sent
+UUID never establishes ownership or authorizes a transfer.
+
+**Reason/impact:** Identity remains stable while friends replay together without
+carrying previous gameplay into the new match. Separating IDs from names and
+artwork makes duplicate-name handling, ownership, and historical replay reliable.
+The server keeps bounded connection/membership records and releases them when
+their scope ends; no persistent player-account database is required by this policy.
+
+**Proposed owners:** Hussain maintains connection/identity/admission; Qasim uses
+normalized IDs in game rules; Bader uses keyed identities in display/replay.
+**Reviewers:** All three. **Dependencies:** Selected setup, the Approved ID
+[ID formats](CONVENTIONS.md#approved-player-room-match-and-entity-id-formats), agreed join/room/match schemas, and implemented membership/cleanup rules.
+
+**Acceptance when implemented; checks pending:**
+
+- Failed joins create no player. Accepted duplicate requests return the same
+  identity/membership; two admitted fresh connections have distinct player IDs.
+- A forged sender UUID cannot move, place bombs for, or send chat as another
+  player. Requests with stale/wrong room/match context do not affect live state.
+- Character changes and repeated rematches keep the same connection identity;
+  each new match resets lives/upgrades/entities and uses a distinct match ID.
+- Room expiry preserves a healthy connection's identity for later admission;
+  Leave then manual fresh Join creates a new one. Neither a repeated nickname
+  nor knowledge of the old ID restores an active-match participant.
+- Completed results/offline replay retain the original participant identities
+  after server cleanup; sockets never enter the recording. Verify with separate
+  clients and the actual room-transition/replay implementation before sign-off.
+
+### Approved player, room, match, and entity ID formats
+
+**Decision status:** Approved by Bader on 2026-10-10.
+**Implementation status:** Not started; allocation/server/client/replay checks pending.
+
+**Approved decision:** Use server-generated UUID v4 strings for players, rooms, and
+matches. Keep player UUIDs unprefixed; standardize rooms as `room_<uuid>` and
+matches as `match_<uuid>`. Use deterministic per-match numbered strings for
+bombs, flame entities, and pickups. Always interpret an entity ID within its
+match, retain it for that entity's whole lifetime, and never reuse it within
+that match.
+
+**Reason:** UUIDs suit independently created sessions/rooms/matches. Small entity
+counters make repeated snapshots, removal, keyed rendering, and deterministic
+rule fixtures straightforward. Entities need uniqueness within their match;
+new matches already have different match IDs. This policy defines identity,
+not event ordering or a performance claim.
+
+For UUID generation, use the selected backend's built-in
+[`randomUUID()` from `node:crypto`](https://nodejs.org/docs/latest-v24.x/api/crypto.html#cryptorandomuuidoptions).
+Node's documentation specifies that it generates version 4 UUIDs. Generate these
+external identities in server/session orchestration and supply them to match
+creation; do not call ambient randomness inside deterministic rule actions.
+The exact Node patch remains a setup choice.
+
+**Proposed owners:** Hussain for player/room/match allocation and validation;
+Qasim for entity counters in rule state; Bader for keyed display and retained
+replay identity. **Reviewers:** All three.
+**Dependencies:** Approved internal identity lifecycle, per-entity schemas,
+deterministic creation order, initial-state/counter inputs, and implemented setup.
+
+| Identifier | Approved format and lifetime |
+| --- | --- |
+| Player | Lowercase hyphenated UUID v4, for example `11111111-1111-4111-8111-111111111111`; follow the approved healthy-connection/fresh-join lifecycle |
+| Room | `room_` plus a lowercase hyphenated UUID v4; allocate once per new room, including the shared rematch destination; never derive it from the six-letter join code |
+| Match | `match_` plus a lowercase hyphenated UUID v4; allocate once per new combat match, retain through results/replay, and allocate a fresh one for a rematch |
+| Bomb | `bomb_1`, `bomb_2`, and so on, from a bomb counter belonging to that match |
+| Flame entity | `flame_1`, `flame_2`, and so on, from a separate flame counter. The schema still decides whether an entity represents one cell or a blast group |
+| Pickup | `pickup_1`, `pickup_2`, and so on, from a separate pickup counter; the pickup kind does not change its identity |
+| Static cells | Use agreed map coordinates for fixed walls/blocks; the initial plan needs no independent UUID per static cell. Dynamic block/entity schema details remain open |
+| Entity context | Treat `(matchId, entityId)` as the entity identity; never look up `bomb_1` globally or allow an old match's entity data to alter a new match |
+
+Emit counters as positive base-10 integers without leading zeros; start each
+entity type at 1 for a fresh match and advance after an authoritative entity is
+created. Removed IDs stay retired for the rest of that match. Counters must not
+wrap, decrease, or reset during play. A rejected intention creates no entity and
+consumes no number. Duplicate requests follow the Approved request-ID contract;
+input sequence scope is still Open. Neither is inferred from an entity counter.
+
+Creation order must be deterministic and part of the agreed rule contract.
+Counters belong to serializable rule state; equal supplied initial state and
+ordered accepted inputs produce the same IDs. UUID creation and entity allocation
+must not consume the seeded draws used for blocks, spawn corners, or power-up
+outcomes. Clients receive authoritative IDs instead of allocating them.
+
+An illustrative new match can contain:
+
+```json
+{
+  "matchId": "match_44444444-4444-4444-8444-444444444444",
+  "bombIds": ["bomb_1", "bomb_2"],
+  "flameIds": ["flame_1"],
+  "pickupIds": ["pickup_1"]
+}
+```
+
+These arrays illustrate strings only; they are not proposed production payload
+fields. In a different match, `bomb_1` can appear again because its match context
+is different. Capture retains the original match/entity IDs. Watching or
+restarting replay allocates no replacement IDs and never regenerates UUIDs.
+
+Validate the supported format and context before using an ID. A correctly shaped
+ID does not grant ownership: derive the sender from its connection and check
+membership, as approved above. If a generated player/room/match UUID collides
+with an identity still tracked by the server, reject that candidate and allocate
+another before publication; bounded retry/failure limits remain a separate
+resource decision. Never silently overwrite an existing record.
+
+**Impact and remaining choices:** This standardizes UUID version, prefixes,
+entity scope, and lifetime. Approved nickname/visible-identity policies remain
+unchanged. Request/chat-message identifiers are separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload).
+Character/map IDs, seed formats,
+sequence/revision fields, resource budgets, and exact entity representations
+remain separate choices. The
+shareable lobby code continues to be a separate approved lookup mechanism.
+
+**Acceptance when implemented; checks pending:**
+
+- Successful fresh admissions and new rooms/matches emit the stated formats;
+  rejected joins emit no assignment. Existing connection identity and duplicate
+  admission follow the approved lifecycle.
+- Force an allocation collision through supplied test inputs: existing records
+  remain intact and no conflicting identity is published.
+- Create/remove/create each entity type: IDs remain stable across updates and
+  the next creation receives a new number. Same inputs produce the same counters/IDs.
+- Invalid actions create no entity/ID. ID allocation cannot change supplied
+  gameplay random outcomes; counter reset/wrap is rejected.
+- A rematch uses a fresh match UUID and fresh entity counters; delayed old-match
+  data cannot move/remove its entities. Compare separate live clients and offline
+  replay, including playback restart and completed-room cleanup.
+
+### Approved coordinate units and anchors
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
+**Implementation status:** Not started; verification pending.
+This fills in the agreed x/y axes and approved tile-relative movement/body size;
+it does not change movement, map dimensions, or server authority.
+
+**Task:** Give all three implementations the same meaning for every position.
+**Proposed owners:** Qasim for simulation/collision, Bader for display/replay,
+Hussain for payload validation/delivery. **Reviewers:** All three.
+**Dependencies:** Approved movement/map rules; exact message fields and module
+signatures before integration. Example-data checks do not require final artwork.
+
+| Item | Approved representation |
+| --- | --- |
+| World unit | One tile is one unit in both axes; map origin `(0, 0)` is the top-left outer edge, including the border walls |
+| Player position | Finite numeric `x`/`y` give the center of the approved square collision body; fractional coordinates support continuous cardinal movement |
+| Cell coordinates | Starts, blocks, bombs, pickups, and each flame cell use integer column `x` and row `y`; map arrays are read as `rows[y][x]` |
+| Cell extent | Cell `(c, r)` covers `[c, c + 1)` in x and `[r, r + 1)` in y; its center is `(c + 0.5, r + 0.5)` |
+| Spawn conversion | Convert a start cell to its center once when initializing a player; do not add another half-tile in rendering/replay |
+| Bomb placement cell | Use `(floor(player.x), floor(player.y))` from the authoritative center at placement, then apply approved placement/capacity/collision rules; client intentions provide no authoritative cell |
+| Precision | Keep finite JavaScript numbers through simulation and JSON updates; do not round authoritative positions to cells or display pixels. Wire quantization is deferred unless measurement justifies a separately reviewed change |
+| Pixel conversion | Only the browser projects logical coordinates into the approved 2:1 isometric view and applies uniform display scaling; resize/scaling never changes authoritative positions, speed, collisions, or recorded coordinates |
+
+On the approved 13 × 11 map, valid cell indices are `x = 0..12`, `y = 0..10`.
+The top-left start `(1, 1)` initializes the player at `(1.5, 1.5)`; the other
+corner starts become `(11.5, 1.5)`, `(1.5, 9.5)`, and `(11.5, 9.5)`.
+This specifies positions, not which player receives which corner.
+
+The approved 0.7-tile body has half-size `0.35`: at `(1.5, 1.5)` its bounds are
+`x = 1.15..1.85`, `y = 1.15..1.85`. Collision uses that geometry, not the visible
+sprite's transparent padding, feet, or current animation frame. Wall/block/bomb
+cells keep their one-tile geometry; flame damage and player overlap still follow
+the approved gameplay rules. Validate map bounds and finite values before using
+indices; do not silently clamp malformed authoritative data into another cell.
+
+Logical x/y keep the agreed right/down axes of the unprojected grid. Isometric
+screen directions follow STYLE_GUIDE.md: increasing x projects lower-right;
+increasing y projects lower-left. Projection never rotates the authoritative
+collision grid or changes the approved logical input directions.
+
+For display, project the player center or a cell's `(c + 0.5, r + 0.5)` center
+using the same conversion, with scaled tile width W and height H:
+
+```text
+screenX = offsetX + (x - y) * W / 2
+screenY = offsetY + (x + y) * H / 2
+W = 64 * displayScale
+H = 32 * displayScale
+spriteLeft = screenX - anchorPx.x * displayScale
+spriteTop  = screenY - anchorPx.y * displayScale
+```
+
+The 64 × 32 base and per-sprite artwork anchors follow the Approved ASSETS.md
+contract. At scale 1 and zero offsets, player center `(1.5, 1.5)` projects to
+`(0, 48)`; its 48 × 64 character frame with anchor `(24, 56)` begins at
+`(-24, -8)`. A floor sprite for cell `(1, 1)` uses the same projected center
+and anchor `(32, 16)`, beginning at `(-32, 32)`. Offsets fit the full map and
+artwork overhang; zero offsets illustrate arithmetic, not a viewport layout.
+Scale 2 doubles these distances/anchors, while server position stays `(1.5, 1.5)`.
+Use Rel3c property bindings and preserve keyed DOM nodes. Browser-only pixel
+snapping may align display; never feed snapped positions back to rules or replay.
+
+**Reason and impact:** Tile units match map cells and the already approved speed,
+range, and collision-body settings. Center anchors make body bounds explicit and
+let the display scale independently. Everyone uses one conversion, preventing
+half-tile offsets or viewport-dependent collision/bomb placement in live/replay.
+Axis-aligned rectangle geometry is documented in
+[MDN's collision guide](https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection#axis-aligned_bounding_box);
+the chosen units/anchors are this project's Approved contract, not an external
+standard. Do not copy the guide's direct DOM/event wiring into the Rel3c app.
+
+**Planned acceptance checks; not run:**
+
+- All four spawn cells initialize to the stated centers; display and replay
+  apply no additional center offset. Row/column lookups agree on a non-square map.
+  Projection and frame anchors produce the stated pixel examples at scales 1/2;
+  floor, bomb, pickup, flame, and player ground points agree for the same cell.
+- `(1.5, 1.5)` yields the stated 0.7-body bounds, independent of sprite size.
+  Rule fixtures check wall/bomb/block collision using the approved body.
+- Placement at `(1.999, 1.5)` selects cell `(1, 1)` and at `(2, 1.5)` selects
+  `(2, 1)` before placement validation; no rounding or client cell overrides it.
+- In a clear route, approved base speed covers three tile units over 1,000 ms
+  of supplied simulation time, with the same rule result at either display scale.
+- Fractional positions survive serialization/capture/playback; non-finite,
+  malformed, or out-of-map authoritative positions fail validation visibly.
+- Two real clients at different supported viewport/tile scales agree on cells,
+  bombs, and collisions. Resize during live play/replay changes only presentation;
+  verify Chrome/Firefox and compare recorded versus live entity placement.
+
+### Approved request and chat identifiers
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
+**Implementation status:** Not started; transport/chat/deduplication checks pending.
+
+**Approved decision:** Use `req_1`, `req_2`, … for browser requests on one connection,
+and `chat_1`, `chat_2`, … for server-accepted messages in one room. Keep these
+separate from player UUIDs, match publication sequence, and movement input sequence.
+Request IDs correlate an operation with its outcome and prevent a repeated
+operation from running twice; chat IDs identify one accepted history entry.
+
+| Identifier | Approved allocation and lifetime |
+| --- | --- |
+| `requestId` | Browser adapter owns one increasing counter across all requests on the same WebSocket. Start at 1; allocate immediately before first send, then retain the ID for that operation. Do not allocate per screen, player, room, or match |
+| Healthy rematch/room transfer | Keep the same request counter on the existing connection. Pending outcomes remain tied to their original operation/context and cannot switch a newer screen back to an old room |
+| Fresh connection | Reset the local counter to 1. The server's request records belong to that connection only; an ID never restores an old player or membership |
+| `messageId` | Server room state owns a counter starting at 1. Allocate `chat_N` once after chat validation and acceptance; rejected sends consume no chat ID. All recipients/history copies use the same ID, sender data, text, and accepted server time |
+| Chat scope | Identify a message by `(roomId, messageId)`. Removing older history entries never resets the counter. A new room/rematch starts its own counter; messages from an old room cannot appear in the new channel |
+| Format | Canonical ASCII prefix plus a positive decimal safe integer: no leading zero, sign, fraction, whitespace, or exponent. Stop before counter overflow; never wrap/reuse IDs. Exact failure feedback remains a schema decision |
+
+### Approved request duplicate handling
+
+Use a server-side greatest-seen request counter per connection and bounded
+records for recent request content/status/outcome. Serialize registration before
+dispatch; duplicate delivery cannot start another operation while the first is
+pending. Register a well-formed supported envelope/ID before event validation;
+event rejections consume that ID too. Malformed envelopes/IDs never change game state.
+
+- A newer ID registers one operation, then follows normal context/phase/input
+  validation. A new ID is not permission to repeat a forbidden or completed action.
+- A recorded duplicate with the same validated meaning returns the original
+  available outcome, or remains attached to the pending operation. It does not
+  repeat a join/transfer, place another bomb, post another chat entry, extend
+  held-input freshness, or consume another chat allowance. Movement still needs
+  fresh requests at its Approved refresh interval.
+- Reusing a recorded ID with different type/context/content is rejected. Compare
+  normalized request data rather than depending on JSON property order.
+- An ID at/below the greatest-seen counter whose result has been evicted is
+  stale: never execute it again. Report an unavailable outcome when that event
+  has a response; otherwise discard it. Keep the counter after cache eviction.
+  Do not claim the client can always retrieve an old acknowledgement.
+- No automatic resend of bombs, chat, joins, or transfers is added by this
+  decision. Keep the Approved manual failure/recovery policies. If a future
+  retry is explicitly supported, it uses the same ID and original meaning.
+
+Thus, receiving `req_8` twice for a bomb can create at most one bomb. A fresh
+held-direction refresh gets a new request ID; replaying an old request cannot
+keep a character moving. Different connections may both use `req_8` safely,
+because identity comes from the connection rather than the request string.
+
+### Approved chat history and live delivery
+
+Merge retained history and live chat by `(roomId, messageId)` and display each
+accepted message once, ordered by its numeric suffix. The server's receipt order
+settles concurrent sends. Preserve the Approved latest-100-message limit; seeing
+`chat_37` as the first retained message does not imply a game/replay gap.
+This does not add chat recovery, chat replay, or unbounded history. Leave/new
+room clears displayed room history as already Approved.
+
+**Reason/impact:** Scoped counters are easy to inspect and match existing
+match-scoped entity IDs. Request registration separates repeated delivery from
+a new intention; the watermark prevents old operations running after result
+eviction. The server owns accepted chat identity and order. Safe-integer limits
+follow [ECMAScript's numeric contract](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-number.max_safe_integer);
+the prefixes, scopes, and behavior are this project's Approved contract.
+
+**Proposed owners:** Hussain for request registration, result delivery, and chat
+counters/history; Bader for browser allocation, pending UI, and chat merge;
+Qasim for verifying game rules receive one accepted operation. **Reviewers:** All
+three. **Dependencies:** Exact event/acknowledgement/error schemas, input sequencing,
+bounded result-cache size/lifetime and pending-operation limit, rate limits, setup,
+and server publication. Numeric cache budgets and extra events remain Open;
+this decision is not a guarantee of exactly-once delivery across server restart.
+
+**Acceptance when implemented; checks pending:** Duplicate a pending and completed
+join/bomb/chat/transfer; verify one side effect and consistent available outcome.
+Reject changed-content ID reuse; evict a result and prove its old ID never runs
+again. Check fresh movement refresh versus duplicate freshness, independent
+connections, healthy rematch counter retention, fresh-connection reset, malformed
+IDs/overflow, and latest-100 history/live overlap without duplicate chat entries.
+All four clients must agree on accepted chat order; chat remains outside replay.
