@@ -6,7 +6,8 @@
 Approved host/visibility controls, host map-choice authority, Los Pollos Hermanos
 lobby, free walking/automatic RV boarding, RV departure, and map defaults/lock
 timing, deferral of public lobby lists, and manual connection recovery;
-Proposed exact departure timing and allocation tuning; Open protocol details.
+Approved departure timing and code allocation tuning; Open lobby geometry,
+movement tuning, asset dimensions, and protocol details.
 **Implementation status:** Not started; verification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
@@ -69,14 +70,17 @@ boarding animation completion never decides when gameplay starts.
 
 Host identity/transfer and visibility follow the approved host policy below.
 Map defaults/lock timing are Approved in GAME_RULES.md section 9. The RV
-departure applies to both destinations; its possible static scenery role within
-the desert arena remains a separate proposal. Exact lobby geometry, scenery
-dimensions, movement tuning/schemas, and exact departure timing still need agreement.
+departure applies to both destinations; the static desert RV is separately
+Approved as non-interactive outside-grid scenery. Exact lobby geometry, scenery
+dimensions, and movement tuning/schemas still need agreement.
 
-### Recommended movement and departure timing
+<a id="recommended-movement-and-departure-timing"></a>
 
-**Decision status:** Mixed — Free walking followed by automatic boarding Approved
-by Bader on 2026-10-10; exact timing and movement tuning/schemas remain Proposed/Open.
+### Lobby movement and approved departure timing
+
+**Decision status:** Mixed — Free walking, automatic boarding, and departure timing
+Approved by Bader on 2026-10-10; geometry, movement tuning, and schemas remain Open.
+**Implementation status:** Not started; scene/server/browser checks pending.
 
 **Approved behavior:** Players freely walk around Los Pollos Hermanos while
 waiting. When departure begins, movement input stops and held keys are cleared;
@@ -85,18 +89,18 @@ their server-assigned corners. Players do not need to reach the door, press a
 boarding button, or signal readiness. The server owns lobby positions and the
 departure/start transition; client animations remain presentation.
 
-The following retains the recommended timing and integration details. Approval
-of free walking/automatic boarding does not approve the 3,000 ms value or choose
-within-countdown versus after-countdown timing.
+Bader approved departure during the final 3,000 ms of the existing countdown,
+with no added delay after its deadline. Keep remaining lobby geometry, movement
+tuning, and protocol-field decisions separate from this timing approval.
 
 - Use the approved server-authoritative walking around a small Los Pollos gathering
   area while waiting. Reuse character idle/walk sheets and movement input, with
   lobby-specific boundaries; no bombs, damage, pickups, or combat upgrades there.
   Lobby movement geometry, speed, messages, and input limits still need agreement.
-- **Timing recommendation; Proposed:** Run departure during the final **3,000 ms of the existing
+- **Approved departure timing:** Run departure during the final **3,000 ms of the existing
   10,000 ms countdown**: approximately 2,000 ms for walking/boarding, then
   1,000 ms for the RV to drive off. Add no delay after the countdown.
-- At that visual cue, stop free movement and clear held keys; guide each avatar
+- At the server-controlled departure cue, stop free movement and clear held keys; guide each avatar
   along a cosmetic route to the RV door and hide it after boarding. Derive
   progress from the shared server deadline, never independent local timers.
   Keep this separate from authoritative lobby positions and combat simulation.
@@ -146,7 +150,7 @@ Planned acceptance checks; none have run:
   the agreed lock; map selection never resets timers or changes membership.
 - Clients agree on bounded lobby positions; chat
   focus prevents movement, and combat actions have no effect there.
-- Under the proposed timing, verify late joins, departures, character changes,
+- Under the Approved timing, verify late joins, departures, character changes,
   countdown cancellation, delayed delivery, and backgrounded clients.
   No client animation acknowledgement gates the server match start.
 - In Chrome/Firefox, avatars enter the RV, it drives off, and all players appear
@@ -186,7 +190,7 @@ by this recommendation.
 | --- | --- |
 | Display code | Six uppercase ASCII letters from `ABCDEFGHJKLMNPQRSTUVWXYZ`, excluding I/O; example `KQMPTR`. Use the same format for public and private rooms |
 | Code entry | Trim surrounding whitespace and uppercase ASCII a–z; require exactly six allowed letters. Accept ` kqmptr `; reject digits, internal spaces, missing letters, and other characters with visible feedback |
-| Generation | Server generates random candidates and checks its live code registry. Collision retry tuning remains Proposed below; failure must not create an empty room or membership |
+| Generation | Server generates random candidates and checks its live code registry. [Approved allocation tuning](#approved-code-allocation-tuning) allows at most 16 candidates total; failure must not create an empty room or membership |
 | Identity | A code maps to one server-issued UUID room identity. Nicknames, characters, and codes are not room IDs |
 | Stability | Assign once at room creation. Joins/leaves, visibility/map changes, countdown, gameplay, and results do not change that room's code |
 | Admission lifetime | Code joins work only while the room is waiting/counting down, before the deadline, with an unreserved slot available. Playing/results rooms keep their identity but are closed to admission |
@@ -235,12 +239,46 @@ Planned checks, not tests already run:
 - Repeated rooms/restarts leave bounded lookup state. Replay contains no code-entry
   or network side effects, and approved room cleanup removes its code mapping.
 
-## Proposed allocation tuning
+<a id="proposed-allocation-tuning"></a>
 
-**Decision status:** Proposed; numeric resource/creation-failure tuning is not
-approved by the codes-only scope choice. Start with at most 16 generation attempts
-per creation, then return a retryable failure without partial state. Agree this
-with the eventual room/request budgets and test forced collisions during setup.
+## Approved code allocation tuning
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
+**Decision status:** Approved.
+**Implementation status:** Not started; allocation/race/failure checks pending.
+
+**Approved decision:** Try at most 16 random code candidates per room creation:
+one initial candidate and up to 15 additional candidates. Use the Approved
+six-letter alphabet and live-code uniqueness policy; reject the previous room's
+code when creating its rematch, even if that old mapping was removed.
+
+Check eligibility and claim the candidate in the serialized room-creation
+operation. Two concurrent creations cannot both acquire the same code. Create
+the room, registry entry, Host/member claims, and timers as one successful
+operation; collision/exhaustion leaves existing rooms and memberships unchanged.
+Do not overwrite an occupied mapping or leave a partial empty room behind.
+
+If all 16 candidates are unavailable, return a temporary creation failure and
+let the player explicitly try again. A failed rematch creation/transfer preserves
+the old results membership, local result, and replay. Apply Approved request-ID
+deduplication so a repeated request does not start another allocation or room.
+Wire error names/fields and exact UI wording remain schema/presentation decisions.
+
+**Reason and impact:** The registry guarantees uniqueness; random generation
+alone cannot do so. A finite attempt cap bounds each creation operation and gives
+it a defined failure path. Sixteen is an initial tuning choice, not a measured
+capacity limit. Room creation rates, maximum live rooms, request/cache budgets,
+and general resource/abuse limits remain Open; this decision settles only
+allocation attempts and clean failure.
+
+**Proposed owner:** Hussain for allocation/room creation. **Reviewers:** Bader and
+Qasim; coding assignments remain Proposed. **Dependencies:** Approved code format,
+rematch/transfer policy, request duplicate handling, agreed failure schemas, and
+server setup. **Acceptance when implemented; checks pending:** Force 15 rejected
+candidates followed by a valid 16th and verify success; force 16 rejections and
+verify failure with no 17th attempt or leaked room/member/timer. Race identical
+candidates, reject an excluded rematch code, repeat the same request, and verify
+the registry and old membership/results remain correct.
 
 ## Approved host controls
 

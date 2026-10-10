@@ -1,0 +1,25 @@
+{
+  "name": "bombing-bad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A multiplayer Bomberman-style browser game built with Rel3c and DOM rendering",
+  "type": "module",
+  "engines": {
+    "node": "24.x",
+    "npm": "11.16.0"
+  },
+  "packageManager": "npm@11.16.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "Rel3c": "git+https://github.com/l3acler/Rel3c.git#c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "vite": "8.3.4"
+  }
+}

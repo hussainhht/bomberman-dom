@@ -27,6 +27,8 @@ Match commands additionally include `matchId`. The connection supplies identity
 and room membership; these are not trusted payload fields.
 The examples below use the Approved `req_N` / `chat_N` identifiers in [CONVENTIONS.md](CONVENTIONS.md);
 event-specific payload and response schemas remain Proposed/Open.
+The separate [client size cap](INTERFACES.md#client-request-size-recommendation)
+is Approved; it includes the serialized envelope/context/payload, not just text content.
 
 ### Join and chat
 
@@ -131,7 +133,8 @@ do not change priority. Controls are WASD/arrows and Space, with one bomb reques
 per fresh press. See [GAME_RULES.md](../product/GAME_RULES.md#4-approved-movement-and-controls).
 Delivery timing, stale-input stopping, and keyboard fallback are Approved in
 [the movement-delivery policy](TIMING.md#approved-movement-delivery). Exact
-payload fields and input sequence allocation/order remain Open.
+payload fields remain Proposed; input sequence allocation/order is
+[Approved separately](TIMING.md#input-ordering-and-confirmation-recommendation).
 
 ```json
 {
@@ -139,15 +142,17 @@ payload fields and input sequence allocation/order remain Open.
   "type": "player:bomb",
   "requestId": "req_4",
   "matchId": "match_44444444-4444-4444-8444-444444444444",
-  "payload": { "inputSeq": 2 }
+  "payload": {}
 }
 ```
 
 The server resolves the bomb's cell, fuse, owner, range, and capacity from the
 approved GAME_RULES.md settings and authoritative state, including range captured
 at placement. Bomb placement is one request per press; repeat-key behavior must
-not place extra bombs accidentally. Proposal: ignore duplicate/older `inputSeq`
-values without applying them twice, and preserve accepted input order.
+not place extra bombs accidentally. The [Approved input-ordering policy](TIMING.md#input-ordering-and-confirmation-recommendation)
+uses movement-only `inputSeq`; bombs instead use the Approved connection-scoped
+request-ID duplicate contract. This separation is Approved, with outcome schemas
+and exact fields still pending; the empty payload is illustrative.
 
 ## 4. Server messages for joining, waiting, and chat
 
@@ -257,7 +262,11 @@ Measure bandwidth, capture size, and browser work during integration; a later
 switch to partial updates needs a separately reviewed contract. Keyed DOM entities still keep stable nodes;
 a complete snapshot does not mean rebuilding the arena.
 
-`game:start` contains the map/configuration and initial state. The following is
+`game:start` contains the map/configuration and initial state. Initial configuration
+must communicate the [Approved 300,000-ms match limit](../product/GAME_RULES.md#approved-five-minute-match-limit)
+starting at arena time 0, for shared HUD timing and replay. The limit field name
+and final-outcome reason schema remain Proposed/Open; the illustrative fixture
+below still needs those fields agreed before integration. The following is
 a small illustrative fixture, not an approved playable layout, balance choice,
 character-assignment policy, or permission to start with two players.
 The gameplay values, including the speed baseline, match approved initial
@@ -324,17 +333,19 @@ names still need review. Schema and version identifiers are illustrative.
 Each wall string is one map row: `#` means fixed wall and `.` means non-wall
 terrain; blocks are separate. Server-generated blocks and distinct starts are
 sent explicitly. Clients do not regenerate them. Live play and replay retain the
-same map/appearance IDs. Candidate setting IDs are `super_meth_lab` and
-`desert_rv`; remaining character IDs are `mike`, `hank`, and `gus_fring`.
+same map/appearance IDs. All five character IDs and both setting IDs are
+[Approved catalog values](CONVENTIONS.md#approved-shared-character-map-and-power-up-ids);
+the fields and entity shapes carrying them remain Proposed.
 Character selection/no room duplicates are approved in ASSETS.md section 8.
 Host map-choice authority and defaults/countdown-start lock are Approved. Exact
-wall layouts and RV placement/collision remain pending. Visible identity uses
+wall layouts and RV display placement/export remain pending; the non-interactive
+outside-grid RV role is Approved. Visible identity uses
 unique nicknames/distinct characters and a separate Host label; numeric badges
 and their allocation rules have been removed. Each selected map's fixed walls and generated
 blocks must be included in initial match data for consistent live display/replay.
 [GAME_RULES.md section 9](../product/GAME_RULES.md#9-map-selection-and-rv-decisions)
 records Approved host choice of either setting, new/rematch defaults and
-countdown-start lock, and the separate outside-grid decorative RV proposal. Room setting
+countdown-start lock, and the Approved outside-grid decorative RV role. Room setting
 publication/control and initial-match field names remain Open schemas,
 independent of the approved selection authority.
 
@@ -380,8 +391,10 @@ These are separate examples, not simultaneous entities or a complete blast
 calculation. The example times use the approved 3,000 ms fuse and 500 ms flame
 lifetime; the schema remains proposed. The server supplies actual blast cells
 under the approved blocking/chain-reaction rules; clients only display them.
-Pickup kinds are proposed as `bomb_capacity`, `flame_range`, and `speed`, mapped
-to the confirmed appearances in ASSETS.md. Random drops/pickups have one server
+Pickup type values `bomb_capacity`, `flame_range`, and `speed` are
+[Approved](CONVENTIONS.md#approved-shared-character-map-and-power-up-ids), mapped
+to the confirmed appearances in ASSETS.md; the `kind` field/entity schema remains
+Proposed. Random drops/pickups have one server
 result; browser animation cannot change damage or pickup timing.
 
 Non-final hits update lives and `protectedUntilMs` without teleporting the player;
@@ -397,12 +410,16 @@ uses routine snapshots every three simulation steps, extra publications
 for important changes, and ordered transition data for changes a final snapshot
 cannot represent. Schema integration and checks remain pending.
 Simulation, network, and display rates remain separate;
-[movement display](MATCH_SYNC.md#movement-display-recommendation) is Proposed.
+[movement display](MATCH_SYNC.md#movement-display-recommendation) is Approved.
 
 `game:end` uses the next match `seq` and contains a complete final `state`.
 Set its `outcome` to `{ "kind": "winner", "winnerPlayerId": "11111111-1111-4111-8111-111111111111" }`, or
 `{ "kind": "draw", "winnerPlayerId": null }` when no eligible survivors remain
-after all same-step damage/departures. Winner/draw and departure behavior are
-approved in GAME_RULES.md; these field names remain proposals. Clients never
+after all same-step damage/departures, or multiple survive at the Approved
+five-minute limit. Resolve the final step before timeout: one survivor still wins.
+Communicate the actual end match time and distinguish time-expired draws from
+zero-survivor draws without erasing surviving players/lives. Winner/draw, timeout,
+and departure behavior are approved in GAME_RULES.md; these field names and
+additional reason/config fields remain proposals. Clients never
 infer a final winner from an intermediate update. The final outcome freezes
 gameplay, including leftover bombs. Retain the final state for results/replay.

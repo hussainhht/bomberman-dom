@@ -4,10 +4,12 @@
 
 Build a 2D multiplayer Bomberman-style browser game for Bader, Qasim, and Hussain.
 Bader is the project lead and sets scope, priorities, and team decisions.
-The repository has planning documents and standalone common-contract helpers.
-It has no playable game, installed Rel3c dependency, application startup scripts,
-or complete protocol implementation. Inspect the current tree before assuming
-this description is still accurate. Exact dependency pins remain setup work.
+The repository has planning documents, standalone common-contract helpers, and a
+minimal Git-pinned Rel3c/Vite browser shell with startup/build/test scripts.
+It has no playable game, Node application server, or complete protocol implementation.
+Inspect the current tree before assuming this description is still accurate.
+The server transport dependency/configuration exists; application server startup
+and integrated runtime/browser qualification remain setup work.
 
 ## Read for the task and resolve authority
 
@@ -64,7 +66,7 @@ this description is still accurate. Exact dependency pins remain setup work.
 - Inspect the selected dependency's public guide and exports before naming APIs.
   Do not invent React-like methods. Install through npm from
   [Rel3c's Git repository](https://github.com/l3acler/Rel3c) at an exact commit;
-  record SHA and lockfile. Its current package identifier is mini-framework;
+  record SHA and lockfile. Its current package identifier is Rel3c;
   verify the supported public entry. The optional sibling ../mini-framework
   checkout is a reference, not a portable dependency.
 - Use the supported public entry. Never import runtime internals, mutate committed
@@ -96,7 +98,12 @@ this description is still accurate. Exact dependency pins remain setup work.
 - Network publication is Approved in MATCH_SYNC.md: routine full snapshots every
   three simulation steps (20/s), extra publications for important changes, one
   publication per completed step at most, and preserved short-lived effects.
-  Numeric tuning is unverified; movement smoothing/prediction remains Proposed.
+  Numeric tuning is unverified. Movement-only local prediction/reconciliation and
+  remote interpolation are also Approved in MATCH_SYNC.md; keep display history
+  outside replay, honor corrections and lifecycle cleanup, and verify jitter/control
+  feel. Input ordering/confirmation is also Approved in TIMING.md: movement-only
+  per-context counters and settled/effective movement in snapshots; bombs retain
+  separate request-ID handling. Clock alignment is also Approved in TIMING.md.
 - The Approved JavaScript ES-module/Node.js 24, ws/native WebSocket, Vite/npm,
   Git-pinned Rel3c, and Node test-runner setup needs no evaluator permission.
   Exact pins, real configuration, and Chrome/Firefox/Node 24 qualification remain work.

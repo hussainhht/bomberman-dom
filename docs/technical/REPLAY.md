@@ -1,6 +1,6 @@
 # Rel3c state, capture, and replay boundary
 
-**Decision status:** Basic replay scope and state boundary are Approved; capture budget/schema and framework integration details remain Open.
+**Decision status:** Basic replay scope/state boundary are Approved; compact capture, resource limits, and partial-prefix playback are Proposed. Capture schemas and framework integration details remain Open.
 **Implementation status:** Not started; offline/browser/performance checks pending.
 **Owner:** Bader. **Reviewers:** Qasim and Hussain.
 
@@ -11,6 +11,7 @@ owns missing-history handling and publication completeness.
 Contents:
 
 - [8. Rel3c application and replay boundary](#8-rel3c-application-and-replay-boundary)
+- [Replay capture limits recommendation](#replay-capture-limits-recommendation)
 
 ## 8. Rel3c application and replay boundary
 
@@ -24,6 +25,10 @@ inspect the chosen version's guide/exports before naming or implementing APIs.
 Bader's confirmed basic replay captures initial match data plus authoritative
 updates and the final state with their match times/order. Keep chat, local screen
 controls, socket effects, and connection errors outside the match recording.
+The [Approved movement display policy](MATCH_SYNC.md#movement-display-recommendation)
+also keeps local prediction/history/offsets and live interpolation queues outside
+capture. Playback uses confirmed match time/state, with no local prediction or
+extra live network buffer.
 Record protocol/rules versions, the pinned framework version, and capture status
 (`complete` or `incomplete`, with a reason). A complete capture needs the start,
 contiguous update order, final result, and no recording-limit loss; also verify
@@ -36,3 +41,158 @@ the replay app's suppressed handlers. Check recording limits explicitly; the
 default rolling history can evict the beginning. Preserve only the latest
 completed match in the current browser session. Storage/sharing, seeking, speed
 controls, replay libraries, and chat playback are outside initial scope.
+
+### Replay capture limits recommendation
+
+**Prepared/revised:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+**Implementation status:** Not started; capture/offline/browser/memory checks pending.
+
+**Recommendation:** Use Rel3c's public session recorder for a match-only app whose
+synchronous actions apply compact, lossless server-confirmed changes. Record the
+initial world once and preserve every accepted publication's order, time, and
+relevant transitions. The separately [Approved five-minute gameplay limit](../product/GAME_RULES.md#approved-five-minute-match-limit)
+bounds each combat match; add no independent elapsed-time capture cutoff. If a real
+resource limit stops an otherwise valid capture, offer **Watch recorded portion**
+from the initial state to the captured end, clearly labelled as partial. Complete
+captures keep the existing **Watch replay** behavior.
+
+This revises the earlier unapproved all-or-nothing limit recommendation. Partial
+playback is a Proposed exception to the Approved complete-match access policy;
+missing-start/history-gap and incompatible-capture handling remain unchanged.
+The five-minute gameplay limit gives a bounded logical-duration workload; complete
+capture within the proposed data/action budgets still needs qualification.
+
+#### How Rel3c recording and replay work
+
+The public recorder saves an initial baseline, executed roots with action/input
+payloads and traces, periodic checkpoints, and an end snapshot. It does not
+promise automatic delta compression of repeated full-snapshot action payloads.
+`mode:'recent'` can evict the beginning; `mode:'session'` retains a contiguous prefix
+and stops at action/byte limits while live actions continue. Its captured end can
+therefore precede the actual match end.
+
+`createReplay({recording, schema, view})` restores a separate app and re-executes
+recorded roots with compatible actions, comparing traces and state/control hashes.
+It verifies reproduction of the captured endpoint, not whether the recording
+contains an entire multiplayer match. A controller reporting `complete` can mean
+it finished a limited prefix; match completeness needs our separate metadata.
+
+`step()` executes whole roots synchronously; `run()` immediately processes the
+remaining recording. Our external playback driver must pace bounded steps against
+recorded `matchTimeMs`, preserve order at equal times, and allow the browser to
+paint. Play/Pause, Restart, and Back belong to a separate live controls app, because
+normal replay-app input handlers and runtime drivers are suppressed. Restart
+creates a new controller; closing/restarting cancels the driver and disposes the
+old controller/view. There is no need to add seeking or speed controls.
+
+The framework's game example records deterministic ticks for all locally simulated
+actors. It has no authoritative network server. Our client must capture confirmed
+server data for every participant rather than replay local key presses or rerun
+server simulation from those keys.
+
+#### Proposed capture representation
+
+1. Create the match-only Rel3c app from the validated initial map, rules/config,
+   participants/appearances, and complete authoritative state at match time 0,
+   publication seq 0. Start session recording at a supported idle boundary before
+   accepting subsequent updates. Keep screen/chat/network state, local prediction,
+   input history, and live display queues outside this app's recorded state.
+2. Keep the Approved full-snapshot network protocol. After validating context,
+   sequence, and data, the client adapter compares the new authoritative snapshot
+   with the previous accepted state and supplies only changed fields, entity
+   additions/removals, and the complete ordered transition data to a synchronous
+   match action. Initial static map/config need not be repeated in each payload;
+   mutable blocks, player state, bombs, flames, pickups, and outcome must reconstruct
+   exactly. This is a Proposed local recording representation, not a switch to
+   delta messages over WebSocket or a new server replay service.
+3. Preserve each accepted publication's seq, tick, and match time, even when little
+   state changes. Retain authoritative acknowledgements/effective movement data
+   as required by the agreed state schema. Do not downsample publications, round
+   coordinates, guess missing actions, or drop effects created and removed within
+   one step. Snapshot differences alone cannot recover those effects; use the
+   separately Approved transition-publication policy.
+4. Use the same deterministic match actions for live confirmed state and replay.
+   Verify conversion/reconstruction against every full snapshot in contract
+   fixtures, including short-lived transitions and the final result. The actual
+   compact payload schema, validation, and helper signatures remain to be agreed.
+   Do not retain the full incoming snapshot inside the recorded action alongside
+   its compact changes, which would defeat the representation's purpose.
+5. Let the public recorder retain its own baseline/end/checkpoints and validated
+   format. Compact action payloads reduce repeated data; they do not eliminate
+   full-state checkpoint/hash work or establish a performance guarantee. Do not
+   edit exported graphs or introduce a parallel recorder to bypass public limits.
+
+#### Resource bounds and player-visible behavior
+
+| Proposed setting | Initial choice and meaning |
+| --- | --- |
+| Duration | Capture through the authoritative final result, including the Approved five-minute timeout at 300,000 ms. No separate recording-time cutoff. Gameplay duration does not prove capture capacity or impose a wall-clock recording timeout |
+| Recording mode | `session`: preserve the initial baseline and ordered prefix; never evict the beginning to make room for newer actions |
+| Recorded data | Initial `maxBytes: 67108864` (64 MiB), the reference API's maximum accounted canonical wire budget per capture, including baseline/end, traces, metadata, and checkpoints. This is not a total-tab heap limit |
+| Recorded work | Initial `maxActions: 100000`, the reference API's maximum charged-slot budget per capture. Nested actions and otherwise empty/time/input roots also charge slots; one publication need not equal one slot |
+| Checkpoints | Initial `keyframeInterval: 600` charged slots, subject to profiling. This reduces checkpoint frequency compared with the default 64 without adding seeking |
+| Retention | At most one current capture/partial prefix plus the previous complete recording. Only a verified complete new match replaces the previous complete recording. Release a partial prefix before starting the next match; no accumulating replay library |
+
+These numbers are tuning proposals, not measured capacity. Compact payloads do
+not remove trace/hash/checkpoint overhead or the hard action bound. Profile actual
+heap/resource growth, including the previous complete recording, live capture,
+encoding temporaries, exports/imports, and playback. Qualify demanding four-player
+captures through the full five-minute logical duration; changing to longer matches
+or chunked storage would require revisiting capacity and scope. At 60 steps/s, a
+full-length match executes 18,000 steps; actual charged slots and bytes depend on
+publications, actions/time roots, payloads, traces, and checkpoints.
+
+| Situation | Proposed player-visible and retention behavior |
+| --- | --- |
+| Start capture | Establish the validated initial baseline before later accepted updates. Mount before recording or keep the capture app headless. Missing baseline remains unavailable; integration buffering must be bounded |
+| Valid match end | Include the authoritative final result, stop at an idle boundary, and verify contiguous publications/transitions, versions, final state/time, and no limit loss. Enable Watch replay and replace the previous complete recording only when these checks pass |
+| Action/byte limit with a valid prefix | Live play, input, and network delivery continue. Preserve the usable prefix from match start; do not restart midway or pretend later live updates were captured. On results, offer Watch recorded portion with its captured duration and an explicit recording-limit explanation |
+| Partial playback | Show, for example, `Recorded first 3:20 of this 5:00 match.` Stop at the verified captured endpoint and explain that the remaining portion was not recorded. Keep the actual winner/draw on results; do not inject it or later damage into truncated playback. Offer partial playback only when a nonempty valid publication prefix exists |
+| Missing history, invalid capture, or incompatibility | Keep the Approved unavailable/incomplete policy and honest reason. This proposal does not enable partial playback after a sequence gap or missing start. Failed encoding/capture and playback divergence remain errors, not successful partial matches |
+| Previous complete recording | Preserve its actual match identity; never relabel it as the current partial match. No historical-library UI is introduced. Release a current partial prefix at next-match capture/session reset and dispose unused copies |
+| Room expiry/Leave/rematch | Follow Approved local results/replay lifetime rules. Server room expiry cannot erase locally retained data; capture a new match with fresh context/state |
+| Playback ends or closes | Dispose the controller/view and driver; release temporary decoded copies. Retain one representation of each allowed recording for Watch/Restart. Incompatibility/divergence stops playback with an explanation while results stay available |
+
+Keep capture status/reasons and actual final-match metadata outside deterministic
+recorded match state. Read recorder status and start/stop/export/clear only at
+supported idle boundaries, not inside actions, reactive reads, render, or tick
+hooks. Release the stopped app's logs after obtaining the retained representation;
+avoid holding exported strings, decoded recordings, and discarded apps together
+unnecessarily. Playback creation/import can still allocate and needs profiling.
+
+#### Reference evidence and acceptance
+
+**Framework reference inspected:** Optional local Rel3c checkout at commit
+`4f6a329f5ae7fd320e6b9fc48a07ef6994c72973`, its public
+[recording guide](https://github.com/l3acler/Rel3c/blob/4f6a329f5ae7fd320e6b9fc48a07ef6994c72973/docs/api/recording.md),
+[replay guide](https://github.com/l3acler/Rel3c/blob/4f6a329f5ae7fd320e6b9fc48a07ef6994c72973/docs/api/replay.md),
+`DOCUMENTATION.md`, game-replay example guide, and package public entry/exports.
+This is reference evidence, not selection of the production dependency pin.
+Recheck the chosen exact commit's public API before integration.
+
+**Check actually run:** A headless public-entry probe on 2026-10-10 with two allowed
+action slots and three confirmed updates verified that live state reached update
+3, session capture stopped with `action-limit` after updates 1–2, and isolated
+`step()` playback reached the recorded endpoint without divergence. This checked
+prefix replay semantics on the reference checkout with local Node.js 26.3.0; it
+did not qualify our capture format, selected Node 24, browsers, duration, or memory.
+No game implementation or replay spike/evaluation files were added.
+
+**Owner:** Bader. **Reviewers:** Qasim for state/effect completeness and Hussain for
+ordered authoritative delivery. **Dependencies:** Agreed capture/action schemas,
+Approved publication/recovery/replay policies, pinned public Rel3c integration,
+actual payload fixtures, and browser performance qualification.
+
+**Acceptance when implemented; checks pending:** Reconstruct every authoritative
+fixture publication exactly from initial state plus compact actions, including
+spawn/removal within one step. Replay representative two/four-player matches on
+both maps offline and compare map, players, bombs, flames, pickups, lives, and final
+outcome, including a five-minute timeout draw with survivors and a final-step
+winner. Force small action/byte limits: live play/results continue, valid prefixes
+remain watchable with the correct partial label/endpoint, and the previous complete
+recording retains its identity. Test missing start/update/end, capture failure,
+incompatible schema, and divergence without enabling misleading playback. Verify
+Play/Pause/Restart/Back and complete-versus-partial promotion/cleanup across matches.
+Profile busy full-five-minute captures and repeated matches, Chrome/Firefox frame intervals, p95
+encoding/application/playback work, actual memory growth, and repeated-cycle
+cleanup before validating budgets or the assignment's performance target.

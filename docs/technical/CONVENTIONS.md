@@ -1,6 +1,6 @@
 # Multiplayer conventions and common formats
 
-**Decision status:** Approved conventions below; event registry, payload fields, appearance IDs, and resource limits remain Open/Proposed.
+**Decision status:** Approved conventions and shared character/map/power-up IDs below; event registry, payload fields, and resource limits remain Open/Proposed.
 **Implementation status:** Common-envelope/value helpers implemented; session/game behavior not implemented.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
@@ -14,6 +14,7 @@ Contents:
 - [Approved message encoding and protocol version](#approved-message-encoding-and-protocol-version)
 - [Approved internal player identity lifecycle](#approved-internal-player-identity-lifecycle)
 - [Approved player, room, match, and entity ID formats](#approved-player-room-match-and-entity-id-formats)
+- [Approved shared character, map, and power-up IDs](#approved-shared-character-map-and-power-up-ids)
 - [Approved coordinate units and anchors](#approved-coordinate-units-and-anchors)
 - [Approved request and chat identifiers](#approved-request-and-chat-identifiers)
 - [Approved request duplicate handling](#approved-request-duplicate-handling)
@@ -49,13 +50,13 @@ conventions to agree; each linked section records its decision status.
 | --- | --- | --- |
 | Encoding/version | Approved on 2026-10-10: [one JSON object per WebSocket text message](#approved-message-encoding-and-protocol-version), required version 1/type/object payload, validation before dispatch, incompatible-version refresh notice, and invalid-message feedback for malformed versions | All three |
 | ID details | Approved on 2026-10-10: [UUID v4 player/room/match IDs](#approved-player-room-match-and-entity-id-formats), `room_`/`match_` prefixes, and per-match numbered bomb/flame/pickup IDs, stable and never reused within a match. Internal player lifetime/manual fresh joins and request/chat IDs are Approved; automatic recovery/session restoration is deferred under LOBBIES.md's Approved manual recovery policy | All three |
-| Identity/appearance | `playerId` identifies a participant; `characterId` identifies artwork. [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection) approves automatic free-character assignment, optional lobby/countdown selection, no room duplicates, and match-start lock. Appearance IDs and selection request/update schemas remain open | Bader + Hussain |
+| Identity/appearance | `playerId` identifies a participant; `characterId` identifies artwork. [Shared catalog values](#approved-shared-character-map-and-power-up-ids) are Approved. [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection) approves automatic free-character assignment, optional lobby/countdown selection, no room duplicates, and match-start lock. Selection request/update schemas remain Open | Bader + Hussain |
 | Coordinate units and anchors | Approved by Bader on 2026-10-10: [tile units and collision-body centers](#approved-coordinate-units-and-anchors), integer map/entity cells, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors | Bader + Qasim; Hussain reviews delivery |
 | Match time origin | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): finite logical milliseconds since initial match state at 0, allowing fractions; integer tick counts completed steps; reset only for a new match | All three |
-| Lobby clock | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): monotonic server-process milliseconds for session deadlines; local-to-server synchronization algorithm remains Open | Bader + Hussain |
-| Requests | Approved by Bader on 2026-10-10: [connection-scoped numbered request IDs and room-scoped chat IDs](#approved-request-and-chat-identifiers), duplicate/stale request handling, and history/live chat deduplication. Input sequencing, schemas, and numeric cache budgets remain Open | Bader + Hussain |
+| Lobby clock | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): monotonic server-process milliseconds for session deadlines; browser alignment is also [Approved in TIMING.md](TIMING.md#browser-clock-alignment-recommendation), with schemas/implementation/accuracy checks pending | Bader + Hussain |
+| Requests | Approved by Bader on 2026-10-10: [connection-scoped numbered request IDs and room-scoped chat IDs](#approved-request-and-chat-identifiers), duplicate/stale request handling, and history/live chat deduplication. Input sequencing is [Approved in TIMING.md](TIMING.md#input-ordering-and-confirmation-recommendation); [completed-result retention is Proposed](#completed-request-result-retention-recommendation), while schemas and other numeric resource budgets remain Open | Bader + Hussain |
 | Match ordering | Approved by Bader on 2026-10-10: [shared consecutive seq and full-snapshot recovery](MATCH_SYNC.md#approved-match-update-ordering-and-snapshot-recovery), duplicate/stale handling, same-connection live recovery, and incomplete replay after gaps. Schemas, extra event names, and recovery budgets remain Open | All three |
-| Room ordering | `revision` increases for each published room state; chat has separate server-issued message IDs; neither consumes match `seq` | Hussain |
+| Room ordering | Approved by Bader on 2026-10-10: [room revisions](MATCH_SYNC.md#room-update-revision-recommendation), server-owned counter for changed full room snapshots, newer-only application, private resend reuse, and separate chat/match streams; schemas/implementation/checks pending | Hussain |
 | Data values | Plain JSON data only; finite numbers, explicit `null` where unavailable, keyed objects for entities | All three |
 
 Under the Approved tile units, `{ "x": 1.5, "y": 1.5 }` is the center of the
@@ -120,7 +121,7 @@ Illustrative message using the existing chat request draft:
 ```
 
 This approval settles encoding, common fields, and version compatibility only.
-The example's `requestId` allocation/lifetime is separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload);
+The example's `requestId` allocation/lifetime is separately [Approved below](#approved-request-and-chat-identifiers);
 acknowledgement details remain Open. Encoding approval does not approve all
 existing payload examples, extra event names,
 entity/appearance IDs, sequence fields, clock origins, snapshot publication,
@@ -241,7 +242,8 @@ entity type at 1 for a fresh match and advance after an authoritative entity is
 created. Removed IDs stay retired for the rest of that match. Counters must not
 wrap, decrease, or reset during play. A rejected intention creates no entity and
 consumes no number. Duplicate requests follow the Approved request-ID contract;
-input sequence scope is still Open. Neither is inferred from an entity counter.
+input sequence scope is separately [Approved in TIMING.md](TIMING.md#input-ordering-and-confirmation-recommendation).
+Neither is inferred from an entity counter.
 
 Creation order must be deterministic and part of the agreed rule contract.
 Counters belong to serializable rule state; equal supplied initial state and
@@ -294,6 +296,52 @@ shareable lobby code continues to be a separate approved lookup mechanism.
 - A rematch uses a fresh match UUID and fresh entity counters; delayed old-match
   data cannot move/remove its entities. Compare separate live clients and offline
   replay, including playback restart and completed-room cleanup.
+
+### Approved shared character, map, and power-up IDs
+
+**Decision status:** Approved by Bader on 2026-10-10.
+**Implementation status:** Not started; shared catalog, validators, assets, and integration checks pending.
+
+Use these exact, case-sensitive lowercase values in server state, agreed message
+schemas, frontend asset lookup, fixtures, and replay. They identify a character
+appearance, playable map setting, or upgrade type; player UUIDs and per-match
+pickup entity IDs still identify individual participants and spawned items.
+
+| Group | Approved IDs |
+| --- | --- |
+| Characters | `walter_white`, `jesse_s1`, `mike`, `hank`, `gus_fring` |
+| Playable maps | `super_meth_lab`, `desert_rv` |
+| Power-up types | `bomb_capacity`, `flame_range`, `speed` |
+
+Keep one browser/Node-compatible shared catalog for these values and reuse it in
+validation and asset mapping. The catalog is planned, not implemented. The server
+rejects unknown selection/type values before changing authoritative state; known
+values still need membership, phase, availability, and gameplay validation.
+Exact selection fields, event names, error responses, and entity schemas remain
+Open/Proposed in [MESSAGES.md](MESSAGES.md).
+
+Map approved IDs to trusted asset records; wire data never supplies an arbitrary
+image path. Display labels and artwork may change without renaming an ID.
+Power-up IDs describe gameplay effects, so replacing pickup artwork preserves
+the same upgrade type. Match capture preserves these IDs for offline replay.
+Los Pollos Hermanos is the approved lobby setting, not a third playable map;
+this decision assigns no additional lobby, scenery, or bonus-item IDs.
+
+**Reason and impact:** All three implementations share the same ten values;
+artwork changes cannot silently alter identity or upgrade semantics. This
+approval does not settle message schemas or implement gameplay/asset delivery.
+
+**Proposed implementation owner:** Bader for the shared catalog and frontend/replay
+mapping. **Reviewers:** Hussain for room/selection validation and Qasim for map and
+upgrade types; coding assignments remain Proposed. **Dependencies:** Approved
+roster, maps, upgrade effects, and export paths; agreed schemas before integration.
+
+**Acceptance when implemented; checks pending:** The browser, server, and fixtures
+import one catalog; every approved value maps to the intended asset/effect.
+Reject unknown values and case variants such as `Walter_White`. Verify selections
+still obey availability/phase rules, and live play/offline replay preserve the
+same IDs even when labels or asset files change. Missing artwork does not change
+the server's selected ID or the pickup's gameplay effect.
 
 ### Approved coordinate units and anchors
 
@@ -435,6 +483,59 @@ held-direction refresh gets a new request ID; replaying an old request cannot
 keep a character moving. Different connections may both use `req_8` safely,
 because identity comes from the connection rather than the request string.
 
+### Completed request-result retention recommendation
+
+**Prepared:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+**Implementation status:** Not started; expiry/eviction/transport checks pending.
+
+**Recommendation:** Keep at most 256 completed request records per connection,
+each for less than 30,000 ms after completion. Discard a completed record when
+either its time limit expires or newer completions exceed the count limit.
+This tunes the Approved duplicate-handling policy; it does not add automatic
+retries or change request IDs, movement refresh, or gameplay authority.
+
+| Boundary | Proposed behavior |
+| --- | --- |
+| Retained record | Preserve the request ID, normalized original meaning, and original completed success/rejection outcome. A request without a response still needs a completed marker to prevent repeated side effects |
+| Count limit | Count all completed records, including rejected requests and requests without responses. When adding a completion would exceed 256, evict the oldest completion first; duplicate access never changes eviction order |
+| Time limit | Start the 30,000-ms retention period when the operation completes, using the Approved server-process monotonic clock. At an age of exactly 30,000 ms the record is expired. Duplicate access never renews its lifetime |
+| Expiry enforcement | Check age before using a cached result; remove expired records during completion/lookup and periodic server maintenance. Expiry continues through lobby, match, and results phases independently of logical match time |
+| Pending operations | Keep registration while an operation is pending; do not evict it under this completed-record count or lifetime. Matching duplicates attach to that operation without dispatching it again. Pending-work limits and operation timeouts need separate decisions |
+| After eviction | Keep the connection's greatest-seen request counter. An old ID remains stale and can never execute again; return the agreed unavailable-result feedback when that event has a response, otherwise discard it |
+| Connection lifetime | Retain records and the greatest-seen counter across healthy room transfers/rematches. Release them when the connection closes; a fresh connection starts its separate ID domain |
+
+For example, `req_8` places one bomb. A matching duplicate while its completed
+record remains available gets the original outcome. After expiry or count
+eviction it cannot place another bomb, even though its original acknowledgement
+is no longer available. A duplicate with changed content is rejected while its
+record exists; after eviction it is rejected/discarded as stale without needing
+the original content. Existing context checks keep old outcomes from changing
+a newer room or screen.
+
+**Reason and tradeoff:** A short, bounded recent history supports duplicate
+handling without accumulating every movement refresh over a whole session.
+Thirty seconds gives recent outcomes time to be retrieved; 256 records limits
+growth on active connections. Busy traffic can reach the count limit sooner,
+so this does not promise 30 seconds of result availability. These are proposed
+initial tuning values, not measured capacity. Record count alone is not a byte
+or total-memory bound: response sizes, pending work, rates, slow-client queues,
+and connection/room capacity remain Open and need separate limits.
+
+**Proposed owner:** Hussain for registration/cache cleanup. **Reviewers:** Bader
+for browser outcome handling and Qasim for one gameplay execution. Coding
+ownership remains Proposed. **Dependencies:** Approved request semantics/clock
+origins, agreed outcome schemas, separate pending-work/resource limits, and
+implemented transport. No cache or transport implementation is added here.
+
+**Acceptance when implemented; checks pending:** Use supplied time to check a
+duplicate just before and exactly at 30,000 ms; prove duplicate access never
+extends expiry. Complete 257 requests and verify the first record is evicted
+and its ID cannot run again. Check pending duplicates, success/rejection/no-response
+records, interleaved completion order, healthy-rematch retention, fresh-connection
+reset, and unchanged movement freshness/chat allowance. Verify one bomb/chat/join
+side effect both before and after eviction. Profile retained bytes and cleanup;
+no resource or availability guarantee has been verified.
+
 ### Approved chat history and live delivery
 
 Merge retained history and live chat by `(roomId, messageId)` and display each
@@ -456,7 +557,8 @@ counters/history; Bader for browser allocation, pending UI, and chat merge;
 Qasim for verifying game rules receive one accepted operation. **Reviewers:** All
 three. **Dependencies:** Exact event/acknowledgement/error schemas, input sequencing,
 bounded result-cache size/lifetime and pending-operation limit, rate limits, setup,
-and server publication. Numeric cache budgets and extra events remain Open;
+and server publication. [Completed-result retention is Proposed](#completed-request-result-retention-recommendation);
+other numeric cache budgets and extra events remain Open;
 this decision is not a guarantee of exactly-once delivery across server restart.
 
 **Acceptance when implemented; checks pending:** Duplicate a pending and completed

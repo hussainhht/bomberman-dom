@@ -2,8 +2,8 @@
 
 **Decision status:** Mixed — Approved theme/designs/sprite owners and Bader's
 supplied UI/art direction, export/animation contract, character selection,
-Los Pollos Hermanos lobby, and RV departure;
-Proposed/Open reference, exact wall layouts/RV role, viewport, and remaining display details.
+Los Pollos Hermanos lobby, RV departure, and desert RV scenery role;
+Proposed/Open reference, exact wall layouts, viewport, and remaining display details.
 **Implementation status:** Not started; verification pending.
 No artwork has been sourced/generated, delivered, or integrated.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
@@ -21,7 +21,8 @@ composition with top HUD, three hearts, and the three confirmed pickups. This
 checklist tracks production and source records. Section 7 defines the approved
 export dimensions and animation set, and section 8 defines character selection.
 Character references, minimum
-viewport/scaling, other HUD icon sizes, and the RV export still need agreement.
+viewport/scaling have a [Proposed recommendation](STYLE_GUIDE.md#viewport-and-scaling-recommendation);
+other HUD icon sizes and the RV export still need agreement.
 
 ## 1. Who prepares what
 
@@ -67,9 +68,9 @@ directions on 2026-10-10 in
 [GAME_RULES.md](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
 The lab uses regular pillars/narrower corridors as its direction; the desert uses
 staggered obstacle groups/more open routes. Host map choice and initial
-defaults/countdown-start lock are Approved; an outside-grid non-interactive RV is Proposed in
+defaults/countdown-start lock and the outside-grid non-interactive RV role are Approved in
 [GAME_RULES.md section 9](../product/GAME_RULES.md#9-map-selection-and-rv-decisions);
-the RV role awaits approval. [Exact wall grids](../product/GAME_RULES.md#11-exact-wall-layout-recommendation)
+[Exact wall grids](../product/GAME_RULES.md#11-exact-wall-layout-recommendation)
 are now proposed for review; approval and gameplay checks remain pending.
 RV display placement/export remain open.
 Qasim implements the agreed layouts/collision rules; Hussain prepares matching artwork. Each map
@@ -85,8 +86,8 @@ at their assigned corners in the host-selected combat map. This is the common
 lobby for both destinations, not another 13 × 11 combat arena.
 
 Follow [LOBBIES.md](../product/LOBBIES.md#approved-los-pollos-hermanos-lobby-and-rv-departure)
-for the approved experience, free walking, and automatic boarding; exact timing
-is still Proposed. Hussain sources/generates
+for the approved experience, free walking, automatic boarding, and departure
+during the final 3,000 ms of countdown. Hussain sources/generates
 the environment and RV; Bader reuses the five approved character idle/walk sets;
 Qasim supplies map-choice/lobby interface icons. Keep code, destination, names,
 chat, player count, and countdown as DOM text/UI rather than baked artwork.
@@ -96,7 +97,7 @@ departure direction, frame box/anchors, and viewport fit with a small sample.
 Those exact dimensions/layout details are Open. Start with static PNG environment/
 RV art plus character walks and DOM vehicle translation; extra wheel or boarding
 frames are optional polish. The RV departure is required for both maps; a static
-RV's possible desert-arena collision/scenery role remains a separate proposal.
+desert-arena RV is separately Approved as non-interactive outside-grid scenery.
 
 ### Power-ups — Qasim
 
@@ -127,8 +128,8 @@ choices are identified below. Bader supplied the style/palette/UI direction on 2
 | Character selection/assignment, duplicate policy, and player identity markers | Section 8 approved on 2026-10-10: automatic free-character assignment plus optional lobby/countdown selection and no room duplicates; roster and nickname/character identity with a separate Host label Approved; P1–P4 badges removed in GAME_RULES.md section 8 |
 | Remaining outfit details and character references | To agree without replacing the confirmed appearances |
 | Shared map rules and distinct layout direction | Approved on 2026-10-10 in GAME_RULES.md section 7; grid size is separate from tile pixel/source size |
-| Exact wall layouts, map use, decoration, and RV placement/collision | GAME_RULES.md section 9 records Approved host map choice/defaults/countdown-start lock; outside-grid decorative RV remains Proposed. Exact walls, RV display placement/export, and other decoration remain Open; preserve approved starting areas |
-| Tile display size, source resolution, scale, and character size within a tile | Section 7's frame sizes and ground anchors approved on 2026-10-10; minimum viewport/scaling, other HUD icon sizes, and RV dimensions remain open |
+| Exact wall layouts, map use, decoration, and RV display/export | GAME_RULES.md section 9 records Approved host map choice/defaults/countdown-start lock and outside-grid non-interactive RV scenery. Exact walls are Proposed; RV display placement/export and other decoration remain Open; preserve approved starting areas |
+| Tile display size, source resolution, scale, and character size within a tile | Section 7's frame sizes and ground anchors approved on 2026-10-10; minimum viewport/scaling have a [Proposed fit policy](STYLE_GUIDE.md#viewport-and-scaling-recommendation); other HUD icon sizes and RV dimensions remain Open |
 | Transparency, file formats, naming, sprite-sheet layout, and animation timing | [Section 7's export/animation contract](#7-approved-export-and-animation-contract) approved on 2026-10-10; preparation and browser checks pending |
 | Required character directions/states and bomb/explosion frames | Approved in section 7: four logical directions, static idle, two-frame walk, static bombs/pickups, and two-frame flame cells |
 
@@ -155,7 +156,7 @@ until the team records kickoff and available hours. Use placeholders for coding.
 | Super meth lab tiles | Hussain | Floor, walls, and blocks align without gaps and remain distinguishable | Not started |
 | Desert tiles and cooking RV | Hussain | Floor, walls, blocks, and RV fit the agreed layout; decoration and collision behavior are consistent | Not started |
 | Los Pollos Hermanos lobby environment | Hussain | Matching sourced/AI-generated restaurant/gathering scenery; exact dimensions/format record and layout agreed before export; all four avatars, controls, and boarding routes readable | Not started |
-| Lobby RV/boarding scene | Hussain; Bader reviews integration | Static alpha PNG body/door layering and recorded anchors fit the scene; approved character walk sheets enter the RV, vehicle departs via DOM translation, then arena spawn follows server start; timing still Proposed | Not started |
+| Lobby RV/boarding scene | Hussain; Bader reviews integration | Static alpha PNG body/door layering and recorded anchors fit the scene; approved character walk sheets enter the RV, vehicle departs via DOM translation, then arena spawn follows server start; final-3,000-ms departure timing Approved; artwork and integration checks pending | Not started |
 | Placed bomb | Qasim | Easy to see against floor tiles; agreed optional frames align | Not started |
 | Explosion cells | Qasim | Approved two-frame diamond sprite covers each hazardous cell and clearly shows danger; no separate ray/end sheets initially | Not started |
 | Bomb with small meth piece, blue meth, chili powder meth | Qasim | Bomb-capacity, speed, and flame-range pickups match their confirmed appearances and are distinguishable at game display size | Not started |
@@ -226,9 +227,10 @@ asymmetric characters to fabricate directions.
 
 At nominal scale, one source pixel maps to one CSS pixel and floor tiles are
 64 × 32. Apply the same display scale to the whole arena: prefer integer upscales
-with pixelated image rendering. Minimum viewport, device-pixel-ratio checks, and
-any small-screen downscale policy remain Open; do not promise readability at an
-untested fractional scale or silently crop the arena to preserve native size.
+with pixelated image rendering. The [Proposed viewport/fit policy](STYLE_GUIDE.md#viewport-and-scaling-recommendation)
+would permit fractional fit, including a 0.8× minimum target, subject to actual
+readability/alignment review. Approval and device-pixel-ratio/browser checks remain
+pending; do not claim untested fractional-scale readability or crop the arena.
 
 An **anchor** is a pixel offset from a frame's upper-left to the point that lands
 on the entity's projected ground position. Player anchors are between the feet;
@@ -246,7 +248,7 @@ Anchor/box dimensions control artwork placement, not authoritative collision.
 | HUD portrait | 32 × 32 px | Not a ground sprite | One static portrait for each confirmed character |
 | Heart / empty heart | 16 × 16 px | Not a ground sprite | One full and one empty-heart image; three HUD slots |
 | Other HUD icons | 16 × 16 or 32 × 32 px | Not a ground sprite | Select size in the asset record before production; static initially |
-| Cooking RV / lobby environment | Separate images | Record after scene/size review | Static PNG sources initially; lobby vehicle movement uses DOM translation and approved character sheets. Export boxes/anchors remain Open pending lobby layout, arena role, and overhang checks |
+| Cooking RV / lobby environment | Separate images | Record after scene/size review | Static PNG sources initially; lobby vehicle movement uses DOM translation and approved character sheets. Arena RV is Approved outside-grid scenery; export boxes/anchors remain Open pending lobby layout, viewport, and overhang checks |
 
 These are approved prepared runtime sizes, not a requirement that an AI tool
 generate perfectly sized frames directly. Find/generate matching source images,
@@ -299,8 +301,9 @@ public/assets/powerups/{bomb_capacity.png,speed.png,flame_range.png}
 public/assets/ui/{heart_full.png,heart_empty.png}
 ```
 
-Use the same player layout for the other four roster members. File slugs are
-approved asset organization names, not approval of protocol appearance IDs. Keep
+Use the same player layout for the other four roster members. The five character,
+two map, and three power-up IDs are [Approved shared catalog values](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids).
+Use those IDs for asset lookup; message field names remain Proposed/Open. Keep
 source/prompt/license records in section 6; put dimensions/anchor/direction order
 and timing in a small asset metadata record, with one agreed asset-format version.
 The character metadata record uses this shape and initial values:
@@ -362,9 +365,10 @@ setting, a bomb, flame, all three pickups, portrait, and hearts together. Check:
   alone does not establish the 60 FPS/no-frame-drop requirement.
 
 No checks above have run. Approval establishes the production contract, not
-delivered artwork or measured performance. Minimum viewport/scaling, other HUD
-icon sizes, fonts, and RV export remain Open. Character selection is Approved
-in section 8; map use/RV role are Proposed in GAME_RULES.md section 9.
+delivered artwork or measured performance. Minimum viewport/scaling are Proposed
+in STYLE_GUIDE.md; other HUD icon sizes, fonts, and RV export remain Open. Character selection is Approved
+in section 8; map choice/defaults/lock and the RV scenery role are Approved in
+GAME_RULES.md section 9; exact wall layouts remain Proposed in section 11.
 
 ## 8. Approved character selection
 
@@ -386,7 +390,7 @@ there is no need for a separate readiness step or forced character swap.
 Bader handles the lobby chooser, portraits, live view, and replay mapping.
 **Reviewers:** Qasim and both implementation owners. **Dependencies:** The
 approved roster/export contract, room admission and transition rules, and agreed
-appearance IDs, request/response schemas, and Rel3c public bindings. Coding
+shared catalog IDs, request/response schemas, and Rel3c public bindings. Coding
 ownership and wire details remain proposed/open.
 
 ### Joining and choosing
@@ -439,8 +443,10 @@ room capacity, inherited visibility, and start timers unchanged.
 
 **Impact:** Add a small five-choice lobby component and server-owned appearance
 assignment; no character abilities, extra slots, extra selection screen, readiness
-system, or character changes during play. Exact appearance IDs and message names,
-acknowledgements, and errors must still be agreed in INTERFACES.md before integration.
+system, or character changes during play. Appearance IDs are
+[Approved](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids);
+message names, acknowledgements, and errors must still be agreed in
+MESSAGES.md before integration.
 
 ### Acceptance checks to run when implemented
 

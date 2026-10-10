@@ -1,7 +1,9 @@
 # Executable common contracts and event-schema handoff
 
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
-**Implementation status:** Common helpers and fixtures implemented; event schemas, authorization, transport, and game integration not started.
+**Implementation status:** Common helpers and fixtures implemented; a separate
+WebSocket configuration factory has isolated transport checks. Event schemas,
+authorization, application server startup, and game integration are not started.
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
 
@@ -35,6 +37,10 @@ membership/phase, map bounds, resource limits, or shared sequence progression.
 Its tests explicitly show that an unknown event or spoofed lives can pass common
 preflight: the later event/context validators must reject them before mutation.
 Byte/rate budgets must be enforced by transport once their policy is agreed.
+The [8 KiB client-message cap](INTERFACES.md#client-request-size-recommendation)
+is Approved; the isolated WebSocket factory enforces its receiver cap, while
+browser prevention and game/session integration remain pending. This common
+helper does not count UTF-8 bytes or impose a receiver limit; success does not mean a message fits the Approved size policy.
 No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are added.
 
 ## Run and evidence

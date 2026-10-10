@@ -7,12 +7,13 @@ Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-gu
 The lobby policy below was approved by Bader on 2026-10-09 for provisional
 development. Evaluator clarification is still required before R04 sign-off.
 Bombs, lives, upgrades, outcomes, and active-match departures in section 5 were
-approved by Bader on 2026-10-10. They are agreed rules, not implemented or
+approved by Bader on 2026-10-10, including the five-minute match limit below.
+They are agreed rules, not implemented or
 playtested behavior. Movement and controls in section 4 were approved by Bader
 on 2026-10-10. Shared map rules and distinct layout directions in section 7 were
 also approved on 2026-10-10. Room assignment and full-room behavior in section 6
 were approved on the same date. Section 9 records Approved host map choice,
-defaults, and lock timing; the RV's role remains Proposed. Section 10 records
+defaults, lock timing, and the Approved non-interactive outside-grid RV role. Section 10 records
 Approved starting-corner assignment; section 11 proposes exact wall layouts.
 Other remaining decisions are listed in
 [OPEN_DECISIONS.md](../planning/OPEN_DECISIONS.md).
@@ -55,8 +56,9 @@ players remain avoids repeated delays from departures while a match is playable.
 **Impact:** Hussain can develop the room transitions against this explicit policy;
 all clients display the server's phase/deadline. Keep the transition logic
 independently testable so evaluator feedback can change it without rewriting
-screens, transport, or game rules. Clock synchronization and exact payloads remain
-open in INTERFACES.md.
+screens, transport, or game rules. Browser clock alignment is
+[Approved in TIMING.md](../technical/TIMING.md#browser-clock-alignment-recommendation);
+exact timing/payload schemas and integration checks remain pending.
 
 ## 2. Evaluator clarification
 
@@ -153,7 +155,8 @@ Use the server's logical elapsed time to calculate travel distance. Clients send
 direction intentions, never authoritative positions or elapsed time. Display
 authoritative movement through stable Rel3c DOM nodes; any visual smoothing must
 not advance gameplay or change collision timing. Smoothing/prediction policy is
-[Proposed in MATCH_SYNC.md](../technical/MATCH_SYNC.md#movement-display-recommendation).
+[Approved in MATCH_SYNC.md](../technical/MATCH_SYNC.md#movement-display-recommendation),
+with implementation/latency checks pending.
 
 Use a focusable arena input scope through public Rel3c handlers. Clear held keys
 and send a stop intention on arena focus loss, chat focus, window blur, or hidden
@@ -224,6 +227,7 @@ can use supplied time, seeded randomness, and placeholder maps independently.
 | Initial bomb capacity | 1 placed, unexploded bomb | Simple opening; explosion flames do not consume bomb capacity |
 | Initial flame range | 1 cell beyond the bomb in each cardinal direction | Predictable initial escape area; the bomb's own cell also burns |
 | Starting lives | 3, as required | Losing the third life eliminates the player |
+| Match limit | 300,000 ms (five minutes) of logical match time | Starts at arena gameplay time 0; resolve the final step before applying timeout outcome |
 | Damage protection | 1,500 ms after a qualifying hit | Longer than one flame lifetime; overlapping flames cannot instantly consume all lives |
 
 The approved movement baseline is 3 tiles/second. These bomb timings are intended
@@ -320,7 +324,8 @@ future poison items, replacement artwork, and death drops remain excluded.
 Apply all damage/eliminations and departures for a step before deciding its
 outcome. Exactly one remaining living, connected participant wins; zero means a
 draw. Players with one/two remaining lives and active protection still count.
-Never announce a winner while processing the first of several simultaneous hits.
+With two or more eligible survivors, play continues until the five-minute limit
+below. Never announce a winner while processing the first of several simultaneous hits.
 Once final, freeze the match result and stop gameplay; leftover bombs cannot
 change it. Replay retains the authoritative final state and result.
 
@@ -331,6 +336,57 @@ period is allowed initially; a retry joins a future match under the eventual
 room policy. Tell the remaining players that the participant left. Transport detection
 follows the [Approved heartbeat policy](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection);
 a quiet connection alone must not instantly count as a detected departure.
+
+### Approved five-minute match limit
+
+**Approved by Bader:** 2026-10-10. **Decision status:** Approved.
+**Implementation status:** Not started; rule/server/browser/replay checks pending.
+
+Each combat match lasts at most **300,000 ms (five minutes) of authoritative
+logical match time**. Start the limit at initial arena state/time 0, after the
+lobby countdown and RV departure. The same fixed limit applies to both maps and
+two/three/four-player matches; a fresh rematch resets its clock and limit.
+This selection adds a timer only; random bomb rain, falling blocks, and sudden-death
+hazards are outside the selected initial-release rule.
+
+- End earlier when one eligible participant remains, or none remain, under the
+  existing winner/simultaneous-elimination rules.
+- Resolve the step that first reaches the limit in the usual order: departures,
+  intentions/movement, bombs/chains, damage, and pickups. Then evaluate the result:
+  one eligible survivor wins; zero is a simultaneous-elimination/departure draw;
+  two or more means **Draw — time expired**. At 60 fixed steps/second, timeout is
+  the end of step 18,000, at match time 300,000 ms.
+- A last-step explosion/departure that leaves one survivor takes precedence over
+  the timeout draw. Do not choose a winner by remaining lives, pickups, or host
+  status. Timeout preserves survivors' actual lives/positions/elimination flags.
+- Freeze the result, final state, and match clock; run no further combat steps or
+  bomb detonations. Publish one authoritative final result with its actual end
+  time and reason. Late commands cannot reopen gameplay.
+- Show a **5:00** remaining-time display in the HUD, reaching zero from the
+  authoritative logical match time. Round only display values and clamp at zero;
+  a browser reaching displayed zero waits for the server's final result. Clients
+  cannot pause or extend the match. Exact timer presentation and wire fields
+  still need agreement; the rule does not select an additional warning mechanic.
+- Include the limit in initial match configuration and capture the actual final
+  time, state, and outcome/reason for replay. Early wins have shorter recordings;
+  playback does not wait until five minutes or use a live deadline. A gameplay
+  duration bound does not prove that a recording fits its data/action budget.
+
+**Reason/impact:** Prevent stalled matches from continuing indefinitely while
+keeping the selected bomb, movement, fixed-map, and three-life rules. Five minutes
+is the approved initial value; balance and recording/performance capacity still
+need playtests. Use the Approved logical clock and catch-up policy, so overloaded
+server wall elapsed can exceed five minutes without advancing unexecuted gameplay.
+
+**Owners under the proposed coding split:** Qasim implements timeout/outcome rules;
+Hussain schedules/delivers the final authoritative state; Bader displays the timer,
+time-expired result, and replay. **Reviewers:** All three. **Dependencies:** Agreed
+initial-config/outcome schemas, fixed-step scheduling/publication, HUD integration,
+and capture completeness. **Acceptance when implemented:** Check the step before,
+exactly at, and after the deadline; last-step winner/draw precedence; two/three/four
+survivors drawing with lives intact; early finishes; frozen leftover bombs and
+late inputs; fresh rematches; four clients including hidden tabs; and offline
+replay of the final time/reason/state. These checks have not run.
 
 ### Simulation order and planned checks
 
@@ -367,6 +423,10 @@ Planned acceptance checks for the approved rules; none has run yet:
 - Explicit leave/detected disconnect removes input and forfeits the player;
   existing bombs persist during continuing play. One/zero survivors produce the
   agreed outcome; results never change after finalization.
+- At 300,000 ms, the completed final step yields one survivor as winner, zero as
+  the existing draw, or two/three/four as a time-expired draw. Test final-step
+  bombs/departures, unchanged survivor lives, no later simulation, rematch reset,
+  and synchronized HUD/results/offline replay under the match-limit policy.
 - Two and four real clients agree on these results. Replay without a live server
   matches bombs, flames, pickups, lives, and outcome. Check visual protection
   and demanding overlapping explosions in Chrome/Firefox, then tune numbers
@@ -499,8 +559,8 @@ establish multiplayer synchronization or performance.
 ## 7. Approved map rules and layout direction
 
 **Decision status:** Approved shared rules/direction by Bader on 2026-10-10;
-Approved selection/defaults/lock in section 9; Proposed RV role and exact layouts
-in sections 9/11; Open RV display/export.
+Approved selection/defaults/lock and RV scenery role in section 9; Proposed exact
+layouts in section 11; Open RV display/export.
 **Implementation status:** Not started; verification pending.
 Bader clarified that different maps
 can have different fixed wall layouts. No maps have been implemented or
@@ -838,7 +898,7 @@ These are expected results, not tests already run:
 ## 9. Map selection and RV decisions
 
 **Updated:** 2026-10-10. **Decision status:** Mixed — Approved host map-choice
-authority and map defaults/lock timing; Proposed RV scenery role; Open export/schema details.
+authority, map defaults/lock timing, and RV scenery role; Open export/schema details.
 **Implementation status:** Not started; gameplay/browser/replay checks pending.
 
 **Approved — Bader, 2026-10-10:** The host chooses super meth lab or desert with
@@ -848,15 +908,15 @@ automatic rematch alternation, and no-host-override proposal.
 The shared pre-match scene is the approved Los Pollos Hermanos lobby. Before
 arena spawn, characters enter the RV and it drives away for either destination;
 see [LOBBIES.md](LOBBIES.md#approved-los-pollos-hermanos-lobby-and-rv-departure).
-Free lobby movement followed by automatic boarding is Approved there; exact
-departure timing remains Proposed. This lobby RV
-sequence is separate from the possible static desert-arena scenery role below.
+Free lobby movement, automatic boarding, and departure during the final 3,000 ms
+of the countdown are Approved there. This lobby RV sequence is separate from the
+Approved static desert-arena scenery role below.
 
 **Approved defaults and lock — Bader, 2026-10-10:** Default new lobbies to the lab, retain the completed
 match's setting as the initial rematch choice, and let the current host change
 it before the ten-second countdown begins. Lock map changes when that countdown
-starts. The separate recommendation to keep the cooking RV as non-interactive
-desert scenery outside the playable grid still awaits approval.
+starts. The cooking RV is separately Approved as non-interactive desert scenery
+outside the playable grid.
 
 **Reason:** The group can deliberately play the map its host selects. Approved
 defaults allow the automatic start policy to work even when the host makes no
@@ -897,8 +957,9 @@ a readiness screen or host Start button.
 The server owns the accepted setting; clients submit host intentions, not map
 geometry or random block outcomes. Keep selection separate from fresh seeded
 block generation so rejected/duplicate setting requests cannot shift block
-placement. Exact setting IDs, request/response fields, generator/seed format,
-and module signatures remain interface/setup decisions.
+placement. Setting IDs are [Approved shared catalog values](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids);
+request/response fields, generator/seed format, and module signatures remain
+interface/setup decisions.
 
 At match creation, generate new blocks for the selected fixed layout using the
 approved eligibility/density/escape rules. Include the chosen setting/layout,
@@ -908,6 +969,9 @@ selecting a setting or regenerating the map. Changing the setting for a new matc
 copy the previous match's destroyed blocks, upgrades, or entities.
 
 ### Cooking RV as scenery
+
+**Decision status:** Approved by Bader on 2026-10-10.
+**Implementation status:** Not started; artwork, composition, and browser checks pending.
 
 Place the RV beyond the desert arena's upper/rear outer border, in reserved
 scenery space below the top HUD. Keep its whole artwork footprint outside
@@ -923,7 +987,7 @@ desert's required artwork, including a placeholder during integration.
 
 Exact screen offset, export box/anchor, and scenery margin remain **Open** until
 the viewport/sample composition is reviewed in ASSETS.md/STYLE_GUIDE.md. Those
-display choices must respect the proposed outside-grid role; do not silently
+display choices must respect the Approved outside-grid role; do not silently
 move the RV onto playable cells to fit a smaller window.
 
 **Impact:** Add server-validated host setting selection/publication with the approved defaults
@@ -950,7 +1014,7 @@ lists, viewport support, protocol fields, or RV export dimensions.
   Chrome/Firefox at the eventual supported viewport/device conditions.
 
 No checks above have run. Host choice, defaults/lock timing, and section 7's shared
-map rules are Approved; the RV's scenery role remains Proposed until approved.
+map rules and the RV's scenery role are Approved; implementation and checks remain pending.
 
 ## 10. Approved starting-corner assignment
 
@@ -1120,10 +1184,9 @@ The central five-column area on rows 3 through 7 has no permanent walls;
 random blocks can still occupy eligible cells there.
 
 This grid specifies ordinary terrain walls only. The outside-grid,
-non-interactive arena RV remains a separate proposal in section 9. Do not infer
+non-interactive arena RV is separately Approved in section 9. Do not infer
 an RV collider from its artwork or reuse the lobby's boarding area as playable
-terrain. If an interactive RV is chosen, revise and review this collision grid
-and its safety checks before implementation.
+terrain. Its artwork never changes this collision grid or starting escape areas.
 
 ### Block generation and retained map data
 
@@ -1182,7 +1245,7 @@ Exact per-map wall layouts, RV display placement/export, coordinate units,
 connection detection/retry details, resource
 limits, and remaining session/protocol details need decisions. Section 9 records
 Approved host map-choice authority and defaults/lock timing; the non-interactive
-outside-grid RV remains Proposed.
+outside-grid RV is also Approved; exact RV display placement/export remain Open.
 Section 10 records Approved randomized starting-corner assignment, with opposite
 corners for two-player matches. Exact wall layouts are proposed in section 11.
 Section 8 requires

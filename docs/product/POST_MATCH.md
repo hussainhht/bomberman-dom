@@ -60,7 +60,10 @@ errors, match/update identifiers, and the replay capture-completeness contract.
 ## Player experience and decision status
 
 When the server ends a match, show the winner or draw and each participant's final
-lives. Freeze that outcome, stop gameplay input, and clear held keys. Elimination
+lives. Under the [Approved five-minute limit](GAME_RULES.md#approved-five-minute-match-limit),
+multiple survivors at expiry see **Draw — time expired**, with their actual
+remaining lives; a final-step sole survivor still wins. Freeze that outcome, stop
+gameplay input, and clear held keys. Elimination
 alone does not open results while other players are still competing.
 
 | Control | Decision status | Behavior |
@@ -184,8 +187,13 @@ uses its new room's history; failed transfer preserves existing room/chat.
 Replay reads only the local recording and works without a live server. It sends
 no gameplay/join requests. Returning to results shows the same completed outcome,
 even if the old room has expired. Incomplete or incompatible captures show an
-explanation instead of an enabled Watch replay button. Replay-budget behavior
-remains open; this policy does not add storage, seeking, or speed controls.
+explanation instead of an enabled Watch replay button under the Approved policy.
+The revised [Proposed capture recommendation](../technical/REPLAY.md#replay-capture-limits-recommendation)
+would add **Watch recorded portion** only for a valid contiguous prefix from match
+start stopped by resource limits, labelled with its captured duration and ending
+at its actual captured state. This exception awaits approval; missing history,
+incompatibility, and capture failures retain unavailable handling. It adds no
+storage, seeking, speed controls, or replay library.
 
 On connection loss, retain the local result/replay, explain that the connection
 ended, and offer a return to nickname entry to join through a fresh connection.
@@ -199,7 +207,9 @@ restoration is deferred; no active-match recovery is introduced.
 These checks are requirements for future implementation, not tests already run:
 
 - Separate clients show the same winner/draw and final lives; results stay fixed
-  after match end, and gameplay input has no effect there.
+  after match end, and gameplay input has no effect there. Include five-minute
+  time-expired draws with multiple survivors, final-step winners, and offline
+  replay preserving the actual end time/reason/lives.
 - Simultaneous Play again requests create one rematch lobby. Returning players
   join it together; ordinary arrivals cannot take seats reserved for the group.
 - A player can watch replay and then join the shared lobby before its countdown

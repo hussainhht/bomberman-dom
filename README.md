@@ -3,9 +3,9 @@
 A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
-The game is not implemented yet. Planning documents and standalone common-contract
-helpers exist; frontend/server startup, dependencies, exact pins, and integration
-remain pending. Decision approval does not mean implementation or verification.
+The game is not implemented yet. A minimal Rel3c browser shell and standalone
+common-contract helpers exist. The server, WebSocket integration, gameplay, and
+artwork remain pending. Decision approval does not mean implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
 Read [AGENTS.md](AGENTS.md) for development instructions and the
@@ -23,11 +23,39 @@ Read [AGENTS.md](AGENTS.md) for development instructions and the
 | Artwork owners, export contract, and source records | [ASSETS.md](docs/art/ASSETS.md) |
 | Visual reference, palette, HUD, and DOM presentation | [STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md) |
 
-Node.js 24 is the selected backend runtime; the exact patch and compatibility
-qualification are setup tasks. The selected ws/Vite/npm/Rel3c setup is documented
-in ARCHITECTURE.md. No application startup commands or npm scripts exist yet.
+## Run the frontend shell
 
-The standalone common-contract checks require no installed dependencies:
+Use Git, Node.js from [.nvmrc](.nvmrc), and the npm version recorded in
+[package.json](package.json). With nvm installed:
+
+```sh
+nvm install
+nvm use
+npm install --global npm@11.16.0
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/**. The minimal page imports `createApp` from `Rel3c`
+and mounts a DOM view. Source edits reload through Vite; replaced app instances
+are disposed before remounting. Stop the server with Ctrl+C.
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+Preview the built frontend at **http://127.0.0.1:4173/**. Preview is a local build
+check; the production Node server and `/ws` proxy are not implemented yet. Both
+ports fail visibly if occupied; override with `npm run dev -- --port 5174` or
+`npm run preview -- --port 4174`. No environment file is needed for this shell.
+
+Rel3c is installed from its Git repository at a full commit SHA through its
+supported `Rel3c` entry. Exact pins, public API references, and setup
+check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend-framework-initialization).
+
+The standalone common-contract checks can also run without installed dependencies:
 
 ```sh
 node --test tests/contracts/common.test.mjs

@@ -6,9 +6,8 @@ industrial pixel art,
 palette, isometric presentation, top HUD, and 16:9 target; existing Approved
 gameplay/asset choices, export/animation contract, character selection,
 Los Pollos lobby, creator map choice, and RV departure;
-Approved host map-choice authority/defaults/countdown-start lock; Proposed RV role;
-Open viewport/scaling, references, fonts, and
-remaining HUD/RV sizes.
+Approved host map-choice authority/defaults/countdown-start lock and RV scenery role;
+Proposed viewport/scaling; Open references, fonts, and remaining HUD/RV sizes.
 **Implementation status:** Not started; artwork and browser verification pending.
 
 This is the visual reference for asset-generation prompts and UI implementation.
@@ -35,7 +34,8 @@ The isometric direction replaces the earlier proposed top-down visual view.
 It is a presentation change: movement and blasts remain cardinal in the logical
 grid, walls remain fixed per map, and the authoritative server runs unchanged
 gameplay rules. The initial source/export sizes and animation set are approved
-in ASSETS.md section 7; minimum supported viewport/scaling still need agreement,
+in ASSETS.md section 7; minimum supported viewport/scaling have a
+[Proposed recommendation below](#viewport-and-scaling-recommendation),
 and sample integration checks precede full production.
 
 WASD/arrows still send the approved logical grid directions. With the projection
@@ -74,7 +74,7 @@ before finalizing floor and character colors.
 
 ```text
 +--------------------------------------------------------------------------+
-| [nickname | ♥ ♥ ♥ | BOMBS 0/1] [COOK TIME 00:00] [RIVALS: 03]       |
+| [nickname | ♥ ♥ ♥ | BOMBS 0/1] [COOK TIME 05:00] [RIVALS: 03]       |
 | [Other players: names/characters/lives]                 [CHAT control]       |
 |                                                                          |
 |             ENTIRE ISOMETRIC ARENA       [chat area beside arena]         |
@@ -87,8 +87,66 @@ before finalizing floor and character colors.
 The sketch shows a four-player opening, not fixed counts or a measured viewport.
 Header/chat space is reserved outside the arena footprint. Use layout space for
 chat, never an opaque chat overlay hiding a route, player, bomb, or pickup. The
-minimum viewport and final HUD dimensions are still open; the 16:9 target must
-not crop a map or force an unapproved tiny tile size.
+viewport/scaling proposal below awaits approval and browser review; final HUD
+icon/RV details remain Open. The 16:9 target must not crop a map or force unreadable
+tiles/text.
+
+### Viewport and scaling recommendation
+
+**Prepared:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+**Implementation status:** Not started; placeholder/artwork/browser checks pending.
+
+**Recommendation:** Use one **1280 × 720 CSS-pixel design stage**, fit it uniformly
+inside the available browser content area, and target **1024 × 576 CSS pixels** as
+the minimum supported space. Keep the entire arena visible with HUD above and
+chat beside it. Preserve 16:9 proportions with unused space around the stage on
+other window shapes. Apply this display-only fit to live play and replay, without
+changing the authoritative grid, collision body, movement, or sprite source boxes.
+
+| Proposed choice | Meaning |
+| --- | --- |
+| Reference composition | 1280 × 720 at scale 1, with existing 64 × 32 floor tiles and Approved asset anchors |
+| Minimum support target | Available game container of 1024 × 576 CSS pixels, giving scale 0.8. This means content space after browser chrome/page padding, not monitor resolution; support is a target pending validation |
+| Uniform fit | Let W/H be measured available space; use `s = min(W / 1280, H / 720, 2)`, center a 1280s × 720s stage, and scale arena positions/artwork, HUD, chat, and hit areas by that same factor. Never stretch axes independently or crop a map to fill the window |
+| Larger/wider windows | Fit within the available dimensions, with an initial maximum 2× scale. Leave unused margins where necessary; do not add camera panning or change logical map dimensions |
+| Space reservation | Initially reserve a 96-pixel top HUD band and a 288-pixel chat column beside the arena, leaving 992 × 624 for the arena at scale 1. Keep chat reservation even when closed to avoid resizing the world as chat opens; actual card/icon/font/RV fit must pass review |
+| Map overhang | Reserve at least 32 pixels around the arena content; verify each actual anchor/frame and scenery box stays within the reserved region. Both maps, all four corners, flames, player heads, and outside-grid RV scenery must fit without route/hazard occlusion |
+| Text/control readability | Start essential nickname/chat/button text at 18 design pixels, giving 14.4 at the minimum target. Keep actual fonts and Arabic/Latin shaping review Open. Use DOM text and verify focus outlines, inputs, and pointer targets at fractional scales |
+| Smaller space | Continue best-effort whole-stage fit and show a readable resize/fullscreen suggestion outside the playable footprint. Readability below the minimum is unqualified. Do not automatically disconnect, pause the server, alter simulation, or hide the arena behind a blocking message; an active player's existing controls remain available |
+| Resize/zoom | Refit presentation only; keep entity nodes/IDs and recorded match state stable. Observe actual available CSS space using supported lifecycle integration, dispose the observer on exit, and avoid arena reconstruction or layout measurements per entity per frame |
+
+Nominal 13 × 11 floor geometry occupies 768 × 384 pixels. A conservative initial
+placeholder envelope of 832 × 448 including 64 total extra pixels on each axis
+fits in the reserved arena interior of 928 × 560. Uniform scaling preserves that
+fit at the proposed minimum. This is arithmetic, not visual/browser verification:
+font metrics, actual sprite overhang, and the still-Open RV size/placement must be
+checked before approval is treated as supported viewport qualification.
+
+CSS [aspect-ratio](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio)
+can express the preferred stage ratio; content size still needs proper containment.
+Use the approved pixel-art rendering direction. The
+[image-rendering documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/image-rendering)
+explains scaling algorithms; fractional fit is not proof of perfect pixel alignment
+or identical Chrome/Firefox results. Review the proposed 0.8×/fractional upscale
+policy against the existing preference for integer upscales using actual samples.
+Keep source PNG sizes unchanged and do not round authoritative coordinates.
+
+**Reason/impact:** One composition gives all three owners clear space for the
+whole map, player cards, timer, and chat. Uniform fit handles common laptop window
+shapes while avoiding map cropping. This does not choose final fonts, HUD icon
+exports, RV dimensions, mobile/touch controls, or browser/version qualification.
+
+**Owner:** Bader for composition, fit, and live/replay presentation.
+**Reviewers:** Hussain for chat/lobby/RV fit and Qasim for hazard/pickup readability.
+**Dependencies:** Approved source boxes/anchors and map size, reviewed character/
+map samples, actual fonts/HUD metrics, RV bounds, and public Rel3c lifecycle.
+**Acceptance when implemented:** Check 1024 × 576, 1280 × 720, 1366 × 650 content,
+1920 × 1080, wider/taller windows, and smaller-window fallback with both maps and
+four clients. Verify all corners, hazards, chat, 16-character Arabic/Latin names,
+HUD/life/upgrade/timer labels, replay controls, pointer focus, and absence of stage
+scrollbars. Check Chrome/Firefox at browser zoom 100%/125%/150% and device pixel
+ratios 1/1.25/2, including resize during play, replay, and RV departure. Profile
+frame intervals/layout/paint and repeated-view cleanup; all checks remain pending.
 
 ### Player status — upper left
 
@@ -109,17 +167,19 @@ not crop a map or force an unapproved tiny tile size.
 ### Cook time — upper center
 
 Use the circular riveted pressure-gauge chassis with dark face and cyan digital
-`MM:SS` text. During play it shows **elapsed authoritative match time**, starting
-at `00:00`, derived from milliseconds. No round duration or time-limit defeat
-has been approved; `04:20` is an example elapsed reading, not a match deadline.
-Allow a longer minute field if needed rather than wrapping elapsed time.
-Freeze the displayed elapsed time at the authoritative final result; replay
-shows the recorded match time at its current playback position.
+`MM:SS` text. Under the [Approved five-minute match limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
+during play it shows **remaining authoritative match time**, starting at `05:00`.
+Derive it from 300,000 ms minus confirmed match time; clamp at zero and round only
+the human-facing display. A displayed zero waits for the server's final result.
+Freeze the display at the actual end: an early winner can finish with time left;
+a timeout draw shows `00:00`. Replay derives remaining time from its captured match
+time/limit at the current playback position. This corrects the earlier elapsed-only
+art-guide text to match the already Approved timer decision.
 
 During waiting/countdown, explicitly label the server's existing lobby deadline:
 the provisional 20-second wait and ten-second start countdown. Visual warning
-thresholds for an actual countdown remain a tuning choice; remove the supplied
-“under 30 seconds remaining” rule from the elapsed match clock. Pause in local
+thresholds remain a tuning choice; the five-minute approval did not select an
+additional warning mechanic. Pause in local
 replay does not pause a live server or change its countdown.
 
 ### Rivals — upper right
@@ -153,7 +213,7 @@ server-assigned corners. Reuse the approved walk sheets and static RV PNG with
 Rel3c-driven DOM translation. This departure happens for both map choices.
 The exact Los Pollos layout/interior-versus-exterior composition and RV export
 dimensions are Open. Free lobby walking followed by automatic boarding is
-Approved; departure in the final 3,000 ms of countdown remains Proposed in
+Approved; departure in the final 3,000 ms of countdown is also Approved in
 [LOBBIES.md](../product/LOBBIES.md#recommended-movement-and-departure-timing).
 The server deadline controls match start; local animation is presentation.
 
@@ -216,14 +276,14 @@ planned; retain editable/original outputs, prompts, and source/license records.
 | Setting | Artwork direction | Gameplay constraints |
 | --- | --- | --- |
 | Super meth lab | Industrial steel, red-concrete accents, restrained tanks/equipment, crates/boxes as block appearance candidates | Approved regular-pillar/narrow-corridor direction; exact fixed wall cells still open |
-| Desert with cooking RV | Desert floor/walls/blocks and RV artwork in the same pixel style; shared UI tokens | Approved staggered-obstacle/open-route direction; exact walls and RV placement/collision still open |
+| Desert with cooking RV | Desert floor/walls/blocks and RV artwork in the same pixel style; shared UI tokens | Approved staggered-obstacle/open-route direction and non-interactive outside-grid RV; exact walls Proposed and RV display placement/export Open |
 
 Both use the approved **13 × 11** grid including border, about **70%** eligible
 random blocks, and all four reserved corner starts with two clear inward cells
 on each axis. Different maps can have different fixed wall patterns. Environment
 props must match their agreed wall/block/decoration role; an illustrated tank,
 barrel, crate, or RV does not create a new collider. Host map choice is Approved;
-defaults/countdown-start lock are also Approved; the RV role remains Proposed below.
+defaults/countdown-start lock and the RV scenery role below are also Approved.
 Tall artwork must not hide paths, bombs, flames, pickups, or corner escape lanes.
 [Starting-corner assignment](../product/GAME_RULES.md#10-approved-starting-corner-assignment)
 is Approved: random opposite corners for two players and shuffled distinct corners
@@ -231,7 +291,7 @@ for three/four. Keep character appearance independent of spawn;
 display the server's initial positions after RV departure.
 [GAME_RULES.md section 9](../product/GAME_RULES.md#9-map-selection-and-rv-decisions)
 records Approved host map choice, initial/rematch defaults and countdown-start lock,
-and a non-interactive RV beyond the desert's upper/rear border awaiting approval.
+and the Approved non-interactive RV beyond the desert's upper/rear border.
 [Exact wall layouts](../product/GAME_RULES.md#11-exact-wall-layout-recommendation)
 are proposed as concrete lab/desert grids; approval and gameplay checks remain
 pending. RV display placement/export remain open.
@@ -258,7 +318,8 @@ pending. RV display placement/export remain open.
 
 The supplied 2:1 isometric shape uses **64 × 32 px as the nominal display target**;
 ASSETS.md section 7 defines approved source/export sizes and anchors. Supported
-viewport/scaling remain open. In logical grid coordinates, a projection sketch is:
+viewport/scaling follow the [Proposed fit policy](#viewport-and-scaling-recommendation).
+In logical grid coordinates, a projection sketch is:
 
 ```text
 screenX = offsetX + (gridX - gridY) * (tileWidthPx / 2)
@@ -286,7 +347,8 @@ alignment applies to presentation; do not round server state or change collision
 to follow pixel snapping. Scaling must keep the whole map readable. The
 [approved export/animation contract](ASSETS.md#7-approved-export-and-animation-contract)
 sets source sizes/anchors, PNG sheets, row order, and frame timing. Minimum
-viewport, uniform scaling/fallback, and browser/device checks remain pending;
+viewport and uniform scaling/fallback have a Proposed recommendation above;
+browser/device checks remain pending;
 the contract does not establish verified runtime performance.
 
 Inspect the chosen Rel3c commit's public guide/exports before writing bindings.

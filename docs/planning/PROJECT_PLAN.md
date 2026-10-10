@@ -2,7 +2,8 @@
 
 **Decision status:** Mixed — Approved product/asset choices, Provisional lobby
 timing, and Proposed/Open assignments, dates, and remaining details.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Common helpers and minimal frontend initialization exist;
+gameplay, server, and full integration verification pending.
 Use the [decision status guide](OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 **Deadline:** Day 14. Have all required features working by Day 10. Finish testing
@@ -111,7 +112,7 @@ generation, safe starting positions, and collisions. Both map designs follow the
 approved shared rules and distinct layout directions in GAME_RULES.md section 7;
 agree exact wall layouts and RV display/export; follow the approved host choice
 in [map selection/RV decisions](../product/GAME_RULES.md#9-map-selection-and-rv-decisions)
-with approved defaults/countdown-start lock; settle the proposed RV scenery role before implementing it. The roster has
+with approved defaults/countdown-start lock and outside-grid non-interactive RV scenery. The roster has
 five characters, while matches still have 2–4 players. Follow the approved
 [character selection rules](../art/ASSETS.md#8-approved-character-selection):
 automatic free-character assignment, optional lobby changes, no room duplicates,
@@ -147,9 +148,19 @@ coordinated ownership of root setup files. Final game rules/artwork are not need
 Rel3c page, connect two separate browser sessions and exchange a WebSocket
 message, run a small server test with Node's built-in runner, and open the built
 frontend with a working WebSocket connection. Check the selected Node 24 runtime
-and basic Chrome/Firefox behavior. These checks have not been run; the local
+and basic Chrome/Firefox behavior. Full-stack acceptance has not run; the local
 framework guide's Node 26 verification does not establish Node 24 qualification.
 This setup check does not replace Day 4 joining/chat/movement integration.
+
+**Progress on 2026-10-10:** The authorized Rel3c initialization implements the
+frontend portion: exact runtime/npm/Vite/framework pins, lockfile, root HTML,
+Rel3c shell, Vite configuration, hot-reload disposal, and frontend scripts.
+See [the setup record](../technical/ARCHITECTURE.md#frontend-framework-initialization)
+for actual check evidence. The Approved compression/client-size settings now
+have a `ws`-pinned transport factory and receiver/handshake checks; see
+[transport evidence](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks).
+Backend/proxy startup, production server, two-client game message exchange, and
+full S1 qualification remain pending; this task is not Done.
 
 ## 4. Bader's tasks: game display, controls, replay, and characters
 
@@ -160,11 +171,11 @@ This setup check does not replace Day 4 joining/chat/movement integration.
 | A3 | Days 5–7 | Display a captured match in a separate replay view, reusing the game display | Recorded positions, bombs, explosions, lives, and pickups appear in their original order without a live server connection |
 | A4 | Days 8–10 | Add Watch replay, Play/Pause, Restart, and Back to results; play updates at the recorded pace under [POST_MATCH.md](../product/POST_MATCH.md) | A completed match can be watched, paused, resumed, and restarted, including after the server room expires or the connection ends; local results/replay survive cleanup and playback sends no game requests |
 | A5 | Days 3–4 | Draw the whole map and players; handle approved WASD/arrows, key priority, Space, and focus resets through Rel3c; send intentions through Hussain's connection code | Two real browsers show each other's movement on Day 4; chat/focus do not leave held input active; one bomb request per fresh Space press |
-| A6 | Days 5–7 | Draw bombs, explosions, power-ups, life counters, and the winner screen | Given game information displays correctly: a bomb appears, flames appear/disappear, a life count changes, and a winner is shown |
+| A6 | Days 5–7 | Draw bombs, explosions, power-ups, life counters, the Approved five-minute remaining-time HUD, and winner/draw results | Given authoritative game information displays correctly: bomb/flame/life changes, a 5:00 timer derived from match time, and early winner or time-expired draw with actual final lives; local zero never finalizes gameplay |
 | A7 | Days 2–7 | Find or AI-generate all five confirmed Breaking Bad characters from docs/art/ASSETS.md and agreed animation states | Shared style and confirmed appearances followed; sample reviewed by Day 4; all five character sets, size/background checks, and source records ready by Day 7 |
 | A8 | Days 8–10 | Replace temporary images with final sprites and improve movement/display speed | Four players can play with readable artwork; performance measurements check the 60 FPS/no-frame-drop requirement |
 | A9 | Days 11–12 | Check the game/replay in Chrome/Firefox; measure recording cost and document client setup | Game controls, results, and replay work; recording preserves the performance target; setup instructions work from a clean checkout |
-| A10 | Day 4 placeholder review; Days 8–10 artwork integration, subject to re-estimation | Coordinate the Los Pollos character-boarding/RV departure and transition to the selected arena with Hussain | After movement tuning/schema and timing agreement, avatars automatically enter the RV, it drives off, and server start displays the correct map/corners. Late joins, countdown cancellation, and focus/held-key cleanup pass in Chrome/Firefox; artwork/animation never gate server start |
+| A10 | Day 4 placeholder review; Days 8–10 artwork integration, subject to re-estimation | Coordinate the Los Pollos character-boarding/RV departure and transition to the selected arena with Hussain | After movement tuning/schema agreement and implementation of Approved final-3,000-ms departure timing, avatars automatically enter the RV, it drives off, and server start displays the correct map/corners. Late joins, countdown cancellation, and focus/held-key cleanup pass in Chrome/Firefox; artwork/animation never gate server start |
 
 Bader also runs the short daily progress check, records decisions, and asks the evaluator
 about the unclear start rule. Allow time for these duties; each teammate fixes
@@ -178,7 +189,7 @@ problems in their own work.
 | B2 | Days 2–4 | Implement approved continuous cardinal movement, base speed, collision body, player pass-through, and bounded corner assistance from GAME_RULES.md | Rule checks cover travel distance, obstacles, player overlap, and corner alignment/distance budgets; real movement is ready to connect on Day 4 |
 | B3 | Days 5–6 | Place bombs using the approved GAME_RULES.md capacity, fuse, captured range, and per-player exit rules | Excess/duplicate bombs are rejected; timers and overlap-exit behavior pass; capacity frees on detonation |
 | B4 | Days 5–6 | Apply approved cardinal blasts, blocking, and immediate chains with one pre-explosion layout per step | Each bomb/block is processed once; changing internal bomb iteration order preserves the blast/damage result |
-| B5 | Days 7–8 | Apply approved in-place recovery/protection and third-hit elimination; decide winner/draw after all same-step damage/departures | Hits remove one life; protection and final elimination pass; one/zero survivors produce the approved frozen outcome |
+| B5 | Days 7–8 | Apply approved in-place recovery/protection and third-hit elimination; decide winner/draw after all same-step damage/departures and enforce the Approved five-minute match limit | Hits remove one life; protection and final elimination pass; early one/zero-survivor outcomes freeze; step 18,000 resolves damage before a multiple-survivor time-expired draw; no further gameplay occurs |
 | B6 | Days 7–9 | Apply approved seeded drops, delayed pickup appearance, collection ties, effects/caps, and upgrade retention | Equal seeds/inputs give equal drops; flames and competing collectors follow the rules; caps and retained upgrades pass |
 | B7 | Days 7–9 | Run section 5's rule checks for corners, chains, protection, pickups, forfeiture, and final outcomes | The approved GAME_RULES.md acceptance checks pass independently before real multiplayer/replay verification |
 | B8 | Days 10–12 | Check difficult rule cases and fix problems found during real matches | Repeated matches start cleanly; bomb collisions, damage, pickups, and outcomes follow the recorded rules |
@@ -220,12 +231,12 @@ remain interface dependencies. Tasks and checks above are planned, not completed
 | C3 | Days 2–3 | Build the chat list, text box, Send button, validation, and room delivery under [approved chat rules](../product/GAME_RULES.md#approved-room-chat-rules); agree history/acknowledgement/error schemas first | Waiting/playing/eliminated/results members share their room channel. Enforce 200 visible characters/800 bytes, burst/refill limits, and latest 100 messages; preserve drafts on failure, isolate rooms and historical sender identity, handle rematch history, and prevent typing from triggering gameplay. Verify limits with supplied time and UI in separate Chrome/Firefox sessions |
 | C4 | Days 2–3 | Build the shared countdown and display “Game starts in 10,” then 9, 8, etc., using the selected provisional GAME_RULES.md policy; apply evaluator clarification when received | Every browser uses the same server deadline; planned checks cover two/three/four players and joins/leaves; final R04 sign-off waits for evaluator confirmation |
 | C5 | Days 3–4 | Write the browser connection code and connect Qasim's movement rules to it | Bader's client sends movement requests; the server calculates positions and sends them to both real browsers by Day 4 |
-| C6 | Days 5–8 | Send updated bombs, flames, blocks, lives, power-ups, and results to everyone | Connected players see the same changes during a real match |
+| C6 | Days 5–8 | Send updated bombs, flames, blocks, lives, power-ups, match-limit configuration, and final results/reasons to everyone | Connected players share match time/limit and the same frozen early or time-expired outcome; publish one final state and reset timing for rematches |
 | C7 | Days 5–10 | Deliver active-match departures to the forfeiture rules and implement approved rematch/transfer/reset/finished-room cleanup in [POST_MATCH.md](../product/POST_MATCH.md), coordinating results/replay with Bader; follow [Approved manual recovery](../product/LOBBIES.md#approved-connection-recovery) and [Approved heartbeat/detection](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection); agree remaining message fields before integration | Active departures clear input/forfeit with no reconnect while owned bombs persist during play. Clients agree on outcome and shared rematch admission; finished rooms expire at 60 seconds/when empty without losing local results/replay. References, memberships, timers, and subscriptions clean up; old state cannot affect a new match. Re-estimate the added lifecycle work before committing these proposed dates |
 | C8 | Days 5–6 | Test joining/waiting/chat with five separate browser sessions, including countdown departures, deadline joins, and full rooms | Four clients share one room and the fifth enters another lobby; membership/countdown/chat/match updates stay within their room; agreed join/leave policies work and capacity failures have clear messages |
 | C9 | Days 11–12 | Test four players, test across computers, and document server startup | Four players see the same match; another teammate can start the server from the instructions |
 | C10 | Days 2–7 target; re-estimate added lobby art | Find or AI-generate both map sets plus Los Pollos lobby/RV environment under ASSETS.md; floor, wall, block tiles, restaurant/gathering scenery, and RV/door layering | Shared style followed; samples from maps and lobby reviewed by Day 4; files/source records target Day 7. Exact lobby/RV boxes and layout agreed before full export; boarding paths and hazards stay readable |
-| C11 | Placeholder scene by Day 4; full integration Days 8–10, subject to re-estimation | Build the Los Pollos lobby scene, authorized host map controls, and RV countdown presentation with Bader under LOBBIES.md | Owner Hussain, reviewers Bader/Qasim. Depends on implementing approved map defaults/lock, movement/timing agreement, scene assets, room schemas, and Rel3c setup. Four clients agree on characters/destination/countdown; departure hands off to correct corner spawns; cancellation, late joins, input reset, and view cleanup pass. Free movement/automatic boarding are Approved; exact tuning and departure timing remain pending |
+| C11 | Placeholder scene by Day 4; full integration Days 8–10, subject to re-estimation | Build the Los Pollos lobby scene, authorized host map controls, and RV countdown presentation with Bader under LOBBIES.md | Owner Hussain, reviewers Bader/Qasim. Depends on implementing approved map defaults/lock and departure timing, agreeing lobby geometry/movement tuning, scene assets, room schemas, and Rel3c setup. Four clients agree on characters/destination/countdown; departure hands off to correct corner spawns; cancellation, late joins, input reset, and view cleanup pass. Free movement/automatic boarding and departure timing are Approved; geometry/tuning/schemas remain Open and implementation/checks pending |
 
 While evaluator clarification is pending, build room transitions against the
 selected provisional policy in [docs/product/GAME_RULES.md](../product/GAME_RULES.md), keeping
@@ -246,7 +257,7 @@ Spend part of Day 1 writing a small shared reference with examples:
 | Time unit and authority: ms and authoritative server, confirmed | Agree clock origins, rates, and lobby policies; the server decides positions and results |
 | Match-update times and order, initial map/players, and final result | Bader's replay can record a complete match without asking the others to build a second game system |
 | Shared Breaking Bad style reference, palette, image sizes, and animation scope | Three owners can prepare compatible character, equipment/icon, and map images in parallel |
-| Character selection/assignment, duplicates, map layouts/selection, and RV collision behavior | Five characters and two environments need clear use rules while matches remain limited to 2–4 players |
+| Character selection/assignment, duplicates, map layouts/selection, and RV role | Character assignment/no duplicates, map choice/defaults/lock, and outside-grid non-interactive RV scenery are Approved; exact wall layouts and selection schemas remain pending while matches stay limited to 2–4 players |
 | How to start each person's work | Each track needs a small way to run and check it independently |
 
 **Confirmed authority:** The server decides the true game state. **Proposed module
@@ -296,7 +307,17 @@ seeking, speed adjustment, or chat playback.
   normal input handlers are disabled. Prevent network requests during playback.
 - Configure recording limits explicitly and check whether capture reached the end
   of the match. Rel3c's default rolling recording removes older history. Show a
-  clear unavailable/incomplete message if full-match capture fails.
+  clear unavailable/incomplete message if full-match capture fails under the
+  Approved policy. The revised
+  [capture recommendation](../technical/REPLAY.md#replay-capture-limits-recommendation)
+  proposes compact lossless confirmed changes, session capture without a duration
+  cutoff, initial 64 MiB/100,000-slot budgets, and labelled partial playback only
+  for a valid prefix stopped by resource limits. This access exception, capture
+  schema, and budgets await approval/profiling; preserve the previous complete
+  replay. Configuration alone establishes neither supported duration nor heap use.
+- Qualify full captures through the [Approved five-minute gameplay limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
+  including a time-expired draw and final-step winner. This bounds logical match
+  duration without approving the Proposed capture budgets/partial-playback policy.
 - On Days 11–12, watch a real four-player match without a server connection; compare
   its map, bombs, pickups, lives, and result. Check pause/resume/restart and measure
   recording/playback performance throughout the intended match duration.

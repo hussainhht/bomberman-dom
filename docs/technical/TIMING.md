@@ -1,6 +1,6 @@
 # Clocks, input delivery, and server scheduling
 
-**Decision status:** Approved timing policies below; clock estimation, input sequence scope, transport budgets, and capacity limits remain Open.
+**Decision status:** Approved timing/input-ordering and browser clock-alignment policies below. Exact schemas, transport budgets, and capacity limits remain Open.
 **Implementation status:** Not started; scheduler/browser/network checks pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; implementation ownership remains Proposed.
 
@@ -10,7 +10,9 @@ Start with [INTERFACES.md](INTERFACES.md). This document owns timing decisions;
 Contents:
 
 - [Approved timer clock origins](#approved-timer-clock-origins)
+- [Approved browser clock alignment](#browser-clock-alignment-recommendation)
 - [Approved movement delivery](#approved-movement-delivery)
+- [Approved input ordering and confirmation](#input-ordering-and-confirmation-recommendation)
 - [Approved server simulation interval](#approved-server-simulation-interval)
 - [Approved server catch-up and overload](#approved-server-catch-up-and-overload)
 - [Approved heartbeat and disconnect detection](#approved-heartbeat-and-disconnect-detection)
@@ -44,7 +46,7 @@ per-event timestamp fields, setup, and public Rel3c scheduling APIs.
 | `serverTimeMs` | Nonnegative finite milliseconds on the current Node process's monotonic clock. Share this reference across its rooms and healthy connections; room/rematch creation does not reset it |
 | Session deadlines | Waiting/countdown, rematch reservation expiry, finished-room cleanup, and chat allowance refill use that same server clock. Publish active lobby deadlines in that domain and null when inactive |
 | `matchTimeMs` | Nonnegative finite logical milliseconds of completed authoritative simulation since the initial match state at 0. A fresh match/rematch resets it to 0; the previous recording keeps its original times |
-| Match deadlines | Bomb placement/detonation, flame start/end, and damage-protection expiry use match time. Store deadlines as start plus duration in the same domain |
+| Match deadlines | Bomb placement/detonation, flame start/end, damage-protection expiry, and the Approved 300,000-ms combat limit use match time. Store deadlines in that domain; the match limit starts at arena time 0 |
 | `tick` | Integer completed-simulation-step index, starting at 0 for initial state. It counts simulation steps, independently of published-message sequence numbers; the 1,000/60 ms interval is separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload) |
 | Numeric precision | Millisecond values may contain fractions. Preserve supplied timing through rules, transport, and capture; round only human-facing displays. This replaces the earlier integer-only match-time proposal without selecting a tick rate |
 | Due-time checks | Compare deadlines against their own clock. Preserve approved processing order and protection/flame boundaries; fixed-step boundary handling is separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload); catch-up policy is separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload) |
@@ -69,11 +71,23 @@ independently from a socket timestamp. The Approved catch-up/overload policy bel
 caps excess elapsed time, so match time need not equal server wall elapsed under load.
 Keep the existing rule that clients cannot start, pause, or delay a match.
 
+The [Approved five-minute limit](../product/GAME_RULES.md#approved-five-minute-match-limit)
+is 300,000 ms of completed logical gameplay, reaching step 18,000 at 60 steps/s.
+Resolve that step completely before choosing one/zero survivors or a timeout draw
+with multiple survivors, then freeze the clock/state. The HUD derives remaining
+time from confirmed match time, rounds only for display, and waits for the server
+at zero. It must not end combat from a browser timer, estimated server wall time,
+or replay pacing. This follows the existing overload policy: wall elapsed can
+exceed five minutes if logical progress falls behind. Exact initial-limit and
+final-outcome reason fields remain schema work.
+
 Clients need an agreed estimate mapping local monotonic time to server time for
-countdown display and the proposed RV cue. Do not directly subtract browser
+countdown display and the Approved RV departure cue. Do not directly subtract browser
 `performance.now()` from a server deadline: their origins differ. The offset/
-latency estimator, refresh frequency, tolerance, and synchronization events
-remain Open and must be reviewed before countdown/RV timing is called complete.
+latency estimator, refresh frequency, and initial checks have a
+[Approved policy below](#browser-clock-alignment-recommendation). Exact
+synchronization fields/events and measured error remain pending; review and test
+them before countdown/RV timing is called complete.
 A displayed zero is a cue to await authoritative state, never permission to
 create a match locally. Browser suspension does not pause server progression;
 a returning client uses current authoritative state and clears stale held input.
@@ -98,6 +112,101 @@ No clock epoch/session field or reconnect/resynchronization event is approved he
   Server restart/manual fresh connection discards clock estimates while retaining
   the browser's completed result/replay according to approved recovery policy.
 
+<a id="browser-clock-alignment-recommendation"></a>
+
+### Approved browser clock alignment
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
+**Decision status:** Approved.
+**Implementation status:** Not started; countdown/input/browser/latency checks pending.
+
+**Approved decision:** Estimate the offset between browser and server monotonic clocks
+with a small four-timestamp exchange over the existing WebSocket. Use that estimate
+for session deadline display and interpreting movement expiry. Keep authoritative
+logical match time separate, and never let the estimate start or advance gameplay.
+This maps two clocks; it does not change the operating system clock or require
+NTP software, an external time service, or another connection.
+
+For each probe, capture these orchestration timestamps in milliseconds:
+
+| Timestamp | Approved capture meaning; wire fields remain Open |
+| --- | --- |
+| `t0` | Browser `performance.now()` immediately before sending a fresh timing request |
+| `t1` | Server-process monotonic time when the request handler receives it |
+| `t2` | Same server clock immediately before sending the correlated reply |
+| `t3` | Same browser clock when its reply handler receives it |
+
+Keep `t0` locally and correlate the reply using the Approved connection-scoped
+request ID. The reply supplies `t1`/`t2`; exact event names and field schemas remain
+Open. A late reply or duplicated old response cannot become a new timing sample.
+The server never derives its clock or gameplay deadlines from the client's values.
+
+```text
+networkRoundTripMs = (t3 - t0) - (t2 - t1)
+serverMinusBrowserOffsetMs = ((t1 - t0) + (t2 - t3)) / 2
+estimatedServerTimeMs = browserNowMs + serverMinusBrowserOffsetMs
+```
+
+The calculation removes measured server handling time, and estimates equal
+outbound/return delay. Queued WebSocket traffic, scheduling, and unequal paths
+still introduce error; half a round trip is an estimate, not measured one-way
+latency. Never claim perfectly aligned clocks or guaranteed accuracy on arbitrary
+networks. Validate finite values/order, matching outstanding request/connection,
+and nonnegative calculated delay; reject unusable samples rather than clamping
+an arbitrary invalid timestamp into acceptance.
+
+| Situation | Approved behavior |
+| --- | --- |
+| Calibration | Start when a healthy session socket opens. Allow one outstanding probe. Use the first valid response as a provisional estimate, then gather five initial samples, spacing requests at least 250 ms after the previous probe completes/expires. Admission and authoritative progress do not wait for calibration |
+| Refresh | After calibration, send a fresh probe every 5,000 ms while visible. Every probe, including startup calibration, has a 2,000 ms response deadline. A timed-out probe supplies no sample and does not declare connection loss; the Approved transport heartbeat owns detection. Never send accumulated missed probes in a burst |
+| Sample selection | Retain at most the latest eight valid samples, evicting any older than 30,000 ms. Prefer the sample with the lowest measured network round trip, newest on ties; expire old low-delay samples so they cannot govern forever. These counts/times are initial tuning choices with profiling pending |
+| Countdown display | Derive remaining time from the published server deadline and estimated server time; clamp at zero. For an unchanged phase/deadline, keep the visible countdown from increasing during estimate corrections. A canceled/replaced deadline resets that presentation rule. Reaching zero locally means waiting for the server's next phase, never starting combat or boarding early |
+| No fresh estimate | Mark timing as synchronizing when no usable sample remains; show the last server-confirmed phase instead of inventing a countdown deadline. If a match is active, keep confirmed display available and stop forward local projection until a usable estimate and authoritative baseline are available. A timing-probe failure alone never forfeits a player |
+| Focus/suspension | Suspend periodic probes while hidden; on becoming visible discard hidden-spanning probes/samples and calibrate again. Clear input under Approved fresh-press rules, and reset display timing anchors from fresh authority. Do not simulate the suspended interval or extend server deadlines |
+| Room/rematch transfer | Keep a valid clock estimate on the same healthy connection/server process, since its session clock origin does not reset. Reset logical match anchors and local prediction for the new match. A fresh socket/page or server restart discards old estimates and outstanding correlations |
+| Replay | Use captured logical match time and the independent playback clock. Probes, offset estimates, browser receipt times, and synchronization UI stay outside the match recording |
+
+**Match time is a different clock:** A server can be at session time 120,000 ms
+while a match is at logical time 5,000 ms. Under Approved overload handling,
+logical time can pause or run through catch-up steps. Never compute match time
+as estimated server time minus the initial start time, or advance bombs/flames
+from clock probes. Arena snapshots need an agreed paired anchor for the completed
+logical tick/time and server monotonic time, distinguishing state time from later
+publication time. The concrete metadata and mapping are pending schema/integration
+work; estimated local movement remains bounded by the Approved 150 ms projection
+horizon and honors the server-clock input expiry. Remote arena presentation keeps
+its received-snapshot buffer; clock alignment does not remove its 50 ms delay.
+
+**Reason/impact:** Players with different local clock origins can display the same
+published countdown deadline, and prediction can interpret the server's input
+expiry without comparing unrelated numbers. The offset/delay formula follows the
+four-timestamp method described in [RFC 5905 section 8](https://www.rfc-editor.org/rfc/rfc5905.html#section-8);
+this is a small application exchange, not an implementation of NTP's protocol or
+full filtering system. [W3C High Resolution Time](https://www.w3.org/TR/hr-time-3/#clocks)
+describes the monotonic browser clock. Sample selection, refresh intervals, and
+presentation behavior above are Approved initial project choices with verification
+pending; asymmetric delay remains a
+material limit. Normalized plain timing data may update non-recorded Rel3c state
+through synchronous actions; clock reads/socket effects stay in orchestration.
+
+**Proposed owners:** Hussain for timing replies/correlations; Bader for estimator,
+countdown/input presentation and lifecycle cleanup; Qasim reviews match-time
+separation. **Reviewers:** All three. **Dependencies:** Approved clock origins,
+request IDs, input expiry/confirmation, publication/prediction/catch-up policies,
+agreed timing/snapshot schemas, resource limits, and actual setup/Rel3c integration.
+
+**Acceptance when implemented; checks pending:** Supplied-clock fixtures verify
+offset sign, handling-time subtraction, invalid/duplicate/late reply rejection,
+sample eviction, timeout, and retention across a healthy rematch. Test four clients
+with different origins and controlled 50/100/200 ms round trips; initially target
+at most 50 ms clock-estimation error under stable symmetric-delay test conditions,
+and report error/skew under jitter, congestion, asymmetric delay, and suspension.
+Check countdown display never starts gameplay locally or increases for an unchanged
+deadline, cancellation replaces it correctly, and server overload cannot advance
+logical match time through the estimate. Verify fresh-press cleanup, prediction
+bounds, offline replay isolation, and bounded histories before calling timing
+accurate; the numeric accuracy target is unverified and not an Internet guarantee.
+
 ### Approved movement delivery
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
@@ -116,10 +225,10 @@ controls and server authority; it does not change speed, collision, or forfeitur
 | Server accepts movement | Validate sender membership, movement phase/context, direction, and input ordering. Store the latest valid direction and its server-process monotonic receipt time; the server simulation continues movement between messages using its own time and collision rules |
 | Input expires | At or after `lastAcceptedMovementAtMs + 500`, clear the direction. An overdue update must not advance expired input beyond its deadline. Stop movement without removing membership, transferring Host, losing a life, or declaring an outcome |
 | Fresh input after expiry | A newer valid movement intention on the same healthy connection can resume movement from the current authoritative position. Do not replay the missing interval or accept client-supplied distance/time |
-| Invalid or stale input | Ignore duplicate/older input and wrong-room/match/phase requests; malformed or rejected requests cannot change direction or renew its deadline. Use the agreed validation/error policy; acknowledgement fields and sequence scope remain separate Open decisions |
+| Invalid or stale input | Ignore duplicate/older input and wrong-room/match/phase requests; malformed or rejected requests cannot change direction or renew its deadline. Use the agreed validation/error policy; input ordering/confirmation is separately Approved below; exact schemas remain Open |
 | Focus/chat/hidden/loss | Clear local held keys and stop refreshes immediately. Send `none` if the connection is usable. Return to control requires a fresh press; do not restore previous held keys automatically |
 | Lifecycle changes | Begin with no held movement. Clear manual input and refreshes for boarding, match transitions, elimination, results/replay, room transfer, and departure. Use the appropriate lobby or match context; a delayed lobby request cannot control arena movement |
-| Bombs | Space remains one bomb request per fresh press. Never periodically refresh or automatically resend bomb requests; duplicate handling follows the Approved request-ID contract; input sequencing remains Open |
+| Bombs | Space remains one bomb request per fresh press. Never periodically refresh or automatically resend bomb requests; duplicate handling follows the Approved request-ID contract; input sequencing is separately Approved below |
 
 This is input delivery, not the simulation or rendering frequency. A held
 direction moves continuously on the authoritative simulation; the Approved
@@ -127,7 +236,7 @@ direction moves continuously on the authoritative simulation; the Approved
 The [server simulation interval](#approved-server-simulation-interval) is
 separately Approved; [publication timing](MATCH_SYNC.md#network-publication-recommendation)
 is Approved; [movement display](MATCH_SYNC.md#movement-display-recommendation)
-is Proposed.
+is also Approved.
 
 The 500 ms input expiry is independent of the Approved heartbeat response window.
 A browser can answer native ping/pong while its application input has paused;
@@ -179,6 +288,86 @@ lobby/match movement schemas and sequence rules, and simulation scheduling.
   measure unintended stops, input latency, message volume, and cleanup. Record
   remaining congestion limits before signing off transport integration.
 
+<a id="input-ordering-and-confirmation-recommendation"></a>
+
+### Approved input ordering and confirmation
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
+**Decision status:** Approved.
+**Implementation status:** Not started; rule/transport/prediction checks pending.
+
+**Approved decision:** Number movement intentions within each player's current
+control context, preserve the server's receipt/processing order, and include
+movement confirmation data in complete snapshots. Keep one-shot bomb requests
+under the separately Approved request-ID contract; they do not share the movement
+sequence. This supplies the information needed for Approved reconciliation without
+changing movement speed, input expiry, or server authority.
+
+| Situation | Approved behavior |
+| --- | --- |
+| Movement numbering | Browser allocates positive safe-integer `inputSeq` values 1, 2, 3, ... for every new direction, stop, or held-direction refresh actually sent. Scope the counter to the connection-derived player plus lobby room or arena match context; other players have independent counters |
+| Context changes | Waiting/countdown manual walking in one lobby keeps its movement counter. Arena movement starts a fresh counter for its new match ID. New room/rematch starts a fresh context/counter. Focus loss clears held input but does not reset the counter; same-connection snapshot recovery preserves the current context's counter. A fresh manual connection uses its fresh player identity |
+| Requests remain distinct | Each movement intention also receives its own connection-scoped `req_N`, following Approved registration/deduplication. Chat or other requests may consume request IDs without consuming movement numbers. A duplicate request returns its available original outcome and cannot renew input freshness |
+| New movement | After request registration and valid sender/context/shape checks, accept only a sequence greater than the context's greatest admitted movement sequence. Gaps are permitted; they do not mean match-history loss or request retransmission. The server never trusts client position, distance, simulation time, or claimed acceptance |
+| Stale/duplicate movement | A fresh request carrying an already admitted or older movement number cannot change direction or extend its expiry. Invalid/context-mismatched input does not advance the valid context's movement sequence. A reused request ID with changed content follows the Approved rejection policy |
+| Applying admitted movement | Queue direction changes/stops with server receipt time and accepted order. Apply at the first eligible step under Approved catch-up rules, preserving within-player receipt order and the agreed global gameplay order. Track admission separately from completed processing; receipt acknowledgement cannot claim the movement is already reflected in a snapshot |
+| Expired/superseded intent | Settle an admitted intention once, including one that expires before it can apply, or is replaced during a step. Record its disposition for feedback and advance confirmation after settlement. Do not backdate fresh input or reapply stale movement to catch up. Never silently drop a turn/stop without accounting for it; numeric queue/coalescing budgets remain Open |
+| Snapshot confirmation | Arena snapshots include each player's settled movement watermark, effective direction, last accepted movement sequence, application match time, and server-clock expiry reference. Advance the watermark only after all admitted intentions at or below it are settled; use zero initially. Confirmation is as of the completed snapshot tick/time, never receipt alone. Lobby confirmation uses its own room movement context; exact lobby timeline/schema remains Open |
+| Bomb presses | Send each fresh press once with its `req_N` and current match context. Execute or reject once under authoritative rules, with correlated outcome feedback; do not add movement `inputSeq`. Movement's stale-sequence check cannot discard a bomb. Bombs remain unpredicted and are never automatically resent |
+| Reset/overflow | Retire queues and confirmations when their movement context ends, including boarding, lobby exit, and match termination; the waiting-to-countdown transition alone keeps the lobby context. Match snapshots retain final confirmation metadata for their own context. Never wrap a sequence or reuse it in that context; stop new allocation before safe-integer exhaustion and show the eventual failure feedback |
+
+**Continuous movement confirmation:** A server message saying "movement 12 is
+settled" means it has considered that intention by the stated snapshot time;
+it does not mean direction 12 has finished all future travel. Reconciliation
+rebases to the confirmed position, retains the confirmed held direction, and
+projects only intervals after the snapshot using newer local direction changes.
+A 100 ms refresh extends freshness rather than adding a separate movement distance.
+Keep rejected/expired input from returning to prediction. Preserve the matching
+server-clock expiry domain; never compare an expiry directly to logical match time.
+
+All recipients receive the same complete snapshot and per-player confirmation
+metadata, preserving the Approved shared publication stream. Do not alter shared
+snapshot content with recipient-specific sequence fields. A correlated error or
+request outcome is separate feedback, and does not consume a match publication
+sequence. Validation failures before admission use correlated request feedback
+to retire that local pending estimate; they do not advance another context's
+movement watermark. Ack data cannot itself grant positions, pickups, lives, or victory.
+
+**Example:** You send right as movement 1, refresh as 2, and stop as 3. A snapshot
+that settles 2 lets the browser retire earlier pending changes while retaining
+the confirmed right direction; stop 3 is still pending. A later snapshot settling
+3 confirms `none`, so that old held direction cannot restart. A bomb sent between
+2 and 3 uses its independent request ID and is handled once regardless of the
+movement confirmation. This numbering helps account for movement; it does not
+claim an arbitrary network backlog is fresh.
+
+**Reason/impact:** Confirmations prevent replaying movement already represented
+by a snapshot, and keep continuous direction separate from discrete bomb presses.
+[Gabriel Gambetta's reconciliation guide](https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html)
+describes numbered input and server confirmation; the scope, held-direction
+semantics, and separate bomb handling here are this project's Approved choices.
+This needs bounded intent/disposition history and matching state in rules, transport,
+and presentation. Exact acknowledgement/error fields, lobby publication schemas,
+queue limits, and congestion handling remain Open. Clock alignment has a separate
+[Approved policy](#browser-clock-alignment-recommendation); field names in examples
+remain Proposed schemas to settle before integration.
+
+**Proposed owners:** Bader for allocation/history/reconciliation; Hussain for
+validation, admission, and feedback; Qasim for applying/settling movement at the
+correct step. **Reviewers:** All three. **Dependencies:** Approved request identity,
+movement delivery, catch-up, snapshot ordering, and prediction policies; agreed
+clock/schema/module contracts and queue budgets.
+
+**Acceptance when implemented; checks pending:** Verify direction/refresh/stop
+order, duplicates under the same and fresh request IDs, gaps, wrong-context input,
+expiry before application, rejected input, blocked movement, and fresh control
+after expiry. Receipt before execution never advances snapshot confirmation.
+Across four clients, snapshots carry identical per-player metadata; reconciliation
+never double-applies travel or resurrects stopped/rejected input. Bomb requests
+execute once independently of movement numbering; replay/results remain fully
+authoritative. Confirm recovery keeps counters while rematches use fresh contexts,
+and test overflow without generating enormous histories.
+
 ### Approved server simulation interval
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
@@ -215,8 +404,8 @@ per-match work and multiple active rooms before setting server capacity limits.
 
 Network publication frequency and snapshot/transition preservation have a
 separate [Approved policy](MATCH_SYNC.md#network-publication-recommendation).
-Browser interpolation/prediction is [Proposed](MATCH_SYNC.md#movement-display-recommendation);
-clock synchronization remains Open.
+Browser interpolation/prediction is [Approved](MATCH_SYNC.md#movement-display-recommendation);
+Clock alignment has an [Approved policy](#browser-clock-alignment-recommendation).
 Catch-up/overload is separately [Approved in TIMING.md](TIMING.md#approved-server-catch-up-and-overload). This policy does not approve a 60-message-per-
 second network stream or silently discard unsimulated time during a server stall.
 Replay still captures normalized authoritative updates and uses its own playback
