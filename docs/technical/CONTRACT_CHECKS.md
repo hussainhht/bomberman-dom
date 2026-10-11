@@ -1,0 +1,90 @@
+# Executable common contracts and event-schema handoff
+
+**Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
+**Implementation status:** Common helpers and fixtures implemented; a separate
+WebSocket configuration factory has isolated transport checks. Event schemas,
+authorization, application server startup, and game integration are not started.
+**Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
+**Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
+
+## Implemented subset
+
+| Artifact | Purpose |
+| --- | --- |
+| [common.mjs](../../src/shared/protocol/common.mjs) | One browser/Node-compatible ES module for common preflight and Approved primitive formats |
+| [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
+| [common.test.mjs](../../tests/contracts/common.test.mjs) | Node built-in runner checks the fixtures and numeric boundaries |
+
+`parseCommonMessage(text)` accepts only one JSON object with integer version 1,
+a `namespace:event` string, an object payload, and finite numeric data.
+It returns a local `{ ok: true, message }` after common preflight, or local
+`invalid_message` / `unsupported_version` failure kinds. These are helper results,
+not Approved wire error names or responses. Numeric JSON overflow is rejected.
+
+`isPlayerId`, `isRoomId`, and `isMatchId` check their Approved UUID v4 syntax.
+`isCounterId(value, prefix)` checks request/chat/entity prefix and canonical
+positive digits; the Approved safe-integer bound is enforced for request/chat.
+It does not allocate IDs, prove ownership, enforce lifetime, or execute duplicate
+handling. Entity allocation limits still need separate agreement.
+`isMilliseconds` accepts nonnegative finite numbers including fractions;
+`isSequence` checks the Approved match-publication sequence's nonnegative
+safe-integer format. It does not settle the Open input-sequence contract or
+validate progression. Tick/publication/input sequences retain distinct contexts.
+
+Successful preflight **does not authorize dispatch**. The helper intentionally
+does not validate the event registry, request/context fields, payload schema,
+membership/phase, map bounds, resource limits, or shared sequence progression.
+Its tests explicitly show that an unknown event or spoofed lives can pass common
+preflight: the later event/context validators must reject them before mutation.
+Byte/rate budgets must be enforced by transport once their policy is agreed.
+The [8 KiB client-message cap](INTERFACES.md#client-request-size-recommendation)
+is Approved; the isolated WebSocket factory enforces its receiver cap, while
+browser prevention and game/session integration remain pending. This common
+helper does not count UTF-8 bytes or impose a receiver limit; success does not mean a message fits the Approved size policy.
+No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are added.
+
+## Run and evidence
+
+From the repository root, with Node available:
+
+```sh
+node --test tests/contracts/common.test.mjs
+```
+
+The command uses the [Node built-in test runner](https://nodejs.org/docs/latest-v24.x/api/test.html).
+No package installation or npm scripts are needed for this standalone check.
+On 2026-10-10, all 42 helper tests passed on the available Node v26.3.0 runtime.
+The selected Node 24 runtime and Chrome/Firefox qualification remain pending;
+this evidence does not qualify the game, WebSockets, Rel3c, or duplicate execution.
+
+Acceptance for this subset: malformed/version-mismatched envelopes are separated;
+binary/bundled input, non-finite numeric data, wrong UUID versions/variants,
+noncanonical IDs, and unsafe request/chat counters fail; valid fractions and
+safe sequence boundaries survive. The shared fixtures and tests record results.
+
+## Event-schema handoff
+
+For each event, complete the following before wiring a dispatcher or claiming a
+client/server contract complete. Do not infer fields from Proposed MESSAGES examples.
+
+1. Record approval in [MESSAGES.md](MESSAGES.md): event name, direction, allowed
+   phase/context, required/optional fields and types, unknown-field handling,
+   ID/ordering references, and success/failure/correlation behavior. Keep size,
+   cache, and rate-limit dependencies explicit.
+2. Add one shared pure validator under `src/shared/protocol/`; callers on both
+   boundaries use the same schema definitions rather than copying field checks.
+   Keep authorization/membership checks in the server context; shape alone grants no rights.
+3. Add accepted/rejected fixtures under `tests/fixtures/contracts/`. Include
+   missing/wrong-type/extra fields, wrong room/match/phase references, and duplicate
+   semantics where relevant. Use the production map/rule settings when claiming
+   a gameplay fixture, rather than the small illustrative protocol map.
+4. Run focused Node checks, then real client/server integration. For snapshots,
+   also verify order, short-lived transitions, recovery, and offline capture.
+   Browser input/lifecycle and performance still require browser evidence.
+5. Update the source's implementation/verification status, task acceptance, and
+   links. Approval, implementation, and verification are separate facts.
+
+Future schema coding owners remain Proposed: Hussain for event transport,
+Qasim for rule/entity data, Bader for client application/replay; all three review.
+Exact schemas, extra events, version pins, and integration are not settled by
+this preparation task.

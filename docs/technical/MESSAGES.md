@@ -1,0 +1,425 @@
+# Proposed messages and state examples
+
+**Decision status:** Proposed per-event/entity schemas and extra event names. Common conventions and gameplay choices are separately Approved.
+**Implementation status:** Event schemas and transport dispatch not started.
+**Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+
+These examples explain candidate field shapes; they are not a ready-to-implement
+protocol. Read [CONVENTIONS.md](CONVENTIONS.md) for Approved envelope/IDs/coordinates,
+[TIMING.md](TIMING.md) for timing, and [MATCH_SYNC.md](MATCH_SYNC.md) for ordering.
+Agree required/optional fields, allowed direction/phase, unknown-field policy,
+and outcomes before adding an event validator. [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md#event-schema-handoff)
+records the implementation handoff. A fixture is never a new gameplay decision.
+
+Contents:
+
+- [3. Browser requests](#3-browser-requests)
+- [Join and chat](#join-and-chat)
+- [Leaving](#leaving)
+- [Movement and placing a bomb](#movement-and-placing-a-bomb)
+- [4. Server messages for joining, waiting, and chat](#4-server-messages-for-joining-waiting-and-chat)
+- [5. Initial match and authoritative updates](#5-initial-match-and-authoritative-updates)
+
+## 3. Browser requests
+
+Each request has `protocolVersion`, `type`, `requestId`, and `payload`.
+Match commands additionally include `matchId`. The connection supplies identity
+and room membership; these are not trusted payload fields.
+The examples below use the Approved `req_N` / `chat_N` identifiers in [CONVENTIONS.md](CONVENTIONS.md);
+event-specific payload and response schemas remain Proposed/Open.
+The separate [client size cap](INTERFACES.md#client-request-size-recommendation)
+is Approved; it includes the serialized envelope/context/payload, not just text content.
+
+### Join and chat
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:join",
+  "requestId": "req_1",
+  "payload": { "nickname": "Bader" }
+}
+```
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "chat:send",
+  "requestId": "req_2",
+  "payload": { "text": "Ready?" }
+}
+```
+
+Blank and duplicate nicknames are rejected; Bader requires unique nicknames,
+distinct characters, and a separate Host label; P1–P4 badges are removed. Room-local normalized uniqueness, conflict feedback without
+rerouting, membership-bound name claims, and rematch-name protection are Approved.
+Nickname format/editing and room chat rules are Approved in GAME_RULES.md
+section 8, including length/rate/history and availability after elimination/results.
+Character selection is Approved in ASSETS.md section 8. Its request/update fields
+remain Open and are omitted from this join example.
+The [nickname/chat decision record](../product/GAME_RULES.md#8-nickname-and-chat-decisions) records
+the approved unique-name requirement, scope/comparison/claim policy, visible
+identity without numeric badges, nickname format/editing, and room chat
+audience/limits/history.
+Remaining history/acceptance/error fields must be agreed before
+integration and are not added to these draft payloads by that recommendation.
+
+The [approved room-assignment policy](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior)
+assigns the oldest eligible waiting/countdown room or creates another lobby.
+The [lobby discovery decision](../product/LOBBIES.md) now limits that automatic path to
+public Quick play rooms and adds explicit code admission for public and
+private rooms. Every lobby exposes a display code separate from its UUID.
+These new lookup/visibility fields and create/join response schemas remain to be
+agreed; the example above still shows only the automatic path. Explicit selection
+follows the [approved code policy](../product/LOBBIES.md#approved-code-policy):
+six-letter codes map to the server's current room identity. Invite links and their
+URL/prefill fields are outside initial scope. Join/lookup schemas remain Open.
+The [host controls](../product/LOBBIES.md#approved-host-controls) and host map-choice
+authority are Approved; exact role/control/map fields and acknowledgement schemas
+remain Open. Explicit target
+failures must not silently route elsewhere. Admission must apply due
+deadlines first and preserve one membership for repeated joins from the same
+connection. Normal fullness routes to another room; only exhausted server
+capacity produces a capacity failure. Final request/acknowledgement/error fields
+and numeric resource limits remain proposals to agree before integration.
+
+The [approved post-match policies](../product/POST_MATCH.md) require one shared
+rematch destination, confirmed membership transfer, same-connection player identity,
+fresh match state, and finished-room deletion at 60,000 ms after match end or when
+empty. Expiry releases membership and server resources while preserving local
+results/replay and healthy connections for later joins. Keep the rematch reference
+bounded to the destination's lifetime. Exact transfer/expiry/reference payloads
+and acknowledgements remain Open; this approval adds no event names to the draft.
+
+### Leaving
+
+`player:leave` is part of the agreed message vocabulary. Proposed request:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:leave",
+  "requestId": "req_5",
+  "payload": {}
+}
+```
+
+The server determines the departing player/room from the connection and publishes
+the resulting `room:update`. Waiting/countdown departures follow GAME_RULES.md's
+selected provisional policy. A detected active-match disconnect or explicit leave
+forfeits immediately, clears held input, and retains placed bombs during continuing
+play; no active-match reconnect/grace period is allowed. Notify remaining players
+that the participant left. Exact notification fields/events remain Open; transport detection follows the
+[Approved heartbeat policy](TIMING.md#approved-heartbeat-and-disconnect-detection). This draft
+payload does not settle notification schemas.
+
+### Movement and placing a bomb
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:move",
+  "requestId": "req_3",
+  "matchId": "match_44444444-4444-4444-8444-444444444444",
+  "payload": { "inputSeq": 1, "direction": "right" }
+}
+```
+
+The proposed payload represents the approved held-direction controls with `up`,
+`down`, `left`, `right`, or `none` to stop. It never supplies distance or elapsed
+time. No diagonal movement is allowed; the most recently pressed held movement
+key wins, releasing it restores the most recent remaining held key, and repeats
+do not change priority. Controls are WASD/arrows and Space, with one bomb request
+per fresh press. See [GAME_RULES.md](../product/GAME_RULES.md#4-approved-movement-and-controls).
+Delivery timing, stale-input stopping, and keyboard fallback are Approved in
+[the movement-delivery policy](TIMING.md#approved-movement-delivery). Exact
+payload fields remain Proposed; input sequence allocation/order is
+[Approved separately](TIMING.md#input-ordering-and-confirmation-recommendation).
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:bomb",
+  "requestId": "req_4",
+  "matchId": "match_44444444-4444-4444-8444-444444444444",
+  "payload": {}
+}
+```
+
+The server resolves the bomb's cell, fuse, owner, range, and capacity from the
+approved GAME_RULES.md settings and authoritative state, including range captured
+at placement. Bomb placement is one request per press; repeat-key behavior must
+not place extra bombs accidentally. The [Approved input-ordering policy](TIMING.md#input-ordering-and-confirmation-recommendation)
+uses movement-only `inputSeq`; bombs instead use the Approved connection-scoped
+request-ID duplicate contract. This separation is Approved, with outcome schemas
+and exact fields still pending; the empty payload is illustrative.
+
+## 4. Server messages for joining, waiting, and chat
+
+Proposed join acknowledgement: `player:joined` to the joining connection.
+This extra event is not part of the agreed vocabulary yet:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:joined",
+  "requestId": "req_1",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
+  "payload": { "playerId": "11111111-1111-4111-8111-111111111111" }
+}
+```
+
+Then send the latest `room:update` to the joined client and publish membership
+changes to room participants:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "room:update",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
+  "revision": 2,
+  "serverTimeMs": 5000,
+  "payload": {
+    "phase": "waiting",
+    "players": {
+      "11111111-1111-4111-8111-111111111111": { "nickname": "Bader" },
+      "22222222-2222-4222-8222-222222222222": { "nickname": "Qasim" }
+    },
+    "playerCount": 2,
+    "maxPlayers": 4,
+    "waitingDeadlineMs": null,
+    "countdownEndsAtMs": null
+  }
+}
+```
+
+The approved lobby presentation is Los Pollos Hermanos, with creator/current-host
+map selection and characters boarding/departing in the RV before arena spawn;
+see [LOBBIES.md](../product/LOBBIES.md#approved-los-pollos-hermanos-lobby-and-rv-departure).
+Before integration, agree host/setting fields and controls, the scene layout
+identifier, and deadline synchronization. Free walking followed by automatic
+boarding is Approved; agree
+lobby position/facing/input schemas and server boundary validation; gameplay
+requests scoped to an active match cannot silently double as lobby movement.
+The sample above omits these pending fields and does not constitute a complete
+Los Pollos lobby contract.
+
+The final-3,000-ms departure is a proposal driven by the countdown deadline, not
+an approved new server phase. Its cosmetic paths/vehicle motion cannot overwrite
+authoritative lobby positions, change corner spawns, or trigger match start.
+Keep pending movement tuning/schemas and departure timing explicit; match replay
+starts with
+authoritative arena data, not lobby animation or client acknowledgements.
+
+Proposed lobby phases are `waiting`, `countdown`, `playing`, and `results`.
+`playerCount` must equal the number of listed participants; five active players
+are never admitted. Deadline fields are `null` when their timer is inactive.
+During an authorized countdown, publish its end time and any cancellation through
+the same message. Clients display the shared deadline rather than start their own
+independent ten-second timers. Clock-offset estimation and latency handling must
+be agreed/tested before synchronized countdown is called complete.
+
+This two-player waiting example does **not** override the selected provisional
+policy in [GAME_RULES.md](../product/GAME_RULES.md): the second arrival begins the 20-second
+wait, then two or three players start a ten-second countdown at expiry; four
+arrivals during the wait start it sooner. Countdown joins preserve its deadline,
+as do departures leaving at least two; fewer than two cancels the timer. In an
+active waiting/countdown phase, publish the corresponding deadline rather than
+the inactive `null` values illustrated above. Bader must still obtain evaluator
+clarification before final approval; clock/payload details remain proposals.
+
+Chat delivery uses server-assigned sender data and stays within the room:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "chat:message",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
+  "serverTimeMs": 5200,
+  "payload": {
+    "messageId": "chat_1",
+    "playerId": "11111111-1111-4111-8111-111111111111",
+    "nickname": "Bader",
+    "text": "Ready?"
+  }
+}
+```
+
+Render nicknames/messages as text. Follow [Approved room chat rules](../product/GAME_RULES.md#approved-room-chat-rules):
+200 graphemes/800 UTF-8 bytes, a burst of three then one allowance per 2,000 ms,
+and the latest 100 messages for all connected room members including eliminated/
+results players. Coordinate retained-history/live delivery, acceptance/error
+responses, and historical sender UUID/name snapshots in the still-proposed
+schema. Chat is outside recorded match state.
+
+## 5. Initial match and authoritative updates
+
+**Approved first format, by Bader on 2026-10-10:** complete snapshots, meaning each
+message contains all current match entities. The [ordering/recovery decision](MATCH_SYNC.md#approved-match-update-ordering-and-snapshot-recovery)
+uses validated newer snapshots to recover live state after a gap; replay history
+remains incomplete. This makes example data and independent modules simpler.
+Measure bandwidth, capture size, and browser work during integration; a later
+switch to partial updates needs a separately reviewed contract. Keyed DOM entities still keep stable nodes;
+a complete snapshot does not mean rebuilding the arena.
+
+`game:start` contains the map/configuration and initial state. Initial configuration
+must communicate the [Approved 300,000-ms match limit](../product/GAME_RULES.md#approved-five-minute-match-limit)
+starting at arena time 0, for shared HUD timing and replay. The limit field name
+and final-outcome reason schema remain Proposed/Open; the illustrative fixture
+below still needs those fields agreed before integration. The following is
+a small illustrative fixture, not an approved playable layout, balance choice,
+character-assignment policy, or permission to start with two players.
+The gameplay values, including the speed baseline, match approved initial
+settings. Coordinate units/anchors are Approved; exact entity schemas remain
+Proposed. This deliberately small 7 × 7
+protocol fixture does not represent the approved 13 × 11 playable-map size;
+use the approved size and chosen per-map wall list for real match fixtures.
+[GAME_RULES.md section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment)
+records Approved server-seeded corner assignment with diagonal pairs for two
+players and shuffled distinct corners for three/four. The fixture below remains
+illustrative; it does not approve a production seed/assignment schema. Actual
+start cells and positions must agree in authoritative initial state and replay capture.
+
+Appearance IDs represent the confirmed designs;
+names still need review. Schema and version identifiers are illustrative.
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "game:start",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
+  "matchId": "match_44444444-4444-4444-8444-444444444444",
+  "seq": 0,
+  "tick": 0,
+  "matchTimeMs": 0,
+  "payload": {
+    "rulesVersion": "draft-1",
+    "map": {
+      "settingId": "super_meth_lab",
+      "layoutId": "fixture_7x7",
+      "columns": 7,
+      "rows": 7,
+      "walls": ["#######", "#.....#", "#.#.#.#", "#.....#", "#.#.#.#", "#.....#", "#######"],
+      "starts": {
+        "11111111-1111-4111-8111-111111111111": { "x": 1, "y": 1 },
+        "22222222-2222-4222-8222-222222222222": { "x": 5, "y": 5 }
+      }
+    },
+    "state": {
+      "players": {
+        "11111111-1111-4111-8111-111111111111": {
+          "nickname": "Bader", "characterId": "walter_white",
+          "x": 1.5, "y": 1.5, "facing": "down",
+          "lives": 3, "eliminated": false, "protectedUntilMs": 0,
+          "bombCapacity": 1, "flameRange": 1, "speedTilesPerSecond": 3
+        },
+        "22222222-2222-4222-8222-222222222222": {
+          "nickname": "Qasim", "characterId": "jesse_s1",
+          "x": 5.5, "y": 5.5, "facing": "up",
+          "lives": 3, "eliminated": false, "protectedUntilMs": 0,
+          "bombCapacity": 1, "flameRange": 1, "speedTilesPerSecond": 3
+        }
+      },
+      "blocks": { "block-1": { "x": 3, "y": 3 } },
+      "bombs": {},
+      "flames": {},
+      "powerups": {},
+      "outcome": null
+    }
+  }
+}
+```
+
+Each wall string is one map row: `#` means fixed wall and `.` means non-wall
+terrain; blocks are separate. Server-generated blocks and distinct starts are
+sent explicitly. Clients do not regenerate them. Live play and replay retain the
+same map/appearance IDs. All five character IDs and both setting IDs are
+[Approved catalog values](CONVENTIONS.md#approved-shared-character-map-and-power-up-ids);
+the fields and entity shapes carrying them remain Proposed.
+Character selection/no room duplicates are approved in ASSETS.md section 8.
+Host map-choice authority and defaults/countdown-start lock are Approved. Exact
+wall layouts and RV display placement/export remain pending; the non-interactive
+outside-grid RV role is Approved. Visible identity uses
+unique nicknames/distinct characters and a separate Host label; numeric badges
+and their allocation rules have been removed. Each selected map's fixed walls and generated
+blocks must be included in initial match data for consistent live display/replay.
+[GAME_RULES.md section 9](../product/GAME_RULES.md#9-map-selection-and-rv-decisions)
+records Approved host choice of either setting, new/rematch defaults and
+countdown-start lock, and the Approved outside-grid decorative RV role. Room setting
+publication/control and initial-match field names remain Open schemas,
+independent of the approved selection authority.
+
+Subsequent `game:update` messages use the same envelope with increasing `seq`,
+nondecreasing `matchTimeMs`/`tick`, and `payload: { "state": ... }` containing a
+complete state in the shape above. Omitted entities have been removed; retained
+IDs refer to the same entities. Keep eliminated participants in `players` for
+identity/results, with `eliminated: true` and zero lives.
+
+For a worked movement fixture, accept Bader's `right` request at match time 0
+and advance 100 ms through clear space. With the approved 3 tiles/second baseline,
+publish `game:update` with `seq: 1`, `matchTimeMs: 100`, and the resulting tick
+index. Its complete `state` keeps every other field and changes Bader's `x`
+to `1.8` and `facing` to `right`. Both clients display that same position; neither
+calculates the authoritative move. At the Approved 60-step rate, this fixture advances six steps and publishes tick 6.
+Network publication timing remains a separate decision.
+
+Example individual entity records for non-empty state collections. Their ID
+strings follow the Approved formats; interpret these entities within the example
+match above. Field names and entity representations remain proposals:
+
+```json
+{
+  "bombs": {
+    "bomb_1": {
+      "ownerPlayerId": "11111111-1111-4111-8111-111111111111", "x": 1, "y": 1,
+      "placedAtMs": 1000, "explodeAtMs": 4000, "range": 1
+    }
+  },
+  "flames": {
+    "flame_1": {
+      "cells": [{ "x": 1, "y": 1 }, { "x": 2, "y": 1 }],
+      "startedAtMs": 4000, "endsAtMs": 4500
+    }
+  },
+  "powerups": {
+    "pickup_1": { "x": 3, "y": 3, "kind": "speed" }
+  }
+}
+```
+
+These are separate examples, not simultaneous entities or a complete blast
+calculation. The example times use the approved 3,000 ms fuse and 500 ms flame
+lifetime; the schema remains proposed. The server supplies actual blast cells
+under the approved blocking/chain-reaction rules; clients only display them.
+Pickup type values `bomb_capacity`, `flame_range`, and `speed` are
+[Approved](CONVENTIONS.md#approved-shared-character-map-and-power-up-ids), mapped
+to the confirmed appearances in ASSETS.md; the `kind` field/entity schema remains
+Proposed. Random drops/pickups have one server
+result; browser animation cannot change damage or pickup timing.
+
+Non-final hits update lives and `protectedUntilMs` without teleporting the player;
+protection lasts 1,500 ms under the approved rules. Preserve upgrades after life
+loss. Publish drops only when their flame-covered cell becomes clear, and remove
+burned/collected pickups from the authoritative state. Drop chances, caps, speed
+increments, and collection ties follow GAME_RULES.md. Hidden pending drops belong
+to server rule state; their client schema, if needed, is still a protocol decision.
+
+Publication must preserve short-lived flames and all observable transitions
+needed for live display/replay. The [Approved publication policy](MATCH_SYNC.md#network-publication-recommendation)
+uses routine snapshots every three simulation steps, extra publications
+for important changes, and ordered transition data for changes a final snapshot
+cannot represent. Schema integration and checks remain pending.
+Simulation, network, and display rates remain separate;
+[movement display](MATCH_SYNC.md#movement-display-recommendation) is Approved.
+
+`game:end` uses the next match `seq` and contains a complete final `state`.
+Set its `outcome` to `{ "kind": "winner", "winnerPlayerId": "11111111-1111-4111-8111-111111111111" }`, or
+`{ "kind": "draw", "winnerPlayerId": null }` when no eligible survivors remain
+after all same-step damage/departures, or multiple survive at the Approved
+five-minute limit. Resolve the final step before timeout: one survivor still wins.
+Communicate the actual end match time and distinguish time-expired draws from
+zero-survivor draws without erasing surviving players/lives. Winner/draw, timeout,
+and departure behavior are approved in GAME_RULES.md; these field names and
+additional reason/config fields remain proposals. Clients never
+infer a final winner from an intermediate update. The final outcome freezes
+gameplay, including leftover bombs. Retain the final state for results/replay.
