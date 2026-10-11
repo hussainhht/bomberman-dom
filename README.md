@@ -9,8 +9,8 @@ Game messages, gameplay, and artwork remain pending. Decision approval does not
 mean implementation or verification.
 
 TypeScript with strict checking is now the Approved language for application
-code, shared contracts, and tests. Existing source is still JavaScript; tooling
-and migration are pending. See the [adoption decision and migration task](docs/technical/ARCHITECTURE.md#approved-typescript-adoption).
+code, shared contracts, and tests. Existing source and startup have been migrated;
+`npm run check` checks browser and server code separately. See the [adoption decision and migration task](docs/technical/ARCHITECTURE.md#approved-typescript-adoption).
 The commands below describe the current implementation.
 
 Start with the [documentation index and task reading map](docs/README.md).
@@ -45,9 +45,11 @@ In one terminal run `npm run dev:server`; in another run `npm run dev`.
 Open **http://127.0.0.1:5173/**. The minimal page imports `createApp` from `Rel3c`
 and mounts a DOM view. Source edits reload through Vite; replaced app instances
 are disposed before remounting. Vite proxies `/ws` to the Node backend on port
-3000. Stop both processes with Ctrl+C. Game message dispatch is not implemented.
+3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
+Game message dispatch is not implemented.
 
 ```sh
+npm run check
 npm test
 npm run build
 npm start
@@ -78,10 +80,10 @@ Rel3c is installed from its Git repository at a full commit SHA through its
 supported `Rel3c` entry. Exact pins, public API references, and setup
 check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend-framework-initialization).
 
-The standalone common-contract checks can also run without installed dependencies:
+After `npm ci`, the common-contract checks can also run on their own:
 
 ```sh
-node --test tests/contracts/common.test.mjs
+npx tsx --test tests/contracts/common.test.ts
 ```
 
 See [CONTRACT_CHECKS.md](docs/technical/CONTRACT_CHECKS.md) for helper scope,

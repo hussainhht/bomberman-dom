@@ -1,7 +1,9 @@
-import { WebSocketServer } from "ws";
+import { WebSocketServer, type ServerOptions } from "ws";
 
 // Approved transport settings. Admission and event validation belong to callers.
-export function createGameWebSocketServer(server) {
+export function createGameWebSocketServer(
+  server: NonNullable<ServerOptions["server"]>,
+): WebSocketServer {
   return new WebSocketServer({
     server,
     path: "/ws",

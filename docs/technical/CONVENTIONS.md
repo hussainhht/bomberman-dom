@@ -96,7 +96,7 @@ No binary-compression performance benefit or JSON workload has been measured.
 normalized gameplay inputs; Bader reviews client validation and replay capture.
 **Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
 message directions, setup, and acknowledgement/error definitions. Coding ownership is Approved. Common-envelope preflight and primitive format helpers are
-implemented in src/shared/protocol/common.mjs; event schemas and live transport
+implemented in src/shared/protocol/common.ts; event schemas and live transport
 validation have not been implemented. See [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
 
 | Choice | Approved behavior |

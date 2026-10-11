@@ -11,17 +11,26 @@
   "packageManager": "npm@11.16.0",
   "scripts": {
     "dev": "vite",
-    "dev:server": "node --watch src/server/main.js --dev",
-    "start": "node src/server/main.js",
+    "dev:server": "tsx watch src/server/main.ts --dev",
+    "start": "tsx src/server/main.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "check": "tsc -p tsconfig.client.json && tsc -p tsconfig.server.json",
+    "test": "tsx --test \"tests/**/*.test.ts\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
   },
   "dependencies": {
     "Rel3c": "git+https://github.com/l3acler/Rel3c.git#c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be",
     "ws": "8.22.0"
   },
   "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
     "vite": "8.3.4"
   }
 }

@@ -58,7 +58,7 @@ modules at the Day 4 gate. Real two-session testing is needed to finish that gat
 
 These are conceptual operations, not implemented exports or Rel3c methods.
 The selected backend is TypeScript ES modules on Node.js 24, with strict checking
-and shared application types. Existing JavaScript migration/tooling is pending;
+and shared application types. Existing source is migrated with separate browser/server checking;
 see [ARCHITECTURE.md's Approved adoption](ARCHITECTURE.md#approved-typescript-adoption). The
 [Approved function contract below](#game-rule-function-contract-recommendation)
 records the approved signatures. Browser network/screen interfaces are separately
@@ -257,7 +257,7 @@ rejection, and a fragmented message whose total exceeds the cap. Test compressio
 if enabled. Verify browser prevention sends nothing, server oversize closure
 cleans up once, other players continue, and active-match departure follows the
 existing forfeit rules. Confirm approved maximum chat/nickname requests fit.
-The [transport factory tests](../../tests/server/websocket.test.mjs) now verify
+The [transport factory tests](../../tests/server/websocket.test.ts) now verify
 these whole/fragmented receiver boundaries and isolation of a healthy connection.
 Browser send-guard, event admission, and gameplay departure checks remain pending.
 
@@ -324,7 +324,7 @@ validation dependency or general schema engine for the initial implementation;
 keep the registry and helpers small enough to review against each approved event.
 Exact event names and payload/entity schemas still need separate approval.
 The TypeScript language change was Approved on 2026-10-11 in
-[ARCHITECTURE.md](ARCHITECTURE.md#approved-typescript-adoption); migration is pending.
+[ARCHITECTURE.md](ARCHITECTURE.md#approved-typescript-adoption); existing source is migrated.
 Shared types describe validated data; decoded external values still require these
 runtime checks and server authorization before use.
 

@@ -34,8 +34,9 @@ dependency on 2026-10-09; see
 [docs/technical/ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup).
 On 2026-10-11, Bader replaced the language choice with
 [strict TypeScript for first-party code and tests](../technical/ARCHITECTURE.md#approved-typescript-adoption).
-Existing JavaScript is not yet migrated; new tooling pins, checker configuration,
-and execution/build/test integration remain setup work.
+Existing source/tests/configuration are migrated; exact tooling pins and checked
+startup/build/test integration are recorded in ARCHITECTURE.md. Game integration
+and qualification remain work.
 Exact runtime/dependency pins and local configuration were approved by Bader on
 2026-10-11 in ARCHITECTURE.md; full game qualification remains pending.
 Bader selected the provisional lobby policy in
@@ -294,8 +295,8 @@ Spend part of Day 1 writing a small shared reference with examples:
 **Confirmed authority:** The server decides the true game state. **Approved coding
 split:** Qasim provides the game-rule functions; Hussain calls them and sends their
 results; Bader displays those results through Rel3c. Use the Approved TypeScript
-ES-module backend on Node.js 24 with `ws`; migration of existing JavaScript is
-pending. Follow the Approved game-rule
+ES-module backend on Node.js 24 with `ws`; existing source is migrated.
+Game integration remains pending. Follow the Approved game-rule
 signatures in INTERFACES.md and agree browser interfaces and remaining protocol
 details. Follow the [Approved JSON/version envelope](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version),
 including validation before dispatch and readable version/invalid-message feedback;

@@ -4,9 +4,14 @@ import { readFile } from 'node:fs/promises';
 import {
   parseCommonMessage, isPlayerId, isRoomId, isMatchId,
   isCounterId, isMilliseconds, isSequence,
-} from '../../src/shared/protocol/common.mjs';
+} from '../../src/shared/protocol/common.js';
 
-const fixtures = JSON.parse(await readFile(new URL('../fixtures/contracts/common.json', import.meta.url), 'utf8'));
+type Fixtures = {
+  envelopes: { name: string; text: string; expected: string }[];
+  ids: { name: string; kind: string; value: string; valid: boolean }[];
+};
+
+const fixtures: Fixtures = JSON.parse(await readFile(new URL('../fixtures/contracts/common.json', import.meta.url), 'utf8'));
 
 for (const fixture of fixtures.envelopes) {
   test(`common envelope: ${fixture.name}`, () => {
@@ -18,13 +23,13 @@ for (const fixture of fixtures.envelopes) {
 
 for (const fixture of fixtures.ids) {
   test(`approved ID: ${fixture.name}`, () => {
-    const specific = { player: isPlayerId, room: isRoomId, match: isMatchId }[fixture.kind];
+    const specific = ({ player: isPlayerId, room: isRoomId, match: isMatchId } as Record<string, (value: unknown) => boolean>)[fixture.kind];
     assert.equal(specific ? specific(fixture.value) : isCounterId(fixture.value, fixture.kind), fixture.valid);
   });
 }
 
 test('binary transport input is rejected instead of coerced to text', () => {
-  assert.equal(parseCommonMessage(new Uint8Array([123, 125])).kind, 'invalid_message');
+  assert.deepEqual(parseCommonMessage(new Uint8Array([123, 125])), { ok: false, kind: 'invalid_message' });
 });
 
 test('milliseconds preserve fractions while publication sequences are safe integers', () => {

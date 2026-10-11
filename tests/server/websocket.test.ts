@@ -1,21 +1,23 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import test from "node:test";
-import WebSocket from "ws";
+import test, { type TestContext } from "node:test";
+import WebSocket, { type RawData } from "ws";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
 
+type Session = { offered: string; extensions: string; messages: number };
+
 // This echo fixture checks transport only; it does not authorize game events.
-async function fixture(t) {
+async function fixture(t: TestContext) {
   const server = createServer((request, response) => {
     response.writeHead(404);
     response.end();
   });
   const transport = createGameWebSocketServer(server);
-  const sessions = [];
-  const clients = [];
+  const sessions: Session[] = [];
+  const clients: WebSocket[] = [];
   transport.on("connection", (socket, request) => {
-    const session = {
+    const session: Session = {
       offered: request.headers["sec-websocket-extensions"] ?? "",
       extensions: socket.extensions,
       messages: 0,
@@ -30,23 +32,27 @@ async function fixture(t) {
   t.after(async () => {
     for (const client of clients) client.terminate();
     for (const socket of transport.clients) socket.terminate();
-    await new Promise(resolve => transport.close(resolve));
-    await new Promise(resolve => server.close(resolve));
+    await new Promise<void>(resolve => transport.close(() => resolve()));
+    await new Promise<void>(resolve => server.close(() => resolve()));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  const url = `ws://127.0.0.1:${server.address().port}`;
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const url = `ws://127.0.0.1:${address.port}`;
   return {
     async connect(compression = true, path = "/ws") {
       const client = new WebSocket(url + path, { perMessageDeflate: compression });
       clients.push(client);
       await once(client, "open");
-      return { client, session: sessions.at(-1) };
+      const session = sessions.at(-1);
+      assert.ok(session);
+      return { client, session };
     },
   };
 }
 
-function messageWithBytes(bytes) {
+function messageWithBytes(bytes: number) {
   const packet = { protocolVersion: 1, type: "test:probe", payload: { text: "مرحبا 🔬" } };
   packet.payload.text += "x".repeat(bytes - Buffer.byteLength(JSON.stringify(packet)));
   const message = JSON.stringify(packet);
@@ -54,7 +60,7 @@ function messageWithBytes(bytes) {
   return message;
 }
 
-function send(client, message, fragmented) {
+function send(client: WebSocket, message: string, fragmented: boolean) {
   if (!fragmented) {
     client.send(message);
     return;
@@ -64,10 +70,10 @@ function send(client, message, fragmented) {
   client.send(bytes.subarray(4096), { binary: false, fin: true });
 }
 
-async function roundTrip(client, message, fragmented = false) {
+async function roundTrip(client: WebSocket, message: string, fragmented = false) {
   const received = once(client, "message");
   send(client, message, fragmented);
-  const [data, binary] = await received;
+  const [data, binary] = (await received) as [RawData, boolean];
   assert.equal(binary, false);
   assert.equal(data.toString(), message);
 }

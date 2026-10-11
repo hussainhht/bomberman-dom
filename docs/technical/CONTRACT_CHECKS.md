@@ -12,9 +12,9 @@ and local proxy/built serving now have [separate evidence](ARCHITECTURE.md#local
 
 | Artifact | Purpose |
 | --- | --- |
-| [common.mjs](../../src/shared/protocol/common.mjs) | One browser/Node-compatible ES module for common preflight and Approved primitive formats |
+| [common.ts](../../src/shared/protocol/common.ts) | One browser/Node-compatible ES module for common preflight and Approved primitive formats |
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
-| [common.test.mjs](../../tests/contracts/common.test.mjs) | Node built-in runner checks the fixtures and numeric boundaries |
+| [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.
@@ -45,23 +45,24 @@ helper does not count UTF-8 bytes or impose a receiver limit; success does not m
 No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are added.
 
 [TypeScript adoption](ARCHITECTURE.md#approved-typescript-adoption) was Approved
-on 2026-10-11. The artifacts and command below still describe the existing
-JavaScript subset; migration/tooling is Not started. Migrate shared helpers and
-tests with strict types while retaining runtime validation and the fixture
-behavior. Update paths, commands, and evidence only after that work is verified.
+on 2026-10-11. The helpers and tests are now TypeScript with strict checking;
+runtime validation and fixture behavior are retained. The migration setup and
+checks are recorded in ARCHITECTURE.md; event dispatch remains unimplemented.
 
 ## Run and evidence
 
-From the repository root, with Node available:
+From the repository root, after `npm ci`:
 
 ```sh
-node --test tests/contracts/common.test.mjs
+npx tsx --test tests/contracts/common.test.ts
 ```
 
 The command uses the [Node built-in test runner](https://nodejs.org/docs/latest-v24.x/api/test.html).
-No package installation or npm scripts are needed for this standalone check.
-On 2026-10-10, all 42 helper tests passed on the available Node v26.3.0 runtime.
-The selected Node 24 runtime and Chrome/Firefox qualification remain pending;
+`tsx` executes TypeScript through the Node runner; `npm test` includes these checks.
+On 2026-10-10, all 42 JavaScript helper tests passed on Node v26.3.0.
+On 2026-10-11, all 42 migrated helper tests passed on Node 24.21.0 as part of
+the 65-test suite in the root and a clean locked installation.
+Full game Node 24 and Chrome/Firefox qualification remain pending;
 this evidence does not qualify the game, WebSockets, Rel3c, or duplicate execution.
 
 Acceptance for this subset: malformed/version-mismatched envelopes are separated;

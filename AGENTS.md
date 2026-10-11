@@ -8,8 +8,8 @@ The repository has planning documents, standalone common-contract helpers, and a
 minimal Git-pinned Rel3c/Vite browser shell with startup/build/test scripts.
 It has Node HTTP/WebSocket startup and a Vite proxy, but no playable game or
 complete protocol implementation.
-TypeScript with strict checking is Approved; existing JavaScript code and startup
-scripts await the separately recorded migration task.
+TypeScript with strict checking is Approved; existing source, tests, and startup
+have been migrated, with separate browser/server checker configurations.
 Inspect the current tree before assuming this description is still accurate.
 Minimal server/frontend startup has runtime/browser check evidence; game protocol,
 multiplayer integration, and performance qualification remain work.
@@ -111,12 +111,12 @@ multiplayer integration, and performance qualification remain work.
 - Use the [Approved TypeScript adoption](docs/technical/ARCHITECTURE.md#approved-typescript-adoption)
   for first-party client/server/shared code, tests, and executable configuration:
   ES modules, strict checking, shared types, and continued runtime validation.
-  Existing JavaScript and scripts await migration; do not claim the checker or
-  TypeScript startup is available until installed and verified. Keep dependency
+  Run `npm run check` alongside focused tests and builds. Keep dependency
   internals unchanged and use Rel3c's public declarations.
 - The Approved Node.js 24, ws/native WebSocket, Vite/npm, Git-pinned Rel3c, and
   Node test-runner setup needs no evaluator permission. Exact new TypeScript
-  tooling pins, migration, and Chrome/Firefox/Node 24 qualification remain work.
+  tooling pins and migration are recorded in ARCHITECTURE.md; full game
+  Chrome/Firefox/Node 24 qualification remains work.
 - Separate session, rules, transport, and presentation so rules can be tested
   without browser/socket dependencies. Seed authoritative random outcomes; supply
   external identities, normalized inputs, and logical time to deterministic rules.

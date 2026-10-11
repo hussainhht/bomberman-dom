@@ -10,8 +10,8 @@ Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-gu
 
 Server authority, core multiplayer conventions, and the technology
 choices below are confirmed. Coding/shared-file ownership is Approved; the detailed folder tree remains Proposed. The frontend
-shell and server currently use JavaScript/Vite; TypeScript is now the Approved
-application language, with migration pending. The rest of the application tree
+shell and server use the Approved TypeScript/Vite stack; existing source, tests,
+and executable configuration have been migrated. The rest of the application tree
 remains planned. See the setup record below for installed pins and check scope.
 
 The [confirmed interface decisions](CONVENTIONS.md#2-confirmed-decisions-and-remaining-conventions)
@@ -30,11 +30,11 @@ is not required. The lobby-rule clarification in GAME_RULES.md remains separate.
 
 | Part | Selected decision | Reason / implementation follow-up |
 | --- | --- | --- |
-| Language | TypeScript with ES modules and strict checking for browser, server, game rules, shared definitions, tests, and code configuration | Approved on 2026-10-11, replacing the earlier JavaScript choice. Shared types keep consumers aligned; migration/tooling qualification pending |
+| Language | TypeScript with ES modules and strict checking for browser, server, game rules, shared definitions, tests, and code configuration | Approved on 2026-10-11, replacing the earlier JavaScript choice. Shared types keep consumers aligned; existing source migrated, game qualification pending |
 | Backend runtime | Node.js 24 LTS | Exact patch in `.nvmrc` and supported major in `package.json`; minimal startup qualified below, game/backend qualification pending |
 | Transport | `ws` on the Node server; native `WebSocket` in browsers | Use direct WebSocket messages following the agreed conventions; `ws` stays out of the browser bundle |
 | Frontend framework | Rel3c installed through npm from `https://github.com/l3acler/Rel3c`, pinned to a full Git commit SHA | Its current package identifier is `Rel3c`; use the supported package entry, not runtime internals or a sibling-checkout path |
-| Browser tooling | Vite with TypeScript; separate TypeScript checking | Vite transforms browser source; the checker verifies types. Rel3c owns UI lifecycle/state/DOM/events; migration pending |
+| Browser tooling | Vite with TypeScript; separate TypeScript checking | Vite transforms browser source; the checker verifies types. Rel3c owns UI lifecycle/state/DOM/events; separate browser/server checks installed |
 | Dependency installation | npm with committed `package-lock.json` | Select exact dependency versions during setup and use locked installation from clean checkouts |
 | Rule/server tests | Node's built-in test runner | Test DOM-independent rules and room transitions; real browser/multiplayer checks remain required |
 | Initial server/storage | One authoritative Node process; room/session handling separate from gameplay rules; rooms and matches in memory | Keeps initial operation simple; server restart loses active rooms/matches, with no server-side persistence planned |
@@ -59,8 +59,9 @@ in [PROJECT_PLAN.md](../planning/PROJECT_PLAN.md#first-setup-task).
 ### Approved TypeScript adoption
 
 **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Not started; existing first-party code is JavaScript,
-and no project TypeScript dependency, configuration, or type-check script exists.
+**Implementation status:** Existing source, tests, and code configuration migrated
+on 2026-10-11. Strict browser/server checks, tests, build, and minimal startup
+verified; gameplay/protocol implementation and full game qualification remain pending.
 
 **Approved decision:** Use TypeScript with ES modules and `strict: true` for all
 first-party application code: client/Rel3c views and state, Node server, shared
@@ -107,9 +108,8 @@ reviewers in the Approved ownership contract review its conversion. Start with
 shared contracts so owners can migrate against one checked boundary.
 **Dependencies:** Approved module/field contracts, coordinated shared-file edits,
 the pinned public Rel3c declarations, and selection/locking of the TypeScript and
-needed Node/`ws` declaration package versions. Exact new tooling pins and the
-Node server/test execution setup require compatibility checks during migration;
-they are not installed or selected by this documentation change.
+needed Node/`ws` declaration package versions. The migration setup and its exact
+tooling pins/check scope are recorded below; future game integration remains work.
 **Acceptance; checks pending:** From a clean checkout, type checking passes with
 strict application types; malformed typed call examples are caught; existing
 runtime validator and Node tests pass; development server/proxy and built startup
@@ -117,6 +117,46 @@ work; the Rel3c shell mounts/disposes in Chrome and Firefox. Verify no Node-only
 dependency enters the browser bundle and no duplicate shared definitions remain.
 Record actual commands, pins, and check evidence. Full game qualification remains
 separate.
+
+**Migration setup and checks — 2026-10-11:** During the authorized merge repair,
+existing client/server/shared source, tests, and Vite configuration were converted
+to TypeScript. The current document decisions were retained. This setup uses
+TypeScript **5.9.3** (matching the pinned Rel3c declaration-check baseline),
+`tsx` **4.23.15**, `@types/node` **24.10.1** for Node 24, and `@types/ws`
+**8.18.2**, with exact package versions and a regenerated lockfile.
+
+`tsconfig.json` supplies strict/no-emit defaults; `tsconfig.client.json` checks
+browser/shared/game code with DOM and Vite types; `tsconfig.server.json` checks
+server/shared/game code, tests, and Vite configuration with Node types and no DOM
+library. `npm run check` runs both. Negative checker probes rejected `process`
+in browser code and `document` in server code. Vite builds the frontend; `tsx`
+runs Node startup and the built-in test runner. First-party `.js`/`.mjs` siblings
+were removed to prevent ambiguous module resolution; `.js` import specifiers
+follow TypeScript's NodeNext convention and resolve through `tsx`/Vite.
+
+The backend retains the separately Approved local runtime settings, `/ws`
+transport, development/preview proxy, built-frontend serving, and signal cleanup.
+The incoming `GET /health` endpoint is retained as an additional HTTP route.
+`rooms.ts` and its six tests are a storage scaffold only: they do not implement
+nickname validation, deadline/phase eligibility, one-room membership, countdown,
+or the Proposed join/snapshot schemas. No game dispatcher is attached.
+
+**Verification:** macOS 15.7.1 arm64, Node **24.21.0**, npm **11.16.0**.
+Root and a separate clean `npm ci` installation passed strict checking, all
+**65** Node tests, and the frontend build. Registry access failed with
+ECONNRESET; installation used cached packages in a temporary npm cache. A locked
+clean install succeeded offline; online fetching was not requalified.
+Headless Chrome **154.0.8037.98** and Playwright Firefox **157.0** each rendered
+one DOM view with no page/console errors in development, preview, and Node built
+serving. Two isolated clients per mode connected to same-origin `/ws` without
+compression; an oversize message closed only its sender with 1009, and its peer
+closed normally with 1000. Hot reload disposed the previous app, removed its
+old DOM node, and retained exactly one view in both browsers. Both entry modes
+started from another working
+directory; SIGINT and SIGTERM released open WebSockets and exited 0.
+Browser tools/harnesses are temporary and are not project dependencies.
+These checks qualify minimal migration/startup, not gameplay, replay, cross-machine
+or four-player play, artwork/input, or the 60 FPS performance requirement.
 
 References: [TypeScript checking, strictness, and erased annotations](https://www.typescriptlang.org/docs/handbook/2/basic-types.html),
 [Vite TypeScript support and separate checking](https://vite.dev/guide/features.html#typescript),
@@ -130,8 +170,8 @@ and the installed pinned Rel3c package's public guide/declarations.
 **Decision status:** Approved for the runtime/dependency pin set in the table below,
 including the later transport dependency. Bader accepted the implemented setup
 after reviewing the local configuration and exact versions.
-The later TypeScript decision does not select new checker/declaration versions;
-those pins remain migration setup work.
+The later TypeScript migration selects checker/declaration versions in its
+separate setup record below; the original runtime/framework/transport pins remain.
 **Reason/impact:** Use one reproducible baseline across clean installations;
 framework/dependency updates deliberately change the pins and rerun affected checks.
 Full game/browser/performance qualification and teammate review remain pending;
@@ -161,7 +201,7 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.js` imports `createApp`, `element`, and `p` from `Rel3c`, mounts
+`src/client/main.ts` imports `createApp`, `element`, and `p` from `Rel3c`, mounts
 one declarative DOM view, and disposes it through Vite's hot-reload lifecycle.
 Gameplay/screens are separate follow-up tasks; startup adds no simulation loop.
 
@@ -220,7 +260,7 @@ The approved setup options are:
 ```
 
 These settings are implemented by
-[createGameWebSocketServer(server)](../../src/server/websocket.js), using the
+[createGameWebSocketServer(server)](../../src/server/websocket.ts), using the
 public `WebSocketServer` constructor from `ws` **8.22.0**, pinned in package.json
 and package-lock.json. The factory attaches `/ws` upgrade handling to a supplied
 HTTP server. Its caller owns connection handlers, validation, admission, and
@@ -263,7 +303,7 @@ is Approved; this historical task owner record is unchanged. **Dependencies:** A
 the selected Node runtime, and the `ws` public API. The pin was selected during
 implementation after inspecting ws 8.22.0's public README and exports.
 
-[websocket.test.mjs](../../tests/server/websocket.test.mjs) uses the real factory
+[websocket.test.ts](../../tests/server/websocket.test.ts) uses the real factory
 with an isolated echo fixture. It checks compression offers/negotiation, Unicode
 text, inclusive whole/fragmented byte boundaries, oversize connection isolation,
 and rejection of upgrades outside `/ws`. Run the existing `npm test` command;
@@ -314,9 +354,9 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
 | Startup/shutdown | Development watches the backend; built startup fails if `dist/index.html` is missing. Occupied ports fail. SIGINT/SIGTERM close HTTP connections and terminate transport sockets |
 
-[config.js](../../src/server/config.js) shares backend settings with
-[vite.config.js](../../vite.config.js). [application.js](../../src/server/application.js)
-owns HTTP/transport resources; [main.js](../../src/server/main.js) handles startup
+[config.ts](../../src/server/config.ts) shares backend settings with
+[vite.config.ts](../../vite.config.ts). [application.ts](../../src/server/application.ts)
+owns HTTP/transport resources; [main.ts](../../src/server/main.ts) handles startup
 and signals. Paths resolve from the entry file, independently of the shell's
 working directory. There are no sessions, heartbeat scheduling, event dispatch,
 or application messages yet. Receiver errors remain local to their connection.
@@ -331,7 +371,7 @@ and four-player/performance qualification remain open. S1 is not fully Done.
 **Verification on 2026-10-11:** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0.
 The root and a separate locked-install checkout passed all 59 Node tests and
 the Vite production build. Clean `npm ci` completed with zero reported vulnerabilities.
-[Application checks](../../tests/server/application.test.mjs) cover GET/HEAD/MIME
+[Application checks](../../tests/server/application.test.ts) cover GET/HEAD/MIME
 delivery, missing builds, source/traversal/symlink protection, occupied ports,
 connection-local oversize failure, repeated shutdown, and two independent clients
 exchanging Unicode text through the real Vite proxy with a test-only echo handler.
@@ -358,16 +398,16 @@ the pinned [ws public API](https://github.com/websockets/ws/blob/8.22.0/doc/ws.m
 
 Documentation uses the grouped layout below; see the [documentation index](../README.md).
 Most application, asset, and test files remain planned until their tasks start.
-The root package/lock/runtime/Vite/HTML files, `src/client/main.js`, and
-`src/server/{websocket,config,application,main}.js` with transport/application tests
+The root package/lock/runtime/Vite/HTML files, `src/client/main.ts`, and
+`src/server/{websocket,config,application,main}.ts` with transport/application tests
 now exist.
-The standalone `src/shared/protocol/common.mjs`, its JSON fixtures, and Node
+The standalone `src/shared/protocol/common.ts`, its JSON fixtures, and Node
 checks also exist; see [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md). This is not
 a playable game. The future TEST_PLAN.md remains planned.
 
-The tree below shows the TypeScript target filenames after migration, not current
-paths. Existing `.js`/`.mjs` files listed above have not been renamed. The detailed
-folder layout remains Proposed; TypeScript adoption is separately Approved.
+Existing application/test/configuration files use TypeScript. The additional
+application folders below remain planned; the detailed folder layout remains
+Proposed. TypeScript adoption is separately Approved.
 
 ```text
 bomberman-dom/
@@ -452,7 +492,7 @@ bomberman-dom/
 │   │
 │   └── shared/                Small definitions used by more than one part
 │       ├── protocol/
-│       │   └── common.ts     Migration target for existing common.mjs helpers
+│       │   └── common.ts      Existing standalone Approved common-format helpers
 │       ├── messages.ts        Planned event registry; agree schemas before dispatch
 │       └── constants.ts       Agreed common values; no duplicate rule authority
 │
@@ -520,7 +560,7 @@ responsible for their own rule, server, or browser checks before integration.
 | `src/game/`, shared movement/collision primitives, and `tests/game/` | Qasim | Bader reviews movement reuse/display data; Hussain reviews supplied inputs/time and server integration |
 | `src/server/`, authoritative scheduling, rooms/chat/connections, and `tests/server/` | Hussain | Qasim reviews rule admission/timing/outcomes; Bader reviews browser-facing behavior and cleanup |
 | `src/client/network/`, nickname/waiting screens, and chat component | Hussain | Bader reviews use of the existing Rel3c app/actions, input focus, and disposal; Qasim reviews lobby movement integration where affected |
-| `src/shared/protocol/`, event registry/validators, and contract fixtures/tests | Hussain | Bader and Qasim review changed message/entity contracts and their affected consumers. This includes future maintenance of the existing `common.mjs`; its original authorship/check evidence stays intact |
+| `src/shared/protocol/`, event registry/validators, and contract fixtures/tests | Hussain | Bader and Qasim review changed message/entity contracts and their affected consumers. This includes future maintenance of the existing `common.ts`; its original authorship/check evidence stays intact |
 | Shared gameplay values/catalogs in the planned `src/shared/constants.ts` | Qasim | Hussain reviews validation/server use; Bader reviews asset/display/replay mapping. Other shared modules receive an explicit owner when their purpose is agreed |
 | Root runtime/dependency/build files: package/lockfile, Node/npm settings, Vite configuration, and HTML entry | Bader | Hussain reviews server/proxy/runtime effects. Server-specific configuration remains Hussain's area; contribute coordinated changes rather than maintaining separate root setups |
 | Cross-area demonstrations and fixes | Each affected area's maintainer owns their part; Bader coordinates the gate | Use actual rule + server + browser integration at the recorded milestones. A local replacement function or fixture alone does not complete the gate |

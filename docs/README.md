@@ -22,7 +22,7 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Entry, lobby, host, and connection recovery | [LOBBIES.md](product/LOBBIES.md) |
 | Results/rematches/cleanup | [POST_MATCH.md](product/POST_MATCH.md) |
 | Stack and dependency boundaries | [ARCHITECTURE.md](technical/ARCHITECTURE.md) |
-| Application language and migration | [ARCHITECTURE.md](technical/ARCHITECTURE.md#approved-typescript-adoption) — Approved strict TypeScript; existing JavaScript migration/tooling pending |
+| Application language and migration | [ARCHITECTURE.md](technical/ARCHITECTURE.md#approved-typescript-adoption) — Approved strict TypeScript; existing source migrated with separate browser/server checking |
 | Coding/shared-file ownership | [ARCHITECTURE.md](technical/ARCHITECTURE.md#coding-ownership-recommendation) — Approved maintainers, reviewers, and integration responsibility |
 | Daily coordination and review | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md#daily-coordination-and-review-recommendation) — Proposed GitHub board, reviewed changes, and written daily updates |
 | Game-rule function contract and module integration | [INTERFACES.md](technical/INTERFACES.md#game-rule-function-contract-recommendation) — Approved functions and separately Approved browser network/screen interfaces |
