@@ -16,12 +16,11 @@
     "dev:server": "tsx watch src/server/main.ts",
     "start": "tsx src/server/main.ts",
     "check": "tsc --noEmit",
-    "test": "tsx --test tests/server/rooms.test.ts tests/server/websocket.test.mjs tests/contracts/common.test.mjs"
+    "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "repository": {
     "type": "git",
     "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
-    "test": "node --test"
   },
   "dependencies": {
     "Rel3c": "git+https://github.com/l3acler/Rel3c.git#c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be",
@@ -29,6 +28,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
+    "@types/ws": "8.18.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "8.3.4"

@@ -6,7 +6,7 @@ export const app = createApp({
     p("Game development in progress."),
   ),
 });
-app.mount(document.getElementById("app"));
+app.mount();
 
 if (import.meta.hot) {
   import.meta.hot.accept();

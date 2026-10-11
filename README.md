@@ -8,9 +8,6 @@ common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScr
 HTTP server with in-memory room management exist. The running server does not yet
 use the WebSocket factory; gameplay and artwork remain pending. Decision approval
 does not mean implementation or verification.
-The game is not implemented yet. A minimal Rel3c browser shell and standalone
-common-contract helpers exist. The server, WebSocket integration, gameplay, and
-artwork remain pending. Decision approval does not mean implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
 Read [AGENTS.md](AGENTS.md) for development instructions and the
@@ -65,19 +62,19 @@ check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend
 After `npm ci`, run `npm start` to start the HTTP server on port 8080, or
 `npm run dev:server` to restart it when source files change. `GET /health`
 returns the server health; room operations currently use the module API
-([rooms.ts](src/server/rooms.ts)) rather than HTTP endpoints. The server is
-written in TypeScript and run with `tsx`; run `npm run check` for TypeScript
-validation.
+([rooms.ts](src/server/rooms.ts)) rather than HTTP endpoints. All source, test,
+and configuration files are TypeScript: `tsx` runs the server and tests, Vite
+compiles the browser code, and `npm run check` runs the TypeScript type check.
 
 The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
 several players, remove a player, inspect stored state, and reject a fifth player
 without changing the room. These checks do not verify browser or multiplayer
 synchronization.
 
-The standalone common-contract checks can also run without installed dependencies:
+After `npm ci`, the common-contract checks can also run on their own:
 
 ```sh
-node --test tests/contracts/common.test.mjs
+npx tsx --test tests/contracts/common.test.ts
 ```
 
 See [CONTRACT_CHECKS.md](docs/technical/CONTRACT_CHECKS.md) for helper scope,

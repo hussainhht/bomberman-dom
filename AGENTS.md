@@ -104,8 +104,9 @@ and integrated runtime/browser qualification remain setup work.
   feel. Input ordering/confirmation is also Approved in TIMING.md: movement-only
   per-context counters and settled/effective movement in snapshots; bombs retain
   separate request-ID handling. Clock alignment is also Approved in TIMING.md.
-- The Approved JavaScript ES-module/Node.js 24, ws/native WebSocket, Vite/npm,
-  Git-pinned Rel3c, and Node test-runner setup needs no evaluator permission.
+- The Approved Node.js 24, ws/native WebSocket, Vite/npm, Git-pinned Rel3c, and
+  Node test-runner setup needs no evaluator permission. The language is TypeScript
+  (changed from JavaScript on 2026-10-11): write new source and tests as `.ts`.
   Exact pins, real configuration, and Chrome/Firefox/Node 24 qualification remain work.
 - Separate session, rules, transport, and presentation so rules can be tested
   without browser/socket dependencies. Seed authoritative random outcomes; supply

@@ -79,7 +79,7 @@ object `payload`. Keep event-specific request, room, match, ordering, and timing
 fields in the agreed schema for that event. Do not bundle multiple application
 messages in an array or introduce a binary encoding for the initial release.
 
-**Reason:** A readable format fits the selected JavaScript browser/server stack
+**Reason:** A readable format fits the selected TypeScript browser/server stack
 and lets the team inspect join, movement, chat, and update examples directly.
 An explicit version makes incompatible builds detectable before their data is
 applied. [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) defines JSON's text
@@ -92,7 +92,7 @@ normalized gameplay inputs; Bader reviews client validation and replay capture.
 **Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
 message directions, setup, and acknowledgement/error definitions. Ownership
 remains proposed. Common-envelope preflight and primitive format helpers are
-implemented in src/shared/protocol/common.mjs; event schemas and live transport
+implemented in src/shared/protocol/common.ts; event schemas and live transport
 validation have not been implemented. See [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
 
 | Choice | Approved behavior |

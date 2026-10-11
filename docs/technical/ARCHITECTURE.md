@@ -10,7 +10,7 @@ Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-gu
 
 Server authority, core multiplayer conventions, and the technology
 choices below are confirmed. Folder/module ownership remains proposed. The frontend
-shell uses the selected JavaScript/Vite setup; the rest of the application tree
+shell uses the selected TypeScript/Vite setup; the rest of the application tree
 remains planned. See the setup record below for installed pins and check scope.
 
 The [confirmed interface decisions](CONVENTIONS.md#2-confirmed-decisions-and-remaining-conventions)
@@ -28,16 +28,24 @@ is not required. The lobby-rule clarification in GAME_RULES.md remains separate.
 
 | Part | Selected decision | Reason / implementation follow-up |
 | --- | --- | --- |
-| Language | JavaScript with ES modules for browser, server, game rules, and shared definitions | One language across the three development tracks; agree actual module signatures in INTERFACES.md |
+| Language | TypeScript with ES modules for browser, server, game rules, shared definitions, tests, and tool configuration | One language across the three development tracks; agree actual module signatures in INTERFACES.md. Changed from JavaScript on 2026-10-11; see the language change note below |
 | Backend runtime | Node.js 24 LTS | Exact patch in `.nvmrc` and supported major in `package.json`; backend qualification remains pending |
 | Transport | `ws` on the Node server; native `WebSocket` in browsers | Use direct WebSocket messages following the agreed conventions; `ws` stays out of the browser bundle |
 | Frontend framework | Rel3c installed through npm from `https://github.com/l3acler/Rel3c`, pinned to a full Git commit SHA | Its current package identifier is `Rel3c`; use the supported package entry, not runtime internals or a sibling-checkout path |
-| Browser tooling | Vite with vanilla JavaScript | Serve browser modules/assets during development and build the frontend; Rel3c owns UI lifecycle/state/DOM/events |
+| Browser tooling | Vite with TypeScript | Serve browser modules/assets during development and build the frontend; Rel3c owns UI lifecycle/state/DOM/events |
 | Dependency installation | npm with committed `package-lock.json` | Select exact dependency versions during setup and use locked installation from clean checkouts |
 | Rule/server tests | Node's built-in test runner | Test DOM-independent rules and room transitions; real browser/multiplayer checks remain required |
 | Initial server/storage | One authoritative Node process; room/session handling separate from gameplay rules; rooms and matches in memory | Keeps initial operation simple; server restart loses active rooms/matches, with no server-side persistence planned |
 | Development connection | Vite serves the browser app and proxies `/ws` to Node | Browser connections use the frontend origin; choose/document actual ports and configuration during setup |
 | Deployment shape | Node serves the built frontend and `/ws` from one origin on a host supporting a continuously running process and WebSockets | Hosting provider is still open; deployment/setup has not been verified |
+
+**Language change (2026-10-11):** The user directed that all JavaScript become
+TypeScript; the backend was already TypeScript, so this removes a mixed-language tree.
+This supersedes the 2026-10-09 JavaScript approval for the language only; the other
+selections above are unchanged. Impact: `tsx` runs the server and tests, Vite compiles
+the browser code, `npm run check` type-checks every `.ts` file together, `@types/ws`
+was added for `ws`, and the common-contract checks now need `npm ci` because
+Node cannot run them directly. Relative imports keep the `.js` extension.
 
 **Version and compatibility follow-up:** Frontend/runtime pins are recorded below;
 the `ws` pin and transport checks are in the compression section. Full backend
@@ -78,7 +86,7 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.js` imports `createApp`, `element`, and `p` from `Rel3c`, mounts
+`src/client/main.ts` imports `createApp`, `element`, and `p` from `Rel3c`, mounts
 one declarative DOM view, and disposes it through Vite's hot-reload lifecycle.
 Gameplay/screens are separate follow-up tasks; startup adds no simulation loop.
 
@@ -136,7 +144,7 @@ The approved setup options are:
 ```
 
 These settings are implemented by
-[createGameWebSocketServer(server)](../../src/server/websocket.js), using the
+[createGameWebSocketServer(server)](../../src/server/websocket.ts), using the
 public `WebSocketServer` constructor from `ws` **8.22.0**, pinned in package.json
 and package-lock.json. The factory attaches `/ws` upgrade handling to a supplied
 HTTP server. Its caller owns connection handlers, validation, admission, and
@@ -178,12 +186,12 @@ remains Proposed. **Dependencies:** Approved compression/client-cap policies,
 the selected Node runtime, and the `ws` public API. The pin was selected during
 implementation after inspecting ws 8.22.0's public README and exports.
 
-[websocket.test.mjs](../../tests/server/websocket.test.mjs) uses the real factory
+[websocket.test.ts](../../tests/server/websocket.test.ts) uses the real factory
 with an isolated echo fixture. It checks compression offers/negotiation, Unicode
 text, inclusive whole/fragmented byte boundaries, oversize connection isolation,
 and rejection of upgrades outside `/ws`. Run the existing `npm test` command;
-these tests need loopback sockets. The standalone common-contract command still
-requires no installed dependencies or sockets.
+these tests need loopback sockets. The common-contract checks need no sockets and
+can run alone with `npx tsx --test tests/contracts/common.test.ts`.
 
 **Verified on 2026-10-10:** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0,
 ws 8.22.0. All **51** repository tests passed (42 common-format + 9 transport).
@@ -211,9 +219,9 @@ requirement remains unverified; no game workload was available for profiling.
 
 Documentation uses the grouped layout below; see the [documentation index](../README.md).
 Most application, asset, and test files remain planned until their tasks start.
-The root package/lock/runtime/Vite/HTML files, `src/client/main.js`, and
-`src/server/websocket.js` with its transport tests now exist.
-The standalone `src/shared/protocol/common.mjs`, its JSON fixtures, and Node
+The root package/lock/runtime/Vite/HTML files, `src/client/main.ts`, and
+`src/server/websocket.ts` with its transport tests now exist.
+The standalone `src/shared/protocol/common.ts`, its JSON fixtures, and Node
 checks also exist; see [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md). This is not
 a playable game. The future TEST_PLAN.md remains planned.
 
@@ -225,8 +233,9 @@ bomberman-dom/
 ├── package.json               ES modules, runtime/dependencies, actual scripts at setup
 ├── package-lock.json          Committed npm dependency lockfile at setup
 ├── .nvmrc                     Exact Node 24 patch version at setup
-├── vite.config.js             Browser build and /ws development proxy at setup
-├── index.html                 Vite HTML entry loading src/client/main.js
+├── tsconfig.json              TypeScript settings shared by browser, server, and tests
+├── vite.config.ts             Browser build and /ws development proxy at setup
+├── index.html                 Vite HTML entry loading src/client/main.ts
 │
 ├── docs/
 │   ├── README.md              Documentation index and reading guide
@@ -268,41 +277,41 @@ bomberman-dom/
 │
 ├── src/
 │   ├── client/                Code running in each player's browser
-│   │   ├── main.js            Start Rel3c and connect the application parts
+│   │   ├── main.ts            Start Rel3c and connect the application parts
 │   │   ├── state/             Rel3c state and actions for game/UI updates
 │   │   ├── screens/
-│   │   │   ├── nickname.js    Name text box and Join button
-│   │   │   ├── waiting.js     Joined players and shared countdown
-│   │   │   ├── game.js        Playable match screen
-│   │   │   ├── results.js     Winner and Watch replay button
-│   │   │   └── replay.js      Replay screen
+│   │   │   ├── nickname.ts    Name text box and Join button
+│   │   │   ├── waiting.ts     Joined players and shared countdown
+│   │   │   ├── game.ts        Playable match screen
+│   │   │   ├── results.ts     Winner and Watch replay button
+│   │   │   └── replay.ts      Replay screen
 │   │   ├── components/
-│   │   │   └── chat.js        Chat message list, text box, and Send button
+│   │   │   └── chat.ts        Chat message list, text box, and Send button
 │   │   ├── rendering/         Display map, players, bombs, and other game objects
 │   │   ├── input/             Keyboard controls and lost-focus handling
 │   │   ├── network/           Connect to server; send/receive messages
 │   │   └── replay/            Recording, playback timing, and controls
 │   │
 │   ├── game/                  Game rules; no browser screens or sockets
-│   │   ├── match.js           Create/advance a match and return its information
-│   │   ├── map.js             Walls, random blocks, and safe starts
-│   │   ├── movement.js        Movement and collisions
-│   │   ├── bombs.js           Bomb placement/timing and flame spread
-│   │   ├── players.js         Lives, recovery, and elimination
-│   │   └── powerups.js        Random drops and upgrade effects
+│   │   ├── match.ts           Create/advance a match and return its information
+│   │   ├── map.ts             Walls, random blocks, and safe starts
+│   │   ├── movement.ts        Movement and collisions
+│   │   ├── bombs.ts           Bomb placement/timing and flame spread
+│   │   ├── players.ts         Lives, recovery, and elimination
+│   │   └── powerups.ts        Random drops and upgrade effects
 │   │
 │   ├── server/                Connect players and run authoritative matches
-│   │   ├── main.js            Start the server
-│   │   ├── connections.js     WebSocket connections and assigned player IDs
-│   │   ├── rooms.js           Player groups, waiting, and countdown
-│   │   ├── chat.js            Deliver messages within each match
-│   │   └── matches.js         Call game rules and send results to browsers
+│   │   ├── main.ts            Start the server
+│   │   ├── connections.ts     WebSocket connections and assigned player IDs
+│   │   ├── rooms.ts           Player groups, waiting, and countdown
+│   │   ├── chat.ts            Deliver messages within each match
+│   │   └── matches.ts         Call game rules and send results to browsers
 │   │
 │   └── shared/                Small definitions used by more than one part
 │       ├── protocol/
-│       │   └── common.mjs     Existing standalone Approved common-format helpers
-│       ├── messages.js        Planned event registry; agree schemas before dispatch
-│       └── constants.js       Agreed common values; no duplicate rule authority
+│       │   └── common.ts      Existing standalone Approved common-format helpers
+│       ├── messages.ts        Planned event registry; agree schemas before dispatch
+│       └── constants.ts       Agreed common values; no duplicate rule authority
 │
 └── tests/
     ├── contracts/             Existing standalone common-format checks

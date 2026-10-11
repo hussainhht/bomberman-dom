@@ -53,8 +53,8 @@ modules at the Day 4 gate. Real two-session testing is needed to finish that gat
 ## 6. How the server calls game rules
 
 These are conceptual operations, not implemented exports or Rel3c methods.
-The selected backend is JavaScript ES modules on Node.js 24. Agree actual
-JavaScript signatures before module integration; selecting the stack does not
+The selected backend is TypeScript ES modules on Node.js 24. Agree actual
+TypeScript signatures before module integration; selecting the stack does not
 approve the payloads or function boundaries below.
 
 | Operation               | Supplied input                                                                                               | Returned information                                                                       |
@@ -142,7 +142,7 @@ rejection, and a fragmented message whose total exceeds the cap. Test compressio
 if enabled. Verify browser prevention sends nothing, server oversize closure
 cleans up once, other players continue, and active-match departure follows the
 existing forfeit rules. Confirm approved maximum chat/nickname requests fit.
-The [transport factory tests](../../tests/server/websocket.test.mjs) now verify
+The [transport factory tests](../../tests/server/websocket.test.ts) now verify
 these whole/fragmented receiver boundaries and isolation of a healthy connection.
 Browser send-guard, event admission, and gameplay departure checks remain pending.
 
@@ -208,7 +208,7 @@ examples for each. Proposed payloads/conventions above are not approvals.
 
 | Decision still needed                                                        | Proposed coordinator                  | What it blocks                                       |
 | ---------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------- |
-| Exact runtime/dependency pins, Rel3c commit, setup verification, actual JavaScript module signatures; technology choices are approved in ARCHITECTURE.md | Bader + all three | Portable setup and implemented boundaries |
+| Exact runtime/dependency pins, Rel3c commit, setup verification, actual TypeScript module signatures; technology choices are approved in ARCHITECTURE.md | Bader + all three | Portable setup and implemented boundaries |
 | Exact schemas/extra events and limits; clock alignment and input ordering/confirmation are Approved in TIMING.md. Publication and movement display are Approved in MATCH_SYNC.md; [completed-request retention is Proposed](CONVENTIONS.md#completed-request-result-retention-recommendation), and other numeric history/queue/request-cache budgets remain Open | All three | Reliable integration, countdown, and complete replay |
 | Evaluator confirmation of the selected provisional lobby policy in GAME_RULES.md | Bader obtains evaluator clarification | Final lobby policy/R04 sign-off |
 | Map layouts, RV display/export, and selection schemas; shared catalog IDs and visible identity are Approved; host map choice/defaults/lock and RV scenery role are Approved in GAME_RULES.md section 9 and character selection behavior in ASSETS.md section 8 | Bader + Qasim + Hussain | Final initial-match data and artwork mapping |

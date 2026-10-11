@@ -11,9 +11,9 @@ authorization, application server startup, and game integration are not started.
 
 | Artifact | Purpose |
 | --- | --- |
-| [common.mjs](../../src/shared/protocol/common.mjs) | One browser/Node-compatible ES module for common preflight and Approved primitive formats |
+| [common.ts](../../src/shared/protocol/common.ts) | One browser/Node-compatible TypeScript ES module for common preflight and Approved primitive formats |
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
-| [common.test.mjs](../../tests/contracts/common.test.mjs) | Node built-in runner checks the fixtures and numeric boundaries |
+| [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.
@@ -45,15 +45,17 @@ No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are add
 
 ## Run and evidence
 
-From the repository root, with Node available:
+From the repository root, after `npm ci`:
 
 ```sh
-node --test tests/contracts/common.test.mjs
+npx tsx --test tests/contracts/common.test.ts
 ```
 
-The command uses the [Node built-in test runner](https://nodejs.org/docs/latest-v24.x/api/test.html).
-No package installation or npm scripts are needed for this standalone check.
-On 2026-10-10, all 42 helper tests passed on the available Node v26.3.0 runtime.
+The command uses the [Node built-in test runner](https://nodejs.org/docs/latest-v24.x/api/test.html)
+through `tsx`, which compiles the TypeScript; `npm test` runs it with the other checks.
+On 2026-10-10, all 42 helper tests passed on the available Node v26.3.0 runtime
+when the helper was still JavaScript. After the 2026-10-11 TypeScript conversion,
+all 42 pass through `tsx` on Node v24.18.0.
 The selected Node 24 runtime and Chrome/Firefox qualification remain pending;
 this evidence does not qualify the game, WebSockets, Rel3c, or duplicate execution.
 

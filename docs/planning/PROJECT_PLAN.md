@@ -27,7 +27,7 @@ Automatic room assignment and full-room behavior were approved on 2026-10-10 in
 [GAME_RULES.md section 6](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior);
 implementation and real multiplayer verification remain pending.
 Bader approved the JavaScript/Node.js 24/`ws`/Vite/npm setup and Git-pinned Rel3c
-dependency on 2026-10-09; see
+dependency on 2026-10-09 (the language became TypeScript on 2026-10-11); see
 [docs/technical/ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup).
 Exact pins and setup verification remain tasks. Bader selected the provisional lobby policy in
 [docs/product/GAME_RULES.md](../product/GAME_RULES.md) on 2026-10-09; evaluator confirmation is
@@ -262,7 +262,7 @@ Spend part of Day 1 writing a small shared reference with examples:
 
 **Confirmed authority:** The server decides the true game state. **Proposed module
 split:** Qasim provides the game-rule functions; Hussain calls them and sends their
-results; Bader displays those results through Rel3c. Use the approved JavaScript
+results; Bader displays those results through Rel3c. Use the TypeScript
 ES-module backend on Node.js 24 with `ws`; agree actual module signatures and
 remaining protocol details. Follow the [Approved JSON/version envelope](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version),
 including validation before dispatch and readable version/invalid-message feedback;

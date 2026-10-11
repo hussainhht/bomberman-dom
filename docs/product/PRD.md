@@ -277,8 +277,8 @@ examples, reasons, and remaining details are recorded in
 were separately Approved by Bader on 2026-10-10. Payload schemas and remaining
 gameplay policies are not approved by the core conventions.
 
-**Technology/setup approved by Bader on 2026-10-09:** JavaScript ES modules,
-Node.js 24 LTS, `ws` on the server/native browser `WebSocket`, Vite, npm with a
+**Technology/setup approved by Bader on 2026-10-09:** JavaScript ES modules
+(changed to TypeScript on 2026-10-11; see ARCHITECTURE.md), Node.js 24 LTS, `ws` on the server/native browser `WebSocket`, Vite, npm with a
 committed lockfile, Rel3c pinned to a Git commit, and Node's built-in rule/server
 test runner. The assignment permits these dependencies/tools. The initial server
 uses one authoritative Node process with in-memory rooms/matches. Vite proxies
