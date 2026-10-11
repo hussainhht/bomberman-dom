@@ -128,7 +128,7 @@ use the agreed server clock/deadline for progress and catch-up through Rel3c's
 existing display driver. Avoid per-character timers or a competing simulation
 loop, and dispose the scene's view-owned animation/input resources on exit.
 
-**Proposed owners:** Hussain handles room/map controls, lobby scene and movement
+**Owners:** Hussain handles room/map controls, lobby scene and movement
 delivery; Qasim supplies lobby boundary/movement validation alongside game rules;
 Bader coordinates shared character/vehicle presentation and the game-view handoff.
 Hussain prepares Los Pollos/RV environment art, Bader supplies characters, and
@@ -181,7 +181,7 @@ Invite links, URL-based prefill, and Copy invite link are outside initial scope.
 This supersedes the earlier code/link entry direction and invite-link proposal.
 
 **Implementation status:** Not started; verification pending.
-**Proposed owner:** Hussain. **Reviewers:** Bader and Qasim.
+**Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Server-issued room identity, nickname rules, atomic admission,
 and agreed lookup/join responses and resource limits. No application code is added
 by this recommendation.
@@ -271,8 +271,8 @@ capacity limit. Room creation rates, maximum live rooms, request/cache budgets,
 and general resource/abuse limits remain Open; this decision settles only
 allocation attempts and clean failure.
 
-**Proposed owner:** Hussain for allocation/room creation. **Reviewers:** Bader and
-Qasim; coding assignments remain Proposed. **Dependencies:** Approved code format,
+**Owner:** Hussain for allocation/room creation. **Reviewers:** Bader and
+Qasim; coding assignments are Approved. **Dependencies:** Approved code format,
 rematch/transfer policy, request duplicate handling, agreed failure schemas, and
 server setup. **Acceptance when implemented; checks pending:** Force 15 rejected
 candidates followed by a valid 16th and verify success; force 16 rejections and
@@ -284,7 +284,7 @@ the registry and old membership/results remain correct.
 
 **Decision status:** Approved by Bader on 2026-10-10, including host map-choice authority.
 **Implementation status:** Not started; verification pending.
-**Proposed owner:** Hussain. **Reviewers:** Bader and Qasim.
+**Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Identified room membership, serialized join/leave/deadline
 operations, agreed room-update/control responses, and map-selection details in
 GAME_RULES.md section 9. The role controls visibility and the map setting;
@@ -353,7 +353,7 @@ and stale/full-room handling without being required for those flows. Deferring i
 keeps the first implementation focused on admission, countdowns, and shared play.
 Revisit it if player feedback shows a need to browse by map or room occupancy.
 
-**Proposed owner:** Hussain. **Reviewers:** Bader and Qasim.
+**Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Approved entry/code/visibility rules and agreed entry/join
 schemas before entry-screen and discovery-protocol implementation.
 **Acceptance when implemented:** The four entry actions cover public matching,
@@ -403,7 +403,7 @@ avoiding a second identity-restoration system in the first release. It trades
 automatic convenience for clear admission and ownership rules. Players can still
 rejoin a friends lobby by its code whenever that lobby remains eligible.
 
-**Proposed owner:** Hussain. **Reviewers:** Bader for UI/results/replay and Qasim
+**Owner:** Hussain. **Reviewers:** Bader for UI/results/replay and Qasim
 for departure/input effects. **Dependencies:** Approved identity/admission/Leave/
 rematch rules, Approved transport detection, agreed error schemas, and implemented lifecycle cleanup.
 Re-estimate connection/UI work once those details are agreed.
@@ -424,7 +424,7 @@ Re-estimate connection/UI work once those details are agreed.
 
 ## Ownership and planned checks
 
-**Proposed owner:** Hussain for server lookup/admission and entry/lobby screens.
+**Owner:** Hussain for server lookup/admission and entry/lobby screens.
 **Reviewers:** Bader and Qasim. **Dependencies:** Setup, nickname validation,
 agreed request/room data, code lifecycle, and rematch reservation rules.
 Keep placeholders for presentation. No tests below have been run yet.

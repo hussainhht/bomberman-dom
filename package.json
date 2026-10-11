@@ -11,6 +11,8 @@
   "packageManager": "npm@11.16.0",
   "scripts": {
     "dev": "vite",
+    "dev:server": "node --watch src/server/main.js --dev",
+    "start": "node src/server/main.js",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test"

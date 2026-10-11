@@ -1,6 +1,6 @@
 # Multiplayer conventions and common formats
 
-**Decision status:** Approved conventions and shared character/map/power-up IDs below; event registry, payload fields, and resource limits remain Open/Proposed.
+**Decision status:** Approved conventions, shared character/map/power-up IDs, completed-request retention, and pending-request capacity below. Event registry, payload fields, and other resource limits remain Open/Proposed.
 **Implementation status:** Common-envelope/value helpers implemented; session/game behavior not implemented.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
@@ -18,6 +18,8 @@ Contents:
 - [Approved coordinate units and anchors](#approved-coordinate-units-and-anchors)
 - [Approved request and chat identifiers](#approved-request-and-chat-identifiers)
 - [Approved request duplicate handling](#approved-request-duplicate-handling)
+- [Approved completed request-result retention](#approved-completed-request-result-retention)
+- [Approved pending request capacity](#approved-pending-request-capacity)
 - [Approved chat history and live delivery](#approved-chat-history-and-live-delivery)
 
 ## 2. Confirmed decisions and remaining conventions
@@ -40,8 +42,11 @@ not evidence of implementation.
 The agreed message-name examples are `player:join`, `player:leave`, `player:move`,
 `player:bomb`, `chat:send`, `chat:message`, `room:update`, `game:start`,
 `game:update`, and `game:end`. Their payloads and delivery directions in
-[MESSAGES.md](MESSAGES.md) are Proposed. Additional names such as `player:joined` and `system:error` follow the
-confirmed pattern but are not yet agreed events.
+[MESSAGES.md](MESSAGES.md) retain their individual statuses. Bader separately
+approved `request:result` and `system:error` on 2026-10-11 in the
+[common response contract](MESSAGES.md#request-outcome-response-recommendation).
+`player:joined` remains an older unapproved candidate superseded by that response
+wrapper once event-specific admission data is agreed.
 
 The table below includes the approved encoding/version choice and remaining
 conventions to agree; each linked section records its decision status.
@@ -54,7 +59,7 @@ conventions to agree; each linked section records its decision status.
 | Coordinate units and anchors | Approved by Bader on 2026-10-10: [tile units and collision-body centers](#approved-coordinate-units-and-anchors), integer map/entity cells, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors | Bader + Qasim; Hussain reviews delivery |
 | Match time origin | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): finite logical milliseconds since initial match state at 0, allowing fractions; integer tick counts completed steps; reset only for a new match | All three |
 | Lobby clock | Approved on 2026-10-10 in [timer clock origins](TIMING.md#approved-timer-clock-origins): monotonic server-process milliseconds for session deadlines; browser alignment is also [Approved in TIMING.md](TIMING.md#browser-clock-alignment-recommendation), with schemas/implementation/accuracy checks pending | Bader + Hussain |
-| Requests | Approved by Bader on 2026-10-10: [connection-scoped numbered request IDs and room-scoped chat IDs](#approved-request-and-chat-identifiers), duplicate/stale request handling, and history/live chat deduplication. Input sequencing is [Approved in TIMING.md](TIMING.md#input-ordering-and-confirmation-recommendation); [completed-result retention is Proposed](#completed-request-result-retention-recommendation), while schemas and other numeric resource budgets remain Open | Bader + Hussain |
+| Requests | Approved by Bader on 2026-10-10: [connection-scoped numbered request IDs and room-scoped chat IDs](#approved-request-and-chat-identifiers), duplicate/stale request handling, and history/live chat deduplication. Input sequencing is [Approved in TIMING.md](TIMING.md#input-ordering-and-confirmation-recommendation); [completed-result retention](#approved-completed-request-result-retention) and [pending-request capacity](#approved-pending-request-capacity) are Approved on 2026-10-11. Schemas and other numeric resource budgets remain Open | Bader + Hussain |
 | Match ordering | Approved by Bader on 2026-10-10: [shared consecutive seq and full-snapshot recovery](MATCH_SYNC.md#approved-match-update-ordering-and-snapshot-recovery), duplicate/stale handling, same-connection live recovery, and incomplete replay after gaps. Schemas, extra event names, and recovery budgets remain Open | All three |
 | Room ordering | Approved by Bader on 2026-10-10: [room revisions](MATCH_SYNC.md#room-update-revision-recommendation), server-owned counter for changed full room snapshots, newer-only application, private resend reuse, and separate chat/match streams; schemas/implementation/checks pending | Hussain |
 | Data values | Plain JSON data only; finite numbers, explicit `null` where unavailable, keyed objects for entities | All three |
@@ -79,7 +84,7 @@ object `payload`. Keep event-specific request, room, match, ordering, and timing
 fields in the agreed schema for that event. Do not bundle multiple application
 messages in an array or introduce a binary encoding for the initial release.
 
-**Reason:** A readable format fits the selected JavaScript browser/server stack
+**Reason:** A readable format fits the selected TypeScript browser/server stack
 and lets the team inspect join, movement, chat, and update examples directly.
 An explicit version makes incompatible builds detectable before their data is
 applied. [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) defines JSON's text
@@ -87,11 +92,10 @@ format and supported data values; the envelope and compatibility policy below
 are approved project choices, not requirements imposed by that standard.
 No binary-compression performance benefit or JSON workload has been measured.
 
-**Proposed owner:** Hussain for transport parsing and dispatch; Qasim reviews
+**Owner:** Hussain for transport parsing and dispatch; Qasim reviews
 normalized gameplay inputs; Bader reviews client validation and replay capture.
 **Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
-message directions, setup, and acknowledgement/error definitions. Ownership
-remains proposed. Common-envelope preflight and primitive format helpers are
+message directions, setup, and acknowledgement/error definitions. Coding ownership is Approved. Common-envelope preflight and primitive format helpers are
 implemented in src/shared/protocol/common.mjs; event schemas and live transport
 validation have not been implemented. See [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
 
@@ -175,7 +179,7 @@ artwork makes duplicate-name handling, ownership, and historical replay reliable
 The server keeps bounded connection/membership records and releases them when
 their scope ends; no persistent player-account database is required by this policy.
 
-**Proposed owners:** Hussain maintains connection/identity/admission; Qasim uses
+**Owners:** Hussain maintains connection/identity/admission; Qasim uses
 normalized IDs in game rules; Bader uses keyed identities in display/replay.
 **Reviewers:** All three. **Dependencies:** Selected setup, the Approved ID
 [ID formats](CONVENTIONS.md#approved-player-room-match-and-entity-id-formats), agreed join/room/match schemas, and implemented membership/cleanup rules.
@@ -220,7 +224,7 @@ external identities in server/session orchestration and supply them to match
 creation; do not call ambient randomness inside deterministic rule actions.
 The exact Node patch remains a setup choice.
 
-**Proposed owners:** Hussain for player/room/match allocation and validation;
+**Owners:** Hussain for player/room/match allocation and validation;
 Qasim for entity counters in rule state; Bader for keyed display and retained
 replay identity. **Reviewers:** All three.
 **Dependencies:** Approved internal identity lifecycle, per-entity schemas,
@@ -333,7 +337,7 @@ approval does not settle message schemas or implement gameplay/asset delivery.
 
 **Proposed implementation owner:** Bader for the shared catalog and frontend/replay
 mapping. **Reviewers:** Hussain for room/selection validation and Qasim for map and
-upgrade types; coding assignments remain Proposed. **Dependencies:** Approved
+upgrade types; coding assignments are Approved. **Dependencies:** Approved
 roster, maps, upgrade effects, and export paths; agreed schemas before integration.
 
 **Acceptance when implemented; checks pending:** The browser, server, and fixtures
@@ -351,7 +355,7 @@ This fills in the agreed x/y axes and approved tile-relative movement/body size;
 it does not change movement, map dimensions, or server authority.
 
 **Task:** Give all three implementations the same meaning for every position.
-**Proposed owners:** Qasim for simulation/collision, Bader for display/replay,
+**Owners:** Qasim for simulation/collision, Bader for display/replay,
 Hussain for payload validation/delivery. **Reviewers:** All three.
 **Dependencies:** Approved movement/map rules; exact message fields and module
 signatures before integration. Example-data checks do not require final artwork.
@@ -483,24 +487,26 @@ held-direction refresh gets a new request ID; replaying an old request cannot
 keep a character moving. Different connections may both use `req_8` safely,
 because identity comes from the connection rather than the request string.
 
-### Completed request-result retention recommendation
+<a id="completed-request-result-retention-recommendation"></a>
 
-**Prepared:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+### Approved completed request-result retention
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
 **Implementation status:** Not started; expiry/eviction/transport checks pending.
 
-**Recommendation:** Keep at most 256 completed request records per connection,
+**Approved decision:** Keep at most 256 completed request records per connection,
 each for less than 30,000 ms after completion. Discard a completed record when
 either its time limit expires or newer completions exceed the count limit.
 This tunes the Approved duplicate-handling policy; it does not add automatic
 retries or change request IDs, movement refresh, or gameplay authority.
 
-| Boundary | Proposed behavior |
+| Boundary | Approved behavior |
 | --- | --- |
 | Retained record | Preserve the request ID, normalized original meaning, and original completed success/rejection outcome. A request without a response still needs a completed marker to prevent repeated side effects |
 | Count limit | Count all completed records, including rejected requests and requests without responses. When adding a completion would exceed 256, evict the oldest completion first; duplicate access never changes eviction order |
 | Time limit | Start the 30,000-ms retention period when the operation completes, using the Approved server-process monotonic clock. At an age of exactly 30,000 ms the record is expired. Duplicate access never renews its lifetime |
 | Expiry enforcement | Check age before using a cached result; remove expired records during completion/lookup and periodic server maintenance. Expiry continues through lobby, match, and results phases independently of logical match time |
-| Pending operations | Keep registration while an operation is pending; do not evict it under this completed-record count or lifetime. Matching duplicates attach to that operation without dispatching it again. Pending-work limits and operation timeouts need separate decisions |
+| Pending operations | Keep registration while an operation is pending; do not evict it under this completed-record count or lifetime. Matching duplicates attach to that operation without dispatching it again. [Pending-request count is separately Approved](#approved-pending-request-capacity); operation timeouts and other work budgets remain Open |
 | After eviction | Keep the connection's greatest-seen request counter. An old ID remains stale and can never execute again; return the agreed unavailable-result feedback when that event has a response, otherwise discard it |
 | Connection lifetime | Retain records and the greatest-seen counter across healthy room transfers/rematches. Release them when the connection closes; a fresh connection starts its separate ID domain |
 
@@ -516,14 +522,14 @@ a newer room or screen.
 handling without accumulating every movement refresh over a whole session.
 Thirty seconds gives recent outcomes time to be retrieved; 256 records limits
 growth on active connections. Busy traffic can reach the count limit sooner,
-so this does not promise 30 seconds of result availability. These are proposed
+so this does not promise 30 seconds of result availability. These are Approved
 initial tuning values, not measured capacity. Record count alone is not a byte
-or total-memory bound: response sizes, pending work, rates, slow-client queues,
+or total-memory bound: response sizes, pending-operation timeouts, rates, slow-client queues,
 and connection/room capacity remain Open and need separate limits.
 
-**Proposed owner:** Hussain for registration/cache cleanup. **Reviewers:** Bader
+**Owner:** Hussain for registration/cache cleanup. **Reviewers:** Bader
 for browser outcome handling and Qasim for one gameplay execution. Coding
-ownership remains Proposed. **Dependencies:** Approved request semantics/clock
+ownership is Approved. **Dependencies:** Approved request semantics/clock
 origins, agreed outcome schemas, separate pending-work/resource limits, and
 implemented transport. No cache or transport implementation is added here.
 
@@ -535,6 +541,63 @@ records, interleaved completion order, healthy-rematch retention, fresh-connecti
 reset, and unchanged movement freshness/chat allowance. Verify one bomb/chat/join
 side effect both before and after eviction. Profile retained bytes and cleanup;
 no resource or availability guarantee has been verified.
+
+<a id="pending-request-capacity-recommendation"></a>
+
+### Approved pending request capacity
+
+**Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
+**Implementation status:** Not started; admission/settlement/transport checks pending.
+
+**Approved decision:** Admit at most 32 unfinished requests per connection. If all
+slots are occupied, reject a new request before dispatch rather than adding it
+to another waiting queue. Keep the connection and existing work; this limit alone
+does not disconnect or forfeit a player. The Approved completed-record retention
+policy remains separate.
+
+| Boundary | Approved behavior |
+| --- | --- |
+| Pending meaning | Count a distinct admitted request from atomic registration until its outcome settles, including requests waiting for gameplay/session processing. Completion releases its slot even if the outcome remains cached or its response is waiting for socket delivery |
+| Count and scope | Up to 32 pending requests across all events on one connection, not 32 per event/room/match. Share the budget across healthy room transfers/rematches; cancel or settle old-context work under existing lifecycle rules |
+| Duplicate or stale ID | Apply Approved duplicate/content/stale checks before reserving another slot. A matching pending duplicate attaches to its existing operation and consumes no additional slot; a completed duplicate cannot re-dispatch. Changed-content reuse and stale IDs retain their existing rejection behavior |
+| Admission at capacity | For a well-formed new request in the supported envelope/ID domain, consume its ID through atomic registration but immediately complete it as rejected for server-busy capacity. It takes no pending slot and has no gameplay/session/chat effect. Retain the rejection or no-response marker under the Approved completed-result policy; retrying that ID can never execute it later |
+| Feedback and input | Use the agreed per-event response/error contract to report the rejection where a response exists; exact event/code fields remain Open. No automatic resend of a rejected bomb/chat/join/transfer. Unadmitted movement cannot advance settled-input confirmation or renew held-input freshness; existing fresh movement requests and the stale-input stop retain their Approved semantics |
+| Existing work | Preserve admitted work and within-player processing order. Do not evict pending requests to make space or use completed-record expiry to abandon them. When one settles, a later new request may be admitted normally |
+| Closure and disposal | Stop admitting work and release/cancel connection-owned pending records on closure. Old operations cannot mutate a replacement room/match or a fresh connection; already authoritative game effects retain existing departure rules |
+
+For example, with 32 unfinished requests, a new bomb request is rejected and
+places no bomb. Completing one earlier request frees a slot for a later new
+intention. Resending the rejected bomb's old ID still returns its rejection when
+available, or is stale after eviction; it never becomes a delayed bomb placement.
+
+**Reason and tradeoff:** This complements the completed-history bound by limiting
+unfinished operation count during slow processing. Normal held movement refreshes
+every 100 ms and should settle through the separate server-step schedule; measure
+rapid direction changes and busy four-player matches before validating headroom.
+Thirty-two is an Approved initial bound, not a measured safe capacity. Under
+sustained overload some genuine new actions can be rejected, which is preferable
+to silently keeping an ever-growing backlog of old intentions.
+
+This is not a total-memory or inbound-rate bound. Pending-operation timeouts,
+request/response bytes, per-event rates, movement queues, outgoing queues, and
+room/connection capacity remain separate Open decisions. It also does not promise
+unfinished work will settle within the completed-cache's 30-second lifetime.
+
+**Owner:** Hussain for atomic admission/records and capacity feedback.
+**Reviewers:** Qasim for queued gameplay settlement and Bader for browser feedback
+and input lifecycle. Coding ownership is Approved. **Dependencies:** Approved
+request semantics/retention/input ordering, agreed event outcomes, module signatures,
+separate queue/time/resource policies, and real transport/session/rule integration.
+
+**Acceptance when implemented; checks pending:** Hold 32 distinct admitted requests
+unfinished and reject the 33rd with zero dispatch or state changes. Duplicate a
+pending/completed request at capacity without consuming another slot or side
+effect. Settle one request, admit a new ID, and prove the rejected old ID never
+runs before/after its cache eviction. Verify rejection consumes its request ID
+but no chat allowance or movement freshness/settlement, responses awaiting delivery
+do not retain pending slots, and rematch/disconnect cleanup prevents old-context
+effects. Exercise rapid turns/stops and busy four-player play; record rejection
+counts, pending peaks, retained bytes, and settlement latency. Checks have not run.
 
 ### Approved chat history and live delivery
 
@@ -552,13 +615,14 @@ eviction. The server owns accepted chat identity and order. Safe-integer limits
 follow [ECMAScript's numeric contract](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-number.max_safe_integer);
 the prefixes, scopes, and behavior are this project's Approved contract.
 
-**Proposed owners:** Hussain for request registration, result delivery, and chat
+**Owners:** Hussain for request registration, result delivery, and chat
 counters/history; Bader for browser allocation, pending UI, and chat merge;
 Qasim for verifying game rules receive one accepted operation. **Reviewers:** All
 three. **Dependencies:** Exact event/acknowledgement/error schemas, input sequencing,
 bounded result-cache size/lifetime and pending-operation limit, rate limits, setup,
-and server publication. [Completed-result retention is Proposed](#completed-request-result-retention-recommendation);
-other numeric cache budgets and extra events remain Open;
+and server publication. [Completed-result retention is Approved](#approved-completed-request-result-retention);
+[pending-request capacity is Approved](#approved-pending-request-capacity).
+Other numeric cache budgets and extra events remain Open;
 this decision is not a guarantee of exactly-once delivery across server restart.
 
 **Acceptance when implemented; checks pending:** Duplicate a pending and completed

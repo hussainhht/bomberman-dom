@@ -6,10 +6,13 @@ Build a 2D multiplayer Bomberman-style browser game for Bader, Qasim, and Hussai
 Bader is the project lead and sets scope, priorities, and team decisions.
 The repository has planning documents, standalone common-contract helpers, and a
 minimal Git-pinned Rel3c/Vite browser shell with startup/build/test scripts.
-It has no playable game, Node application server, or complete protocol implementation.
+It has Node HTTP/WebSocket startup and a Vite proxy, but no playable game or
+complete protocol implementation.
+TypeScript with strict checking is Approved; existing JavaScript code and startup
+scripts await the separately recorded migration task.
 Inspect the current tree before assuming this description is still accurate.
-The server transport dependency/configuration exists; application server startup
-and integrated runtime/browser qualification remain setup work.
+Minimal server/frontend startup has runtime/browser check evidence; game protocol,
+multiplayer integration, and performance qualification remain work.
 
 ## Read for the task and resolve authority
 
@@ -26,8 +29,9 @@ and integrated runtime/browser qualification remain setup work.
   sources conflict or consequential behavior is unresolved, ask Bader concisely
   while continuing independent work. Never silently select a proposed behavior.
 - Follow the [architecture](docs/technical/ARCHITECTURE.md) for the selected stack
-  and dependency boundaries. Its application tree and coding ownership remain
-  Proposed; actual files may implement only a small part of that tree.
+  and dependency boundaries. Its detailed application tree remains
+  Proposed; coding/shared-file ownership is Approved. Actual files may implement
+  only a small part of that tree.
 - Complete authorized work. Milestones guide dependencies, not permission for
   routine edits. Use agreed boundaries and mocks to proceed independently;
   verify real integration at milestone gates before calling a feature complete.
@@ -35,8 +39,8 @@ and integrated runtime/browser qualification remain setup work.
   when status changes; record approver/date, reason, impact, and pending checks.
   Avoid repeating changing tuning values in this file or the root README.
 - Name tasks plainly: what to build, what the player sees, owner, reviewer,
-  dependencies, and observable completion checks. Coding assignments are
-  Proposed until confirmed; three people share integration and review.
+  dependencies, and observable completion checks. Coding ownership is Approved
+  in ARCHITECTURE.md; three people share integration and review.
 
 ## Product requirements and scope
 
@@ -104,9 +108,15 @@ and integrated runtime/browser qualification remain setup work.
   feel. Input ordering/confirmation is also Approved in TIMING.md: movement-only
   per-context counters and settled/effective movement in snapshots; bombs retain
   separate request-ID handling. Clock alignment is also Approved in TIMING.md.
-- The Approved JavaScript ES-module/Node.js 24, ws/native WebSocket, Vite/npm,
-  Git-pinned Rel3c, and Node test-runner setup needs no evaluator permission.
-  Exact pins, real configuration, and Chrome/Firefox/Node 24 qualification remain work.
+- Use the [Approved TypeScript adoption](docs/technical/ARCHITECTURE.md#approved-typescript-adoption)
+  for first-party client/server/shared code, tests, and executable configuration:
+  ES modules, strict checking, shared types, and continued runtime validation.
+  Existing JavaScript and scripts await migration; do not claim the checker or
+  TypeScript startup is available until installed and verified. Keep dependency
+  internals unchanged and use Rel3c's public declarations.
+- The Approved Node.js 24, ws/native WebSocket, Vite/npm, Git-pinned Rel3c, and
+  Node test-runner setup needs no evaluator permission. Exact new TypeScript
+  tooling pins, migration, and Chrome/Firefox/Node 24 qualification remain work.
 - Separate session, rules, transport, and presentation so rules can be tested
   without browser/socket dependencies. Seed authoritative random outcomes; supply
   external identities, normalized inputs, and logical time to deterministic rules.
@@ -135,7 +145,7 @@ and integrated runtime/browser qualification remain setup work.
   lobby/RV artwork. Artwork ownership does not move map-generation rules from Qasim.
 - Use placeholders while coding and review a small sample in the actual arena
   before full production. Follow Approved frame boxes/ground anchors and sprite
-  timing; settle remaining reference, viewport/HUD/RV dimensions explicitly.
+  timing and Approved viewport/scaling; settle remaining reference/HUD/RV dimensions explicitly.
 - Keep originals, prompts/tool information, sources/licenses, and attribution.
   Verify transparency, alignment, hazard visibility, character distinction,
   common style, and measured performance in Chrome/Firefox.

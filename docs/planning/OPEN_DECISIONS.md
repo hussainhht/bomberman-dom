@@ -1,11 +1,11 @@
 # Development decision checklist
 
-**Updated:** 2026-10-10. Keep approved and unresolved initial-release decisions
+**Updated:** 2026-10-11. Keep approved and unresolved initial-release decisions
 visible here. Existing proposals are starting points, not approvals.
 
-**Decision status:** Mixed — 61 Approved, 1 Provisional, 5 Proposed, and 12 Open decisions (61/79 approved).
-**Implementation status:** Common helpers and minimal frontend initialization exist;
-gameplay, server, and integration verification pending.
+**Decision status:** Mixed — 74 Approved, 1 Provisional, 5 Proposed, and 8 Open decisions (74/88 approved).
+**Implementation status:** Common helpers, minimal frontend, Node startup, built
+serving, and Vite proxy exist; gameplay/protocol and full integration verification pending.
 
 ## Decision status guide
 
@@ -14,20 +14,20 @@ describe the subject, not whether every choice inside is approved.
 
 | Mark | Decision status | Count | Meaning |
 | --- | --- | --- | --- |
-| ✅ | Approved | 61 | Bader/team chose this behavior; record approver and date where known |
+| ✅ | Approved | 74 | Bader/team chose this behavior; record approver and date where known |
 | 🟨 | Provisional | 1 | Selected for development with an explicit condition still to resolve |
 | 📝 | Proposed | 5 | A concrete recommendation exists but has not been approved |
-| ⬜ | Open | 12 | A choice still needs to be made; options or partial recommendations may exist |
-| **Total** | | **79** | **61 Approved** across sections 1–6 (18 pending resolution) |
+| ⬜ | Open | 8 | A choice still needs to be made; options or partial recommendations may exist |
+| **Total** | | **88** | **74 Approved** across sections 1–6 (14 pending resolution) |
 
 ### Approved decision count by section
 
 - **Section 1 (Movement and playable maps):** 6 approved / 7 tracked (1 proposed)
 - **Section 2 (Bombs, lives, upgrades, and outcomes):** 8 approved / 8 tracked (100% approved)
 - **Section 3 (Rooms, player names, chat, and results):** 21 approved / 23 tracked (1 provisional, 1 open)
-- **Section 4 (Shared data and update timing):** 21 approved / 27 tracked (3 proposed, 3 open)
-- **Section 5 (Shared artwork and screen presentation):** 4 approved / 7 tracked (1 proposed, 2 open)
-- **Section 6 (Setup details, ownership, and delivery):** 1 approved / 7 tracked (6 open)
+- **Section 4 (Shared data and update timing):** 27 approved / 32 tracked (3 proposed, 2 open)
+- **Section 5 (Shared artwork and screen presentation):** 7 approved / 9 tracked (2 open)
+- **Section 6 (Setup details, ownership, and delivery):** 5 approved / 9 tracked (1 proposed, 3 open)
 
 **Mixed** in a document header means it contains decisions with different statuses;
 each section/table identifies which choices are Approved, Provisional, Proposed,
@@ -37,14 +37,15 @@ requirements are requirements, rather than team proposals awaiting approval.
 Keep **Implementation status** separate: Not started, In progress, or Implemented.
 Record verification separately as Pending or Verified with evidence. A check mark
 approves a choice; it never marks implementation or testing complete. In this
-repository, game/transport implementation is Not started and verification Pending.
+repository, minimal startup/transport checks exist; game/protocol implementation
+and full integration verification remain pending.
 Standalone common-contract helpers have separate implementation/check evidence in
 [CONTRACT_CHECKS.md](../technical/CONTRACT_CHECKS.md); they do not complete a gameplay
 or integrated-protocol decision.
 
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
-Discussion coordinators below follow the proposed coding split; they do not
-confirm coding assignments. Record each approved choice, date, reason, and impact
+Discussion coordinators below follow the Approved coding split; individual
+behavior/schema choices retain their separate statuses. Record each approved choice, date, reason, and impact
 in its source document, then mark its row ✅ here. Keep remaining details in
 separate 📝 or ⬜ rows instead of checking a partly resolved decision. This checklist
 is current when its marks match the decisions in the linked source documents.
@@ -127,7 +128,9 @@ measurement; label provisional values explicitly.
 | ✅ | Basic replay scope | Latest completed match in the browser session; Watch, Play/Pause, Restart, and Back to results; see [PROJECT_PLAN.md section 8](PROJECT_PLAN.md#8-replay-scope-and-checks) | Bader |
 | ✅ | Coordinate units and anchors | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors): tile units, fractional collision-body center coordinates, integer cell indices, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors; schemas, implementation, and checks pending | Bader + Qasim; Hussain reviews delivery |
 | ✅ | Message encoding and protocol version | Approved by Bader on 2026-10-10: [JSON text messages with version 1/type/object payload](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version), validation before dispatch, refresh notice for unsupported versions, and invalid-message errors for malformed versions; schemas/implementation/checks pending | All three |
-| ⬜ | Message and entity data | Per-event payload fields/directions; map/player/bomb/flame/pickup/outcome schemas; extra acknowledgement/error events. Shared character/map/power-up ID values are separately Approved below | All three |
+| ⬜ | Message and entity data | Remaining per-event payload fields/directions; map/player/bomb/flame/pickup/outcome schemas and success data/codes. Common request outcomes are Approved; lobby admission fields are separately Proposed below; shared catalog IDs are Approved | All three |
+| ✅ | Request outcome responses | Approved by Bader on 2026-10-11: [MESSAGES.md contract](../technical/MESSAGES.md#request-outcome-response-recommendation), private request:result with req_N correlation/final accepted or rejected branches, separate system:error protocol failures, stable duplicate outcomes, and no automatic resend. Per-event data/codes/implementation/checks remain pending | Hussain + Bader + Qasim |
+| 📝 | Lobby admission request and response data | Review [MESSAGES.md recommendation](../technical/MESSAGES.md#lobby-admission-request-recommendation): player:join with explicit Quick play/private creation/code modes, validated nickname/code, server-owned identity and five success metadata fields through request:result, fixed-name/repeated-membership handling, and join-specific rejection codes. Approval/room snapshot/resource-policy/implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Shared character, map, and power-up IDs | Approved by Bader on 2026-10-10: [CONVENTIONS.md catalog](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids), fixed lowercase IDs, one shared catalog, unknown-value rejection, stable IDs across artwork/label changes, and replay preservation. Catalog/validators/integration/checks pending; payload fields remain Open/Proposed | All three |
 | ✅ | Player, room, match, and entity ID formats | Approved by Bader on 2026-10-10: [UUID v4 players/rooms/matches](../technical/CONVENTIONS.md#approved-player-room-match-and-entity-id-formats), room_/match_ prefixes, per-match numbered bomb/flame/pickup IDs, stable lifetime/no reuse within a match, and replay capture; implementation/checks pending | All three |
 | ✅ | Request and chat message identifiers | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-request-and-chat-identifiers): connection-scoped req_N, room-scoped chat_N, one execution for duplicate requests, stale-request rejection after result eviction, and bounded history/live deduplication; schemas, numeric cache budgets, implementation, and checks pending | All three |
@@ -142,11 +145,14 @@ measurement; label provisional values explicitly.
 | ✅ | Display smoothing and prediction | Approved by Bader on 2026-10-10: [MATCH_SYNC.md policy](../technical/MATCH_SYNC.md#movement-display-recommendation), movement-only local prediction with server correction, buffered confirmed movement for others, authoritative hazards, bounded display work separate from replay, and lifecycle cleanup. Implementation/browser/latency checks pending; numeric tuning is unverified, and schemas/helper signatures/budgets remain pending | All three |
 | ✅ | Network publication and transition preservation | Approved by Bader on 2026-10-10: [MATCH_SYNC.md policy](../technical/MATCH_SYNC.md#network-publication-recommendation), routine complete snapshots every three steps (20/s), extra publications after important changes, one message per completed step at most, and ordered effect data for changes a final snapshot cannot represent; preserve catch-up history. Implementation/checks pending; exact schemas, backpressure, and resource budgets remain Open | All three |
 | 📝 | Snapshot recovery timeout and retry budget | Review [MATCH_SYNC.md recommendation](../technical/MATCH_SYNC.md#snapshot-recovery-budget-recommendation): 2,000-ms wait, one fresh-correlated retry, 4,000-ms total episode, immediate definitive-failure handling, and Approved manual recovery on failure. Applies only when a usable match baseline must be requested; no automatic reconnect. Approval/schema/browser/transport checks pending | Hussain + Bader + Qasim |
-| ⬜ | Module boundaries and signatures | Exact game-rule functions, their inputs/results, and browser network/screen interfaces using the coordinated application state | All three |
+| ✅ | Game-rule function contract | Approved by Bader on 2026-10-11: [INTERFACES.md contract](../technical/INTERFACES.md#game-rule-function-contract-recommendation), create/step/snapshot functions plus shared movement, supplied clocks/seeded state, immutable inputs, and rule/transport separation. Schemas/seed format/implementation/integration checks remain pending | Qasim + Hussain + Bader |
+| ✅ | Browser network/screen interfaces | Approved by Bader on 2026-10-11: [INTERFACES.md contract](../technical/INTERFACES.md#browser-connection-and-screen-interfaces-recommendation), one session-owned connection with explicit connect/send/subscribe/getStatus/dispose, one application-owned subscriber, and Rel3c screen builders using command callbacks. Healthy screen changes retain sockets; manual rejoining creates a fresh session. Schemas/implementation/browser checks remain pending | All three |
 | ✅ | Client request size | Approved by Bader on 2026-10-10: [INTERFACES.md policy](../technical/INTERFACES.md#client-request-size-recommendation), inclusive 8 KiB UTF-8 whole-message maximum (smaller valid requests allowed), before parsing/registration, fragment-aware receiver enforcement, browser send prevention, and oversize closure with existing departure rules. Implementation/transport checks pending; other resource budgets remain Open | Hussain + Qasim + Bader |
-| ⬜ | Validation and remaining resource limits | Server-message size, request/input rate limits, fragment/pending-work/cache-byte/slow-client budgets, and other disconnection thresholds for invalid/abusive requests; client size and lost-connection detection are separately Approved, completed-result count/lifetime is separately Proposed below | Hussain + Qasim + Bader |
-| ✅ | WebSocket message compression | Approved by Bader on 2026-10-10: [ARCHITECTURE.md policy](../technical/ARCHITECTURE.md#approved-websocket-compression-policy). Configuration factory implemented with explicit permessage-deflate disablement; [Node 24/ws 8.22.0 and Chrome/Firefox handshake/text checks passed](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks). Application startup, real protocol integration, bandwidth/performance profiling, and other budgets remain pending | Hussain + Bader + Qasim |
-| 📝 | Completed request-result retention | Review [CONVENTIONS.md recommendation](../technical/CONVENTIONS.md#completed-request-result-retention-recommendation): retain at most 256 completed records per connection for less than 30,000 ms after completion, evict oldest completions first, and never repeat an expired operation. Keep pending records separate and retain the greatest-seen counter across healthy rematches. Approval/implementation/checks pending; pending-work/byte/rate limits remain Open | Hussain + Bader + Qasim |
+| ✅ | Shared message-validation strategy | Approved by Bader on 2026-10-11: [INTERFACES.md strategy](../technical/INTERFACES.md#message-validation-strategy-recommendation), one shared TypeScript event registry and pure runtime validators, strict supported-field checks, harmless-extra-field compatibility, forbidden authority checks, normalized data, and separate server authorization. Language migration, schemas/implementation/browser/integration checks remain pending | Hussain + Qasim + Bader |
+| ⬜ | Remaining resource limits | Server-message size, request/input rate limits, fragment/pending-timeout/cache-byte/slow-client budgets, and other disconnection thresholds for invalid/abusive requests; client size, lost-connection detection, and completed-result count/lifetime are separately Approved, pending-request count is separately Approved below | Hussain + Qasim + Bader |
+| ✅ | WebSocket message compression | Approved by Bader on 2026-10-10: [ARCHITECTURE.md policy](../technical/ARCHITECTURE.md#approved-websocket-compression-policy). Configuration factory implemented with explicit permessage-deflate disablement; [Node 24/ws 8.22.0 and Chrome/Firefox handshake/text checks passed](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks). Application startup/proxy are implemented in the [runtime setup](../technical/ARCHITECTURE.md#local-runtime-configuration); real protocol integration, bandwidth/performance profiling, and other budgets remain pending | Hussain + Bader + Qasim |
+| ✅ | Completed request-result retention | Approved by Bader on 2026-10-11: [CONVENTIONS.md policy](../technical/CONVENTIONS.md#approved-completed-request-result-retention), retain at most 256 completed records per connection for less than 30,000 ms after completion, evict oldest completions first, and never repeat an expired operation. Keep pending records separate and retain the greatest-seen counter across healthy rematches. Implementation/checks pending; pending-request count is separately Approved, other byte/rate/time limits remain Open | Hussain + Bader + Qasim |
+| ✅ | Pending request capacity | Approved by Bader on 2026-10-11: [CONVENTIONS.md policy](../technical/CONVENTIONS.md#approved-pending-request-capacity), at most 32 unfinished requests per connection, no extra slot for duplicates, immediate completed rejection at capacity without dispatch/automatic resend, release on settlement, and existing lifecycle cleanup. Implementation/checks pending; byte/rate/operation-timeout/queue limits remain Open | Hussain + Qasim + Bader |
 | 📝 | Replay capture format and budget | Review [REPLAY.md recommendation](../technical/REPLAY.md#replay-capture-limits-recommendation): compact lossless confirmed changes, non-evicting session capture without a duration cutoff, initial 64 MiB/100,000-slot budgets, and labelled partial playback only for a valid resource-limited prefix. Preserve the previous complete replay and live play/results. Approval/schema/profile checks pending; no proven duration or heap bound | Bader + Qasim + Hussain |
 
 ## 5. Shared artwork and screen presentation
@@ -158,10 +164,12 @@ Agree the brief/export settings before full asset production. Record answers in
 | --- | --- | --- | --- |
 | ✅ | Theme and asset scope/owners | Breaking Bad; five confirmed characters, two map settings, three themed pickups, and the three-person sprite split; see [ASSETS.md](../art/ASSETS.md). Detailed art/assignment/layout choices remain open below | All three; Bader coordinates |
 | ✅ | Visual style, palette, and UI direction | Bader supplied Bombing Bad industrial neo-pixel art, exact base tokens, isometric DOM presentation, 16:9 composition, and top HUD on 2026-10-10; aligned with three lives, three confirmed pickups, both maps, and existing rules in [STYLE_GUIDE.md](../art/STYLE_GUIDE.md); implementation/visual checks pending | All three; Bader coordinates |
-| ⬜ | Shared source reference and remaining character details | Choose a matching asset pack or AI sample reference, actual fonts, and remaining approved-roster outfit details before full production | All three; Bader coordinates |
+| ⬜ | Actual shared art reference | Select the actual common reference image/file/version through the Approved sourcing/sample workflow before full production, following Bader's confirmed character appearances; fonts/style/workflow approval does not select a reference image | All three; Bader coordinates |
+| ✅ | Shared art sourcing and sample review | Approved by Bader on 2026-10-11: [ASSETS.md workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review), AI generation as primary source using one shared reference/base prompt, existing three-owner split, mixed-sample DOM review before full production, recorded provenance, and matched/licensed downloads as fallback. Implementation/reference/tools/samples/browser review pending; follow confirmed character appearances and keep HUD/RV details Open | Bader + Qasim + Hussain |
 | ✅ | Character assignment | Approved by Bader on 2026-10-10 in [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection): automatic free-character assignment, optional lobby/countdown selection, no room duplicates, server-owned conflicts, match-start lock, and next-room preference fallback; implementation/checks pending. Visible identity uses nicknames/distinct characters with a separate Host label; P1–P4 badges are removed | Bader + Hussain |
-| 📝 | Viewport and uniform scaling | Review [STYLE_GUIDE.md recommendation](../art/STYLE_GUIDE.md#viewport-and-scaling-recommendation): 1280 × 720 reference stage, minimum 1024 × 576 available CSS content space, uniform 16:9 fit up to 2×, reserved HUD/chat, and nonblocking smaller-window feedback with the whole map visible. Approval/artwork/font/browser/DPR/performance checks pending | Bader + Hussain + Qasim |
-| ⬜ | Remaining HUD and RV display/export sizes | Keep Approved source frame sizes/anchors; agree other HUD icons, final card/font metrics, and exact RV placement/export bounds against the Proposed stage composition before full artwork production | Bader + Qasim + Hussain |
+| ✅ | Viewport and uniform scaling | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-viewport-and-scaling), FHD 1920 × 1080 primary display/testing target, 1280 × 720 reference stage (1.5× at FHD content size), minimum 1024 × 576 available CSS space, uniform 16:9 fit up to 2×, reserved HUD/chat, and nonblocking smaller-window feedback with the whole map visible. Implementation/artwork/font/browser/DPR/performance checks pending | Bader + Hussain + Qasim |
+| ✅ | UI typography and font delivery | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery), Noto Sans/Noto Sans Arabic body text, Black Ops One large fixed headings, DSEG7 Classic timer digits, self-hosted WOFF2 and usable fallback, source/license records, and Arabic/mixed-text review. Font files/integration/browser/byte/performance checks pending | Bader + Hussain + Qasim |
+| ⬜ | Remaining HUD and RV display/export sizes | Keep Approved source frame sizes/anchors; agree other HUD icons, final card/font metrics, and exact RV placement/export bounds against the Approved stage composition before full artwork production | Bader + Qasim + Hussain |
 | ✅ | Export and animation contract | Approved by Bader on 2026-10-10 in [ASSETS.md section 7](../art/ASSETS.md#7-approved-export-and-animation-contract): alpha PNGs, fixed frame boxes/ground anchors, four-direction static idle and two-frame walk, static bombs/pickups, two-frame flames, naming/metadata, and sample checks; files/integration/checks pending | All three |
 
 ## 6. Setup details, ownership, and delivery
@@ -173,12 +181,14 @@ Record setup choices in [ARCHITECTURE.md](../technical/ARCHITECTURE.md), real co
 
 | Status | Decision | Agreement or next decision | Discuss with |
 | --- | --- | --- | --- |
-| ✅ | Technology and setup approach | JavaScript ES modules, Node.js 24 LTS, server ws/native browser WebSocket, Vite/npm, Git-pinned Rel3c, Node tests, and one in-memory server with the agreed development/deployment shape; see [ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup). Exact pins/configuration/hosting remain open below | Bader + team |
-| ⬜ | Exact version pins | Runtime/npm/Vite/Rel3c pins selected during authorized initialization; ws 8.22.0 selected during transport implementation on 2026-10-10. See [frontend setup](../technical/ARCHITECTURE.md#frontend-framework-initialization) and [transport pin/checks](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks). Team confirmation of the complete selected pin set and full-stack qualification remain pending | Bader + team |
-| ⬜ | Runtime configuration and hosting | Frontend development/preview ports and commands exist; see [setup record](../technical/ARCHITECTURE.md#frontend-framework-initialization). Server/proxy configuration, backend environment settings, and hosting remain Open | Bader + Hussain |
-| ⬜ | Coding and shared-file ownership | Confirm proposed coding assignments and folder/module ownership, including who coordinates setup/shared interfaces and who reviews each task | All three |
+| ✅ | Technology and setup approach | TypeScript ES modules (replacing JavaScript on 2026-10-11), Node.js 24 LTS, server ws/native browser WebSocket, Vite/npm, Git-pinned Rel3c, Node tests, and one in-memory server with the agreed development/deployment shape; see [ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup). Existing runtime pins/local configuration are separately Approved below; TypeScript tooling/migration pending and hosting Open | Bader + team |
+| ✅ | Application language and strict checking | Approved by Bader on 2026-10-11: [ARCHITECTURE.md TypeScript adoption](../technical/ARCHITECTURE.md#approved-typescript-adoption), strict TypeScript for first-party client/server/shared code, tests, and executable configuration, shared types, public Rel3c declarations, and separate type checking with runtime validators retained. Existing JavaScript migration, exact new tooling pins, scripts/configuration, and qualification are Not started; other file formats and stack baseline remain selected | Bader + Qasim + Hussain |
+| ✅ | Exact version pins | Approved by Bader on 2026-10-11: Node/npm/Vite/Rel3c/ws baseline in [ARCHITECTURE.md](../technical/ARCHITECTURE.md#approved-runtime-and-dependency-pins). Implemented in setup files/lockfile; clean installation and startup/transport checks passed. New TypeScript/declaration tooling pins, teammate review, and full game qualification remain pending | Bader + team |
+| ✅ | Local runtime configuration | Approved by Bader on 2026-10-11: ports/environment, Node startup/shutdown, built serving, and Vite /ws proxies; see [runtime setup/checks](../technical/ARCHITECTURE.md#local-runtime-configuration). Implemented with Node 24/Chrome/Firefox startup evidence; teammate review and full game qualification remain pending | Bader + Hussain |
+| ⬜ | Hosting and deployment configuration | Select a host supporting a continuous Node process and WebSockets, then define TLS/proxy/process/environment setup and verify real deployment. Local runtime configuration and the single-origin deployment shape are separately Approved | Bader + Hussain |
+| ✅ | Coding and shared-file ownership | Approved by Bader on 2026-10-11: [ARCHITECTURE.md contract](../technical/ARCHITECTURE.md#coding-ownership-recommendation), Bader client/game/replay/root setup, Qasim rules/shared gameplay values, Hussain server/network/lobby/chat/protocol, named reviewers, coordinated shared-file edits, and each owner responsible for real integration. Capacity/task handoff/integration checks pending; sprite ownership remains Approved | All three |
 | ⬜ | Calendar and capacity | Actual kickoff/deadline dates, available hours, milestone demonstration dates, and whether estimates fit available time including assets/replay | Bader + team |
-| ⬜ | Review and daily coordination | Task board location, daily check-in time, and review/integration process | All three |
+| 📝 | Review and daily coordination | Review [PROJECT_PLAN.md recommendation](PROJECT_PLAN.md#daily-coordination-and-review-recommendation): one GitHub Issues/Project board, four task columns, small reviewed branches/changes, acceptance evidence before Done, and asynchronous daily completed/next/blocker updates. Approval/real board URL/access/adoption checks pending; milestone dates/capacity remain Open | All three |
 | ⬜ | Verification environments | Exact Chrome/Firefox versions and machines, minimum supported viewport, and representative four-player/live-replay profiling workload | All three; Bader coordinates |
 
 Testing and asset preparation remain implementation tasks. Deferred bonus ideas

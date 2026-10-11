@@ -3,7 +3,8 @@
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
 **Implementation status:** Common helpers and fixtures implemented; a separate
 WebSocket configuration factory has isolated transport checks. Event schemas,
-authorization, application server startup, and game integration are not started.
+authorization and game integration are not started. Application server startup
+and local proxy/built serving now have [separate evidence](ARCHITECTURE.md#local-runtime-configuration).
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
 
@@ -43,6 +44,12 @@ browser prevention and game/session integration remain pending. This common
 helper does not count UTF-8 bytes or impose a receiver limit; success does not mean a message fits the Approved size policy.
 No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are added.
 
+[TypeScript adoption](ARCHITECTURE.md#approved-typescript-adoption) was Approved
+on 2026-10-11. The artifacts and command below still describe the existing
+JavaScript subset; migration/tooling is Not started. Migrate shared helpers and
+tests with strict types while retaining runtime validation and the fixture
+behavior. Update paths, commands, and evidence only after that work is verified.
+
 ## Run and evidence
 
 From the repository root, with Node available:
@@ -64,6 +71,22 @@ safe sequence boundaries survive. The shared fixtures and tests record results.
 
 ## Event-schema handoff
 
+The [browser connection/screen interfaces](INTERFACES.md#browser-connection-and-screen-interfaces-recommendation)
+were Approved by Bader on 2026-10-11; no adapter implementation is implied.
+The [request outcome response contract](MESSAGES.md#request-outcome-response-recommendation)
+was Approved by Bader on 2026-10-11, including its event names, common final-result
+fields, and protocol-error codes. Per-event success data/codes and outstanding
+schemas/resource policies remain dependencies before complete dispatch integration.
+The [lobby admission schema](MESSAGES.md#lobby-admission-request-recommendation) is
+the next Proposed contract; its modes, success data, and join-specific codes are
+not yet production validators or an implemented player flow.
+
+The [shared-validator strategy](INTERFACES.md#message-validation-strategy-recommendation)
+is Approved by Bader on 2026-10-11: small TypeScript runtime validators and one event
+registry, with shared
+fixtures and server-only authorization. It does not make the existing common
+preflight an event validator or approve any event fields.
+
 For each event, complete the following before wiring a dispatcher or claiming a
 client/server contract complete. Do not infer fields from Proposed MESSAGES examples.
 
@@ -84,7 +107,8 @@ client/server contract complete. Do not infer fields from Proposed MESSAGES exam
 5. Update the source's implementation/verification status, task acceptance, and
    links. Approval, implementation, and verification are separate facts.
 
-Future schema coding owners remain Proposed: Hussain for event transport,
+Schema coding ownership is Approved: Hussain for event transport,
 Qasim for rule/entity data, Bader for client application/replay; all three review.
-Exact schemas, extra events, version pins, and integration are not settled by
-this preparation task.
+Exact schemas, extra events, and integration are not settled by this preparation
+task. [Exact runtime/dependency pins](ARCHITECTURE.md#approved-runtime-and-dependency-pins)
+were separately Approved by Bader on 2026-10-11.

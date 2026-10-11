@@ -3,8 +3,8 @@
 Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
-proposed owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
-shell and standalone common-contract helpers exist; the game and live protocol
+Approved coding owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
+shell, Node HTTP/WebSocket startup, Vite proxy, and common-contract helpers exist; the game and live protocol
 are not implemented yet. See the root [startup instructions](../README.md#run-the-frontend-shell).
 
 ## Document authority
@@ -22,6 +22,14 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Entry, lobby, host, and connection recovery | [LOBBIES.md](product/LOBBIES.md) |
 | Results/rematches/cleanup | [POST_MATCH.md](product/POST_MATCH.md) |
 | Stack and dependency boundaries | [ARCHITECTURE.md](technical/ARCHITECTURE.md) |
+| Application language and migration | [ARCHITECTURE.md](technical/ARCHITECTURE.md#approved-typescript-adoption) — Approved strict TypeScript; existing JavaScript migration/tooling pending |
+| Coding/shared-file ownership | [ARCHITECTURE.md](technical/ARCHITECTURE.md#coding-ownership-recommendation) — Approved maintainers, reviewers, and integration responsibility |
+| Daily coordination and review | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md#daily-coordination-and-review-recommendation) — Proposed GitHub board, reviewed changes, and written daily updates |
+| Game-rule function contract and module integration | [INTERFACES.md](technical/INTERFACES.md#game-rule-function-contract-recommendation) — Approved functions and separately Approved browser network/screen interfaces |
+| Browser connection and screen interfaces | [INTERFACES.md](technical/INTERFACES.md#browser-connection-and-screen-interfaces-recommendation) — Approved session-owned connection, application subscriber, and Rel3c screen builders |
+| Request outcome responses | [MESSAGES.md](technical/MESSAGES.md#request-outcome-response-recommendation) — Approved correlated final outcomes and separate protocol errors |
+| Lobby admission request | [MESSAGES.md](technical/MESSAGES.md#lobby-admission-request-recommendation) — Proposed player:join modes, admission metadata, and rejection codes |
+| Shared message-validation strategy | [INTERFACES.md](technical/INTERFACES.md#message-validation-strategy-recommendation) — Approved validators/registry; event schemas and other resource limits remain pending |
 | Envelope/IDs/coordinate conventions | [CONVENTIONS.md](technical/CONVENTIONS.md) |
 | Clock/input/simulation/heartbeat timing | [TIMING.md](technical/TIMING.md) |
 | Publication/order/recovery and movement display | [MATCH_SYNC.md](technical/MATCH_SYNC.md) |
@@ -32,7 +40,8 @@ still apply. Proposed/Open details must not become code defaults silently.
 README, AGENTS, the checklist, and planning summaries point to these sources.
 If they drift, correct the summary rather than changing the Approved behavior.
 If two subject sources conflict, ask Bader before dependent implementation.
-[MESSAGES.md](technical/MESSAGES.md) contains Proposed schemas/examples;
+[MESSAGES.md](technical/MESSAGES.md) separates Approved common responses from
+Proposed/Open request/entity schemas and examples;
 a valid fixture does not make its fields or event names Approved.
 
 ## Task reading map
@@ -43,7 +52,7 @@ contract into the same context for an unrelated change.
 
 | Task | Read these sources | Check completion with |
 | --- | --- | --- |
-| Setup/dependencies | ARCHITECTURE's [selected setup](technical/ARCHITECTURE.md#confirmed-technology-and-setup) and PROJECT_PLAN's [first setup task](planning/PROJECT_PLAN.md#first-setup-task) | Exact pins, public Rel3c entry, clean-checkout startup, Node 24 and browser qualification |
+| Setup/dependencies | ARCHITECTURE's [selected setup](technical/ARCHITECTURE.md#confirmed-technology-and-setup), [TypeScript adoption](technical/ARCHITECTURE.md#approved-typescript-adoption), and PROJECT_PLAN's [first setup task](planning/PROJECT_PLAN.md#first-setup-task) | Exact pins, strict type checking, public Rel3c entry, clean-checkout startup, Node 24 and browser qualification |
 | Movement/bombs/map rules | GAME_RULES [movement](product/GAME_RULES.md#4-approved-movement-and-controls), [gameplay](product/GAME_RULES.md#5-approved-bombs-lives-upgrades-and-outcomes), and [map rules](product/GAME_RULES.md#7-approved-map-rules-and-layout-direction); CONVENTIONS and TIMING | Supplied-time/seed fixtures, safe corners, agreed collisions/outcome, then integration |
 | Lobby/chat/rematches | LOBBIES, GAME_RULES [nickname/chat](product/GAME_RULES.md#8-nickname-and-chat-decisions), POST_MATCH, CONVENTIONS, and TIMING heartbeat | Admission/conflicts/countdown/transfer/departure with separate clients |
 | Transport/event validation | INTERFACES [module boundary](technical/INTERFACES.md#6-how-the-server-calls-game-rules), CONVENTIONS, TIMING, MATCH_SYNC, MESSAGES, and CONTRACT_CHECKS | Approved schemas/fixtures, context/phase validation, apply-once order and recovery |
@@ -64,10 +73,10 @@ contract into the same context for an unrelated change.
 | Technical | [CONVENTIONS.md](technical/CONVENTIONS.md) | Approved envelope, identity, coordinates, and request/chat identifiers |
 | Technical | [TIMING.md](technical/TIMING.md) | Approved clocks/input delivery/confirmation, stepping/catch-up, heartbeat, and browser clock alignment |
 | Technical | [MATCH_SYNC.md](technical/MATCH_SYNC.md) | Approved publication/order/recovery and movement display |
-| Technical | [MESSAGES.md](technical/MESSAGES.md) | Proposed payload/entity shapes and illustrative JSON fixtures |
+| Technical | [MESSAGES.md](technical/MESSAGES.md) | Approved common responses, Proposed/Open payload/entity shapes, and illustrative JSON fixtures |
 | Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
-| Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, proposed ownership, integration gates, and replay checks |
+| Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
 | Art | [STYLE_GUIDE.md](art/STYLE_GUIDE.md) | Bombing Bad UI/art direction, palette, HUD, corrected generation prompts, and rendering constraints |

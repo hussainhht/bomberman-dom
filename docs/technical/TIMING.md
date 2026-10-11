@@ -2,7 +2,7 @@
 
 **Decision status:** Approved timing/input-ordering and browser clock-alignment policies below. Exact schemas, transport budgets, and capacity limits remain Open.
 **Implementation status:** Not started; scheduler/browser/network checks pending.
-**Maintainer:** Bader. **Reviewers:** Qasim and Hussain; implementation ownership remains Proposed.
+**Maintainer:** Bader. **Reviewers:** Qasim and Hussain; implementation ownership is Approved.
 
 Start with [INTERFACES.md](INTERFACES.md). This document owns timing decisions;
 [GAME_RULES.md](../product/GAME_RULES.md) owns gameplay processing order and effects.
@@ -36,7 +36,7 @@ Node's [`performance.now()`](https://nodejs.org/docs/latest-v24.x/api/perf_hooks
 provides milliseconds relative to process start; use it in server orchestration
 and supply normalized time to rules. Rules read no ambient clocks.
 
-**Proposed owners:** Hussain for server clock/deadlines and delivery; Qasim for
+**Owners:** Hussain for server clock/deadlines and delivery; Qasim for
 logical match timing; Bader for display and replay pacing. **Reviewers:** All three.
 **Dependencies:** Agreed simulation scheduler, clock-synchronization messages,
 per-event timestamp fields, setup, and public Rel3c scheduling APIs.
@@ -189,7 +189,7 @@ pending; asymmetric delay remains a
 material limit. Normalized plain timing data may update non-recorded Rel3c state
 through synchronous actions; clock reads/socket effects stay in orchestration.
 
-**Proposed owners:** Hussain for timing replies/correlations; Bader for estimator,
+**Owners:** Hussain for timing replies/correlations; Bader for estimator,
 countdown/input presentation and lifecycle cleanup; Qasim reviews match-time
 separation. **Reviewers:** All three. **Dependencies:** Approved clock origins,
 request IDs, input expiry/confirmation, publication/prediction/catch-up policies,
@@ -269,7 +269,7 @@ movement when a stop cannot arrive. It adds about ten small movement intentions
 per second per moving player plus direction changes. Long delays can cause a
 temporary stop; measure that tradeoff before treating these values as verified.
 
-**Proposed owners:** Bader for Rel3c input/refresh cleanup; Hussain for transport
+**Owners:** Bader for Rel3c input/refresh cleanup; Hussain for transport
 validation and input expiry; Qasim for simulation integration. **Reviewers:** All
 three. **Dependencies:** Pinned framework/setup, Approved clocks/controls, agreed
 lobby/match movement schemas and sequence rules, and simulation scheduling.
@@ -352,7 +352,7 @@ queue limits, and congestion handling remain Open. Clock alignment has a separat
 [Approved policy](#browser-clock-alignment-recommendation); field names in examples
 remain Proposed schemas to settle before integration.
 
-**Proposed owners:** Bader for allocation/history/reconciliation; Hussain for
+**Owners:** Bader for allocation/history/reconciliation; Hussain for
 validation, admission, and feedback; Qasim for applying/settling movement at the
 correct step. **Reviewers:** All three. **Dependencies:** Approved request identity,
 movement delivery, catch-up, snapshot ordering, and prediction policies; agreed
@@ -411,7 +411,7 @@ second network stream or silently discard unsimulated time during a server stall
 Replay still captures normalized authoritative updates and uses its own playback
 clock; it does not depend on live server scheduling.
 
-**Proposed owners:** Qasim for fixed-step gameplay; Hussain for the server driver
+**Owners:** Qasim for fixed-step gameplay; Hussain for the server driver
 and room scheduling; Bader for display/replay separation. **Reviewers:** All three.
 **Dependencies:** Approved rule order/clocks/movement delivery, agreed input ordering,
 catch-up policy, setup, and shared module signatures.
@@ -490,7 +490,7 @@ project's Approved policy. Persistent budget overruns/cap activation are
 failed capacity/performance checks; room admission limits and overload feedback
 remain Open and must be settled before deployment.
 
-**Proposed owners:** Hussain for driver/time mapping and fair scheduling; Qasim
+**Owners:** Hussain for driver/time mapping and fair scheduling; Qasim
 for fixed-step rules/input expiry; Bader for display/replay verification.
 **Reviewers:** All three. **Dependencies:** Approved clocks/step interval/rule order,
 agreed input ordering, transition publication, setup, and measured room capacity.
@@ -573,7 +573,7 @@ without a clean close. The ten-second response budget tolerates ordinary delay
 while limiting silent-loss retention. Server stalls and suspended clients can
 extend or affect detection, so qualify the timing under representative workloads.
 
-**Proposed owner:** Hussain for transport/detection; Qasim reviews normalized
+**Owner:** Hussain for transport/detection; Qasim reviews normalized
 departures and outcome order; Bader reviews recovery UI/replay. **Reviewers:** All
 three. **Dependencies:** Pinned ws version/setup, supplied server-clock convention,
 serialized membership/rule processing, approved departure/recovery policies, and

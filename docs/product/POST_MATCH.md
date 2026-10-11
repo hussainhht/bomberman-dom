@@ -51,9 +51,9 @@ outside initial scope. Host assignment/transfer and map-choice authority are
 Approved in [LOBBIES.md](LOBBIES.md#approved-host-controls). GAME_RULES.md section 9
 also approves initial map defaults and the countdown-start map-change lock.
 
-**Proposed ownership:** Bader coordinates results/replay presentation; Hussain
+**Ownership:** Bader coordinates results/replay presentation; Hussain
 implements room transitions and cleanup; Qasim supplies the authoritative final
-match state. All three review integration. Coding assignments remain proposed.
+match state. All three review integration. Coding assignments are Approved.
 Dependencies are final-state delivery, agreed join/leave acknowledgements and
 errors, match/update identifiers, and the replay capture-completeness contract.
 

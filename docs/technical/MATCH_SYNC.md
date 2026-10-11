@@ -59,8 +59,8 @@ This revision is a guard for state application, not a new instruction format or
 a requirement of WebSocket transport. Its value is one explicit rule for initial
 snapshots, subsequent updates, duplicate/stale handling, and room transitions.
 
-**Proposed owner:** Hussain for server publication; Bader for applying room state.
-**Reviewers:** Qasim and both owners; coding ownership remains Proposed.
+**Owner:** Hussain for server publication; Bader for applying room state.
+**Reviewers:** Qasim and both owners; coding ownership is Approved.
 **Dependencies:** Approved admission/transfer/lobby policies and agreed full room
 schema. **Acceptance when implemented; checks pending:** Exercise 0/1/2 revisions,
 duplicate/stale rejection, gaps, late first admission, concurrent map/character
@@ -99,7 +99,7 @@ was skipped. A genuine application gap warrants investigation of publication,
 queues, or processing. Sequence checks help detect such problems; recovery does
 not remove the need to fix their cause.
 
-**Proposed owners:** Hussain for publication, snapshot delivery, and client
+**Owners:** Hussain for publication, snapshot delivery, and client
 adapter validation; Qasim for complete authoritative state; Bader for applying
 live state, capture status, and recovery UI. **Reviewers:** All three.
 **Dependencies:** Agreed snapshot/request schemas, publication of short-lived
@@ -335,7 +335,7 @@ Slow-client/backpressure limits, transition buffer budgets, and overload feedbac
 remain Open. Never silently coalesce away required history while labeling replay
 complete; resolve those bounds before signing off publication.
 
-**Proposed owners:** Hussain for publication/transport; Qasim for normalized rule
+**Owners:** Hussain for publication/transport; Qasim for normalized rule
 transitions; Bader for live state/effects and replay capture. **Reviewers:** All
 three. **Dependencies:** Approved full snapshots/order/clocks/step/catch-up policies,
 agreed transition/entity schemas, resource budgets, and implemented setup.
@@ -416,7 +416,7 @@ covers movement-only prediction with corrections, not a guarantee of jitter-free
 play: new obstacles, latency, and rejected input can still cause visible jumps.
 The server always decides bomb placement, damage, pickups, and outcome.
 
-**Proposed owner:** Bader for presentation/input/replay separation. **Reviewers:**
+**Owner:** Bader for presentation/input/replay separation. **Reviewers:**
 Qasim for matching movement/collision calculations; Hussain for snapshot/input/time
 integration. **Dependencies:** Approved movement/publication/recovery policies,
 agreed helper signatures and input/time/path schemas, queue budgets, actual public
