@@ -8,6 +8,9 @@ common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScr
 HTTP server with in-memory room management exist. The running server does not yet
 use the WebSocket factory; gameplay and artwork remain pending. Decision approval
 does not mean implementation or verification.
+The game is not implemented yet. A minimal Rel3c browser shell and standalone
+common-contract helpers exist. The server, WebSocket integration, gameplay, and
+artwork remain pending. Decision approval does not mean implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
 Read [AGENTS.md](AGENTS.md) for development instructions and the

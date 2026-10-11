@@ -21,6 +21,7 @@
   "repository": {
     "type": "git",
     "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
+    "test": "node --test"
   },
   "dependencies": {
     "Rel3c": "git+https://github.com/l3acler/Rel3c.git#c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be",
