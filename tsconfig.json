@@ -10,5 +10,9 @@
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true
   },
-  "files": []
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.client.json" },
+    { "path": "./tsconfig.server.json" }
+  ]
 }
