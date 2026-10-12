@@ -5,17 +5,17 @@ import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
-import { findAvailableRoom, getRoom, getRoomByPlayer } from "../../src/server/rooms.js";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { applyRoomDeadlines, findAvailableRoom, finishRoom, getRoom, getRoomByPlayer } from "../../src/server/rooms.js";
+import { admitRematch, createGameWebSocketServer } from "../../src/server/websocket.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
 import { createPlayerJoinMessage } from "../../src/shared/protocol/join.js";
 import { isPlayerJoinedMessage, isRoomUpdateMessage, isSystemErrorMessage } from "../../src/shared/protocol/room.js";
 
-async function fixture(t: TestContext) {
+async function fixture(t: TestContext, nowMs: () => number = () => performance.now()) {
   const server = createServer();
   const transport = createGameWebSocketServer(server);
-  const connections = trackConnections(transport, () => {});
+  const connections = trackConnections(transport, () => {}, nowMs);
   const clients: WebSocket[] = [];
   t.after(async () => {
     const closing = [...transport.clients].map(socket => once(socket, "close"));
@@ -290,4 +290,167 @@ test("oversized request after join uses the same single departure path", { timeo
   assert.equal(connections.has(second.playerId), false);
   await first.barrier();
   assert.equal(first.updates().length, 3);
+});
+
+test("racing socket joins claim a normalized name once and repeated delivery preserves membership", { timeout: 5000 }, async t => {
+  const { connect } = await fixture(t);
+  const first = await connect();
+  const second = await connect();
+  first.socket.send(JSON.stringify(createPlayerJoinMessage(" Bader ", "req_1")));
+  second.socket.send(JSON.stringify(createPlayerJoinMessage("BADER", "req_1")));
+  const outcomes = await Promise.all([first.next(), second.next()]);
+  assert.equal(outcomes.filter(isPlayerJoinedMessage).length, 1);
+  assert.equal(outcomes.filter(isSystemErrorMessage).length, 1);
+  const rejected = outcomes.find(isSystemErrorMessage)!;
+  assert.equal(rejected.payload.code, "NICKNAME_TAKEN");
+  const winner = isPlayerJoinedMessage(outcomes[0]!) ? first : second;
+  const update = await winner.next();
+  assert.ok(isRoomUpdateMessage(update));
+  assert.equal(update.payload.players.length, 1);
+  await winner.join("bader", "req_1"); // Same operation delivered twice.
+  await winner.barrier();
+  assert.equal(winner.updates().length, 1);
+  assert.equal(getRoomByPlayer(winner.playerId)?.players.length, 1);
+});
+
+for (const explicit of [false, true]) {
+  test(`normal departure makes the nickname available to a fresh socket; explicit: ${explicit}`, { timeout: 5000 }, async t => {
+    const { connect } = await fixture(t);
+    const first = await connect();
+    const roomId = (await first.join("Bader")).roomId;
+    await first.next();
+    const second = await connect();
+    await second.join("Qasim");
+    await first.next(); await second.next();
+    const closed = once(first.connection.socket, "close");
+    if (explicit) first.socket.send(JSON.stringify({
+      protocolVersion: 1, type: "player:leave", requestId: "req_2",
+      roomId: "forged", payload: { playerId: second.playerId },
+    }));
+    else first.socket.terminate();
+    await closed;
+    await second.next();
+    const replacement = await connect();
+    assert.equal((await replacement.join(" BADER ")).roomId, roomId);
+    assert.deepEqual(await replacement.next(), await second.next());
+    assert.equal(getRoomByPlayer(first.playerId), undefined);
+  });
+}
+
+test("live rematch protects accepted names against forged fields and converts the original identity once", { timeout: 5000 }, async t => {
+  const nowMs = 1000;
+  const { connect, connections } = await fixture(t, () => nowMs);
+  const first = await connect();
+  const sourceId = (await first.join(" Bader ")).roomId;
+  await first.next();
+  const second = await connect();
+  await second.join("Qasim"); await first.next(); await second.next();
+  getRoom(sourceId)!.phase = "playing";
+  finishRoom(sourceId, nowMs);
+  const destination = admitRematch(second.connection, connections, nowMs);
+  const newcomer = await connect();
+  newcomer.socket.send(JSON.stringify({
+    ...createPlayerJoinMessage(" BADER ", "req_1"),
+    playerId: first.playerId, roomId: sourceId,
+    payload: { nickname: " BADER ", playerId: first.playerId, roomId: destination.id },
+  }));
+  const rejection = await newcomer.next();
+  assert.ok(isSystemErrorMessage(rejection));
+  assert.equal(rejection.payload.code, "NICKNAME_TAKEN");
+  assert.throws(() => admitRematch(newcomer.connection, connections, nowMs), /not eligible/);
+  assert.throws(
+    () => admitRematch({ ...first.connection, socket: newcomer.connection.socket }, connections, nowMs),
+    /Connection is not active/,
+  );
+  assert.equal((await newcomer.join("Hussain", "req_2")).roomId, destination.id);
+  await newcomer.next(); await second.next();
+  assert.equal(admitRematch(first.connection, connections, nowMs), destination);
+  assert.equal(admitRematch(first.connection, connections, nowMs), destination);
+  assert.equal((await first.join("Different name", "req_2")).roomId, destination.id);
+  assert.equal(destination.players.find(p => p.id === first.playerId)?.nickname, "Bader");
+  assert.equal(destination.players.length, 3);
+  assert.equal(getRoom(sourceId), undefined);
+  assert.equal(getRoomByPlayer(first.playerId), destination);
+});
+
+for (const explicit of [false, true]) {
+  for (const expired of [false, true]) {
+    test(`pending rematch departure releases protected name; explicit: ${explicit}, results expired: ${expired}`, { timeout: 5000 }, async t => {
+      let nowMs = 1000;
+      const { connect, connections } = await fixture(t, () => nowMs);
+      const first = await connect();
+      const sourceId = (await first.join("Bader")).roomId;
+      await first.next();
+      const second = await connect();
+      await second.join("Qasim"); await first.next(); await second.next();
+      getRoom(sourceId)!.phase = "playing";
+      finishRoom(sourceId, nowMs);
+      const destination = admitRematch(second.connection, connections, nowMs);
+      if (expired) {
+        nowMs += 60_000;
+        applyRoomDeadlines(nowMs);
+        assert.equal(getRoomByPlayer(first.playerId), undefined);
+      }
+      const closed = once(first.connection.socket, "close");
+      if (explicit) first.socket.send(JSON.stringify({
+        protocolVersion: 1, type: "player:leave", requestId: "req_2",
+        payload: { playerId: second.playerId, roomId: destination.id },
+      }));
+      else first.socket.terminate();
+      await closed;
+      assert.equal(connections.has(first.playerId), false);
+      assert.throws(() => admitRematch(first.connection, connections, nowMs), /not active/);
+      const replacement = await connect();
+      assert.equal((await replacement.join(" BADER ")).roomId, destination.id);
+      await replacement.next(); await second.next();
+      assert.equal(destination.players.length, 2);
+      assert.equal(getRoom(sourceId), undefined);
+    });
+  }
+}
+
+test("four live returnees retain one shared membership each under repeated/racing admissions", { timeout: 5000 }, async t => {
+  const nowMs = 1000;
+  const { connect, connections } = await fixture(t, () => nowMs);
+  const clients = [];
+  let sourceId = "";
+  for (const nickname of ["Bader", "Qasim", "Hussain", "Fourth"]) {
+    const client = await connect();
+    sourceId = (await client.join(nickname)).roomId;
+    await client.next();
+    for (const previous of clients) await previous.next();
+    clients.push(client);
+  }
+  getRoom(sourceId)!.phase = "playing";
+  finishRoom(sourceId, nowMs);
+  const destinations = await Promise.all(
+    [...clients, clients[0]!].map(client => Promise.resolve().then(() =>
+      admitRematch(client.connection, connections, nowMs),
+    )),
+  );
+  assert.equal(new Set(destinations).size, 1);
+  assert.equal(destinations[0]?.players.length, 4);
+  assert.equal(getRoom(sourceId), undefined);
+  for (const client of clients) assert.equal(getRoomByPlayer(client.playerId), destinations[0]);
+});
+
+test("idle results expiry is maintained without closing healthy sockets or preventing a late return", { timeout: 5000 }, async t => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  let nowMs = 1000;
+  const { connect, connections } = await fixture(t, () => nowMs);
+  const first = await connect();
+  const sourceId = (await first.join("Bader")).roomId;
+  await first.next();
+  const second = await connect();
+  await second.join("Qasim"); await first.next(); await second.next();
+  getRoom(sourceId)!.phase = "playing";
+  finishRoom(sourceId, nowMs);
+  const destination = admitRematch(second.connection, connections, nowMs);
+  nowMs += 60_000;
+  t.mock.timers.tick(1000);
+  assert.equal(getRoom(sourceId), undefined);
+  assert.equal(getRoomByPlayer(first.playerId), undefined);
+  assert.equal(connections.get(first.playerId), first.connection);
+  assert.equal(first.socket.readyState, WebSocket.OPEN);
+  assert.equal(admitRematch(first.connection, connections, nowMs), destination);
 });

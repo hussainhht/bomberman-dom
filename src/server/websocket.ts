@@ -3,12 +3,14 @@ import { WebSocket, WebSocketServer, type ServerOptions } from "ws";
 import type { Connection } from "./connections.js";
 import {
   addPlayer,
+  applyRoomDeadlines,
   createRoom,
+  departPlayer,
   deleteEmptyRoom,
   findAvailableRoom,
   getRoom,
   getRoomByPlayer,
-  removePlayer,
+  joinRematch,
 } from "./rooms.js";
 import { validateNickname } from "../shared/nickname.js";
 import { isCounterId, parseCommonMessage } from "../shared/protocol/common.js";
@@ -34,6 +36,27 @@ export function createGameWebSocketServer(
   });
 }
 
+function allocateRoomId(): string {
+  let roomId = `room_${crypto.randomUUID()}`;
+  while (getRoom(roomId)) roomId = `room_${crypto.randomUUID()}`;
+  return roomId;
+}
+
+// Server admission boundary for the future C7 handler; adds no wire event.
+// A nickname/UUID in a payload can never authenticate a pending return.
+export function admitRematch(
+  connection: Connection,
+  connections: ReadonlyMap<string, Connection>,
+  nowMs = performance.now(),
+): Room {
+  if (
+    connections.get(connection.playerId) !== connection ||
+    connection.socket.readyState !== WebSocket.OPEN
+  )
+    throw new Error("Connection is not active");
+  return joinRematch(connection.playerId, nowMs, allocateRoomId);
+}
+
 // Sends follow committed mutations. A closing peer must not stop publication to
 // other members or turn a committed join into a reported admission failure.
 function send(socket: WebSocket, message: object): void {
@@ -48,6 +71,7 @@ function send(socket: WebSocket, message: object): void {
 export function handleRoomRequests(
   connection: Connection,
   connections: ReadonlyMap<string, Connection>,
+  nowMs: () => number = () => performance.now(),
 ): () => void {
   const { socket, playerId } = connection;
   const broadcast = (room: Room) => {
@@ -58,11 +82,8 @@ export function handleRoomRequests(
     }
   };
   const depart = () => {
-    const room = getRoomByPlayer(playerId);
-    if (!room) return;
-    const updated = removePlayer(room.id, playerId);
-    deleteEmptyRoom(updated.id);
-    broadcast(updated);
+    const updated = departPlayer(playerId);
+    if (updated) broadcast(updated);
   };
   const fail = (code: ErrorCode, message: string, requestId: string | null) => {
     send(socket, createSystemErrorMessage(code, message, requestId));
@@ -109,6 +130,8 @@ export function handleRoomRequests(
       fail("INVALID_NICKNAME", name.message, requestId);
       return;
     }
+    const receivedAt = nowMs();
+    applyRoomDeadlines(receivedAt);
     const current = getRoomByPlayer(playerId);
     if (current) {
       send(
@@ -117,15 +140,13 @@ export function handleRoomRequests(
       );
       return;
     }
-    let room = findAvailableRoom();
+    let room = findAvailableRoom(receivedAt);
     if (!room) {
-      let roomId = `room_${crypto.randomUUID()}`;
-      while (getRoom(roomId)) roomId = `room_${crypto.randomUUID()}`;
-      room = createRoom(roomId);
+      room = createRoom(allocateRoomId());
     }
     // Selection and the existing authoritative mutation run without an await.
     try {
-      addPlayer(room.id, { id: playerId, nickname: name.nickname });
+      addPlayer(room.id, { id: playerId, nickname: name.nickname }, receivedAt);
     } catch (error) {
       deleteEmptyRoom(room.id);
       const full = error instanceof Error && error.message === "Room is full";

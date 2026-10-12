@@ -5,7 +5,11 @@
 replay, Leave, transition/reset, and finished-room cleanup/integration;
 Provisional lobby timing; Approved manual recovery/automatic-resume deferral;
 Approved heartbeat/disconnect detection; Open remaining protocol schemas.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Server/API membership, reserved-seat/nickname transfer,
+and claim cleanup implemented/checked for the user-authorized C1 task on
+2026-10-12; see [the check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+Full post-match protocol/UI, gameplay integration, and browser verification remain
+pending. The implementation record does not approve additional schemas.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 Approved outcome, room-assignment, and
 basic replay rules remain in [GAME_RULES.md](GAME_RULES.md) and

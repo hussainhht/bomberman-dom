@@ -1,4 +1,7 @@
-# Connection, room membership, and proposed game messages
+player:join
+player:joined
+room:update
+system:error# Connection, room membership, and proposed game messages
 
 **Decision status:** Mixed — connection identity assignment and the outbound
 nickname-entry request and minimal room membership messages are authorized by
@@ -9,6 +12,37 @@ Proposed. Common conventions and gameplay choices are separately Approved.
 and server nickname admission/room membership updates implemented; full lobby,
 gameplay, and other event dispatch pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+
+
+## C1 basic Join schema review
+
+**Scope:** C1 basic nickname/Join flow only.  
+**Decision status:** Pending team approval.  
+**Implementation status:** The basic Join messages below are already implemented and tested; this review records agreement on their exact wire contract.
+
+The C1 basic Join contract consists of:
+
+- `player:join` — browser sends the nickname and request ID.
+- `player:joined` — server confirms the admitted player's ID and room ID.
+- `room:update` — server publishes the current room membership/player list.
+- `system:error` — server reports rejected Join requests, such as invalid or duplicate nicknames.
+
+**Boundary to confirm:** C1 covers only these basic Join messages. Code-based lobby joining/creation and related room controls stay under C2. Rematch, leaving/connection-recovery, and end-of-match transition schemas stay under C7 or their corresponding later tasks.
+
+**Team review question:**
+
+> The basic Join messages are implemented and tested. Can we approve `player:join`, `player:joined`, `room:update`, and `system:error` as the C1 schemas, and track code joining/rematch schemas under C2/C7?
+
+### Approval record
+
+| Reviewer | Status | Date |
+| --- | --- | --- |
+| Bader | Pending | — |
+| Qasim | Pending | — |
+| Hussain | Pending | — |
+
+When the team agrees, change **Decision status** above to **Approved**, replace the pending rows with the approver/date, and then mark the C1 schema-review item complete.
+
 
 Except for the implemented connection, nickname-entry, and room-membership messages,
 these examples explain candidate field shapes; they are not a ready-to-implement
@@ -408,7 +442,10 @@ message contains all current match entities. The [ordering/recovery decision](MA
 uses validated newer snapshots to recover live state after a gap; replay history
 remains incomplete. This makes example data and independent modules simpler.
 Measure bandwidth, capture size, and browser work during integration; a later
-switch to partial updates needs a separately reviewed contract. Keyed DOM entities still keep stable nodes;
+switch to partial updates needs a separately rplayer:join
+player:joined
+room:update
+system:erroreviewed contract. Keyed DOM entities still keep stable nodes;
 a complete snapshot does not mean rebuilding the arena.
 
 `game:start` contains the map/configuration and initial state. Initial configuration

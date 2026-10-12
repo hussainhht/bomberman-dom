@@ -420,6 +420,64 @@ host controls, reservations, general request caches, heartbeat/resource budgets,
 production hosting, game departure rules, and gameplay remain pending. Only the
 two requested Todo sections are marked complete; later sections remain unchecked.
 
+#### Membership and rematch nickname claims check
+
+**Task/authorization:** User's “Make name claims follow membership and protect
+eligible rematch returnees” request, 2026-10-12. **Reviewers:** Bader, Qasim,
+and Hussain; team review pending. This implements the Approved policies in
+[GAME_RULES.md](../product/GAME_RULES.md#approved-nickname-uniqueness) and
+[POST_MATCH.md](../product/POST_MATCH.md#approved-shared-rematch-lobby-policy)
+without adding C2/C7 messages or changing their open schemas.
+
+The existing [room store](../../src/server/rooms.ts) derives nickname ownership
+from accepted roster entries and room-owned pending rematch reservations. There
+is no global name registry. `addPlayer()` uses the shared validator/comparison
+and copies the normalized accepted name. `finishRoom(roomId, nowMs)` snapshots
+eligible roster identities/names at authoritative match completion. The first
+`joinRematch()` creates the shared destination; later calls use that destination.
+Admission checks member names, reserved names, and reserved seats synchronously
+before moving membership. Success consumes that identity's reservation; failure
+preserves the old membership/name. Repeated returns keep one membership.
+
+The [transport admission boundary](../../src/server/websocket.ts),
+`admitRematch(connection, connections, nowMs)`, verifies the exact registered,
+open connection and derives its identity; it accepts no nickname or destination.
+Normal `player:join` also checks the same protected names. The shared departure
+path releases pending eligibility even after results membership has expired.
+Deadlines use supplied monotonic server time, expire at match end + 60,000 ms,
+and are processed before admission. Connection tracking performs idle deadline
+maintenance every 1,000 ms and disposes that interval when the transport closes;
+delayed maintenance cannot extend admission protection. Expired reservations do
+not revive through legacy room calls that omit time. Joined members retain their
+names. Late healthy return eligibility is held only by an existing destination;
+deleting it removes the reference/protections. Empty destinations can be recreated
+for remaining eligible members only while the original results room exists.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node **24.18.0** (available Node 24
+patch, not `.nvmrc`'s 24.21.0), npm **11.16.0**, ws **8.22.0**.
+[rematch.test.ts](../../tests/server/rematch.test.ts) adds 20 logical-time checks;
+[join.test.ts](../../tests/server/join.test.ts) adds 10 real loopback WebSocket
+checks using its existing fixture. They cover room-local normalization, unchanged
+repeated joins/returns, releases on Leave/close/expiry/deletion, spoofed identities,
+failed transfers/allocation, late returns, racing names/shared first returns,
+four-player reservations, one membership per connection, idle maintenance, and
+repeated match cleanup. The focused nickname/room/join/rematch command passed
+**51 tests**, all server tests passed **65**, and `npm test` passed **171**;
+`npm run check` passed. All 184 local documentation links/anchors in the five
+edited documentation/checklist files passed a content check. Task-file whitespace
+checks passed; full `git diff --check` reports only the two pre-existing trailing
+spaces at MESSAGES.md lines 19–20, preserved with the user's edits. No lint/format
+script is configured. The requested checkbox is checked in the existing local
+`Todo projet.md`, which remains Git-ignored under the existing user change.
+
+This completes the C1 nickname-ownership task at the server/API boundary. Gameplay
+still needs to call `finishRoom()` at authoritative outcome, and C7 still needs
+its agreed Play again request/confirmation and expiry notification, UI, and
+client cleanup. Countdown admission/deadlines, visibility/codes/host/map settings,
+gameplay reset, heartbeat, and browser/cross-machine qualification remain their
+existing tasks. No full rematch experience, R04 sign-off, or browser performance
+qualification is claimed by these checks.
+
 ## 1. Suggested folder structure
 
 Documentation uses the grouped layout below; see the [documentation index](../README.md).

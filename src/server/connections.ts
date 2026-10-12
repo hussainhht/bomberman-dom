@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type { WebSocket, WebSocketServer } from "ws";
 import { createPlayerConnectedMessage } from "../shared/protocol/connection.js";
 import { handleRoomRequests } from "./websocket.js";
+import { applyRoomDeadlines } from "./rooms.js";
 
 export type Connection = Readonly<{
   playerId: string;
@@ -13,16 +14,22 @@ export type Connection = Readonly<{
 export function trackConnections(
   transport: WebSocketServer,
   log: (line: string) => void = console.log,
+  nowMs: () => number = () => performance.now(),
 ): ReadonlyMap<string, Connection> {
   const connections = new Map<string, Connection>();
   let nextNumber = 1;
+  // Maintenance also releases idle results rooms. Admissions independently
+  // apply deadlines, so delayed callbacks never prolong name/seat protection.
+  const maintenance = setInterval(() => applyRoomDeadlines(nowMs()), 1000);
+  maintenance.unref();
+  transport.once("close", () => clearInterval(maintenance));
 
   transport.on("connection", (socket, request) => {
     let playerId = crypto.randomUUID();
     while (connections.has(playerId)) playerId = crypto.randomUUID();
     const connection = Object.freeze({ playerId, socket });
     connections.set(playerId, connection);
-    const disposeRoomRequests = handleRoomRequests(connection, connections);
+    const disposeRoomRequests = handleRoomRequests(connection, connections, nowMs);
 
     // This number labels log lines only; identity is the server-generated UUID.
     const label = `#${nextNumber++}`;

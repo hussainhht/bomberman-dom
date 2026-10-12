@@ -645,9 +645,10 @@ handling/name claims, nickname format/editing, room chat rules, and visible
 identity without P1–P4 badges on 2026-10-10; Open remaining protocol details.
 **Implementation status:** Nickname entry and the local blank check implemented;
 full nickname normalization/format/room-local uniqueness and waiting-room admission
-are now implemented in the user-authorized membership slice. Chat, rematch name
-protections, and full lobby/game integration remain pending; see
-[the check record](../technical/ARCHITECTURE.md#server-join-and-room-updates-check).
+are now implemented in the user-authorized membership slice. Membership/rematch
+name ownership is implemented and checked at the server/API boundary; see
+[the claim check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+Chat and full lobby/game/rematch protocol/UI integration remain pending.
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
 This replaces the earlier badge-display decision. Room-local uniqueness, normalized comparison,
 conflict feedback, name-claim/rematch protection, and nickname format/editing are
@@ -705,8 +706,9 @@ Hussain implements validation; Bader reviews the entry UI and Qasim checks
 identity consistency. Dependencies remain agreed join data and Rel3c setup.
 Acceptance includes exact length/byte boundaries, Arabic/Latin examples, readable
 rejections with the draft retained, and fixed names across a rematch. The format
-validator and ordinary waiting-room checks now exist; rematch integration/checks
-remain pending and no rename controls exist.
+validator, ordinary waiting-room checks, and accepted-name retention through the
+server rematch operation now exist; full rematch protocol/UI integration remains
+pending and no rename controls exist.
 
 For example, `  Bader   A  ` becomes `Bader A`; Arabic names such as `بدر`
 are supported. Distinct players appear by their accepted names, such as `Bader`
@@ -763,7 +765,9 @@ automatic reconnect/session restoration is deferred. Hussain implements
 room-local claim checks; Bader and Qasim review admission and rematch behavior
 under the section's proposed ownership.
 
-**Acceptance when implemented; checks pending:**
+**Server/API acceptance verified on 2026-10-12:** The cases below are covered by
+[logical-time and real-socket checks](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+Code-join and browser Play again integration remain C2/C7 work.
 
 - `Bader`, `bader`, and ` Bader ` conflict in one room; `Bader` may join another
   independent room. Extra spaces in a multiword name compare consistently.
