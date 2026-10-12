@@ -1,11 +1,15 @@
-# Proposed messages and state examples
+# Connection assignment and proposed messages
 
-**Decision status:** Proposed per-event/entity schemas and extra event names. Common conventions and gameplay choices are separately Approved.
-**Implementation status:** Event schemas and transport dispatch not started.
+**Decision status:** Mixed — connection identity assignment is authorized by the
+user request below; other per-event/entity schemas and extra event names remain
+Proposed. Common conventions and gameplay choices are separately Approved.
+**Implementation status:** Connection identity assignment implemented; joining,
+rooms, gameplay, and other event dispatch remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
-These examples explain candidate field shapes; they are not a ready-to-implement
-protocol. Read [CONVENTIONS.md](CONVENTIONS.md) for Approved envelope/IDs/coordinates,
+Except for the implemented connection message below, these examples explain
+candidate field shapes; they are not a ready-to-implement protocol.
+Read [CONVENTIONS.md](CONVENTIONS.md) for Approved envelope/IDs/coordinates,
 [TIMING.md](TIMING.md) for timing, and [MATCH_SYNC.md](MATCH_SYNC.md) for ordering.
 Agree required/optional fields, allowed direction/phase, unknown-field policy,
 and outcomes before adding an event validator. [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md#event-schema-handoff)
@@ -13,12 +17,57 @@ records the implementation handoff. A fixture is never a new gameplay decision.
 
 Contents:
 
+- [Connection identity assignment](#connection-identity-assignment)
 - [3. Browser requests](#3-browser-requests)
 - [Join and chat](#join-and-chat)
 - [Leaving](#leaving)
 - [Movement and placing a bomb](#movement-and-placing-a-bomb)
 - [4. Server messages for joining, waiting, and chat](#4-server-messages-for-joining-waiting-and-chat)
 - [5. Initial match and authoritative updates](#5-initial-match-and-authoritative-updates)
+
+## Connection identity assignment
+
+**Authorization:** User's Player Connection implementation request, 2026-10-12.
+**Decision status:** Approved for this connection-only task. **Implementation
+status:** Implemented; verification is recorded in
+[ARCHITECTURE.md](ARCHITECTURE.md#player-connection-check).
+**Reason:** Tell each accepted browser its server-generated connection identity
+without implementing nickname admission or rooms. The existing `player:joined`
+draft requires admission/request/room context and is unsuitable for this step.
+
+The server sends this text message once, only to the newly accepted `/ws` socket,
+before any browser request or room admission:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:connected",
+  "payload": { "playerId": "11111111-1111-4111-8111-111111111111" }
+}
+```
+
+Required fields are the existing version-1 common envelope, the exact type
+`player:connected`, and `payload.playerId` as a lowercase unprefixed UUID v4.
+There is no request correlation, room/match context, sequence, or gameplay data.
+This is server-to-client only; sending it from a browser grants no identity or
+membership. The server registry and browser network module retain identity for
+the socket lifetime and clear it on close; a fresh socket receives a fresh ID.
+Later admission must use that connection-derived identity.
+
+[connection.ts](../../src/shared/protocol/connection.ts) provides the shared type,
+constructor, and event guard after existing common-envelope preflight. The
+browser copies only the validated `playerId`; additive unknown fields are ignored
+under CONVENTIONS.md. Invalid/binary/version-mismatched messages cannot set an ID,
+and further assignments cannot replace one on the same socket. Development logs
+show the ID and invalid-message/version feedback; no UI or automatic recovery is
+introduced. [Connection fixtures](../../tests/fixtures/contracts/connection.json)
+cover accepted/rejected shapes, and
+[server tests](../../tests/server/connections.test.ts) cover allocation, collision
+retry, client spoofing, separate records, and normal/error/abrupt cleanup.
+
+Other event schemas, admission/phase checks, heartbeat, server-message/rate/queue
+budgets, and gameplay/replay integration remain pending. This authorization does
+not approve the draft joining/chat/game schemas below.
 
 ## 3. Browser requests
 

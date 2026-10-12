@@ -6,9 +6,10 @@ using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 The game is not implemented yet. A minimal Rel3c browser shell, standalone
 common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScript
 HTTP server with in-memory room management exist. The running server attaches the
-WebSocket factory at `/ws` and the browser opens one connection, which is only logged
-during development; there are no game messages, joining, or gameplay, and artwork
-remains pending. Decision approval does not mean implementation or verification.
+WebSocket factory at `/ws` and the browser opens one connection, receives its
+server-generated UUID, and logs it during development. There is no joining or
+gameplay, and artwork remains pending. Decision approval does not mean
+implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
 Read [AGENTS.md](AGENTS.md) for development instructions and the
@@ -73,7 +74,13 @@ terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node s
 whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...)`;
 the number only labels log lines and is not a player ID. The development browser
 console prints `[ws] connected`, `[ws] connection error`, and `[ws] disconnected`.
-The browser does not reconnect automatically; recovery is manual by Approved policy.
+After connection, the development console also prints `[ws] playerId = <uuid>`.
+The server sends only the connection assignment
+[`player:connected`](docs/technical/MESSAGES.md#connection-identity-assignment).
+Its registry contains `{ playerId, socket }` records separate from rooms/gameplay;
+close removes the record and clears the browser's retained ID. Open two separate
+browser sessions to see different IDs. The browser does not reconnect
+automatically; recovery is manual by Approved policy.
 
 The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
 several players, remove a player, inspect stored state, and reject a fifth player

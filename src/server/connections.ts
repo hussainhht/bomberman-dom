@@ -1,14 +1,27 @@
-import type { WebSocketServer } from "ws";
+import crypto from "node:crypto";
+import type { WebSocket, WebSocketServer } from "ws";
+import { createPlayerConnectedMessage } from "../shared/protocol/connection.js";
 
-// Development logging for transport connections. Identity, admission, and message
-// dispatch belong to later tasks; the number only labels lines in this log.
-export function logConnections(
+export type Connection = Readonly<{
+  playerId: string;
+  socket: WebSocket;
+}>;
+
+// The registry belongs to this transport, separate from rooms/gameplay state.
+// The returned view lets server callers inspect identity without allocating it.
+export function trackConnections(
   transport: WebSocketServer,
   log: (line: string) => void = console.log,
-): void {
+): ReadonlyMap<string, Connection> {
+  const connections = new Map<string, Connection>();
   let nextNumber = 1;
 
   transport.on("connection", (socket, request) => {
+    let playerId = crypto.randomUUID();
+    while (connections.has(playerId)) playerId = crypto.randomUUID();
+    connections.set(playerId, Object.freeze({ playerId, socket }));
+
+    // This number labels log lines only; identity is the server-generated UUID.
     const label = `#${nextNumber++}`;
     const address = request.socket.remoteAddress ?? "unknown address";
     log(
@@ -17,16 +30,23 @@ export function logConnections(
 
     // ws emits "error" before closing on invalid input such as an oversized
     // message; without a listener that error would stop the whole server.
-    socket.on("error", (error) => {
+    const onError = (error: Error) => {
       log(`[ws] error: ${label} (${error.message})`);
-    });
+    };
+    socket.on("error", onError);
 
-    socket.on("close", (code, reason) => {
+    socket.once("close", (code, reason) => {
+      connections.delete(playerId);
+      socket.off("error", onError);
       const detail =
         reason.length > 0 ? `${code}, ${reason.toString()}` : `${code}`;
       log(
         `[ws] disconnected: ${label} (code ${detail}, ${transport.clients.size} open)`,
       );
     });
+
+    socket.send(JSON.stringify(createPlayerConnectedMessage(playerId)));
   });
+
+  return connections;
 }

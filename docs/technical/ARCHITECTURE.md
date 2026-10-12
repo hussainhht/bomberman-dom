@@ -4,8 +4,8 @@
 Proposed folder/module ownership;
 runtime/dependency pins selected during authorized setup; Open remaining configuration/hosting.
 **Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
-configuration factory, and development connection logging implemented; protocol,
-gameplay, and full-stack qualification pending.
+configuration factory, server startup, development logging, and connection UUID
+assignment implemented; admission/gameplay and full-stack qualification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -125,9 +125,9 @@ WebSockets, replay, or the 60 FPS performance requirement.
 ### Approved WebSocket compression policy
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Transport configuration factory implemented;
-isolated handshake/byte-limit checks verified. Application server startup,
-game protocol integration, bandwidth, and performance checks pending.
+**Implementation status:** Transport configuration factory and application server
+startup implemented; isolated handshake/byte-limit checks verified.
+Game protocol integration, bandwidth, and performance checks pending.
 
 **Approved decision:** Disable WebSocket message compression for the initial release
 by explicitly setting the server's public `ws` option `perMessageDeflate: false`.
@@ -234,7 +234,8 @@ when hot reload replaces the app. It stays outside Rel3c state, uses the page or
 (`/ws`, proxied by Vite for development and preview), logs only in development, and
 does not reconnect automatically (manual recovery is Approved in
 [LOBBIES.md](../product/LOBBIES.md#approved-connection-recovery)). The `#n` in
-server logs is a log label, not a player ID, and no message is sent or dispatched.
+server logs is a log label, not a player ID. At this setup step, no message was
+sent or dispatched; the subsequent identity task is recorded below.
 [connections.test.ts](../../tests/server/connections.test.ts) checks the log lines,
 two simultaneous clients, and survival of an oversized message.
 
@@ -252,6 +253,58 @@ reload, and hot reload were not inspected.
 
 This does not establish cross-machine play, heartbeat/ping-pong behavior, the
 production same-origin server, or any game traffic.
+
+#### Player connection check
+
+**Task:** Assign a server UUID to each accepted WebSocket, keep connection records
+separate from gameplay, and tell that browser its ID. **Authorization:** User's
+Player Connection request, 2026-10-12. **Reviewers:** Team review pending.
+**Dependencies:** Existing `ws`/native WebSocket setup and Approved common
+envelope/UUID conventions. Nickname admission and rooms are excluded from this
+task; the existing room API is unchanged.
+
+[trackConnections](../../src/server/connections.ts) owns one in-memory
+`Map<string, Connection>` per transport, keyed by player UUID. It calls
+`crypto.randomUUID()` from `node:crypto` inside the accepted-connection handler,
+retrying a candidate already in that registry before publishing it. Each frozen
+record contains only `{ playerId, socket }`. The server sends the minimal
+[player:connected message](MESSAGES.md#connection-identity-assignment) to that
+socket only. The user's allocation timing supersedes the older admission-time
+plan in [CONVENTIONS.md](CONVENTIONS.md#approved-internal-player-identity-lifecycle).
+
+The [browser network module](../../src/client/network/connection.ts) applies common
+preflight and the shared event guard, retains only the validated UUID outside
+Rel3c application/recorded state, and exposes `getPlayerId()`. Development logs
+show the assignment; production logging remains silent. On close, the server
+deletes its record and removes its error listener; the browser clears its ID and
+removes its message listener. Explicit disconnect clears the local ID immediately,
+and delayed callbacks from an old socket cannot affect a replacement. There are
+no new timers, browser requests, or automatic retries/reconnections.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node 24.18.0 (the available Node 24
+patch, different from `.nvmrc`'s 24.21.0), npm 11.16.0, ws 8.22.0.
+`npm test` passed **76 tests**: 42 existing common-contract, 12 connection-contract,
+7 connection-server, 6 room, and 9 transport checks. `npm run check` and
+`npm run build` passed. The connection checks cover UUID v4 format, distinct IDs,
+server crypto allocation before any client request, spoofed IDs in the upgrade
+URL and message data, forced UUID collision retry, transport-only records, and
+normal/oversize/abrupt cleanup while preserving a healthy peer.
+
+A temporary browser harness used the actual `npm start` and Vite development
+server with two independent profiles/sessions in each browser:
+
+| Browser | Observed IDs on simultaneous fresh connections | Result |
+| --- | --- | --- |
+| Headless Chrome 153.0.8010.52 | `7effbcc7-71aa-4367-bbcb-65d14a5205f7`, `09b77567-aa9a-4814-ad80-a6adbef33d0b` | Both valid UUID v4, distinct |
+| Headless Firefox 157.0.1 / geckodriver 0.37.1 | `15805796-73c3-4e9e-8a23-a54345998d9a`, `019f4764-1fb9-43f5-ab1e-5a86f6caf0fd` | Both valid UUID v4, distinct |
+
+Both browsers cleared the ID on explicit disconnect, received a new ID after
+fresh manual connection, and preserved the simultaneous peer's ID. Repeated
+`connect()` calls opened one replacement game socket in Chrome; no application
+exceptions were observed there. Server logs returned to zero open sockets after
+browser teardown. Browser tooling was temporary, with no added project dependency.
+These headless checks do not establish human UI review, cross-machine play,
+heartbeat, admission, production hosting, gameplay/replay, or performance.
 
 ## 1. Suggested folder structure
 

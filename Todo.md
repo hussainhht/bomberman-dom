@@ -11,9 +11,12 @@ browser's native `WebSocket` ([ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#c
 - [x] Log connection/disconnection during development
 
 ## Player Connection
-- [ ] Generate a unique player ID with `crypto.randomUUID()`
-- [ ] Keep connection data separate from game/player state
-- [ ] Verify two browsers receive different player IDs
+- [x] Generate a unique player ID with `crypto.randomUUID()`
+- [x] Keep connection data separate from game/player state
+- [x] Verify two browsers receive different player IDs
+
+Verified 2026-10-12 with focused contract/server tests and separate headless Chrome
+and Firefox sessions; see the [check record](docs/technical/ARCHITECTURE.md#player-connection-check).
 
 ## Nickname / Join
 - [ ] Create nickname screen using Rel3c

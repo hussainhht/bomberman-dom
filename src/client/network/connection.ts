@@ -1,7 +1,15 @@
+import { parseCommonMessage } from "../../shared/protocol/common.js";
+import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
+
 // The page's single browser WebSocket. It is a session-owned network effect, so it
 // stays outside Rel3c state and screens; later features reuse this module instead
 // of opening their own sockets. No automatic reconnect: recovery is manual (LOBBIES.md).
 let socket: WebSocket | undefined;
+let playerId: string | undefined;
+
+export function getPlayerId(): string | undefined {
+  return playerId;
+}
 
 const log = import.meta.env.DEV
   ? (message: string) => console.log(`[ws] ${message}`)
@@ -21,14 +29,40 @@ export function connect(): void {
 
   current.addEventListener("open", () => log("connected"));
   current.addEventListener("error", () => log("connection error"));
+  const onMessage = (event: MessageEvent<unknown>) => {
+    if (socket !== current) return;
+    const parsed = parseCommonMessage(event.data);
+    if (!parsed.ok) {
+      log(
+        parsed.kind === "unsupported_version"
+          ? "Your game version is incompatible with the server. Please refresh the page to load the latest version."
+          : "invalid server message",
+      );
+      return;
+    }
+    if (!isPlayerConnectedMessage(parsed.message)) {
+      log("invalid connection assignment");
+      return;
+    }
+    // Assignment is stable for this socket; a later message cannot replace it.
+    if (playerId !== undefined) return;
+    playerId = parsed.message.payload.playerId;
+    log(`playerId = ${playerId}`);
+  };
+  current.addEventListener("message", onMessage);
   current.addEventListener("close", (event) => {
+    current.removeEventListener("message", onMessage);
     log(`disconnected (code ${event.code})`);
-    if (socket === current) socket = undefined;
+    if (socket === current) {
+      socket = undefined;
+      playerId = undefined;
+    }
   });
 }
 
 export function disconnect(): void {
   const current = socket;
   socket = undefined;
+  playerId = undefined;
   current?.close(1000);
 }

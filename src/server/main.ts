@@ -1,6 +1,6 @@
 import http from "node:http";
 import { config } from "./config.js";
-import { logConnections } from "./connections.js";
+import { trackConnections } from "./connections.js";
 import { createGameWebSocketServer } from "./websocket.js";
 
 
@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
   );
 });
 
-logConnections(createGameWebSocketServer(server));
+trackConnections(createGameWebSocketServer(server));
 
 server.listen(config.port, () => {
   console.log(`Server running on http://localhost:${config.port}`);

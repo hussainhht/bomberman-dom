@@ -1,7 +1,10 @@
 # Multiplayer conventions and common formats
 
-**Decision status:** Approved conventions and shared character/map/power-up IDs below; event registry, payload fields, and resource limits remain Open/Proposed.
-**Implementation status:** Common-envelope/value helpers implemented; session/game behavior not implemented.
+**Decision status:** Approved conventions and shared character/map/power-up IDs
+below; the connection-only event is authorized in MESSAGES.md, while other event
+registry/payload details and resource limits remain Open/Proposed.
+**Implementation status:** Common-envelope/value helpers and connection UUID
+assignment implemented; admission/game behavior pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). The executable subset and its limits
@@ -70,7 +73,8 @@ Rendering never advances the authoritative simulation.
 ### Approved message encoding and protocol version
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Common preflight implemented; event/server/browser integration checks pending.
+**Implementation status:** Common preflight and connection-assignment integration
+implemented; other event/server/browser checks pending.
 
 **Approved decision:** Send one JSON object per WebSocket text message in both
 directions. Require the same three common fields on every application message:
@@ -92,8 +96,10 @@ normalized gameplay inputs; Bader reviews client validation and replay capture.
 **Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
 message directions, setup, and acknowledgement/error definitions. Ownership
 remains proposed. Common-envelope preflight and primitive format helpers are
-implemented in src/shared/protocol/common.ts; event schemas and live transport
-validation have not been implemented. See [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
+implemented in src/shared/protocol/common.ts. The connection-only schema is
+implemented under [the user request](MESSAGES.md#connection-identity-assignment);
+other event schemas and live request validation remain pending. See
+[CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
 
 | Choice | Approved behavior |
 | --- | --- |
@@ -146,14 +152,24 @@ resource/connection decisions; ordinary rejection alone adds no new forfeit rule
 ### Approved internal player identity lifecycle
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Connection UUID assignment/cleanup implemented;
+admission, rematch, and historical-state integration pending.
 This extends the confirmed server-generated player/room UUID conventions and
 approved same-connection rematch retention. Visible P1–P4 labels have separately
 been removed under GAME_RULES.md section 8; UUIDs remain internal identity keys.
 
+**User-directed change, 2026-10-12:** The Player Connection request moves UUID
+allocation from first successful admission to successful WebSocket acceptance.
+The ID initially belongs only to the connection/session; it creates no room
+membership or gameplay player. This supersedes the earlier admission-time
+allocation requirement. Reason/impact: the browser can receive its ID now while
+nickname/join work remains separate. The minimal connection message and its
+authorization are recorded in [MESSAGES.md](MESSAGES.md#connection-identity-assignment);
+check evidence is in [ARCHITECTURE.md](ARCHITECTURE.md#player-connection-check).
+
 | Stage or concept | Approved behavior |
 | --- | --- |
-| First successful admission | After validation, the server assigns a player UUID and associates it with the admitted connection. Rejected joins create no player/membership; no UUID is required just to view nickname entry |
+| Successful WebSocket acceptance | Server assigns a UUID to the connection before any admission request and sends it to that browser. Allocation creates no room/gameplay player; later accepted admission uses this identity, while rejected joins create no membership |
 | Request identity | Determine the sender from the connection and validate current membership/match. A client cannot control another player by supplying that player's ID |
 | Nickname and appearance | Nickname is display text and character ID identifies artwork. Changing the permitted character choice does not change the player UUID; accepted nickname editing follows the approved fixed-name policy |
 | Repeated join on an admitted connection | Return the existing assignment; create no second player ID/membership and restart no timers |
@@ -182,7 +198,8 @@ normalized IDs in game rules; Bader uses keyed identities in display/replay.
 
 **Acceptance when implemented; checks pending:**
 
-- Failed joins create no player. Accepted duplicate requests return the same
+- Failed joins create no room/gameplay player; their socket identity already
+  exists. Accepted duplicate requests return the same
   identity/membership; two admitted fresh connections have distinct player IDs.
 - A forged sender UUID cannot move, place bombs for, or send chat as another
   player. Requests with stale/wrong room/match context do not affect live state.
@@ -198,7 +215,8 @@ normalized IDs in game rules; Bader uses keyed identities in display/replay.
 ### Approved player, room, match, and entity ID formats
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; allocation/server/client/replay checks pending.
+**Implementation status:** Player UUID allocation and connection/browser checks
+implemented; room/match/entity allocation and replay checks pending.
 
 **Approved decision:** Use server-generated UUID v4 strings for players, rooms, and
 matches. Keep player UUIDs unprefixed; standardize rooms as `room_<uuid>` and
@@ -284,9 +302,9 @@ shareable lobby code continues to be a separate approved lookup mechanism.
 
 **Acceptance when implemented; checks pending:**
 
-- Successful fresh admissions and new rooms/matches emit the stated formats;
-  rejected joins emit no assignment. Existing connection identity and duplicate
-  admission follow the approved lifecycle.
+- Accepted fresh connections and new rooms/matches emit the stated formats;
+  rejected joins create no membership or replacement identity. Existing connection
+  identity and duplicate admission follow the approved lifecycle.
 - Force an allocation collision through supplied test inputs: existing records
   remain intact and no conflicting identity is published.
 - Create/remove/create each entity type: IDs remain stable across updates and

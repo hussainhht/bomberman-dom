@@ -2,8 +2,9 @@
 
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
 **Implementation status:** Common helpers and fixtures implemented; a separate
-WebSocket configuration factory has isolated transport checks. Event schemas,
-authorization, application server startup, and game integration are not started.
+WebSocket configuration factory has isolated transport checks. Server startup
+and connection UUID assignment now exist; admission authorization and game
+integration remain pending.
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
 
@@ -14,6 +15,7 @@ authorization, application server startup, and game integration are not started.
 | [common.ts](../../src/shared/protocol/common.ts) | One browser/Node-compatible TypeScript ES module for common preflight and Approved primitive formats |
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
 | [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
+| [connection.ts](../../src/shared/protocol/connection.ts), [connection.json](../../tests/fixtures/contracts/connection.json), and [connection.test.ts](../../tests/contracts/connection.test.ts) | Connection-only `player:connected` shape, using existing common preflight and UUID validation; see [its authorization/schema](MESSAGES.md#connection-identity-assignment) |
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.
@@ -88,5 +90,6 @@ client/server contract complete. Do not infer fields from Proposed MESSAGES exam
 
 Future schema coding owners remain Proposed: Hussain for event transport,
 Qasim for rule/entity data, Bader for client application/replay; all three review.
-Exact schemas, extra events, version pins, and integration are not settled by
-this preparation task.
+Other exact schemas, extra events, and game integration are not settled by this
+preparation task. The connection-only event above implements the separate
+2026-10-12 user request; it does not complete the pending gameplay handoff.

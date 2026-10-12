@@ -1,11 +1,11 @@
 # Development decision checklist
 
-**Updated:** 2026-10-10. Keep approved and unresolved initial-release decisions
+**Updated:** 2026-10-12. Keep approved and unresolved initial-release decisions
 visible here. Existing proposals are starting points, not approvals.
 
 **Decision status:** Mixed — 61 Approved, 1 Provisional, 5 Proposed, and 12 Open decisions (61/79 approved).
-**Implementation status:** Common helpers and minimal frontend initialization exist;
-gameplay, server, and integration verification pending.
+**Implementation status:** Common helpers, minimal frontend, server startup, and
+connection UUID assignment exist; admission/gameplay integration pending.
 
 ## Decision status guide
 
@@ -37,7 +37,9 @@ requirements are requirements, rather than team proposals awaiting approval.
 Keep **Implementation status** separate: Not started, In progress, or Implemented.
 Record verification separately as Pending or Verified with evidence. A check mark
 approves a choice; it never marks implementation or testing complete. In this
-repository, game/transport implementation is Not started and verification Pending.
+repository, gameplay implementation is Not started and verification Pending.
+Connection-only transport/UUID checks are recorded in
+[ARCHITECTURE.md](../technical/ARCHITECTURE.md#player-connection-check).
 Standalone common-contract helpers have separate implementation/check evidence in
 [CONTRACT_CHECKS.md](../technical/CONTRACT_CHECKS.md); they do not complete a gameplay
 or integrated-protocol decision.
@@ -122,12 +124,12 @@ measurement; label provisional values explicitly.
 | Status | Decision | Agreement or next decision | Discuss with |
 | --- | --- | --- | --- |
 | ✅ | Core multiplayer conventions | Server-generated UUID player/room IDs, x/y axes, millisecond timers, authority, and namespace:event naming; see [CONVENTIONS.md section 2](../technical/CONVENTIONS.md#2-confirmed-decisions-and-remaining-conventions) | All three |
-| ✅ | Internal player identity lifecycle | Approved by Bader on 2026-10-10: connection-derived server UUID, retained across healthy-connection rematches, fresh gameplay and separate room/match identities, new UUID for fresh manual joins, and IDs distinct from names/artwork or credentials; see [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle); implementation/checks pending | All three |
+| ✅ | Internal player identity lifecycle | Approved by Bader on 2026-10-10; user-directed allocation change on 2026-10-12 assigns the UUID at accepted connection before admission. Connection assignment/cleanup implemented; rematch/admission/history checks pending. See [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle) for reason/impact and linked evidence | All three |
 | ✅ | Gameplay processing order | Approved whole-step damage, chains, pickup, and final-outcome order; server interval/catch-up are separately Approved and network publication is Approved below | All three |
 | ✅ | Basic replay scope | Latest completed match in the browser session; Watch, Play/Pause, Restart, and Back to results; see [PROJECT_PLAN.md section 8](PROJECT_PLAN.md#8-replay-scope-and-checks) | Bader |
 | ✅ | Coordinate units and anchors | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors): tile units, fractional collision-body center coordinates, integer cell indices, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors; schemas, implementation, and checks pending | Bader + Qasim; Hussain reviews delivery |
 | ✅ | Message encoding and protocol version | Approved by Bader on 2026-10-10: [JSON text messages with version 1/type/object payload](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version), validation before dispatch, refresh notice for unsupported versions, and invalid-message errors for malformed versions; schemas/implementation/checks pending | All three |
-| ⬜ | Message and entity data | Per-event payload fields/directions; map/player/bomb/flame/pickup/outcome schemas; extra acknowledgement/error events. Shared character/map/power-up ID values are separately Approved below | All three |
+| ⬜ | Message and entity data | Other per-event payload fields/directions; map/player/bomb/flame/pickup/outcome schemas; extra acknowledgement/error events. The user-authorized connection-only [player:connected schema](../technical/MESSAGES.md#connection-identity-assignment) is implemented; other events remain Open/Proposed. Shared character/map/power-up ID values are separately Approved below | All three |
 | ✅ | Shared character, map, and power-up IDs | Approved by Bader on 2026-10-10: [CONVENTIONS.md catalog](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids), fixed lowercase IDs, one shared catalog, unknown-value rejection, stable IDs across artwork/label changes, and replay preservation. Catalog/validators/integration/checks pending; payload fields remain Open/Proposed | All three |
 | ✅ | Player, room, match, and entity ID formats | Approved by Bader on 2026-10-10: [UUID v4 players/rooms/matches](../technical/CONVENTIONS.md#approved-player-room-match-and-entity-id-formats), room_/match_ prefixes, per-match numbered bomb/flame/pickup IDs, stable lifetime/no reuse within a match, and replay capture; implementation/checks pending | All three |
 | ✅ | Request and chat message identifiers | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-request-and-chat-identifiers): connection-scoped req_N, room-scoped chat_N, one execution for duplicate requests, stale-request rejection after result eviction, and bounded history/live deduplication; schemas, numeric cache budgets, implementation, and checks pending | All three |
