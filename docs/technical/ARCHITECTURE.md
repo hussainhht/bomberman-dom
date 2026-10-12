@@ -125,8 +125,9 @@ TypeScript **5.9.3** (matching the pinned Rel3c declaration-check baseline),
 `tsx` **4.23.15**, `@types/node` **24.10.1** for Node 24, and `@types/ws`
 **8.18.2**, with exact package versions and a regenerated lockfile.
 
-`tsconfig.json` supplies strict/no-emit defaults; `tsconfig.client.json` checks
-browser/shared/game code with DOM and Vite types; `tsconfig.server.json` checks
+`tsconfig.json` supplies strict/no-emit defaults and project references;
+`config/tsconfig.client.json` checks browser/shared/game code with DOM and Vite
+types; `config/tsconfig.server.json` checks
 server/shared/game code, tests, and Vite configuration with Node types and no DOM
 library. `npm run check` runs both. Negative checker probes rejected `process`
 in browser code and `document` in server code. Vite builds the frontend; `tsx`
@@ -419,6 +420,11 @@ bomberman-dom/
 ├── .nvmrc                     Exact Node 24 patch version at setup
 ├── vite.config.ts             Browser build and /ws development proxy at setup
 ├── index.html                 Vite HTML entry loading src/client/main.ts
+├── tsconfig.json              Shared strict defaults and environment references
+│
+├── config/                    Environment-specific TypeScript checking
+│   ├── tsconfig.client.json   Browser/shared/game code with DOM types
+│   └── tsconfig.server.json   Server/shared/game/tests and Vite config with Node types
 │
 ├── docs/
 │   ├── README.md              Documentation index and reading guide

@@ -15,7 +15,7 @@
     "start": "tsx src/server/main.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "tsc -p tsconfig.client.json && tsc -p tsconfig.server.json",
+    "check": "tsc -p config/tsconfig.client.json && tsc -p config/tsconfig.server.json",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "repository": {
