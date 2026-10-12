@@ -1,4 +1,5 @@
 import { createApp, element, p } from "Rel3c";
+import { connect, disconnect } from "./network/connection.js";
 
 export const app = createApp({
   view: () => element("main",
@@ -7,8 +8,12 @@ export const app = createApp({
   ),
 });
 app.mount();
+connect();
 
 if (import.meta.hot) {
   import.meta.hot.accept();
-  import.meta.hot.dispose(() => app.dispose());
+  import.meta.hot.dispose(() => {
+    app.dispose();
+    disconnect();
+  });
 }

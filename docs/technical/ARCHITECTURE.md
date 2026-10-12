@@ -3,9 +3,9 @@
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Proposed folder/module ownership;
 runtime/dependency pins selected during authorized setup; Open remaining configuration/hosting.
-**Implementation status:** Minimal Rel3c/Vite browser shell and WebSocket
-configuration factory implemented; server startup, protocol, gameplay, and
-full-stack qualification pending.
+**Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
+configuration factory, and development connection logging implemented; protocol,
+gameplay, and full-stack qualification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -97,9 +97,10 @@ the updated lockfile rather than retained as a second framework.
 
 Development uses loopback port 5173; built preview uses loopback port 4173, both
 with strict port selection. The frontend requires no environment variables.
-The backend startup, `/ws` proxy, same-origin production server, and two-client
-game message exchange remain pending S1 work. The later transport factory and
-`ws` pin are recorded in the compression section. No game messages are dispatched.
+The same-origin production server and two-client game message exchange remain
+pending S1 work. The later transport factory and `ws` pin are recorded in the
+compression section, and backend startup with the development `/ws` proxy in the
+[connection setup check](#connection-setup-check). No game messages are dispatched.
 
 **Reason/impact:** This gives the team a portable frontend starting point and
 checks the experimental framework at a reproducible revision without waiting
@@ -211,9 +212,46 @@ WebSocket clients in headless Chrome 154.0.8037.98 and Playwright Firefox 157.0.
 The fixtures use a test-only `test:probe` type; that is not an approved game event
 or dispatcher. These checks do not establish browser send prevention, event
 authorization, room departure handling, replay, or four-player performance.
-**Pending:** server/proxy startup, approved schemas and admission, lifecycle
-integration, and representative traffic/server/browser profiling. The 60 FPS
+**Pending:** approved schemas and admission, lifecycle integration, and
+representative traffic/server/browser profiling. The 60 FPS
 requirement remains unverified; no game workload was available for profiling.
+
+#### Connection setup check
+
+**Task:** Attach the transport factory to the existing Node HTTP server and confirm a
+browser connects, with development logging. **Requested:** by the user on 2026-10-12;
+coding ownership remains Proposed. **Reviewers:** team review pending. Socket.IO was
+requested first and not used, because it conflicts with the Approved native-WebSocket
+transport, message format, and heartbeat above.
+
+[main.ts](../../src/server/main.ts) passes its single HTTP server to
+`createGameWebSocketServer` (the existing server and port 8080 are unchanged) and
+[connections.ts](../../src/server/connections.ts) logs each connection and
+disconnection, plus transport errors that would otherwise stop the process.
+[connection.ts](../../src/client/network/connection.ts) owns the page's one browser
+`WebSocket`, opened from [main.ts](../../src/client/main.ts) after mounting and closed
+when hot reload replaces the app. It stays outside Rel3c state, uses the page origin
+(`/ws`, proxied by Vite for development and preview), logs only in development, and
+does not reconnect automatically (manual recovery is Approved in
+[LOBBIES.md](../product/LOBBIES.md#approved-connection-recovery)). The `#n` in
+server logs is a log label, not a player ID, and no message is sent or dispatched.
+[connections.test.ts](../../tests/server/connections.test.ts) checks the log lines,
+two simultaneous clients, and survival of an oversized message.
+
+**Verified on 2026-10-12:** Linux (Ubuntu 24.04), Node 24.18.0 (not the 24.21.0 in
+`.nvmrc`), npm 11.16.0, ws 8.22.0. `npm test` (60 tests), `npm run check`, and
+`npm run build` passed. Headless Chromium 151.0.7922.34 against the dev server:
+one `/ws` socket per page load; two simultaneous tabs logged `#1`/`#2` with `2 open`;
+a reload logged the old disconnect and exactly one new connection; closing a tab
+logged its disconnect; a Vite hot reload closed the old socket (code 1000) and opened
+exactly one new one; `/health` and the 404 response were unchanged. The built
+frontend also connected through `vite preview` with a silent console. Headless
+Firefox 157.0.1 (geckodriver 0.37.1) rendered the page, connected two tabs
+(`2 open`), and its tab close and quit were logged by the server; its browser console,
+reload, and hot reload were not inspected.
+
+This does not establish cross-machine play, heartbeat/ping-pong behavior, the
+production same-origin server, or any game traffic.
 
 ## 1. Suggested folder structure
 

@@ -1,11 +1,14 @@
 # Phase 2 — Connection & Join Flow
 
 ## WebSocket Setup
-- [ ] Install Socket.IO server
-- [ ] Install Socket.IO client
-- [ ] Attach Socket.IO to the existing Node HTTP server
-- [ ] Confirm browser can connect to the server
-- [ ] Log connection/disconnection during development
+Plain WebSocket, not Socket.IO: the Approved transport is `ws` on the server and the
+browser's native `WebSocket` ([ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#confirmed-technology-and-setup)).
+
+- [x] Use the existing `ws` server dependency (nothing to install)
+- [x] Use the browser's native `WebSocket` (no client package)
+- [x] Attach the WebSocket server to the existing Node HTTP server
+- [x] Confirm browser can connect to the server
+- [x] Log connection/disconnection during development
 
 ## Player Connection
 - [ ] Generate a unique player ID with `crypto.randomUUID()`

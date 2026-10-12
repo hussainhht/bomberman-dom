@@ -159,8 +159,11 @@ See [the setup record](../technical/ARCHITECTURE.md#frontend-framework-initializ
 for actual check evidence. The Approved compression/client-size settings now
 have a `ws`-pinned transport factory and receiver/handshake checks; see
 [transport evidence](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks).
-Backend/proxy startup, production server, two-client game message exchange, and
-full S1 qualification remain pending; this task is not Done.
+The Node server now attaches that factory, the Vite development/preview `/ws` proxy
+exists, and one browser connection is logged in development; see the
+[connection setup check](../technical/ARCHITECTURE.md#connection-setup-check).
+The production server, two-client game message exchange, and full S1 qualification
+remain pending; this task is not Done.
 
 ## 4. Bader's tasks: game display, controls, replay, and characters
 

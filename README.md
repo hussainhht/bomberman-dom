@@ -5,9 +5,10 @@ using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
 The game is not implemented yet. A minimal Rel3c browser shell, standalone
 common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScript
-HTTP server with in-memory room management exist. The running server does not yet
-use the WebSocket factory; gameplay and artwork remain pending. Decision approval
-does not mean implementation or verification.
+HTTP server with in-memory room management exist. The running server attaches the
+WebSocket factory at `/ws` and the browser opens one connection, which is only logged
+during development; there are no game messages, joining, or gameplay, and artwork
+remains pending. Decision approval does not mean implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
 Read [AGENTS.md](AGENTS.md) for development instructions and the
@@ -49,7 +50,8 @@ npm run preview
 ```
 
 Preview the built frontend at **http://127.0.0.1:4173/**. Preview is a local build
-check; the production Node server and `/ws` proxy are not implemented yet. Both
+check that proxies `/ws` to the Node server on port 8080; the production Node server
+that serves the built frontend is not implemented yet. Both
 ports fail visibly if occupied; override with `npm run dev -- --port 5174` or
 `npm run preview -- --port 4174`. No environment file is needed for this shell.
 
@@ -65,6 +67,13 @@ returns the server health; room operations currently use the module API
 ([rooms.ts](src/server/rooms.ts)) rather than HTTP endpoints. All source, test,
 and configuration files are TypeScript: `tsx` runs the server and tests, Vite
 compiles the browser code, and `npm run check` runs the TypeScript type check.
+
+To see a WebSocket connection, run `npm start` and `npm run dev` in separate
+terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node server,
+whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...)`;
+the number only labels log lines and is not a player ID. The development browser
+console prints `[ws] connected`, `[ws] connection error`, and `[ws] disconnected`.
+The browser does not reconnect automatically; recovery is manual by Approved policy.
 
 The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
 several players, remove a player, inspect stored state, and reject a fifth player
