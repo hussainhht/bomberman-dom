@@ -1,0 +1,157 @@
+import { MAX_PLAYERS } from "../constants.js";
+import { nicknameKey, validateNickname } from "../nickname.js";
+import type { Room } from "../types.js";
+import {
+  isCounterId,
+  isPlayerId,
+  isRoomId,
+  PROTOCOL_VERSION,
+  type CommonMessage,
+} from "./common.js";
+
+export type PlayerJoinedMessage = {
+  protocolVersion: typeof PROTOCOL_VERSION;
+  type: "player:joined";
+  requestId: string;
+  roomId: string;
+  payload: { playerId: string };
+};
+export type RoomUpdateMessage = {
+  protocolVersion: typeof PROTOCOL_VERSION;
+  type: "room:update";
+  roomId: string;
+  payload: Pick<Room, "phase" | "players">;
+};
+export type PlayerLeaveMessage = {
+  protocolVersion: typeof PROTOCOL_VERSION;
+  type: "player:leave";
+  requestId: string;
+  payload: Record<string, unknown>;
+};
+export type ErrorCode =
+  | "INVALID_MESSAGE"
+  | "UNSUPPORTED_VERSION"
+  | "INVALID_NICKNAME"
+  | "NICKNAME_TAKEN"
+  | "ROOM_FULL";
+export type SystemErrorMessage = {
+  protocolVersion: typeof PROTOCOL_VERSION;
+  type: "system:error";
+  requestId: string | null;
+  payload: { code: ErrorCode; message: string };
+};
+export type RoomServerMessage =
+  | PlayerJoinedMessage
+  | RoomUpdateMessage
+  | SystemErrorMessage;
+
+export function createPlayerJoinedMessage(
+  playerId: string,
+  roomId: string,
+  requestId: string,
+): PlayerJoinedMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "player:joined",
+    requestId,
+    roomId,
+    payload: { playerId },
+  };
+}
+export function createRoomUpdateMessage(room: Room): RoomUpdateMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:update",
+    roomId: room.id,
+    payload: {
+      phase: room.phase,
+      players: room.players.map((player) => ({
+        id: player.id,
+        nickname: player.nickname,
+      })),
+    },
+  };
+}
+export function createSystemErrorMessage(
+  code: ErrorCode,
+  message: string,
+  requestId: string | null,
+): SystemErrorMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "system:error",
+    requestId,
+    payload: { code, message },
+  };
+}
+export function isPlayerJoinedMessage(
+  message: CommonMessage,
+): message is PlayerJoinedMessage {
+  return (
+    message.type === "player:joined" &&
+    isCounterId(message.requestId, "req") &&
+    isRoomId(message.roomId) &&
+    isPlayerId(message.payload.playerId)
+  );
+}
+export function isPlayerLeaveMessage(
+  message: CommonMessage,
+): message is PlayerLeaveMessage {
+  return (
+    message.type === "player:leave" && isCounterId(message.requestId, "req")
+  );
+}
+export function isRoomUpdateMessage(
+  message: CommonMessage,
+): message is RoomUpdateMessage {
+  const { players, phase } = message.payload;
+  if (
+    message.type !== "room:update" ||
+    !isRoomId(message.roomId) ||
+    !["waiting", "countdown", "playing", "finished"].includes(
+      phase as string,
+    ) ||
+    !Array.isArray(players) ||
+    players.length > MAX_PLAYERS
+  )
+    return false;
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  for (const player of players) {
+    if (
+      !player ||
+      typeof player !== "object" ||
+      Array.isArray(player) ||
+      !isPlayerId(player.id) ||
+      typeof player.nickname !== "string"
+    )
+      return false;
+    const name = validateNickname(player.nickname);
+    if (
+      !name.ok ||
+      name.nickname !== player.nickname ||
+      ids.has(player.id) ||
+      names.has(nicknameKey(player.nickname))
+    )
+      return false;
+    ids.add(player.id);
+    names.add(nicknameKey(player.nickname));
+  }
+  return true;
+}
+export function isSystemErrorMessage(
+  message: CommonMessage,
+): message is SystemErrorMessage {
+  return (
+    message.type === "system:error" &&
+    (message.requestId === null || isCounterId(message.requestId, "req")) &&
+    [
+      "INVALID_MESSAGE",
+      "UNSUPPORTED_VERSION",
+      "INVALID_NICKNAME",
+      "NICKNAME_TAKEN",
+      "ROOM_FULL",
+    ].includes(message.payload.code as string) &&
+    typeof message.payload.message === "string"
+  );
+}

@@ -30,17 +30,23 @@ native control interaction in headless Chrome and Firefox; see the
 [check record](docs/technical/ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 
 ## Server Join Handling
-- [ ] Receive `player:join`
-- [ ] Validate the nickname on the server too
-- [ ] Create/find a room
-- [ ] Add the player using the existing `addPlayer()`
-- [ ] Reject join if the room already has 4 players
-- [ ] Return `playerId` and `roomId` to the client
+- [x] Receive `player:join`
+- [x] Validate the nickname on the server too
+- [x] Create/find a room
+- [x] Add the player using the existing `addPlayer()`
+- [x] Reject join if the room already has 4 players
+- [x] Return `playerId` and `roomId` to the client
 
 ## Room Updates
-- [ ] Emit `room:update` after a player joins
-- [ ] Emit `room:update` after a player leaves
-- [ ] Remove disconnected players from the room
+- [x] Emit `room:update` after a player joins
+- [x] Emit `room:update` after a player leaves
+- [x] Remove disconnected players from the room
+
+Verified 2026-10-12 with contract/client/room tests, real WebSocket integration,
+and separate headless Chrome/Firefox pages (four players plus fifth-player
+routing and departures); see the
+[check record](docs/technical/ARCHITECTURE.md#server-join-and-room-updates-check).
+Quick Play skips full rooms; `addPlayer()` rejects a fifth member of a full target.
 
 ## Testing
 - [ ] Test with one browser

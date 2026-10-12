@@ -2,10 +2,12 @@
 
 **Decision status:** Approved conventions and shared character/map/power-up IDs
 below; connection identity and outbound nickname-entry sending are authorized in
-MESSAGES.md, while other event registry/payload details and resource limits remain
+MESSAGES.md; the requested membership slice is also authorized there, while
+remaining event registry/payload details and resource limits remain
 Open/Proposed.
 **Implementation status:** Common-envelope/value helpers and connection UUID
-assignment and outbound join sending implemented; admission/game behavior pending.
+assignment, nickname admission, and waiting-room updates implemented;
+full lobby/game behavior pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). The executable subset and its limits
@@ -45,7 +47,9 @@ The agreed message-name examples are `player:join`, `player:leave`, `player:move
 `player:bomb`, `chat:send`, `chat:message`, `room:update`, `game:start`,
 `game:update`, and `game:end`. Their payloads and delivery directions in
 [MESSAGES.md](MESSAGES.md) are Proposed. Additional names such as `player:joined` and `system:error` follow the
-confirmed pattern but are not yet agreed events.
+confirmed pattern and are implemented only for the
+[user-authorized membership slice](MESSAGES.md#implemented-room-membership-messages);
+other contexts still need schema agreement.
 
 The table below includes the approved encoding/version choice and remaining
 conventions to agree; each linked section records its decision status.

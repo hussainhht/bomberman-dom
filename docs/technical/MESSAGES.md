@@ -1,14 +1,16 @@
-# Connection, nickname entry, and proposed messages
+# Connection, room membership, and proposed game messages
 
 **Decision status:** Mixed — connection identity assignment and the outbound
-nickname-entry request are authorized by the user requests below;
+nickname-entry request and minimal room membership messages are authorized by
+the user requests below;
 other per-event/entity schemas and extra event names remain
 Proposed. Common conventions and gameplay choices are separately Approved.
 **Implementation status:** Connection identity assignment and outbound join sending
-implemented; server admission, rooms, gameplay, and other event dispatch pending.
+and server nickname admission/room membership updates implemented; full lobby,
+gameplay, and other event dispatch pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
-Except for the implemented connection and outbound nickname-entry messages,
+Except for the implemented connection, nickname-entry, and room-membership messages,
 these examples explain candidate field shapes; they are not a ready-to-implement
 protocol.
 Read [CONVENTIONS.md](CONVENTIONS.md) for Approved envelope/IDs/coordinates,
@@ -26,6 +28,7 @@ Contents:
 - [Leaving](#leaving)
 - [Movement and placing a bomb](#movement-and-placing-a-bomb)
 - [4. Server messages for joining, waiting, and chat](#4-server-messages-for-joining-waiting-and-chat)
+- [Implemented room membership messages](#implemented-room-membership-messages)
 - [5. Initial match and authoritative updates](#5-initial-match-and-authoritative-updates)
 
 ## Connection identity assignment
@@ -127,9 +130,10 @@ handler for both Join and Enter, preserving the draft on validation/send failure
 Networking stays outside deterministic actions and recorded state; success means
 the local send returned, not server admission. Tests/browser evidence live in
 [ARCHITECTURE.md](ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
-Full server nickname validation, phase/membership validation, duplicate handling,
-correlated success/rejection schemas, and room admission remain dependencies of
-the next task. The chat request and joining responses below remain Proposed.
+The [room-membership slice](#implemented-room-membership-messages) now adds server
+nickname validation, waiting-room admission, repeated-join safety, and updates.
+General request-ID retention/deduplication and full lobby integration remain
+pending. The chat request below remains Proposed.
 
 #### Proposed chat request
 
@@ -185,7 +189,7 @@ and acknowledgements remain Open; this approval adds no event names to the draft
 
 ### Leaving
 
-`player:leave` is part of the agreed message vocabulary. Proposed request:
+`player:leave` is implemented for the requested waiting-room membership slice:
 
 ```json
 {
@@ -196,8 +200,13 @@ and acknowledgements remain Open; this approval adds no event names to the draft
 }
 ```
 
-The server determines the departing player/room from the connection and publishes
-the resulting `room:update`. Waiting/countdown departures follow GAME_RULES.md's
+The server requires a canonical `req_N` and object payload; additive fields are
+ignored, including claimed sender/room IDs. It determines membership from the
+connection, removes it, publishes the committed roster to remaining members,
+deletes an empty waiting room, and closes the departing socket with code 1000.
+Close uses the same idempotent departure function before deleting the connection
+record; there is no separate leave acknowledgement. Countdown/game integration
+is outside this slice. Waiting/countdown departures follow GAME_RULES.md's
 selected provisional policy. A detected active-match disconnect or explicit leave
 forfeits immediately, clears held input, and retains placed bombs during continuing
 play; no active-match reconnect/grace period is allowed. Notify remaining players
@@ -248,8 +257,26 @@ and exact fields still pending; the empty payload is illustrative.
 
 ## 4. Server messages for joining, waiting, and chat
 
-Proposed join acknowledgement: `player:joined` to the joining connection.
-This extra event is not part of the agreed vocabulary yet:
+### Implemented room membership messages
+
+**Authorization:** User's Server Join Handling + Room Updates request, 2026-10-12.
+**Decision status:** Authorized minimal implementation for this slice; team review
+pending. This does not approve the later lobby/game schemas.
+**Reason/impact:** Reuse the existing proposed `player:joined` acknowledgement and
+`system:error` mechanism with the Approved envelope rather than create another
+protocol. Reuse the actual `Room`/`Player` representation for public membership.
+The following exact fields are implemented in
+[room.ts](../../src/shared/protocol/room.ts), with shared contract fixtures.
+
+`player:join` keeps its existing required string nickname and canonical `req_N`.
+Server content validation precedes room creation. Only waiting rooms are eligible
+in this slice; full rooms are skipped in server creation order, and a new room
+uses `room_<server UUID v4>`. `addPlayer()` enforces capacity, room-local normalized
+name uniqueness, and one membership per identity. No extra player UUID is allocated.
+Unknown additive fields are ignored and grant no authority. Unsupported/unknown/
+wrong-direction/binary messages cannot mutate rooms.
+
+Successful admission sends `player:joined` to the joining connection, after commit:
 
 ```json
 {
@@ -261,29 +288,59 @@ This extra event is not part of the agreed vocabulary yet:
 }
 ```
 
-Then send the latest `room:update` to the joined client and publish membership
-changes to room participants:
+Then broadcast `room:update` only to current members of that room. Its payload
+contains `phase` and a maximum-four array of `{ id, nickname }` players in admission
+order, copied from the actual room. No sockets or gameplay fields are serialized:
 
 ```json
 {
   "protocolVersion": 1,
   "type": "room:update",
   "roomId": "room_33333333-3333-4333-8333-333333333333",
-  "revision": 2,
-  "serverTimeMs": 5000,
   "payload": {
     "phase": "waiting",
-    "players": {
-      "11111111-1111-4111-8111-111111111111": { "nickname": "Bader" },
-      "22222222-2222-4222-8222-222222222222": { "nickname": "Qasim" }
-    },
-    "playerCount": 2,
-    "maxPlayers": 4,
-    "waitingDeadlineMs": null,
-    "countdownEndsAtMs": null
+    "players": [
+      { "id": "11111111-1111-4111-8111-111111111111", "nickname": "Bader" },
+      { "id": "22222222-2222-4222-8222-222222222222", "nickname": "Qasim" }
+    ]
   }
 }
 ```
+
+Repeated valid joins return the existing `player:joined` assignment with the
+current request ID and keep the originally accepted nickname. They allocate no
+room/player and publish no additional mutation update. This is membership
+idempotence; the later general request cache/watermark contract is not implemented.
+
+Failures unicast the existing error mechanism with readable feedback:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "system:error",
+  "requestId": "req_1",
+  "payload": { "code": "INVALID_NICKNAME", "message": "Enter a nickname before joining." }
+}
+```
+
+Codes are `INVALID_MESSAGE`, `UNSUPPORTED_VERSION`,
+`INVALID_NICKNAME`, `NICKNAME_TAKEN`, and `ROOM_FULL`. Use `requestId: null` when
+common preflight/ID validation cannot correlate the request. Failed admissions
+publish no update. The client forwards validated failures to Rel3c feedback and
+retains the draft; accepted IDs/room state remain in the session network layer
+through `getRoomId()`, `getRoomState()`, and `subscribeRoomMessages()`.
+Snapshots for another room or identity are ignored; close clears session data.
+
+**Implementation/checks:** Implemented; automated contract, server, client, and
+headless browser evidence is recorded in
+[ARCHITECTURE.md](ARCHITECTURE.md#server-join-and-room-updates-check).
+**Pending:** Full lobby UI, codes/visibility/host/reservations, countdown eligibility,
+deadlines/revisions/clock fields, request caches, heartbeat, outbound/rate/resource
+budgets, and game lifecycle. Changing a required payload type requires the
+Approved version/compatibility review. No proposed fields below are implemented
+by this membership slice.
+
+### Future waiting and chat integration
 
 The approved lobby presentation is Los Pollos Hermanos, with creator/current-host
 map selection and characters boarding/departing in the RV before arena spawn;
@@ -296,14 +353,14 @@ requests scoped to an active match cannot silently double as lobby movement.
 The sample above omits these pending fields and does not constitute a complete
 Los Pollos lobby contract.
 
-The final-3,000-ms departure is a proposal driven by the countdown deadline, not
-an approved new server phase. Its cosmetic paths/vehicle motion cannot overwrite
+The final-3,000-ms departure timing is Approved in LOBBIES.md and driven by the
+countdown deadline; it introduces no new server phase. Its cosmetic paths/vehicle motion cannot overwrite
 authoritative lobby positions, change corner spawns, or trigger match start.
 Keep pending movement tuning/schemas and departure timing explicit; match replay
 starts with
 authoritative arena data, not lobby animation or client acknowledgements.
 
-Proposed lobby phases are `waiting`, `countdown`, `playing`, and `results`.
+The actual `RoomPhase` type uses `waiting`, `countdown`, `playing`, and `finished`.
 `playerCount` must equal the number of listed participants; five active players
 are never admitted. Deadline fields are `null` when their timer is inactive.
 During an authorized countdown, publish its end time and any cancellation through
@@ -311,13 +368,13 @@ the same message. Clients display the shared deadline rather than start their ow
 independent ten-second timers. Clock-offset estimation and latency handling must
 be agreed/tested before synchronized countdown is called complete.
 
-This two-player waiting example does **not** override the selected provisional
+The membership-only example does **not** implement the selected provisional
 policy in [GAME_RULES.md](../product/GAME_RULES.md): the second arrival begins the 20-second
 wait, then two or three players start a ten-second countdown at expiry; four
 arrivals during the wait start it sooner. Countdown joins preserve its deadline,
 as do departures leaving at least two; fewer than two cancels the timer. In an
 active waiting/countdown phase, publish the corresponding deadline rather than
-the inactive `null` values illustrated above. Bader must still obtain evaluator
+the membership-only payload above. Bader must still obtain evaluator
 clarification before final approval; clock/payload details remain proposals.
 
 Chat delivery uses server-assigned sender data and stays within the room:

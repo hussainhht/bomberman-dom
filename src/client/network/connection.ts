@@ -1,23 +1,49 @@
 import { parseCommonMessage } from "../../shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
 import { createRequestSender, type JoinSendResult } from "./requests.js";
+import {
+  isPlayerJoinedMessage,
+  isRoomUpdateMessage,
+  isSystemErrorMessage,
+  type RoomServerMessage,
+  type RoomUpdateMessage,
+} from "../../shared/protocol/room.js";
 
 // The page's single browser WebSocket. It is a session-owned network effect, so it
 // stays outside Rel3c state and screens; later features reuse this module instead
 // of opening their own sockets. No automatic reconnect: recovery is manual (LOBBIES.md).
 let socket: WebSocket | undefined;
 let playerId: string | undefined;
+let roomId: string | undefined;
+let room: RoomUpdateMessage["payload"] | undefined;
 let requests: ReturnType<typeof createRequestSender> | undefined;
+const listeners = new Set<(message: RoomServerMessage) => void>();
 
 export function getPlayerId(): string | undefined {
   return playerId;
+}
+
+export function getRoomId(): string | undefined {
+  return roomId;
+}
+export function getRoomState(): RoomUpdateMessage["payload"] | undefined {
+  return room ? structuredClone(room) : undefined;
+}
+// Subscribers receive validated serializable data; callers own unsubscription.
+export function subscribeRoomMessages(
+  listener: (message: RoomServerMessage) => void,
+): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function sendJoin(nickname: string): JoinSendResult {
   return requests?.join(nickname) ?? { ok: false, reason: "not_connected" };
 }
 
-const log = import.meta.env.DEV
+const log = import.meta.env?.DEV
   ? (message: string) => console.log(`[ws] ${message}`)
   : () => {};
 
@@ -47,14 +73,41 @@ export function connect(): void {
       );
       return;
     }
-    if (!isPlayerConnectedMessage(parsed.message)) {
-      log("invalid connection assignment");
+    const message = parsed.message;
+    if (isPlayerConnectedMessage(message)) {
+      // Assignment is stable for this socket; a later message cannot replace it.
+      if (playerId !== undefined) return;
+      playerId = message.payload.playerId;
+      log(`playerId = ${playerId}`);
       return;
     }
-    // Assignment is stable for this socket; a later message cannot replace it.
-    if (playerId !== undefined) return;
-    playerId = parsed.message.payload.playerId;
-    log(`playerId = ${playerId}`);
+    let accepted: RoomServerMessage;
+    if (isPlayerJoinedMessage(message)) {
+      if (
+        message.payload.playerId !== playerId ||
+        (roomId !== undefined && message.roomId !== roomId)
+      )
+        return;
+      roomId = message.roomId;
+      log(`roomId = ${roomId}`);
+      accepted = message;
+    } else if (isRoomUpdateMessage(message)) {
+      if (
+        message.roomId !== roomId ||
+        !message.payload.players.some((player) => player.id === playerId)
+      )
+        return;
+      room = structuredClone(message.payload);
+      log(`room:update = ${JSON.stringify(room)}`);
+      accepted = message;
+    } else if (isSystemErrorMessage(message)) {
+      log(message.payload.message);
+      accepted = message;
+    } else {
+      log("invalid server message");
+      return;
+    }
+    for (const listener of listeners) listener(structuredClone(accepted));
   };
   current.addEventListener("message", onMessage);
   current.addEventListener("close", (event) => {
@@ -63,6 +116,8 @@ export function connect(): void {
     if (socket === current) {
       socket = undefined;
       playerId = undefined;
+      roomId = undefined;
+      room = undefined;
       requests = undefined;
     }
   });
@@ -72,6 +127,8 @@ export function disconnect(): void {
   const current = socket;
   socket = undefined;
   playerId = undefined;
+  roomId = undefined;
+  room = undefined;
   requests = undefined;
   current?.close(1000);
 }

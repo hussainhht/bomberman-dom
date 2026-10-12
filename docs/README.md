@@ -5,7 +5,8 @@ Start with the [requirements](product/PRD.md), then use the
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
 proposed owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
 shell, common-contract helpers, connection UUID assignment, and nickname-entry
-request sending exist; server admission/game protocol is not implemented yet. See the root
+request sending, server nickname admission, and room membership updates exist;
+waiting UI/countdowns/game protocol remain pending. See the root
 [startup instructions](../README.md#run-the-frontend-shell).
 
 ## Document authority

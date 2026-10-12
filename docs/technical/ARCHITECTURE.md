@@ -5,7 +5,8 @@ Proposed folder/module ownership;
 runtime/dependency pins selected during authorized setup; Open remaining configuration/hosting.
 **Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
 configuration factory, server startup, connection UUID assignment, and nickname
-entry/outbound sending implemented; admission/gameplay and full-stack qualification pending.
+entry/sending and waiting-room admission/updates implemented; full lobby/gameplay
+and full-stack qualification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -364,6 +365,60 @@ visually inspected; server logs returned to zero open sockets after teardown.
 These are headless browser checks, not human interactive review or R02 sign-off.
 Full authoritative nickname normalization, format/uniqueness, admission,
 acknowledgements, room/lobby transitions, recovery UI, and gameplay remain pending.
+
+#### Server join and room updates check
+
+**Task/authorization:** User's Server Join Handling + Room Updates request,
+2026-10-12. **Reviewers:** Bader, Qasim, and Hussain; team review pending.
+**Dependencies:** Existing server/socket/identity/nickname screen, Approved
+nickname/room/UUID conventions, and the user-authorized minimal schemas in
+[MESSAGES.md](MESSAGES.md#implemented-room-membership-messages).
+
+[connections.ts](../../src/server/connections.ts) attaches the
+[WebSocket room handler](../../src/server/websocket.ts) to each existing identity.
+The shared parser and per-event guards run before authoritative nickname
+validation and synchronous room selection/`addPlayer()`. The single existing
+room registry uses creation order, skips full/closed rooms, prevents cross-room
+duplicate memberships, and checks normalized room-local names at insertion.
+Repeated joins return the existing assignment without additional updates.
+The existing `removePlayer()` commits departures; the transport departure helper
+deletes empty waiting rooms and broadcasts before connection cleanup. The direct
+room API still lets callers inspect an empty room after `removePlayer()`; session
+cleanup invokes the separate guarded `deleteEmptyRoom()`.
+
+Client networking validates/stores accepted IDs and copied public room data
+outside replay; its subscription forwards server rejection/success to existing
+Rel3c feedback actions without replacing the nickname screen. Close clears
+network data; HMR unsubscribes before disposing the app/session.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node 24.18.0 (available Node 24
+patch, not `.nvmrc`'s 24.21.0), npm 11.16.0, ws 8.22.0, and the pinned Rel3c.
+`npm test` passed **141 tests**; `npm run check` and `npm run build` passed.
+Focused contract/client/room tests and real loopback WebSocket tests cover Unicode
+normalization/invalid controls and characters, exact grapheme/UTF-8 bounds,
+malformed/binary/unknown/version/direction failures, unchanged rejected state,
+connection-only identity, room UUID collision retry, four-player capacity,
+fifth-player routing, repeated joins, normalized conflicts without rerouting,
+room isolation, snapshot copying, explicit Leave, abrupt/normal/oversized close,
+pre-join close, duplicate cleanup, listener removal, and empty-room deletion.
+
+A temporary headless harness ran the real `npm start` + Vite development app
+through its native nickname controls in Chrome **153.0.8010.52** and Firefox
+**157.0.1** (geckodriver 0.37.1). Each browser used five independent pages:
+Hussain/Bader/Qasim/Fourth shared the same four-member snapshot and unique
+connection IDs; a fifth Hussain joined another room. Blank input sent nothing;
+invalid-character/server-name-conflict feedback preserved drafts. Repeated Join
+kept the original roster/identity. Closing Bader's page removed him from all
+three remaining peers; the other room stayed unchanged. Teardown returned the
+server log to zero open sockets. Firefox's probe ran in the page module realm
+to inspect the live receiver rather than WebDriver's separate import realm.
+Browser tooling/probes were temporary and added no project dependencies.
+
+These are automated headless browser checks, not human manual review or
+cross-machine/performance/R04 qualification. Waiting UI, countdowns, codes,
+host controls, reservations, general request caches, heartbeat/resource budgets,
+production hosting, game departure rules, and gameplay remain pending. Only the
+two requested Todo sections are marked complete; later sections remain unchecked.
 
 ## 1. Suggested folder structure
 

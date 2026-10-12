@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { WebSocket, WebSocketServer } from "ws";
 import { createPlayerConnectedMessage } from "../shared/protocol/connection.js";
+import { handleRoomRequests } from "./websocket.js";
 
 export type Connection = Readonly<{
   playerId: string;
@@ -19,7 +20,9 @@ export function trackConnections(
   transport.on("connection", (socket, request) => {
     let playerId = crypto.randomUUID();
     while (connections.has(playerId)) playerId = crypto.randomUUID();
-    connections.set(playerId, Object.freeze({ playerId, socket }));
+    const connection = Object.freeze({ playerId, socket });
+    connections.set(playerId, connection);
+    const disposeRoomRequests = handleRoomRequests(connection, connections);
 
     // This number labels log lines only; identity is the server-generated UUID.
     const label = `#${nextNumber++}`;
@@ -36,6 +39,7 @@ export function trackConnections(
     socket.on("error", onError);
 
     socket.once("close", (code, reason) => {
+      disposeRoomRequests();
       connections.delete(playerId);
       socket.off("error", onError);
       const detail =

@@ -4,7 +4,7 @@
 **Implementation status:** Common helpers and fixtures implemented; a separate
 WebSocket configuration factory has isolated transport checks. Server startup
 and connection UUID assignment plus outbound nickname-entry sending now exist;
-admission authorization and game
+server nickname admission and room updates also exist; full lobby and game
 integration remain pending.
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
@@ -17,7 +17,9 @@ integration remain pending.
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
 | [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
 | [connection.ts](../../src/shared/protocol/connection.ts), [connection.json](../../tests/fixtures/contracts/connection.json), and [connection.test.ts](../../tests/contracts/connection.test.ts) | Connection-only `player:connected` shape, using existing common preflight and UUID validation; see [its authorization/schema](MESSAGES.md#connection-identity-assignment) |
-| [join.ts](../../src/shared/protocol/join.ts), [join.json](../../tests/fixtures/contracts/join.json), and [join.test.ts](../../tests/contracts/join.test.ts) | Outbound `player:join` shape and local blank check; see [its authorization/scope](MESSAGES.md#implemented-nickname-entry-request). Full nickname/room/phase validation remains pending |
+| [join.ts](../../src/shared/protocol/join.ts), [join.json](../../tests/fixtures/contracts/join.json), and [join.test.ts](../../tests/contracts/join.test.ts) | Existing outbound `player:join` shape/local blank check, plus inbound shape guard for authoritative nickname feedback |
+| [nickname.ts](../../src/shared/nickname.ts) and [nickname.test.ts](../../tests/contracts/nickname.test.ts) | Approved Unicode normalization, characters, grapheme/byte limits, and normalized room-local comparison |
+| [room.ts](../../src/shared/protocol/room.ts), [room.json](../../tests/fixtures/contracts/room.json), and [room.test.ts](../../tests/contracts/room.test.ts) | Exact join result, public room update, leave request, and error shapes for the [user-authorized membership slice](MESSAGES.md#implemented-room-membership-messages) |
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.

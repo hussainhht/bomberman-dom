@@ -8,8 +8,9 @@ common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScr
 HTTP server with in-memory room management exist. The running server attaches the
 WebSocket factory at `/ws` and the browser opens one connection, receives its
 server-generated UUID, and logs it during development. A Rel3c nickname screen
-can send a join request; server admission and gameplay remain pending, along
-with artwork. Decision approval does not mean
+can join an in-memory waiting room with server nickname validation and room-scoped
+membership updates. Waiting UI, countdowns, gameplay, and artwork remain pending.
+Decision approval does not mean
 implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
@@ -77,10 +78,10 @@ whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...
 the number only labels log lines and is not a player ID. The development browser
 console prints `[ws] connected`, `[ws] connection error`, and `[ws] disconnected`.
 After connection, the development console also prints `[ws] playerId = <uuid>`.
-The server sends only the connection assignment
+The server first sends the connection assignment
 [`player:connected`](docs/technical/MESSAGES.md#connection-identity-assignment).
 Its registry contains `{ playerId, socket }` records separate from rooms/gameplay;
-close removes the record and clears the browser's retained ID. Open two separate
+close removes room membership and the record and clears the browser's retained IDs. Open two separate
 browser sessions to see different IDs. The browser does not reconnect
 automatically; recovery is manual by Approved policy.
 
@@ -88,14 +89,24 @@ With the backend running, enter a nickname and press Join (or Enter). Blank or
 whitespace-only drafts show feedback and send nothing; a nonblank draft sends
 one [`player:join` request](docs/technical/MESSAGES.md#implemented-nickname-entry-request)
 on the existing socket. The draft remains visible on validation/send failure.
-The server currently receives transport data without admitting a player,
-acknowledging the join, or changing screens. Full authoritative nickname
-normalization/format/uniqueness checks belong to Server Join Handling.
+The server validates/normalizes the nickname and selects the oldest waiting room
+with a free slot, or creates one. It calls the existing `addPlayer()` with the
+connection's UUID, then sends `player:joined` followed by `room:update` to room
+members. Names are unique within the selected room; conflicts preserve the draft
+and do not reroute. Full rooms are skipped by Quick Play. Explicit `player:leave`
+and socket close remove membership, publish the remaining roster, and delete an
+empty waiting room. The nickname screen displays success/failure feedback; a
+waiting screen and timers are excluded from this slice.
+
+Exact messages and limitations are recorded in
+[MESSAGES.md](docs/technical/MESSAGES.md#implemented-room-membership-messages);
+automated and browser evidence is in
+[ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#server-join-and-room-updates-check).
 
 The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
 several players, remove a player, inspect stored state, and reject a fifth player
-without changing the room. These checks do not verify browser or multiplayer
-synchronization.
+without changing the room. The [join integration checks](tests/server/join.test.ts)
+also exercise real sockets, room isolation, repeated joins, and departure cleanup.
 
 After `npm ci`, the common-contract checks can also run on their own:
 

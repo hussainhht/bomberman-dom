@@ -1,6 +1,6 @@
 import { isCounterId, PROTOCOL_VERSION, type CommonMessage } from "./common.js";
 
-// Outbound nickname-entry request only. Admission remains server-owned.
+// Nickname intention only. Admission and normalization remain server-owned.
 export type PlayerJoinMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
   type: "player:join";
@@ -17,13 +17,31 @@ export function createPlayerJoinMessage(
   nickname: string,
   requestId: string,
 ): PlayerJoinMessage {
-  return { protocolVersion: PROTOCOL_VERSION, type: "player:join", requestId, payload: { nickname } };
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "player:join",
+    requestId,
+    payload: { nickname },
+  };
 }
 
 // After common preflight; this grants no membership or nickname authority.
-export function isPlayerJoinMessage(message: CommonMessage): message is PlayerJoinMessage {
-  return message.type === "player:join"
-    && isCounterId(message.requestId, "req")
-    && typeof message.payload.nickname === "string"
-    && hasNicknameText(message.payload.nickname);
+export function isPlayerJoinMessage(
+  message: CommonMessage,
+): message is PlayerJoinMessage {
+  return (
+    isPlayerJoinRequest(message) && hasNicknameText(message.payload.nickname)
+  );
+}
+
+// Shape validation admits blank strings to authoritative nickname feedback;
+// the existing outbound guard above still prevents ordinary blank sends.
+export function isPlayerJoinRequest(
+  message: CommonMessage,
+): message is PlayerJoinMessage {
+  return (
+    message.type === "player:join" &&
+    isCounterId(message.requestId, "req") &&
+    typeof message.payload.nickname === "string"
+  );
 }

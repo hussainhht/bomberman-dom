@@ -6,10 +6,11 @@ Build a 2D multiplayer Bomberman-style browser game for Bader, Qasim, and Hussai
 Bader is the project lead and sets scope, priorities, and team decisions.
 The repository has planning documents, standalone common-contract helpers, and a
 minimal Git-pinned Rel3c/Vite browser shell with startup/build/test scripts.
-It has no playable game, Node application server, or complete protocol implementation.
+It has a Node application server, connection identity, nickname admission, and
+room membership updates; no playable game or complete protocol implementation.
 Inspect the current tree before assuming this description is still accurate.
-The server transport dependency/configuration exists; application server startup
-and integrated runtime/browser qualification remain setup work.
+The server transport dependency/configuration and startup exist; full game
+runtime/browser qualification remains setup work.
 
 ## Read for the task and resolve authority
 

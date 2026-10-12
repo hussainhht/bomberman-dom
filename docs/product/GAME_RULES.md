@@ -435,8 +435,12 @@ Planned acceptance checks for the approved rules; none has run yet:
 ## 6. Approved room assignment and full-room behavior
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; verification pending.
-No room-selection code or multiplayer test exists. The provisional lobby policy
+**Implementation status:** Waiting-room selection, synchronous admission,
+four-player capacity, repeated-join safety, and empty-waiting-room cleanup
+implemented/checked in the user-authorized 2026-10-12 slice; see
+[the check record](../technical/ARCHITECTURE.md#server-join-and-room-updates-check).
+Countdown deadlines, visibility/codes/reservations, and full lobby integration
+remain pending. The provisional lobby policy
 in section 1 and approved active-match departure policy in section 5 remain the
 sources for timing and forfeiture; this decision does not change either.
 
@@ -640,7 +644,10 @@ and the RV role before incorporating it into the desert layout.
 handling/name claims, nickname format/editing, room chat rules, and visible
 identity without P1–P4 badges on 2026-10-10; Open remaining protocol details.
 **Implementation status:** Nickname entry and the local blank check implemented;
-full nickname normalization/format/uniqueness, admission, and chat pending.
+full nickname normalization/format/room-local uniqueness and waiting-room admission
+are now implemented in the user-authorized membership slice. Chat, rematch name
+protections, and full lobby/game integration remain pending; see
+[the check record](../technical/ARCHITECTURE.md#server-join-and-room-updates-check).
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
 This replaces the earlier badge-display decision. Room-local uniqueness, normalized comparison,
 conflict feedback, name-claim/rematch protection, and nickname format/editing are
@@ -649,7 +656,7 @@ protocol details await decisions.
 The user-authorized 2026-10-12 Nickname / Join slice checks only
 `nickname.trim().length > 0` locally and sends the unchanged draft. This does not
 complete or replace the Approved format/uniqueness rules below; authoritative
-validation belongs to the next Server Join Handling task. Chat remains pending.
+validation is now implemented by Server Join Handling. Chat remains pending.
 See the [entry/send check record](../technical/ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 This proposal keeps the approved UUID identity and automatic room assignment;
 it does not settle reconnect identity, transport limits, or results-room lifetime.
@@ -697,8 +704,9 @@ languages, and keeps participant identity consistent during shared play.
 Hussain implements validation; Bader reviews the entry UI and Qasim checks
 identity consistency. Dependencies remain agreed join data and Rel3c setup.
 Acceptance includes exact length/byte boundaries, Arabic/Latin examples, readable
-rejections with the draft retained, and fixed names across a rematch; checks are
-pending and no validator or rename controls exist yet.
+rejections with the draft retained, and fixed names across a rematch. The format
+validator and ordinary waiting-room checks now exist; rematch integration/checks
+remain pending and no rename controls exist.
 
 For example, `  Bader   A  ` becomes `Bader A`; Arabic names such as `بدر`
 are supported. Distinct players appear by their accepted names, such as `Bader`

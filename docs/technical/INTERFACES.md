@@ -2,7 +2,8 @@
 
 **Decision status:** Mixed; each topic marks its Approved, Proposed, or Open choices.
 **Implementation status:** Common helpers, connection identity, and Rel3c nickname
-entry/outbound sending implemented; server admission and gameplay integration pending.
+entry/sending, server nickname admission, and room membership updates implemented;
+full lobby/gameplay integration pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership remains Proposed.
 
 This is the contract entry point and module-boundary document. Read the topic
@@ -158,7 +159,9 @@ Server-message bounds, rate limits, and other disconnection thresholds for
 invalid/abusive requests remain Open. Lost-connection detection follows the
 Approved heartbeat policy in TIMING.md.
 
-Proposed request failure format, using the additional event `system:error`:
+The membership slice now implements `system:error` with the exact codes/context in
+[MESSAGES.md](MESSAGES.md#implemented-room-membership-messages). Other events'
+failures remain Proposed; for example:
 
 ```json
 {
