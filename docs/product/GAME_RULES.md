@@ -382,7 +382,9 @@ server wall elapsed can exceed five minutes without advancing unexecuted gamepla
 Hussain schedules/delivers the final authoritative state; Bader displays the timer,
 time-expired result, and replay. **Reviewers:** All three. **Dependencies:** Agreed
 initial-config/outcome schemas, fixed-step scheduling/publication, HUD integration,
-and capture completeness. **Acceptance when implemented:** Check the step before,
+and capture completeness. The [final outcome record recommendation](../technical/MESSAGES.md#final-match-outcome-recommendation)
+is Proposed; its exact fields/reasons/end-time encoding still await approval.
+**Acceptance when implemented:** Check the step before,
 exactly at, and after the deadline; last-step winner/draw precedence; two/three/four
 survivors drawing with lives intact; early finishes; frozen leftover bombs and
 late inputs; fresh rematches; four clients including hidden tabs; and offline
@@ -811,8 +813,8 @@ and chat history separate from gameplay controls and replay.
 **Owner:** Hussain for validation, delivery, and chat UI. Bader reviews
 input focus and the replay boundary; Qasim reviews room/match isolation and the
 absence of gameplay side effects. **Reviewers:** All three.
-**Dependencies:** Agreed acknowledgement/history/error schemas and message
-identifiers, the public Rel3c text/input API, and implemented room membership.
+**Dependencies:** The [Approved chat acknowledgement/history/error contract](../technical/MESSAGES.md#chat-delivery-and-history-recommendation)
+and Approved message identifiers, the public Rel3c text/input API, and implemented room membership.
 Numeric limits are approved initial settings; performance remains unmeasured.
 
 | Choice | Approved decision |
@@ -843,8 +845,10 @@ Server acceptance supplies sender UUID, canonical nickname, message ID,
 and ordering. Do not trust client-supplied sender details or timestamps. Store
 and display only accepted messages; clear the draft after acceptance, retain it
 on failure, and do not automatically resend after an uncertain delivery.
-History delivery, acknowledgements, message identifiers, and error fields remain
-schema proposals to agree in INTERFACES.md; no extra event name is approved here.
+History delivery, acknowledgements, and error fields were Approved by Bader on
+2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#chat-delivery-and-history-recommendation),
+including `chat:history`; identifiers are Approved in CONVENTIONS.md. Validators,
+delivery, UI, and integration checks remain pending.
 
 **Reason and impact:** A shared channel is simple for a 2–4-player game and lets
 eliminated friends keep participating. The approved sizes/rate/history are
@@ -958,8 +962,10 @@ The server owns the accepted setting; clients submit host intentions, not map
 geometry or random block outcomes. Keep selection separate from fresh seeded
 block generation so rejected/duplicate setting requests cannot shift block
 placement. Setting IDs are [Approved shared catalog values](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids);
-request/response fields, generator/seed format, and module signatures remain
-interface/setup decisions.
+The map-setting request/response fields were Approved by Bader on 2026-10-12 in
+[MESSAGES.md](../technical/MESSAGES.md#host-setting-request-recommendation).
+Generator/seed data formats and remaining state schemas are separate decisions;
+rule function signatures are Approved in INTERFACES.md. Implementation/checks remain pending.
 
 At match creation, generate new blocks for the selected fixed layout using the
 approved eligibility/density/escape rules. Include the chosen setting/layout,

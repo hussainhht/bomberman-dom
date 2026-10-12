@@ -1,6 +1,6 @@
 # Message contracts and state examples
 
-**Decision status:** Mixed — request outcome responses Approved; other per-event/entity
+**Decision status:** Mixed — request outcome responses, lobby admission, movement/bomb, chat, and host-setting contracts Approved; other per-event/entity
 schemas remain Proposed/Open. Common conventions and gameplay choices are separately Approved.
 **Implementation status:** Event schemas and transport dispatch not started.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
@@ -20,13 +20,18 @@ compatibility; exact event fields and entity schemas still await approval.
 Contents:
 
 - [Approved request outcome responses](#request-outcome-response-recommendation)
-- [Lobby admission request recommendation](#lobby-admission-request-recommendation)
+- [Approved lobby admission requests](#lobby-admission-request-recommendation)
 - [3. Browser requests](#3-browser-requests)
 - [Join and chat](#join-and-chat)
+- [Character selection request recommendation](#character-selection-request-recommendation)
+- [Approved host setting requests](#host-setting-request-recommendation)
 - [Leaving](#leaving)
 - [Movement and placing a bomb](#movement-and-placing-a-bomb)
+- [Approved movement and bomb request contracts](#movement-and-bomb-request-recommendation)
+- [Approved chat delivery and history](#chat-delivery-and-history-recommendation)
 - [4. Server messages for joining, waiting, and chat](#4-server-messages-for-joining-waiting-and-chat)
 - [5. Initial match and authoritative updates](#5-initial-match-and-authoritative-updates)
+- [Final match outcome recommendation](#final-match-outcome-recommendation)
 
 <a id="request-outcome-response-recommendation"></a>
 
@@ -78,12 +83,11 @@ Examples of the Approved response wrapper:
 }
 ```
 
-The empty success data illustrates the response wrapper only; it does not approve
-a bomb/join/chat success schema. Exact membership/player metadata, accepted chat
-references, gameplay result data, and feature-specific rejection codes remain
-separate per-event decisions. A join result with later-approved membership data
-would replace the older `player:joined` candidate below, rather than adding a
-second acknowledgement for the same operation.
+The empty success data illustrates the response wrapper only. Use each event's
+separately Approved success fields and rejection codes below; remaining event
+contracts retain their individual statuses. The Approved join result replaces
+the older `player:joined` candidate, rather than adding a second acknowledgement
+for the same operation.
 
 **Approved common codes:** Final rejected results may use `INVALID_REQUEST`,
 `UNKNOWN_EVENT`, `WRONG_DIRECTION`, `FORBIDDEN_AUTHORITY`, or
@@ -142,18 +146,21 @@ feedback, capacity rejection without dispatch, and ignored old-session/context
 delivery. Test real join/chat/bomb feedback with separate clients and preserved
 drafts; verify no automatic resend or response entry in match replay.
 
-## Lobby admission request recommendation
+<a id="lobby-admission-request-recommendation"></a>
+
+## Approved lobby admission requests
 
 **Prepared:** 2026-10-11, after approval of common request outcomes.
-**Decision status:** Proposed; awaiting Bader's approval.
+**Reviewed:** 2026-10-12.
+**Approved by Bader:** 2026-10-12. **Decision status:** Approved.
 **Implementation status:** Not started; validators/admission/browser checks pending.
 
-**Recommendation:** Use the existing `player:join` event for all three Approved
+**Approved decision:** Use the existing `player:join` event for all three Approved
 entry options. Its mode selects Quick play, private lobby creation, or explicit
 code admission. Return admission metadata through the Approved `request:result`
 wrapper; add no `player:joined` event.
 
-| Proposed field/boundary | Contract |
+| Approved field/boundary | Contract |
 | --- | --- |
 | Envelope/direction | Browser → server; require protocolVersion 1, type player:join, canonical top-level requestId, and object payload |
 | Nickname | Required payload.nickname string. Apply the Approved NFC/whitespace, character, 1–16 grapheme/96-byte, and room-local uniqueness policies on the server; preserve the entered draft on rejection |
@@ -164,7 +171,7 @@ wrapper; add no `player:joined` event.
 | Accepted data | Required request:result payload.data fields: playerId, roomId, roomCode, nickname, characterId. Use connection-owned server UUID, room UUID, canonical six-letter code, accepted nickname spelling, and an Approved available character ID. No client identity override or numeric player badge |
 | Rejection | Use the Approved rejected result wrapper with an allowed common or join-specific code and readable message. No failed join creates a member, empty room, or timer; explicit-code failures never reroute |
 
-Examples of the Proposed requests:
+Examples of the Approved requests:
 
 ```json
 {
@@ -188,35 +195,65 @@ Create lobby uses the same wrapper with mode `create_lobby` and no code field.
 Public/private changes and map/character selection remain later host/selection
 requests with their own schema approval; they cannot be smuggled into join.
 
+Example of the Approved successful admission response:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "request:result",
+  "requestId": "req_1",
+  "payload": {
+    "status": "accepted",
+    "data": {
+      "playerId": "11111111-1111-4111-8111-111111111111",
+      "roomId": "room_33333333-3333-4333-8333-333333333333",
+      "roomCode": "KQMPTR",
+      "nickname": "Bader",
+      "characterId": "walter_white"
+    }
+  }
+}
+```
+
+The client sends its nickname and entry choice; the server returns the actual
+assignment only after admission succeeds. Rejection preserves the nickname/code
+draft and displays the reason. Sending the request alone never opens the lobby.
+
 **Already-member requests:** A matching cached request follows the Approved
 duplicate contract. For a new join request on a joined connection, Quick play or
 Create lobby returns the current assignment without making another room/member;
 code mode targeting its current room does likewise, even if that room is now
 playing/results, because this is no new admission. A different code target is
-rejected with `ALREADY_JOINED`, requiring the Approved Leave flow first. A proposed
+rejected with `ALREADY_JOINED`, requiring the Approved Leave flow first. A requested
 different normalized display nickname is rejected with `NICKNAME_LOCKED`; this
 cannot rename the existing membership. Returning current assignment changes no
 deadline, count, character ownership, or identity.
 
-**Proposed join-specific codes:** `INVALID_NICKNAME`, `NICKNAME_TAKEN`,
+**Approved join-specific codes:** `INVALID_NICKNAME`, `NICKNAME_TAKEN`,
 `NICKNAME_LOCKED`, `INVALID_CODE`, `ROOM_NOT_FOUND`, `ROOM_FULL`, `ROOM_RESERVED`,
 `ROOM_CLOSED`, `ALREADY_JOINED`, `SERVER_CAPACITY_REACHED`, and
 `CODE_ALLOCATION_FAILED`. Their meaning follows the corresponding Approved
 nickname, code, room phase/reservation, and allocation policies. Global server
-capacity values and lookup/rate/queue budgets remain Open; this chooses no numbers.
+capacity values are [separately Approved](INTERFACES.md#server-connection-and-room-capacity-recommendation);
+remaining lookup/rate/queue budgets retain their separate statuses. This schema
+contract chooses no capacity numbers.
 
 After successful commitment, queue the accepted result before the joined
 connection's initial `room:update`. Send that complete validated room state using
 the shared current revision; existing room members receive the corresponding
-membership update. The response supplies admission metadata, not a replacement
-room snapshot. The UI waits for validated current room state before displaying
+membership update. For a new admission, also follow the separately Approved
+[chat history ordering](#chat-delivery-and-history-recommendation): enqueue the
+initial history before subsequent live chat, without rebroadcasting history to
+existing members. Repeated joins without new admission do not resend history.
+The response supplies admission metadata, not a replacement room snapshot.
+The UI waits for validated current room state before displaying
 its phase/controls; old cached admission data cannot rewind room state or
 character selection. Exact room snapshot fields remain a separate decision.
 
 **Reason/impact:** One entry event covers the three selected player flows, while
 an explicit mode prevents accidentally routing a friends/code request to another
 room. Confirmed server identity and normalized display data let the controller
-bind the joined player to the room state. The new fields/codes require approval;
+bind the joined player to the room state. The fields/codes above are Approved;
 the underlying nickname/admission/identity policies are already Approved in
 [GAME_RULES.md](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior)
 and [LOBBIES.md](../product/LOBBIES.md#approved-player-experience).
@@ -236,14 +273,16 @@ in two real Chrome/Firefox clients. These documents add no playable joining flow
 
 ## 3. Browser requests
 
-The join schema is Proposed in the [admission contract above](#lobby-admission-request-recommendation).
+The join schema is Approved in the [admission contract above](#lobby-admission-request-recommendation).
 The examples below are illustrative; they do not override that explicit-mode
-recommendation or approve chat/movement/bomb fields.
+recommendation. Chat and movement/bomb fields are Approved in their dedicated
+contracts below.
 Each candidate request has `protocolVersion`, `type`, `requestId`, and `payload`.
-Match commands additionally include `matchId`. The connection supplies identity
-and room membership; these are not trusted payload fields.
+Match commands additionally include `matchId`; movement and chat requests name
+their target context as specified below. The connection supplies identity and
+membership; naming a room or match cannot establish membership.
 The examples below use the Approved `req_N` / `chat_N` identifiers in [CONVENTIONS.md](CONVENTIONS.md);
-event-specific payload and response schemas remain Proposed/Open.
+event-specific payload and response schemas have separate statuses below.
 The separate [client size cap](INTERFACES.md#client-request-size-recommendation)
 is Approved; it includes the serialized envelope/context/payload, not just text content.
 
@@ -263,6 +302,7 @@ is Approved; it includes the serialized envelope/context/payload, not just text 
   "protocolVersion": 1,
   "type": "chat:send",
   "requestId": "req_2",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
   "payload": { "text": "Ready?" }
 }
 ```
@@ -273,32 +313,37 @@ rerouting, membership-bound name claims, and rematch-name protection are Approve
 Nickname format/editing and room chat rules are Approved in GAME_RULES.md
 section 8, including length/rate/history and availability after elimination/results.
 Character selection is Approved in ASSETS.md section 8. Its request/update fields
-remain Open and are omitted from this join example.
+are Proposed in the [character-selection contract below](#character-selection-request-recommendation)
+and are omitted from this join example.
 The [nickname/chat decision record](../product/GAME_RULES.md#8-nickname-and-chat-decisions) records
 the approved unique-name requirement, scope/comparison/claim policy, visible
 identity without numeric badges, nickname format/editing, and room chat
 audience/limits/history.
-Remaining history/acceptance/error fields must be agreed before
-integration and are not added to these draft payloads by that recommendation.
+The [Approved chat contract](#chat-delivery-and-history-recommendation)
+below supplies history, acceptance, and error fields, approved by Bader on
+2026-10-12; validators, delivery, and integration remain pending.
 
 The [approved room-assignment policy](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior)
 assigns the oldest eligible waiting/countdown room or creates another lobby.
 The [lobby discovery decision](../product/LOBBIES.md) now limits that automatic path to
 public Quick play rooms and adds explicit code admission for public and
 private rooms. Every lobby exposes a display code separate from its UUID.
-These new lookup/visibility fields and create/join response schemas remain to be
-agreed; the example above still shows only the automatic path. Explicit selection
+The Approved admission contract selects lookup modes and create/join success data;
+the example above shows the automatic path. Full room fields retain their separate
+status. Explicit selection
 follows the [approved code policy](../product/LOBBIES.md#approved-code-policy):
 six-letter codes map to the server's current room identity. Invite links and their
-URL/prefill fields are outside initial scope. Join/lookup schemas remain Open.
+URL/prefill fields are outside initial scope. Join request/result fields and join-specific rejection codes are Approved above;
+validators/dispatch remain pending.
 The [host controls](../product/LOBBIES.md#approved-host-controls) and host map-choice
-authority are Approved; exact role/control/map fields and acknowledgement schemas
-remain Open. Explicit target
+authority are Approved; the [host setting contract below](#host-setting-request-recommendation)
+was Approved by Bader on 2026-10-12 for control requests/results and setting field names. Host roster/full-room
+fields remain Open. Explicit target
 failures must not silently route elsewhere. Admission must apply due
 deadlines first and preserve one membership for repeated joins from the same
 connection. Normal fullness routes to another room; only exhausted server
-capacity produces a capacity failure. Final request/acknowledgement/error fields
-and numeric resource limits remain proposals to agree before integration.
+capacity produces a capacity failure. Remaining event/entity fields and resource budgets retain their separately
+recorded statuses before integration.
 
 The [approved post-match policies](../product/POST_MATCH.md) require one shared
 rematch destination, confirmed membership transfer, same-connection player identity,
@@ -308,29 +353,339 @@ results/replay and healthy connections for later joins. Keep the rematch referen
 bounded to the destination's lifetime. Exact transfer/expiry/reference payloads
 and acknowledgements remain Open; this approval adds no event names to the draft.
 
+### Character selection request recommendation
+
+**Prepared:** 2026-10-12. **Decision status:** Proposed; awaiting Bader's approval.
+**Implementation status:** Not started; validators, chooser, dispatch, and integration checks pending.
+
+**Recommendation:** Use `player:select-character` for the existing optional
+lobby chooser. A player sends their current room and the requested character ID;
+the server commits a valid switch, returns a private final outcome, and publishes
+the confirmed roster. This selects wire fields and feedback; the
+[selection rules](../art/ASSETS.md#8-approved-character-selection), catalog,
+automatic admission, and cosmetic-only appearances are already Approved.
+
+| Proposed boundary | Contract |
+| --- | --- |
+| Request | Browser → server only. Require version 1/type/requestId/object payload and top-level current `roomId` in the Approved room-ID format; no `matchId`. Require supported payload field `characterId`, exactly one of the Approved five lowercase character IDs. No case conversion, default, or coercion |
+| Authority | The connection supplies the player and membership. Reject sender playerId/nickname, host/role, ownership/availability, position, and gameplay-stat/outcome claims at envelope/direct payload locations. Preserve harmless-extra-field compatibility and copy only supported validated fields |
+| Phase | Any current member may choose while waiting/counting down, including the departure portion. Apply due deadlines before authorization; playing, eliminated-in-play, and results cannot change appearances. This is not a host-only control |
+| Commitment | Check availability and claim the new character/release the old one atomically. For competing requests, the first valid request in server processing order succeeds; the loser keeps their previous choice. Selecting one's current character is an unchanged success only while the phase permits selection |
+| Accepted result | Use the Approved private `request:result`, original requestId, and `payload: {status: "accepted", data: {roomId, characterId}}`. Both data fields are required and reflect this operation's confirmed assignment; they cannot replace a newer shared roster |
+| Rejected result | Use the Approved rejected wrapper without success data. Proposed domain codes: `NOT_IN_ROOM`, `WRONG_CONTEXT`, `CHARACTER_LOCKED`, and `CHARACTER_TAKEN`, for absent membership, another room, closed selection phase, and another member's character respectively. Invalid field values, authority claims, and request-capacity failures retain their Approved common validation/outcome policy |
+| Shared roster | An actual switch publishes the resulting full `room:update` with its Approved next revision. Each server-identified member's roster entry carries the catalog `characterId`. Add no separate character broadcast or match publication sequence. Remaining complete room/member snapshot fields are a separate decision |
+| Unchanged/duplicate | Unchanged success creates no revision/broadcast/countdown reset. Cached duplicates return the original outcome without another switch; pending duplicates do no extra work. Conflicting reuse and evicted results retain common handling; no automatic resend |
+
+Proposed request example:
+
+```json
+{
+  "protocolVersion": 1,
+  "type": "player:select-character",
+  "requestId": "req_3",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
+  "payload": { "characterId": "mike" }
+}
+```
+
+**Order and lifecycle:** Register/deduplicate using the Approved common contract,
+validate fields, then authorize current membership/phase and availability before
+mutation. No asynchronous gap may split the switch. A delayed old-room request
+cannot change a destination membership. A due match start locks its appearances
+before a later selection can execute. Healthy rematch transfer tries the outgoing
+appearance as a preference with first-free fallback under ASSETS.md; seats do not
+reserve characters for undecided returnees. Private outcomes cannot rewrite an
+ongoing match, completed result, replay, or a later confirmed selection.
+
+**Player-visible behavior:** The existing five-portrait Rel3c chooser displays
+the confirmed choice and Taken labels. While a request is pending, disable
+further selection submissions and show pending feedback without optimistically
+claiming/releasing a character. Rejection keeps the previous choice and explains
+the reason; shared roster data owns the final display. Retire pending screen
+feedback on room/screen change and ignore old-context responses. Add no readiness
+step, automatic retry, or character abilities.
+
+**Reason/impact:** A narrow room-scoped intention prevents changing another
+player's appearance or bypassing the match-start lock. Private feedback explains
+conflicts; the shared roster keeps all players consistent. Identity, gameplay
+stats, room capacity, start deadlines, and automatic assignment retain their
+Approved rules. **Owner:** Hussain for validation/commitment; Bader for chooser
+and confirmed portraits. **Reviewers:** Qasim and both affected owners.
+**Dependencies:** Approved catalog/selection, common responses, registration,
+room revisions, lifecycle/admission, remaining room/member schema, and C2/C11
+integration in [PROJECT_PLAN.md](../planning/PROJECT_PLAN.md#6-hussains-tasks-joining-waiting-chat-connections-and-map-artwork).
+
+**Acceptance when implemented; checks pending:** Fixtures cover all five IDs,
+missing/wrong/unknown/case-altered values, stale context, authority claims,
+harmless additions, result data, and domain codes. Supplied-deadline checks cover
+waiting/countdown/departure, exact match start, unchanged choices, and unchanged
+timers. Race two clients for one character: one switch, preserved losing choice,
+distinct roster, one changed revision. Check duplicates after a later switch,
+leave/release, failed admission, rematch preference conflict, and late replies
+after transfer. Verify pending/Taken/confirmed feedback and cleanup in Chrome/
+Firefox with two/four clients, and unchanged offline replay appearances after
+later selections. This recommendation creates no event implementation.
+
+<a id="host-setting-request-recommendation"></a>
+
+### Approved host setting request contract
+
+**Prepared:** 2026-10-12. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
+**Implementation status:** Not started; schemas, controls, dispatch, and checks pending.
+
+**Approved decision:** Use two explicit setting requests, `room:set-map` and
+`room:set-visibility`, with private final outcomes and shared authoritative room
+updates. Their different editing deadlines make separate intentions easier to
+validate than a general settings patch. Host authority, map defaults/lock, and
+Public/Private behavior are already Approved; this selects wire fields and feedback.
+
+| Approved request/response | Contract |
+| --- | --- |
+| Common request | Browser → server only. Require version 1/type/requestId/object payload and top-level current `roomId`; no `matchId`. The connection supplies identity and the server checks the current host, never a claimed role or host UUID |
+| `room:set-map` | Required supported payload field `mapId`, exactly `super_meth_lab` or `desert_rv`. Accept only for the current host in waiting, before the countdown lock. Clients send no layout, cells, seed, walls, blocks, or gameplay values |
+| `room:set-visibility` | Required supported payload field `visibility`, exactly `public` or `private`. Accept only for the current host in waiting/countdown, including the final departure portion of countdown; playing/results cannot edit it |
+| Field validation | No coercion/defaults. Missing/unknown catalog or visibility values fail common validation. Ignore harmless additions, but reject the other setter's supported field, contradictory context, and forbidden identity/authority/geometry claims at envelope/direct payload locations |
+| Accepted map result | Private Approved `request:result` with original requestId and `payload: {status: "accepted", data: {roomId, mapId}}`; both data fields required, from the committed setting at this operation |
+| Accepted visibility result | Private Approved `request:result` with original requestId and `payload: {status: "accepted", data: {roomId, visibility}}`; both data fields required, from the committed setting at this operation |
+| Rejected result | Approved rejected wrapper without success data. Approved domain codes: `NOT_IN_ROOM`, `WRONG_CONTEXT`, `NOT_HOST`, `ROOM_NOT_EDITABLE`, and map-only `MAP_LOCKED` for countdown. Common malformed/authority/request-capacity codes remain separately Approved |
+| Shared setting fields | On an actual change, publish the resulting full `room:update` with its Approved next room revision. Its payload uses `mapId` and `visibility` as named above. This selects these two fields, not the remaining full-room/host/position/deadline schema |
+
+**Validation and races:** Register/deduplicate first. Validate fields, then
+current membership/context, current host, and phase/lock before changing state.
+Apply due lobby deadlines before authorization. If a map request is processed
+after countdown begins, reject with `MAP_LOCKED`; waiting restored by an Approved
+countdown cancellation permits later fresh requests. Playing/results use
+`ROOM_NOT_EDITABLE`. A departed host's delayed command cannot act as the new host.
+Serialize visibility with joins: an admission committed before switching to
+Private remains; later Quick play requests follow the new visibility. Code joins
+remain available for either setting.
+
+**One operation, one outcome:** Commit only the requested setting, then publish
+changed state and settle the private result. A request selecting the current
+value is an accepted unchanged result only after the same host/phase checks;
+it consumes no room revision or shared publication. Matching duplicates return
+their original available result without another change/publication. Preserve
+room code, members, reservations, wait/countdown deadlines, chat, and gameplay
+randomness. These requests never create rooms, restart timers, or start matches.
+
+**Player experience:** Show the last confirmed setting to all members. The host
+selects a value and sees a pending indication; disable that control while its
+request is pending. Apply displayed settings from newer validated room updates,
+not an optimistic selection or private result. A result settles feedback for
+its original operation; cached older accepted data cannot roll back newer room
+state. On rejection keep the confirmed setting and show readable feedback.
+Host loss, phase changes, context retirement, and connection failure update the
+controls under existing session/manual-recovery policies; add no auto-resend or
+new request timeout. Non-host controls are read-only; map controls explain the
+countdown lock, while visibility remains editable until arena start.
+
+**Reason and impact:** Small explicit requests avoid accidentally changing both
+settings when only one remains editable. Shared room revisions keep everyone's
+display consistent; private results explain failures without replacing room
+authority. This adds two Approved event names, no dependencies or new host powers.
+No Start/kick/ban/rule editing is introduced.
+
+**Owner:** Hussain for schemas, server operations, and lobby controls.
+**Reviewers:** Bader for pending/confirmed presentation and session cleanup;
+Qasim for map selection, seed isolation, and countdown boundaries.
+**Dependencies:** Approved host/map/visibility rules, catalog IDs, validation,
+request outcomes/deduplication, room revisions, and browser session interfaces.
+Full-room schema/publication cadence and resource policies remain separate work.
+
+**Acceptance when implemented; not yet run:** Fixtures cover both request/result
+branches, wrong contexts, unknown values, forbidden claims, and domain codes.
+Check non-host/departed-host requests, countdown-start races, cancellation/unlock,
+final-departure visibility changes, host transfer, unchanged requests, duplicate
+outcomes, and preservation of code/timers/seed state. Race Quick play with a
+Private switch and verify code admission still works. With two then four clients
+in Chrome/Firefox, check converged settings, pending/disabled feedback, no cached
+result rollback, correct control locks, and disposal across room transitions.
+
+Use disabled controls through Rel3c's supported bindings. [MDN's disabled-control
+reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/disabled)
+documents browser control behavior; server authorization is still required.
+Our two event names and success fields are Approved project choices, not browser standards.
+
 ### Leaving
 
-`player:leave` is part of the agreed message vocabulary. Proposed request:
+<a id="leave-request-recommendation"></a>
+
+#### Leave request recommendation
+
+**Prepared:** 2026-10-12. **Decision status:** Proposed; awaiting Bader's approval.
+**Implementation status:** Not started; validation, cleanup, and browser checks pending.
+
+**Recommendation:** Use `player:leave` with the current room ID and an empty
+supported payload. Release membership through the existing departure operation,
+confirm completion with `request:result`, then close the session connection.
+The room context prevents a delayed old-room request from leaving a newer rematch.
+This is part of the existing Message and entity data decision; add no counted row.
+
+| Proposed boundary | Contract |
+| --- | --- |
+| Request | Browser → server. Require version 1/type/requestId/object payload and top-level `roomId` in the Approved UUID format; no `matchId`. Payload has no supported fields. Ignore harmless additions; reject identity, role, position, lives, outcome, and contradictory context claims at envelope/direct payload locations |
+| Membership | The connection identifies the player. Apply due session deadlines first. If joined, require the named room to equal current membership; otherwise reject with proposed `WRONG_CONTEXT` and leave membership/connection unchanged |
+| Already released | If membership has already been released, for example by finished-room expiry, accept an unchanged departure and close this connection. This grants no membership or authority over the named room |
+| Successful outcome | After committed departure, enqueue a private `request:result` with the original requestId and `payload: {status: "accepted", data: {}}`, then initiate normal WebSocket closure with status 1000. The empty result confirms that this session has no remaining membership; it carries no authoritative match outcome |
+| Failure | Use the Approved rejected wrapper/common validation codes, plus proposed `WRONG_CONTEXT`. Ordinary rejection does not close the session. Connection loss still follows the existing disconnect policy |
+
+Example of the Proposed request:
 
 ```json
 {
   "protocolVersion": 1,
   "type": "player:leave",
   "requestId": "req_5",
+  "roomId": "room_33333333-3333-4333-8333-333333333333",
   "payload": {}
 }
 ```
 
-The server determines the departing player/room from the connection and publishes
-the resulting `room:update`. Waiting/countdown departures follow GAME_RULES.md's
-selected provisional policy. A detected active-match disconnect or explicit leave
-forfeits immediately, clears held input, and retains placed bombs during continuing
-play; no active-match reconnect/grace period is allowed. Notify remaining players
-that the participant left. Exact notification fields/events remain Open; transport detection follows the
-[Approved heartbeat policy](TIMING.md#approved-heartbeat-and-disconnect-detection). This draft
-payload does not settle notification schemas.
+**One departure:** Register/deduplicate under the Approved request policy. Once
+accepted, stop admitting further intentions on this closing session and release
+membership once. A duplicate request or later socket close/error cannot repeat
+forfeiture, timer changes, host transfer, or cleanup. Sending a result is not
+proof the browser received it; do not wait for a client acknowledgement to finish
+server cleanup. No new close timeout or automatic resend is selected here.
+
+**Existing consequences:** Waiting/countdown departures preserve or cancel the
+timer under GAME_RULES.md's Provisional policy. Transfer host ownership and
+delete an empty room under Approved rules. In an active match, forfeit immediately,
+clear held input, and retain placed bombs while play continues. Decide any final
+outcome through the Approved whole-step rules; completed results never change.
+Publish the resulting authoritative state to remaining members. Notification
+and full snapshot fields remain separate decisions; no new leave broadcast is
+selected here. Transport loss uses the same idempotent departure path under the
+[Approved heartbeat policy](TIMING.md#approved-heartbeat-and-disconnect-detection).
+
+**Player experience:** When Leave is requested, clear held input, stop refreshes,
+and disable repeat Leave/other session intentions while pending. On accepted
+completion or session closure, dispose the session resources and return to
+nickname entry with the name prefilled. Preserve any completed local result and
+replay under [POST_MATCH.md](../product/POST_MATCH.md). If rejected while still
+connected, display the reason, restore controls from current confirmed state,
+and require fresh movement input. Add no automatic retry, reconnect, or new grace
+period. After a lost connection, use the existing manual recovery behavior.
+
+**Reason/impact:** Explicit room context protects a new membership from stale
+commands. One shared departure operation prevents Leave and socket closure from
+counting twice. The private result confirms cleanup without becoming a second
+source of match state. This selects wire fields and normal closure ordering;
+the underlying Leave, forfeiture, and identity policies remain unchanged.
+
+**Owner:** Hussain for validators, session departure, and Leave controls.
+**Reviewers:** Qasim for forfeiture/outcome/timers; Bader for Rel3c cleanup,
+nickname preservation, and replay continuity.
+**Dependencies:** Approved request outcomes/deduplication, identity lifecycle,
+host/departure rules, session boundaries, and Provisional lobby timing. Remaining
+notification/snapshot schemas and resource budgets retain their separate statuses.
+**Acceptance when implemented; checks pending:** Verify valid/invalid requests,
+wrong-room commands after rematch, already-expired membership, cached duplicates,
+and close/error races. Cover host/last-member exits, countdown cancellation,
+active forfeiture with retained bombs and one final outcome, results immutability,
+and no new requests on a closing session. In Chrome/Firefox, confirm the private
+result precedes normal closure when delivered, rejection preserves membership,
+input/subscriptions/socket resources are disposed, nickname/replay are retained,
+and another client's room continues normally. No Leave flow is implemented here.
 
 ### Movement and placing a bomb
+
+<a id="movement-and-bomb-request-recommendation"></a>
+
+#### Approved movement and bomb request contracts
+
+**Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
+**Implementation status:** Not started; validators, dispatch, and integrated checks pending.
+
+**Approved decision:** Make `player:move` a held-direction intention with a
+movement sequence, and `player:bomb` a one-shot request with no gameplay values
+in its payload. Use an explicit room context for lobby movement and an explicit
+match context for combat. The connection supplies identity. These select exact
+request fields and feedback behavior; the Approved controls/rules remain unchanged.
+
+| Approved request field | Contract |
+| --- | --- |
+| Common fields | Both require `protocolVersion: 1`, their `type`, canonical connection-scoped `requestId`, and an object `payload`. Both are browser → server only; enforce the Approved 8 KiB whole-message limit |
+| Lobby movement | `player:move` requires top-level `roomId` and no `matchId`. Validate current admitted membership. Allow during waiting/countdown free movement, stop at the Approved final-3,000-ms departure cue, and reject during boarding/playing/results |
+| Arena movement | `player:move` requires top-level `matchId` and no `roomId`. Validate the current admitted match and a live, non-eliminated participant; allow only during active gameplay |
+| Movement payload | Require `inputSeq` as a positive safe integer and `direction` as exactly `up`, `down`, `left`, `right`, or `none`. No coercion/default, diagonal direction, client position, distance, elapsed time, or claimed receipt time |
+| Bomb context/payload | `player:bomb` requires top-level `matchId` and no `roomId`; supported payload fields are empty, normalized to `{}`. Allow only for a live participant in an active arena match; no movement `inputSeq` |
+| Supported/extra fields | Preserve Approved harmless-addition compatibility. Ignore harmless additions, but reject contradictory context/movement fields and forbidden authority claims at their defined request locations. Client sender IDs, coordinates/cell, bomb IDs, fuse/range/capacity, lives, damage, or victory cannot become normalized gameplay input |
+
+Server normalization supplies the connection-derived player ID, receipt time,
+and accepted processing order. Movement additionally carries its validated
+context/direction/input sequence; bomb placement carries its match/request
+identity. The server chooses the bomb's cell, ID, fuse, captured range, and
+legality from authoritative state. Exact internal input-record types remain
+separate from this wire contract.
+
+**Movement feedback:** Successful processing sends no private accepted result
+for every 100-ms held-direction refresh. Settle once on the server and retain its
+completed no-response marker under the Approved request-cache policy. Shared
+snapshots confirm completed processing through the Approved per-player settled
+watermark, effective direction, application match time, and server-clock expiry
+reference. Retire successful local movement tracking from that watermark instead
+of waiting for a private response. Browser `send()`/server receipt alone confirm
+none of it; lobby and match snapshot field names/timelines still need agreement.
+
+Rejected movement uses `request:result` rejected with the same request ID. The
+browser relates it to its local context/input sequence and retires that estimate.
+Invalid/context-mismatched requests cannot change direction or renew freshness;
+admitted expired intentions settle under the Approved watermark policy.
+Reconciliation discards superseded estimates using confirmation and effective
+direction. Never replay old commands or automatically resend them.
+
+**Bomb feedback:** After the rules actually place the bomb, return `request:result`
+accepted with the supported data `{ "matchId": "<current match ID>",
+"bombId": "<server-generated bomb ID>" }`. This confirms placement occurred,
+even if existing flames immediately detonate it in the same step; it does not
+promise that the bomb still exists. Render hazards only from authoritative
+publications/transitions, never from the private result or local prediction.
+Rejected placement returns the Approved rejected wrapper without success data.
+Matching duplicate requests retain the original disposition and create at most
+one bomb.
+
+**Approved domain rejection codes:** Both may use `NOT_IN_ROOM`, `WRONG_CONTEXT`,
+or `PLAYER_NOT_ACTIVE`. Movement additionally uses `MOVEMENT_LOCKED` for a
+nonwalking lobby phase, `STALE_INPUT` for an older movement number, and
+`INPUT_EXPIRED` for an admitted intent expired before use. Arena requests may
+use `MATCH_NOT_ACTIVE`; bombs additionally use `BOMB_CAPACITY_REACHED` or
+`BOMB_CELL_BLOCKED` for a cell prohibited by the Approved placement rules.
+Flames alone do not prohibit placement; they cause the Approved immediate chain.
+Existing common invalid-field/authority/capacity codes remain unchanged. These
+domain codes are Approved here and use readable plain-text messages.
+
+**Lifecycle/order:** Follow atomic registration, duplicates, and pending limits
+before event validation. Preserve receipt/processing order, movement sequence
+contexts, and the 500-ms stale-input deadline. Bombs do not depend on movement
+sequence progression. Apply due lobby deadlines before evaluating movement
+phase. The departure cue locks movement within the countdown; this adds no new
+room phase. Follow Approved held-input reset on boarding, elimination, results, context
+changes, chat/focus loss. Reject delayed old-context inputs rather than retargeting
+them. Ordinary rejection adds no disconnect/forfeit or automatic reconnect/resend.
+
+**Reason and impact:** Explicit context prevents a delayed lobby command from
+moving an arena player. Shared snapshot confirmation avoids an extra success
+response for every refresh; bomb results give clear one-shot feedback without
+predicting hazards. Hussain, Qasim, and Bader can consume the same request contract.
+No new dependency or wire event is added by this decision.
+
+**Owner:** Hussain for validators/adapters/context admission. **Reviewers:** Qasim
+for rule disposition/confirmation; Bader for input/prediction and feedback.
+**Dependencies:** Approved validators, request outcomes, input delivery/ordering,
+gameplay rules, and browser session interfaces. Lobby geometry/timeline, full
+snapshot/entity schemas, and numeric rate/input/queue budgets remain Open.
+
+**Acceptance when implemented; not yet run:** Fixtures cover room/match context,
+missing/contradictory IDs, positive safe-integer sequences, direction/stop enums,
+forbidden authority, harmless extras, empty supported bomb data, and result branches.
+Check stale/expired input cannot renew movement, every admitted request settles
+once, and refresh successes need no private acknowledgement. Exercise boarding
+cutoff/cancellation, chat/focus reset, movement rejection reconciliation, duplicate
+bombs, capacity/blocked-cell failures, and same-step detonation after successful
+placement. Two real clients then four players must agree; test Chrome/Firefox.
+The two request examples below illustrate this Approved contract; they do not
+approve remaining snapshot/entity schemas.
 
 ```json
 {
@@ -342,7 +697,7 @@ payload does not settle notification schemas.
 }
 ```
 
-The proposed payload represents the approved held-direction controls with `up`,
+The Approved payload represents the Approved held-direction controls with `up`,
 `down`, `left`, `right`, or `none` to stop. It never supplies distance or elapsed
 time. No diagonal movement is allowed; the most recently pressed held movement
 key wins, releasing it restores the most recent remaining held key, and repeats
@@ -350,7 +705,7 @@ do not change priority. Controls are WASD/arrows and Space, with one bomb reques
 per fresh press. See [GAME_RULES.md](../product/GAME_RULES.md#4-approved-movement-and-controls).
 Delivery timing, stale-input stopping, and keyboard fallback are Approved in
 [the movement-delivery policy](TIMING.md#approved-movement-delivery). Exact
-payload fields remain Proposed; input sequence allocation/order is
+payload fields are Approved above; input sequence allocation/order is
 [Approved separately](TIMING.md#input-ordering-and-confirmation-recommendation).
 
 ```json
@@ -368,14 +723,14 @@ approved GAME_RULES.md settings and authoritative state, including range capture
 at placement. Bomb placement is one request per press; repeat-key behavior must
 not place extra bombs accidentally. The [Approved input-ordering policy](TIMING.md#input-ordering-and-confirmation-recommendation)
 uses movement-only `inputSeq`; bombs instead use the Approved connection-scoped
-request-ID duplicate contract. This separation is Approved, with outcome schemas
-and exact fields still pending; the empty payload is illustrative.
+request-ID duplicate contract. The empty supported payload and placement-result
+fields/codes are Approved above; validators, dispatch, and integration remain pending.
 
 ## 4. Server messages for joining, waiting, and chat
 
 Earlier illustrative join acknowledgement: `player:joined` to the joining connection.
 That candidate is superseded by the Approved `request:result` wrapper and the
-[Proposed admission metadata](#lobby-admission-request-recommendation). It is not
+[Approved admission metadata](#lobby-admission-request-recommendation). It is not
 a selected additional event. The following room snapshot remains illustrative;
 its fields need separate approval before live joining can be completed:
 
@@ -435,7 +790,94 @@ active waiting/countdown phase, publish the corresponding deadline rather than
 the inactive `null` values illustrated above. Bader must still obtain evaluator
 clarification before final approval; clock/payload details remain proposals.
 
-Chat delivery uses server-assigned sender data and stays within the room:
+<a id="chat-delivery-and-history-recommendation"></a>
+
+### Approved chat delivery and history contract
+
+**Prepared:** 2026-10-12. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
+**Implementation status:** Not started; validators, delivery, and browser checks pending.
+
+**Approved decision:** Send room-scoped text intentions, publish one authoritative
+message to all members after acceptance, and send a separate retained-history
+batch once to each newly admitted member. Use the Approved request/result and
+chat ID conventions. This supplies wire fields; the Approved channel, text,
+rate, retention, input-focus, and replay policies remain unchanged.
+
+| Approved event/field | Contract |
+| --- | --- |
+| `chat:send` | Browser → server. Require the common version/type/requestId/object-payload envelope, top-level current `roomId`, no `matchId`, and string `payload.text`. No client message ID, sender UUID/nickname, or timestamp at the envelope/direct payload locations. Ignore harmless additions; reject forbidden authority and contradictory context claims |
+| Admission | Validate current connected membership and a still-existing room after due session deadlines. Permit waiting/countdown/playing/results, including eliminated members. An old room ID cannot retarget a delayed send after transfer |
+| Canonical text | Apply GAME_RULES.md's Approved normalization and Unicode/size checks. Membership and text validation precede chat allowance spending. The Approved incoming-message allowance and whole-request byte cap remain separate |
+| `chat:message` | Server → every current member, including the sender. Require version/type/roomId, top-level `serverTimeMs` at acceptance, and payload fields `messageId`, `playerId`, `nickname`, `text`. Values are the accepted `chat_N`, connection-owned UUID, canonical nickname at acceptance, and canonical text; no requestId, matchId, or room revision |
+| Accepted send result | Private `request:result` with the original requestId and `payload: {status: "accepted", data: {roomId, messageId, text}}`. All three data fields are required and match the stored/broadcast message. This confirms server acceptance/storage, not delivery to every browser |
+| Rejected send result | Approved rejected wrapper without success data. Approved domain codes: `NOT_IN_ROOM`, `WRONG_CONTEXT`, `CHAT_TEXT_INVALID`, `CHAT_TEXT_TOO_LONG`, `CHAT_RATE_LIMITED`, and `CHAT_ID_EXHAUSTED`. Missing/wrong-type fields use the Approved common validation codes. Plain-text feedback preserves the draft; ordinary rejection adds no disconnect or automatic resend |
+| `chat:history` | Approved server → newly admitted member event. Require version/type/roomId, top-level batch `serverTimeMs`, and `payload.messages`: an array of 0–100 accepted records in increasing chat-number order. Each record requires `messageId`, `playerId`, `nickname`, `text`, and its original acceptance `serverTimeMs`. No requestId, matchId, or room revision |
+
+**Accept once:** Register/deduplicate under the Approved request policy. After
+membership, text, allowance, and counter checks pass, spend one allowance,
+allocate the next chat ID, and store the canonical entry as one synchronous
+room operation. Then enqueue its live publication and private result. A matching
+duplicate returns the original available outcome without another broadcast,
+history entry, chat ID, or allowance charge. Stop before chat counter overflow;
+reject without mutation rather than wrapping IDs. Identical text sent under a
+fresh request ID is a new message subject to the same limits.
+
+**History before live delivery:** On successful admission, confirm destination
+membership before applying its chat. Take the current retained batch and enqueue
+exactly one history event, including an empty array for a fresh room, before
+subsequent destination live chat. Serialize admission/history enqueue with chat
+acceptance; do not await network delivery inside that operation. Existing members
+receive no history rebroadcast. A repeated join without new admission does not
+restart history. Keep this batch separate from frequent room/match snapshots.
+
+**Client display and correlation:** Validate the complete event/batch before
+committing it. Check current confirmed room ID, deduplicate by `(roomId,
+messageId)`, sort by the numeric chat suffix, and retain only the latest 100.
+Use bounded retained IDs and an eviction watermark so old duplicates cannot
+reappear; never keep a growing all-time ID set. Retained historical names remain
+valid after their sender leaves; do not look them up from the current roster.
+The live event supplies the displayed row, including the sender's own row;
+the private result settles the send and must not append a second row. Clear
+only the submitted draft on acceptance, preserving edits typed while pending.
+Arrival of a result before/after a live event must not change these roles.
+
+A transfer clears old chat only after successful destination admission. A
+failure preserves it. Ignore delayed old-room events/results for the new room's
+chat/draft, and start a new empty channel for a rematch. Keep chat outside room
+revisions, match publication sequence, and replay capture. This adds no automatic
+history recovery, persistence, extra channels, or reconnect policy.
+
+**Reason and impact:** One server-owned entry gives every player the same text,
+sender snapshot, and order. Separate initial history avoids repeatedly attaching
+up to 100 messages to movement snapshots. Correlated outcomes allow reliable
+draft feedback without optimistic duplicate rows. A batch of 100 valid messages
+can exceed the client-request limit; server-message bytes/backpressure are a
+separate Open resource decision, not implicitly limited to 8 KiB here.
+
+**Owner:** Hussain for shared schemas, server delivery, and chat UI.
+**Reviewers:** Bader for Rel3c/input/session transitions; Qasim for isolation and
+absence of rule side effects. **Dependencies:** Approved chat rules, IDs,
+deduplication/results, shared validation, browser session boundaries, and room
+admission/transfer policy; exact admission schemas and outgoing budgets have
+separate statuses.
+
+**Acceptance when implemented; not yet run:** Cover normalization, malformed
+fields, forbidden sender claims, code/result branches, rate refill, and counter
+exhaustion without mutation. Race admission with chat acceptance: history comes
+first and every accepted entry appears once. Exercise duplicates, 101+ messages,
+departed senders, pending draft edits, old-room sends/results, failed transfer,
+empty rematches, results/expiry, and eliminated-member chat. Validate entire
+history batches atomically. With two then four clients in Chrome/Firefox, verify
+shared order/text, text-only Arabic/Latin/emoji rendering, input focus, cleanup,
+and that replay contains no chat.
+
+The [WebSockets Standard](https://websockets.spec.whatwg.org/)
+defines the browser socket's send and message-event behavior; the application
+still owns acceptance and ID deduplication. [MDN's text-content documentation](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent)
+explains plain-text versus HTML rendering. Use supported Rel3c text bindings;
+these sources do not mandate our event names or field choices.
+
+The live example below illustrates the Approved chat contract:
 
 ```json
 {
@@ -455,9 +897,9 @@ Chat delivery uses server-assigned sender data and stays within the room:
 Render nicknames/messages as text. Follow [Approved room chat rules](../product/GAME_RULES.md#approved-room-chat-rules):
 200 graphemes/800 UTF-8 bytes, a burst of three then one allowance per 2,000 ms,
 and the latest 100 messages for all connected room members including eliminated/
-results players. Coordinate retained-history/live delivery, acceptance/error
-responses, and historical sender UUID/name snapshots in the still-proposed
-schema. Chat is outside recorded match state.
+results players. The Approved contract above selects retained-history/live
+delivery, acceptance/error fields, and historical sender snapshots.
+Chat is outside recorded match state.
 
 ## 5. Initial match and authoritative updates
 
@@ -619,14 +1061,84 @@ cannot represent. Schema integration and checks remain pending.
 Simulation, network, and display rates remain separate;
 [movement display](MATCH_SYNC.md#movement-display-recommendation) is Approved.
 
-`game:end` uses the next match `seq` and contains a complete final `state`.
-Set its `outcome` to `{ "kind": "winner", "winnerPlayerId": "11111111-1111-4111-8111-111111111111" }`, or
-`{ "kind": "draw", "winnerPlayerId": null }` when no eligible survivors remain
-after all same-step damage/departures, or multiple survive at the Approved
-five-minute limit. Resolve the final step before timeout: one survivor still wins.
-Communicate the actual end match time and distinguish time-expired draws from
-zero-survivor draws without erasing surviving players/lives. Winner/draw, timeout,
-and departure behavior are approved in GAME_RULES.md; these field names and
-additional reason/config fields remain proposals. Clients never
-infer a final winner from an intermediate update. The final outcome freezes
-gameplay, including leftover bombs. Retain the final state for results/replay.
+<a id="final-match-outcome-recommendation"></a>
+
+### Proposed final match outcome contract
+
+**Prepared:** 2026-10-12. **Decision status:** Proposed; Bader's approval pending.
+**Implementation status:** Not started; shared types, validators, rules, delivery,
+results, and replay integration checks pending.
+
+**Recommendation:** Use one small final outcome record, shared by rule output,
+authoritative final state, results, and replay. Use a fixed reason code and a
+winner UUID or explicit null. The Approved winner/draw/timeout/forfeiture rules
+stay unchanged; this selects the exact outcome fields and their valid combinations.
+
+| Proposed outcome field | Contract |
+| --- | --- |
+| Location | Active authoritative match state has `outcome: null`; completed state has the record below. `game:end` carries it at `payload.state.outcome` alongside the complete final state and preserved final-step transitions under the Approved publication policy |
+| `kind` | Exactly `winner` or `draw`, with no coercion/default |
+| `winnerPlayerId` | Required. For `winner`, an Approved server player UUID belonging to the match's original roster and its sole eligible survivor. For `draw`, explicit null; no missing value, nickname, character ID, or substitute winner |
+| `reason` | Exactly `last_player_standing` for a winner; `no_survivors` for a zero-eligible-survivor draw; `time_limit` for a draw with two or more eligible survivors at the Approved five-minute logical deadline |
+| `endedAtMatchTimeMs` | Required finite nonnegative logical match time, at most 300,000 ms, frozen at actual completion and consistent with the final state's authoritative time. `time_limit` requires exactly 300,000 ms. This is not server-process time, a browser clock, or replay wall time |
+| Supported fields | Require all four record fields and validate their combination with the final state. Preserve harmless-addition compatibility; copy only supported validated fields. Full player/map/entity/transition and remaining publication-envelope schemas are separate decisions |
+
+Example of a time-expired draw:
+
+```json
+{
+  "kind": "draw",
+  "winnerPlayerId": null,
+  "reason": "time_limit",
+  "endedAtMatchTimeMs": 300000
+}
+```
+
+**Resolve once:** At the end of the fully resolved authoritative step, apply
+the Approved survivor precedence: one wins, zero draws with `no_survivors`,
+otherwise play continues until the limit, which draws with `time_limit`.
+A last-step single survivor at 300,000 ms still has `last_player_standing`;
+zero survivors at that time still have `no_survivors`. Damage and detected
+departures use the same eligibility rules, with no special host advantage,
+highest-life score, or separate inferred disconnect winner. Freeze state/time
+and stop further gameplay/publications after the Approved final publication.
+
+**Display and replay:** Apply the complete validated final state once under the
+Approved match/context/sequence policy. Show the winner's retained match nickname,
+"Draw — no survivors", or "Draw — time expired" from these codes; store codes
+and IDs, not UI sentences. Time-expired draws preserve survivors' actual lives,
+positions, and elimination flags. Results and offline replay consume the same
+record; a later lobby nickname/character change cannot rewrite the completed
+match. No score table, rankings, rewards, or new replay controls are added.
+
+Clients never infer completion from a HUD reaching zero, a private request
+result, an intermediate elimination, or connection loss. Invalid combinations
+must not partially commit a result or complete a capture; follow the Approved
+validation/recovery policy. A valid final recovery snapshot can restore live
+results without repairing a replay history gap. Capture completeness still
+requires its initial state and contiguous authoritative history, not just an
+outcome. Healthy rematches use fresh live state with `outcome: null` while
+retaining the previous completed result/replay under the Approved lifetime policy.
+
+**Reason and impact:** One canonical result prevents the server, results UI,
+and replay from disagreeing about why play ended. A fixed `kind`/reason set can
+be represented as a TypeScript discriminated union, as described in the
+[TypeScript handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions),
+with runtime validation still required. Field names and codes are project
+proposals; types do not prove gameplay or capture correctness.
+
+**Owner:** Qasim for rule outcome/shared record; Hussain for wire validation and
+final publication. **Reviewer/integration owner:** Bader for results and replay;
+all three review field/time/state consistency. **Dependencies:** Approved outcome,
+limit, time origins, publication/order/recovery, validation, and replay policies.
+Remaining complete state/transition schemas and UI integration remain pending.
+
+**Acceptance when implemented; not yet run:** Fixtures cover all three valid
+branches and invalid kind/reason/winner/time combinations, unknown/nonparticipant
+winners, and final-state mismatch. Check early winners/zero-survivor draws,
+same-step damage/departures, 300,000-ms precedence, survivors with actual lives
+on timeout, frozen clocks/bombs/late inputs, and fresh rematches. With two then
+four clients in Chrome/Firefox, verify identical results, retained names,
+duplicate/old-context final-message handling, and no locally inferred outcome.
+Offline replay must end with the same state/time/reason; missing history stays
+incomplete even when the final outcome is known.

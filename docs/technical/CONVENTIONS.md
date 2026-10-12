@@ -1,6 +1,6 @@
 # Multiplayer conventions and common formats
 
-**Decision status:** Approved conventions, shared character/map/power-up IDs, completed-request retention, and pending-request capacity below. Event registry, payload fields, and other resource limits remain Open/Proposed.
+**Decision status:** Approved conventions, shared character/map/power-up IDs, completed-request count/lifetime, and pending-request capacity below; completed-cache byte budget is Proposed. Event registry, payload fields, and other resource limits remain Open/Proposed.
 **Implementation status:** Common-envelope/value helpers implemented; session/game behavior not implemented.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
@@ -19,6 +19,7 @@ Contents:
 - [Approved request and chat identifiers](#approved-request-and-chat-identifiers)
 - [Approved request duplicate handling](#approved-request-duplicate-handling)
 - [Approved completed request-result retention](#approved-completed-request-result-retention)
+- [Completed request-cache byte budget recommendation](#completed-request-cache-byte-budget-recommendation)
 - [Approved pending request capacity](#approved-pending-request-capacity)
 - [Approved chat history and live delivery](#approved-chat-history-and-live-delivery)
 
@@ -524,8 +525,12 @@ Thirty seconds gives recent outcomes time to be retrieved; 256 records limits
 growth on active connections. Busy traffic can reach the count limit sooner,
 so this does not promise 30 seconds of result availability. These are Approved
 initial tuning values, not measured capacity. Record count alone is not a byte
-or total-memory bound: response sizes, pending-operation timeouts, rates, slow-client queues,
-and connection/room capacity remain Open and need separate limits.
+or total-memory bound: a [completed-cache byte budget is Proposed below](#completed-request-cache-byte-budget-recommendation).
+The [incoming message-rate policy is Approved](INTERFACES.md#approved-incoming-message-rate);
+outbound message sizes and pending-operation timeouts still need separate limits.
+[Server outgoing-buffer handling](INTERFACES.md#slow-client-outgoing-buffer-recommendation)
+and [connection/room capacity](INTERFACES.md#server-connection-and-room-capacity-recommendation)
+are separately Approved; implementation/traffic qualification remain pending.
 
 **Owner:** Hussain for registration/cache cleanup. **Reviewers:** Bader
 for browser outcome handling and Qasim for one gameplay execution. Coding
@@ -541,6 +546,62 @@ records, interleaved completion order, healthy-rematch retention, fresh-connecti
 reset, and unchanged movement freshness/chat allowance. Verify one bomb/chat/join
 side effect both before and after eviction. Profile retained bytes and cleanup;
 no resource or availability guarantee has been verified.
+
+### Completed request-cache byte budget recommendation
+
+**Prepared:** 2026-10-11. **Decision status:** Proposed — awaiting Bader's approval.
+**Implementation status:** Not started; accounting/eviction/integration checks pending.
+
+**Recommendation:** Add an inclusive **2 MiB (2,097,152 accounted bytes) per
+connection** ceiling to the completed request-result cache. Retain a record only
+while all three limits hold: at most 256 records, age less than 30,000 ms, and
+total accounted bytes at most 2 MiB. Preserve the Approved completion-order
+eviction, greatest-seen counter, duplicate semantics, and separate pending records.
+
+| Boundary | Proposed behavior |
+| --- | --- |
+| Accounting unit | For each completed record, charge the UTF-8 byte length of its complete serialized retained data plus 128 bytes of bookkeeping allowance. Retained data includes request ID, original normalized meaning/type/context, original outcome or no-response marker, completion time, and any other retained record fields. Count repeated content in each record even if an implementation shares a reference; do not omit request content or charge only the response |
+| Byte measurement | Measure the actual JSON serialization, including escaping, rather than JavaScript string length or the incoming request's raw length. Compute the cost once when finalizing an immutable completed record; retained content must not grow afterward without re-accounting. On Node use `Buffer.byteLength(serializedRecord, 'utf8')`; keep clock reads/accounting outside deterministic rule actions |
+| Insertion | Remove expired records first. For a candidate costing at most 2 MiB, evict oldest completed records until adding it satisfies both count and byte ceilings, then insert it. Apply admission and accounting atomically so no visible cache state exceeds either limit. At exactly 2,097,152 accounted bytes the cache fits |
+| Oversized single record | If the candidate alone exceeds 2 MiB, do not cache it and do not evict useful existing records merely to attempt insertion. Settle the original operation and preserve its authoritative outcome; response sending still follows its event/transport policy. Release its completed pending registration and retain no separate unbounded uncached-result history. Its consumed ID remains protected by the greatest-seen counter |
+| Eviction and duplicates | Subtract the stored cost on expiry/eviction and keep the greatest-seen request counter. Duplicate reads do not renew age or change eviction order. Once a record is unavailable, use the Approved `RESULT_UNAVAILABLE` behavior where feedback is supported; never execute the old ID again, and never claim eviction means the original operation failed |
+| Success and rejection | Count accepted, rejected, and no-response completed records under the same formula. Byte pressure never changes a valid bomb/join/chat outcome into a rejection, truncates the outcome, refunds an ID, or automatically retries an operation |
+| Pending and outgoing work | Do not evict unfinished operations to meet this completed-cache limit; retain their separate 32-request cap and duplicate attachment. Socket delivery buffers and other copies outside the completed cache require their own limits. Releasing a cache record is not evidence an outgoing send queue is bounded |
+| Lifetime and cleanup | Keep the byte total and records across healthy room transfers/rematches. Expiry and oldest-completion eviction use the existing monotonic clock/order. Close releases records and resets their total; a new connection starts an empty independent cache |
+
+**Example:** If retained records cost 12 KiB each including their accounting
+allowance, 170 records cost 2,088,960 bytes and fit. Adding the 171st would exceed
+2 MiB, so evict the oldest record before insertion, even though 256 records have
+not been reached. The evicted request can never place another bomb. A single
+record costing more than 2 MiB is left uncached; its first outcome remains valid.
+
+**Reason/impact:** Counting records alone does not distinguish a tiny movement
+marker from a large admission result. This adds a predictable retained-data
+budget while preserving safe duplicate handling and normal gameplay outcomes.
+Two MiB is an initial project recommendation, not measured safe capacity or a
+promise that every result stays available for 30 seconds. The 128-byte charge is
+an accounting allowance, not a precise measurement of object overhead. JavaScript
+strings/objects, indexes, temporary serialization, pending work, and socket copies
+can use additional heap; profile actual memory separately. This proposal does
+not select the still-Open server-message size or permit oversized publications.
+
+The byte-length operation follows the
+[Node 24 Buffer documentation](https://nodejs.org/download/release/v24.21.0/docs/api/buffer.html#static-method-bufferbytelengthstring-encoding).
+The 2 MiB limit, bookkeeping allowance, and cache behavior are project proposals.
+
+**Owner:** Hussain for completed-cache accounting/admission/cleanup.
+**Reviewers:** Bader for feedback and Qasim for one execution of gameplay actions.
+**Dependencies:** Bader's approval, Approved request/outcome/count/lifetime/pending
+policies, immutable normalized data, and implemented server request settlement.
+**Acceptance after approval; checks pending:** Check costs with Arabic/emoji,
+quotes/backslashes, accepted/rejected/no-response records, and exact byte boundaries.
+Test simultaneous count/byte pressure, expiry before admission, out-of-order
+completion, unchanged duplicate-read age/order, rematch retention, and close cleanup.
+An oversized candidate must leave older useful records intact, release its pending
+slot, and never execute twice; a byte-evicted bomb/chat/join must also execute once.
+Compare accounting totals to independently serialized retained records and profile
+heap/resource growth under representative four-player sessions. Review revised
+budgets if valid results routinely lose useful availability; tests have not run.
 
 <a id="pending-request-capacity-recommendation"></a>
 

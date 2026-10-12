@@ -331,8 +331,9 @@ serialization, delivery queues, recording size, and browser application cost.
 The author of [Snapshot Interpolation](https://gafferongames.com/post/snapshot_interpolation/)
 discusses independent snapshot/display schedules and their bandwidth/smoothing
 tradeoff; its UDP examples do not prescribe our WebSocket rate or transport.
-Slow-client/backpressure limits, transition buffer budgets, and overload feedback
-remain Open. Never silently coalesce away required history while labeling replay
+Server slow-client/backpressure handling has a [separately Approved policy](INTERFACES.md#slow-client-outgoing-buffer-recommendation);
+transition buffer budgets and other overload feedback remain Open.
+Never silently coalesce away required history while labeling replay
 complete; resolve those bounds before signing off publication.
 
 **Owners:** Hussain for publication/transport; Qasim for normalized rule

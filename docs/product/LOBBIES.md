@@ -309,7 +309,9 @@ the authoritative Node server continues to run every match.
 whether strangers can fill the room and which map the group plays. Automatic transfer keeps the lobby usable
 when that person leaves. Bader displays role changes and Hussain validates them;
 Qasim reviews phase/outcome boundaries so host changes never affect simulation.
-Host identity/control fields and response schemas remain Open in INTERFACES.md.
+Map/visibility control requests, setting fields, and responses were Approved by
+Bader on 2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#host-setting-request-recommendation).
+Host identity/full-room fields remain Open; controls/dispatch/integration checks pending.
 
 Planned acceptance checks, not tests already run:
 
