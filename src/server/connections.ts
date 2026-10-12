@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { WebSocket, WebSocketServer } from "ws";
 import { createPlayerConnectedMessage } from "../shared/protocol/connection.js";
-import { handleRoomRequests } from "./websocket.js";
+import { broadcastRoom, handleRoomRequests } from "./websocket.js";
 import { applyRoomDeadlines } from "./rooms.js";
 
 export type Connection = Readonly<{
@@ -20,7 +20,9 @@ export function trackConnections(
   let nextNumber = 1;
   // Maintenance also releases idle results rooms. Admissions independently
   // apply deadlines, so delayed callbacks never prolong name/seat protection.
-  const maintenance = setInterval(() => applyRoomDeadlines(nowMs()), 1000);
+  const maintenance = setInterval(() => {
+    for (const room of applyRoomDeadlines(nowMs())) broadcastRoom(room, connections);
+  }, 1000);
   maintenance.unref();
   transport.once("close", () => clearInterval(maintenance));
 

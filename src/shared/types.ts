@@ -1,8 +1,4 @@
-export type RoomPhase =
-  | "waiting"
-  | "countdown"
-  | "playing"
-  | "finished";
+export type RoomPhase = "waiting" | "countdown" | "playing" | "finished";
 
 export type Player = {
   id: string;
@@ -11,6 +7,11 @@ export type Player = {
 
 export type Room = {
   id: string;
+  code: string;
+  visibility: "public" | "private";
+  hostPlayerId: string | null;
+  // One server-process monotonic deadline: wait in waiting, start in countdown.
+  deadlineMs: number | null;
   players: Player[];
   phase: RoomPhase;
 };

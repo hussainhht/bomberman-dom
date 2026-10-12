@@ -26,13 +26,15 @@ body {
   background: var(--color-lab-steel-mid);
 }
 
-.nickname-form {
+.nickname-form,
+.waiting-lobby {
   display: grid;
   gap: 0.75rem;
 }
 
 .nickname-form input,
-.nickname-form button {
+.nickname-form button,
+.waiting-lobby button {
   padding: 0.75rem;
   border: 1px solid var(--color-lab-steel-light);
   border-radius: 0.25rem;
@@ -44,13 +46,14 @@ body {
   background: var(--color-lab-steel-dark);
 }
 
-.nickname-form button {
+.nickname-form button,
+.waiting-lobby button {
   color: var(--color-hazard-dark);
   background: var(--color-hazard-yellow);
   cursor: pointer;
 }
 
-.nickname-form :focus-visible {
+.nickname-screen :focus-visible {
   outline: 2px solid var(--color-meth-cyan);
   outline-offset: 2px;
 }
@@ -59,3 +62,7 @@ body {
   min-height: 1.5em;
   margin: 0;
 }
+
+#lobby-code { letter-spacing: 0.18em; user-select: text; }
+#lobby-players { margin: 0; padding-left: 1.5rem; }
+.waiting-lobby p { margin: 0; }

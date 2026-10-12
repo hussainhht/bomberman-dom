@@ -6,7 +6,9 @@ provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tas
 proposed owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
 shell, common-contract helpers, connection UUID assignment, and nickname-entry
 request sending, server nickname admission, and room membership updates exist;
-waiting UI/countdowns/game protocol remain pending. See the root
+public/private/code entry and a basic waiting view with admission deadlines now
+exist; full lobby scene/clock display/game protocol remain pending. See the
+[lobby admission check record](technical/LOBBY_ADMISSION_CHECKS.md). See the root
 [startup instructions](../README.md#run-the-frontend-shell).
 
 ## Document authority
@@ -69,6 +71,7 @@ contract into the same context for an unrelated change.
 | Technical | [MESSAGES.md](technical/MESSAGES.md) | Proposed payload/entity shapes and illustrative JSON fixtures |
 | Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
+| Technical | [LOBBY_ADMISSION_CHECKS.md](technical/LOBBY_ADMISSION_CHECKS.md) | Implemented entry paths, protocol/client/server coverage, verification evidence, and limits |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, proposed ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |

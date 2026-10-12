@@ -1,72 +1,263 @@
 import {
-  createActionSchema, element, form, label, input, button, p,
-  type ActionBuilder, type AppConfig,
+  createActionSchema,
+  element,
+  form,
+  label,
+  input,
+  button,
+  p,
+  type ActionBuilder,
+  type AppConfig,
 } from "Rel3c";
 import { hasNicknameText } from "../../shared/protocol/join.js";
+import { isLobbyRoomUpdateMessage } from "../../shared/protocol/room.js";
+import type { Room } from "../../shared/types.js";
 import type { JoinSendFailure, JoinSendResult } from "../network/requests.js";
 
 export type NicknameState = {
   nicknameDraft: string;
+  codeDraft: string;
   feedback: string;
+  room: Room | null;
 };
 
 const isString = (value: unknown): value is string => typeof value === "string";
-
+const isRoom = (value: unknown): value is Room => {
+  if (!value || typeof value !== "object" || !("id" in value)) return false;
+  return isLobbyRoomUpdateMessage({
+    protocolVersion: 1,
+    type: "room:update",
+    roomId: value.id,
+    payload: value as Record<string, unknown>,
+  });
+};
 const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
   editNickname: action(isString, (draft, nickname) => {
     draft.nicknameDraft = nickname;
     draft.feedback = "";
   }),
+  editCode: action(isString, (draft, code) => {
+    draft.codeDraft = code;
+    draft.feedback = "";
+  }),
   showFeedback: action(isString, (draft, feedback) => {
     draft.feedback = feedback;
   }),
+  showRoom: action(isRoom, (draft, room) => {
+    draft.room = {
+      id: room.id, code: room.code, visibility: room.visibility,
+      phase: room.phase, hostPlayerId: room.hostPlayerId, deadlineMs: room.deadlineMs,
+      players: room.players.map((player) => ({ id: player.id, nickname: player.nickname })),
+    };
+    draft.feedback = "";
+  }),
+  exitRoom: action(isString, (draft, feedback) => {
+    draft.room = null;
+    draft.feedback = feedback;
+  }),
 });
-
-const schema = createActionSchema<NicknameState>({ version: "nickname/1" })(defineActions);
+const schema = createActionSchema<NicknameState>({ version: "nickname/2" })(
+  defineActions,
+);
 
 const failures: Record<JoinSendFailure, string> = {
   empty_nickname: "Enter a nickname before joining.",
-  not_connected: "The connection is not ready. Keep your nickname and try again when connected.",
-  too_large: "This request is too large. Shorten your nickname and try again.",
-  send_failed: "The join request could not be sent. Your nickname has been kept.",
-  request_id_exhausted: "This connection cannot send more requests. Reload the page to connect again.",
+  invalid_code:
+    "Enter six letters A–Z, excluding I and O, with no spaces or digits.",
+  not_connected:
+    "The connection is not ready. Keep your inputs and try Connect before joining again.",
+  too_large: "This request is too large. Shorten your inputs and try again.",
+  send_failed:
+    "The join request could not be sent. Your inputs have been kept.",
+  request_id_exhausted:
+    "This connection cannot send more requests. Reload the page to connect again.",
 };
 
-// Returns configuration for the existing app; it creates no app or socket.
+type EntryEffects = {
+  createLobby: (nickname: string) => JoinSendResult;
+  joinByCode: (nickname: string, code: string) => JoinSendResult;
+  leave: () => void;
+  connect: () => void;
+};
+
+// Configuration for the existing app; network and clipboard effects stay in
+// callbacks, outside synchronous actions and deterministic match/replay state.
 export function createNicknameScreen(
   sendJoin: (nickname: string) => JoinSendResult,
-): AppConfig<NicknameState, ReturnType<typeof defineActions>> & { schema: typeof schema } {
+  effects?: EntryEffects,
+): AppConfig<NicknameState, ReturnType<typeof defineActions>> & {
+  schema: typeof schema;
+} {
   return {
-    initialState: { nicknameDraft: "", feedback: "" },
+    initialState: {
+      nicknameDraft: "",
+      codeDraft: "",
+      feedback: "",
+      room: null,
+    },
     schema,
-    view: (context) => element("main", { class: "nickname-screen" },
-      element("h1", "Bombing Bad"),
-      form({
-        class: "nickname-form",
-        on: {
-          submit: (event) => {
-            event.preventDefault();
-            const nickname = context.state.nicknameDraft;
-            if (!hasNicknameText(nickname)) {
-              context.actions.showFeedback(failures.empty_nickname);
-              return;
-            }
-            // Network effects run in the UI callback, never in recorded actions.
-            const result = sendJoin(nickname);
-            context.actions.showFeedback(result.ok ? "Join request sent." : failures[result.reason]);
+    view: (context) =>
+      element(
+        "main",
+        { class: "nickname-screen" },
+        element("h1", "Bombing Bad"),
+        context.when(
+          context.derive((state) => state.room === null),
+          (entry) => {
+            const submit = (mode: "quick" | "private" | "code") => {
+              const nickname = entry.state.nicknameDraft;
+              if (!hasNicknameText(nickname)) {
+                entry.actions.showFeedback(failures.empty_nickname);
+                return;
+              }
+              const result =
+                mode === "private"
+                  ? effects!.createLobby(nickname)
+                  : mode === "code"
+                    ? effects!.joinByCode(nickname, entry.state.codeDraft)
+                    : sendJoin(nickname);
+              entry.actions.showFeedback(
+                result.ok ? "Join request sent." : failures[result.reason],
+              );
+            };
+            return element("div", { class: "nickname-form" },
+              form({ class: "nickname-form", on: { submit: event => {
+                event.preventDefault();
+                submit("quick");
+              } } },
+                label({ for: "nickname" }, "What is your nickname?"),
+                input({ id: "nickname", name: "nickname", type: "text", autocomplete: "nickname",
+                  dir: "auto", value: entry.bind.nicknameDraft, "aria-describedby": "nickname-feedback",
+                  onText: value => entry.actions.editNickname(value.value) }),
+                button({ type: "submit" }, "Quick play"),
+                effects ? button({ type: "button", onClick: () => submit("private") }, "Create lobby") : null,
+              ),
+              effects ? form({ class: "nickname-form", on: { submit: event => {
+                event.preventDefault();
+                submit("code");
+              } } },
+                label({ for: "room-code" }, "Six-letter room code"),
+                input({ id: "room-code", name: "code", type: "text", autocomplete: "off",
+                  autocapitalize: "characters", spellcheck: false, value: entry.bind.codeDraft,
+                  "aria-describedby": "nickname-feedback", onText: value => entry.actions.editCode(value.value) }),
+                button({ type: "submit" }, "Join by code"),
+              ) : null,
+              effects ? button({ type: "button", onClick: () => {
+                effects.connect();
+                entry.actions.showFeedback("Connecting. Your inputs have been kept.");
+              } }, "Connect") : null,
+            );
           },
-        },
-      },
-        label({ for: "nickname" }, "What is your nickname?"),
-        input({
-          id: "nickname", name: "nickname", type: "text", autocomplete: "nickname",
-          dir: "auto", value: context.bind.nicknameDraft,
-          "aria-describedby": "nickname-feedback",
-          onText: (value) => context.actions.editNickname(value.value),
-        }),
-        button({ type: "submit" }, "Join"),
-        p({ id: "nickname-feedback", role: "status", "aria-live": "polite" }, context.bind.feedback),
+          (lobby) => {
+            let live = true;
+            lobby.onDispose(() => {
+              live = false;
+            });
+            return element(
+              "section",
+              { class: "waiting-lobby", "aria-label": "Waiting lobby" },
+              element("h2", "Lobby"),
+              p(
+                "Room code: ",
+                element("strong", { id: "lobby-code" }, lobby.derive(state => state.room!.code)),
+              ),
+              button(
+                {
+                  type: "button",
+                  onClick: () => {
+                    const code = lobby.state.room!.code;
+                    const roomId = lobby.state.room!.id;
+                    const feedback = (text: string) => {
+                      if (live && lobby.state.room?.id === roomId) lobby.actions.showFeedback(text);
+                    };
+                    if (!navigator.clipboard) {
+                      feedback("Select the room code and copy it manually.");
+                      return;
+                    }
+                    try {
+                      void navigator.clipboard.writeText(code).then(
+                        () => feedback("Code copied."),
+                        () =>
+                          feedback(
+                            "Select the room code and copy it manually.",
+                          ),
+                      );
+                    } catch {
+                      feedback("Select the room code and copy it manually.");
+                    }
+                  },
+                },
+                "Copy code",
+              ),
+              p(
+                { id: "lobby-visibility" },
+                lobby.derive((state) =>
+                  state.room!.visibility === "private"
+                    ? "Private lobby"
+                    : "Public lobby",
+                ),
+              ),
+              p(
+                { id: "lobby-count" },
+                lobby.derive(
+                  (state) => `${state.room!.players.length}/4 players`,
+                ),
+              ),
+              p(
+                { id: "lobby-phase" },
+                lobby.derive((state) => {
+                  const room = state.room!;
+                  if (room.phase === "playing")
+                    return "Admission closed. Gameplay is not implemented yet.";
+                  if (room.phase === "finished")
+                    return "Match finished. Admission closed.";
+                  if (room.phase === "countdown")
+                    return "Countdown in progress.";
+                  return room.players.length < 2
+                    ? "Waiting for another player."
+                    : "Waiting for more players.";
+                }),
+              ),
+              element(
+                "ul",
+                { id: "lobby-players" },
+                lobby.keyed(
+                  lobby.derive(state => state.room!.players),
+                  (player) => player.id,
+                  (row) =>
+                    element(
+                      "li",
+                      { dir: "auto" },
+                      row.item.nickname,
+                      row.derive((state) =>
+                        state.room!.hostPlayerId === row.value.id
+                          ? " · Host"
+                          : "",
+                      ),
+                    ),
+                ),
+              ),
+              effects
+                ? button(
+                    {
+                      type: "button",
+                      onClick: () => {
+                        effects.leave();
+                        lobby.actions.exitRoom(
+                          "Left lobby. Your inputs have been kept. Use Connect before joining again.",
+                        );
+                      },
+                    },
+                    "Leave lobby",
+                  )
+                : null,
+            );
+          },
+        ),
+        p(
+          { id: "nickname-feedback", role: "status", "aria-live": "polite" },
+          context.bind.feedback,
+        ),
       ),
-    ),
   };
 }

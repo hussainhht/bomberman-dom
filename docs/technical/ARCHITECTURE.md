@@ -5,7 +5,7 @@ Proposed folder/module ownership;
 runtime/dependency pins selected during authorized setup; Open remaining configuration/hosting.
 **Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
 configuration factory, server startup, connection UUID assignment, and nickname
-entry/sending and waiting-room admission/updates implemented; full lobby/gameplay
+entry/sending and public/private/code lobby admission/updates implemented; full lobby/gameplay
 and full-stack qualification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
@@ -477,6 +477,18 @@ client cleanup. Countdown admission/deadlines, visibility/codes/host/map setting
 gameplay reset, heartbeat, and browser/cross-machine qualification remain their
 existing tasks. No full rematch experience, R04 sign-off, or browser performance
 qualification is claimed by these checks.
+
+#### Lobby admission check
+
+**Authorization/date:** User's Public Quick play assignment, Private lobby
+creation, and Admission by room code implementation request, 2026-10-12.
+**Implementation:** Real synchronous server admission and secure live code
+allocation, reservation/name protection, initial/transfer Host, due provisional
+lobby deadlines, latest-result request retention (selected by the user), and
+Rel3c entry/waiting integration. The prior Join/Leave flow and envelope are reused.
+**Evidence and limits:** [LOBBY_ADMISSION_CHECKS.md](LOBBY_ADMISSION_CHECKS.md)
+records focused/full checks, browser scenarios, environment and remaining work.
+This does not qualify gameplay, R04, the full Los Pollos scene, or post-match UI.
 
 ## 1. Suggested folder structure
 

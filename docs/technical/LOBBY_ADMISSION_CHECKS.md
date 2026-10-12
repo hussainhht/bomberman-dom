@@ -1,0 +1,202 @@
+# Lobby admission implementation and checks
+
+**Date:** 2026-10-12. **Authorization:** User requested implementation and verification
+of Public Quick play assignment, Private lobby creation, and Admission by room code.
+**Owner:** Hussain's lobby/server track, implemented through this request.
+**Reviewers:** Bader and Qasim; team review remains pending.
+**Sources:** [LOBBIES.md](../product/LOBBIES.md),
+[GAME_RULES.md](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior),
+[POST_MATCH.md](../product/POST_MATCH.md), and
+[MESSAGES.md](MESSAGES.md#implemented-lobby-entry-paths).
+
+## Behavior and implementation boundary
+
+Before this change, `player:join` validated/normalized nicknames, selected the
+oldest waiting room or created one, acknowledged membership, and broadcast a
+room-local roster. One connection had one membership; leaving/closing cleaned
+membership and empty rooms. Server/API rematches already protected accepted
+nicknames and seats and atomically transferred eligible identities.
+
+Public/private visibility, codes and their live registry, initial/transfer Host,
+countdown admission transitions, explicit private/code requests, and a waiting
+view were missing. These are now implemented using the existing room mutation,
+WebSocket envelope, nickname helper, connection identity, and Rel3c app.
+
+- Quick play keeps `player:join`. Apply due deadlines, then choose the first
+  eligible **public** room in server Map insertion order. Waiting/countdown rooms
+  need an unreserved slot and a strictly future countdown deadline. A conflict
+  with that room's normalized nickname rejects without choosing another room.
+  When no candidate exists, create a public room and admit its first member.
+- `room:create` creates a **private** room and admits its creator as initial Host.
+  Validation precedes allocation. A failed allocation or admission leaves no
+  new room, code mapping, Host, membership, nickname claim, or room deadline.
+- `room:join` normalizes only surrounding whitespace and ASCII lowercase code
+  letters, then targets the corresponding live public/private room. Invalid,
+  missing/expired, full/reserved, playing/finished, and other-room membership
+  failures are explicit; they never invoke Quick play.
+- `room-codes.ts` uses Node `crypto.randomInt` for six independent selections from
+  `ABCDEFGHJKLMNPQRSTUVWXYZ`. Room creation checks a server-only live
+  `code -> room UUID` Map with at most 16 candidates total, including the first.
+  It never overwrites a mapping. Deletion removes it; no historical code registry
+  is retained. Rematch API creation inherits visibility and excludes the source
+  code even if its room was deleted.
+- The first admitted member hosts; departure transfers Host to the earliest
+  remaining member. Public/private status, code, phase, players, Host and deadline
+  come from the server. No visibility/map-control requests or manual Start are added.
+- Selection, deadline processing, eligibility recheck, nickname/seat insertion,
+  and timer changes run synchronously with no `await`. Socket sends follow commit.
+  A second last-slot request sees four members; a code request fails and Quick
+  play chooses another eligible public room. This applies to the selected single
+  Node process, without a database/distributed locking claim.
+- Supplied monotonic time drives provisional wait/countdown transitions. A late
+  maintenance callback catches up without extending deadlines. Countdown expiry
+  marks the room `playing` and closes admission; gameplay initialization remains
+  separate unfinished work. Departures cancel deadlines below two members.
+- Per-connection request registration retains a greatest-seen counter and only
+  the latest outcome, including rejections. This retention was explicitly chosen
+  by the user on 2026-10-12. Matching normalized duplicates replay that outcome;
+  changed meaning is rejected; evicted older IDs are stale and cannot execute.
+  Unknown additive authority fields are ignored. The 256-result/30-second
+  proposal is not adopted. Close releases the result record.
+- The existing Rel3c screen exposes Quick play, Create lobby and a separate code
+  form (including Enter). Failures preserve both drafts. On authoritative update
+  the waiting view shows code/Copy code, visibility, Host, count and roster/phase.
+  Clipboard failure leaves selectable text and reports manual copying. Leave and
+  manual Connect reuse the session lifecycle; no automatic reconnect is added.
+
+## Automated coverage
+
+[Server room tests](../../tests/server/lobbies.test.ts) cover ordering, public/private
+eligibility, full/closed phases, racing Quick play and private creation, shared
+nickname validation/uniqueness, rematch seat/name protections, deadlines, host
+transfer, code normalization, unknown/deleted/expired targets, no fallback,
+repeated membership, live uniqueness, bounded collision allocation, creation
+failure/rollback, and cleanup. The 15-collision test succeeds on candidate 16;
+16 collisions fail without candidate 17 or leaked room/member/deadline/code.
+
+[Real WebSocket tests](../../tests/server/lobby-admission.test.ts) exercise all
+three entry paths through `/ws`, server-generated identities/room UUIDs, directional
+validation/forged fields, room isolation, latest-result deduplication/rejection
+caching/stale IDs, concurrent last-slot admission, failed allocation retry, Host
+transfer/deletion, maintenance and exactly-at-deadline closure. Existing
+`player:join`, `player:joined`, `room:update`, `player:leave`, `system:error`,
+connection, nickname, rematch, and byte-limit checks remain in the suite.
+
+[Protocol tests](../../tests/contracts/lobby.test.ts) verify new request shapes,
+direction, error schemas, malformed metadata and legacy version-1 membership
+snapshot compatibility. Client request/network/state tests verify one socket and
+counter, send/byte guards, code normalization, draft retention, authoritative
+metadata, and close cleanup. Old tests that reused an ID for different intentions
+now use fresh IDs, matching the Approved duplicate policy; their original input,
+nickname, capacity and cleanup assertions are retained.
+
+## Verification record
+
+Environment: Linux, Node **24.18.0**, npm **11.16.0**, pinned Rel3c
+`c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be`, Chrome **153.0.8010.52**,
+Firefox **157.0.1**. Only Node 24.18.0 is installed; the `.nvmrc` patch
+**24.21.0** has not been qualified by these checks.
+
+Final commands/results are recorded below; browser/suite logs are local diagnostic artifacts.
+
+## Limits
+
+This completes the three admission paths, not all of C2 or R04. The provisional
+lobby timing still needs Bader's evaluator clarification. The waiting view shows
+phase rather than a numerically synchronized remaining-time clock. Full Los
+Pollos art/walking/RV, character selection, host visibility/map controls, chat,
+room revisions/clock synchronization, heartbeat, rate/room/cache-byte/outbound
+budgets, gameplay start/state, rematch protocol/UI, and replay remain pending.
+Tests use localhost; cross-machine and gameplay/performance qualification remain
+submission work. The rematch API checks do not claim a playable rematch UI.
+
+## Final checks and commands
+
+All three admission paths passed final verification on 2026-10-12.
+
+| Check | Result |
+| --- | --- |
+| Focused lobby/join/membership/rematch/contracts/client tests | 151 passed, 0 failed |
+| Full project test suite | 222 passed, 0 failed, 0 skipped |
+| TypeScript | `npm run check` passed |
+| Frontend production build | `npm run build` passed; 54 modules transformed |
+| Chrome and Firefox | All scenarios below passed through real browser inputs and `/ws` |
+| Documentation local links/anchors | Passed |
+| Whitespace/conflicts | `git diff --check` passed |
+| Formatter/linter | No formatter/linter script or configuration is present; no such check claimed |
+
+Exact verification commands (log redirection omitted where it only saved output):
+
+```sh
+npx tsx --test tests/server/lobbies.test.ts
+npx tsx --test tests/server/lobby-admission.test.ts
+npx tsx --test tests/server/lobbies.test.ts tests/server/lobby-admission.test.ts tests/server/rooms.test.ts tests/server/join.test.ts tests/server/rematch.test.ts tests/contracts/join.test.ts tests/contracts/nickname.test.ts tests/contracts/room.test.ts tests/contracts/lobby.test.ts tests/client/*.test.ts
+npm run check
+npm test
+npm run build
+git diff --check
+python3 /tmp/bombing-bad-lobby-doc-check.py
+```
+
+Browser processes and final verification command:
+
+```sh
+npm start
+npm run dev
+google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --remote-debugging-port=9227 --remote-allow-origins=http://127.0.0.1:9227 --user-data-dir=/tmp/bombing-bad-lobby-chrome about:blank
+geckodriver --host 127.0.0.1 --port 4447
+python3 /tmp/bombing-bad-lobby-browser-check.py
+```
+
+The local `/tmp` harness/logs are diagnostic artifacts, not dependencies or
+committed application code. Earlier harness runs were corrected for Vite module
+identity, viewport scrolling and Firefox native key release/clearing; final runs
+used real keyboard/button input. Both browsers passed blank input, private
+creation/Host/code, Quick play excluding private rooms, public/private code entry,
+normalized nickname conflict preserving drafts, lowercase/outer-whitespace code
+and Enter, full/invalid/unknown targets without fallback, deliberate Quick play
+retry, four-player rosters/countdown, fifth-player routing, Copy code feedback,
+Leave/Host transfer/stable code, and manual fresh-connection code rejoining.
+
+- [x] Public Quick play assignment
+- [x] Private lobby creation
+- [x] Admission by room code
+
+## Changed file manifest
+
+- [README.md](../../README.md)
+- [docs/README.md](../../docs/README.md)
+- [docs/planning/OPEN_DECISIONS.md](../../docs/planning/OPEN_DECISIONS.md)
+- [docs/planning/PROJECT_PLAN.md](../../docs/planning/PROJECT_PLAN.md)
+- [docs/product/GAME_RULES.md](../../docs/product/GAME_RULES.md)
+- [docs/product/LOBBIES.md](../../docs/product/LOBBIES.md)
+- [docs/product/POST_MATCH.md](../../docs/product/POST_MATCH.md)
+- [docs/technical/ARCHITECTURE.md](../../docs/technical/ARCHITECTURE.md)
+- [docs/technical/CONVENTIONS.md](../../docs/technical/CONVENTIONS.md)
+- [docs/technical/INTERFACES.md](../../docs/technical/INTERFACES.md)
+- [docs/technical/LOBBY_ADMISSION_CHECKS.md](../../docs/technical/LOBBY_ADMISSION_CHECKS.md)
+- [docs/technical/MESSAGES.md](../../docs/technical/MESSAGES.md)
+- [src/client/main.ts](../../src/client/main.ts)
+- [src/client/network/connection.ts](../../src/client/network/connection.ts)
+- [src/client/network/requests.ts](../../src/client/network/requests.ts)
+- [src/client/screens/nickname.ts](../../src/client/screens/nickname.ts)
+- [src/client/styles.css](../../src/client/styles.css)
+- [src/server/connections.ts](../../src/server/connections.ts)
+- [src/server/room-codes.ts](../../src/server/room-codes.ts)
+- [src/server/rooms.ts](../../src/server/rooms.ts)
+- [src/server/websocket.ts](../../src/server/websocket.ts)
+- [src/shared/protocol/connection.ts](../../src/shared/protocol/connection.ts) — formatting-only workspace change preserved
+- [src/shared/protocol/join.ts](../../src/shared/protocol/join.ts)
+- [src/shared/protocol/room.ts](../../src/shared/protocol/room.ts)
+- [src/shared/room-code.ts](../../src/shared/room-code.ts)
+- [src/shared/types.ts](../../src/shared/types.ts)
+- [tests/client/connection.test.ts](../../tests/client/connection.test.ts)
+- [tests/client/nickname.test.ts](../../tests/client/nickname.test.ts)
+- [tests/client/requests.test.ts](../../tests/client/requests.test.ts)
+- [tests/contracts/lobby.test.ts](../../tests/contracts/lobby.test.ts)
+- [tests/contracts/room.test.ts](../../tests/contracts/room.test.ts)
+- [tests/fixtures/contracts/room.json](../../tests/fixtures/contracts/room.json)
+- [tests/server/join.test.ts](../../tests/server/join.test.ts)
+- [tests/server/lobbies.test.ts](../../tests/server/lobbies.test.ts)
+- [tests/server/lobby-admission.test.ts](../../tests/server/lobby-admission.test.ts)
+- [tests/server/rooms.test.ts](../../tests/server/rooms.test.ts)

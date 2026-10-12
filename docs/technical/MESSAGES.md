@@ -9,7 +9,8 @@ the user requests below;
 other per-event/entity schemas and extra event names remain
 Proposed. Common conventions and gameplay choices are separately Approved.
 **Implementation status:** Connection identity assignment and outbound join sending
-and server nickname admission/room membership updates implemented; full lobby,
+and server nickname admission/room membership updates plus public/private/code
+entry implemented; full lobby,
 gameplay, and other event dispatch pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
@@ -125,7 +126,7 @@ is Approved; it includes the serialized envelope/context/payload, not just text 
 
 **Authorization:** User's Nickname / Join implementation request, 2026-10-12.
 **Decision status:** Approved for outbound nickname-entry sending only.
-**Implementation status:** Implemented; server join handling remains pending.
+**Implementation status:** Implemented, including server admission below.
 **Reason/impact:** Let the existing entry screen send the requested intention
 without implementing admission, rooms, or acknowledgements. The following
 existing draft shape is used with the Approved common envelope and request IDs:
@@ -166,8 +167,72 @@ the local send returned, not server admission. Tests/browser evidence live in
 [ARCHITECTURE.md](ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 The [room-membership slice](#implemented-room-membership-messages) now adds server
 nickname validation, waiting-room admission, repeated-join safety, and updates.
-General request-ID retention/deduplication and full lobby integration remain
-pending. The chat request below remains Proposed.
+Admission request-ID retention/deduplication is implemented below; full lobby
+integration remains pending. The chat request below remains Proposed.
+
+#### Implemented lobby entry paths
+
+**Authorization:** User's three lobby-admission tasks, 2026-10-12. **Status:**
+Implemented; [verification record](LOBBY_ADMISSION_CHECKS.md). These additions use
+Approved lobby behavior; they do not record team approval of unrelated schemas.
+
+| Browser request | Required payload | Admission |
+| --- | --- | --- |
+| `player:join` | `{ "nickname": "Bader" }` | Quick play: oldest eligible public room, or a new public room |
+| `room:create` | `{ "nickname": "Bader" }` | Create a private room and admit its creator |
+| `room:join` | `{ "nickname": "Bader", "code": " kqmptr " }` | Only the requested public/private room; no automatic fallback |
+
+Each uses the existing integer `protocolVersion: 1`, canonical `req_N` request
+ID, and object payload. The shared [join module](../../src/shared/protocol/join.ts)
+validates shape after common preflight. The server uses the connection UUID,
+shared nickname normalization, room-local name/seat protections and supplied-time
+waiting/countdown checks. Unknown additive player/room/host/count fields confer
+no authority. Server-only events sent by a browser are rejected.
+
+Code entry trims outer whitespace and uppercases ASCII a–z only; exactly six
+letters from `ABCDEFGHJKLMNPQRSTUVWXYZ` are required. Lookup failure is never
+Quick play. A member requesting their current code keeps the accepted name and
+membership; another code requires leaving first. Repeated Quick play/Create
+requests from an already admitted connection also keep its existing assignment.
+No nickname rename or second membership is created.
+
+All successful paths reuse `player:joined` (unchanged shape), followed by the
+existing room-local `room:update` on a new admission. The server includes these
+additive fields in its payload:
+
+```json
+{
+  "phase": "waiting",
+  "players": [{ "id": "11111111-1111-4111-8111-111111111111", "nickname": "Bader" }],
+  "code": "KQMPTR",
+  "visibility": "private",
+  "hostPlayerId": "11111111-1111-4111-8111-111111111111",
+  "deadlineMs": null
+}
+```
+
+`code` is the live six-letter code, separate from the UUID; `visibility` is
+`public`/`private`; Host is a member UUID (null only for an empty roster).
+`deadlineMs` is a finite nonnegative server-process monotonic deadline or null.
+It means waiting expiry in `waiting`, match/admission closure in `countdown`,
+and null in `playing`/`finished`. The receiver validates each extension when
+present and accepts legacy phase/players-only version-1 snapshots. The current
+waiting view requires complete metadata and receives it from the current server;
+previous field meanings/types and version remain unchanged.
+
+Failures reuse correlated `system:error`. Added codes are `INVALID_ROOM_CODE`,
+`ROOM_NOT_FOUND` (unknown/deleted/expired), `ROOM_RESERVED`, `ROOM_CLOSED`,
+`ROOM_CREATION_FAILED`, `ALREADY_JOINED`, `REQUEST_ID_REUSED`, and `STALE_REQUEST`.
+Existing nickname/message/version/full errors remain. Failed admission creates
+no membership and preserves client nickname/code drafts for a deliberate retry.
+
+Supported canonical request IDs register before event validation. The
+[user-selected latest-result retention](CONVENTIONS.md#implemented-admission-result-retention)
+returns the same outcome for a matching duplicate (normalized nickname/code,
+ignoring unknown fields); changed content/type is rejected. A newer request evicts
+that outcome; older IDs are stale and never repeat allocation/admission. Rejected
+requests consume their IDs too. Corrections use a fresh ID; the browser's existing
+counter now serves all three requests. No automatic retry is introduced.
 
 #### Proposed chat request
 
@@ -303,8 +368,9 @@ The following exact fields are implemented in
 [room.ts](../../src/shared/protocol/room.ts), with shared contract fixtures.
 
 `player:join` keeps its existing required string nickname and canonical `req_N`.
-Server content validation precedes room creation. Only waiting rooms are eligible
-in this slice; full rooms are skipped in server creation order, and a new room
+Server content validation precedes room creation. The lobby entry extension below
+now admits waiting/countdown public rooms after due deadlines; full/ineligible rooms
+are skipped in server creation order, and a new room
 uses `room_<server UUID v4>`. `addPlayer()` enforces capacity, room-local normalized
 name uniqueness, and one membership per identity. No extra player UUID is allocated.
 Unknown additive fields are ignored and grant no authority. Unsupported/unknown/
@@ -343,8 +409,8 @@ order, copied from the actual room. No sockets or gameplay fields are serialized
 
 Repeated valid joins return the existing `player:joined` assignment with the
 current request ID and keep the originally accepted nickname. They allocate no
-room/player and publish no additional mutation update. This is membership
-idempotence; the later general request cache/watermark contract is not implemented.
+room/player and publish no additional mutation update. Matching duplicate IDs
+return the latest stored outcome; changed/stale IDs are rejected as described above.
 
 Failures unicast the existing error mechanism with readable feedback:
 
@@ -368,9 +434,10 @@ Snapshots for another room or identity are ignored; close clears session data.
 **Implementation/checks:** Implemented; automated contract, server, client, and
 headless browser evidence is recorded in
 [ARCHITECTURE.md](ARCHITECTURE.md#server-join-and-room-updates-check).
-**Pending:** Full lobby UI, codes/visibility/host/reservations, countdown eligibility,
-deadlines/revisions/clock fields, request caches, heartbeat, outbound/rate/resource
-budgets, and game lifecycle. Changing a required payload type requires the
+**Pending:** Full lobby scene/controls, room revisions/clock synchronization,
+heartbeat, outbound/rate/resource budgets, and game lifecycle. Codes/visibility,
+initial/transfer Host, reservation-aware admission, supplied-time deadlines and
+latest-result retention are implemented in the lobby entry extension above. Changing a required payload type requires the
 Approved version/compatibility review. No proposed fields below are implemented
 by this membership slice.
 

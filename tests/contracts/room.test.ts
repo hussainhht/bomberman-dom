@@ -22,7 +22,7 @@ for (const [index, fixture] of fixtures.rejected.entries()) {
   });
 }
 test("serialization copies only public room membership and keeps snapshots independent", () => {
-  const room: Room = { id: "room_33333333-3333-4333-8333-333333333333", phase: "waiting", players: [
+  const room: Room = { id: "room_33333333-3333-4333-8333-333333333333", phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: "11111111-1111-4111-8111-111111111111", deadlineMs: null, players: [
     { id: "11111111-1111-4111-8111-111111111111", nickname: "بدر" },
   ] };
   const message = createRoomUpdateMessage(room);
@@ -42,7 +42,7 @@ test("rejects duplicate members, normalized duplicate names and oversized member
     Array.from({ length: 5 }, (_, index) => ({ id: `${index + 1}1111111-1111-4111-8111-111111111111`, nickname: `Name${index}` })),
   ];
   for (const players of cases) {
-    const parsed = parseCommonMessage(JSON.stringify({ protocolVersion: 1, type: "room:update", roomId: "room_33333333-3333-4333-8333-333333333333", payload: { phase: "waiting", players } }));
+    const parsed = parseCommonMessage(JSON.stringify({ protocolVersion: 1, type: "room:update", roomId: "room_33333333-3333-4333-8333-333333333333", payload: { phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: first.id, deadlineMs: null, players } }));
     assert.ok(parsed.ok);
     assert.equal(isRoomUpdateMessage(parsed.message), false);
   }

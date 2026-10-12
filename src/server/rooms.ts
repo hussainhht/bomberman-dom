@@ -1,11 +1,33 @@
 import type { Player, Room } from "../shared/types.js";
 import { MAX_PLAYERS } from "../shared/constants.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
+import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
+import type { ErrorCode } from "../shared/protocol/room.js";
+import { generateRoomCode } from "./room-codes.js";
 
 const RESULTS_LIFETIME_MS = 60_000;
+const WAIT_MS = 20_000;
+const COUNTDOWN_MS = 10_000;
+
+export class AdmissionError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+type CreationOptions = {
+  visibility?: Room["visibility"];
+  candidate?: () => string;
+  excludedCode?: string;
+};
 
 type Rematch = {
   sourceRoomId: string;
+  sourceCode: string;
+  visibility: Room["visibility"];
   deadlineMs: number;
   reservationsExpired: boolean;
   // Accepted server roster entries, never nickname text supplied by a returnee.
@@ -22,21 +44,50 @@ type RoomState = {
 // Membership and the room-owned reservation are the only nickname owners.
 // Lifecycle metadata stays server-only and never changes the wire Room shape.
 const rooms = new Map<string, RoomState>();
+const roomCodes = new Map<string, string>();
 
-export function createRoom(id: string): Room {
+export function createRoom(id: string, options: CreationOptions = {}): Room {
   if (rooms.has(id)) {
     throw new Error("Room already exists");
   }
 
+  let code: string | undefined;
+  for (let attempt = 0; attempt < 16; attempt++) {
+    const candidate = (options.candidate ?? generateRoomCode)();
+    if (!isRoomCode(candidate))
+      throw new AdmissionError(
+        "ROOM_CREATION_FAILED",
+        "Unable to create a lobby. Please try again.",
+      );
+    if (!roomCodes.has(candidate) && candidate !== options.excludedCode) {
+      code = candidate;
+      break;
+    }
+  }
+  if (!code)
+    throw new AdmissionError(
+      "ROOM_CREATION_FAILED",
+      "Unable to allocate a lobby code. Please try again.",
+    );
   const room: Room = {
     id,
+    code,
+    visibility: options.visibility ?? "public",
+    hostPlayerId: null,
+    deadlineMs: null,
     players: [],
     phase: "waiting",
   };
 
   rooms.set(id, { room });
+  roomCodes.set(code, id);
 
   return room;
+}
+
+export function getRoomByCode(code: string): Room | undefined {
+  const id = roomCodes.get(code);
+  return id ? getRoom(id) : undefined;
 }
 
 export function getRoom(id: string): Room | undefined {
@@ -50,19 +101,42 @@ export function getRoomByPlayer(playerId: string): Room | undefined {
   return undefined;
 }
 
-// Map insertion order is the server's creation order. Only waiting rooms accept
-// admission in this slice; countdown eligibility belongs to later lobby work.
+// Map insertion order is server-owned creation order, independent of UUID text.
 export function findAvailableRoom(nowMs = 0): Room | undefined {
   applyRoomDeadlines(nowMs);
   for (const state of rooms.values()) {
     const { room } = state;
     if (
-      room.phase === "waiting" &&
+      room.visibility === "public" &&
+      accepting(room, nowMs) &&
       room.players.length + reservedPlayers(state, nowMs).length < MAX_PLAYERS
     )
       return room;
   }
   return undefined;
+}
+
+function accepting(room: Room, nowMs: number): boolean {
+  return (
+    room.phase === "waiting" ||
+    (room.phase === "countdown" &&
+      room.deadlineMs !== null &&
+      nowMs < room.deadlineMs)
+  );
+}
+
+function membershipChanged(room: Room, nowMs: number): void {
+  room.hostPlayerId = room.players[0]?.id ?? null;
+  if (room.phase !== "waiting" && room.phase !== "countdown") return;
+  if (room.players.length < 2) {
+    room.phase = "waiting";
+    room.deadlineMs = null;
+  } else if (room.phase === "waiting") {
+    if (room.players.length === MAX_PLAYERS) {
+      room.phase = "countdown";
+      room.deadlineMs = nowMs + COUNTDOWN_MS;
+    } else if (room.deadlineMs === null) room.deadlineMs = nowMs + WAIT_MS;
+  }
 }
 
 export function deleteEmptyRoom(roomId: string): void {
@@ -80,8 +154,11 @@ function reservedPlayers(state: RoomState, nowMs: number): Player[] {
 
 function checkAdmission(state: RoomState, player: Player, nowMs: number): void {
   const { room } = state;
-  if (room.phase !== "waiting")
-    throw new Error("Room is not accepting players");
+  if (!accepting(room, nowMs))
+    throw new AdmissionError(
+      "ROOM_CLOSED",
+      "Room is not accepting players: the match has started or finished.",
+    );
   const reservations = reservedPlayers(state, nowMs);
   const key = nicknameKey(player.nickname);
   if (
@@ -89,34 +166,49 @@ function checkAdmission(state: RoomState, player: Player, nowMs: number): void {
       (owner) => owner.id !== player.id && nicknameKey(owner.nickname) === key,
     )
   )
-    throw new Error("That nickname is already in use. Choose another.");
+    throw new AdmissionError(
+      "NICKNAME_TAKEN",
+      "That nickname is already in use. Choose another.",
+    );
 
   if (
-    room.players.length + reservations.filter((p) => p.id !== player.id).length >=
+    room.players.length +
+      reservations.filter((p) => p.id !== player.id).length >=
     MAX_PLAYERS
   )
-    throw new Error("Room is full");
+    throw new AdmissionError(
+      room.players.length < MAX_PLAYERS ? "ROOM_RESERVED" : "ROOM_FULL",
+      room.players.length < MAX_PLAYERS
+        ? "Room is full: remaining seats are reserved for returning players."
+        : "Room is full",
+    );
 }
 
 export function addPlayer(roomId: string, player: Player, nowMs = 0): Room {
+  const name = validateNickname(player.nickname);
+  if (!name.ok) throw new AdmissionError("INVALID_NICKNAME", name.message);
   applyRoomDeadlines(nowMs);
   const state = rooms.get(roomId);
   if (!state) throw new Error("Room not found");
   if (getRoomByPlayer(player.id)) {
     throw new Error("Player already exists");
   }
-  const name = validateNickname(player.nickname);
-  if (!name.ok) throw new Error(name.message);
   const accepted = { id: player.id, nickname: name.nickname };
   checkAdmission(state, accepted, nowMs);
   state.room.players.push(accepted);
+  membershipChanged(state.room, nowMs);
   // An ordinary fresh admission abandons any old pending return, even after
   // results expiry. The rematch operation below preserves the accepted name.
   releaseReturnEligibility(player.id);
   return state.room;
 }
 
-export function removePlayer(roomId: string, playerId: string): Room {
+export function removePlayer(
+  roomId: string,
+  playerId: string,
+  nowMs = 0,
+): Room {
+  applyRoomDeadlines(nowMs);
   const room = getRoom(roomId);
 
   if (!room) {
@@ -125,6 +217,7 @@ export function removePlayer(roomId: string, playerId: string): Room {
 
   if (room.players.some((player) => player.id === playerId)) {
     room.players = room.players.filter((player) => player.id !== playerId);
+    membershipChanged(room, nowMs);
     releaseReturnEligibility(playerId);
   }
 
@@ -140,11 +233,12 @@ function releaseReturnEligibility(playerId: string): void {
 
 // Leave/close must release pending eligibility even after results membership
 // has expired. Callers supply the authenticated connection identity.
-export function departPlayer(playerId: string): Room | undefined {
+export function departPlayer(playerId: string, nowMs = 0): Room | undefined {
+  applyRoomDeadlines(nowMs);
   const room = getRoomByPlayer(playerId);
   releaseReturnEligibility(playerId);
   if (!room) return undefined;
-  removePlayer(room.id, playerId);
+  removePlayer(room.id, playerId, nowMs);
   deleteEmptyRoom(room.id);
   return room;
 }
@@ -154,6 +248,9 @@ function dropRoom(roomId: string): void {
   if (!state) return;
   if (state.rematch) state.rematch.destinationId = undefined;
   state.room.players = [];
+  state.room.hostPlayerId = null;
+  state.room.deadlineMs = null;
+  roomCodes.delete(state.room.code);
   rooms.delete(roomId);
 }
 
@@ -166,15 +263,37 @@ export function deleteRoom(roomId: string): void {
   dropRoom(roomId);
 }
 
-export function applyRoomDeadlines(nowMs: number): void {
+export function applyRoomDeadlines(nowMs: number): Room[] {
+  const changed: Room[] = [];
   for (const [roomId, state] of rooms) {
+    const { room } = state;
+    const phase = room.phase;
+    if (
+      (room.phase === "waiting" || room.phase === "countdown") &&
+      room.deadlineMs !== null &&
+      nowMs >= room.deadlineMs
+    ) {
+      if (room.players.length < 2) membershipChanged(room, nowMs);
+      else {
+        if (room.phase === "waiting") {
+          room.phase = "countdown";
+          // A delayed maintenance callback must not extend either deadline.
+          room.deadlineMs += COUNTDOWN_MS;
+        }
+        if (nowMs >= room.deadlineMs!) {
+          room.phase = "playing";
+          room.deadlineMs = null;
+        }
+      }
+    }
+    if (room.phase !== phase) changed.push(room);
     for (const rematch of [state.finished, state.rematch]) {
       if (rematch && nowMs >= rematch.deadlineMs)
         rematch.reservationsExpired = true;
     }
-    if (state.finished && nowMs >= state.finished.deadlineMs)
-      dropRoom(roomId);
+    if (state.finished && nowMs >= state.finished.deadlineMs) dropRoom(roomId);
   }
+  return changed;
 }
 
 // Called by the authoritative outcome boundary, with supplied monotonic time.
@@ -186,8 +305,11 @@ export function finishRoom(roomId: string, nowMs: number): Room {
   if (state.finished) return state.room; // Repeated completion never extends it.
   if (state.room.phase !== "playing") throw new Error("Room is not playing");
   state.room.phase = "finished";
+  state.room.deadlineMs = null;
   state.finished = {
     sourceRoomId: roomId,
+    sourceCode: state.room.code,
+    visibility: state.room.visibility,
     deadlineMs: nowMs + RESULTS_LIFETIME_MS,
     reservationsExpired: false,
     pendingPlayers: new Map(state.room.players.map((p) => [p.id, { ...p }])),
@@ -204,6 +326,7 @@ export function joinRematch(
   playerId: string,
   nowMs: number,
   allocateRoomId: () => string,
+  options: CreationOptions = {},
 ): Room {
   applyRoomDeadlines(nowMs);
   const current = getRoomByPlayer(playerId);
@@ -219,7 +342,8 @@ export function joinRematch(
     }
   }
   const player = rematch?.pendingPlayers.get(playerId);
-  if (!rematch || !player) throw new Error("Player is not eligible for rematch");
+  if (!rematch || !player)
+    throw new Error("Player is not eligible for rematch");
   if (current && current.id !== rematch.sourceRoomId)
     throw new Error("Player already exists");
 
@@ -229,7 +353,11 @@ export function joinRematch(
   const created = !destination;
   if (!destination) {
     // Allocation failure/collision changes no membership or existing claims.
-    const room = createRoom(allocateRoomId());
+    const room = createRoom(allocateRoomId(), {
+      ...options,
+      visibility: rematch.visibility,
+      excludedCode: rematch.sourceCode,
+    });
     destination = rooms.get(room.id)!;
     destination.rematch = rematch;
     rematch.destinationId = room.id;
@@ -242,8 +370,68 @@ export function joinRematch(
   }
   if (current)
     current.players = current.players.filter((p) => p.id !== playerId);
+  if (current) membershipChanged(current, nowMs);
   destination.room.players.push({ ...player });
+  membershipChanged(destination.room, nowMs);
   rematch.pendingPlayers.delete(playerId);
   if (current) deleteEmptyRoom(current.id);
   return destination.room;
+}
+
+export type LobbyEntry =
+  | { kind: "quick" | "private" }
+  | { kind: "code"; code: string };
+
+// One synchronous selection/validation/commit boundary. No socket effects or
+// await; each later request sees the previous request's completed membership.
+export function admitLobby(
+  player: Player,
+  entry: LobbyEntry,
+  nowMs: number,
+  allocateRoomId: () => string,
+  options: CreationOptions = {},
+): { room: Room; added: boolean } {
+  const name = validateNickname(player.nickname);
+  if (!name.ok) throw new AdmissionError("INVALID_NICKNAME", name.message);
+  const code =
+    entry.kind === "code" ? normalizeRoomCode(entry.code) : undefined;
+  if (code !== undefined && !isRoomCode(code))
+    throw new AdmissionError(
+      "INVALID_ROOM_CODE",
+      "Enter six letters A–Z, excluding I and O, with no spaces or digits.",
+    );
+  applyRoomDeadlines(nowMs);
+  const current = getRoomByPlayer(player.id);
+  if (current) {
+    if (code !== undefined && code !== current.code)
+      throw new AdmissionError(
+        "ALREADY_JOINED",
+        "Leave your current lobby before joining another code.",
+      );
+    return { room: current, added: false };
+  }
+  let room =
+    code !== undefined
+      ? getRoomByCode(code)
+      : entry.kind === "quick"
+        ? findAvailableRoom(nowMs)
+        : undefined;
+  if (code !== undefined && !room)
+    throw new AdmissionError(
+      "ROOM_NOT_FOUND",
+      "That lobby code is unknown or expired. Check the code and try again.",
+    );
+  const created = !room;
+  if (!room)
+    room = createRoom(allocateRoomId(), {
+      ...options,
+      visibility: entry.kind === "private" ? "private" : "public",
+    });
+  try {
+    addPlayer(room.id, { id: player.id, nickname: name.nickname }, nowMs);
+  } catch (error) {
+    if (created) deleteRoom(room.id);
+    throw error;
+  }
+  return { room, added: true };
 }

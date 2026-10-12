@@ -8,9 +8,62 @@ export type PlayerJoinMessage = {
   payload: { nickname: string };
 };
 
-// This slice checks only blank input; full normalization/format rules are pending.
+// Outbound blank guard; shared nickname.ts owns full authoritative validation.
 export function hasNicknameText(nickname: string): boolean {
   return nickname.trim().length > 0;
+}
+
+export type LobbyAdmissionMessage =
+  | PlayerJoinMessage
+  | {
+      protocolVersion: typeof PROTOCOL_VERSION;
+      type: "room:create";
+      requestId: string;
+      payload: { nickname: string };
+    }
+  | {
+      protocolVersion: typeof PROTOCOL_VERSION;
+      type: "room:join";
+      requestId: string;
+      payload: { nickname: string; code: string };
+    };
+
+export function createPrivateLobbyMessage(
+  nickname: string,
+  requestId: string,
+): LobbyAdmissionMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:create",
+    requestId,
+    payload: { nickname },
+  };
+}
+
+export function createJoinByCodeMessage(
+  nickname: string,
+  code: string,
+  requestId: string,
+): LobbyAdmissionMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:join",
+    requestId,
+    payload: { nickname, code },
+  };
+}
+
+export function isLobbyAdmissionRequest(
+  message: CommonMessage,
+): message is LobbyAdmissionMessage {
+  return (
+    isCounterId(message.requestId, "req") &&
+    typeof message.payload.nickname === "string" &&
+    (message.type === "player:join" ||
+      message.type === "room:create" ||
+      (message.type === "room:join" &&
+        typeof message.payload.code === "string"))
+  );
 }
 
 export function createPlayerJoinMessage(

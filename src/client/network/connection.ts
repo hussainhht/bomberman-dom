@@ -18,6 +18,14 @@ let roomId: string | undefined;
 let room: RoomUpdateMessage["payload"] | undefined;
 let requests: ReturnType<typeof createRequestSender> | undefined;
 const listeners = new Set<(message: RoomServerMessage) => void>();
+const closeListeners = new Set<() => void>();
+
+export function subscribeConnectionClose(listener: () => void): () => void {
+  closeListeners.add(listener);
+  return () => {
+    closeListeners.delete(listener);
+  };
+}
 
 export function getPlayerId(): string | undefined {
   return playerId;
@@ -41,6 +49,19 @@ export function subscribeRoomMessages(
 
 export function sendJoin(nickname: string): JoinSendResult {
   return requests?.join(nickname) ?? { ok: false, reason: "not_connected" };
+}
+export function sendCreateLobby(nickname: string): JoinSendResult {
+  return (
+    requests?.createLobby(nickname) ?? { ok: false, reason: "not_connected" }
+  );
+}
+export function sendJoinByCode(nickname: string, code: string): JoinSendResult {
+  return (
+    requests?.joinByCode(nickname, code) ?? {
+      ok: false,
+      reason: "not_connected",
+    }
+  );
 }
 
 const log = import.meta.env?.DEV
@@ -97,9 +118,17 @@ export function connect(): void {
         !message.payload.players.some((player) => player.id === playerId)
       )
         return;
-      room = structuredClone(message.payload);
+      const payload = message.payload;
+      room = {
+        phase: payload.phase,
+        players: payload.players.map(player => ({ id: player.id, nickname: player.nickname })),
+        ...(payload.code !== undefined ? { code: payload.code } : {}),
+        ...(payload.visibility !== undefined ? { visibility: payload.visibility } : {}),
+        ...(payload.hostPlayerId !== undefined ? { hostPlayerId: payload.hostPlayerId } : {}),
+        ...(payload.deadlineMs !== undefined ? { deadlineMs: payload.deadlineMs } : {}),
+      };
       log(`room:update = ${JSON.stringify(room)}`);
-      accepted = message;
+      accepted = { protocolVersion: 1, type: "room:update", roomId: message.roomId, payload: structuredClone(room) };
     } else if (isSystemErrorMessage(message)) {
       log(message.payload.message);
       accepted = message;
@@ -119,6 +148,7 @@ export function connect(): void {
       roomId = undefined;
       room = undefined;
       requests = undefined;
+      for (const listener of closeListeners) listener();
     }
   });
 }
@@ -131,4 +161,5 @@ export function disconnect(): void {
   room = undefined;
   requests = undefined;
   current?.close(1000);
+  if (current) for (const listener of closeListeners) listener();
 }

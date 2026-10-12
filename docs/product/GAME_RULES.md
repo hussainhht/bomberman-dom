@@ -26,7 +26,11 @@ See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and 
 
 **Decision status:** Provisional — selected by Bader on 2026-10-09; evaluator
 clarification required before R04 sign-off.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Supplied-time wait/countdown phase/deadline transitions
+are implemented for admission and checked independently and through sockets;
+[evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Countdown expiry closes admission
+and marks the room playing. Gameplay initialization, synchronized numeric clock
+display and full lobby integration remain pending; R04 is not signed off.
 
 The server owns room membership, phase, timer deadlines, and match start.
 Browser timers only display remaining time; they cannot start a match.
@@ -439,8 +443,10 @@ Planned acceptance checks for the approved rules; none has run yet:
 four-player capacity, repeated-join safety, and empty-waiting-room cleanup
 implemented/checked in the user-authorized 2026-10-12 slice; see
 [the check record](../technical/ARCHITECTURE.md#server-join-and-room-updates-check).
-Countdown deadlines, visibility/codes/reservations, and full lobby integration
-remain pending. The provisional lobby policy
+The later user-authorized lobby slice implements/checks public/private selection,
+codes, reserved capacity/names and due wait/countdown admission deadlines;
+[evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Full lobby/gameplay integration
+remains pending. The provisional lobby policy
 in section 1 and approved active-match departure policy in section 5 remain the
 sources for timing and forfeiture; this decision does not change either.
 

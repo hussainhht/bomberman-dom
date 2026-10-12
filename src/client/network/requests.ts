@@ -1,10 +1,15 @@
 import {
   createPlayerJoinMessage,
   hasNicknameText,
+  createPrivateLobbyMessage,
+  createJoinByCodeMessage,
+  type LobbyAdmissionMessage,
 } from "../../shared/protocol/join.js";
+import { isRoomCode, normalizeRoomCode } from "../../shared/room-code.js";
 
 export type JoinSendFailure =
   | "empty_nickname"
+  | "invalid_code"
   | "not_connected"
   | "too_large"
   | "send_failed"
@@ -23,32 +28,43 @@ type RequestTransport = {
 // this counter; replacing a socket creates a fresh adapter. No retries/queue.
 export function createRequestSender(transport: RequestTransport) {
   let nextRequest = 1;
+  const admission = (
+    nickname: string,
+    make: (id: string) => LobbyAdmissionMessage,
+  ): JoinSendResult => {
+    if (!hasNicknameText(nickname))
+      return { ok: false, reason: "empty_nickname" };
+    if (transport.readyState !== WebSocket.OPEN)
+      return { ok: false, reason: "not_connected" };
+    if (!Number.isSafeInteger(nextRequest))
+      return { ok: false, reason: "request_id_exhausted" };
 
+    const message = JSON.stringify(make(`req_${nextRequest}`));
+    // Approved inclusive 8 KiB UTF-8 client-message cap (INTERFACES.md).
+    if (new TextEncoder().encode(message).byteLength > 8192) {
+      return { ok: false, reason: "too_large" };
+    }
+
+    nextRequest += 1;
+    try {
+      transport.send(message);
+      return { ok: true };
+    } catch {
+      // A failed send is never queued/retried, and its ID is never reused.
+      return { ok: false, reason: "send_failed" };
+    }
+  };
   return {
-    join(nickname: string): JoinSendResult {
-      if (!hasNicknameText(nickname))
-        return { ok: false, reason: "empty_nickname" };
-      if (transport.readyState !== WebSocket.OPEN)
-        return { ok: false, reason: "not_connected" };
-      if (!Number.isSafeInteger(nextRequest))
-        return { ok: false, reason: "request_id_exhausted" };
-
-      const message = JSON.stringify(
-        createPlayerJoinMessage(nickname, `req_${nextRequest}`),
+    join: (nickname: string) =>
+      admission(nickname, (id) => createPlayerJoinMessage(nickname, id)),
+    createLobby: (nickname: string) =>
+      admission(nickname, (id) => createPrivateLobbyMessage(nickname, id)),
+    joinByCode(nickname: string, draft: string): JoinSendResult {
+      const code = normalizeRoomCode(draft);
+      if (!isRoomCode(code)) return { ok: false, reason: "invalid_code" };
+      return admission(nickname, (id) =>
+        createJoinByCodeMessage(nickname, code, id),
       );
-      // Approved inclusive 8 KiB UTF-8 client-message cap (INTERFACES.md).
-      if (new TextEncoder().encode(message).byteLength > 8192) {
-        return { ok: false, reason: "too_large" };
-      }
-
-      nextRequest += 1;
-      try {
-        transport.send(message);
-        return { ok: true };
-      } catch {
-        // A failed send is never queued/retried, and its ID is never reused.
-        return { ok: false, reason: "send_failed" };
-      }
     },
   };
 }

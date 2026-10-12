@@ -7,9 +7,11 @@ The game is not implemented yet. A minimal Rel3c browser shell, standalone
 common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScript
 HTTP server with in-memory room management exist. The running server attaches the
 WebSocket factory at `/ws` and the browser opens one connection, receives its
-server-generated UUID, and logs it during development. A Rel3c nickname screen
-can join an in-memory waiting room with server nickname validation and room-scoped
-membership updates. Waiting UI, countdowns, gameplay, and artwork remain pending.
+server-generated UUID, and logs it during development. A Rel3c entry screen supports public Quick play, private lobby creation, and
+joining a public/private lobby by its six-letter code. The basic waiting view shows
+the authoritative code, visibility, Host, roster/count and phase. Server admission
+processes provisional wait/countdown deadlines; gameplay, the full lobby scene,
+clock display, chat, host controls, and artwork remain pending.
 Decision approval does not mean
 implementation or verification.
 
@@ -43,7 +45,7 @@ npm run dev
 ```
 
 Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show a
-controlled nickname input, Join button, and feedback. Source edits reload through
+controlled nickname/code inputs, Quick play, Create lobby, Join by code, and feedback. Source edits reload through
 Vite; replaced app instances
 are disposed before remounting. Stop the server with Ctrl+C.
 
@@ -85,23 +87,27 @@ close removes room membership and the record and clears the browser's retained I
 browser sessions to see different IDs. The browser does not reconnect
 automatically; recovery is manual by Approved policy.
 
-With the backend running, enter a nickname and press Join (or Enter). Blank or
-whitespace-only drafts show feedback and send nothing; a nonblank draft sends
-one [`player:join` request](docs/technical/MESSAGES.md#implemented-nickname-entry-request)
-on the existing socket. The draft remains visible on validation/send failure.
-The server validates/normalizes the nickname and selects the oldest waiting room
-with a free slot, or creates one. It calls the existing `addPlayer()` with the
-connection's UUID, then sends `player:joined` followed by `room:update` to room
-members. Names are unique within the selected room; conflicts preserve the draft
-and do not reroute. Full rooms are skipped by Quick Play. Explicit `player:leave`
-and socket close remove membership, publish the remaining roster, and delete an
-empty waiting room. The nickname screen displays success/failure feedback; a
-waiting screen and timers are excluded from this slice.
+With the backend running, enter a nickname and choose **Quick play**, **Create
+lobby**, or enter a code and choose **Join by code**. Enter in the nickname form
+runs Quick play; Enter in the code form targets that code. Blank nicknames send
+nothing. Quick play keeps the existing `player:join`; private creation and code
+joining reuse the same socket/counter and the existing acknowledgement/error/update
+mechanisms. The server chooses the oldest eligible public room, or creates one.
+Private rooms stay out of Quick play. Explicit code failures keep both drafts and
+never route to another room. Nickname conflicts remain local to the selected room.
 
-Exact messages and limitations are recorded in
-[MESSAGES.md](docs/technical/MESSAGES.md#implemented-room-membership-messages);
-automated and browser evidence is in
-[ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#server-join-and-room-updates-check).
+Successful admission displays the waiting lobby's code/Copy code, visibility,
+Host, players/count and phase from `room:update`. Leave closes the session;
+**Connect** explicitly opens a fresh connection while preserving drafts. No
+automatic reconnect is added. Initial/transfer Host and due admission deadlines
+are server-owned. Countdown expiry closes admission and marks the room playing;
+the browser explains that gameplay is still pending. This is a basic waiting view,
+without the full Los Pollos scene, a synchronized numeric clock, or host controls.
+
+Exact [lobby messages](docs/technical/MESSAGES.md#implemented-lobby-entry-paths),
+[implementation/check evidence](docs/technical/LOBBY_ADMISSION_CHECKS.md), and
+remaining limits are recorded in the documentation. Existing Join/Leave and
+room-membership checks continue alongside the new lobby/code tests.
 
 The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
 several players, remove a player, inspect stored state, and reject a fifth player

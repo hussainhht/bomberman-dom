@@ -83,3 +83,32 @@ test("JSON escaping counts toward the send cap without truncating the draft", ()
   assert.equal(messages.length, 0);
   assert.equal(nickname.length, 5000);
 });
+
+test("all lobby entry paths share one socket request counter and normalize codes only", () => {
+  const { sender, messages } = fixture();
+  sender.join("  Bader  "); sender.createLobby("Qasim"); sender.joinByCode("Hussain", " kqmptr ");
+  assert.deepEqual(messages.map(message => JSON.parse(message)), [
+    createPlayerJoinMessage("  Bader  ", "req_1"),
+    { protocolVersion: 1, type: "room:create", requestId: "req_2", payload: { nickname: "Qasim" } },
+    { protocolVersion: 1, type: "room:join", requestId: "req_3", payload: { nickname: "Hussain", code: "KQMPTR" } },
+  ]);
+  for (const code of ["", "KQMITR", "KQMOTR", "ABC123", "KQM TR", "ABCDEFZ", "KQMPTR"]) {
+    assert.deepEqual(sender.joinByCode("Bader", code), { ok: false, reason: "invalid_code" });
+  }
+  assert.equal(messages.length, 3);
+  sender.createLobby("New"); assert.equal(JSON.parse(messages[3]!).requestId, "req_4");
+});
+
+test("new entry paths reuse nickname/connection/UTF-8 guards and never queue or retry", () => {
+  const { sender, transport, messages } = fixture();
+  assert.deepEqual(sender.createLobby("  "), { ok: false, reason: "empty_nickname" });
+  assert.deepEqual(sender.joinByCode("  ", "KQMPTR"), { ok: false, reason: "empty_nickname" });
+  transport.readyState = WebSocket.CLOSED;
+  assert.deepEqual(sender.createLobby("Bader"), { ok: false, reason: "not_connected" });
+  assert.deepEqual(sender.joinByCode("Bader", "KQMPTR"), { ok: false, reason: "not_connected" });
+  transport.readyState = WebSocket.OPEN;
+  assert.deepEqual(sender.createLobby("ب".repeat(5000)), { ok: false, reason: "too_large" });
+  assert.deepEqual(sender.joinByCode("ب".repeat(5000), "KQMPTR"), { ok: false, reason: "too_large" });
+  assert.equal(messages.length, 0);
+  sender.joinByCode("Bader", "KQMPTR"); assert.equal(JSON.parse(messages[0]!).requestId, "req_1");
+});

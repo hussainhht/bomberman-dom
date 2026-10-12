@@ -508,6 +508,24 @@ held-direction refresh gets a new request ID; replaying an old request cannot
 keep a character moving. Different connections may both use `req_8` safely,
 because identity comes from the connection rather than the request string.
 
+### Implemented admission result retention
+
+**User-selected scope, 2026-10-12:** Retain only the latest completed result per
+connection and reject older IDs as stale for this lobby slice. **Reason/impact:**
+Bound admission result retention without adopting the unapproved 256-result /
+30-second proposal. Matching duplicates return the original success/rejection;
+changed normalized content/type is rejected. New supported canonical IDs register
+before event validation and evict the prior result, while retaining the greatest
+seen counter. Unknown additive fields do not affect validated intention meaning.
+Closing releases the record. There is no automatic retry or time-based eviction.
+
+**Implementation/checks:** Implemented in the existing WebSocket handler for
+`player:join`, `room:create`, `room:join`, and the existing Leave dispatch;
+[wire contract](MESSAGES.md#implemented-lobby-entry-paths) and
+[verification](LOBBY_ADMISSION_CHECKS.md). Chat/movement/gameplay dispatch and their
+resource budgets remain pending. The larger retention recommendation below
+remains Proposed; this task does not approve it.
+
 ### Completed request-result retention recommendation
 
 **Prepared:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.

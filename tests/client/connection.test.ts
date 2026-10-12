@@ -49,9 +49,9 @@ test("client accepts matching join results and room updates on the existing sing
   assert.equal(getPlayerId(), playerId);
   assert.deepEqual(sendJoin("Hussain"), { ok: true });
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
-  socket.receive(createRoomUpdateMessage({ id: roomId, phase: "waiting", players: [{ id: playerId, nickname: "Hussain" }] }));
+  socket.receive(createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }));
   assert.equal(getRoomId(), roomId);
-  assert.deepEqual(getRoomState(), { phase: "waiting", players: [{ id: playerId, nickname: "Hussain" }] });
+  assert.deepEqual(getRoomState(), { phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] });
   assert.deepEqual(received.map(message => message.type), ["player:joined", "room:update"]);
   const copy = getRoomState()!;
   copy.players[0]!.nickname = "Changed";
@@ -70,8 +70,8 @@ test("client ignores malformed/foreign room data and releases membership on clos
   assert.equal(getRoomId(), undefined);
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
   for (const message of ["{", {}, { protocolVersion: 2 },
-    createRoomUpdateMessage({ id: "room_44444444-4444-4444-8444-444444444444", phase: "waiting", players: [{ id: playerId, nickname: "Hussain" }] }),
-    createRoomUpdateMessage({ id: roomId, phase: "waiting", players: [{ id: otherId, nickname: "Bader" }] })]) socket.receive(message);
+    createRoomUpdateMessage({ id: "room_44444444-4444-4444-8444-444444444444", phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }),
+    createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: otherId, nickname: "Bader" }] })]) socket.receive(message);
   assert.equal(getRoomState(), undefined);
   assert.equal(getPlayerId(), playerId);
   socket.close();
@@ -99,6 +99,29 @@ test("readable server rejection reaches a Rel3c action while retaining the nickn
   t.after(() => { unsubscribe(); app.dispose(); });
   app.actions.editNickname("<script>");
   socket.receive(createSystemErrorMessage("INVALID_NICKNAME", "Use letters or numbers.", "req_1"));
-  assert.deepEqual(app.state, { nicknameDraft: "<script>", feedback: "Use letters or numbers." });
+  assert.deepEqual(app.state, { nicknameDraft: "<script>", codeDraft: "", room: null, feedback: "Use letters or numbers." });
   assert.equal(socket.sent.length, 0);
+});
+
+test("private and code admission reuse the session socket and forward metadata/errors with drafts intact", async t => {
+  const { sendCreateLobby, sendJoinByCode, subscribeConnectionClose } = await import("../../src/client/network/connection.js");
+  const socket = fixture(t); socket.receive(createPlayerConnectedMessage(playerId));
+  let closes = 0; const offClose = subscribeConnectionClose(() => { closes++; }); t.after(offClose);
+  sendCreateLobby("Bader"); sendJoinByCode("Qasim", " kqmptr "); sendJoin("Hussain");
+  assert.deepEqual(socket.sent.map(message => JSON.parse(message).type), ["room:create", "room:join", "player:join"]);
+  assert.deepEqual(socket.sent.map(message => JSON.parse(message).requestId), ["req_1", "req_2", "req_3"]);
+  assert.equal(JSON.parse(socket.sent[1]!).payload.code, "KQMPTR");
+  assert.equal(FakeSocket.instances.length, 1);
+  socket.close(); assert.equal(closes, 1); assert.equal(getRoomState(), undefined);
+});
+
+test("unknown additive snapshot/player fields stay outside retained state and subscribers", t => {
+  const socket = fixture(t); socket.receive(createPlayerConnectedMessage(playerId));
+  socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
+  const message = createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", visibility: "private",
+    hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Bader" }] });
+  const received: RoomServerMessage[] = []; const off = subscribeRoomMessages(value => received.push(value)); t.after(off);
+  socket.receive({ ...message, payload: { ...message.payload, extra: "ignored", players: [{ ...message.payload.players[0], extra: "ignored" }] } });
+  assert.deepEqual(getRoomState(), message.payload);
+  assert.deepEqual(received, [message]);
 });

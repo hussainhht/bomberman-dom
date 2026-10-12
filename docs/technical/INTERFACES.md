@@ -3,7 +3,8 @@
 **Decision status:** Mixed; each topic marks its Approved, Proposed, or Open choices.
 **Implementation status:** Common helpers, connection identity, and Rel3c nickname
 entry/sending, server nickname admission, and room membership updates implemented;
-full lobby/gameplay integration pending.
+public/private/code admission and a basic waiting view now exist; full
+lobby/gameplay integration pending. See [admission evidence](LOBBY_ADMISSION_CHECKS.md).
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership remains Proposed.
 
 This is the contract entry point and module-boundary document. Read the topic

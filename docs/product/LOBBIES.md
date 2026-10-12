@@ -1,6 +1,6 @@
 # Lobby discovery and codes
 
-**Updated:** 2026-10-10.
+**Updated:** 2026-10-12.
 **Decision status:** Mixed — Approved entry/visibility direction by Bader on
 2026-10-10, including codes-only joining, six-letter format, and new rematch codes;
 Approved host/visibility controls, host map-choice authority, Los Pollos Hermanos
@@ -8,7 +8,10 @@ lobby, free walking/automatic RV boarding, RV departure, and map defaults/lock
 timing, deferral of public lobby lists, and manual connection recovery;
 Approved departure timing and code allocation tuning; Open lobby geometry,
 movement tuning, asset dimensions, and protocol details.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** The three admission paths, live codes, basic waiting
+view, initial/transfer Host, and supplied-time admission deadlines are implemented;
+[check record](../technical/LOBBY_ADMISSION_CHECKS.md). Full lobby scene, controls,
+clock display, chat, and gameplay integration remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 ## Approved player experience
@@ -180,11 +183,14 @@ six-letter code format, and a new code for each rematch room.
 Invite links, URL-based prefill, and Copy invite link are outside initial scope.
 This supersedes the earlier code/link entry direction and invite-link proposal.
 
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Implemented and checked for live admission and the
+server rematch API; [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Full rematch
+UI/protocol and remaining resource budgets are pending.
 **Proposed owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Server-issued room identity, nickname rules, atomic admission,
-and agreed lookup/join responses and resource limits. No application code is added
-by this recommendation.
+and lookup/join responses. The user-authorized admission schema is now
+[implemented](../technical/MESSAGES.md#implemented-lobby-entry-paths); remaining
+resource limits are Open.
 
 | Choice | Policy |
 | --- | --- |
@@ -222,7 +228,8 @@ do not retain an unbounded archive of issued codes. Server restart clears these
 in-memory rooms and their mappings. Lookup/request rate limits and payload size bounds remain separate
 resource/protocol decisions to agree before integration.
 
-Planned checks, not tests already run:
+Policy acceptance cases; implemented admission checks and remaining limits
+are recorded in [the check record](../technical/LOBBY_ADMISSION_CHECKS.md):
 
 - Public/private creation produces the same format, and every room's participants
   see the same copyable code. Lowercase/outer whitespace normalize alike.
@@ -274,7 +281,7 @@ allocation attempts and clean failure.
 **Proposed owner:** Hussain for allocation/room creation. **Reviewers:** Bader and
 Qasim; coding assignments remain Proposed. **Dependencies:** Approved code format,
 rematch/transfer policy, request duplicate handling, agreed failure schemas, and
-server setup. **Acceptance when implemented; checks pending:** Force 15 rejected
+server setup. **Acceptance cases (server admission/allocation checks passed; full post-match integration pending):** Force 15 rejected
 candidates followed by a valid 16th and verify success; force 16 rejections and
 verify failure with no 17th attempt or leaked room/member/timer. Race identical
 candidates, reject an excluded rematch code, repeat the same request, and verify
@@ -283,7 +290,9 @@ the registry and old membership/results remain correct.
 ## Approved host controls
 
 **Decision status:** Approved by Bader on 2026-10-10, including host map-choice authority.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Initial/transfer Host is implemented and checked;
+visibility/map controls and full lobby integration remain pending. See
+[admission evidence](../technical/LOBBY_ADMISSION_CHECKS.md).
 **Proposed owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Identified room membership, serialized join/leave/deadline
 operations, agreed room-update/control responses, and map-selection details in
@@ -311,7 +320,8 @@ when that person leaves. Bader displays role changes and Hussain validates them;
 Qasim reviews phase/outcome boundaries so host changes never affect simulation.
 Host identity/control fields and response schemas remain Open in INTERFACES.md.
 
-Planned acceptance checks, not tests already run:
+Host acceptance cases; initial/transfer Host is checked in the admission slice,
+while visibility/map-control and gameplay checks remain pending:
 
 - Creator/first automatic arrival becomes host; all clients agree on the role.
   Non-host, departed, and malformed requests cannot change visibility, map, or timers.

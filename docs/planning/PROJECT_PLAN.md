@@ -241,6 +241,27 @@ remain interface dependencies. Tasks and checks above are planned, not completed
 | C10 | Days 2–7 target; re-estimate added lobby art | Find or AI-generate both map sets plus Los Pollos lobby/RV environment under ASSETS.md; floor, wall, block tiles, restaurant/gathering scenery, and RV/door layering | Shared style followed; samples from maps and lobby reviewed by Day 4; files/source records target Day 7. Exact lobby/RV boxes and layout agreed before full export; boarding paths and hazards stay readable |
 | C11 | Placeholder scene by Day 4; full integration Days 8–10, subject to re-estimation | Build the Los Pollos lobby scene, authorized host map controls, and RV countdown presentation with Bader under LOBBIES.md | Owner Hussain, reviewers Bader/Qasim. Depends on implementing approved map defaults/lock and departure timing, agreeing lobby geometry/movement tuning, scene assets, room schemas, and Rel3c setup. Four clients agree on characters/destination/countdown; departure hands off to correct corner spawns; cancellation, late joins, input reset, and view cleanup pass. Free movement/automatic boarding and departure timing are Approved; geometry/tuning/schemas remain Open and implementation/checks pending |
 
+### C2 lobby admission implementation checklist
+
+**User-authorized task:** Public Quick play assignment, Private lobby creation,
+and Admission by room code, 2026-10-12. **Owner:** Hussain's lobby/server track.
+**Reviewers:** Bader and Qasim; team review pending. **Dependencies:** Existing
+connection identity/Join flow, Approved code/host/nickname/rematch policies,
+provisional admission deadlines, and the scoped schemas recorded in MESSAGES.md.
+
+- [x] Public Quick play assignment
+- [x] Private lobby creation
+- [x] Admission by room code
+
+**Observable completion:** Each path runs through the real `/ws` server and
+Rel3c client with authoritative code/visibility/Host/roster. Focused room/contract/
+client and real-socket tests pass, including capacity/deadline races, reservation
+and nickname checks, collision exhaustion/rollback, duplicates and cleanup.
+Chrome/Firefox input and waiting-view scenarios, type checking, full suite and
+build are recorded in [the evidence](../technical/LOBBY_ADMISSION_CHECKS.md).
+The rest of C2 (full scene, numeric clock, host controls, chat and other integration)
+remains pending. This checklist does not sign off Provisional timing or R04.
+
 While evaluator clarification is pending, build room transitions against the
 selected provisional policy in [docs/product/GAME_RULES.md](../product/GAME_RULES.md), keeping
 timer rules independently testable and easy to change. Connection/chat work can

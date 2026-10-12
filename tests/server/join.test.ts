@@ -86,7 +86,7 @@ test("joins through existing room mutation, retains the connection UUID and ackn
   });
   assert.deepEqual(update, {
     protocolVersion: 1, type: "room:update", roomId: joined.roomId,
-    payload: { phase: "waiting", players: [{ id: first.playerId, nickname: "Hussain" }] },
+    payload: { phase: "waiting", code: getRoom(joined.roomId)!.code, visibility: "public", hostPlayerId: first.playerId, deadlineMs: null, players: [{ id: first.playerId, nickname: "Hussain" }] },
   });
   assert.deepEqual(getRoomByPlayer(first.playerId)?.players, [{ id: first.playerId, nickname: "Hussain" }]);
   assert.equal(connections.get(first.playerId), first.connection);
@@ -127,7 +127,10 @@ test("invalid joins and unknown/wrong-direction/binary messages cannot create ro
     [JSON.stringify({ protocolVersion: 1, type: "player:leave", payload: {} }), "INVALID_MESSAGE"],
     [JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "req_0", payload: { nickname: "Bader" } }), "INVALID_MESSAGE"],
   ];
-  for (const [raw, code] of invalid) {
+  let request = 1;
+  for (let [raw, code] of invalid) {
+    // Rejections consume canonical supported IDs under Approved deduplication.
+    if (raw.includes('"requestId":"req_1"')) raw = raw.replace('"requestId":"req_1"', `"requestId":"req_${request++}"`);
     client.socket.send(raw);
     const error = await client.next();
     assert.ok(isSystemErrorMessage(error));
@@ -142,7 +145,7 @@ test("invalid joins and unknown/wrong-direction/binary messages cannot create ro
   const error = await client.next();
   assert.ok(isSystemErrorMessage(error) && error.payload.code === "INVALID_MESSAGE");
   // Bad requests preserve the healthy connection and allow correction.
-  await client.join("Bader", "req_2");
+  await client.join("Bader", `req_${request++}`);
   assert.ok(isRoomUpdateMessage(await client.next()));
 });
 
@@ -307,7 +310,7 @@ test("racing socket joins claim a normalized name once and repeated delivery pre
   const update = await winner.next();
   assert.ok(isRoomUpdateMessage(update));
   assert.equal(update.payload.players.length, 1);
-  await winner.join("bader", "req_1"); // Same operation delivered twice.
+  await winner.join(update.payload.players[0]!.nickname, "req_1"); // Same operation delivered twice.
   await winner.barrier();
   assert.equal(winner.updates().length, 1);
   assert.equal(getRoomByPlayer(winner.playerId)?.players.length, 1);
