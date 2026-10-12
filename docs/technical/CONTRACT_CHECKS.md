@@ -42,6 +42,11 @@ The [8 KiB client-message cap](INTERFACES.md#client-request-size-recommendation)
 is Approved; the isolated WebSocket factory enforces its receiver cap, while
 browser prevention and game/session integration remain pending. This common
 helper does not count UTF-8 bytes or impose a receiver limit; success does not mean a message fits the Approved size policy.
+The [incoming application-message allowance](INTERFACES.md#approved-incoming-message-rate)
+was Approved by Bader on 2026-10-11; its transport implementation and tests remain
+pending. Enforce it after the receiver size cap and before application text
+conversion, parsing, and request registration. This standalone helper does not
+enforce the allowance; a successful fixture is not evidence of rate-limit compliance.
 No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are added.
 
 [TypeScript adoption](ARCHITECTURE.md#approved-typescript-adoption) was Approved
@@ -72,15 +77,40 @@ safe sequence boundaries survive. The shared fixtures and tests record results.
 
 ## Event-schema handoff
 
+The [final match outcome contract](MESSAGES.md#final-match-outcome-recommendation)
+is Proposed. Its record fields, branch combinations, and final-state location
+await approval; rule/wire/results/replay checks remain pending.
+
+The [Leave request contract](MESSAGES.md#leave-request-recommendation) is Proposed.
+Room context, final empty success data, stale-context rejection, and normal
+closure ordering require approval; existing departure policies remain selected.
+No Leave validator, dispatch, or browser behavior is implemented by this proposal.
+
+The [host setting request contract](MESSAGES.md#host-setting-request-recommendation)
+was Approved by Bader on 2026-10-12. Setter names/fields, success data, domain codes,
+and shared setting fields are selected; validators, controls, and integration
+checks remain pending.
+
+The [chat delivery/history contract](MESSAGES.md#chat-delivery-and-history-recommendation)
+was Approved by Bader on 2026-10-12. Event fields, admission history ordering,
+acknowledgement/draft handling, and rejection codes are selected; implementing
+validators/dispatch and the listed fixtures/browser checks remains pending.
+
+The [movement/bomb request contracts](MESSAGES.md#movement-and-bomb-request-recommendation)
+were Approved by Bader on 2026-10-12. Add fixtures for their context, fields,
+feedback, and rejection cases when implementing validators/dispatch; those checks
+and live integration remain pending. Remaining snapshot/entity schemas are separate.
+
 The [browser connection/screen interfaces](INTERFACES.md#browser-connection-and-screen-interfaces-recommendation)
 were Approved by Bader on 2026-10-11; no adapter implementation is implied.
 The [request outcome response contract](MESSAGES.md#request-outcome-response-recommendation)
 was Approved by Bader on 2026-10-11, including its event names, common final-result
 fields, and protocol-error codes. Per-event success data/codes and outstanding
 schemas/resource policies remain dependencies before complete dispatch integration.
-The [lobby admission schema](MESSAGES.md#lobby-admission-request-recommendation) is
-the next Proposed contract; its modes, success data, and join-specific codes are
-not yet production validators or an implemented player flow.
+The [lobby admission schema](MESSAGES.md#lobby-admission-request-recommendation) was
+Approved by Bader on 2026-10-12. Its modes, success data, repeated-membership
+handling, and join-specific codes are selected; validators/dispatch and the
+listed admission/browser checks remain pending.
 
 The [shared-validator strategy](INTERFACES.md#message-validation-strategy-recommendation)
 is Approved by Bader on 2026-10-11: small TypeScript runtime validators and one event

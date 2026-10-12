@@ -411,6 +411,8 @@ destructibility later. Neither has a production task, assigned owner, or deadlin
 ## 10. Proposed daily coordination and review
 
 **Prepared:** 2026-10-11. **Decision status:** Proposed; Bader's approval pending.
+**Review note:** Bader postponed this decision on 2026-10-11 and asked to work
+on another open decision. Keep it unapproved; no board or review workflow adopted.
 **Implementation status:** Workflow recommendation only; no task board, issues,
 review requests, branch protection, or automation created/configured here.
 
