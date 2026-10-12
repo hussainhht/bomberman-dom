@@ -639,13 +639,18 @@ and the RV role before incorporating it into the desert layout.
 **Decision status:** Mixed — Approved unique names, room-local comparison/conflict
 handling/name claims, nickname format/editing, room chat rules, and visible
 identity without P1–P4 badges on 2026-10-10; Open remaining protocol details.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Nickname entry and the local blank check implemented;
+full nickname normalization/format/uniqueness, admission, and chat pending.
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
 This replaces the earlier badge-display decision. Room-local uniqueness, normalized comparison,
 conflict feedback, name-claim/rematch protection, and nickname format/editing are
 Approved. Room chat rules and visible player identification are Approved below;
 protocol details await decisions.
-No nickname validation, chat delivery, or browser checks have been implemented.
+The user-authorized 2026-10-12 Nickname / Join slice checks only
+`nickname.trim().length > 0` locally and sends the unchanged draft. This does not
+complete or replace the Approved format/uniqueness rules below; authoritative
+validation belongs to the next Server Join Handling task. Chat remains pending.
+See the [entry/send check record](../technical/ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 This proposal keeps the approved UUID identity and automatic room assignment;
 it does not settle reconnect identity, transport limits, or results-room lifetime.
 

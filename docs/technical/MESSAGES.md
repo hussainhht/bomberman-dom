@@ -1,14 +1,16 @@
-# Connection assignment and proposed messages
+# Connection, nickname entry, and proposed messages
 
-**Decision status:** Mixed — connection identity assignment is authorized by the
-user request below; other per-event/entity schemas and extra event names remain
+**Decision status:** Mixed — connection identity assignment and the outbound
+nickname-entry request are authorized by the user requests below;
+other per-event/entity schemas and extra event names remain
 Proposed. Common conventions and gameplay choices are separately Approved.
-**Implementation status:** Connection identity assignment implemented; joining,
-rooms, gameplay, and other event dispatch remain pending.
+**Implementation status:** Connection identity assignment and outbound join sending
+implemented; server admission, rooms, gameplay, and other event dispatch pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
-Except for the implemented connection message below, these examples explain
-candidate field shapes; they are not a ready-to-implement protocol.
+Except for the implemented connection and outbound nickname-entry messages,
+these examples explain candidate field shapes; they are not a ready-to-implement
+protocol.
 Read [CONVENTIONS.md](CONVENTIONS.md) for Approved envelope/IDs/coordinates,
 [TIMING.md](TIMING.md) for timing, and [MATCH_SYNC.md](MATCH_SYNC.md) for ordering.
 Agree required/optional fields, allowed direction/phase, unknown-field policy,
@@ -20,6 +22,7 @@ Contents:
 - [Connection identity assignment](#connection-identity-assignment)
 - [3. Browser requests](#3-browser-requests)
 - [Join and chat](#join-and-chat)
+- [Implemented nickname-entry request](#implemented-nickname-entry-request)
 - [Leaving](#leaving)
 - [Movement and placing a bomb](#movement-and-placing-a-bomb)
 - [4. Server messages for joining, waiting, and chat](#4-server-messages-for-joining-waiting-and-chat)
@@ -75,11 +78,20 @@ Each request has `protocolVersion`, `type`, `requestId`, and `payload`.
 Match commands additionally include `matchId`. The connection supplies identity
 and room membership; these are not trusted payload fields.
 The examples below use the Approved `req_N` / `chat_N` identifiers in [CONVENTIONS.md](CONVENTIONS.md);
-event-specific payload and response schemas remain Proposed/Open.
+Other event-specific payload and response schemas remain Proposed/Open.
 The separate [client size cap](INTERFACES.md#client-request-size-recommendation)
 is Approved; it includes the serialized envelope/context/payload, not just text content.
 
 ### Join and chat
+
+#### Implemented nickname-entry request
+
+**Authorization:** User's Nickname / Join implementation request, 2026-10-12.
+**Decision status:** Approved for outbound nickname-entry sending only.
+**Implementation status:** Implemented; server join handling remains pending.
+**Reason/impact:** Let the existing entry screen send the requested intention
+without implementing admission, rooms, or acknowledgements. The following
+existing draft shape is used with the Approved common envelope and request IDs:
 
 ```json
 {
@@ -89,6 +101,37 @@ is Approved; it includes the serialized envelope/context/payload, not just text 
   "payload": { "nickname": "Bader" }
 }
 ```
+
+Direction is browser-to-server over the existing open socket, from nickname
+entry before admission. Required fields are integer `protocolVersion: 1`, exact
+`type: "player:join"`, a canonical safe `req_N` request ID, and string
+`payload.nickname`. The local guard rejects only `nickname.trim().length === 0`;
+otherwise the entered string is sent unchanged for later authoritative
+normalization/format/uniqueness validation. No player/room/match ID is supplied.
+The pure [join helpers](../../src/shared/protocol/join.ts) reuse common preflight
+and ID checks; their guard is not authorization or complete nickname validation.
+Unknown additive fields may be ignored under CONVENTIONS.md; the sender creates
+only supported fields, and future receivers must copy only validated data.
+
+One [request adapter](../../src/client/network/requests.ts) belongs to the
+existing socket and owns its increasing counter. Allocate immediately before
+sending, retain the counter across repeated clicks, and reset for a fresh socket.
+Blank/closed/oversize attempts send nothing and allocate no ID; a send exception
+consumes its attempted ID and returns local feedback without retry. Enforce the
+Approved inclusive 8,192-byte UTF-8 cap on the complete serialized request,
+including JSON escaping. No outgoing queue, duplicate-request cache, reply,
+automatic reconnect, or membership change is introduced.
+
+The [Rel3c screen](../../src/client/screens/nickname.ts) uses a single form-submit
+handler for both Join and Enter, preserving the draft on validation/send failure.
+Networking stays outside deterministic actions and recorded state; success means
+the local send returned, not server admission. Tests/browser evidence live in
+[ARCHITECTURE.md](ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
+Full server nickname validation, phase/membership validation, duplicate handling,
+correlated success/rejection schemas, and room admission remain dependencies of
+the next task. The chat request and joining responses below remain Proposed.
+
+#### Proposed chat request
 
 ```json
 {

@@ -1,12 +1,9 @@
-import { createApp, element, p } from "Rel3c";
-import { connect, disconnect } from "./network/connection.js";
+import { createApp } from "Rel3c";
+import { connect, disconnect, sendJoin } from "./network/connection.js";
+import { createNicknameScreen } from "./screens/nickname.js";
+import "./styles.css";
 
-export const app = createApp({
-  view: () => element("main",
-    element("h1", "Bombing Bad"),
-    p("Game development in progress."),
-  ),
-});
+export const app = createApp(createNicknameScreen(sendJoin));
 app.mount();
 connect();
 

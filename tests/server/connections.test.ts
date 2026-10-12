@@ -8,6 +8,8 @@ import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
 import { isPlayerId, parseCommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage, type PlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
+import { createRequestSender } from "../../src/client/network/requests.js";
+import { isPlayerJoinMessage } from "../../src/shared/protocol/join.js";
 
 async function fixture(t: TestContext) {
   const server = createServer((request, response) => {
@@ -176,4 +178,24 @@ test("abrupt departure releases identity and a fresh connection gets a new UUID"
   const second = await connect();
   assert.notEqual(assignment(second).payload.playerId, oldId);
   assert.equal(connections.size, 1);
+});
+
+test("join request reaches the existing transport without changing connection identity", { timeout: 3000 }, async t => {
+  const { connect, connections, assignment } = await fixture(t);
+  const client = await connect();
+  const playerId = assignment(client).payload.playerId;
+  const connection = connections.get(playerId);
+  assert.ok(connection);
+  const received = once(connection.socket, "message");
+  assert.deepEqual(createRequestSender(client).join("Hussain"), { ok: true });
+  const [data, binary] = await received as [RawData, boolean];
+  assert.equal(binary, false);
+  const parsed = parseCommonMessage(data.toString());
+  assert.ok(parsed.ok && isPlayerJoinMessage(parsed.message));
+  assert.deepEqual(parsed.message, {
+    protocolVersion: 1, type: "player:join", requestId: "req_1", payload: { nickname: "Hussain" },
+  });
+  assert.equal(connections.get(playerId), connection);
+  assert.equal(connections.size, 1);
+  assert.deepEqual(Object.keys(connection).sort(), ["playerId", "socket"]);
 });

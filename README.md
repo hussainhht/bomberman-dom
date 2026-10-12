@@ -7,8 +7,9 @@ The game is not implemented yet. A minimal Rel3c browser shell, standalone
 common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScript
 HTTP server with in-memory room management exist. The running server attaches the
 WebSocket factory at `/ws` and the browser opens one connection, receives its
-server-generated UUID, and logs it during development. There is no joining or
-gameplay, and artwork remains pending. Decision approval does not mean
+server-generated UUID, and logs it during development. A Rel3c nickname screen
+can send a join request; server admission and gameplay remain pending, along
+with artwork. Decision approval does not mean
 implementation or verification.
 
 Start with the [documentation index and task reading map](docs/README.md).
@@ -40,8 +41,9 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/**. The minimal page imports `createApp` from `Rel3c`
-and mounts a DOM view. Source edits reload through Vite; replaced app instances
+Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show a
+controlled nickname input, Join button, and feedback. Source edits reload through
+Vite; replaced app instances
 are disposed before remounting. Stop the server with Ctrl+C.
 
 ```sh
@@ -81,6 +83,14 @@ Its registry contains `{ playerId, socket }` records separate from rooms/gamepla
 close removes the record and clears the browser's retained ID. Open two separate
 browser sessions to see different IDs. The browser does not reconnect
 automatically; recovery is manual by Approved policy.
+
+With the backend running, enter a nickname and press Join (or Enter). Blank or
+whitespace-only drafts show feedback and send nothing; a nonblank draft sends
+one [`player:join` request](docs/technical/MESSAGES.md#implemented-nickname-entry-request)
+on the existing socket. The draft remains visible on validation/send failure.
+The server currently receives transport data without admitting a player,
+acknowledging the join, or changing screens. Full authoritative nickname
+normalization/format/uniqueness checks belong to Server Join Handling.
 
 The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
 several players, remove a player, inspect stored state, and reject a fifth player

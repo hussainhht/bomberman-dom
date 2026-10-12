@@ -4,8 +4,8 @@ Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
 proposed owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
-shell, common-contract helpers, and connection UUID assignment exist; the game
-and admission/game protocol are not implemented yet. See the root
+shell, common-contract helpers, connection UUID assignment, and nickname-entry
+request sending exist; server admission/game protocol is not implemented yet. See the root
 [startup instructions](../README.md#run-the-frontend-shell).
 
 ## Document authority

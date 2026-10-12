@@ -19,11 +19,15 @@ Verified 2026-10-12 with focused contract/server tests and separate headless Chr
 and Firefox sessions; see the [check record](docs/technical/ARCHITECTURE.md#player-connection-check).
 
 ## Nickname / Join
-- [ ] Create nickname screen using Rel3c
-- [ ] Add nickname input
-- [ ] Add Join button
-- [ ] Reject empty/whitespace-only nicknames
-- [ ] Send `player:join` to the server
+- [x] Create nickname screen using Rel3c
+- [x] Add nickname input
+- [x] Add Join button
+- [x] Reject empty/whitespace-only nicknames
+- [x] Send `player:join` to the server
+
+Verified 2026-10-12 with client/contract tests, a live transport receipt test, and
+native control interaction in headless Chrome and Firefox; see the
+[check record](docs/technical/ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 
 ## Server Join Handling
 - [ ] Receive `player:join`

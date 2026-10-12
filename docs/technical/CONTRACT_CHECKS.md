@@ -3,7 +3,8 @@
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
 **Implementation status:** Common helpers and fixtures implemented; a separate
 WebSocket configuration factory has isolated transport checks. Server startup
-and connection UUID assignment now exist; admission authorization and game
+and connection UUID assignment plus outbound nickname-entry sending now exist;
+admission authorization and game
 integration remain pending.
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
@@ -16,6 +17,7 @@ integration remain pending.
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
 | [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
 | [connection.ts](../../src/shared/protocol/connection.ts), [connection.json](../../tests/fixtures/contracts/connection.json), and [connection.test.ts](../../tests/contracts/connection.test.ts) | Connection-only `player:connected` shape, using existing common preflight and UUID validation; see [its authorization/schema](MESSAGES.md#connection-identity-assignment) |
+| [join.ts](../../src/shared/protocol/join.ts), [join.json](../../tests/fixtures/contracts/join.json), and [join.test.ts](../../tests/contracts/join.test.ts) | Outbound `player:join` shape and local blank check; see [its authorization/scope](MESSAGES.md#implemented-nickname-entry-request). Full nickname/room/phase validation remains pending |
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.
@@ -91,5 +93,6 @@ client/server contract complete. Do not infer fields from Proposed MESSAGES exam
 Future schema coding owners remain Proposed: Hussain for event transport,
 Qasim for rule/entity data, Bader for client application/replay; all three review.
 Other exact schemas, extra events, and game integration are not settled by this
-preparation task. The connection-only event above implements the separate
-2026-10-12 user request; it does not complete the pending gameplay handoff.
+preparation task. The connection event and outbound nickname-entry request above
+implement separate 2026-10-12 user requests; they do not complete the pending
+admission/gameplay handoff.

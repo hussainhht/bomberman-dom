@@ -1,0 +1,61 @@
+:root {
+  /* Approved STYLE_GUIDE.md palette; layout/artwork remain placeholders. */
+  --color-lab-steel-dark: #1a1d20;
+  --color-lab-steel-mid: #2d3238;
+  --color-lab-steel-light: #485058;
+  --color-text-light: #eceff1;
+  --color-hazard-yellow: #f5c400;
+  --color-hazard-dark: #1a1a1a;
+  --color-meth-cyan: #00f0ff;
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  color: var(--color-text-light);
+  background: var(--color-lab-steel-dark);
+}
+
+.nickname-screen {
+  max-width: 26rem;
+  margin: 8vh auto;
+  padding: 1.5rem;
+  border: 1px solid var(--color-lab-steel-light);
+  border-radius: 0.5rem;
+  background: var(--color-lab-steel-mid);
+}
+
+.nickname-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.nickname-form input,
+.nickname-form button {
+  padding: 0.75rem;
+  border: 1px solid var(--color-lab-steel-light);
+  border-radius: 0.25rem;
+  font: inherit;
+}
+
+.nickname-form input {
+  color: var(--color-text-light);
+  background: var(--color-lab-steel-dark);
+}
+
+.nickname-form button {
+  color: var(--color-hazard-dark);
+  background: var(--color-hazard-yellow);
+  cursor: pointer;
+}
+
+.nickname-form :focus-visible {
+  outline: 2px solid var(--color-meth-cyan);
+  outline-offset: 2px;
+}
+
+#nickname-feedback {
+  min-height: 1.5em;
+  margin: 0;
+}

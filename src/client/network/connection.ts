@@ -1,14 +1,20 @@
 import { parseCommonMessage } from "../../shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
+import { createRequestSender, type JoinSendResult } from "./requests.js";
 
 // The page's single browser WebSocket. It is a session-owned network effect, so it
 // stays outside Rel3c state and screens; later features reuse this module instead
 // of opening their own sockets. No automatic reconnect: recovery is manual (LOBBIES.md).
 let socket: WebSocket | undefined;
 let playerId: string | undefined;
+let requests: ReturnType<typeof createRequestSender> | undefined;
 
 export function getPlayerId(): string | undefined {
   return playerId;
+}
+
+export function sendJoin(nickname: string): JoinSendResult {
+  return requests?.join(nickname) ?? { ok: false, reason: "not_connected" };
 }
 
 const log = import.meta.env.DEV
@@ -26,6 +32,7 @@ export function connect(): void {
 
   const current = new WebSocket(endpoint());
   socket = current;
+  requests = createRequestSender(current);
 
   current.addEventListener("open", () => log("connected"));
   current.addEventListener("error", () => log("connection error"));
@@ -56,6 +63,7 @@ export function connect(): void {
     if (socket === current) {
       socket = undefined;
       playerId = undefined;
+      requests = undefined;
     }
   });
 }
@@ -64,5 +72,6 @@ export function disconnect(): void {
   const current = socket;
   socket = undefined;
   playerId = undefined;
+  requests = undefined;
   current?.close(1000);
 }

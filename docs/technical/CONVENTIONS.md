@@ -1,10 +1,11 @@
 # Multiplayer conventions and common formats
 
 **Decision status:** Approved conventions and shared character/map/power-up IDs
-below; the connection-only event is authorized in MESSAGES.md, while other event
-registry/payload details and resource limits remain Open/Proposed.
+below; connection identity and outbound nickname-entry sending are authorized in
+MESSAGES.md, while other event registry/payload details and resource limits remain
+Open/Proposed.
 **Implementation status:** Common-envelope/value helpers and connection UUID
-assignment implemented; admission/game behavior pending.
+assignment and outbound join sending implemented; admission/game behavior pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). The executable subset and its limits
@@ -96,9 +97,10 @@ normalized gameplay inputs; Bader reviews client validation and replay capture.
 **Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
 message directions, setup, and acknowledgement/error definitions. Ownership
 remains proposed. Common-envelope preflight and primitive format helpers are
-implemented in src/shared/protocol/common.ts. The connection-only schema is
-implemented under [the user request](MESSAGES.md#connection-identity-assignment);
-other event schemas and live request validation remain pending. See
+implemented in src/shared/protocol/common.ts. User requests implement
+[connection identity](MESSAGES.md#connection-identity-assignment) and
+[outbound nickname entry](MESSAGES.md#implemented-nickname-entry-request);
+other event schemas and authoritative request validation remain pending. See
 [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
 
 | Choice | Approved behavior |
@@ -454,7 +456,8 @@ standard. Do not copy the guide's direct DOM/event wiring into the Rel3c app.
 ### Approved request and chat identifiers
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; transport/chat/deduplication checks pending.
+**Implementation status:** Browser request allocation implemented for outbound
+join sending; server duplicate handling, other requests, and chat remain pending.
 
 **Approved decision:** Use `req_1`, `req_2`, … for browser requests on one connection,
 and `chat_1`, `chat_2`, … for server-accepted messages in one room. Keep these

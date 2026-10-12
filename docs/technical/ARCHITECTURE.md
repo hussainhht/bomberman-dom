@@ -4,8 +4,8 @@
 Proposed folder/module ownership;
 runtime/dependency pins selected during authorized setup; Open remaining configuration/hosting.
 **Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
-configuration factory, server startup, development logging, and connection UUID
-assignment implemented; admission/gameplay and full-stack qualification pending.
+configuration factory, server startup, connection UUID assignment, and nickname
+entry/outbound sending implemented; admission/gameplay and full-stack qualification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -86,9 +86,10 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.ts` imports `createApp`, `element`, and `p` from `Rel3c`, mounts
-one declarative DOM view, and disposes it through Vite's hot-reload lifecycle.
-Gameplay/screens are separate follow-up tasks; startup adds no simulation loop.
+The initial `src/client/main.ts` shell imported `createApp`, `element`, and `p`
+from `Rel3c`, mounted one declarative DOM view, and disposed it through Vite's
+hot-reload lifecycle. The nickname-entry task below now supplies the view to
+that same app; gameplay/other screens remain follow-ups, with no simulation loop.
 
 Bader requested the newly pushed framework revision on 2026-10-10. Its package
 identifier changed from `mini-framework` to `Rel3c`; dependency/import guidance
@@ -305,6 +306,64 @@ exceptions were observed there. Server logs returned to zero open sockets after
 browser teardown. Browser tooling was temporary, with no added project dependency.
 These headless checks do not establish human UI review, cross-machine play,
 heartbeat, admission, production hosting, gameplay/replay, or performance.
+
+#### Nickname entry and outbound join check
+
+**Task:** Show a controlled nickname input and Join button, reject blank drafts,
+and send one `player:join` per submit through the existing connection.
+**Authorization:** User's Nickname / Join implementation request, 2026-10-12.
+**Reviewers:** Bader/Qasim; team review pending. **Dependencies:** Pinned public
+Rel3c input/action APIs, existing connection identity, common envelope, request ID
+and byte-limit conventions. Server Join Handling is a separate next task.
+
+[nickname.ts](../../src/client/screens/nickname.ts) returns configuration for the
+existing [main.ts](../../src/client/main.ts) app; it creates no app or socket.
+Public `input`/`value` bindings and `onText` keep `nicknameDraft` in serializable
+Rel3c state alongside a feedback string. Pure string actions update that state.
+A single framework `form.on.submit` handler prevents native navigation, reads
+the current draft, applies `trim().length > 0`, and invokes the injected network
+callback outside recorded actions. Both Join and native Enter use that handler.
+Validation/send failure keeps the draft; successful sending stays on the entry
+screen with “Join request sent.” feedback. Styling is a small CSS placeholder
+using the Approved STYLE_GUIDE.md palette.
+
+[connection.ts](../../src/client/network/connection.ts) exposes `sendJoin()` and
+owns one [request adapter](../../src/client/network/requests.ts) per existing
+socket. The adapter serializes the [documented request](MESSAGES.md#implemented-nickname-entry-request),
+allocates connection-scoped `req_N`, checks native OPEN state and whole-message
+UTF-8 bytes, and sends once. It neither generates player IDs nor opens sockets.
+Close/disconnect releases the adapter with the existing identity cleanup;
+there is no queue, retry, automatic reconnect, or send triggered by state changes.
+The server source, room API, identity records, and admission behavior are unchanged.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node 24.18.0 (available Node 24
+patch; `.nvmrc` selects 24.21.0), npm 11.16.0, pinned Rel3c and ws 8.22.0.
+`npm test` passed **101 tests**, including all 76 prior checks and 25 new checks:
+2 nickname-state, 8 mocked send-path, 14 outbound join-contract, and 1 live transport
+receipt check. `npm run check` and `npm run build` passed. Tests cover blank/tab
+drafts, normal/Arabic strings, unchanged drafts, serializable state, no effects
+from actions, one send per call, increasing/fresh request IDs, unusable/throwing
+transports, inclusive 8,191/8,192/8,193-byte boundaries and JSON escaping. The live
+test receives the request at the existing server socket and confirms unchanged
+player identity and transport-only records; it implements no admission handler.
+
+Actual native control interaction was checked with a temporary headless harness
+against `npm start` and the Vite development server:
+
+| Browser | Observed result |
+| --- | --- |
+| Chrome 153.0.8010.52 | One Rel3c screen, controlled typing, no sends for empty/spaces, draft retained, one Bader Join send, one Arabic Enter send, one Hussain Join send, original socket/UUID retained, and disconnected-send feedback with Hussain still visible |
+| Firefox 157.0.1 / geckodriver 0.37.1 | The same input/validation/click/Enter/send/draft/identity checks passed |
+
+Both browsers observed the exact version-1 `player:join` shape with `req_1`,
+`req_2`, and `req_3`. Chrome's native WebSocket frames confirmed the three sends
+on one game socket with no application exceptions. Firefox's test-only wrapper
+observed the same messages while calling the real native `send`; no production
+logging/instrumentation or browser dependency was added. The Chrome screen was
+visually inspected; server logs returned to zero open sockets after teardown.
+These are headless browser checks, not human interactive review or R02 sign-off.
+Full authoritative nickname normalization, format/uniqueness, admission,
+acknowledgements, room/lobby transitions, recovery UI, and gameplay remain pending.
 
 ## 1. Suggested folder structure
 

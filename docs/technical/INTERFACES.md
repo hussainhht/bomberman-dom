@@ -1,7 +1,8 @@
 # Interfaces between the browser, server, and game rules
 
 **Decision status:** Mixed; each topic marks its Approved, Proposed, or Open choices.
-**Implementation status:** Common-contract helpers implemented; game/transport/Rel3c integration not started.
+**Implementation status:** Common helpers, connection identity, and Rel3c nickname
+entry/outbound sending implemented; server admission and gameplay integration pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership remains Proposed.
 
 This is the contract entry point and module-boundary document. Read the topic
@@ -88,7 +89,8 @@ transport passes results through rather than inventing those rules.
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Not started; receiver/boundary/client checks pending.
+**Implementation status:** Receiver cap and outbound join send guard implemented;
+isolated transport/send boundaries checked. Other requests/admission/game checks pending.
 
 **Approved decision:** Limit each complete client-to-server application message to
 8 KiB (8,192 bytes), inclusive, before JSON parsing or request registration.
