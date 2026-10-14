@@ -2,8 +2,9 @@
 
 **Decision status:** Mixed — Approved theme/designs/sprite owners and Bader's
 supplied UI/art direction, export/animation contract, character selection,
-Los Pollos Hermanos lobby, RV departure, and desert RV scenery role;
-Proposed/Open reference, exact wall layouts, viewport, and remaining display details.
+Los Pollos Hermanos lobby, RV departure, desert RV scenery role, FHD/viewport/scaling,
+typography, and shared art-sourcing/sample workflow;
+Proposed exact wall layouts; Open source-art reference and remaining display details.
 **Implementation status:** Not started; verification pending.
 No artwork has been sourced/generated, delivered, or integrated.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
@@ -20,9 +21,10 @@ industrial neo-pixel art, shared palette, isometric DOM presentation, a 16:9
 composition with top HUD, three hearts, and the three confirmed pickups. This
 checklist tracks production and source records. Section 7 defines the approved
 export dimensions and animation set, and section 8 defines character selection.
-Character references, minimum
-viewport/scaling have a [Proposed recommendation](STYLE_GUIDE.md#viewport-and-scaling-recommendation);
-other HUD icon sizes and the RV export still need agreement.
+Character references remain Open. Follow the
+[Approved FHD target and viewport/scaling](STYLE_GUIDE.md#approved-viewport-and-scaling);
+[typography is Approved](STYLE_GUIDE.md#approved-typography-and-font-delivery).
+Other HUD icon sizes and the RV export still need agreement.
 
 ## 1. Who prepares what
 
@@ -54,6 +56,11 @@ options do not add a fifth player slot. Character selection/assignment and
 the no-duplicates policy were approved on 2026-10-10 in
 [section 8](#8-approved-character-selection). Use unique nicknames and distinct
 characters for visible identity, with a separate Host label; P1–P4 badges are removed.
+
+Use Bader's confirmed appearances above when preparing character samples and
+prompts. Do not substitute new clothing/color defaults or reopen these choices
+as a separate outfit proposal. Source images still need to be recorded; obtain
+any missing description from Bader's existing notes before generating that asset.
 
 ### Maps — Hussain
 
@@ -123,20 +130,81 @@ choices are identified below. Bader supplied the style/palette/UI direction on 2
 | --- | --- |
 | Theme | Confirmed: Breaking Bad |
 | Art style and UI direction | Bader's supplied Bombing Bad industrial neo-pixel art, isometric DOM presentation, top HUD, and 16:9 composition in STYLE_GUIDE.md |
-| Shared style reference/image pack | Choose a matching source pack or AI sample reference; corrected prompts are in STYLE_GUIDE.md |
+| Shared style reference/image pack | Actual reference remains Open; follow the [Approved shared AI reference/sample workflow](#approved-shared-art-sourcing-and-sample-review). Corrected prompts are in STYLE_GUIDE.md |
 | Palette | Supplied exact token colors in STYLE_GUIDE.md; generated/exported colors and hazard readability still need visual checks |
 | Character selection/assignment, duplicate policy, and player identity markers | Section 8 approved on 2026-10-10: automatic free-character assignment plus optional lobby/countdown selection and no room duplicates; roster and nickname/character identity with a separate Host label Approved; P1–P4 badges removed in GAME_RULES.md section 8 |
-| Remaining outfit details and character references | To agree without replacing the confirmed appearances |
+| Character appearances and source references | Use [Bader's confirmed appearances](#characters--bader); record actual source references and obtain any missing description from his existing notes before generating that asset |
 | Shared map rules and distinct layout direction | Approved on 2026-10-10 in GAME_RULES.md section 7; grid size is separate from tile pixel/source size |
 | Exact wall layouts, map use, decoration, and RV display/export | GAME_RULES.md section 9 records Approved host map choice/defaults/countdown-start lock and outside-grid non-interactive RV scenery. Exact walls are Proposed; RV display placement/export and other decoration remain Open; preserve approved starting areas |
-| Tile display size, source resolution, scale, and character size within a tile | Section 7's frame sizes and ground anchors approved on 2026-10-10; minimum viewport/scaling have a [Proposed fit policy](STYLE_GUIDE.md#viewport-and-scaling-recommendation); other HUD icon sizes and RV dimensions remain Open |
+| Tile display size, source resolution, scale, and character size within a tile | Section 7's frame sizes and ground anchors approved on 2026-10-10; [FHD target and viewport/scaling are Approved on 2026-10-11](STYLE_GUIDE.md#approved-viewport-and-scaling); other HUD icon sizes and RV dimensions remain Open |
 | Transparency, file formats, naming, sprite-sheet layout, and animation timing | [Section 7's export/animation contract](#7-approved-export-and-animation-contract) approved on 2026-10-10; preparation and browser checks pending |
 | Required character directions/states and bomb/explosion frames | Approved in section 7: four logical directions, static idle, two-frame walk, static bombs/pickups, and two-frame flame cells |
 
-Use one matching asset pack or shared AI style reference where practical. Test
-samples together in the actual arena before preparing all frames. Transparent
+Follow the Approved shared AI reference/sample workflow below, with matching
+licensed downloads as fallback. Test samples together in the actual arena before
+preparing all frames. Transparent
 sprites must align with their cells; floor tiles may have opaque backgrounds.
 Map decoration must preserve clear walls, blocks, escape paths, and hazards.
+
+<a id="shared-art-sourcing-and-sample-review-recommendation"></a>
+
+### Approved shared art sourcing and sample review
+
+**Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
+**Implementation status:** Not started; no reference image, generated samples, or browser review exists.
+
+**Approved decision:** Use AI generation as the primary sprite-source workflow,
+guided by one shared reference image and STYLE_GUIDE.md. Review a small sample set
+from all three owners before producing full character sheets and map/item sets.
+Free downloaded assets remain a fallback only when their licensed samples pass
+the same visual/export checks; do not mix independent styles without review.
+No manual drawing is added. This selects a sourcing/review process; it does not
+approve a particular image, tool version, or finished asset. Character samples
+must follow Bader's confirmed appearances in section 2.
+
+1. Bader coordinates candidate reference imagery using the Approved industrial
+   neo-pixel brief, exact palette, 2:1 isometric environment, and top-left light.
+   Store one accepted reference image/contact sheet with its source outputs and
+   prompts. The reference guides appearance; written export/rule contracts still
+   govern dimensions, anchors, animations, and gameplay effects.
+2. Keep the existing split: Bader supplies one Walter idle/walk sample; Qasim
+   supplies a bomb, flame, all three required pickup appearances, portrait-frame/
+   heart samples; Hussain supplies floor/wall/block samples from both map settings.
+   A Los Pollos/RV style sample can join review, with placeholders for still-Open
+   layout/export bounds. Sample review does not adopt the postponed wall grids.
+3. Use the same generation tool/model and shared reference where available,
+   with one recorded base prompt and asset-specific additions. Record actual
+   tool/version/settings/seed when exposed; mark unavailable metadata honestly.
+   Prepare exports to the Approved boxes/anchors and verify alpha, framing, and
+   palette. A matching prompt alone does not guarantee valid or matching sprites.
+4. Compare samples together in a small Rel3c DOM scene at FHD first, then the
+   reference/minimum scales. Check outline weight, lighting, relative player/tile
+   size, hazard visibility, palette, and sprite alignment. All three review their
+   groups; Bader accepts the shared reference after that review and records its
+   exact file/version in this document. Keep coding on placeholders while art
+   samples are prepared or revised.
+5. Use that accepted reference for full production. Recheck a new tool/model,
+   reference revision, or downloaded pack against the sample scene before adopting
+   it. Keep prior source records and update the shared record so owners know which
+   reference applies; do not silently change the visual target midway through work.
+
+**Reason/impact:** One shared reference and early mixed-asset review reduce the
+chance that individually attractive sprites disagree when combined. AI is the
+Approved primary path for the custom roster/theme, not a guarantee of quality,
+cost, or schedule. Exact reference imagery, HUD/RV bounds, and
+production results remain unresolved until their separate selections/checks.
+
+**Owner:** Bader coordinates reference selection and the sample scene; each
+Approved sprite owner prepares their existing group. **Reviewers:** All three.
+**Dependencies:** Approved style/palette, exports/anchors, font/viewport policies,
+source recording, available generation tools, and the public Rel3c lifecycle.
+**Milestone target:** Existing Days 2–3 candidates and Day 4 sample gate; actual
+dates/capacity remain Open. No fourth artist or new bonus artwork is assigned.
+**Acceptance when implemented; checks pending:** One versioned shared reference,
+source/prompt/license records for every sample, all three owners' samples passing
+the existing section 7 checks together at the required scales, and an explicit
+review result before full-set production. Record mismatches and revisions; a
+style reference by itself is not delivered assets or measured game performance.
 
 ## 4. Deliverables and dates
 
@@ -161,6 +229,7 @@ until the team records kickoff and available hours. Use placeholders for coding.
 | Explosion cells | Qasim | Approved two-frame diamond sprite covers each hazardous cell and clearly shows danger; no separate ray/end sheets initially | Not started |
 | Bomb with small meth piece, blue meth, chili powder meth | Qasim | Bomb-capacity, speed, and flame-range pickups match their confirmed appearances and are distinguishable at game display size | Not started |
 | Life markers and interface icons | Qasim | Exactly three heart slots, Bombing Bad HUD/button/logo/portrait frames, and icons match STYLE_GUIDE.md and remain clear in required screens | Not started |
+| Approved UI fonts | Bader; Hussain/Qasim review | Prepare the selected fonts and source/license records under STYLE_GUIDE.md's typography contract; Latin/Arabic/mixed text, timer, same-origin loading/fallback, and layout reviewed at Approved scales | Not started |
 
 Decoration and extra animation are optional polish after required images work.
 The roster now contains five characters and artwork covers two combat settings
@@ -226,11 +295,12 @@ Frames have fixed boxes; do not trim each pose independently or rotate/mirror
 asymmetric characters to fabricate directions.
 
 At nominal scale, one source pixel maps to one CSS pixel and floor tiles are
-64 × 32. Apply the same display scale to the whole arena: prefer integer upscales
-with pixelated image rendering. The [Proposed viewport/fit policy](STYLE_GUIDE.md#viewport-and-scaling-recommendation)
-would permit fractional fit, including a 0.8× minimum target, subject to actual
-readability/alignment review. Approval and device-pixel-ratio/browser checks remain
-pending; do not claim untested fractional-scale readability or crop the arena.
+64 × 32. Apply the same display scale to the whole stage with pixelated image
+rendering. The [Approved viewport/fit policy](STYLE_GUIDE.md#approved-viewport-and-scaling)
+permits fractional fit, including 0.8× at the minimum and 1.5× at FHD content size;
+it supersedes the earlier integer-upscale preference. Actual readability/alignment
+and device-pixel-ratio/browser checks remain pending; do not claim untested
+fractional-scale readability or crop the arena.
 
 An **anchor** is a pixel offset from a frame's upper-left to the point that lands
 on the entity's projected ground position. Player anchors are between the feet;
@@ -356,8 +426,9 @@ setting, a bomb, flame, all three pickups, portrait, and hearts together. Check:
   in four projected directions and still recognizes the character's approved outfit.
 - Walls/characters do not hide flames, bombs, pickups, or escape routes. Body
   collision does not change with frame, portrait, padding, or sprite height.
-- Atlas frames do not bleed into neighbors. Native scale and intended integer
-  scales stay crisp in Chrome/Firefox at the selected viewport/device conditions.
+- Atlas frames do not bleed into neighbors. Review native scale and the Approved
+  uniform-fit scales, including fractional FHD/minimum targets, in Chrome/Firefox
+  at the selected viewport/device conditions; do not assume perfect pixel alignment.
 - Live and replay share anchors and visual timing; pause/restart/exit do not
   leave animation drivers or old images/subscriptions active.
 - Then profile four-player DOM play with explosions/chat and replay. Measure
@@ -365,8 +436,8 @@ setting, a bomb, flame, all three pickups, portrait, and hearts together. Check:
   alone does not establish the 60 FPS/no-frame-drop requirement.
 
 No checks above have run. Approval establishes the production contract, not
-delivered artwork or measured performance. Minimum viewport/scaling are Proposed
-in STYLE_GUIDE.md; other HUD icon sizes, fonts, and RV export remain Open. Character selection is Approved
+delivered artwork or measured performance. FHD/viewport/scaling are separately Approved
+in STYLE_GUIDE.md; typography is Approved, other HUD icon sizes and RV export remain Open. Character selection is Approved
 in section 8; map choice/defaults/lock and the RV scenery role are Approved in
 GAME_RULES.md section 9; exact wall layouts remain Proposed in section 11.
 
@@ -386,12 +457,12 @@ Distinct silhouettes complement unique nicknames. Five
 characters for at most four players leave a free alternative even in a full room;
 there is no need for a separate readiness step or forced character swap.
 
-**Proposed implementation owners:** Hussain handles room assignment/validation;
+**Implementation owners:** Hussain handles room assignment/validation;
 Bader handles the lobby chooser, portraits, live view, and replay mapping.
 **Reviewers:** Qasim and both implementation owners. **Dependencies:** The
 approved roster/export contract, room admission and transition rules, and agreed
 shared catalog IDs, request/response schemas, and Rel3c public bindings. Coding
-ownership and wire details remain proposed/open.
+ownership is Approved; wire details remain Proposed/Open.
 
 ### Joining and choosing
 

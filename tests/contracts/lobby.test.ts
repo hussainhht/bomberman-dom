@@ -31,7 +31,7 @@ test("room-update metadata rejects invalid code/visibility/Host/deadline and nev
 });
 
 test("lobby error codes remain directionally validated correlated system:error messages", () => {
-  for (const code of ["ROOM_RESERVED", "ROOM_CLOSED", "ROOM_NOT_FOUND", "INVALID_ROOM_CODE", "ROOM_CREATION_FAILED", "ALREADY_JOINED", "REQUEST_ID_REUSED", "STALE_REQUEST"] as const) {
+  for (const code of ["ROOM_RESERVED", "ROOM_CLOSED", "ROOM_NOT_FOUND", "INVALID_ROOM_CODE", "ROOM_CREATION_FAILED", "ALREADY_JOINED", "REQUEST_ID_CONFLICT", "RESULT_UNAVAILABLE"] as const) {
     const message = createSystemErrorMessage(code, "Readable feedback", "req_1");
     assert.ok(isSystemErrorMessage(parse(message))); assert.equal(isLobbyAdmissionRequest(parse(message)), false);
   }

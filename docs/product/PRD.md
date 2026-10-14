@@ -92,8 +92,9 @@ Select matching references for the confirmed characters/maps before producing
 final sprites, using free assets or consistent AI generation. Bader approved the
 [export/animation contract](../art/ASSETS.md#7-approved-export-and-animation-contract)
 on 2026-10-10: alpha PNGs, frame dimensions/anchors, sheet order, and initial
-frame timing. [Minimum viewport/scaling](../art/STYLE_GUIDE.md#viewport-and-scaling-recommendation)
-are Proposed; fonts, other HUD icon sizes, and RV dimensions remain Open. Artwork
+frame timing. [FHD target and viewport/scaling](../art/STYLE_GUIDE.md#approved-viewport-and-scaling)
+are Approved on 2026-10-11; [typography is Approved](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery),
+other HUD icon sizes and RV dimensions remain Open. Artwork
 preparation and browser checks are pending.
 
 Use [docs/art/ASSETS.md](../art/ASSETS.md) for the shared checklist, visual decisions,
@@ -122,7 +123,7 @@ random blocks, and safe corner
 starts. Power-up appearances retain the assignment's required effects.
 
 Follow ASSETS.md section 7 for export sizes/anchors, transparency, file naming,
-frame layout, and animation timing. Agree viewport/scaling and review samples
+frame layout, and animation timing. Follow Approved viewport/scaling and review samples
 before full production. Use DOM images or CSS
 backgrounds/sprite sheets through Rel3c; canvas and WebGL remain excluded.
 Visual animation does not determine collision or authoritative damage timing.
@@ -133,7 +134,8 @@ the actual arena before producing the complete set. Players, obstacles, dangerou
 cells, and power-ups must remain distinguishable at the intended display size.
 Track source links, licenses, and required attribution for downloaded assets.
 For AI-generated assets, retain the tool/prompt and original generated files.
-Prefer a matching asset pack or shared AI style reference. Check transparent
+Follow the [Approved shared AI reference/sample workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review),
+with matching licensed downloads as fallback. Check transparent
 backgrounds, resolution, framing, and consistent animation states before integration.
 
 Sprite work includes the shared style agreement, finding/downloading or AI generation, file
@@ -257,7 +259,7 @@ protocol/scheduling details remain pending decisions.
 | Lobby discovery and codes | Every lobby shows a six-letter code; Quick play/Create lobby/Join by code/Copy code support public/private rooms; host controls visibility/map choice and transfers on departure; new code per rematch; invite links and searchable/browsable public room lists deferred; see [LOBBIES.md](LOBBIES.md) | Codes-only scope, code policy, host controls, and public-list deferral Approved on 2026-10-10; map defaults/lock and [16-candidate allocation limit/clean failure](LOBBIES.md#approved-code-allocation-tuning) Approved; protocol, implementation, and checks pending |
 | Post-match flow | Shared rematch lobby retains the group; transition/reset preserves session identity and replay; Leave returns to prefilled nickname entry; delete finished server rooms after 60 seconds/when empty while retaining local results/replay; see [POST_MATCH.md](POST_MATCH.md) | Shared rematch, transition/reset, replay, Leave, and finished-room cleanup/integration Approved; protocol details Open; lobby timing remains Provisional |
 | Rejoining and connection recovery | Use explicit manual rejoining with nickname/code drafts retained, normal admission/new UUIDs, and deferred automatic reconnection/session restoration; see [LOBBIES.md](LOBBIES.md#approved-connection-recovery). Completed results/replay remain local; no active-match reconnect | Manual recovery, results fallback, fresh-manual-join identity, and active-match restriction Approved by Bader on 2026-10-10; heartbeat/detection also Approved; remaining schemas Open; implementation/checks pending |
-| Theme and design | Breaking Bad; Bombing Bad working title, industrial neo-pixel palette/UI, isometric DOM presentation, and 16:9/top-HUD direction in [STYLE_GUIDE.md](../art/STYLE_GUIDE.md); initial export/animation contract in ASSETS.md section 7 | Visual direction and export/animation contract Approved on 2026-10-10; final reference, viewport/scaling, remaining HUD/RV sizes, fonts, and visual/performance checks pending |
+| Theme and design | Breaking Bad; Bombing Bad working title, industrial neo-pixel palette/UI, isometric DOM presentation, and 16:9/top-HUD direction in [STYLE_GUIDE.md](../art/STYLE_GUIDE.md); initial export/animation contract in ASSETS.md section 7 | Visual direction and export/animation contract Approved on 2026-10-10; FHD target/viewport/scaling, typography, and shared art-sourcing/sample workflow Approved on 2026-10-11. Use Bader's confirmed character appearances; actual source-art reference, remaining HUD/RV sizes, font/artwork files, and visual/performance checks pending |
 | Character roster and assignment | Five confirmed characters; automatic free-character assignment, optional lobby/countdown selection, no room duplicates, match-start lock, and next-room preference fallback; see [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection); keep 2–4 players per match | Approved by Bader on 2026-10-10; [shared catalog IDs](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids) also Approved; implementation/checks and selection schemas pending |
 | Map settings and use | Host chooses super meth lab or desert with cooking RV; different fixed wall layouts follow GAME_RULES.md section 7; section 9 records approved choice authority/defaults/lock and RV scenery | Settings, layout directions, host choice, defaults/lock, and non-interactive outside-grid RV role Approved by Bader; RV role approval recorded on 2026-10-10 in [section 9](GAME_RULES.md#cooking-rv-as-scenery); exact layouts Proposed and RV display placement/export Open; implementation/checks pending |
 | Lobby environment and RV departure | Among Us-style Los Pollos Hermanos waiting scene; creator/current host picks the map; characters board the RV during the final three countdown seconds, it drives away, then players spawn in the selected arena; see [LOBBIES.md](LOBBIES.md#recommended-movement-and-departure-timing) | Direction, free walking/automatic boarding, and final-3,000-ms departure timing Approved by Bader on 2026-10-10; movement tuning/schemas, scene layout, asset sizes, implementation, and checks pending |
@@ -277,15 +279,21 @@ examples, reasons, and remaining details are recorded in
 were separately Approved by Bader on 2026-10-10. Payload schemas and remaining
 gameplay policies are not approved by the core conventions.
 
-**Technology/setup approved by Bader on 2026-10-09:** JavaScript ES modules
-(changed to TypeScript on 2026-10-11; see ARCHITECTURE.md), Node.js 24 LTS, `ws` on the server/native browser `WebSocket`, Vite, npm with a
+**Technology/setup approved by Bader on 2026-10-09:** JavaScript ES modules,
+Node.js 24 LTS, `ws` on the server/native browser `WebSocket`, Vite, npm with a
 committed lockfile, Rel3c pinned to a Git commit, and Node's built-in rule/server
 test runner. The assignment permits these dependencies/tools. The initial server
 uses one authoritative Node process with in-memory rooms/matches. Vite proxies
 `/ws` during development; Node serves the built frontend and WebSockets from one
 origin for deployment. Details/reasons are recorded in
 [docs/technical/ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup).
-These choices are approved plans, not installed or verified behavior.
+**Language superseded on 2026-10-11:** Bader approved
+[TypeScript with strict checking](../technical/ARCHITECTURE.md#approved-typescript-adoption)
+for first-party client/server/shared code, tests, and executable configuration.
+The other stack choices remain Approved. Minimal JavaScript startup/transport is
+implemented with recorded checks; TypeScript migration/tooling and complete
+game qualification remain pending. Language approval does not replace runtime
+message validation or the assignment's acceptance conditions.
 
 The supporting implementation approaches below remain proposals where not covered
 by those decisions:
@@ -320,7 +328,9 @@ Chrome/Firefox; dependency permission needs no additional evaluator approval.
 
 ## 7. Ownership and milestone gates
 
-Coding assignments below remain proposed. The three-person sprite split is confirmed.
+Coding assignments below are Approved by Bader on 2026-10-11; see
+[ARCHITECTURE.md](../technical/ARCHITECTURE.md#coding-ownership-recommendation) for
+shared-file maintainers and reviewers. The three-person sprite split is confirmed.
 
 | Owner | Primary responsibility |
 | --- | --- |

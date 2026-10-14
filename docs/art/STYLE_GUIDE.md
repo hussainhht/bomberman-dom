@@ -1,13 +1,15 @@
 # Bombing Bad — UI and art style specification
 
-**Updated:** 2026-10-10. **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+**Updated:** 2026-10-11. **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 **Decision status:** Mixed — Approved visual direction supplied by Bader:
 industrial pixel art,
 palette, isometric presentation, top HUD, and 16:9 target; existing Approved
 gameplay/asset choices, export/animation contract, character selection,
 Los Pollos lobby, creator map choice, and RV departure;
 Approved host map-choice authority/defaults/countdown-start lock and RV scenery role;
-Proposed viewport/scaling; Open references, fonts, and remaining HUD/RV sizes.
+Approved FHD target/viewport/scaling, typography, and shared art-sourcing workflow;
+Open source-art references
+and remaining HUD/RV sizes.
 **Implementation status:** Not started; artwork and browser verification pending.
 
 This is the visual reference for asset-generation prompts and UI implementation.
@@ -34,8 +36,8 @@ The isometric direction replaces the earlier proposed top-down visual view.
 It is a presentation change: movement and blasts remain cardinal in the logical
 grid, walls remain fixed per map, and the authoritative server runs unchanged
 gameplay rules. The initial source/export sizes and animation set are approved
-in ASSETS.md section 7; minimum supported viewport/scaling have a
-[Proposed recommendation below](#viewport-and-scaling-recommendation),
+in ASSETS.md section 7; the FHD target and viewport/scaling policy are
+[Approved below](#approved-viewport-and-scaling),
 and sample integration checks precede full production.
 
 WASD/arrows still send the approved logical grid directions. With the projection
@@ -87,38 +89,46 @@ before finalizing floor and character colors.
 The sketch shows a four-player opening, not fixed counts or a measured viewport.
 Header/chat space is reserved outside the arena footprint. Use layout space for
 chat, never an opaque chat overlay hiding a route, player, bomb, or pickup. The
-viewport/scaling proposal below awaits approval and browser review; final HUD
+viewport/scaling policy below is Approved and awaits browser review; final HUD
 icon/RV details remain Open. The 16:9 target must not crop a map or force unreadable
 tiles/text.
 
-### Viewport and scaling recommendation
+<a id="viewport-and-scaling-recommendation"></a>
 
-**Prepared:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+### Approved viewport and scaling
+
+**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
+**Approval note:** Bader selected FHD as the primary display/testing target while
+retaining the reference composition and smaller-window support target. Browser
+readability, fractional scaling, and final HUD/RV fit remain unverified.
 **Implementation status:** Not started; placeholder/artwork/browser checks pending.
 
-**Recommendation:** Use one **1280 × 720 CSS-pixel design stage**, fit it uniformly
-inside the available browser content area, and target **1024 × 576 CSS pixels** as
-the minimum supported space. Keep the entire arena visible with HUD above and
+**Approved decision:** Aim first for **1920 × 1080 (FHD)** display and testing.
+Use one **1280 × 720 CSS-pixel design stage**, fit it uniformly inside the available
+browser content area, and target **1024 × 576 CSS pixels** as the minimum supported
+space. At 1920 × 1080 available CSS content space the stage displays at **1.5×**;
+the reference size does not cap output at 720p. Keep the entire arena visible with HUD above and
 chat beside it. Preserve 16:9 proportions with unused space around the stage on
 other window shapes. Apply this display-only fit to live play and replay, without
 changing the authoritative grid, collision body, movement, or sprite source boxes.
 
-| Proposed choice | Meaning |
+| Approved choice | Meaning |
 | --- | --- |
+| Primary display/testing target | FHD, 1920 × 1080. Test both that available CSS content size (scale 1.5) and ordinary browser windows on an FHD monitor. Browser chrome, OS scaling, zoom, and device pixel ratio can change available CSS space; measure the actual game container rather than assuming monitor resolution equals content size |
 | Reference composition | 1280 × 720 at scale 1, with existing 64 × 32 floor tiles and Approved asset anchors |
 | Minimum support target | Available game container of 1024 × 576 CSS pixels, giving scale 0.8. This means content space after browser chrome/page padding, not monitor resolution; support is a target pending validation |
 | Uniform fit | Let W/H be measured available space; use `s = min(W / 1280, H / 720, 2)`, center a 1280s × 720s stage, and scale arena positions/artwork, HUD, chat, and hit areas by that same factor. Never stretch axes independently or crop a map to fill the window |
 | Larger/wider windows | Fit within the available dimensions, with an initial maximum 2× scale. Leave unused margins where necessary; do not add camera panning or change logical map dimensions |
 | Space reservation | Initially reserve a 96-pixel top HUD band and a 288-pixel chat column beside the arena, leaving 992 × 624 for the arena at scale 1. Keep chat reservation even when closed to avoid resizing the world as chat opens; actual card/icon/font/RV fit must pass review |
 | Map overhang | Reserve at least 32 pixels around the arena content; verify each actual anchor/frame and scenery box stays within the reserved region. Both maps, all four corners, flames, player heads, and outside-grid RV scenery must fit without route/hazard occlusion |
-| Text/control readability | Start essential nickname/chat/button text at 18 design pixels, giving 14.4 at the minimum target. Keep actual fonts and Arabic/Latin shaping review Open. Use DOM text and verify focus outlines, inputs, and pointer targets at fractional scales |
+| Text/control readability | Start essential nickname/chat/button text at 18 design pixels, giving 14.4 at the minimum target and 27 at FHD content size. Font selection is [Approved below](#approved-typography-and-font-delivery); actual Arabic/Latin shaping/readability checks remain pending. Use DOM text and verify focus outlines, inputs, and pointer targets at fractional scales |
 | Smaller space | Continue best-effort whole-stage fit and show a readable resize/fullscreen suggestion outside the playable footprint. Readability below the minimum is unqualified. Do not automatically disconnect, pause the server, alter simulation, or hide the arena behind a blocking message; an active player's existing controls remain available |
 | Resize/zoom | Refit presentation only; keep entity nodes/IDs and recorded match state stable. Observe actual available CSS space using supported lifecycle integration, dispose the observer on exit, and avoid arena reconstruction or layout measurements per entity per frame |
 
 Nominal 13 × 11 floor geometry occupies 768 × 384 pixels. A conservative initial
 placeholder envelope of 832 × 448 including 64 total extra pixels on each axis
 fits in the reserved arena interior of 928 × 560. Uniform scaling preserves that
-fit at the proposed minimum. This is arithmetic, not visual/browser verification:
+fit at the Approved minimum target. This is arithmetic, not visual/browser verification:
 font metrics, actual sprite overhang, and the still-Open RV size/placement must be
 checked before approval is treated as supported viewport qualification.
 
@@ -127,21 +137,26 @@ can express the preferred stage ratio; content size still needs proper containme
 Use the approved pixel-art rendering direction. The
 [image-rendering documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/image-rendering)
 explains scaling algorithms; fractional fit is not proof of perfect pixel alignment
-or identical Chrome/Firefox results. Review the proposed 0.8×/fractional upscale
-policy against the existing preference for integer upscales using actual samples.
+or identical Chrome/Firefox results. The Approved uniform-fit policy permits
+fractional scaling, including 0.8× at the minimum and 1.5× at FHD content size;
+it supersedes an integer-only display-scale preference. Verify actual pixel-art
+samples at these scales instead of assuming sharpness from source dimensions.
 Keep source PNG sizes unchanged and do not round authoritative coordinates.
 
 **Reason/impact:** One composition gives all three owners clear space for the
 whole map, player cards, timer, and chat. Uniform fit handles common laptop window
-shapes while avoiding map cropping. This does not choose final fonts, HUD icon
-exports, RV dimensions, mobile/touch controls, or browser/version qualification.
+shapes while avoiding map cropping. FHD is the primary qualification target;
+the design stage remains shared reference coordinates, not a maximum resolution.
+Font selection is separately Approved below. Final font metrics, HUD icon
+exports, RV dimensions, mobile/touch controls, and browser/version qualification remain separate work.
 
 **Owner:** Bader for composition, fit, and live/replay presentation.
 **Reviewers:** Hussain for chat/lobby/RV fit and Qasim for hazard/pickup readability.
 **Dependencies:** Approved source boxes/anchors and map size, reviewed character/
 map samples, actual fonts/HUD metrics, RV bounds, and public Rel3c lifecycle.
-**Acceptance when implemented:** Check 1024 × 576, 1280 × 720, 1366 × 650 content,
-1920 × 1080, wider/taller windows, and smaller-window fallback with both maps and
+**Acceptance when implemented:** Qualify 1920 × 1080 available CSS content first,
+then an ordinary browser window on an FHD monitor. Check 1024 × 576, 1280 × 720,
+1366 × 650 content, wider/taller windows, and smaller-window fallback with both maps and
 four clients. Verify all corners, hazards, chat, 16-character Arabic/Latin names,
 HUD/life/upgrade/timer labels, replay controls, pointer focus, and absence of stage
 scrollbars. Check Chrome/Firefox at browser zoom 100%/125%/150% and device pixel
@@ -260,8 +275,11 @@ ideas in ASSETS.md. This style guide does not add or schedule their mechanics.
 
 Prepare all five confirmed characters: **Walter White (the cook), Jesse (Season
 1), Mike, Hank (short-sleeve shirt), and Gus Fring (yellow suit, no jacket)**.
-Do not turn the whole roster into generic hazmat-suit portraits. Remaining outfit
-details and references need agreement. The
+Do not turn the whole roster into generic hazmat-suit portraits. Use
+[Bader's confirmed appearances](ASSETS.md#characters--bader) for character
+samples and prompts; obtain any missing description from his existing notes.
+Actual reference images remain Open. Follow the
+[Approved shared art-sourcing/sample workflow](ASSETS.md#approved-shared-art-sourcing-and-sample-review). The
 approved export contract uses four logical directions, one idle frame and two
 walking frames per direction; review samples before full production.
 [ASSETS.md section 8](ASSETS.md#8-approved-character-selection) records the
@@ -311,14 +329,77 @@ pending. RV display placement/export remain open.
   annotations remain artwork choices. Fulminate is an alternate title only.
 - Use DOM text for names, codes, timers, labels, and counters. Preserve Arabic/
   Latin readability; do not bake user text into AI images or parse it as HTML.
-  A stencil heading font and digital timer face are the direction; actual font
-  files, licenses, loading, and body-text fallback still need selection.
+  A stencil heading font and digital timer face are the direction; the
+  [font roles and delivery below](#approved-typography-and-font-delivery) are Approved.
+
+<a id="typography-recommendation"></a>
+
+### Approved typography and font delivery
+
+**Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
+**Implementation status:** Not started; font files/loading/shaping/browser checks pending.
+
+**Approved decision:** Use readable body fonts for essential information, a stencil
+face for large fixed headings, and one segmented face for the timer. Keep all
+names, chat, labels, and timer values as Rel3c-managed DOM text.
+
+| Role | Approved font and use |
+| --- | --- |
+| Names, chat, controls, codes, and ordinary HUD labels | Noto Sans for Latin text with Noto Sans Arabic for Arabic glyph coverage and a system sans-serif fallback. Use regular 400 and emphasis 600; retain the Approved 18-design-pixel starting size and review actual line height/card fit |
+| Large fixed Latin headings and logo lettering | Black Ops One, regular 400, at an initial 32 design pixels or larger. Use its existing heavy stencil shapes; keep user-generated text and small controls in the body fonts. Arabic text uses the body stack rather than forcing it through the stencil face |
+| Cook-timer digits only | DSEG7 Classic Regular (`DSEG7-Classic`), initially 32 design pixels, for the five-character ASCII `MM:SS` value. Keep the timer label in the body font; reserve a stable display box and use a monospace fallback if the font is unavailable |
+
+**Delivery/loading:** Serve prepared WOFF2 files from this application's origin,
+under the proposed `public/assets/fonts/` folder, with no runtime Google Fonts
+request or font npm package. Include only required faces/weights; keep full shaping
+data for supported Arabic text and test mixed-script names/chat. Display usable
+fallback text while fonts load or fail; font completion never delays admission,
+input, countdown, or the server match. Reserve HUD/timer geometry so font changes
+cannot cover the arena or shift controls onto hazards. Do not measure every label
+per frame or record font-loading objects/events as replay state.
+
+Use browser text shaping and isolated automatic text direction for user-provided
+names/chat; keep room codes and timer values in their own left-to-right runs.
+Never reverse characters manually. This selects text rendering support, not a new
+translated-interface or touch-control requirement.
+
+**Source evidence checked on 2026-10-11:** Google Fonts distributes
+[Black Ops One](https://github.com/google/fonts/tree/main/ofl/blackopsone),
+[Noto Sans](https://github.com/google/fonts/tree/main/ofl/notosans), and
+[Noto Sans Arabic](https://github.com/google/fonts/tree/main/ofl/notosansarabic)
+with their SIL Open Font License 1.1 files. Its Black Ops description recommends
+medium/large use; Noto Sans Arabic's description identifies Arabic-script support.
+The [DSEG author repository](https://github.com/keshikan/DSEG#license) documents
+OFL 1.1 and its [CSS](https://github.com/keshikan/DSEG/blob/master/css/dseg.css)
+identifies the selected Classic Regular face and WOFF2 format. During preparation,
+record exact revisions/releases, original files, exported-file hashes, and each
+bundled copyright/license in ASSETS.md. Do not use DSEG's older differently
+licensed releases. No files have been selected/downloaded or integrated here.
+
+**Reason/impact:** The logo/headings and gauge retain the industrial/digital
+direction while ordinary text has one readable shared stack for Latin/Arabic.
+Four families cover these distinct roles, so font byte size and loading work
+must be measured; this is an Approved visual choice, not proven readability/performance.
+Font choice does not select the source-art reference, final HUD/RV dimensions,
+or exact logo composition/chemistry annotations.
+
+**Owner:** Bader for font preparation, source records, and UI integration.
+**Reviewers:** Hussain for nickname/chat shaping and Qasim for HUD/logo consistency.
+**Dependencies:** Approved palette/viewport, actual HUD metrics, existing text-input
+policies, source/license records, and public Rel3c lifecycle.
+**Acceptance when implemented; checks pending:** Review FHD first, then reference
+and minimum sizes in Chrome/Firefox with maximum-length Latin/Arabic/mixed names,
+Arabic chat/diacritics, numbers/codes, and timer values from `05:00` to `00:00`.
+Verify joined Arabic glyphs, correct text direction, no clipping or hidden hazards,
+stable timer/card geometry, slow/failed font fallback, usable input throughout,
+same-origin font delivery, licenses, and live/replay consistency. Record loaded
+bytes and layout/paint/frame work. No font/browser checks have run.
 
 ## 7. Rel3c and DOM presentation contract
 
 The supplied 2:1 isometric shape uses **64 × 32 px as the nominal display target**;
 ASSETS.md section 7 defines approved source/export sizes and anchors. Supported
-viewport/scaling follow the [Proposed fit policy](#viewport-and-scaling-recommendation).
+viewport/scaling follow the [Approved fit policy](#approved-viewport-and-scaling).
 In logical grid coordinates, a projection sketch is:
 
 ```text
@@ -329,8 +410,8 @@ tileWidthPx = 2 * tileHeightPx
 
 Offsets fit the full map and artwork overhang inside its reserved play area.
 For a nominal 64 × 32 diamond, the 13 × 11 floor footprint is 768 × 384 px
-before props/player overhang and HUD/chat space. Test actual composition before
-choosing minimum viewport/scaling and the remaining HUD/RV dimensions. Network
+before props/player overhang and HUD/chat space. Test actual composition against
+the Approved viewport/scaling targets before finalizing remaining HUD/RV dimensions. Network
 units/anchors are separately Approved in
 [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors):
 project player-body centers and cell centers, then apply the Approved sprite anchors.
@@ -347,7 +428,7 @@ alignment applies to presentation; do not round server state or change collision
 to follow pixel snapping. Scaling must keep the whole map readable. The
 [approved export/animation contract](ASSETS.md#7-approved-export-and-animation-contract)
 sets source sizes/anchors, PNG sheets, row order, and frame timing. Minimum
-viewport and uniform scaling/fallback have a Proposed recommendation above;
+viewport and uniform scaling/fallback are Approved above;
 browser/device checks remain pending;
 the contract does not establish verified runtime performance.
 
@@ -447,7 +528,7 @@ generation request; a generator cannot infer either from a filename alone.
 | --- | --- | --- |
 | Bader | Five characters, shared visual reference, live/replay view integration | Character identity/alignment and nickname readability in real DOM views |
 | Qasim | Bombs, explosions, three pickup sprites, hearts, HUD/button icons | Correct appearance/effect distinction and hazards covering server cells |
-| Hussain | Both map art sets, Los Pollos/RV environment; joining/waiting/chat screens under proposed coding split | Whole-map visibility, readable lobby/boarding paths and codes/chat, coherent vehicle departure |
+| Hussain | Both map art sets, Los Pollos/RV environment; joining/waiting/chat screens under the Approved coding split | Whole-map visibility, readable lobby/boarding paths and codes/chat, coherent vehicle departure |
 | All three | Day 4 sample review and later integration/performance checks | One coherent sample set before full asset production; no artwork marked ready without evidence |
 
 Keep the existing Days 2–3 sourcing, Day 4 sample review, Day 7 delivery, Days

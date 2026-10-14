@@ -44,8 +44,8 @@ export type ErrorCode =
   | "INVALID_ROOM_CODE"
   | "ROOM_CREATION_FAILED"
   | "ALREADY_JOINED"
-  | "REQUEST_ID_REUSED"
-  | "STALE_REQUEST";
+  | "REQUEST_ID_CONFLICT"
+  | "RESULT_UNAVAILABLE";
 export type SystemErrorMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
   type: "system:error";
@@ -179,7 +179,7 @@ export function isSystemErrorMessage(
       "NICKNAME_TAKEN",
       "ROOM_FULL",
       "ROOM_RESERVED", "ROOM_CLOSED", "ROOM_NOT_FOUND", "INVALID_ROOM_CODE",
-      "ROOM_CREATION_FAILED", "ALREADY_JOINED", "REQUEST_ID_REUSED", "STALE_REQUEST",
+      "ROOM_CREATION_FAILED", "ALREADY_JOINED", "REQUEST_ID_CONFLICT", "RESULT_UNAVAILABLE",
     ].includes(message.payload.code as string) &&
     typeof message.payload.message === "string"
   );

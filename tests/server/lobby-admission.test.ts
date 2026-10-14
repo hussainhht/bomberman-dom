@@ -69,16 +69,17 @@ test("real sockets create private/public lobbies, join either code, transfer Hos
   assert.equal(getRoomByPlayer(host.playerId), undefined); assert.equal(getRoomByPlayer(friend.playerId), undefined);
 });
 
-test("connection-bound dedup returns the latest success, rejects changed/stale IDs and keeps one membership", { timeout: 5000 }, async t => {
+test("connection-bound dedup returns retained successes, rejects changed IDs and keeps one membership", { timeout: 5000 }, async t => {
   const random = t.mock.method(crypto, "randomInt");
   const { connect } = await fixture(t); const client = await connect();
   const request = createPrivateLobbyMessage(" Bader  A ", "req_1");
   const result = joined(await client.request(request)); await client.next(); const count = random.mock.callCount();
   assert.deepEqual(await client.request({ ...createPrivateLobbyMessage("Bader A", "req_1"), roomId: "forged", payload: { nickname: "Bader A", host: true, playerId: "forged" } }), result);
   assert.equal(random.mock.callCount(), count);
-  error(await client.request(createPrivateLobbyMessage("Changed", "req_1")), "REQUEST_ID_REUSED");
+  error(await client.request(createPrivateLobbyMessage("Changed", "req_1")), "REQUEST_ID_CONFLICT");
   assert.equal(joined(await client.request(createPrivateLobbyMessage("Changed", "req_2"))).roomId, result.roomId);
-  error(await client.request(request), "STALE_REQUEST");
+  // req_1 is still one of the retained completed results, so it is not stale.
+  assert.deepEqual(await client.request(request), result);
   assert.equal(getRoomByPlayer(client.playerId)?.players[0]?.nickname, "Bader A");
   assert.equal(getRoomByPlayer(client.playerId)?.players.length, 1);
   await client.barrier(); assert.equal(client.messages.filter(isRoomUpdateMessage).length, 1);
@@ -141,7 +142,7 @@ test("explicit failures/spoofs never route elsewhere; cached rejections require 
     error(await client.request(message), code); assert.equal(getRoomByPlayer(client.playerId), undefined);
     assert.equal(getRoomByCode(target.payload.code)?.players.length, 1);
   }
-  error(await client.request(createJoinByCodeMessage("Qasim", target.payload.code, "req_7")), "REQUEST_ID_REUSED");
+  error(await client.request(createJoinByCodeMessage("Qasim", target.payload.code, "req_7")), "REQUEST_ID_CONFLICT");
   joined(await client.request(createJoinByCodeMessage("Qasim", target.payload.code, "req_8"))); await client.next(); await host.next();
   error(await client.request(createJoinByCodeMessage("Qasim", "BBBBBB", "req_9")), "ALREADY_JOINED");
   const before = structuredClone(getRoomByPlayer(client.playerId));

@@ -18,7 +18,7 @@ Approved starting-corner assignment; section 11 proposes exact wall layouts.
 Other remaining decisions are listed in
 [OPEN_DECISIONS.md](../planning/OPEN_DECISIONS.md).
 
-**Maintainers under the proposed coding split:** Qasim maintains gameplay rules;
+**Maintainers under the Approved coding split:** Qasim maintains gameplay rules;
 Hussain contributes lobby/session rules. Bader owns decisions and evaluator follow-up.
 See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and draft payloads.
 
@@ -118,7 +118,7 @@ on 2026-10-09. No movement code or playtest exists. The 3 tiles/second base spee
 initial settings to verify through playtesting. Feel, escape safety, and
 performance remain unverified.
 
-**Proposed owners:** Bader handles input/display, Qasim handles authoritative
+**Owners:** Bader handles input/display, Qasim handles authoritative
 movement/collision, and Hussain delivers intentions/results. All three review.
 Dependencies: Approved position units/anchors and an agreed input contract in INTERFACES.md,
 plus implemented setup. Placeholder maps/art are enough for the initial check.
@@ -382,7 +382,7 @@ is the approved initial value; balance and recording/performance capacity still
 need playtests. Use the Approved logical clock and catch-up policy, so overloaded
 server wall elapsed can exceed five minutes without advancing unexecuted gameplay.
 
-**Owners under the proposed coding split:** Qasim implements timeout/outcome rules;
+**Owners under the Approved coding split:** Qasim implements timeout/outcome rules;
 Hussain schedules/delivers the final authoritative state; Bader displays the timer,
 time-expired result, and replay. **Reviewers:** All three. **Dependencies:** Agreed
 initial-config/outcome schemas, fixed-step scheduling/publication, HUD integration,
@@ -769,7 +769,7 @@ create a second room membership. Exact acknowledgement/error schemas remain
 Open in INTERFACES.md. Manual recovery with new identity is Approved in LOBBIES.md;
 automatic reconnect/session restoration is deferred. Hussain implements
 room-local claim checks; Bader and Qasim review admission and rematch behavior
-under the section's proposed ownership.
+under the section's Approved ownership.
 
 **Server/API acceptance verified on 2026-10-12:** The cases below are covered by
 [logical-time and real-socket checks](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
@@ -811,7 +811,7 @@ is part of the initial release.
 No visible UUID replaces a badge. Exact name-label placement/styling remains a
 presentation task under STYLE_GUIDE.md.
 
-**Proposed owners:** Bader coordinates display/replay; Hussain updates room/chat
+**Owners:** Bader coordinates display/replay; Hussain updates room/chat
 data; Qasim checks participant references. **Reviewers:** All three.
 **Dependencies:** Approved nickname/character rules, internal identity lifecycle,
 agreed room/chat/match schemas, and implemented setup.
@@ -831,7 +831,7 @@ visible characters and 800 UTF-8 bytes, retain the latest 100 messages, and allo
 three quick sends followed by one additional send every 2,000 ms. Keep text input
 and chat history separate from gameplay controls and replay.
 
-**Proposed owner:** Hussain for validation, delivery, and chat UI. Bader reviews
+**Owner:** Hussain for validation, delivery, and chat UI. Bader reviews
 input focus and the replay boundary; Qasim reviews room/match isolation and the
 absence of gameplay side effects. **Reviewers:** All three.
 **Dependencies:** Agreed acknowledgement/history/error schemas and message
@@ -949,12 +949,12 @@ blast blocking, and corner escape areas governed by the approved wall layout.
 The lab and desert still require their own distinct fixed wall patterns under
 section 7; a decorative RV does not turn them into one reskinned layout.
 
-**Proposed implementation owners:** Hussain coordinates the room's setting and
+**Implementation owners:** Hussain coordinates the room's setting and
 prepares map/RV artwork; Qasim handles map generation and collision; Bader
 handles lobby/game presentation and replay. **Reviewers:** All three.
 **Dependencies:** Both exact wall layouts, agreed setting/layout identifiers and
 initial-match schemas, shared asset samples, and viewport/scenery placement.
-Coding assignments remain proposed; the existing sprite split is approved.
+Coding assignments are Approved; the existing sprite split is approved.
 
 ### Host map choice and defaults
 
@@ -1056,12 +1056,12 @@ groups use the approved four-corner layout. Random assignment spreads positions
 across matches, but does not establish map balance: exact wall layouts, block
 generation, and escape routes still require playtesting.
 
-**Proposed owners:** Qasim implements deterministic spawn selection and safe-cell
+**Owners:** Qasim implements deterministic spawn selection and safe-cell
 initialization; Hussain supplies the final server-owned roster/admission order;
 Bader displays and captures the resulting initial state. **Reviewers:** All three.
 **Dependencies:** Approved corner cells/escape reservations from section 7,
 agreed match creation/seed inputs and position schemas, both exact wall layouts,
-and implemented setup. Coding ownership remains proposed.
+and implemented setup. Coding ownership is Approved.
 
 ### Selection and lifetime
 
@@ -1145,12 +1145,12 @@ assets' tile dimensions, and spawn policy. Both fixed layouts mirror left/right
 and top/bottom, so no corner receives a unique fixed-geometry advantage. This
 does not establish balance after blocks are randomized or in actual play.
 
-**Proposed owner:** Qasim for fixed map definitions, collision, and block
+**Owner:** Qasim for fixed map definitions, collision, and block
 eligibility; Hussain for matching floor/wall/block artwork; Bader for live display
 and replay integration. **Reviewers:** All three.
 **Dependencies:** Approval of these grids, agreed layout identifiers and initial
 match schema, seeded map generation, implemented movement/bomb rules, and the
-RV role before any RV collider is considered. Coding ownership remains proposed.
+RV role before any RV collider is considered. Coding ownership is Approved.
 
 ### Grid convention
 

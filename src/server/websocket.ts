@@ -24,6 +24,11 @@ import {
 } from "../shared/protocol/room.js";
 import type { Room } from "../shared/types.js";
 
+// Approved completed-result retention (CONVENTIONS.md): at most 256 completed
+// records per connection, each expired at exactly 30,000 ms after completion.
+const COMPLETED_RESULT_LIMIT = 256;
+const COMPLETED_RESULT_LIFETIME_MS = 30_000;
+
 // Approved transport settings. Admission and event validation belong to callers.
 export function createGameWebSocketServer(
   server: NonNullable<ServerOptions["server"]>,
@@ -105,14 +110,23 @@ export function handleRoomRequests(
   const { socket, playerId } = connection;
   const broadcast = (room: Room) => broadcastRoom(room, connections);
   let greatestRequest = 0;
-  // User-selected retention: one latest result, released with this handler.
-  let latest:
-    | {
-        requestId: string;
-        meaning: string;
-        outcome: PlayerJoinedMessage | SystemErrorMessage;
-      }
-    | undefined;
+  // Map order is completion order, so expired and over-limit records are the
+  // oldest entries. Lookups never renew a record or change its eviction order.
+  // The records are released with this handler.
+  const completed = new Map<
+    string,
+    {
+      meaning: string;
+      outcome: PlayerJoinedMessage | SystemErrorMessage;
+      completedAtMs: number;
+    }
+  >();
+  const expire = (atMs: number) => {
+    for (const [id, record] of completed) {
+      if (atMs - record.completedAtMs < COMPLETED_RESULT_LIFETIME_MS) break;
+      completed.delete(id);
+    }
+  };
   const depart = () => {
     const at = nowMs();
     for (const room of applyRoomDeadlines(at)) broadcast(room);
@@ -153,30 +167,42 @@ export function handleRoomRequests(
       "player:leave",
     ].includes(message.type);
     const meaning = requestMeaning(message);
+    const registeredAt = nowMs();
     if (requestId && supported) {
       const counter = Number(requestId.slice(4));
+      // Expiry runs before every counted request, so both lookups and new
+      // completions see only unexpired records.
+      expire(registeredAt);
       if (counter <= greatestRequest) {
-        if (latest?.requestId === requestId) {
-          if (latest.meaning === meaning) send(socket, latest.outcome);
+        const record = completed.get(requestId);
+        if (record) {
+          if (record.meaning === meaning) send(socket, record.outcome);
           else
             fail(
-              "REQUEST_ID_REUSED",
+              "REQUEST_ID_CONFLICT",
               "That request ID was already used for different input. Try again with a new request.",
               requestId,
             );
         } else
           fail(
-            "STALE_REQUEST",
+            "RESULT_UNAVAILABLE",
             "That request's result is no longer available. It was not repeated.",
             requestId,
           );
         return;
       }
       greatestRequest = counter;
-      latest = undefined;
     }
     const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage) => {
-      if (requestId && supported) latest = { requestId, meaning, outcome };
+      if (requestId && supported) {
+        // Admission settles synchronously, so completion time is receipt time.
+        completed.set(requestId, { meaning, outcome, completedAtMs: registeredAt });
+        while (completed.size > COMPLETED_RESULT_LIMIT) {
+          const oldest = completed.keys().next();
+          if (oldest.done) break;
+          completed.delete(oldest.value);
+        }
+      }
       send(socket, outcome);
     };
     const reject = (code: ErrorCode, detail: string) =>
@@ -242,6 +268,6 @@ export function handleRoomRequests(
   return () => {
     socket.off("message", receive);
     depart();
-    latest = undefined;
+    completed.clear();
   };
 }

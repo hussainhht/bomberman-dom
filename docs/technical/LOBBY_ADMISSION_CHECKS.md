@@ -52,12 +52,15 @@ WebSocket envelope, nickname helper, connection identity, and Rel3c app.
   maintenance callback catches up without extending deadlines. Countdown expiry
   marks the room `playing` and closes admission; gameplay initialization remains
   separate unfinished work. Departures cancel deadlines below two members.
-- Per-connection request registration retains a greatest-seen counter and only
-  the latest outcome, including rejections. This retention was explicitly chosen
-  by the user on 2026-10-12. Matching normalized duplicates replay that outcome;
-  changed meaning is rejected; evicted older IDs are stale and cannot execute.
-  Unknown additive authority fields are ignored. The 256-result/30-second
-  proposal is not adopted. Close releases the result record.
+- Per-connection request registration retains a greatest-seen counter and up to
+  256 completed outcomes, including rejections, each expired at exactly 30,000 ms
+  after completion (Approved by Bader on 2026-10-11; aligned on 2026-10-14, after
+  these checks were first recorded under a user-selected latest-result-only
+  stand-in). Matching normalized duplicates replay the retained outcome without
+  renewing it; changed meaning is rejected with `REQUEST_ID_CONFLICT`; evicted or
+  expired IDs report `RESULT_UNAVAILABLE` and cannot execute. Unknown additive
+  authority fields are ignored. Close releases the result records. The
+  256-record and exact 30,000 ms bounds have no focused automated check yet.
 - The existing Rel3c screen exposes Quick play, Create lobby and a separate code
   form (including Enter). Failures preserve both drafts. On authoritative update
   the waiting view shows code/Copy code, visibility, Host, count and roster/phase.
@@ -76,8 +79,8 @@ failure/rollback, and cleanup. The 15-collision test succeeds on candidate 16;
 
 [Real WebSocket tests](../../tests/server/lobby-admission.test.ts) exercise all
 three entry paths through `/ws`, server-generated identities/room UUIDs, directional
-validation/forged fields, room isolation, latest-result deduplication/rejection
-caching/stale IDs, concurrent last-slot admission, failed allocation retry, Host
+validation/forged fields, room isolation, retained-result deduplication/rejection
+caching, unavailable old IDs, concurrent last-slot admission, failed allocation retry, Host
 transfer/deletion, maintenance and exactly-at-deadline closure. Existing
 `player:join`, `player:joined`, `room:update`, `player:leave`, `system:error`,
 connection, nickname, rematch, and byte-limit checks remain in the suite.

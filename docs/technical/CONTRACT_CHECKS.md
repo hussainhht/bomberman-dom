@@ -2,10 +2,11 @@
 
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
 **Implementation status:** Common helpers and fixtures implemented; a separate
-WebSocket configuration factory has isolated transport checks. Server startup
-and connection UUID assignment plus outbound nickname-entry sending now exist;
-server nickname admission and room updates also exist; full lobby and game
-integration remain pending.
+WebSocket configuration factory has isolated transport checks. Application server
+startup and the local proxy at a fixed port (built serving is not implemented; see [the runtime configuration status](ARCHITECTURE.md#local-runtime-configuration)),
+connection UUID assignment, outbound nickname-entry sending, server nickname
+admission, and room updates exist; event schemas, authorization, full lobby, and
+game integration are not complete.
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
 
@@ -13,7 +14,7 @@ integration remain pending.
 
 | Artifact | Purpose |
 | --- | --- |
-| [common.ts](../../src/shared/protocol/common.ts) | One browser/Node-compatible TypeScript ES module for common preflight and Approved primitive formats |
+| [common.ts](../../src/shared/protocol/common.ts) | One browser/Node-compatible ES module for common preflight and Approved primitive formats |
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
 | [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
 | [connection.ts](../../src/shared/protocol/connection.ts), [connection.json](../../tests/fixtures/contracts/connection.json), and [connection.test.ts](../../tests/contracts/connection.test.ts) | Connection-only `player:connected` shape, using existing common preflight and UUID validation; see [its authorization/schema](MESSAGES.md#connection-identity-assignment) |
@@ -49,6 +50,11 @@ browser prevention and game/session integration remain pending. This common
 helper does not count UTF-8 bytes or impose a receiver limit; success does not mean a message fits the Approved size policy.
 No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are added.
 
+[TypeScript adoption](ARCHITECTURE.md#approved-typescript-adoption) was Approved
+on 2026-10-11. The helpers and tests are now TypeScript with strict checking;
+runtime validation and fixture behavior are retained. The migration setup and
+checks are recorded in ARCHITECTURE.md; event dispatch remains unimplemented.
+
 ## Run and evidence
 
 From the repository root, after `npm ci`:
@@ -57,12 +63,12 @@ From the repository root, after `npm ci`:
 npx tsx --test tests/contracts/common.test.ts
 ```
 
-The command uses the [Node built-in test runner](https://nodejs.org/docs/latest-v24.x/api/test.html)
-through `tsx`, which compiles the TypeScript; `npm test` runs it with the other checks.
-On 2026-10-10, all 42 helper tests passed on the available Node v26.3.0 runtime
-when the helper was still JavaScript. After the 2026-10-11 TypeScript conversion,
-all 42 pass through `tsx` on Node v24.18.0.
-The selected Node 24 runtime and Chrome/Firefox qualification remain pending;
+The command uses the [Node built-in test runner](https://nodejs.org/docs/latest-v24.x/api/test.html).
+`tsx` executes TypeScript through the Node runner; `npm test` includes these checks.
+On 2026-10-10, all 42 JavaScript helper tests passed on Node v26.3.0.
+On 2026-10-11, all 42 migrated helper tests passed on Node 24.21.0 as part of
+the 65-test suite in the root and a clean locked installation.
+Full game Node 24 and Chrome/Firefox qualification remain pending;
 this evidence does not qualify the game, WebSockets, Rel3c, or duplicate execution.
 
 Acceptance for this subset: malformed/version-mismatched envelopes are separated;
@@ -71,6 +77,22 @@ noncanonical IDs, and unsafe request/chat counters fail; valid fractions and
 safe sequence boundaries survive. The shared fixtures and tests record results.
 
 ## Event-schema handoff
+
+The [browser connection/screen interfaces](INTERFACES.md#browser-connection-and-screen-interfaces-recommendation)
+were Approved by Bader on 2026-10-11; no adapter implementation is implied.
+The [request outcome response contract](MESSAGES.md#request-outcome-response-recommendation)
+was Approved by Bader on 2026-10-11, including its event names, common final-result
+fields, and protocol-error codes. Per-event success data/codes and outstanding
+schemas/resource policies remain dependencies before complete dispatch integration.
+The [lobby admission schema](MESSAGES.md#lobby-admission-request-recommendation) is
+the next Proposed contract; its modes, success data, and join-specific codes are
+not yet production validators or an implemented player flow.
+
+The [shared-validator strategy](INTERFACES.md#message-validation-strategy-recommendation)
+is Approved by Bader on 2026-10-11: small TypeScript runtime validators and one event
+registry, with shared
+fixtures and server-only authorization. It does not make the existing common
+preflight an event validator or approve any event fields.
 
 For each event, complete the following before wiring a dispatcher or claiming a
 client/server contract complete. Do not infer fields from Proposed MESSAGES examples.
@@ -92,9 +114,10 @@ client/server contract complete. Do not infer fields from Proposed MESSAGES exam
 5. Update the source's implementation/verification status, task acceptance, and
    links. Approval, implementation, and verification are separate facts.
 
-Future schema coding owners remain Proposed: Hussain for event transport,
+Schema coding ownership is Approved: Hussain for event transport,
 Qasim for rule/entity data, Bader for client application/replay; all three review.
-Other exact schemas, extra events, and game integration are not settled by this
-preparation task. The connection event and outbound nickname-entry request above
-implement separate 2026-10-12 user requests; they do not complete the pending
-admission/gameplay handoff.
+Exact schemas, extra events, and integration are not settled by this preparation
+task. [Exact runtime/dependency pins](ARCHITECTURE.md#approved-runtime-and-dependency-pins)
+were separately Approved by Bader on 2026-10-11. The connection event and outbound
+nickname-entry request above implement separate 2026-10-12 user requests; they do
+not complete the pending admission/gameplay handoff.

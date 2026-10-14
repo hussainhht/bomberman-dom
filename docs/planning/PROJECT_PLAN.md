@@ -1,9 +1,9 @@
 # Two-week task plan
 
-**Decision status:** Mixed — Approved product/asset choices, Provisional lobby
-timing, and Proposed/Open assignments, dates, and remaining details.
-**Implementation status:** Common helpers and minimal frontend initialization exist;
-gameplay, server, and full integration verification pending.
+**Decision status:** Mixed — Approved product/asset choices and coding ownership,
+Provisional lobby timing, and Proposed/Open dates and remaining details.
+**Implementation status:** Common helpers, minimal frontend, Node startup, built
+serving, and Vite proxy exist; gameplay/protocol and full integration verification pending.
 Use the [decision status guide](OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 **Deadline:** Day 14. Have all required features working by Day 10. Finish testing
@@ -16,7 +16,10 @@ about 4–6 focused hours per person on ten working days, including art and test
 **Decision context:** Breaking Bad theme and three-person sprite ownership are confirmed.
 Core multiplayer conventions and server authority are also confirmed in
 [docs/technical/INTERFACES.md](../technical/INTERFACES.md); payloads and other protocol details remain drafts.
-Coding assignments remain proposed. Bader approved bomb, life, upgrade, outcome,
+Coding assignments were approved by Bader on 2026-10-11; follow the
+[Approved coding/shared-file ownership contract](../technical/ARCHITECTURE.md#coding-ownership-recommendation)
+for primary maintainers, reviewers, shared protocol/configuration ownership,
+and integration responsibility. Bader approved bomb, life, upgrade, outcome,
 and active-match departure rules on 2026-10-10 in
 [docs/product/GAME_RULES.md](../product/GAME_RULES.md#5-approved-bombs-lives-upgrades-and-outcomes).
 Movement/controls are approved in GAME_RULES.md section 4; shared map rules and
@@ -27,9 +30,16 @@ Automatic room assignment and full-room behavior were approved on 2026-10-10 in
 [GAME_RULES.md section 6](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior);
 implementation and real multiplayer verification remain pending.
 Bader approved the JavaScript/Node.js 24/`ws`/Vite/npm setup and Git-pinned Rel3c
-dependency on 2026-10-09 (the language became TypeScript on 2026-10-11); see
+dependency on 2026-10-09; see
 [docs/technical/ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup).
-Exact pins and setup verification remain tasks. Bader selected the provisional lobby policy in
+On 2026-10-11, Bader replaced the language choice with
+[strict TypeScript for first-party code and tests](../technical/ARCHITECTURE.md#approved-typescript-adoption).
+Existing source/tests/configuration are migrated; exact tooling pins and checked
+startup/build/test integration are recorded in ARCHITECTURE.md. Game integration
+and qualification remain work.
+Exact runtime/dependency pins and local configuration were approved by Bader on
+2026-10-11 in ARCHITECTURE.md; full game qualification remains pending.
+Bader selected the provisional lobby policy in
 [docs/product/GAME_RULES.md](../product/GAME_RULES.md) on 2026-10-09; evaluator confirmation is
 pending. Bader (Player 1), the project lead, owns the
 requested replay feature. Separate replay spike/evaluation files remain excluded.
@@ -97,8 +107,13 @@ manual drawing is not planned. Split asset preparation between all three people:
 Use Bader's supplied [STYLE_GUIDE.md](../art/STYLE_GUIDE.md) for the Bombing Bad
 palette, industrial pixel art, isometric DOM presentation, and top HUD. Follow the
 [approved export/animation contract](../art/ASSETS.md#7-approved-export-and-animation-contract)
-for frame sizes, anchors, sheets, and timing. Agree one matching style reference
-and remaining viewport/HUD/RV sizes, then review samples before full production.
+for frame sizes, anchors, sheets, and timing. Follow the
+[Approved FHD target/viewport/scaling](../art/STYLE_GUIDE.md#approved-viewport-and-scaling).
+Follow the [Approved typography](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery).
+Follow the [Approved art-sourcing/sample workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review).
+Use [Bader's confirmed character appearances](../art/ASSETS.md#characters--bader),
+select the actual shared reference, agree remaining HUD/RV sizes, and check
+samples before full production.
 Each person checks and records their files in
 [docs/art/ASSETS.md](../art/ASSETS.md); Bader coordinates consistency and game-view
 integration. Record sources/licenses/credits or AI tools/prompts and original outputs.
@@ -129,9 +144,9 @@ when the real game works, not just its temporary example.
 ### First setup task
 
 **S1 — Days 1–2: Make the selected stack runnable from a clean checkout.**
-Proposed owner: Bader coordinates shared setup; Hussain supplies the minimal
-server/WebSocket connection. Reviewers: Qasim and Hussain. The coding split still
-needs team confirmation. Dependencies: access to the Rel3c repository and
+Owner: Bader coordinates shared setup; Hussain supplies the minimal
+server/WebSocket connection. Reviewers: Qasim and Hussain. Follow the Approved
+coding/shared-file ownership contract. Dependencies: access to the Rel3c repository and
 coordinated ownership of root setup files. Final game rules/artwork are not needed.
 
 - Select the exact Node 24 patch, npm version, Rel3c Git commit, `ws`, and Vite
@@ -143,6 +158,14 @@ coordinated ownership of root setup files. Final game rules/artwork are not need
   rules. Configure production Node startup to serve the built frontend and `/ws`.
 - Document real commands, chosen ports, configuration, and exact supported runtime
   in README after verification. Keep generated output out of version control.
+- Complete the [Approved TypeScript migration task](../technical/ARCHITECTURE.md#approved-typescript-adoption):
+  Bader owns root tooling/client, Qasim gameplay/shared rule code, and Hussain
+  server/network/protocol/screens. Start with shared contract types, then migrate
+  consumers/tests/configuration. Lock the checker/declaration dependencies, enable
+  strict checking, and add a verified type-check command alongside startup/tests/build.
+  Each area's existing reviewers check its conversion; use the source decision's
+  clean-checkout, Node 24, and Chrome/Firefox acceptance conditions. Migration is
+  Not started and does not approve remaining Proposed message fields.
 
 **Planned acceptance:** A teammate can install from a clean checkout, open a
 Rel3c page, connect two separate browser sessions and exchange a WebSocket
@@ -159,10 +182,17 @@ See [the setup record](../technical/ARCHITECTURE.md#frontend-framework-initializ
 for actual check evidence. The Approved compression/client-size settings now
 have a `ws`-pinned transport factory and receiver/handshake checks; see
 [transport evidence](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks).
-The Node server now attaches that factory, the Vite development/preview `/ws` proxy
-exists, and one browser connection is logged in development; see the
+**Progress:** Node startup (fixed port 8080) and Vite development/preview `/ws`
+proxies are implemented on the current backend; built-frontend serving, signal
+shutdown, and `SERVER_HOST`/`SERVER_PORT` configuration are not (the 2026-10-11
+evidence covers `origin/main`'s separate implementation); see the
+[runtime configuration/checks](../technical/ARCHITECTURE.md#local-runtime-configuration).
+Bader approved both the exact runtime/dependency pin set and local configuration
+on 2026-10-11. Hosting remains a separate Open decision.
+The Node server also attaches the transport factory to connection tracking and one
+browser connection is logged in development; see the
 [connection setup check](../technical/ARCHITECTURE.md#connection-setup-check).
-The production server, two-client game message exchange, and full S1 qualification
+Two-client game message exchange, team review, hosting, and full S1 qualification
 remain pending; this task is not Done.
 
 ## 4. Bader's tasks: game display, controls, replay, and characters
@@ -222,8 +252,12 @@ The rule tests use supplied player actions and game time. They do not require th
 other two people's finished work.
 Use the approved values and step order in GAME_RULES.md as the rule source.
 Qasim supplies rule results, Hussain integrates their authoritative delivery, and
-Bader verifies display/replay; all three review. Actual signatures and scheduling
-remain interface dependencies. Tasks and checks above are planned, not completed.
+Bader verifies display/replay; all three review. The
+[Approved game-rule function contract](../technical/INTERFACES.md#game-rule-function-contract-recommendation)
+provides create/step/snapshot signatures and one shared movement helper for
+server validation and browser prediction. Exact schemas/seeds and real scheduler
+integration remain dependencies. Tasks and checks above are planned,
+not completed.
 
 ## 6. Hussain's tasks: joining, waiting, chat, connections, and map artwork
 
@@ -284,11 +318,13 @@ Spend part of Day 1 writing a small shared reference with examples:
 | Character selection/assignment, duplicates, map layouts/selection, and RV role | Character assignment/no duplicates, map choice/defaults/lock, and outside-grid non-interactive RV scenery are Approved; exact wall layouts and selection schemas remain pending while matches stay limited to 2–4 players |
 | How to start each person's work | Each track needs a small way to run and check it independently |
 
-**Confirmed authority:** The server decides the true game state. **Proposed module
+**Confirmed authority:** The server decides the true game state. **Approved coding
 split:** Qasim provides the game-rule functions; Hussain calls them and sends their
-results; Bader displays those results through Rel3c. Use the TypeScript
-ES-module backend on Node.js 24 with `ws`; agree actual module signatures and
-remaining protocol details. Follow the [Approved JSON/version envelope](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version),
+results; Bader displays those results through Rel3c. Use the Approved TypeScript
+ES-module backend on Node.js 24 with `ws`; existing source is migrated.
+Game integration remains pending. Follow the Approved game-rule
+signatures in INTERFACES.md and agree browser interfaces and remaining protocol
+details. Follow the [Approved JSON/version envelope](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version),
 including validation before dispatch and readable version/invalid-message feedback;
 follow the [Approved ID formats](../technical/CONVENTIONS.md#approved-player-room-match-and-entity-id-formats)
 for allocation, entity lifetime, and replay identity. Hussain reviews UUID
@@ -368,9 +404,10 @@ three confirmed pickup appearances. Verify both agreed map layouts/settings in
 live play and replay by Day 10; run safety and collision checks on each. Keep
 relative dates until kickoff and actual capacity are recorded.
 
-Each day, spend ten minutes answering: what finished, what comes next, and what
-needs help. Review small changes regularly and connect completed work as it arrives,
-rather than leaving all joining-up work to Day 10.
+The [Proposed daily coordination/review workflow](#daily-coordination-and-review-recommendation)
+below recommends a short written update each workday, small reviewed changes,
+and continuous integration against the checkpoint demonstrations. A fixed daily
+meeting time has not been selected.
 
 If a checkpoint fails, write down the exact problem and assign its owner. Others
 continue their own tasks using temporary examples. Cut decorative polish first;
@@ -394,3 +431,58 @@ is explicitly agreed.
 power-up, with a tentative cigarette-themed icon; a honey-labelled methylamine
 barrel as a possible map obstacle. Decide poison behavior and barrel collision/
 destructibility later. Neither has a production task, assigned owner, or deadline.
+
+<a id="daily-coordination-and-review-recommendation"></a>
+
+## 10. Proposed daily coordination and review
+
+**Prepared:** 2026-10-11. **Decision status:** Proposed; Bader's approval pending.
+**Implementation status:** Workflow recommendation only; no task board, issues,
+review requests, branch protection, or automation created/configured here.
+
+**Recommendation:** Track implementation in GitHub Issues and one GitHub Project
+board attached to this repository. Use four columns: **To do → In progress →
+Review → Done**. Keep the detailed approved decisions in these documents; tasks
+link to their source rather than copying competing specifications into issues.
+
+| Workflow part | Proposed practice |
+| --- | --- |
+| Task card | One observable result, its primary owner and reviewer from the Approved ownership map, dependencies, milestone, and acceptance check. Link the source requirement/decision and relevant change. Name the player-visible behavior where applicable |
+| Work in progress | Prefer one main implementation task per person; review and small fixes can happen alongside it. Mark blockers with a label and an exact reason/needed dependency; keep the task in its current column rather than hiding it in a separate board |
+| Code changes | Use short-lived task branches and small pull requests into `main`. Describe what the player sees, what changed, how it was checked, and what remains pending. Keep shared-file edits coordinated with their maintainer |
+| Review | A teammate reviews each change before merge; authors do not supply their own review approval. Follow the Approved reviewer map. For shared rule/protocol/state changes, both affected consumer owners review the contract meaning and corresponding examples before integration |
+| Checks | Run focused checks appropriate to the change and `git diff --check`; documentation changes need content/link checks. Reuse actual setup commands. Check real browser/socket integration when that behavior changes; passing isolated tests is not evidence of complete multiplayer behavior |
+| Merge and completion | Address review feedback, merge the checked change, and verify the task's acceptance condition in its intended integration. Move to Done only with evidence and current documentation. If only a component is verified, close a clearly scoped component task and keep its separate integration task open |
+| Daily update | Each person posts three short lines on their active issue before finishing their workday: completed with evidence/link; next step; blocker/help needed. Use an explicit "No work today" when unavailable. Bader reviews updates at the next work session and keeps priorities/dependencies current |
+| Discussion and gates | Resolve a blocking interface question promptly rather than waiting for the next status update. Use a short call when text cannot resolve it. Demonstrate the real M1–M4 behaviors at the existing milestone gates; actual dates/times remain in the Open calendar/capacity decision |
+
+Example task card: **"Movement stops when chat has focus."** Owner Bader;
+reviewer Hussain; dependencies are the approved input/focus rules and integrated
+chat screen. Acceptance: focus chat while holding a movement key, see movement
+stop, type without gameplay shortcuts, and require a fresh movement press after
+returning to the arena. Record Node checks where relevant plus actual Chrome/
+Firefox input behavior; a checkbox saying "chat done" alone is insufficient.
+
+The written update is asynchronous: no fixed daily meeting time or new availability
+assumption. A blocker stays visible until resolved; elapsed time never counts as
+review approval. Keep feature branches small so the three tracks integrate during
+development, while mock inputs/sample snapshots still let independent work proceed.
+Bader can reprioritize tasks; unapproved behavior remains a separate decision.
+
+**Reason and impact:** Tasks, code changes, and reviews stay together, and a small
+board gives a three-person team a clear next action without adding a second task
+system. The official [GitHub Projects guide](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects)
+describes boards linked to issues/pull requests; the
+[review documentation](https://docs.github.com/en/pull-requests/reference/pull-request-reviews)
+describes approval and change-request reviews before merge. The four columns,
+review rules, and daily cadence above are project recommendations, not GitHub
+requirements or evidence that a board/review gate is already active.
+
+**Coordinator:** Bader. **Reviewers:** Qasim and Hussain.
+**Dependencies:** Bader's approval, team repository/project access, and actual
+capacity/calendar review. **Acceptance after adoption; pending:** Record the
+real board URL in README/this plan, create owner/reviewer/dependency/acceptance
+cards for the first milestone, demonstrate one reviewed change reaching Done
+with integration evidence, and verify all three can use the board and post updates.
+Board setup remains a follow-up task; this recommendation does not send messages
+or create external resources.

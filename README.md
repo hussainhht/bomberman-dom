@@ -4,16 +4,22 @@ A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
 The game is not implemented yet. A minimal Rel3c browser shell, standalone
-common-contract helpers, a WebSocket server factory, and a basic Node.js/TypeScript
-HTTP server with in-memory room management exist. The running server attaches the
-WebSocket factory at `/ws` and the browser opens one connection, receives its
+common-contract helpers, and a Node HTTP/WebSocket server with a Vite proxy and
+in-memory room management exist. The running server attaches the WebSocket
+factory at `/ws` and the browser opens one connection, receives its
 server-generated UUID, and logs it during development. A Rel3c entry screen supports public Quick play, private lobby creation, and
 joining a public/private lobby by its six-letter code. The basic waiting view shows
 the authoritative code, visibility, Host, roster/count and phase. Server admission
 processes provisional wait/countdown deadlines; gameplay, the full lobby scene,
-clock display, chat, host controls, and artwork remain pending.
-Decision approval does not mean
+clock display, chat, host controls, and artwork remain pending. The lobby message
+shapes are user-authorized stand-ins, not Approved schemas (see the
+[message record](docs/technical/MESSAGES.md)). Decision approval does not mean
 implementation or verification.
+
+TypeScript with strict checking is now the Approved language for application
+code, shared contracts, and tests. Existing source and startup have been migrated;
+`npm run check` checks browser and server code separately. See the [adoption decision and migration task](docs/technical/ARCHITECTURE.md#approved-typescript-adoption).
+The commands below describe the current implementation.
 
 Start with the [documentation index and task reading map](docs/README.md).
 Read [AGENTS.md](AGENTS.md) for development instructions and the
@@ -25,7 +31,7 @@ Read [AGENTS.md](AGENTS.md) for development instructions and the
 | Gameplay, map, nickname, and chat policies | [GAME_RULES.md](docs/product/GAME_RULES.md) |
 | Entry, host controls, lobby, and manual recovery | [LOBBIES.md](docs/product/LOBBIES.md) |
 | Results, rematches, and local replay lifetime | [POST_MATCH.md](docs/product/POST_MATCH.md) |
-| Selected stack, setup tasks, and proposed module ownership | [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) |
+| Selected stack, setup tasks, and Approved coding ownership | [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) |
 | Common formats, timing, synchronization, messages, and replay | [INTERFACES.md](docs/technical/INTERFACES.md) |
 | Tasks, dependencies, milestone gates, and reviewers | [PROJECT_PLAN.md](docs/planning/PROJECT_PLAN.md) |
 | Artwork owners, export contract, and source records | [ASSETS.md](docs/art/ASSETS.md) |
@@ -41,25 +47,35 @@ nvm install
 nvm use
 npm install --global npm@11.16.0
 npm ci
-npm run dev
 ```
 
-Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show a
-controlled nickname/code inputs, Quick play, Create lobby, Join by code, and feedback. Source edits reload through
-Vite; replaced app instances
-are disposed before remounting. Stop the server with Ctrl+C.
+In one terminal run `npm run dev:server`; in another run `npm run dev`.
+Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show
+controlled nickname/code inputs, Quick play, Create lobby, Join by code, and
+feedback. Source edits reload through Vite; replaced app instances are disposed
+before remounting. Vite proxies `/ws` to the Node backend on port 8080. The
+backend exposes `GET /health`. Stop both processes with Ctrl+C. Only lobby
+admission and Leave are dispatched; gameplay events are not.
 
 ```sh
+npm run check
 npm test
 npm run build
 npm run preview
 ```
 
-Preview the built frontend at **http://127.0.0.1:4173/**. Preview is a local build
-check that proxies `/ws` to the Node server on port 8080; the production Node server
-that serves the built frontend is not implemented yet. Both
-ports fail visibly if occupied; override with `npm run dev -- --port 5174` or
-`npm run preview -- --port 4174`. No environment file is needed for this shell.
+`npm run preview` checks the build on **http://127.0.0.1:4173/**; its `/ws` proxy
+needs a running backend on port 8080. The current backend does not serve the built
+frontend: the production Node server that serves it is not implemented yet. Tests
+include local socket checks and require permission to bind loopback ports.
+Hosting/deployment remain undecided. Both Vite ports fail if occupied; override
+with `npm run dev -- --port 5174` or `npm run preview -- --port 4174`. No
+environment file is loaded or needed.
+
+The backend port is fixed at 8080 in [config.ts](src/server/config.ts). The
+Approved [runtime configuration](docs/technical/ARCHITECTURE.md#local-runtime-configuration)
+(`SERVER_HOST`/`SERVER_PORT`, default port 3000, Node serving the built frontend)
+is not implemented by the current backend.
 
 Rel3c is installed from its Git repository at a full commit SHA through its
 supported `Rel3c` entry. Exact pins, public API references, and setup
@@ -72,9 +88,10 @@ After `npm ci`, run `npm start` to start the HTTP server on port 8080, or
 returns the server health; room operations currently use the module API
 ([rooms.ts](src/server/rooms.ts)) rather than HTTP endpoints. All source, test,
 and configuration files are TypeScript: `tsx` runs the server and tests, Vite
-compiles the browser code, and `npm run check` runs the TypeScript type check.
+compiles the browser code, and `npm run check` runs the browser and server
+TypeScript type checks.
 
-To see a WebSocket connection, run `npm start` and `npm run dev` in separate
+To see a WebSocket connection, run `npm run dev:server` and `npm run dev` in separate
 terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node server,
 whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...)`;
 the number only labels log lines and is not a player ID. The development browser
