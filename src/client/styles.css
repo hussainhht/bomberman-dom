@@ -63,7 +63,31 @@ body {
   margin: 0;
 }
 
-#lobby-code { letter-spacing: 0.18em; user-select: text; }
+.lobby-code-panel {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-lab-steel-light);
+  border-radius: 0.25rem;
+  background: var(--color-lab-steel-dark);
+}
+#lobby-code-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* One click selects the whole code so it can be copied by hand if the clipboard fails. */
+#lobby-code {
+  font: 700 2.25rem/1.1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.25em;
+  padding-left: 0.25em; /* balances the trailing letter-spacing */
+  color: var(--color-meth-cyan);
+  user-select: all;
+}
+#lobby-count { font-weight: 700; }
+#lobby-phase { font-size: 1.25rem; font-weight: 700; }
 .waiting-lobby h2 { margin: 0; text-transform: uppercase; }
 .waiting-lobby p { margin: 0; }
 #lobby-players { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }

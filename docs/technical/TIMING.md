@@ -86,8 +86,8 @@ countdown display and the Approved RV departure cue. Do not directly subtract br
 `performance.now()` from a server deadline: their origins differ. The offset/
 latency estimator, refresh frequency, and initial checks have a
 [Approved policy below](#browser-clock-alignment-recommendation). Exact
-synchronization fields/events and measured error remain pending; review and test
-them before countdown/RV timing is called complete.
+synchronization fields/events are now implemented (see MESSAGES.md); measured error
+remains pending; review and test it before countdown/RV timing is called complete.
 A displayed zero is a cue to await authoritative state, never permission to
 create a match locally. Browser suspension does not pause server progression;
 a returning client uses current authoritative state and clears stale held input.
@@ -118,7 +118,13 @@ No clock epoch/session field or reconnect/resynchronization event is approved he
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Not started; countdown/input/browser/latency checks pending.
+**Implementation status:** Implemented for the waiting-page countdown display on
+2026-10-14: probe exchange, estimator, calibration/refresh, sample selection and the
+hidden-tab rule, with the `clock:ping`/`clock:pong` fields recorded in
+[MESSAGES.md](MESSAGES.md#implemented-clock-probe). See the
+[check record](LOBBY_ADMISSION_CHECKS.md#waiting-page-player-count-room-code-and-countdown).
+Input-expiry use, RV departure cue, measured accuracy under controlled latency, and
+background-tab checks in real browsers remain pending.
 
 **Approved decision:** Estimate the offset between browser and server monotonic clocks
 with a small four-timestamp exchange over the existing WebSocket. Use that estimate

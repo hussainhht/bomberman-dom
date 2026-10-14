@@ -9,9 +9,10 @@ timing, deferral of public lobby lists, and manual connection recovery;
 Approved departure timing and code allocation tuning; Open lobby geometry,
 movement tuning, asset dimensions, and protocol details.
 **Implementation status:** The three admission paths, live codes, basic waiting
-view, initial/transfer Host, and supplied-time admission deadlines are implemented;
+view (roster, count out of four, code with Copy code, and the numeric countdown),
+initial/transfer Host, and supplied-time admission deadlines are implemented;
 [check record](../technical/LOBBY_ADMISSION_CHECKS.md). Full lobby scene, controls,
-clock display, chat, and gameplay integration remain pending.
+chat, and gameplay integration remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 ## Approved player experience

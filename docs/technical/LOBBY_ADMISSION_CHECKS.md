@@ -253,3 +253,102 @@ directory and are not committed.
 artwork. The 20-second/10-second timers are server-side and the view still shows only
 phase text, not a synchronized clock. Chat, character selection and host controls remain
 pending. Firefox did not run the room-isolation and fifth-player scenarios.
+
+## Waiting-page player count, room code, and countdown
+
+**Date:** 2026-10-14. **Authorization:** User requested the three waiting-page stages
+"player count out of four", "approved six-letter code with a Copy code button" and
+"countdown" only. No chat, map/character choice, lobby movement, RV animation,
+gameplay or replay. **Reviewers:** Bader and Qasim; team review remains pending.
+This supersedes the roster section's remark that the view shows only phase text.
+
+**Already present.** The server already owned the six-letter code (16-candidate
+allocation, live registry), membership, the 20,000/10,000 ms transitions and admission
+closure, and `room:update` already carried `code`, `players`, `phase` and `deadlineMs`.
+Those were reused unchanged; no room or timer logic was rewritten.
+
+**Added.**
+
+- **Count:** `Players n / 4` is derived from the committed roster length, with no
+  separate counter.
+- **Code panel:** "Room code" label, the code as large selectable text (one click selects
+  exactly the six letters) and Copy code. The button label changes to `Copied!` for
+  2,000 ms only after `navigator.clipboard.writeText` resolves; a rejection or missing
+  API shows "Select the room code and copy it manually." and never claims success. A late
+  result after leaving the room is ignored; the copy timer is disposed with the view.
+- **Countdown:** the `countdown` phase shows `Game starts in N`, `Starting...` at zero, or
+  `Synchronizing clock...` when no usable clock estimate exists (no invented deadline).
+  One display ticker (100 ms, in [countdown.ts](../../src/client/countdown.ts)) runs in a
+  Rel3c keyed scope per deadline and is stopped on cancellation, a replaced deadline, the
+  phase change, leaving the page and disposal. For an unchanged deadline the estimate is
+  never allowed to lengthen the number. The waiting period shows no countdown. Reaching zero
+  only waits for the server's next phase.
+- **Clock alignment:** deadlines are on the server's monotonic clock (Approved in
+  TIMING.md), so a browser cannot subtract its own clock from them. The Approved
+  four-timestamp probe is implemented in [clock.ts](../../src/client/network/clock.ts):
+  one outstanding probe, five initial samples spaced at least 250 ms, a refresh every
+  5,000 ms, a 2,000 ms response deadline, at most eight samples evicted after 30,000 ms,
+  lowest round trip preferred (newest on ties), probes suspended while the tab is hidden
+  and calibration restarted on return. Wire fields: [MESSAGES.md](MESSAGES.md#implemented-clock-probe).
+  Using `Date.now()` was not adopted: it would contradict the Approved monotonic
+  clock and still need an offset, since browser wall clocks differ from the server's.
+
+**Automated checks (all passed).** `npm test` 247 passed, 0 failed (224 before this
+change); the 23 new tests are
+[contracts/clock](../../tests/contracts/clock.test.ts) (probe schemas),
+[client/clock](../../tests/client/clock.test.ts) (offset sign, handling-time subtraction,
+invalid/late/duplicate/timed-out replies, selection, eviction, cadence, hidden tab, stop),
+[client/countdown](../../tests/client/countdown.test.ts) (rounding, non-increasing display,
+idempotent stop, deadline-keyed reset, payload guards) and
+[server/countdown-sync](../../tests/server/countdown-sync.test.ts). The last runs real
+sockets with four clients whose local clock origins differ by up to 90,000,000 ms and
+covers: one player without a timer; the second starting the wait; a third not moving the
+deadline; a fourth during the wait starting the countdown; wait expiry with two players
+(deadline = wait deadline + 10,000 ms); a third and a fourth joining mid-countdown with
+the deadline unchanged; the server closing admission and refusing a late join; a
+departure leaving two keeping the deadline; dropping below two cancelling and a new pair
+getting a fresh wait; and two rooms keeping separate codes, counts and deadlines. Two
+deliberate regressions in `membershipChanged` (third join resetting the wait; a join
+during countdown resetting it) each made these tests fail, then the code was restored.
+`npm run check`, `npm run build` (57 modules) and `git diff --check` passed. Three existing
+whole-state assertions gained the two new display fields.
+
+**Real-browser checks.** Environment: Linux, Node 24.18.0, Vite 8.3.4 dev server with the
+`/ws` proxy, Chrome **153.0.8010.52** (Playwright 1.62 driving real clicks/typing) and
+Firefox **157.0.1** (geckodriver 0.37.1 native element input). A scratch server importing
+the unmodified `src/server` modules ran on spare ports because an older repository
+server was already listening on 8080. Every player was a separate browser context or
+Firefox session with its own socket and clock origin. Each page logged text changes with
+`Date.now()`; all pages share the machine clock, so the logs compare directly.
+
+| Scenario | Result |
+| --- | --- |
+| One player: `Players 1 / 4`, six-letter code from the approved alphabet, "Waiting for another player.", no countdown | Chrome passed |
+| Second joins by code: both `Players 2 / 4`, same code, no final countdown during the wait | Chrome passed |
+| Third joins during the wait: `Players 3 / 4`, still no countdown | Chrome passed |
+| Fourth joins during the wait: all four `Players 4 / 4`, countdown starts immediately (8.3 s after the second player); every second shown on all four within 37 ms; no value ever increased; match start seen within 1 ms | Chrome passed |
+| Mixed room, two Chrome and two Firefox: every second within 35 ms; match start within 8 ms | Passed |
+| Two players only: countdown began 19.9 s after the second player, both at `10`; spreads at most 3 ms; match start at 29.9 s | Chrome passed |
+| Three players, fourth joins at `Game starts in 7`: all four `Players 4 / 4` and `6`, not `10`; match start at 30.1 s | Chrome passed |
+| Three players, one leaves during countdown: `Players 2 / 4`, countdown continued downward | Chrome passed |
+| Second leaves too: `Players 1 / 4`, "Waiting for another player.", no match started 12 s later; a new second player gets a fresh wait (countdown began 20.7 s after) | Chrome passed |
+| Copy code: clipboard holds exactly the six letters; `Copied!` then `Copy code` after about 2 s; one click selects the exact code | Chrome (clipboard read back); Firefox (pasted into the code box with the keyboard: exact code) |
+| Clipboard rejected or absent: manual-copy message, label stays `Copy code`, no success claim | Chrome (both); Firefox (rejection) |
+| No page or console errors on any Chrome session (the production build was compiled but not browser-tested; these runs used the Vite dev server) | Passed |
+
+The Chrome run asserted 51 checks and the mixed/Firefox run 13, all passed. Scenarios ran
+concurrently in separate private lobbies, which also showed that updates stay in their
+room. Harness scripts lived in the session scratch directory and are not committed.
+
+**Limits.** Localhost only; no cross-machine run, so real-network clock error is
+unmeasured. The 50 ms estimation-accuracy target under controlled 50/100/200 ms
+round trips, jitter and asymmetric delay was **not** tested (loopback agreement was
+within 37 ms). Hidden-tab behaviour is covered by fake-clock unit tests, not real
+background tabs. The server publishes phase changes on its existing 1,000 ms maintenance
+tick, so a transition can reach clients up to 1 s after its deadline (the deadline itself
+is exact and admission closes on time). The Clipboard API needs a secure context, so a
+page opened over plain HTTP on a LAN address falls back to manual copying. LOBBIES.md also
+suggests showing time remaining during the waiting period; this task shows none, as
+requested. The 20 s/10 s policy is still Provisional pending evaluator clarification
+(GAME_RULES.md section 2); nothing here records that approval. Firefox did not repeat the
+timer-cancellation scenarios.

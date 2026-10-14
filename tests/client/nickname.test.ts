@@ -14,9 +14,12 @@ test("nickname actions retain drafts/feedback as plain state and perform no send
   app.actions.showFeedback("Enter a nickname before joining.");
   assert.deepEqual(app.state, {
     nicknameDraft: "   \t   ", codeDraft: "", room: null, feedback: "Enter a nickname before joining.",
+    countdownSeconds: null, copyStatus: "idle",
   });
   app.actions.editNickname("بدر");
-  assert.deepEqual(JSON.parse(JSON.stringify(app.state)), { nicknameDraft: "بدر", codeDraft: "", room: null, feedback: "" });
+  assert.deepEqual(JSON.parse(JSON.stringify(app.state)), {
+    nicknameDraft: "بدر", codeDraft: "", room: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
+  });
   assert.equal(sends.length, 0);
 });
 
@@ -24,7 +27,9 @@ test("nickname actions reject native event payloads without changing state", t =
   const app = createApp(createNicknameScreen(() => ({ ok: true })));
   t.after(() => app.dispose());
   assert.throws(() => app.actions.editNickname(new Event("input") as unknown as string));
-  assert.deepEqual(app.state, { nicknameDraft: "", codeDraft: "", room: null, feedback: "" });
+  assert.deepEqual(app.state, {
+    nicknameDraft: "", codeDraft: "", room: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
+  });
 });
 
 test("entry drafts survive server rejection and lobby/connection transitions without side effects", t => {

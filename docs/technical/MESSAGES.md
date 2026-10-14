@@ -452,6 +452,28 @@ ID reports `RESULT_UNAVAILABLE` and never repeats allocation/admission. Rejected
 requests consume their IDs too. Corrections use a fresh ID; the browser's existing
 counter now serves all three requests. No automatic retry is introduced.
 
+#### Implemented clock probe
+
+**Authorization:** User's waiting-page countdown task, 2026-10-14. **Status:**
+Implemented; [verification record](LOBBY_ADMISSION_CHECKS.md#waiting-page-player-count-room-code-and-countdown).
+Implements the Approved four-timestamp exchange in
+[TIMING.md](TIMING.md#browser-clock-alignment-recommendation). The event names and
+fields below are implemented choices that were not separately approved.
+
+```json
+{ "protocolVersion": 1, "type": "clock:ping", "requestId": "req_4", "payload": {} }
+{ "protocolVersion": 1, "type": "clock:pong", "requestId": "req_4",
+  "payload": { "receivedAtMs": 120000.5, "sentAtMs": 120000.75 } }
+```
+
+`receivedAtMs` (t1) and `sentAtMs` (t2) are the server's monotonic session clock when
+the request arrived and just before the reply; the browser keeps t0/t3. The ping
+carries no time, so the server never derives timing from client values. It uses the
+connection's existing `req_N` counter, is answered before and without any admission,
+and registers no result record, room, or membership. The reply is valid only when both
+values are finite, nonnegative, and `sentAtMs >= receivedAtMs`. A malformed ping gets
+the usual `system:error`. Neither message reaches room subscribers.
+
 #### Proposed chat request
 
 ```json
@@ -657,8 +679,7 @@ Snapshots for another room or identity are ignored; close clears session data.
 **Implementation/checks:** Implemented; automated contract, server, client, and
 headless browser evidence is recorded in
 [ARCHITECTURE.md](ARCHITECTURE.md#server-join-and-room-updates-check).
-**Pending:** Full lobby scene/controls, room revisions/clock synchronization,
-heartbeat, outbound/rate/resource budgets, and game lifecycle. Codes/visibility,
+**Pending:** Full lobby scene/controls, room revisions, heartbeat, outbound/rate/resource budgets, and game lifecycle. Codes/visibility,
 initial/transfer Host, reservation-aware admission, supplied-time deadlines and
 Approved result retention are implemented in the lobby entry extension above. Changing a required payload type requires the
 Approved version/compatibility review. No proposed fields below are implemented
@@ -689,8 +710,9 @@ The actual `RoomPhase` type uses `waiting`, `countdown`, `playing`, and `finishe
 are never admitted. Deadline fields are `null` when their timer is inactive.
 During an authorized countdown, publish its end time and any cancellation through
 the same message. Clients display the shared deadline rather than start their own
-independent ten-second timers. Clock-offset estimation and latency handling must
-be agreed/tested before synchronized countdown is called complete.
+independent ten-second timers. Clock-offset estimation is implemented as the
+[clock probe](#implemented-clock-probe); its accuracy under controlled latency must
+still be measured before synchronized countdown/RV timing is called complete.
 
 The membership-only example does **not** implement the selected provisional
 policy in [GAME_RULES.md](../product/GAME_RULES.md): the second arrival begins the 20-second

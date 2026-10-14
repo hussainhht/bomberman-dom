@@ -99,7 +99,10 @@ test("readable server rejection reaches a Rel3c action while retaining the nickn
   t.after(() => { unsubscribe(); app.dispose(); });
   app.actions.editNickname("<script>");
   socket.receive(createSystemErrorMessage("INVALID_NICKNAME", "Use letters or numbers.", "req_1"));
-  assert.deepEqual(app.state, { nicknameDraft: "<script>", codeDraft: "", room: null, feedback: "Use letters or numbers." });
+  assert.deepEqual(app.state, {
+    nicknameDraft: "<script>", codeDraft: "", room: null, feedback: "Use letters or numbers.",
+    countdownSeconds: null, copyStatus: "idle",
+  });
   assert.equal(socket.sent.length, 0);
 });
 

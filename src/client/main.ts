@@ -2,6 +2,7 @@ import { createApp } from "Rel3c";
 import {
   connect,
   disconnect,
+  getServerTimeMs,
   sendJoin,
   sendCreateLobby,
   sendJoinByCode,
@@ -14,6 +15,7 @@ import "./styles.css";
 
 export const app = createApp(createNicknameScreen(sendJoin, {
   createLobby: sendCreateLobby, joinByCode: sendJoinByCode, leave: disconnect, connect,
+  serverTimeMs: getServerTimeMs,
 }));
 app.mount();
 const unsubscribe = subscribeRoomMessages((message) => {

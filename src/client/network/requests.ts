@@ -5,6 +5,7 @@ import {
   createJoinByCodeMessage,
   type LobbyAdmissionMessage,
 } from "../../shared/protocol/join.js";
+import { createClockPingMessage } from "../../shared/protocol/clock.js";
 import { isRoomCode, normalizeRoomCode } from "../../shared/room-code.js";
 
 export type JoinSendFailure =
@@ -17,6 +18,12 @@ export type JoinSendFailure =
 
 export type JoinSendResult =
   | { ok: true }
+  | { ok: false; reason: JoinSendFailure };
+
+// A clock probe shares the connection's request counter; the caller correlates the
+// pong by this ID, so a failed send reports no ID and is never retried or queued.
+export type ProbeSendResult =
+  | { ok: true; requestId: string }
   | { ok: false; reason: JoinSendFailure };
 
 type RequestTransport = {
@@ -55,6 +62,20 @@ export function createRequestSender(transport: RequestTransport) {
     }
   };
   return {
+    probe(): ProbeSendResult {
+      if (transport.readyState !== WebSocket.OPEN)
+        return { ok: false, reason: "not_connected" };
+      if (!Number.isSafeInteger(nextRequest))
+        return { ok: false, reason: "request_id_exhausted" };
+      const requestId = `req_${nextRequest}`;
+      nextRequest += 1;
+      try {
+        transport.send(JSON.stringify(createClockPingMessage(requestId)));
+        return { ok: true, requestId };
+      } catch {
+        return { ok: false, reason: "send_failed" };
+      }
+    },
     join: (nickname: string) =>
       admission(nickname, (id) => createPlayerJoinMessage(nickname, id)),
     createLobby: (nickname: string) =>

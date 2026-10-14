@@ -12,6 +12,10 @@ import {
 import { validateNickname } from "../shared/nickname.js";
 import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
 import { isCounterId, parseCommonMessage } from "../shared/protocol/common.js";
+import {
+  createClockPongMessage,
+  isClockPingMessage,
+} from "../shared/protocol/clock.js";
 import { isLobbyAdmissionRequest } from "../shared/protocol/join.js";
 import {
   createPlayerJoinedMessage,
@@ -138,6 +142,8 @@ export function handleRoomRequests(
   };
   // The typed listener below is also removed by the connection's close owner.
   const receive = (data: import("ws").RawData, binary: boolean) => {
+    // t1 for a clock probe: captured before any parsing work.
+    const receivedAtMs = nowMs();
     if (
       socket.readyState !== WebSocket.OPEN ||
       connections.get(playerId) !== connection
@@ -157,6 +163,15 @@ export function handleRoomRequests(
       return;
     }
     const message = parsed.message;
+    // Clock probes are stateless: no admission, request-registry, or room effect.
+    // The reply carries only server-clock values, so the client's time is unused.
+    if (isClockPingMessage(message)) {
+      send(
+        socket,
+        createClockPongMessage(message.requestId, receivedAtMs, nowMs()),
+      );
+      return;
+    }
     const requestId = isCounterId(message.requestId, "req")
       ? message.requestId
       : null;

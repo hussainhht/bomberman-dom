@@ -1,5 +1,7 @@
 import { parseCommonMessage } from "../../shared/protocol/common.js";
+import { isClockPongMessage } from "../../shared/protocol/clock.js";
 import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
+import { createClockSync, type Visibility } from "./clock.js";
 import { createRequestSender, type JoinSendResult } from "./requests.js";
 import {
   isPlayerJoinedMessage,
@@ -17,8 +19,23 @@ let playerId: string | undefined;
 let roomId: string | undefined;
 let room: RoomUpdateMessage["payload"] | undefined;
 let requests: ReturnType<typeof createRequestSender> | undefined;
+// Display-only browser-to-server clock mapping for this socket; a new socket starts
+// with no estimate, since a server restart is a new clock domain.
+let clock: ReturnType<typeof createClockSync> | undefined;
 const listeners = new Set<(message: RoomServerMessage) => void>();
 const closeListeners = new Set<() => void>();
+
+// Probes pause while the tab is hidden (TIMING.md); the clock module stays DOM-free.
+function pageVisibility(): Visibility {
+  const page = typeof document === "undefined" ? undefined : document;
+  return {
+    visible: () => page?.visibilityState !== "hidden",
+    subscribe(listener) {
+      page?.addEventListener("visibilitychange", listener);
+      return () => page?.removeEventListener("visibilitychange", listener);
+    },
+  };
+}
 
 export function subscribeConnectionClose(listener: () => void): () => void {
   closeListeners.add(listener);
@@ -29,6 +46,12 @@ export function subscribeConnectionClose(listener: () => void): () => void {
 
 export function getPlayerId(): string | undefined {
   return playerId;
+}
+
+// Estimated server session time in milliseconds, or null while synchronizing.
+// For countdown display only: it never starts or advances anything.
+export function getServerTimeMs(): number | null {
+  return clock?.serverTime() ?? null;
 }
 
 export function getRoomId(): string | undefined {
@@ -79,11 +102,23 @@ export function connect(): void {
 
   const current = new WebSocket(endpoint());
   socket = current;
-  requests = createRequestSender(current);
+  const sender = createRequestSender(current);
+  requests = sender;
+  const sync = createClockSync({
+    now: () => performance.now(),
+    probe: () => sender.probe(),
+    visibility: pageVisibility(),
+  });
+  clock = sync;
 
-  current.addEventListener("open", () => log("connected"));
+  current.addEventListener("open", () => {
+    log("connected");
+    if (socket === current) sync.start();
+  });
   current.addEventListener("error", () => log("connection error"));
   const onMessage = (event: MessageEvent<unknown>) => {
+    // t3 for a clock probe: captured before any parsing work.
+    const receivedAtMs = performance.now();
     if (socket !== current) return;
     const parsed = parseCommonMessage(event.data);
     if (!parsed.ok) {
@@ -95,6 +130,15 @@ export function connect(): void {
       return;
     }
     const message = parsed.message;
+    if (isClockPongMessage(message)) {
+      sync.receive(
+        message.requestId,
+        message.payload.receivedAtMs,
+        message.payload.sentAtMs,
+        receivedAtMs,
+      );
+      return;
+    }
     if (isPlayerConnectedMessage(message)) {
       // Assignment is stable for this socket; a later message cannot replace it.
       if (playerId !== undefined) return;
@@ -142,8 +186,10 @@ export function connect(): void {
   current.addEventListener("close", (event) => {
     current.removeEventListener("message", onMessage);
     log(`disconnected (code ${event.code})`);
+    sync.stop();
     if (socket === current) {
       socket = undefined;
+      clock = undefined;
       playerId = undefined;
       roomId = undefined;
       room = undefined;
@@ -155,6 +201,8 @@ export function connect(): void {
 
 export function disconnect(): void {
   const current = socket;
+  clock?.stop();
+  clock = undefined;
   socket = undefined;
   playerId = undefined;
   roomId = undefined;

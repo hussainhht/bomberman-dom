@@ -29,8 +29,10 @@ clarification required before R04 sign-off.
 **Implementation status:** Supplied-time wait/countdown phase/deadline transitions
 are implemented for admission and checked independently and through sockets;
 [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Countdown expiry closes admission
-and marks the room playing. Gameplay initialization, synchronized numeric clock
-display and full lobby integration remain pending; R04 is not signed off.
+and marks the room playing. The waiting page displays the numeric countdown from the
+server deadline and the Approved clock estimate, checked with separate Chrome and
+Firefox sessions ([record](../technical/LOBBY_ADMISSION_CHECKS.md#waiting-page-player-count-room-code-and-countdown)). Gameplay initialization and full lobby
+integration remain pending; R04 is not signed off and the policy stays Provisional.
 
 The server owns room membership, phase, timer deadlines, and match start.
 Browser timers only display remaining time; they cannot start a match.
