@@ -9,6 +9,7 @@ import {
   type ActionBuilder,
   type AppConfig,
 } from "Rel3c";
+import { MAX_PLAYERS } from "../../shared/constants.js";
 import { hasNicknameText } from "../../shared/protocol/join.js";
 import { isLobbyRoomUpdateMessage } from "../../shared/protocol/room.js";
 import type { Room } from "../../shared/types.js";
@@ -22,6 +23,10 @@ export type NicknameState = {
 };
 
 const isString = (value: unknown): value is string => typeof value === "string";
+// Seat indexes with no member yet. The server never publishes more than MAX_PLAYERS
+// members, and a longer roster would simply yield no placeholders.
+const openSeats = (members: number): number[] =>
+  Array.from({ length: Math.max(0, MAX_PLAYERS - members) }, (_, seat) => members + seat);
 const isRoom = (value: unknown): value is Room => {
   if (!value || typeof value !== "object" || !("id" in value)) return false;
   return isLobbyRoomUpdateMessage({
@@ -156,7 +161,53 @@ export function createNicknameScreen(
             return element(
               "section",
               { class: "waiting-lobby", "aria-label": "Waiting lobby" },
-              element("h2", "Lobby"),
+              element("h2", "Waiting for players"),
+              p(
+                { id: "lobby-count" },
+                lobby.derive(
+                  (state) => `Players ${state.room!.players.length} / ${MAX_PLAYERS}`,
+                ),
+              ),
+              p(
+                { id: "lobby-phase" },
+                lobby.derive((state) => {
+                  const room = state.room!;
+                  if (room.phase === "playing")
+                    return "Admission closed. Gameplay is not implemented yet.";
+                  if (room.phase === "finished")
+                    return "Match finished. Admission closed.";
+                  if (room.phase === "countdown")
+                    return "Countdown in progress.";
+                  return room.players.length < 2
+                    ? "Waiting for another player."
+                    : "Waiting for more players.";
+                }),
+              ),
+              // Membership and Host come only from the server's room:update; the
+              // roster is keyed by internal player ID and shows nicknames as text.
+              element(
+                "ul",
+                { id: "lobby-players" },
+                lobby.keyed(
+                  lobby.derive(state => state.room!.players),
+                  (player) => player.id,
+                  (row) =>
+                    element(
+                      "li",
+                      { class: "lobby-player" },
+                      row.when(
+                        row.derive(state => state.room!.hostPlayerId === row.value.id),
+                        () => element("span", { class: "host-badge" }, "Host"),
+                      ),
+                      element("span", { class: "lobby-nickname", dir: "auto" }, row.item.nickname),
+                    ),
+                ),
+                lobby.keyed(
+                  lobby.derive(state => openSeats(state.room!.players.length)),
+                  (seat) => seat,
+                  () => element("li", { class: "lobby-open-seat" }, "Waiting..."),
+                ),
+              ),
               p(
                 "Room code: ",
                 element("strong", { id: "lobby-code" }, lobby.derive(state => state.room!.code)),
@@ -195,46 +246,6 @@ export function createNicknameScreen(
                   state.room!.visibility === "private"
                     ? "Private lobby"
                     : "Public lobby",
-                ),
-              ),
-              p(
-                { id: "lobby-count" },
-                lobby.derive(
-                  (state) => `${state.room!.players.length}/4 players`,
-                ),
-              ),
-              p(
-                { id: "lobby-phase" },
-                lobby.derive((state) => {
-                  const room = state.room!;
-                  if (room.phase === "playing")
-                    return "Admission closed. Gameplay is not implemented yet.";
-                  if (room.phase === "finished")
-                    return "Match finished. Admission closed.";
-                  if (room.phase === "countdown")
-                    return "Countdown in progress.";
-                  return room.players.length < 2
-                    ? "Waiting for another player."
-                    : "Waiting for more players.";
-                }),
-              ),
-              element(
-                "ul",
-                { id: "lobby-players" },
-                lobby.keyed(
-                  lobby.derive(state => state.room!.players),
-                  (player) => player.id,
-                  (row) =>
-                    element(
-                      "li",
-                      { dir: "auto" },
-                      row.item.nickname,
-                      row.derive((state) =>
-                        state.room!.hostPlayerId === row.value.id
-                          ? " · Host"
-                          : "",
-                      ),
-                    ),
                 ),
               ),
               effects

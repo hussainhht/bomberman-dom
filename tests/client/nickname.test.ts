@@ -42,3 +42,43 @@ test("entry drafts survive server rejection and lobby/connection transitions wit
   assert.equal(app.state.room, null); assert.equal(app.state.nicknameDraft, "Bader");
   assert.equal(app.state.codeDraft, " kqmptr "); assert.equal(sends, 0);
 });
+
+// Each player keeps one server-assigned ID for the whole stay; nicknames are display text.
+const roomId = "room_22222222-2222-4222-8222-222222222222";
+const ids: Record<string, string> = {
+  Bader: "11111111-1111-4111-8111-111111111111", Hussain: "33333333-3333-4333-8333-333333333333",
+  Qasim: "44444444-4444-4444-8444-444444444444", Walter: "55555555-5555-4555-8555-555555555555",
+  Jesse: "66666666-6666-4666-8666-666666666666",
+};
+const publish = (names: string[], host: string | null) => ({
+  id: roomId, code: "KQMPTR", visibility: "public" as const, phase: "waiting" as const,
+  hostPlayerId: host === null ? null : ids[host]!, deadlineMs: null,
+  players: names.map(nickname => ({ id: ids[nickname]!, nickname })),
+});
+
+test("waiting roster follows each authoritative room update, including departures and Host transfer", t => {
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  app.actions.showRoom(publish(["Bader"], "Bader"));
+  assert.deepEqual(app.state.room?.players, [{ id: ids.Bader, nickname: "Bader" }]);
+  assert.equal(app.state.room?.hostPlayerId, ids.Bader);
+  app.actions.showRoom(publish(["Bader", "Hussain", "Qasim"], "Bader"));
+  assert.deepEqual(app.state.room?.players.map(player => player.nickname), ["Bader", "Hussain", "Qasim"]);
+  assert.equal(app.state.room?.hostPlayerId, ids.Bader);
+  // The Host leaves: the next update replaces the roster and moves the Host role.
+  app.actions.showRoom(publish(["Hussain", "Qasim"], "Hussain"));
+  assert.deepEqual(app.state.room?.players, [
+    { id: ids.Hussain, nickname: "Hussain" }, { id: ids.Qasim, nickname: "Qasim" },
+  ]);
+  assert.equal(app.state.room?.hostPlayerId, ids.Hussain);
+  assert.deepEqual(JSON.parse(JSON.stringify(app.state.room)), app.state.room);
+});
+
+test("a fifth waiting member is never accepted into state and keeps the last valid roster", t => {
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  app.actions.showRoom(publish(["Bader", "Hussain", "Qasim", "Walter"], "Bader"));
+  assert.equal(app.state.room?.players.length, 4);
+  assert.throws(() => app.actions.showRoom(publish(["Bader", "Hussain", "Qasim", "Walter", "Jesse"], "Bader")));
+  assert.deepEqual(app.state.room?.players.map(player => player.nickname), ["Bader", "Hussain", "Qasim", "Walter"]);
+});

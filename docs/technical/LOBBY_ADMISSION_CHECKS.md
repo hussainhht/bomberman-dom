@@ -203,3 +203,53 @@ Leave/Host transfer/stable code, and manual fresh-connection code rejoining.
 - [tests/server/lobbies.test.ts](../../tests/server/lobbies.test.ts)
 - [tests/server/lobby-admission.test.ts](../../tests/server/lobby-admission.test.ts)
 - [tests/server/rooms.test.ts](../../tests/server/rooms.test.ts)
+
+## Waiting-page roster display
+
+**Date:** 2026-10-14. **Authorization:** User requested the "Waiting page: player names"
+stage only. No countdown clock, chat, lobby movement, map/character choice or gameplay.
+**Reviewers:** Bader and Qasim; team review remains pending.
+
+No protocol or server change was needed. The existing `room:update` already carries the
+committed roster and `hostPlayerId`, the server publishes it to every member of that
+room after each join, `player:leave` and close, and rejects a fifth member. The client
+already validated it and passed plain data to `showRoom`. This stage changes only how
+the Rel3c waiting view presents that state in
+[nickname.ts](../../src/client/screens/nickname.ts) and
+[styles.css](../../src/client/styles.css):
+
+- A "Waiting for players" heading (uppercased by CSS) and `Players n / 4`, using the
+  shared `MAX_PLAYERS`.
+- One keyed row per member (key = internal player ID, nickname rendered as text with
+  `dir="auto"`). The Host badge is a `when` on `hostPlayerId`, so a Host transfer
+  toggles the badge without recreating rows.
+- A second keyed region of `Waiting...` rows for open seats, never numbered; no
+  P1–P4 labels.
+- Room code/Copy code, visibility, phase text and Leave are kept, now below the roster.
+
+Added [client tests](../../tests/client/nickname.test.ts): the roster in state follows
+successive updates including departure and Host transfer and stays JSON-serializable,
+and a five-member update is rejected, keeping the last valid roster.
+
+**Real-browser evidence.** Each player was a separate browser context/session with its own
+WebSocket, using real typing and clicks. The production build was served by an isolated
+scratch server importing the unmodified `src/server` modules (the repository's own
+`npm start` server was not touched); the Vite dev-proxy path was not exercised.
+
+| Scenario | Chromium 151, Chrome 153 | Firefox 157.0.1 |
+| --- | --- | --- |
+| 1 player: `Players 1 / 4`, one Host | passed | passed |
+| 2, 3, 4 players: identical names/count in every browser, exactly one Host | passed | passed |
+| Closing a non-host browser; Leave lobby button; closing the Host (Host transfers) | passed | closing a non-host and the Host only |
+| Fifth player lands in a separate room and is shown nowhere in the full room | passed | not run |
+| Private code room and two public rooms see only their own names | passed | not run |
+| Existing roster row node reused across later updates; RTL nickname has `dir="auto"` | passed | not run |
+
+Chromium and Chrome ran the same 24 assertions with no console or page errors; the
+Firefox run asserted 6 scenarios. Local harness scripts lived in the session scratch
+directory and are not committed.
+
+**Limits.** Localhost only; no cross-machine run. Placeholder styling, not Los Pollos
+artwork. The 20-second/10-second timers are server-side and the view still shows only
+phase text, not a synchronized clock. Chat, character selection and host controls remain
+pending. Firefox did not run the room-isolation and fifth-player scenarios.

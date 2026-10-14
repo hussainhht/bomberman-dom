@@ -113,8 +113,10 @@ mechanisms. The server chooses the oldest eligible public room, or creates one.
 Private rooms stay out of Quick play. Explicit code failures keep both drafts and
 never route to another room. Nickname conflicts remain local to the selected room.
 
-Successful admission displays the waiting lobby's code/Copy code, visibility,
-Host, players/count and phase from `room:update`. Leave closes the session;
+Successful admission displays the waiting lobby from `room:update`: a "Waiting for
+players" heading, `Players n / 4`, every member's nickname as text with a Host badge
+on the current Host and `Waiting...` for open seats, plus code/Copy code, visibility
+and phase. Leave closes the session;
 **Connect** explicitly opens a fresh connection while preserving drafts. No
 automatic reconnect is added. Initial/transfer Host and due admission deadlines
 are server-owned. Countdown expiry closes admission and marks the room playing;
