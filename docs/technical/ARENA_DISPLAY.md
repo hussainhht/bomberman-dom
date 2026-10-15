@@ -75,14 +75,20 @@ Focused checks (with the pinned Node version):
 node --import tsx --test tests/client/arena.test.ts tests/contracts/common.test.ts
 ```
 
-The five arena tests cover center/anchor arithmetic, fit/cap/letterboxing, frame
-overhang, deterministic depth ties, immutable sample replacement, and resize
-preserving logical scene data. Browser checks must additionally retain references
+The original seven arena tests cover center/anchor arithmetic, fit/cap/letterboxing, frame
+overhang, deterministic depth ties, immutable sample replacement, resize
+preserving logical scene data, dimension normalization/ownership, and atomic
+rejection of invalid inputs. Browser checks must additionally retain references
 to `.tile`/`.entity` nodes across sample updates and resizing, inspect corners and
 names, and verify observer cleanup on disposal. Static arithmetic alone does not
 qualify rendering.
 
 ## Verification record
+
+The [2026-10-15 client-foundation review](CLIENT_FOUNDATION.md) adds a focused
+resize-input normalization fix, two tests, fresh pinned-runtime install/build/test
+evidence, and the exact remaining session/state dependencies. Browser results below
+are from 2026-10-14.
 
 **Environment:** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0. The shell defaults
 to Node 26.3.0; these checks explicitly used the pinned Node 24 executable.

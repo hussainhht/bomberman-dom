@@ -591,8 +591,10 @@ authorized by the user.
 
 Continue with mock inputs, replacement rule functions, and sample snapshots while
 another owner's implementation is unfinished. Use the Approved game-rule
-signatures and validation strategy; browser/screen interfaces are separately
-Proposed and exact schemas remain Open. Replace mocks with real integrations at M1–M4.
+signatures, validation strategy, and separately Approved browser/screen interfaces;
+remaining exact schemas retain their Proposed/Open status. Replace mocks with real
+integrations at M1–M4. The [client-foundation review](CLIENT_FOUNDATION.md) records
+current independent checks and the remaining controller/session handoff.
 Keep sprite work with the Approved owners: Bader characters, Qasim equipment/UI
 images, Hussain map/lobby artwork. Artwork ownership never transfers map-generation
 or collision rules away from Qasim.

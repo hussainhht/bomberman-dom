@@ -76,3 +76,50 @@ test("sample replacement keeps IDs/tiles and resize never changes logical data",
     app.dispose();
   }
 });
+
+test("resize stores only dimensions and owns caller data without changing saved snapshots", () => {
+  const initial = initialFixtureState();
+  const app = createApp({ initialState: initial, schema: fixtureSchema });
+  try {
+    initial.layout.width = 999;
+    assert.equal(app.state.layout.width, 0);
+    const before = app.state;
+    const size = { width: 1024, height: 576, unrelated: "local input metadata" };
+    assert.equal(app.actions.resize(size), undefined);
+    size.width = 1;
+    assert.deepEqual(app.state.layout, { width: 1024, height: 576 });
+    assert.deepEqual(before.layout, { width: 0, height: 0 });
+    assert.equal(app.state.scene, before.scene);
+    assert.equal(Reflect.set(app.state.layout, "width", 2), false);
+    assert.equal(app.state.layout.width, 1024);
+  } finally {
+    app.dispose();
+  }
+});
+
+test("invalid resize inputs reject atomically and later valid input still works", () => {
+  const app = createApp({ initialState: initialFixtureState(), schema: fixtureSchema });
+  try {
+    const before = app.state;
+    const version = app.stateVersion;
+    for (const value of [
+      null, {}, { width: "1024", height: 576 },
+      { width: -1, height: 576 }, { width: 1024, height: -1 },
+      { width: NaN, height: 576 }, { width: 1024, height: Infinity },
+      { width: 1024, height: 576, native: new Date() },
+      { width: 1024, height: 576, callback: () => undefined },
+    ]) {
+      assert.throws(() => app.receiveInput({
+        version: 1, kind: "action", name: "resize", args: [value],
+      }));
+      assert.equal(app.state, before);
+      assert.equal(app.stateVersion, version);
+    }
+    app.actions.resize({ width: 0, height: 0 });
+    assert.deepEqual(app.state.layout, { width: 0, height: 0 });
+    app.actions.resize({ width: 1366.5, height: 650.25 });
+    assert.deepEqual(app.state.layout, { width: 1366.5, height: 650.25 });
+  } finally {
+    app.dispose();
+  }
+});

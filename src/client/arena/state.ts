@@ -14,7 +14,7 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
     return "width" in value && typeof value.width === "number" && Number.isFinite(value.width) && value.width >= 0
       && "height" in value && typeof value.height === "number" && Number.isFinite(value.height) && value.height >= 0;
   }, (draft, size) => {
-    draft.layout = size;
+    draft.layout = { width: size.width, height: size.height };
   }),
   toggleSample: action(draft => {
     draft.updated = !draft.updated;

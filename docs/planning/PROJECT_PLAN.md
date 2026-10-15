@@ -164,8 +164,9 @@ coordinated ownership of root setup files. Final game rules/artwork are not need
   consumers/tests/configuration. Lock the checker/declaration dependencies, enable
   strict checking, and add a verified type-check command alongside startup/tests/build.
   Each area's existing reviewers check its conversion; use the source decision's
-  clean-checkout, Node 24, and Chrome/Firefox acceptance conditions. Migration is
-  Not started and does not approve remaining Proposed message fields.
+  clean-checkout, Node 24, and Chrome/Firefox acceptance conditions. Existing
+  source/tests/configuration are migrated as recorded in ARCHITECTURE.md; new
+  game modules and remaining Proposed message fields retain their separate work.
 
 **Planned acceptance:** A teammate can install from a clean checkout, open a
 Rel3c page, connect two separate browser sessions and exchange a WebSocket

@@ -87,6 +87,7 @@ contract into the same context for an unrelated change.
 | Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
 | Technical | [ARENA_DISPLAY.md](technical/ARENA_DISPLAY.md) | Local placeholder arena, display boundaries, run/check instructions, and browser evidence |
+| Technical | [CLIENT_FOUNDATION.md](technical/CLIENT_FOUNDATION.md) | Independent client prerequisites, section 2 evidence/dependencies, and session/capture handoff |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
@@ -109,7 +110,8 @@ docs/
 │   ├── MESSAGES.md
 │   ├── REPLAY.md
 │   ├── CONTRACT_CHECKS.md
-│   └── ARENA_DISPLAY.md
+│   ├── ARENA_DISPLAY.md
+│   └── CLIENT_FOUNDATION.md
 ├── planning/
 │   ├── PROJECT_PLAN.md
 │   ├── OPEN_DECISIONS.md
