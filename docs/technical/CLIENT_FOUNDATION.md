@@ -116,7 +116,11 @@ contains earlier real headless Chrome/Firefox node-reuse, container-resize,
 observer-disconnection, and hot-reload checks. Today's source review confirms the
 same observer/scheduled-work/DOM disposal paths; they were unchanged. The
 foundation task's only runtime edit normalizes resize payload fields, preserving
-valid dimensions and rendering behavior. Those checks do not replace full browser/session qualification.
+valid dimensions and rendering behavior. The separate
+[heart-display follow-up](ARENA_DISPLAY.md#heart-display-review-follow-up--2026-10-15)
+subsequently checked the current working tree in system Chrome, including sample
+updates, three viewport sizes, node reuse, and disposal; Firefox remained
+unavailable. Those checks do not replace full browser/session qualification.
 There is no evidence yet for actual screen/session replacement, healthy socket
 continuity, stale updates, authoritative capture, or full multiplayer/performance
 qualification. Those combined checklist items remain open.

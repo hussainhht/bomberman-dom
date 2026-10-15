@@ -39,8 +39,12 @@ export function createScreen({ context, commands }: {
           div(
             span({ class: "card-name", dir: "auto" }, player.item.name),
             p({ class: "card-details" }, player.item.character, " · ",
-              span({ class: "lives", "aria-label": player.derive(() => `${player.value.lives} example lives`) },
-                player.derive(() => "♥".repeat(player.value.lives) + "♡".repeat(3 - player.value.lives))),
+              span({ class: "lives", role: "img", "aria-label": player.derive(() => `${player.value.lives} example lives`) },
+                [0, 1, 2].map(slot => span({
+                  class: player.derive(() => `life-slot ${slot < player.value.lives ? "full" : "empty"}`),
+                  "aria-hidden": "true",
+                }, player.derive(() => slot < player.value.lives ? "♥" : "♡"))),
+              ),
             ),
           ),
         )),

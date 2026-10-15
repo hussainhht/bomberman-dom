@@ -4,6 +4,7 @@
   --yellow: #f5c400;
   --green: #1fb255;
   --red: #e63946;
+  --health-empty: #2b2b2b;
   --steel-dark: #1a1d20;
   --steel-mid: #2d3238;
   --steel-light: #485058;
@@ -55,7 +56,9 @@ h2 { font-size: 22px; line-height: 1.3; margin: 8px 0 12px; }
 .card-name { display: block; font-weight: 600; }
 .card-name, .player-name { unicode-bidi: isolate; }
 .card-details { color: var(--muted); }
-.lives { color: var(--red); letter-spacing: 3px; white-space: nowrap; }
+.lives { letter-spacing: 3px; white-space: nowrap; }
+.life-slot.full { color: var(--red); }
+.life-slot.empty { color: var(--health-empty); }
 .arena { position: absolute; top: 96px; left: 0; width: 992px; height: 624px; isolation: isolate; }
 .arena-caption { position: absolute; left: 32px; top: 26px; }
 .arena-caption p { color: var(--muted); margin-top: 4px; }

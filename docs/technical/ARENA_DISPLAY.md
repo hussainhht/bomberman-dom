@@ -88,7 +88,8 @@ qualify rendering.
 The [2026-10-15 client-foundation review](CLIENT_FOUNDATION.md) adds a focused
 resize-input normalization fix, two tests, fresh pinned-runtime install/build/test
 evidence, and the exact remaining session/state dependencies. Browser results below
-are from 2026-10-14.
+are from 2026-10-14; a separate heart-display follow-up below records the limited
+2026-10-15 Chrome checks.
 
 **Environment:** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0. The shell defaults
 to Node 26.3.0; these checks explicitly used the pinned Node 24 executable.
@@ -125,3 +126,34 @@ four-player overlap, both production maps, final sprites/RV/hazards, and demandi
 frame/layout/paint/resource profiling remain unverified. Controls, networking,
 prediction/interpolation, and replay require their separate implementations and
 integration checks. This fixture does not qualify R14 or multiplayer acceptance.
+## Heart-display review follow-up — 2026-10-15
+
+This is separate from the client-foundation resize fix. Review found that full
+and depleted hearts shared one red span, despite the Approved empty-heart color
+in STYLE_GUIDE.md. The roster now renders three stable Rel3c-managed spans per
+player; derived full/empty classes and glyphs follow the current example lives.
+Full slots use `#E63946`; depleted slots use `#2B2B2B`. The parent keeps an
+accessible life-count label and the individual glyphs are hidden from assistive
+technology to avoid duplicate announcements. These remain CSS/text placeholders.
+
+**Environment checked directly:** macOS **27.0.1**, build **26A434**, Darwin
+**27.0.0**, arm64; Node **24.21.0**, npm **11.16.0**. This is today's environment;
+the dated October 14 environment record above was not changed.
+
+`npm run check`, all **49** focused arena/common tests, `npm run build`, local
+documentation checks, and `git diff --check` passed. A temporary Playwright
+harness using system Chrome **155.0.8059.79** checked development on port **5174**
+and built preview on **4173**, leaving the existing service on 5173 untouched.
+At **1920 × 1080**, **1280 × 720**, and **1024 × 576**, each player retained three
+slots. Sample B showed Jesse's two red full slots and one depleted slot with
+computed color `rgb(43, 43, 43)`; reset restored all red/full slots. Slot and arena
+nodes were retained, labels and cards fit without overflow or page scrollbars,
+and no page/console errors occurred. Development disposal removed the view and
+disconnected its observer. The updated minimum-size built screenshot was
+visually inspected.
+
+The in-app Browser runtime reported no available browser. System Chrome was
+checked through the temporary standalone harness, without changing project
+dependencies. A Firefox test binary was unavailable, so this change has no fresh
+Firefox verification. Zoom/DPR, final artwork/fonts, broader viewport coverage,
+and full game/session/performance qualification retain the limits above.
