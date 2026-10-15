@@ -30,3 +30,106 @@ game:start
 game:update
 game:end
 ```
+
+## Movement function (task B2)
+
+Owner: qalnasha. Code: [src/game/movement.ts](../src/game/movement.ts). Rules and
+assumptions: [GAME_RULES.md](GAME_RULES.md#movement-task-b2).
+
+The call signature `movePlayer({ movement, direction, speed, elapsedMs, collision }) → { movement, path }`
+was approved by Bader on 2026-10-11 (on `origin/feat/arena-display`; not in this
+branch). **The concrete types below are proposed, pending agreement with Bader and
+Hussain.** The function is pure and synchronous: no DOM, sockets, clock, randomness
+or Promises, and it never mutates its input.
+
+```ts
+// proposed, pending agreement
+type Direction = "up" | "down" | "left" | "right" | "none";
+type Cell = { x: number; y: number };            // integer column / row
+type Point = { x: number; y: number };           // tile units
+
+type MovementState = {
+  x: number;                                      // body centre, tile units
+  y: number;
+  bombExitCells: readonly Cell[];                 // bombs this player may still walk out of
+};
+
+type MovementCollision = {
+  isSolid(cellX: number, cellY: number): boolean; // walls, intact blocks, outside the map (must be true outside)
+  hasBomb(cellX: number, cellY: number): boolean; // a bomb occupies the cell
+};
+
+type PathSegment = { from: Point; to: Point };    // straight stretch the centre travelled
+
+movePlayer(input: {
+  movement: MovementState;
+  direction: Direction;
+  speed: number;                                  // tiles per second
+  elapsedMs: number;                              // logical time, any value >= 0
+  collision: MovementCollision;                   // supplied by the caller
+}): { movement: MovementState; path: PathSegment[] };
+```
+
+Also exported (proposed): `grantBombExit(movement, cell)` adds the exit allowance when
+the body overlaps the new bomb cell, `getPathCells(path)` lists the cells a path
+overlapped, `bodyOverlapsCell(point, cell)`, and the constants `BODY_SIZE` (0.7),
+`BASE_SPEED_TILES_PER_SECOND` (3) and `CORNER_ASSIST_MAX_OFFSET` (0.2).
+
+Design points to review:
+
+- The caller supplies `collision`, so movement does not know the grid size. Two
+  methods instead of one yes/no lookup, because a bomb blocks everyone except the player
+  holding an allowance for it, and that is per-player state kept in `movement`.
+- Bader can reuse the same function for client prediction with confirmed collision data.
+- An adapter from `GameMap` and the bomb list to `MovementCollision` is not written
+  yet; it belongs to the match step.
+
+### Movement snapshot fixture (proposed)
+
+Code: [src/game/movementSnapshot.ts](../src/game/movementSnapshot.ts), fixture:
+[tests/fixtures/movement-snapshot.json](../tests/fixtures/movement-snapshot.json).
+This is only the movement part of one player in a snapshot. It has no bombs, flames,
+pickups or lives. **Every field name is proposed**, not approved; the wire envelope
+(`req_N`, `inputSeq` as sent, `roomId` / `matchId`) belongs to Hussain's adapter.
+
+```json
+{
+  "x": 1.8, "y": 1.5, "facing": "right",
+  "movement": {
+    "settledInputSeq": 1,
+    "acceptedInputSeq": 1,
+    "direction": "right",
+    "appliedAtMatchTimeMs": 100,
+    "expiresAtServerTimeMs": 600
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `x`, `y` | Body centre in tile units. The example starts at (1.5, 1.5), moves `right` for 100 ms at 3 tiles per second and ends at (1.8, 1.5). |
+| `facing` | Last non-`none` direction. A stop keeps it. |
+| `movement.settledInputSeq` | Highest movement `inputSeq` fully settled by this snapshot; 0 initially. |
+| `movement.acceptedInputSeq` | Last movement `inputSeq` the server admitted. |
+| `movement.direction` | Effective direction; `none` means stopped. |
+| `movement.appliedAtMatchTimeMs` | **Logical match time.** Open question: the time the direction was applied, or the snapshot's own match time? The fixture's 100 ms fits either reading. |
+| `movement.expiresAtServerTimeMs` | **Server monotonic clock**: accepted-at time + 500 ms (approved input expiry). The input is expired at or after this value. |
+
+Match time and server-clock time are separate domains: never compare
+`expiresAtServerTimeMs` with a match time. In the fixture both happen to start near
+100 only because the example is small; a test uses a server clock of 1,000,100 ms to
+show they are independent. `buildPlayerMovementSnapshot`, `nextFacing`,
+`movementExpiryServerTimeMs` and `isMovementInputExpired` are the pure helpers.
+
+### Implemented vs not
+
+| Implemented (unit-tested only) | Not implemented |
+| --- | --- |
+| `movePlayer` with sweep collision, corner assistance, bomb-exit allowance, path output | Bomb placement, capacity, fuse, flames, damage |
+| `grantBombExit`, `getPathCells`, `bodyOverlapsCell` | `GameMap` / bomb list → `MovementCollision` adapter |
+| Movement snapshot builder and one JSON fixture | `createMatch`, `stepMatch`, `getMatchSnapshot` |
+| Expiry arithmetic helpers | Input queue, `inputSeq` admission, `player:move` / `player:bomb` validators, `game:update` publishing |
+
+Bader's keyboard `move(direction)` and `bomb()` callbacks are still mocks and send no
+positions. Hussain's lobby/room messages exist, but his movement and bomb validators
+and snapshot publishing do not. No integration, multiplayer or browser check has been run.

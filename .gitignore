@@ -50,7 +50,11 @@ node_modules/
 Thumbs.db
 Desktop.ini
 
-# Local meeting preparation
+# Local meeting preparation and personal plans
 /MEETING_PREP.md
+/plans/
+
+# qalnasha's plans
+/plans/PERSON_2_PLAN.md
 
 # Keep lockfiles, shared documentation, sprites, and editable artwork tracked.
