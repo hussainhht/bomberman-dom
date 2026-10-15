@@ -1,12 +1,11 @@
-import { createApp, element, p } from "Rel3c";
+import { createArenaFixtureApp } from "./arena/app.js";
+import "./arena/arena.css";
 
-export const app = createApp({
-  view: () => element("main",
-    element("h1", "Bombing Bad"),
-    p("Game development in progress."),
-  ),
-});
-app.mount();
+const host = document.getElementById("app");
+if (!host) throw new Error("Missing application host");
+
+export const app = createArenaFixtureApp(host);
+app.mount(host);
 
 if (import.meta.hot) {
   import.meta.hot.accept();

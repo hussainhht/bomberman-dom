@@ -10,7 +10,9 @@ Approved host map-choice authority/defaults/countdown-start lock and RV scenery 
 Approved FHD target/viewport/scaling, typography, and shared art-sourcing workflow;
 Open source-art references
 and remaining HUD/RV sizes.
-**Implementation status:** Not started; artwork and browser verification pending.
+**Implementation status:** A local [placeholder arena](../technical/ARENA_DISPLAY.md)
+implements initial projection, anchors, stage fit, and HUD/chat reservations.
+Final artwork, complete screens, and full browser/performance qualification remain pending.
 
 This is the visual reference for asset-generation prompts and UI implementation.
 [ASSETS.md](ASSETS.md) tracks owners, deliverables, files, and source records.
@@ -101,7 +103,9 @@ tiles/text.
 **Approval note:** Bader selected FHD as the primary display/testing target while
 retaining the reference composition and smaller-window support target. Browser
 readability, fractional scaling, and final HUD/RV fit remain unverified.
-**Implementation status:** Not started; placeholder/artwork/browser checks pending.
+**Implementation status:** The local [placeholder arena](../technical/ARENA_DISPLAY.md)
+implements this fit policy; see its verification record for the tested fixture
+and remaining artwork/font/browser qualification.
 
 **Approved decision:** Aim first for **1920 × 1080 (FHD)** display and testing.
 Use one **1280 × 720 CSS-pixel design stage**, fit it uniformly inside the available

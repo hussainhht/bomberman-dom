@@ -3,9 +3,9 @@
 A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
-The game is not implemented yet. A minimal Rel3c browser shell and standalone
+The game is not playable yet. A Rel3c placeholder arena display and standalone
 common-contract helpers exist, with Node HTTP/WebSocket startup and a Vite proxy.
-Game messages, gameplay, and artwork remain pending. Decision approval does not
+Game messages, gameplay, and final artwork remain pending. Decision approval does not
 mean implementation or verification.
 
 TypeScript with strict checking is now the Approved language for application
@@ -42,8 +42,12 @@ npm ci
 ```
 
 In one terminal run `npm run dev:server`; in another run `npm run dev`.
-Open **http://127.0.0.1:5173/**. The minimal page imports `createApp` from `Rel3c`
-and mounts a DOM view. Source edits reload through Vite; replaced app instances
+Open **http://127.0.0.1:5173/**. The page shows a local 13 × 11 placeholder arena
+with two example players. **Apply sample update** changes example positions/lives;
+**Reset sample** restores them. For this display alone, only `npm run dev` is needed.
+Geometry/data are development examples, not production maps or wire schemas.
+See the [arena display record](docs/technical/ARENA_DISPLAY.md) for boundaries and checks.
+Source edits reload through Vite; replaced app instances
 are disposed before remounting. Vite proxies `/ws` to the Node backend on port
 3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
 Game message dispatch is not implemented.

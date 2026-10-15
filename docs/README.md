@@ -3,8 +3,8 @@
 Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
-Approved coding owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
-shell, Node HTTP/WebSocket startup, Vite proxy, and common-contract helpers exist; the game and live protocol
+Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
+placeholder arena display, Node HTTP/WebSocket startup, Vite proxy, and common-contract helpers exist; gameplay and the live protocol
 are not implemented yet. See the root [startup instructions](../README.md#run-the-frontend-shell).
 
 ## Document authority
@@ -86,6 +86,7 @@ contract into the same context for an unrelated change.
 | Technical | [MESSAGES.md](technical/MESSAGES.md) | Approved common responses, Proposed/Open payload/entity shapes, and illustrative JSON fixtures |
 | Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
+| Technical | [ARENA_DISPLAY.md](technical/ARENA_DISPLAY.md) | Local placeholder arena, display boundaries, run/check instructions, and browser evidence |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
@@ -107,7 +108,8 @@ docs/
 │   ├── MATCH_SYNC.md
 │   ├── MESSAGES.md
 │   ├── REPLAY.md
-│   └── CONTRACT_CHECKS.md
+│   ├── CONTRACT_CHECKS.md
+│   └── ARENA_DISPLAY.md
 ├── planning/
 │   ├── PROJECT_PLAN.md
 │   ├── OPEN_DECISIONS.md

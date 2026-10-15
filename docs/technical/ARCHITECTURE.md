@@ -3,7 +3,7 @@
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
 runtime/dependency pins and local configuration Approved; hosting Open.
-**Implementation status:** Minimal Rel3c/Vite browser shell and WebSocket
+**Implementation status:** Rel3c/Vite placeholder arena display and WebSocket
 configuration factory, Node startup, built-frontend serving, and Vite proxy
 implemented; game protocol, gameplay, and full-stack qualification pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
@@ -202,9 +202,10 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.ts` imports `createApp`, `element`, and `p` from `Rel3c`, mounts
-one declarative DOM view, and disposes it through Vite's hot-reload lifecycle.
-Gameplay/screens are separate follow-up tasks; startup adds no simulation loop.
+`src/client/main.ts` now mounts the local [placeholder arena display](ARENA_DISPLAY.md)
+through public Rel3c APIs and disposes it through Vite's hot-reload lifecycle.
+The original heading-only setup has been replaced; gameplay and integrated
+screens remain follow-up tasks. The display fixture adds no simulation loop.
 
 Bader requested the newly pushed framework revision on 2026-10-10. Its package
 identifier changed from `mini-framework` to `Rel3c`; dependency/import guidance

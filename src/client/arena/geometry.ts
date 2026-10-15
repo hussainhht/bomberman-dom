@@ -1,0 +1,53 @@
+// Presentation coordinates only. Logical positions always remain in tile units.
+export const STAGE = { width: 1280, height: 720, hud: 96, chat: 288 } as const;
+export const ARENA = { width: 992, height: 624, originX: 464, originY: 120 } as const;
+export const FRAMES = {
+  floor: { width: 64, height: 32, anchorX: 32, anchorY: 16 },
+  obstacle: { width: 64, height: 64, anchorX: 32, anchorY: 48 },
+  player: { width: 48, height: 64, anchorX: 24, anchorY: 56 },
+} as const;
+
+export interface Point { x: number; y: number }
+
+export function project({ x, y }: Readonly<Point>): Point {
+  return { x: (x - y) * 32, y: (x + y) * 16 };
+}
+
+export function cellCenter(column: number, row: number): Point {
+  return { x: column + 0.5, y: row + 0.5 };
+}
+
+export function framePosition(point: Readonly<Point>, frame: keyof typeof FRAMES): Point {
+  const ground = project(point);
+  const anchor = FRAMES[frame];
+  return {
+    x: ARENA.originX + ground.x - anchor.anchorX,
+    y: ARENA.originY + ground.y - anchor.anchorY,
+  };
+}
+
+export function frameTransform(point: Readonly<Point>, frame: keyof typeof FRAMES): string {
+  const { x, y } = framePosition(point, frame);
+  return `translate(${x}px, ${y}px)`;
+}
+
+export function fitStage(width: number, height: number) {
+  const scale = Math.min(width / STAGE.width, height / STAGE.height, 2);
+  return {
+    scale,
+    left: (width - STAGE.width * scale) / 2,
+    top: (height - STAGE.height * scale) / 2,
+    small: width < 1024 || height < 576,
+  };
+}
+
+// Back-to-front ground depth, then layer and stable ID for coincident entities.
+// Sprite height never changes the logical depth. CSS uses this DOM order.
+export function compareDepth(
+  a: Readonly<Point & { id: string; kind: string }>,
+  b: Readonly<Point & { id: string; kind: string }>,
+): number {
+  return (a.x + a.y) - (b.x + b.y)
+    || Number(a.kind === "player") - Number(b.kind === "player")
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
