@@ -1,11 +1,13 @@
-import { button, div, element, p, span } from "Rel3c";
+import { button, div, element, input as textInput, label, p, span } from "Rel3c";
 import { cellCenter, compareDepth, fitStage, frameTransform } from "./geometry.js";
 import type { FixturePlayer } from "./fixture.js";
 import type { FixtureContext } from "./state.js";
+import type { InputFixture } from "./input-fixture.js";
 
-export function createScreen({ context, commands }: {
+export function createScreen({ context, commands, input }: {
   context: FixtureContext;
   commands: { toggleSample: () => void };
+  input: InputFixture;
 }) {
   const { bind, derive, keyed } = context;
   const fit = context.computed(state => {
@@ -50,10 +52,18 @@ export function createScreen({ context, commands }: {
         )),
       ),
     ),
-    element("section", { class: "arena", "aria-label": "13 by 11 development arena" },
+    element("section", {
+      class: "arena", tabIndex: 0, ...input.scope,
+      "aria-label": "13 by 11 development arena", "aria-describedby": "input-help",
+    },
       div({ class: "arena-caption" },
         span({ class: "eyebrow" }, "LOCAL GEOMETRY SAMPLE"),
         p("13 × 11 tiles · two example players"),
+        div({ class: "legend" },
+          p(span({ class: "swatch wall" }), "Wall"),
+          p(span({ class: "swatch block" }), "Block"),
+          p(span({ class: "swatch corner" }), "Corner marker"),
+        ),
       ),
       div({ class: "floor-layer", "aria-hidden": "true" },
         keyed(bind.scene.cells, cell => cell.id, cell => div({
@@ -83,25 +93,32 @@ export function createScreen({ context, commands }: {
     ),
     element("section", { class: "side-panel", role: "complementary", "aria-label": "Reserved chat space and fixture tools" },
       div({ class: "chat-reservation" },
-        p({ class: "eyebrow" }, "CHAT SPACE"),
-        element("h2", "Room to talk"),
-        p("Reserved beside the arena, even when chat is closed."),
-        span({ class: "reserved-tag" }, "288 px reserved"),
+        label({ htmlFor: "mock-chat" }, "Mock text / chat input"),
+        textInput({ id: "mock-chat", type: "text", maxLength: 200, placeholder: "Type safely here", on: { focus: input.commands.textFocus } }),
+        p({ class: "fixture-notice" }, "Local text only · 288 px reserved"),
+      ),
+      div({ class: "input-tools" },
+        p({ class: "eyebrow" }, "DEVELOPMENT INPUT FIXTURE"),
+        element("h2", "Mock intentions"),
+        p({ id: "input-help", class: "fixture-notice" }, "Click the arena. WASD / arrows: direction. Space: bomb intention."),
+        p({ class: "input-direction" }, "Direction: ", bind.input.direction),
+        p({ class: "input-status" }, derive(state => `${state.input.destination} · ${state.input.focused ? "focused" : "unfocused"}`)),
+        p({ class: "input-counts" }, derive(state => `Moves ${state.input.moveCount} · Bomb presses ${state.input.bombCount}`)),
+        p({ class: "input-last" }, bind.input.last),
+        div({ class: "mock-buttons" },
+          button({ type: "button", onClick: input.commands.toggleEnabled }, derive(state => state.input.enabled ? "Disable" : "Enable")),
+          button({ type: "button", onClick: input.commands.toggleCombat }, derive(state => `Combat: ${state.input.combat ? "on" : "off"}`)),
+          button({ type: "button", onClick: input.commands.toggleUsable }, derive(state => `Usable: ${state.input.usable ? "yes" : "no"}`)),
+          button({ type: "button", onClick: input.commands.replaceDestination }, "Swap A/B"),
+        ),
+        p({ class: "fixture-notice" }, "Mock delivery only."),
       ),
       div({ class: "fixture-tools" },
-        p({ class: "eyebrow" }, "DISPLAY CHECK"),
-        element("h2", "Sample state"),
-        p("Update positions and Jesse’s example lives."),
         button({ type: "button", onClick: commands.toggleSample },
           derive(state => state.updated ? "Reset sample" : "Apply sample update")),
         p({ class: "sample-status", "aria-live": "polite" },
           derive(state => state.updated ? "Sample B · positions + lives" : "Sample A · corner positions")),
-        div({ class: "legend" },
-          p(span({ class: "swatch wall" }), "Wall"),
-          p(span({ class: "swatch block" }), "Block"),
-          p(span({ class: "swatch corner" }), "Corner marker"),
-        ),
-        p({ class: "fixture-notice" }, "Development examples only. Geometry and data are not a production map or network contract."),
+        p({ class: "fixture-notice" }, "Development geometry / data only."),
       ),
     )),
     context.when(derive(() => fit.value.small && fit.value.scale > 0), () =>

@@ -16,17 +16,19 @@ qualify collision or safe-spawn rules. No server is needed to view this fixture.
 `src/client/arena/fixture.ts` owns local fixture types/data. `geometry.ts` projects
 cell centers and fractional player-body centers using the Approved 64 × 32
 isometric basis and asset anchors. `state.ts` provides synchronous local actions;
-`screen.ts` returns Rel3c descriptors through `createScreen({ context, commands })`.
+`screen.ts` returns Rel3c descriptors through `createScreen({ context, commands, input })`.
 `app.ts` owns the fixture lifecycle; `arena.css` contains CSS placeholder shapes.
 `main.ts` mounts it and retains the existing hot-reload disposal.
 
-The installed Rel3c revision remains
+The initial display used Rel3c revision
 `c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be`. Its public guide, package exports,
 DOM/collection/lifecycle documentation, and TypeScript declarations were inspected.
 Only the supported `Rel3c` entry is imported. Public `keyed`, property/derived
 bindings, `computed`, `createActionSchema`, `schedule("frame")`, `onDispose`, and
 `onClick` own rendering and interaction. No canvas, WebGL, manual DOM patching,
-custom animation loop, simulation, socket, or replay is added.
+custom animation loop, simulation, socket, or replay is added. The separate
+[2026-10-15 keyboard fixture](KEYBOARD_INPUT.md) adds mock intentions and adopts
+the approved framework reset fix; it does not implement gameplay.
 The local fixture state is not a production authoritative-state/replay boundary.
 
 Floors retain cell keys. Obstacles and players share ground-depth ordering with
@@ -126,6 +128,7 @@ four-player overlap, both production maps, final sprites/RV/hazards, and demandi
 frame/layout/paint/resource profiling remain unverified. Controls, networking,
 prediction/interpolation, and replay require their separate implementations and
 integration checks. This fixture does not qualify R14 or multiplayer acceptance.
+
 ## Heart-display review follow-up — 2026-10-15
 
 This is separate from the client-foundation resize fix. Review found that full
@@ -157,3 +160,12 @@ checked through the temporary standalone harness, without changing project
 dependencies. A Firefox test binary was unavailable, so this change has no fresh
 Firefox verification. Zoom/DPR, final artwork/fonts, broader viewport coverage,
 and full game/session/performance qualification retain the limits above.
+
+## Keyboard fixture follow-up — 2026-10-15
+
+The side reservation now contains a Rel3c-managed mock text input, bounded mock
+intention feedback, and local reset/context controls. The legend moved into the
+arena caption; stage dimensions, overhang, keyed scene, and sample update remain
+the same. See [KEYBOARD_INPUT.md](KEYBOARD_INPUT.md) for current browser evidence,
+the eighth arena test (bounded feedback), exact framework pin, and limitations.
+Earlier rendering and heart evidence above remains dated to its actual checks.

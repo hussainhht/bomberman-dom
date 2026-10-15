@@ -1,8 +1,9 @@
 import { createApp } from "Rel3c";
 import { fixtureSchema, initialFixtureState } from "./state.js";
 import { createScreen } from "./screen.js";
+import { createInputFixture, type MockInputOptions } from "./input-fixture.js";
 
-export function createArenaFixtureApp(host: HTMLElement) {
+export function createArenaFixtureApp(host: HTMLElement, options: MockInputOptions = {}) {
   return createApp({
     initialState: initialFixtureState(),
     schema: fixtureSchema,
@@ -15,7 +16,8 @@ export function createArenaFixtureApp(host: HTMLElement) {
       });
       context.onDispose(() => observer.disconnect());
       context.schedule("frame", () => observer.observe(host));
-      return createScreen({ context, commands: { toggleSample: () => context.actions.toggleSample() } });
+      const input = createInputFixture(context, options);
+      return createScreen({ context, input, commands: { toggleSample: () => context.actions.toggleSample() } });
     },
   });
 }

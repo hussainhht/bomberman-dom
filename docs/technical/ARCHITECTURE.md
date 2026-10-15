@@ -203,7 +203,9 @@ on `fix/unidentified-key-resets` uses key/location when code is empty or
 `Unidentified`, adds two regression tests, and updates both public guides. It
 changes no API or declaration. All 675 framework tests and `npm run smoke` passed
 under Node 24.21.0. The game installs that exact reachable commit through npm;
-no installed-package patch or sibling dependency is used. Game browser/session qualification remains pending. This approval does not settle protocol schemas.
+no installed-package patch or sibling dependency is used. See the
+[keyboard implementation/evidence](KEYBOARD_INPUT.md) for game checks and remaining
+Firefox/session qualification. This approval does not settle protocol schemas.
 
 Before the original integration, revision `c7ad9e2`'s
 [quick start](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/quickstart.md),

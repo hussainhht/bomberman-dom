@@ -44,7 +44,11 @@ npm ci
 In one terminal run `npm run dev:server`; in another run `npm run dev`.
 Open **http://127.0.0.1:5173/**. The page shows a local 13 × 11 placeholder arena
 with two example players. **Apply sample update** changes example positions/lives;
-**Reset sample** restores them. For this display alone, only `npm run dev` is needed.
+**Reset sample** restores them. Click the arena and press **WASD/arrows** or
+**Space** to see development mock intentions in the side panel. The text input
+and mock context buttons exercise focus/reset behavior; keys do not move players
+or place bombs. See the [keyboard fixture record](docs/technical/KEYBOARD_INPUT.md).
+For this fixture alone, only `npm run dev` is needed.
 Geometry/data are development examples, not production maps or wire schemas.
 See the [arena display record](docs/technical/ARENA_DISPLAY.md) for boundaries and checks.
 Source edits reload through Vite; replaced app instances

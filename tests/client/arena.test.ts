@@ -123,3 +123,25 @@ test("invalid resize inputs reject atomically and later valid input still works"
     app.dispose();
   }
 });
+
+test("mock feedback stays bounded and never changes scene data", () => {
+  const initial = initialFixtureState();
+  initial.input.moveCount = 9998;
+  initial.input.bombCount = 9998;
+  const app = createApp({ initialState: initial, schema: fixtureSchema });
+  try {
+    const before = app.state;
+    for (let i = 0; i < 3; i++) {
+      app.actions.observeMock({ destination: "A", kind: "move", direction: "up" });
+      app.actions.observeMock({ destination: "B", kind: "bomb" });
+    }
+    assert.equal(app.state.input.moveCount, 9999);
+    assert.equal(app.state.input.bombCount, 9999);
+    assert.equal(app.state.input.last, "B → bomb");
+    assert.equal(before.input.last, "No mock intentions");
+    assert.equal(app.state.scene, before.scene);
+    assert.doesNotThrow(() => JSON.stringify(app.state.input));
+  } finally {
+    app.dispose();
+  }
+});

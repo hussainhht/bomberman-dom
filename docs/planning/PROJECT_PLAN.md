@@ -206,6 +206,11 @@ remain pending; this task is not Done.
 | A9 | Days 11–12 | Check the game/replay in Chrome/Firefox; measure recording cost and document client setup | Game controls, results, and replay work; recording preserves the performance target; setup instructions work from a clean checkout |
 | A10 | Day 4 placeholder review; Days 8–10 artwork integration, subject to re-estimation | Coordinate the Los Pollos character-boarding/RV departure and transition to the selected arena with Hussain | After movement tuning/schema agreement and implementation of Approved final-3,000-ms departure timing, avatars automatically enter the RV, it drives off, and server start displays the correct map/corners. Late joins, countdown cancellation, and focus/held-key cleanup pass in Chrome/Firefox; artwork/animation never gate server start |
 
+**Component progress, 2026-10-15:** The [keyboard mock fixture](../technical/KEYBOARD_INPUT.md)
+implements independent priority, fresh-press, focus/reset, refresh and disposal
+behavior on the existing arena. Chrome checks passed; fresh Firefox and real
+session/command/server integration remain open. This does not complete A5 or M1.
+
 Bader also runs the short daily progress check, records decisions, and asks the evaluator
 about the unclear start rule. Allow time for these duties; each teammate fixes
 problems in their own work.

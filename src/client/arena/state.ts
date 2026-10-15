@@ -1,11 +1,32 @@
 import { createActionSchema, type ActionSchema, type ViewContext } from "Rel3c";
 import { createFixture, samplePlayers, type FixtureScene } from "./fixture.js";
+import type { Direction, InputStatus } from "../input/controller.js";
+
+export type MockLabel = "A" | "B";
+type MockObservation = { destination: MockLabel } & (
+  | { kind: "move"; direction: Direction }
+  | { kind: "bomb" }
+);
+
+function isDirection(value: unknown): value is Direction {
+  return value === "up" || value === "down" || value === "left" || value === "right" || value === "none";
+}
+function isInputStatus(value: unknown): value is InputStatus {
+  return typeof value === "object" && value !== null
+    && "direction" in value && isDirection(value.direction)
+    && "focused" in value && typeof value.focused === "boolean"
+    && "enabled" in value && typeof value.enabled === "boolean"
+    && "composing" in value && typeof value.composing === "boolean"
+    && "combat" in value && typeof value.combat === "boolean"
+    && "usable" in value && typeof value.usable === "boolean";
+}
 
 export interface FixtureState {
   scene: FixtureScene;
   // Local presentation state only. This fixture app is not a match/replay store.
   layout: { width: number; height: number };
   updated: boolean;
+  input: InputStatus & { destination: MockLabel; moveCount: number; bombCount: number; last: string };
 }
 
 export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => ({
@@ -25,11 +46,38 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
       ...samplePlayers(draft.updated).reverse(),
     ];
   }),
+  inputStatus: action(isInputStatus, (draft, value) => {
+    draft.input.direction = value.direction;
+    draft.input.focused = value.focused;
+    draft.input.enabled = value.enabled;
+    draft.input.composing = value.composing;
+    draft.input.combat = value.combat;
+    draft.input.usable = value.usable;
+  }),
+  mockDestination: action((value: unknown): value is MockLabel => value === "A" || value === "B", (draft, value) => {
+    draft.input.destination = value;
+  }),
+  observeMock: action((value: unknown): value is MockObservation => {
+    return typeof value === "object" && value !== null
+      && "destination" in value && (value.destination === "A" || value.destination === "B")
+      && "kind" in value && (value.kind === "bomb"
+        || (value.kind === "move" && "direction" in value && isDirection(value.direction)));
+  }, (draft, value) => {
+    if (value.kind === "move") draft.input.moveCount = Math.min(9999, draft.input.moveCount + 1);
+    else draft.input.bombCount = Math.min(9999, draft.input.bombCount + 1);
+    draft.input.last = `${value.destination} → ${value.kind === "move" ? `move ${value.direction}` : "bomb"}`;
+  }),
 }));
 
 type SchemaDefinitions<T> = T extends ActionSchema<FixtureState, infer D> ? D : never;
 export type FixtureContext = ViewContext<FixtureState, SchemaDefinitions<typeof fixtureSchema>>;
 
 export function initialFixtureState(): FixtureState {
-  return { scene: createFixture(), layout: { width: 0, height: 0 }, updated: false };
+  return {
+    scene: createFixture(), layout: { width: 0, height: 0 }, updated: false,
+    input: {
+      direction: "none", focused: false, enabled: true, composing: false, combat: true, usable: true,
+      destination: "A", moveCount: 0, bombCount: 0, last: "No mock intentions",
+    },
+  };
 }
