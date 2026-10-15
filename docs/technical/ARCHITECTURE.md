@@ -172,7 +172,8 @@ and the installed pinned Rel3c package's public guide/declarations.
 including the later transport dependency. Bader accepted the implemented setup
 after reviewing the local configuration and exact versions.
 The later TypeScript migration selects checker/declaration versions in its
-separate setup record below; the original runtime/framework/transport pins remain.
+separate setup record above. Runtime/transport pins remain; the later framework
+reset fix is recorded below.
 **Reason/impact:** Use one reproducible baseline across clean installations;
 framework/dependency updates deliberately change the pins and rerun affected checks.
 Full game/browser/performance qualification and teammate review remain pending;
@@ -190,10 +191,21 @@ These setup selections implement that request; they do not approve game schemas.
 | Node.js | 24.21.0 | `.nvmrc`; `package.json` supports 24.x |
 | npm | 11.16.0 | `package.json` engines/packageManager |
 | Vite | 8.3.4 | `package.json` and `package-lock.json` |
-| Rel3c 0.1.0 | `c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be` | Full Git SHA in `package.json` and `package-lock.json` |
+| Rel3c 0.1.0 | `d8ae13c89a26c182040cc98d7f7a43543b5d3be4` | Full Git SHA in `package.json` and `package-lock.json`; keyboard reset fix adopted 2026-10-15 below |
 | ws | 8.22.0 | `package.json` and `package-lock.json`; checks in the compression section |
 
-Before integration, the selected revision's
+**Keyboard reset fix, 2026-10-15:** Bader explicitly approved applying,
+publishing, and adopting a localized framework fix after the input fixture exposed
+an `Unidentified`-code collision. Two fallback keys shared one framework held-key
+identity; releasing one could suppress a later blur/hidden reset. The
+[published four-file fix](https://github.com/l3acler/Rel3c/commit/d8ae13c89a26c182040cc98d7f7a43543b5d3be4)
+on `fix/unidentified-key-resets` uses key/location when code is empty or
+`Unidentified`, adds two regression tests, and updates both public guides. It
+changes no API or declaration. All 675 framework tests and `npm run smoke` passed
+under Node 24.21.0. The game installs that exact reachable commit through npm;
+no installed-package patch or sibling dependency is used. Game browser/session qualification remains pending. This approval does not settle protocol schemas.
+
+Before the original integration, revision `c7ad9e2`'s
 [quick start](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/quickstart.md),
 [application guide](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/api/application.md),
 [DOM guide](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/api/dom.md),
