@@ -11,12 +11,16 @@ export interface FixtureObstacle extends Point {
   id: string;
   kind: "wall" | "block";
 }
+export type FixtureMode = "two" | "four";
 export interface FixturePlayer extends Point {
   id: string;
   kind: "player";
   name: string;
-  character: "Walter White" | "Jesse";
-  appearance: "walter" | "jesse";
+  character: "Walter White" | "Jesse" | "Hank" | "Gus Fring";
+  appearance: "walter" | "jesse" | "hank" | "gus";
+  // Hand-picked label offsets for the development crowd sample, not wire data
+  // or a production name-packing policy. Player/frame anchors never move.
+  nameOffset?: Point;
   lives: number;
 }
 export type FixtureEntity = FixtureObstacle | FixturePlayer;
@@ -25,7 +29,7 @@ export interface FixtureScene {
   entities: FixtureEntity[];
 }
 
-export function createFixture(): FixtureScene {
+export function createFixture(mode: FixtureMode = "two"): FixtureScene {
   const cells: FixtureCell[] = [];
   const entities: FixtureEntity[] = [];
   for (let row = 0; row < 11; row++) {
@@ -46,15 +50,35 @@ export function createFixture(): FixtureScene {
   for (const [column, row] of [[5, 3], [7, 3], [3, 5], [9, 5], [5, 7], [7, 7]] as const) {
     entities.push({ id: `block-${column}-${row}`, kind: "block", ...cellCenter(column, row) });
   }
-  entities.push(...samplePlayers(false));
+  entities.push(...samplePlayers(false, mode));
   return { cells, entities };
 }
 
-export function samplePlayers(updated: boolean): FixturePlayer[] {
-  return [
+export function samplePlayers(updated: boolean, mode: FixtureMode = "two"): FixturePlayer[] {
+  const players: FixturePlayer[] = [
     { id: "example-walter", kind: "player", name: "Heisenberg_Alpha", character: "Walter White",
       appearance: "walter", lives: 3, x: updated ? 2.5 : 1.5, y: 1.5 },
     { id: "example-jesse", kind: "player", name: "عبدالرحمن البحرين", character: "Jesse",
       appearance: "jesse", lives: updated ? 2 : 3, x: updated ? 10.5 : 11.5, y: 9.5 },
   ];
+  if (mode === "two") return players;
+  players[1]!.name = "عبدالرحمن_بحريني";
+  players.push(
+    { id: "example-hank", kind: "player", name: "Desert_AgentHank", character: "Hank",
+      appearance: "hank", lives: 3, x: 11.5, y: 1.5 },
+    { id: "example-gus", kind: "player", name: "غوستافو آل فرينغ", character: "Gus Fring",
+      appearance: "gus", lives: 3, x: 1.5, y: 9.5 },
+  );
+  if (updated) {
+    // Four adjacent centers include a depth tie and deliberately crowded heads.
+    // These are replacement display samples, never simulated movement/collision.
+    const crowd = [
+      { x: 5.5, y: 5.5, nameOffset: { x: -155, y: 5 } },
+      { x: 6.5, y: 5.5, nameOffset: { x: 180, y: 20 } },
+      { x: 6.5, y: 4.5, nameOffset: { x: 155, y: -50 } },
+      { x: 5.5, y: 4.5, nameOffset: { x: -150, y: -50 } },
+    ];
+    return players.map((player, index) => ({ ...player, ...crowd[index]! }));
+  }
+  return players;
 }

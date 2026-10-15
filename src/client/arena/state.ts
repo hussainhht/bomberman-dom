@@ -1,5 +1,5 @@
 import { createActionSchema, type ActionSchema, type ViewContext } from "Rel3c";
-import { createFixture, samplePlayers, type FixtureScene } from "./fixture.js";
+import { createFixture, samplePlayers, type FixtureScene, type FixtureMode } from "./fixture.js";
 import type { Direction, InputStatus } from "../input/controller.js";
 
 export type MockLabel = "A" | "B";
@@ -26,6 +26,7 @@ export interface FixtureState {
   // Local presentation state only. This fixture app is not a match/replay store.
   layout: { width: number; height: number };
   updated: boolean;
+  fixtureMode: FixtureMode;
   input: InputStatus & { destination: MockLabel; moveCount: number; bombCount: number; last: string };
 }
 
@@ -43,7 +44,15 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
     // No collision, damage, clock, simulation, or network behavior is implied.
     draft.scene.entities = [
       ...draft.scene.entities.filter(entity => entity.kind !== "player"),
-      ...samplePlayers(draft.updated).reverse(),
+      ...samplePlayers(draft.updated, draft.fixtureMode).reverse(),
+    ];
+  }),
+  togglePlayers: action(draft => {
+    draft.fixtureMode = draft.fixtureMode === "two" ? "four" : "two";
+    draft.updated = false;
+    draft.scene.entities = [
+      ...draft.scene.entities.filter(entity => entity.kind !== "player"),
+      ...samplePlayers(false, draft.fixtureMode),
     ];
   }),
   inputStatus: action(isInputStatus, (draft, value) => {
@@ -65,7 +74,7 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
   }, (draft, value) => {
     if (value.kind === "move") draft.input.moveCount = Math.min(9999, draft.input.moveCount + 1);
     else draft.input.bombCount = Math.min(9999, draft.input.bombCount + 1);
-    draft.input.last = `${value.destination} → ${value.kind === "move" ? `move ${value.direction}` : "bomb"}`;
+    draft.input.last = `Input target ${value.destination} → ${value.kind === "move" ? `move ${value.direction}` : "bomb"}`;
   }),
 }));
 
@@ -74,7 +83,7 @@ export type FixtureContext = ViewContext<FixtureState, SchemaDefinitions<typeof 
 
 export function initialFixtureState(): FixtureState {
   return {
-    scene: createFixture(), layout: { width: 0, height: 0 }, updated: false,
+    scene: createFixture(), layout: { width: 0, height: 0 }, updated: false, fixtureMode: "two",
     input: {
       direction: "none", focused: false, enabled: true, composing: false, combat: true, usable: true,
       destination: "A", moveCount: 0, bombCount: 0, last: "No mock intentions",

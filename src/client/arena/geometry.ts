@@ -51,3 +51,15 @@ export function compareDepth(
     || Number(a.kind === "player") - Number(b.kind === "player")
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
+
+// Name placement is presentation only. Offset leaders start above the player's
+// fixed frame; their endpoints never change the logical center or ground anchor.
+export function namePlacement(point: Readonly<Point>, offset: Readonly<Point> = { x: 0, y: 0 }) {
+  const ground = project(point);
+  const start = { x: ARENA.originX + ground.x, y: ARENA.originY + ground.y - 60 };
+  return {
+    x: start.x + offset.x, y: start.y + offset.y,
+    startX: start.x, startY: start.y,
+    length: Math.hypot(offset.x, offset.y), angle: Math.atan2(offset.y, offset.x),
+  };
+}

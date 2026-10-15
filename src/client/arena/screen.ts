@@ -1,12 +1,12 @@
 import { button, div, element, input as textInput, label, p, span } from "Rel3c";
-import { cellCenter, compareDepth, fitStage, frameTransform } from "./geometry.js";
+import { cellCenter, compareDepth, fitStage, frameTransform, namePlacement } from "./geometry.js";
 import type { FixturePlayer } from "./fixture.js";
 import type { FixtureContext } from "./state.js";
 import type { InputFixture } from "./input-fixture.js";
 
 export function createScreen({ context, commands, input }: {
   context: FixtureContext;
-  commands: { toggleSample: () => void };
+  commands: { toggleSample: () => void; togglePlayers: () => void };
   input: InputFixture;
 }) {
   const { bind, derive, keyed } = context;
@@ -18,13 +18,21 @@ export function createScreen({ context, commands, input }: {
     const fitted = fitStage(width, Math.max(0, height - noticeHeight));
     return { ...fitted, top: fitted.top + noticeHeight, small };
   });
-  const players = derive(state => state.scene.entities.filter(
-    (entity): entity is FixturePlayer => entity.kind === "player",
-  ));
+  const players = derive(state => {
+    const roster = state.scene.entities.filter(
+      (entity): entity is FixturePlayer => entity.kind === "player",
+    );
+    // The crowd sample deliberately reorders entity data; keep its HUD identity
+    // locations steady while the separate world list follows ground depth.
+    const order = ["walter", "jesse", "hank", "gus"];
+    return state.fixtureMode === "four"
+      ? roster.sort((a, b) => order.indexOf(a.appearance) - order.indexOf(b.appearance))
+      : roster;
+  });
 
   return element("main", { class: "fixture-shell" },
     div({
-      class: "design-stage",
+      class: derive(state => `design-stage${state.fixtureMode === "four" ? " four-player" : ""}`),
       style: {
         transform: derive(() => `translate(${fit.value.left}px, ${fit.value.top}px) scale(${fit.value.scale})`),
         visibility: derive(() => fit.value.scale > 0 ? "visible" : "hidden"),
@@ -36,11 +44,11 @@ export function createScreen({ context, commands, input }: {
         p({ class: "eyebrow" }, "ARENA DISPLAY / DEVELOPMENT FIXTURE"),
       ),
       div({ class: "roster", "aria-label": "Example players" },
-        keyed(players, player => player.id, player => div({ class: "player-card" },
+        keyed(players, player => player.id, player => div({ class: "player-card", "data-player-card": player.item.id },
           span({ class: player.derive(() => `identity ${player.value.appearance}`), "aria-hidden": "true" }),
           div(
             span({ class: "card-name", dir: "auto" }, player.item.name),
-            p({ class: "card-details" }, player.item.character, " · ",
+            p({ class: "card-details" }, span({ class: "card-character" }, player.item.character), " · ",
               span({ class: "lives", role: "img", "aria-label": player.derive(() => `${player.value.lives} example lives`) },
                 [0, 1, 2].map(slot => span({
                   class: player.derive(() => `life-slot ${slot < player.value.lives ? "full" : "empty"}`),
@@ -52,13 +60,17 @@ export function createScreen({ context, commands, input }: {
         )),
       ),
     ),
+    button({
+      class: "fixture-switch", type: "button", onClick: commands.togglePlayers,
+      "aria-pressed": derive(state => state.fixtureMode === "four" ? "true" : "false"),
+    }, derive(state => state.fixtureMode === "two" ? "Show four players" : "Show two players")),
     element("section", {
       class: "arena", tabIndex: 0, ...input.scope,
       "aria-label": "13 by 11 development arena", "aria-describedby": "input-help",
     },
       div({ class: "arena-caption" },
         span({ class: "eyebrow" }, "LOCAL GEOMETRY SAMPLE"),
-        p("13 × 11 tiles · two example players"),
+        p(derive(state => `13 × 11 tiles · ${state.fixtureMode === "two" ? "two" : "four"} example players`)),
         div({ class: "legend" },
           p(span({ class: "swatch wall" }), "Wall"),
           p(span({ class: "swatch block" }), "Block"),
@@ -82,12 +94,24 @@ export function createScreen({ context, commands, input }: {
             style: { transform: entity.derive(() => frameTransform(entity.value, isPlayer ? "player" : "obstacle")) },
             "aria-hidden": isPlayer ? null : "true",
           }, isPlayer ? [
-            span({ class: "player-name", dir: "auto" },
-              entity.derive(() => entity.value.kind === "player" ? entity.value.name : "")),
             div({ class: "player-shadow", "aria-hidden": "true" }),
             div({ class: "player-body", "aria-hidden": "true" }),
             div({ class: "ground-anchor", "aria-hidden": "true" }),
           ] : div({ class: "obstacle-shape" }));
+        }),
+      ),
+      div({ class: "label-layer" },
+        keyed(players, player => player.id, player => {
+          const placement = () => namePlacement(player.value, player.value.nameOffset);
+          return div({ class: player.derive(() => `player-label ${player.value.appearance}`), "data-player-label": player.item.id },
+            span({ class: "name-leader", "aria-hidden": "true", style: {
+              width: player.derive(() => `${placement().length}px`),
+              transform: player.derive(() => `translate(${placement().startX}px, ${placement().startY}px) rotate(${placement().angle}rad)`),
+            } }),
+            span({ class: "player-name", dir: "auto", style: {
+              transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
+            } }, player.item.name),
+          );
         }),
       ),
     ),
@@ -102,14 +126,17 @@ export function createScreen({ context, commands, input }: {
         element("h2", "Mock intentions"),
         p({ id: "input-help", class: "fixture-notice" }, "Click the arena. WASD / arrows: direction. Space: bomb intention."),
         p({ class: "input-direction" }, "Direction: ", bind.input.direction),
-        p({ class: "input-status" }, derive(state => `${state.input.destination} · ${state.input.focused ? "focused" : "unfocused"}`)),
-        p({ class: "input-counts" }, derive(state => `Moves ${state.input.moveCount} · Bomb presses ${state.input.bombCount}`)),
+        p({ class: "input-status" }, derive(state => `Input target ${state.input.destination} · ${state.input.focused ? "focused" : "unfocused"}`)),
+        p({ class: "input-counts" },
+          span({ class: "movement-count" }, derive(state => `Movement intentions delivered: ${state.input.moveCount}`)),
+          span({ class: "bomb-count" }, derive(state => `Bomb presses: ${state.input.bombCount}`)),
+        ),
         p({ class: "input-last" }, bind.input.last),
         div({ class: "mock-buttons" },
           button({ type: "button", onClick: input.commands.toggleEnabled }, derive(state => state.input.enabled ? "Disable" : "Enable")),
           button({ type: "button", onClick: input.commands.toggleCombat }, derive(state => `Combat: ${state.input.combat ? "on" : "off"}`)),
           button({ type: "button", onClick: input.commands.toggleUsable }, derive(state => `Usable: ${state.input.usable ? "yes" : "no"}`)),
-          button({ type: "button", onClick: input.commands.replaceDestination }, "Swap A/B"),
+          button({ type: "button", onClick: input.commands.replaceDestination }, "Input target A/B"),
         ),
         p({ class: "fixture-notice" }, "Mock delivery only."),
       ),
@@ -117,7 +144,9 @@ export function createScreen({ context, commands, input }: {
         button({ type: "button", onClick: commands.toggleSample },
           derive(state => state.updated ? "Reset sample" : "Apply sample update")),
         p({ class: "sample-status", "aria-live": "polite" },
-          derive(state => state.updated ? "Sample B · positions + lives" : "Sample A · corner positions")),
+          derive(state => state.updated
+            ? state.fixtureMode === "four" ? "Sample B · crowd + lives" : "Sample B · positions + lives"
+            : "Sample A · corner positions")),
         p({ class: "fixture-notice" }, "Development geometry / data only."),
       ),
     )),

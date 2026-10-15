@@ -11,7 +11,9 @@ The default frontend shows a local 13 × 11 development fixture with 143 floor
 cells, sparse walls/blocks, four corner markers, and two example players. The
 page and source label the geometry/data as examples. They are neither proposed
 production wall layouts nor event/entity wire schemas. Corner markers do not
-qualify collision or safe-spawn rules. No server is needed to view this fixture.
+qualify collision or safe-spawn rules. **Show four players** selects the separately
+verified [four-player development sample](#four-player-development-fixture--2026-10-15);
+the default two-player data remains available. No server is needed to view this fixture.
 
 `src/client/arena/fixture.ts` owns local fixture types/data. `geometry.ts` projects
 cell centers and fractional player-body centers using the Approved 64 × 32
@@ -74,7 +76,7 @@ http://127.0.0.1:5173/ and use **Apply sample update** / **Reset sample**.
 Focused checks (with the pinned Node version):
 
 ```sh
-node --import tsx --test tests/client/arena.test.ts tests/contracts/common.test.ts
+node --import tsx --test tests/client/arena.test.ts tests/client/input.test.ts tests/contracts/common.test.ts
 ```
 
 The original seven arena tests cover center/anchor arithmetic, fit/cap/letterboxing, frame
@@ -169,3 +171,93 @@ arena caption; stage dimensions, overhang, keyed scene, and sample update remain
 the same. See [KEYBOARD_INPUT.md](KEYBOARD_INPUT.md) for current browser evidence,
 the eighth arena test (bounded feedback), exact framework pin, and limitations.
 Earlier rendering and heart evidence above remains dated to its actual checks.
+
+## Four-player development fixture — 2026-10-15
+
+**Owner:** Bader. **Reviewers:** Qasim for anchors/depth and Hussain for HUD/chat
+integration; teammate review remains pending. This completes the local checklist's
+four-player fixture item, not integrated four-client play or full A5/M1 acceptance.
+
+Use **Show four players**, then **Apply sample update / Reset sample**. Walter,
+Jesse, Hank and Gus have distinct CSS body/portrait silhouettes and full text
+identities, four 16-character Arabic/Latin development nicknames, and three stable
+life slots each. Sample A covers `(1.5, 1.5)`, `(11.5, 1.5)`, `(1.5, 9.5)` and
+`(11.5, 9.5)`. Sample B places the four centers one tile apart near the middle,
+including an equal-depth pair, and changes Jesse's example lives to two. This is
+instant sample replacement, not movement/collision, damage, prediction or valid
+production spawn/map data. The original two-player sample, including its names
+and updates, is preserved. The sparse development map is unchanged.
+
+`fixtureMode` and optional sample `nameOffset` values are local fixture data, not
+wire fields or production phases. Switching mode resets the sample to corners;
+it preserves cells/obstacles and the shared player keys. Rel3c property bindings
+retain shared player, label, card and life nodes. Added/removed players receive
+normal keyed scope creation/disposal. The four-card HUD keeps its identity order
+while the world entity list remains sorted by ground depth, layer and stable ID.
+
+The approved 1280 × 720 stage, 96-pixel HUD, 288-pixel chat reservation, 32-pixel
+world overhang and player 48 × 64 / 24,56 anchor are unchanged. Four-card layout
+uses 18-design-pixel nicknames and 16-pixel heart glyphs; smaller character captions
+are secondary text. No nickname truncation/ellipsis is used. Hank/Gus are only
+placeholder shape/outfit cues; no final assets or new appearance policy is adopted.
+
+The clustered sample exposed labels sharing the same head space and card order
+following the deliberately reordered sample data. Labels now have a separate
+Rel3c-keyed overlay above sprites. Hand-picked sample offsets and colored leader
+lines separate crowded names without shifting logical centers or sprite frames.
+This is a fixture arrangement, **not a general production label-packing policy**.
+There are no per-entity DOM measurements, timers or extra display/simulation loop.
+The selector sits outside the arena keyboard scope: focusing it stops held
+movement, and Space activates the button without sending a bomb.
+
+### Checks and review
+
+Actual environment: macOS **27.0.1** build **26A434**, Darwin **27.0.0** arm64,
+explicit Node **24.21.0** / npm **11.16.0**; global runtime configuration and pins
+are unchanged. System headless Chrome **155.0.8059.79**, temporary Playwright
+**1.64.0** outside the repository. In-app browser discovery returned no available
+browser. The existing service on 5173 was preserved; isolated checks used 5174 and
+4173. No browser dependency was added.
+
+- `npm run check`, the focused command above (**67 passed**: 11 arena, 14 input,
+  42 common), `npm test` (**90 passed**), and `npm run build` passed. Three new
+  focused tests cover distinct four-corner examples, mode/crowd snapshot/key and
+  input-state preservation, and anchor/leader geometry. Existing keyboard tests
+  remain unchanged. Documentation links/content and `git diff --check` passed.
+- Chrome development and built preview checked both two/four-player modes, both
+  corner/update states, at **1920 × 1080**, **1280 × 720**, **1024 × 576**,
+  **1366 × 650**, **1800 × 720**, **1024 × 900**, **800 × 450**, and
+  **3200 × 1800** CSS content space. Whole-stage fit, all 143 cells, world frames
+  and name bounds, HUD/card/chat containment, correct small-window suggestion,
+  full/empty heart colors, ground-anchor centers, stable depth ties, and absence
+  of page/panel overflow passed. Name boxes did not overlap each other, bodies or
+  selector; essential names remained 18 design pixels. Minimum/FHD corner/crowd
+  screenshots were inspected. Below-minimum readability is still unqualified.
+- Sample update/reset and resize reused cells/entities/labels/cards/life slots.
+  Two/four switches retained the common players, their cards/labels, and floor
+  nodes. Added player removal/recreation is expected. Four-player HUD ordering
+  stayed stable through sample replacement; foreground sprites did not cover names.
+- Trusted keyboard/focus exercises passed in both modes and both dev/build:
+  priority/release fallback, aliases, held Space, actual held refresh/stopped
+  silence, movement-to-text stop, neutral return/fresh press, and Space on the
+  selector. The fuller development input harness additionally passed mock context
+  gates/replacement, stale work, synthetic composition/shortcut/blur/hidden cases
+  and five disposal/remount cycles with zero public Rel3c resources, active
+  ResizeObservers and pending supplied refresh work afterward. No page/console
+  errors occurred. See the [keyboard exercise review](KEYBOARD_INPUT.md#four-player-task-keyboard-review--2026-10-15).
+- Firefox was attempted again; its Playwright executable is missing. **Fresh
+  Firefox rendering/input remains unverified.** No historical pass was reused.
+
+A final source and screenshot review found no blocking defect in this bounded
+fixture. It caught tight selector focus-outline spacing below the legend; that
+spacing and the heart size were adjusted, then the complete Chrome matrix was
+repeated successfully. Arabic shaping/text direction, four distinct silhouettes,
+corner heads/feet, clustered names/leaders, and reserved regions were reviewed.
+The keyboard review records two wording ambiguities, subsequently resolved by
+the label cleanup linked there.
+
+Real four-client synchronization, arbitrary moving-player label packing, hazards/
+final-art occlusion, loaded fonts, zoom/DPR variation, ordinary OS browser windows,
+native background/IME transitions, replay and performance qualification remain
+pending. This rendering fixture adds no networking, simulation or prediction and
+does not complete the combined hazard-visibility checkbox or full game acceptance.

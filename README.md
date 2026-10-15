@@ -43,7 +43,10 @@ npm ci
 
 In one terminal run `npm run dev:server`; in another run `npm run dev`.
 Open **http://127.0.0.1:5173/**. The page shows a local 13 × 11 placeholder arena
-with two example players. **Apply sample update** changes example positions/lives;
+with two example players by default. **Show four players** adds a development
+corner/crowd sample with Walter, Jesse, Hank, and Gus; **Show two players** restores
+the original fixture. **Apply sample update** changes example positions/lives
+(and clusters all four players in four-player mode);
 **Reset sample** restores them. Click the arena and press **WASD/arrows** or
 **Space** to see development mock intentions in the side panel. The text input
 and mock context buttons exercise focus/reset behavior; keys do not move players

@@ -17,7 +17,13 @@ export function createArenaFixtureApp(host: HTMLElement, options: MockInputOptio
       context.onDispose(() => observer.disconnect());
       context.schedule("frame", () => observer.observe(host));
       const input = createInputFixture(context, options);
-      return createScreen({ context, input, commands: { toggleSample: () => context.actions.toggleSample() } });
+      return createScreen({
+        context, input,
+        commands: {
+          toggleSample: () => context.actions.toggleSample(),
+          togglePlayers: () => context.actions.togglePlayers(),
+        },
+      });
     },
   });
 }

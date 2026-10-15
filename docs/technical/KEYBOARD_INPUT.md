@@ -87,7 +87,7 @@ No backend is required. Click the arena (or Tab to it), then:
 3. While moving, focus the mock text input: movement stops immediately. Type
    normally. Return to the arena while still holding a key: repeat stays neutral;
    release and freshly press to resume.
-4. Use **Disable / Enable**, **Combat**, **Usable**, and **Swap A/B**. These are
+4. Use **Disable / Enable**, **Combat**, **Usable**, and **Input target A/B**. These are
    local context exercises. Click the arena again after clicking a button. Combat
    off suppresses bombs but permits directional intentions; unusable suppresses
    delivery. Replacement/resume never restores held keys or resends bombs.
@@ -177,3 +177,44 @@ isometric display or simulating those rules. Real two-client/server ordering,
 separate lobby/arena contexts, reconnect/no-resend behavior, full lifecycle/socket
 continuity, Firefox/native lifecycle checks and multiplayer/performance acceptance
 remain pending. Component evidence does not complete full section 4, A5 or M1.
+
+## Four-player task keyboard review — 2026-10-15
+
+The current two-player fixture was opened in system Chrome before rendering edits
+and the public exercises above were tried with trusted automation keyboard/focus
+input and the default native refresh scheduler. Priority/release, held Space,
+chat/text focus, neutral resume, combat gating, sample/reset, and reload while
+holding Space passed. The same movement/focus/Space exercises passed again in
+both two/four-player modes in development and built preview. The existing input
+controller, adapter and mock command boundary were not edited.
+
+The new fixture selector is outside the arena keyboard scope. Moving focus to it
+stops held movement; pressing Space activates two/four-player selection and adds
+no bomb intention. The expanded Rel3c event/scope/context/disposal checks also
+passed. See the [four-player record](ARENA_DISPLAY.md#four-player-development-fixture--2026-10-15)
+for the environment, viewport matrix, final review, and limitations.
+
+No functional keyboard/focus failure was found in these exercises. Two UI wording
+points were confusing during that review (resolved in the cleanup below):
+
+- **Moves** counts delivered mock direction intentions, including held refreshes
+  and `none` stops. It is not a distance/step count; players remain stationary.
+- **A/B** identifies mock command destinations, while **Sample A/B** identifies
+  rendering examples. They are independent. Sample or player-count changes do
+  not replace a command destination; **Input target A/B** does.
+
+Clicking a mock button intentionally leaves the arena unfocused; click/Tab back
+to the arena and use a fresh press. Combat/usability/enabled state remains visible
+on those buttons. Firefox was attempted but its executable remains unavailable;
+real OS blur/background-tab/IME and real session/reconnect behavior retain their
+existing unverified status. Earlier evidence above remains dated to its checks.
+
+### Fixture label cleanup — 2026-10-15
+
+The reviewed four-player fixture now labels the counter **Movement intentions
+delivered**. Its count still includes immediate directions, held refreshes and
+stops; no input behavior changed. Status, last delivery, and the **Input target
+A/B** button explicitly name the mock input target, separately from Sample A/B
+position controls. The side panel spacing was adjusted to fit these longer labels.
+Firefox, hazards, production label packing and performance qualification remain
+open. The four-player fixture and this copy cleanup form one focused commit.

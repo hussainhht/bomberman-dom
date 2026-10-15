@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "Rel3c";
-import { createFixture } from "../../src/client/arena/fixture.js";
-import { ARENA, FRAMES, cellCenter, compareDepth, fitStage, framePosition, project } from "../../src/client/arena/geometry.js";
+import { createFixture, samplePlayers } from "../../src/client/arena/fixture.js";
+import { ARENA, FRAMES, cellCenter, compareDepth, fitStage, framePosition, project, namePlacement } from "../../src/client/arena/geometry.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
 
 test("approved centers and anchors project without a second half-tile offset", () => {
@@ -137,11 +137,76 @@ test("mock feedback stays bounded and never changes scene data", () => {
     }
     assert.equal(app.state.input.moveCount, 9999);
     assert.equal(app.state.input.bombCount, 9999);
-    assert.equal(app.state.input.last, "B → bomb");
+    assert.equal(app.state.input.last, "Input target B → bomb");
     assert.equal(before.input.last, "No mock intentions");
     assert.equal(app.state.scene, before.scene);
     assert.doesNotThrow(() => JSON.stringify(app.state.input));
   } finally {
     app.dispose();
+  }
+});
+
+test("four-player development examples cover all corners with distinct long-named characters", () => {
+  const scene = createFixture("four");
+  const players = samplePlayers(false, "four");
+  assert.equal(scene.cells.length, 143);
+  assert.equal(scene.entities.filter(entity => entity.kind === "player").length, 4);
+  assert.equal(new Set(players.map(player => player.character)).size, 4);
+  assert.equal(new Set(players.map(player => player.appearance)).size, 4);
+  assert.deepEqual(players.map(({ x, y }) => [x, y]).sort(),
+    [[1.5, 1.5], [1.5, 9.5], [11.5, 1.5], [11.5, 9.5]].sort());
+  assert.ok(players.every(player => player.lives === 3 && player.name.length >= 15 && player.name.length <= 16));
+  assert.ok(players.some(player => /[\u0600-\u06ff]/.test(player.name)));
+  assert.ok(players.some(player => /^[A-Za-z_]+$/.test(player.name)));
+  assert.deepEqual(scene.cells, createFixture().cells);
+  assert.deepEqual(scene.entities.filter(entity => entity.kind !== "player"),
+    createFixture().entities.filter(entity => entity.kind !== "player"));
+});
+
+test("fixture mode and crowd updates retain scene keys, saved snapshots and mock input state", () => {
+  const app = createApp({ initialState: initialFixtureState(), schema: fixtureSchema });
+  try {
+    const initial = app.state;
+    app.actions.togglePlayers();
+    assert.equal(app.state.fixtureMode, "four");
+    const corners = app.state;
+    app.actions.toggleSample();
+    assert.equal(app.state.input, initial.input);
+    assert.equal(app.state.scene.cells, initial.scene.cells);
+    assert.deepEqual(app.state.scene.entities.map(entity => entity.id).sort(), corners.scene.entities.map(entity => entity.id).sort());
+    const crowd = app.state.scene.entities.filter(entity => entity.kind === "player");
+    assert.equal(crowd.length, 4);
+    assert.equal(new Set(crowd.map(player => player.x + player.y)).size, 3); // Includes a depth tie.
+    assert.deepEqual([...crowd].sort(compareDepth).map(player => player.id),
+      ["example-gus", "example-hank", "example-walter", "example-jesse"]);
+    app.actions.toggleSample();
+    assert.deepEqual([...app.state.scene.entities].sort(compareDepth), [...corners.scene.entities].sort(compareDepth));
+    app.actions.toggleSample();
+    app.actions.togglePlayers();
+    assert.equal(app.state.fixtureMode, "two");
+    assert.equal(app.state.updated, false);
+    assert.deepEqual(app.state.scene, initial.scene);
+    assert.equal(corners.scene.entities.find(entity => entity.id === "example-walter")?.x, 1.5);
+  } finally {
+    app.dispose();
+  }
+});
+
+test("corner/crowd frames keep approved ground anchors while label offsets affect names only", () => {
+  for (const updated of [false, true]) {
+    for (const player of samplePlayers(updated, "four")) {
+      const frame = framePosition(player, "player");
+      const ground = project(player);
+      assert.equal(frame.x + FRAMES.player.anchorX, ARENA.originX + ground.x);
+      assert.equal(frame.y + FRAMES.player.anchorY, ARENA.originY + ground.y);
+      assert.ok(frame.x >= 32 && frame.x + FRAMES.player.width <= ARENA.width - 32);
+      assert.ok(frame.y >= 32 && frame.y + FRAMES.player.height <= ARENA.height - 32);
+      const label = namePlacement(player, player.nameOffset);
+      assert.equal(label.startX, frame.x + 24);
+      assert.equal(label.startY, frame.y - 4);
+      assert.ok(Math.abs(label.startX + Math.cos(label.angle) * label.length - label.x) < 1e-9);
+      assert.ok(Math.abs(label.startY + Math.sin(label.angle) * label.length - label.y) < 1e-9);
+      assert.equal(label.length > 0, updated);
+    }
   }
 });
