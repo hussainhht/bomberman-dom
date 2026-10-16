@@ -1,14 +1,14 @@
 # Message contracts and state examples
 
 **Decision status:** Mixed — request outcome responses Approved; connection identity
-assignment, outbound nickname entry, and the lobby-entry/membership messages are
-user-authorized stand-ins implemented below, not approved schemas; other
+assignment, outbound nickname entry, and the lobby-entry/membership and C3 chat messages are
+user-authorized contracts implemented below, not approved schemas; other
 per-event/entity schemas remain Proposed/Open. Common conventions and gameplay
 choices are separately Approved.
 **Implementation status:** Connection identity assignment, outbound join sending,
 server nickname admission, public/private/code lobby entry, and room membership
-updates implemented (see each section); the Approved `request:result` wrapper,
-full lobby, gameplay, and other event dispatch are not implemented.
+updates and C3 room chat implemented (see each section); `request:result` is used
+for host controls and chat. Full lobby/gameplay and other event dispatch remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 ## C1 basic Join schema review
@@ -72,6 +72,56 @@ Contents:
 - [4. Server messages for joining, waiting, and chat](#4-server-messages-for-joining-waiting-and-chat)
 - [Implemented room membership messages](#implemented-room-membership-messages)
 - [5. Initial match and authoritative updates](#5-initial-match-and-authoritative-updates)
+
+## C3 room chat contract
+
+**Finalized for implementation:** 2026-10-16 under the user's scoped C3 request.
+This is a user-authorized contract, not a recorded team approval of other schemas.
+**Owner:** Hussain. **Reviewers:** Bader and Qasim; team review pending.
+It reuses version 1, scoped counters, the existing private admission response,
+and the Approved request outcome wrapper. No database or replay chat is added.
+
+| Direction/event | Required supported fields |
+| --- | --- |
+| Browser → server `chat:send` | Top-level `protocolVersion: 1`, `requestId: req_N`; `payload: { text: string }`. No room target. Reject sender/player/nickname/room/message/time/order claims at envelope or payload level. Ignore harmless unknown additions |
+| Server → room `chat:message` | Top-level `protocolVersion: 1`, `roomId`, `serverTimeMs`; `payload: { messageId: chat_N, playerId, nickname, text }`. Sender UUID/name are a snapshot at acceptance; text is canonical. Time uses the server-process monotonic ms clock |
+| Server → requester `request:result` accepted | `requestId`; `payload: { status: "accepted", data: { roomId, messageId } }`. References the delivered message; never appends a row itself |
+| Server → requester `request:result` rejected | `requestId`; `payload: { status: "rejected", code, message }`. Codes: `INVALID_REQUEST` (bad payload/authority claims), `NOT_IN_ROOM`, `CHAT_EMPTY`, `CHAT_TOO_LONG`, `CHAT_TOO_MANY_BYTES`, `CHAT_INVALID_TEXT`, `CHAT_RATE_LIMITED`, `CHAT_ID_EXHAUSTED` |
+| Server → newly admitted member `player:joined` | Existing fields plus optional `payload.chatHistory`, an ordered array of at most 100 `{ messageId, playerId, nickname, text, serverTimeMs }` entries. Omission means empty history on new admission. Only a newly admitted member receives retained history; existing members receive the usual roster update |
+
+All events use the existing object payload and common validators. Chat is allowed
+in waiting/countdown/playing/finished for current members, including eliminated
+members retained on the roster. The server commits history, returns the private
+accepted result, then broadcasts the message synchronously; a successful join's
+history precedes subsequent live chat. Request registration/rejections share the
+existing connection-wide greatest-seen counter and 256-result/30,000-ms cache.
+Same-meaning duplicates return only the original result, without rebroadcast,
+new message IDs, or token costs. Changed/stale IDs use existing
+`REQUEST_ID_CONFLICT`/`RESULT_UNAVAILABLE` protocol errors. Malformed envelope/ID,
+unsupported version and unsupported event use existing `system:error` behavior;
+raw exceptions never become chat feedback.
+
+Order is the positive numeric suffix of `chat_N` within a room, never lexical ID
+sorting or client time. Retention does not reset that counter. Before safe integer
+overflow, reject with `CHAT_ID_EXHAUSTED`. Destroy history with its room; a new
+room/rematch starts empty at `chat_1`. A duplicate join result must not overwrite
+already applied live history. A failed transfer preserves current history.
+
+Text follows [Approved chat normalization](../product/GAME_RULES.md#approved-room-chat-rules):
+well-formed Unicode, NFC, tabs/line breaks to spaces, collapsed/trimmed whitespace,
+no remaining controls/format characters except U+200C/U+200D, and at least one
+letter/number/punctuation/symbol. Count grapheme clusters using the same
+`Intl.Segmenter` basis as nicknames; enforce both 200 graphemes and 800 UTF-8 bytes
+on normalized text. Failure preserves the draft; accepted results clear only the
+submitted draft, leaving any newer edit intact. One chat request may be pending
+per browser connection; no automatic retries/timeouts that resubmit intentions.
+A connection lost while pending preserves the draft but clears old history.
+
+Rate allowance starts at three per connection and refills fractionally from
+supplied monotonic time, capped at three (`elapsedMs / 2000`). Validate membership
+and text before spending; only accepted sends cost a token or allocate an ID.
+Screen/room changes do not reset the bucket; fresh manual connections follow the
+existing new-UUID policy. Client feedback is advisory, never a second limiter.
 
 <a id="request-outcome-response-recommendation"></a>
 
@@ -385,7 +435,7 @@ the local send returned, not server admission. Tests/browser evidence live in
 The [room-membership slice](#implemented-room-membership-messages) now adds server
 nickname validation, waiting-room admission, repeated-join safety, and updates.
 Admission request-ID retention/deduplication is implemented below; full lobby
-integration remains pending. The chat request below remains Proposed.
+integration remains pending. The chat request follows the [user-authorized C3 contract](#c3-room-chat-contract).
 
 #### Implemented lobby entry paths
 
@@ -775,7 +825,8 @@ active waiting/countdown phase, publish the corresponding deadline rather than
 the membership-only payload above. Bader must still obtain evaluator
 clarification before final approval; clock/payload details remain proposals.
 
-Chat delivery uses server-assigned sender data and stays within the room:
+Chat delivery follows the [C3 contract](#c3-room-chat-contract), uses server-assigned
+sender data, and stays within the room:
 
 ```json
 {
@@ -795,9 +846,9 @@ Chat delivery uses server-assigned sender data and stays within the room:
 Render nicknames/messages as text. Follow [Approved room chat rules](../product/GAME_RULES.md#approved-room-chat-rules):
 200 graphemes/800 UTF-8 bytes, a burst of three then one allowance per 2,000 ms,
 and the latest 100 messages for all connected room members including eliminated/
-results players. Coordinate retained-history/live delivery, acceptance/error
-responses, and historical sender UUID/name snapshots in the still-proposed
-schema. Chat is outside recorded match state.
+results players. History, acknowledgement/error fields and sender identity follow
+the finalized C3 contract above; [checks and limits](CHAT_CHECKS.md) record the
+implementation evidence. Chat is outside recorded match state.
 
 ## 5. Initial match and authoritative updates
 

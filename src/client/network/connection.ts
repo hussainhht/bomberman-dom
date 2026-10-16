@@ -2,7 +2,8 @@ import { parseCommonMessage } from "../../shared/protocol/common.js";
 import { isClockPongMessage } from "../../shared/protocol/clock.js";
 import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
 import { createClockSync, type Visibility } from "./clock.js";
-import { createRequestSender, type JoinSendResult } from "./requests.js";
+import { createRequestSender, type JoinSendResult, type ChatSendResult } from "./requests.js";
+import { copyChatEntry, createChatMessage, createChatResult, isChatMessage, isChatResult } from "../../shared/protocol/chat.js";
 import { createLobbyControlResult, isLobbyControlResult } from "../../shared/protocol/lobby-controls.js";
 import type { MapId, RoomVisibility } from "../../shared/constants.js";
 import {
@@ -96,6 +97,11 @@ export function sendVisibility(roomId: string, visibility: RoomVisibility): Join
   return requests?.setVisibility(roomId, visibility) ?? { ok: false, reason: "not_connected" };
 }
 
+export function sendChat(text: string): ChatSendResult {
+  if (!roomId) return { ok: false, reason: "not_in_room" };
+  return requests?.chat(text, roomId) ?? { ok: false, reason: "not_connected" };
+}
+
 const log = import.meta.env?.DEV
   ? (message: string) => console.log(`[ws] ${message}`)
   : () => {};
@@ -162,9 +168,14 @@ export function connect(): void {
         (roomId !== undefined && message.roomId !== roomId)
       )
         return;
+      // A repeated admission acknowledgement must never replay stale history.
+      if (roomId === message.roomId) return;
       roomId = message.roomId;
       log(`roomId = ${roomId}`);
-      accepted = message;
+      accepted = {
+        protocolVersion: 1, type: "player:joined", requestId: message.requestId, roomId,
+        payload: { playerId: message.payload.playerId, chatHistory: (message.payload.chatHistory ?? []).map(copyChatEntry) },
+      };
     } else if (isRoomUpdateMessage(message)) {
       if (
         message.roomId !== roomId ||
@@ -183,12 +194,26 @@ export function connect(): void {
       };
       log(`room:update = ${JSON.stringify(room)}`);
       accepted = { protocolVersion: 1, type: "room:update", roomId: message.roomId, payload: structuredClone(room) };
+    } else if (isChatMessage(message)) {
+      if (message.roomId !== roomId) return;
+      accepted = createChatMessage(message.roomId, { ...message.payload, serverTimeMs: message.serverTimeMs });
+    } else if (isChatResult(message) &&
+      (message.payload.status !== "accepted" || message.payload.data.roomId === roomId) &&
+      sender.settleChat(message.requestId, roomId)) {
+      const p = message.payload;
+      if (p.status === "accepted" && p.data.roomId !== roomId) return;
+      accepted = createChatResult(message.requestId, p.status === "accepted"
+        ? { status: "accepted", data: { roomId: p.data.roomId, messageId: p.data.messageId } }
+        : { status: "rejected", code: p.code, message: p.message });
     } else if (isLobbyControlResult(message)) {
       if (!sender.settleControl(message.requestId, roomId)) return;
       accepted = createLobbyControlResult(message.requestId, message.payload.status === "rejected"
         ? { code: message.payload.code, message: message.payload.message } : undefined);
     } else if (isSystemErrorMessage(message)) {
-      if (message.requestId !== null) sender.settleControl(message.requestId, roomId);
+      if (message.requestId !== null) {
+        sender.settleControl(message.requestId, roomId);
+        sender.settleChat(message.requestId, roomId);
+      }
       log(message.payload.message);
       accepted = message;
     } else {

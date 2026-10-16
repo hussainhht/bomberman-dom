@@ -144,3 +144,14 @@ body {
 .lobby-option-group button:disabled { cursor: default; color: var(--color-text-muted); }
 .lobby-option-group button[aria-pressed="true"]:disabled { color: var(--color-text-light); }
 #lobby-options-help { font-size: 0.85rem; color: var(--color-text-muted); }
+
+.room-chat { display: grid; gap: 0.5rem; min-width: 0; }
+.room-chat h3 { margin: 0; }
+#chat-messages { height: 10rem; overflow-y: auto; margin: 0; padding: 0.5rem; list-style: none; background: var(--color-lab-steel-dark); }
+.chat-message { overflow-wrap: anywhere; }
+.chat-nickname, .chat-text { unicode-bidi: isolate; }
+#chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+#chat-form label { grid-column: 1 / -1; }
+#chat-input { min-width: 0; padding: 0.75rem; font: inherit; color: var(--color-text-light); background: var(--color-lab-steel-dark); border: 1px solid var(--color-lab-steel-light); }
+#chat-send:disabled { cursor: default; opacity: 0.6; }
+#chat-feedback { min-height: 1.5em; }

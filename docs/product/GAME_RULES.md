@@ -656,7 +656,8 @@ full nickname normalization/format/room-local uniqueness and waiting-room admiss
 are now implemented in the user-authorized membership slice. Membership/rematch
 name ownership is implemented and checked at the server/API boundary; see
 [the claim check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
-Chat and full lobby/game/rematch protocol/UI integration remain pending.
+C3 room chat is implemented under the [user-authorized contract](../technical/MESSAGES.md#c3-room-chat-contract);
+full lobby/game/rematch protocol/UI integration remains pending.
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
 This replaces the earlier badge-display decision. Room-local uniqueness, normalized comparison,
 conflict feedback, name-claim/rematch protection, and nickname format/editing are
@@ -665,7 +666,8 @@ protocol details await decisions.
 The user-authorized 2026-10-12 Nickname / Join slice checks only
 `nickname.trim().length > 0` locally and sends the unchanged draft. This does not
 complete or replace the Approved format/uniqueness rules below; authoritative
-validation is now implemented by Server Join Handling. Chat remains pending.
+validation is now implemented by Server Join Handling. Chat checks are recorded
+in [CHAT_CHECKS.md](../technical/CHAT_CHECKS.md).
 See the [entry/send check record](../technical/ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 This proposal keeps the approved UUID identity and automatic room assignment;
 it does not settle reconnect identity, transport limits, or results-room lifetime.
@@ -734,7 +736,8 @@ player names; distinct characters complement names without extra numeric labels.
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
 This settles the scope, comparison, conflict response, and reservation lifetime
 for the approved unique-name requirement. Nickname format/editing is also
-Approved above; room chat rules are Approved below. Chat schemas remain pending;
+Approved above; room chat rules are Approved below. C3 chat uses the
+[user-authorized contract](../technical/MESSAGES.md#c3-room-chat-contract); formal team schema review remains pending;
 automatic recovery/session restoration is deferred under Approved manual recovery.
 
 Enforce uniqueness within each room,
@@ -825,7 +828,9 @@ participant references. Check actual screens in Chrome/Firefox. Checks are Pendi
 ### Approved room chat rules
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; server/UI/multiplayer checks pending.
+**Implementation status:** C3 server/Rel3c chat implemented and checked; see
+[CHAT_CHECKS.md](../technical/CHAT_CHECKS.md). Gameplay/rematch UI and actual
+movement-input integration remain pending.
 
 **Approved decision:** Keep one shared room channel available from the waiting
 lobby through results, including eliminated players. Limit each message to 200
@@ -868,8 +873,9 @@ Server acceptance supplies sender UUID, canonical nickname, message ID,
 and ordering. Do not trust client-supplied sender details or timestamps. Store
 and display only accepted messages; clear the draft after acceptance, retain it
 on failure, and do not automatically resend after an uncertain delivery.
-History delivery, acknowledgements, message identifiers, and error fields remain
-schema proposals to agree in INTERFACES.md; no extra event name is approved here.
+History delivery, acknowledgement and error fields are finalized for this
+user-authorized slice in [MESSAGES.md](../technical/MESSAGES.md#c3-room-chat-contract).
+Formal team schema review remains pending; this product decision adds no extra events.
 
 **Reason and impact:** A shared channel is simple for a 2–4-player game and lets
 eliminated friends keep participating. The approved sizes/rate/history are

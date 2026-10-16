@@ -1,5 +1,4 @@
-const graphemes = new Intl.Segmenter("und", { granularity: "grapheme" });
-const encoder = new TextEncoder();
+import { utf8Bytes, visibleCharacters } from "./text.js";
 
 export type NicknameResult =
   | { ok: true; nickname: string }
@@ -32,8 +31,8 @@ export function validateNickname(draft: string): NicknameResult {
     };
   }
   if (
-    [...graphemes.segment(nickname)].length > 16 ||
-    encoder.encode(nickname).byteLength > 96
+    visibleCharacters(nickname) > 16 ||
+    utf8Bytes(nickname) > 96
   ) {
     return {
       ok: false,

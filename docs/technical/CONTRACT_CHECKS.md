@@ -121,3 +121,12 @@ task. [Exact runtime/dependency pins](ARCHITECTURE.md#approved-runtime-and-depen
 were separately Approved by Bader on 2026-10-11. The connection event and outbound
 nickname-entry request above implement separate 2026-10-12 user requests; they do
 not complete the pending admission/gameplay handoff.
+
+## C3 chat validation and delivery
+
+The user-authorized [C3 contract](MESSAGES.md#c3-room-chat-contract) is implemented
+by the shared `chat.ts` event validators, server room/connection boundary and
+existing Rel3c screen. Common preflight alone still grants no authority.
+[CHAT_CHECKS.md](CHAT_CHECKS.md) records Unicode/byte boundaries, duplicate outcomes,
+supplied-time rate limits, bounded history, independent sockets and browser UI
+verification, with gameplay/rematch integration limitations.

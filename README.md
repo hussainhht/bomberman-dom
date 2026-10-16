@@ -10,8 +10,10 @@ factory at `/ws` and the browser opens one connection, receives its
 server-generated UUID, and logs it during development. A Rel3c entry screen supports public Quick play, private lobby creation, and
 joining a public/private lobby by its six-letter code. The basic waiting view shows
 the authoritative code, visibility, Host, roster/count and phase. Server admission
-processes provisional wait/countdown deadlines; gameplay, the full lobby scene,
-chat, and artwork remain pending. The waiting page includes the numeric countdown,
+processes provisional wait/countdown deadlines. Room chat now has an authoritative
+message list, Send/Enter input, bounded joining history, validation and rate limits;
+see the [C3 checks](docs/technical/CHAT_CHECKS.md). Gameplay, the full lobby scene,
+and artwork remain pending. The waiting page includes the numeric countdown,
 Host label/transfer, and host-only map/visibility controls. The lobby message
 shapes are user-authorized stand-ins, not Approved schemas (see the
 [message record](docs/technical/MESSAGES.md)). Decision approval does not mean
@@ -56,7 +58,7 @@ controlled nickname/code inputs, Quick play, Create lobby, Join by code, and
 feedback. Source edits reload through Vite; replaced app instances are disposed
 before remounting. Vite proxies `/ws` to the Node backend on port 8080. The
 backend exposes `GET /health`. Stop both processes with Ctrl+C. Only lobby
-admission, host map/visibility controls and Leave are dispatched; gameplay events are not.
+admission, host map/visibility controls, room chat and Leave are dispatched; gameplay events are not.
 
 ```sh
 npm run check

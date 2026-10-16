@@ -462,8 +462,9 @@ standard. Do not copy the guide's direct DOM/event wiring into the Rel3c app.
 ### Approved request and chat identifiers
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Browser request allocation implemented for outbound
-join sending; server duplicate handling, other requests, and chat remain pending.
+**Implementation status:** Browser request allocation and server duplicate handling
+are implemented for admission, lobby controls and C3 chat; gameplay requests remain
+pending. See [chat checks](CHAT_CHECKS.md).
 
 **Approved decision:** Use `req_1`, `req_2`, … for browser requests on one connection,
 and `chat_1`, `chat_2`, … for server-accepted messages in one room. Keep these
@@ -515,7 +516,8 @@ because identity comes from the connection rather than the request string.
 **Implementation, aligned on 2026-10-14 with Bader's 2026-10-11 approval:** the
 existing WebSocket handler for `player:join`, `room:create`, `room:join`, and the
 Leave dispatch follows the [Approved completed request-result retention](#approved-completed-request-result-retention).
-The user-authorized 2026-10-15 map/visibility controls reuse this same registry:
+The user-authorized 2026-10-15 map/visibility controls and 2026-10-16 C3 chat
+reuse this same registry ([chat checks](CHAT_CHECKS.md)):
 at most 256 completed records per connection, each expired at exactly 30,000 ms of
 the supplied monotonic clock, oldest completion evicted first, and duplicate access
 never renewing a record or changing its eviction order. The greatest-seen counter
@@ -530,7 +532,7 @@ Proposed values and no longer applies.
 **Limits:** Admission is synchronous, so no admission request is ever pending and
 the Approved 32-request pending cap is never reached there. Expiry runs before each
 counted request, not on a timer. Focused checks of the 256-record and exact
-30,000 ms bounds, chat/movement/gameplay dispatch, the pending-capacity rejection
+30,000 ms bounds, movement/gameplay dispatch, the pending-capacity rejection
 path, and periodic expiry maintenance remain pending; see
 [verification](LOBBY_ADMISSION_CHECKS.md).
 
@@ -541,7 +543,8 @@ path, and periodic expiry maintenance remain pending; see
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
 **Implementation status:** Implemented for lobby admission and Leave dispatch
 (aligned 2026-10-14; see [the implemented note](#implemented-admission-result-retention));
-chat/movement/gameplay dispatch and periodic expiry maintenance pending.
+movement/gameplay dispatch and periodic expiry maintenance pending; C3 chat uses
+the same completed-result registry ([checks](CHAT_CHECKS.md)).
 
 **Approved decision:** Keep at most 256 completed request records per connection,
 each for less than 30,000 ms after completion. Discard a completed record when

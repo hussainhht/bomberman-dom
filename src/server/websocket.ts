@@ -7,6 +7,10 @@ import {
   applyRoomDeadlines,
   departPlayer,
   getRoom,
+  getRoomByPlayer,
+  getChatHistory,
+  chatIdAvailable,
+  appendChat,
   joinRematch,
   updateLobbyControl,
   LobbyControlError,
@@ -29,6 +33,9 @@ import {
   type SystemErrorMessage,
 } from "../shared/protocol/room.js";
 import type { Room } from "../shared/types.js";
+import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
+import { createChatMessage, createChatResult, hasChatAuthorityClaims, isChatSendMessage, type ChatResult } from "../shared/protocol/chat.js";
+import { createChatAllowance } from "./chat.js";
 import { createLobbyControlResult, isLobbyControlMessage, type LobbyControlResult } from "../shared/protocol/lobby-controls.js";
 
 // Approved completed-result retention (CONVENTIONS.md): at most 256 completed
@@ -96,6 +103,10 @@ export function broadcastRoom(
 function requestMeaning(
   message: import("../shared/protocol/common.js").CommonMessage,
 ): string {
+  if (message.type === "chat:send") {
+    const text = typeof message.payload.text === "string" ? validateChatText(message.payload.text) : undefined;
+    return JSON.stringify([message.type, text?.ok ? text.text : message.payload.text ?? null, hasChatAuthorityClaims(message)]);
+  }
   if (message.type === "room:set-map" || message.type === "room:set-visibility")
     return JSON.stringify([message.type, message.roomId ?? null,
       message.type === "room:set-map" ? message.payload.mapId ?? null : message.payload.visibility ?? null,
@@ -122,6 +133,7 @@ export function handleRoomRequests(
   const { socket, playerId } = connection;
   const broadcast = (room: Room) => broadcastRoom(room, connections);
   let greatestRequest = 0;
+  const chatAllowance = createChatAllowance();
   // Map order is completion order, so expired and over-limit records are the
   // oldest entries. Lookups never renew a record or change its eviction order.
   // The records are released with this handler.
@@ -129,7 +141,7 @@ export function handleRoomRequests(
     string,
     {
       meaning: string;
-      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult;
+      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult;
       completedAtMs: number;
     }
   >();
@@ -190,6 +202,7 @@ export function handleRoomRequests(
       "player:leave",
       "room:set-map",
       "room:set-visibility",
+      "chat:send",
     ].includes(message.type);
     const meaning = requestMeaning(message);
     const registeredAt = nowMs();
@@ -218,7 +231,7 @@ export function handleRoomRequests(
       }
       greatestRequest = counter;
     }
-    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult) => {
+    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult) => {
       if (requestId && supported) {
         // These requests settle synchronously, so completion time is receipt time.
         completed.set(requestId, { meaning, outcome, completedAtMs: registeredAt });
@@ -232,6 +245,46 @@ export function handleRoomRequests(
     };
     const reject = (code: ErrorCode, detail: string) =>
       reply(createSystemErrorMessage(code, detail, requestId));
+    if (message.type === "chat:send") {
+      if (!requestId) {
+        reject("INVALID_MESSAGE", "Chat requires a valid request ID.");
+        return;
+      }
+      const rejectChat = (code: import("../shared/protocol/chat.js").ChatRejectionCode, detail: string) =>
+        reply(createChatResult(requestId, { status: "rejected", code, message: detail }));
+      if (!isChatSendMessage(message)) {
+        rejectChat("INVALID_REQUEST", "Send message text without sender, room, or ordering claims.");
+        return;
+      }
+      for (const room of applyRoomDeadlines(receivedAtMs)) broadcast(room);
+      const room = getRoomByPlayer(playerId);
+      const player = room?.players.find(member => member.id === playerId);
+      if (!room || !player) {
+        rejectChat("NOT_IN_ROOM", "Join a room before sending chat.");
+        return;
+      }
+      const text = validateChatText(message.payload.text);
+      if (!text.ok) {
+        rejectChat(text.code, CHAT_TEXT_FEEDBACK[text.code]);
+        return;
+      }
+      if (!chatIdAvailable(room.id)) {
+        rejectChat("CHAT_ID_EXHAUSTED", "This room cannot accept more chat messages.");
+        return;
+      }
+      if (!chatAllowance.spend(receivedAtMs)) {
+        rejectChat("CHAT_RATE_LIMITED", "Please wait a moment before sending another message.");
+        return;
+      }
+      const entry = appendChat(room.id, player, text.text, receivedAtMs);
+      reply(createChatResult(requestId, { status: "accepted", data: { roomId: room.id, messageId: entry.messageId } }));
+      const delivered = createChatMessage(room.id, entry);
+      for (const member of room.players) {
+        const peer = connections.get(member.id);
+        if (peer) send(peer.socket, delivered);
+      }
+      return;
+    }
     if (message.type === "room:set-map" || message.type === "room:set-visibility") {
       if (!requestId) {
         reject("INVALID_MESSAGE", "Lobby options require a valid request ID.");
@@ -298,7 +351,7 @@ export function handleRoomRequests(
         receivedAt,
         allocateRoomId,
       );
-      reply(createPlayerJoinedMessage(playerId, room.id, message.requestId));
+      reply(createPlayerJoinedMessage(playerId, room.id, message.requestId, added ? getChatHistory(room.id) : undefined));
       if (added) broadcast(room);
     } catch (error) {
       reject(

@@ -300,6 +300,17 @@ The numeric countdown is also checked in the evidence. Final C2 protocol agreeme
 and integration remain pending; chat and the full scene belong to C3/C11. This
 checklist does not sign off Provisional timing or R04.
 
+### C3 scoped chat implementation
+
+**Implemented:** 2026-10-16 under the user's six lobby/chat tasks. **Owner:**
+Hussain; **reviewers:** Bader and Qasim, team review pending. The
+[contract](../technical/MESSAGES.md#c3-room-chat-contract) was finalized before UI
+implementation; [CHAT_CHECKS.md](../technical/CHAT_CHECKS.md) records code,
+verification, Todo guidance and limits. This covers the existing room UI/server
+boundary. Gameplay controls, eliminated-player gameplay, actual rematch screens,
+replay and performance qualification remain separate integration work. C3 is not
+marked fully Done or assigned new dates by these scoped checks.
+
 ### C2 acceptance verification and estimate status
 
 **Reviewed:** 2026-10-16, user-requested C2 acceptance audit. **Owner:** Hussain.

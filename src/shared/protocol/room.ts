@@ -1,4 +1,5 @@
 import { MAX_PLAYERS, isMapId, isRoomVisibility } from "../constants.js";
+import { isChatHistory, copyChatEntry, type ChatEntry, type ChatMessage, type ChatResult } from "./chat.js";
 import { nicknameKey, validateNickname } from "../nickname.js";
 import type { Room } from "../types.js";
 import type { LobbyControlResult } from "./lobby-controls.js";
@@ -17,7 +18,7 @@ export type PlayerJoinedMessage = {
   type: "player:joined";
   requestId: string;
   roomId: string;
-  payload: { playerId: string };
+  payload: { playerId: string; chatHistory?: ChatEntry[] };
 };
 export type RoomUpdateMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
@@ -57,6 +58,8 @@ export type SystemErrorMessage = {
   payload: { code: ErrorCode; message: string };
 };
 export type RoomServerMessage =
+  | ChatMessage
+  | ChatResult
   | LobbyControlResult
   | PlayerJoinedMessage
   | RoomUpdateMessage
@@ -66,13 +69,14 @@ export function createPlayerJoinedMessage(
   playerId: string,
   roomId: string,
   requestId: string,
+  chatHistory?: ChatEntry[],
 ): PlayerJoinedMessage {
   return {
     protocolVersion: PROTOCOL_VERSION,
     type: "player:joined",
     requestId,
     roomId,
-    payload: { playerId },
+    payload: { playerId, ...(chatHistory?.length ? { chatHistory: chatHistory.map(copyChatEntry) } : {}) },
   };
 }
 export function createRoomUpdateMessage(room: Room): LobbyRoomUpdateMessage {
@@ -113,7 +117,8 @@ export function isPlayerJoinedMessage(
     message.type === "player:joined" &&
     isCounterId(message.requestId, "req") &&
     isRoomId(message.roomId) &&
-    isPlayerId(message.payload.playerId)
+    isPlayerId(message.payload.playerId) &&
+    (message.payload.chatHistory === undefined || isChatHistory(message.payload.chatHistory))
   );
 }
 export function isPlayerLeaveMessage(

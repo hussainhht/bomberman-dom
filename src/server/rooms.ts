@@ -13,6 +13,8 @@ import { nicknameKey, validateNickname } from "../shared/nickname.js";
 import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
 import type { ErrorCode } from "../shared/protocol/room.js";
 import { generateRoomCode } from "./room-codes.js";
+import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
+import { copyChatEntry, type ChatEntry } from "../shared/protocol/chat.js";
 
 const RESULTS_LIFETIME_MS = 60_000;
 const WAIT_MS = 20_000;
@@ -47,6 +49,7 @@ type Rematch = {
 };
 type RoomState = {
   room: Room;
+  chat: { nextMessage: number; messages: ChatEntry[] };
   finished?: Rematch;
   rematch?: Rematch;
 };
@@ -90,7 +93,7 @@ export function createRoom(id: string, options: CreationOptions = {}): Room {
     phase: "waiting",
   };
 
-  rooms.set(id, { room });
+  rooms.set(id, { room, chat: { nextMessage: 1, messages: [] } });
   roomCodes.set(code, id);
 
   return room;
@@ -103,6 +106,24 @@ export function getRoomByCode(code: string): Room | undefined {
 
 export function getRoom(id: string): Room | undefined {
   return rooms.get(id)?.room;
+}
+
+export function getChatHistory(roomId: string): ChatEntry[] {
+  return rooms.get(roomId)?.chat.messages.map(copyChatEntry) ?? [];
+}
+
+// The synchronous transport validates membership/text and spends an allowance
+// first. Message allocation and history insertion commit together, without effects.
+export function chatIdAvailable(roomId: string): boolean {
+  return Number.isSafeInteger(rooms.get(roomId)?.chat.nextMessage);
+}
+export function appendChat(roomId: string, player: Player, text: string, serverTimeMs: number): ChatEntry {
+  const chat = rooms.get(roomId)!.chat;
+  if (!Number.isSafeInteger(chat.nextMessage)) throw new Error("Chat ID exhausted");
+  const entry = { messageId: `chat_${chat.nextMessage++}`, playerId: player.id, nickname: player.nickname, text, serverTimeMs };
+  if (chat.messages.length === CHAT_HISTORY_LIMIT) chat.messages.shift();
+  chat.messages.push(entry);
+  return copyChatEntry(entry);
 }
 
 export function getRoomByPlayer(playerId: string): Room | undefined {

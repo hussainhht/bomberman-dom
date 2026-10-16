@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "Rel3c";
-import { createNicknameScreen } from "../../src/client/screens/nickname.js";
+import { createChatState, createNicknameScreen } from "../../src/client/screens/nickname.js";
 
 test("nickname actions retain drafts/feedback as plain state and perform no sends", t => {
   const sends: string[] = [];
@@ -14,11 +14,11 @@ test("nickname actions retain drafts/feedback as plain state and perform no send
   app.actions.showFeedback("Enter a nickname before joining.");
   assert.deepEqual(app.state, {
     nicknameDraft: "   \t   ", codeDraft: "", room: null, localPlayerId: null, feedback: "Enter a nickname before joining.",
-    countdownSeconds: null, copyStatus: "idle",
+    countdownSeconds: null, copyStatus: "idle", chat: createChatState(),
   });
   app.actions.editNickname("بدر");
   assert.deepEqual(JSON.parse(JSON.stringify(app.state)), {
-    nicknameDraft: "بدر", codeDraft: "", room: null, localPlayerId: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
+    nicknameDraft: "بدر", codeDraft: "", room: null, localPlayerId: null, feedback: "", countdownSeconds: null, copyStatus: "idle", chat: createChatState(),
   });
   assert.equal(sends.length, 0);
 });
@@ -28,7 +28,7 @@ test("nickname actions reject native event payloads without changing state", t =
   t.after(() => app.dispose());
   assert.throws(() => app.actions.editNickname(new Event("input") as unknown as string));
   assert.deepEqual(app.state, {
-    nicknameDraft: "", codeDraft: "", room: null, localPlayerId: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
+    nicknameDraft: "", codeDraft: "", room: null, localPlayerId: null, feedback: "", countdownSeconds: null, copyStatus: "idle", chat: createChatState(),
   });
 });
 

@@ -7,7 +7,7 @@ Approved coding owners, dependencies, and completion checks. A minimal Rel3c/Vit
 shell, Node HTTP/WebSocket startup, Vite proxy, common-contract helpers, connection UUID
 assignment, nickname entry, and user-authorized public/private/code lobby admission with
 room membership updates and a basic waiting view with countdown, Host label/transfer
-and host-only map/visibility controls exist; the full lobby scene and game protocol
+and host-only map/visibility controls plus room chat exist; the full lobby scene and game protocol
 are not implemented yet. See the
 [lobby admission check record](technical/LOBBY_ADMISSION_CHECKS.md) and the root
 [startup instructions](../README.md#run-the-frontend-shell).
@@ -32,6 +32,7 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Daily coordination and review | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md#daily-coordination-and-review-recommendation) — Proposed GitHub board, reviewed changes, and written daily updates |
 | Game-rule function contract and module integration | [INTERFACES.md](technical/INTERFACES.md#game-rule-function-contract-recommendation) — Approved functions and separately Approved browser network/screen interfaces |
 | Browser connection and screen interfaces | [INTERFACES.md](technical/INTERFACES.md#browser-connection-and-screen-interfaces-recommendation) — Approved session-owned connection, application subscriber, and Rel3c screen builders |
+| Room chat contract and verification | [MESSAGES.md](technical/MESSAGES.md#c3-room-chat-contract), [CHAT_CHECKS.md](technical/CHAT_CHECKS.md) — user-authorized C3 schemas and scoped checks; team review pending |
 | Request outcome responses | [MESSAGES.md](technical/MESSAGES.md#request-outcome-response-recommendation) — Approved correlated final outcomes and separate protocol errors |
 | Lobby admission request | [MESSAGES.md](technical/MESSAGES.md#lobby-admission-request-recommendation) — Proposed player:join modes, admission metadata, and rejection codes |
 | Shared message-validation strategy | [INTERFACES.md](technical/INTERFACES.md#message-validation-strategy-recommendation) — Approved validators/registry; event schemas and other resource limits remain pending |

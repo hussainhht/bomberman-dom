@@ -4,7 +4,7 @@ import { connect, disconnect, getPlayerId, getRoomId, getRoomState, sendJoin, su
 import { createPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
 import { createPlayerJoinedMessage, createRoomUpdateMessage, createSystemErrorMessage, type RoomServerMessage } from "../../src/shared/protocol/room.js";
 import { createApp } from "Rel3c";
-import { createNicknameScreen } from "../../src/client/screens/nickname.js";
+import { createChatState, createNicknameScreen } from "../../src/client/screens/nickname.js";
 
 const playerId = "11111111-1111-4111-8111-111111111111";
 const otherId = "22222222-2222-4222-8222-222222222222";
@@ -101,7 +101,7 @@ test("readable server rejection reaches a Rel3c action while retaining the nickn
   socket.receive(createSystemErrorMessage("INVALID_NICKNAME", "Use letters or numbers.", "req_1"));
   assert.deepEqual(app.state, {
     nicknameDraft: "<script>", codeDraft: "", room: null, localPlayerId: null, feedback: "Use letters or numbers.",
-    countdownSeconds: null, copyStatus: "idle",
+    countdownSeconds: null, copyStatus: "idle", chat: createChatState(),
   });
   assert.equal(socket.sent.length, 0);
 });

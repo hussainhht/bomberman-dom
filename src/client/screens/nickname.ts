@@ -12,12 +12,26 @@ import {
 } from "Rel3c";
 import { MAP_IDS, MAP_LABELS, MAX_PLAYERS, ROOM_VISIBILITIES } from "../../shared/constants.js";
 import type { MapId, RoomVisibility } from "../../shared/constants.js";
-import { isPlayerId } from "../../shared/protocol/common.js";
+import { isPlayerId, type CommonMessage } from "../../shared/protocol/common.js";
+import { isCounterId, isRoomId } from "../../shared/protocol/common.js";
+import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
+import { copyChatEntry, isChatHistory, isChatMessage, isChatResult, type ChatEntry, type ChatMessage, type ChatResult } from "../../shared/protocol/chat.js";
 import { hasNicknameText } from "../../shared/protocol/join.js";
 import { isLobbyRoomUpdateMessage } from "../../shared/protocol/room.js";
 import type { Room } from "../../shared/types.js";
 import { createCountdownTicker } from "../countdown.js";
-import type { JoinSendFailure, JoinSendResult } from "../network/requests.js";
+import type { ChatSendResult, JoinSendFailure, JoinSendResult } from "../network/requests.js";
+
+export function createChatState(draft = "") {
+  return {
+    roomId: null as string | null,
+    messages: [] as ChatEntry[],
+    draft,
+    pending: null as { requestId: string; draft: string } | null,
+    feedback: "",
+    focused: false,
+  };
+}
 
 export type NicknameState = {
   nicknameDraft: string;
@@ -30,12 +44,19 @@ export type NicknameState = {
   countdownSeconds: number | null;
   // Transient label for the Copy code button; the clipboard itself stays outside state.
   copyStatus: "idle" | "copied";
+  // Local chat/UI state, separate from future recorded match state.
+  chat: ReturnType<typeof createChatState>;
 };
 
 const COPIED_LABEL_MS = 2000;
 const MANUAL_COPY_FEEDBACK = "Select the room code and copy it manually.";
 
 const isString = (value: unknown): value is string => typeof value === "string";
+const isMessageInput = (value: unknown): value is CommonMessage => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  return v.protocolVersion === 1 && typeof v.type === "string" && !!v.payload && typeof v.payload === "object" && !Array.isArray(v.payload);
+};
 const isCountdownSeconds = (value: unknown): value is number | null =>
   value === null || (Number.isSafeInteger(value) && (value as number) >= 0);
 const isCopyStatus = (value: unknown): value is NicknameState["copyStatus"] =>
@@ -57,6 +78,55 @@ const isRoom = (value: unknown): value is Room => {
   });
 };
 const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
+  editChat: action(isString, (draft, text) => {
+    draft.chat.draft = text;
+    draft.chat.feedback = "";
+  }),
+  focusChat: action((value: unknown): value is boolean => typeof value === "boolean", (draft, focused) => {
+    draft.chat.focused = focused;
+  }),
+  chatFeedback: action(isString, (draft, feedback) => { draft.chat.feedback = feedback; }),
+  loadChatHistory: action((value: unknown): value is { roomId: string; messages: ChatEntry[] } => {
+    if (!value || typeof value !== "object") return false;
+    const v = value as Record<string, unknown>;
+    return isRoomId(v.roomId) && isChatHistory(v.messages);
+  }, (draft, history) => {
+    if (draft.chat.roomId === history.roomId) return;
+    draft.chat = { ...createChatState(draft.chat.draft), roomId: history.roomId, messages: history.messages.map(copyChatEntry) };
+  }),
+  receiveChat: action((value: unknown): value is ChatMessage => isMessageInput(value) && isChatMessage(value), (draft, message) => {
+    if (draft.chat.roomId !== message.roomId) return;
+    const messages = draft.chat.messages;
+    if (Number(message.payload.messageId.slice(5)) <= Number(messages.at(-1)?.messageId.slice(5) ?? 0)) return;
+    if (messages.length === CHAT_HISTORY_LIMIT) messages.shift();
+    messages.push(copyChatEntry({ ...message.payload, serverTimeMs: message.serverTimeMs }));
+  }),
+  chatPending: action((value: unknown): value is { requestId: string; draft: string } => {
+    if (!value || typeof value !== "object") return false;
+    const v = value as Record<string, unknown>;
+    return isCounterId(v.requestId, "req") && typeof v.draft === "string";
+  }, (draft, pending) => {
+    draft.chat.pending = { requestId: pending.requestId, draft: pending.draft };
+    draft.chat.feedback = "Sending…";
+  }),
+  settleChat: action((value: unknown): value is ChatResult => isMessageInput(value) && isChatResult(value), (draft, result) => {
+    const pending = draft.chat.pending;
+    if (pending?.requestId !== result.requestId) return;
+    const p = result.payload;
+    if (p.status === "accepted" && p.data.roomId !== draft.chat.roomId) return;
+    if (p.status === "accepted" && draft.chat.draft === pending.draft) draft.chat.draft = "";
+    draft.chat.pending = null;
+    draft.chat.feedback = p.status === "accepted" ? "Message sent." : p.message;
+  }),
+  rejectChatProtocol: action((value: unknown): value is { requestId: string; message: string } => {
+    if (!value || typeof value !== "object") return false;
+    const v = value as Record<string, unknown>;
+    return isCounterId(v.requestId, "req") && typeof v.message === "string";
+  }, (draft, error) => {
+    if (draft.chat.pending?.requestId !== error.requestId) return;
+    draft.chat.pending = null;
+    draft.chat.feedback = error.message;
+  }),
   identifyPlayer: action(isPlayerId, (draft, playerId) => {
     draft.localPlayerId = playerId;
   }),
@@ -78,6 +148,8 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     if (draft.copyStatus !== status) draft.copyStatus = status;
   }),
   showRoom: action(isRoom, (draft, room) => {
+    if (draft.chat.roomId !== room.id)
+      draft.chat = { ...createChatState(draft.chat.draft), roomId: room.id };
     // A cancelled or replaced deadline restarts the display from fresh authority.
     if (
       room.phase !== "countdown" ||
@@ -100,6 +172,7 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     draft.feedback = "";
   }),
   exitRoom: action(isString, (draft, feedback) => {
+    draft.chat = createChatState(draft.chat.draft);
     draft.room = null;
     draft.localPlayerId = null;
     draft.countdownSeconds = null;
@@ -107,7 +180,7 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     draft.feedback = feedback;
   }),
 });
-const schema = createActionSchema<NicknameState>({ version: "nickname/3" })(
+const schema = createActionSchema<NicknameState>({ version: "nickname/4" })(
   defineActions,
 );
 
@@ -135,6 +208,10 @@ type EntryEffects = {
   serverTimeMs?: () => number | null;
   setMap?: (roomId: string, mapId: MapId) => JoinSendResult;
   setVisibility?: (roomId: string, visibility: RoomVisibility) => JoinSendResult;
+  sendChat?: (text: string) => ChatSendResult;
+  // Future movement owner clears held input/refreshes and sends stop here.
+  // Called on entry, exit and disposal: returning focus requires a fresh press.
+  clearGameplayInput?: () => void;
 };
 
 // Configuration for the existing app; network and clipboard effects stay in
@@ -154,6 +231,7 @@ export function createNicknameScreen(
       localPlayerId: null,
       countdownSeconds: null,
       copyStatus: "idle",
+      chat: createChatState(),
     },
     schema,
     view: (context) =>
@@ -255,6 +333,25 @@ export function createNicknameScreen(
             );
           },
           (lobby) => {
+            let composing = false;
+            let cancelReturnFocus: (() => void) | undefined;
+            const sendChat = () => {
+              if (composing || lobby.state.chat.pending || !effects?.sendChat) return;
+              const text = lobby.state.chat.draft;
+              const validated = validateChatText(text);
+              if (!validated.ok) {
+                lobby.actions.chatFeedback(CHAT_TEXT_FEEDBACK[validated.code]);
+                return;
+              }
+              const result = effects.sendChat(text);
+              if (result.ok) lobby.actions.chatPending({ requestId: result.requestId, draft: text });
+              else lobby.actions.chatFeedback(
+                result.reason in CHAT_TEXT_FEEDBACK ? CHAT_TEXT_FEEDBACK[result.reason as keyof typeof CHAT_TEXT_FEEDBACK]
+                  : result.reason === "chat_pending" ? "Wait for the previous message's result."
+                  : result.reason === "not_in_room" ? "Join a room before sending chat."
+                  : failures[result.reason as JoinSendFailure],
+              );
+            };
             const isHost = (state: DeepReadonly<NicknameState>) => state.localPlayerId !== null &&
               state.room?.hostPlayerId === state.localPlayerId;
             const canChooseMap = (state: DeepReadonly<NicknameState>) => isHost(state) && state.room?.phase === "waiting";
@@ -268,6 +365,7 @@ export function createNicknameScreen(
             lobby.onDispose(() => {
               live = false;
               clearTimeout(copiedTimer);
+              effects?.clearGameplayInput?.();
             });
             const copyCode = () => {
               const { code, id } = lobby.state.room!;
@@ -298,7 +396,7 @@ export function createNicknameScreen(
             };
             return element(
               "section",
-              { class: "waiting-lobby", "aria-label": "Waiting lobby" },
+              { class: "waiting-lobby", "aria-label": "Waiting lobby", tabindex: -1 },
               element("h2", "Waiting for players"),
               element(
                 "div",
@@ -452,6 +550,65 @@ export function createNicknameScreen(
                     return isHost(state) ? "Destination locked. You can still change room visibility." : "Destination locked. Only the Host can change room visibility.";
                   return isHost(state) ? "You are the Host. Choose the destination and room visibility." : "Only the Host can change lobby options.";
                 })),
+              ),
+              element(
+                "section", { class: "room-chat", "aria-label": "Room chat" },
+                element("h3", "Room chat"),
+                element("ol", { id: "chat-messages", role: "log", "aria-live": "polite", "aria-relevant": "additions" },
+                  lobby.keyed(lobby.bind.chat.messages, entry => entry.messageId, row =>
+                    element("li", { class: "chat-message" },
+                      element("strong", { class: "chat-nickname", dir: "auto" }, row.item.nickname),
+                      ": ", element("span", { class: "chat-text", dir: "auto" }, row.item.text),
+                    ),
+                  ),
+                ),
+                form({
+                  id: "chat-form",
+                  on: {
+                    submit: event => { event.preventDefault(); sendChat(); },
+                    focusin: () => { effects?.clearGameplayInput?.(); lobby.actions.focusChat(true); },
+                    focusout: event => {
+                      const target = (event.nativeEvent as FocusEvent).relatedTarget;
+                      if (target instanceof Node && (event.currentTarget as HTMLElement).contains(target)) return;
+                      composing = false;
+                      effects?.clearGameplayInput?.();
+                      lobby.actions.focusChat(false);
+                    },
+                  },
+                  // Framework-owned events stay inside chat. Gameplay scopes
+                  // must also honor chat.focused and clearGameplayInput.
+                  onKey: (key, event) => {
+                    // Reset is delivered by focusout/blur, whose propagation
+                    // must continue so the focus lifecycle can clear chat focus.
+                    if (key.type === "reset") return;
+                    event.stopPropagation();
+                    if (key.type !== "keydown" || key.isComposing || composing) return;
+                    if (key.key === "Enter") {
+                      event.preventDefault();
+                      if (!key.shiftKey && !key.repeat) sendChat();
+                    }
+                    if (key.key === "Escape") {
+                      event.preventDefault();
+                      const chatForm = event.currentTarget as HTMLElement;
+                      const roomId = lobby.state.room!.id;
+                      // Focus emits native focusout/reset events. Run after this
+                      // keyboard event ends, using the scope-owned timer lane.
+                      cancelReturnFocus?.();
+                      cancelReturnFocus = lobby.schedule("normal", () => {
+                        if (lobby.state.room?.id === roomId && chatForm.contains(document.activeElement))
+                          (chatForm.closest(".waiting-lobby") as HTMLElement | null)?.focus();
+                      });
+                    }
+                  },
+                },
+                  label({ for: "chat-input" }, "Message"),
+                  input({ id: "chat-input", type: "text", autocomplete: "off", dir: "auto", value: lobby.bind.chat.draft,
+                    "aria-describedby": "chat-feedback",
+                    onText: text => { composing = text.isComposing; lobby.actions.editChat(text.value); },
+                  }),
+                  button({ id: "chat-send", type: "submit", disabled: lobby.derive(state => !effects?.sendChat || state.chat.pending !== null || !validateChatText(state.chat.draft).ok) }, "Send"),
+                ),
+                p({ id: "chat-feedback", role: "status" }, lobby.bind.chat.feedback),
               ),
               effects
                 ? button(
