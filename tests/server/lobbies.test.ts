@@ -3,8 +3,10 @@ import test from "node:test";
 import {
   addPlayer, admitLobby, applyRoomDeadlines, createRoom, deleteRoom, departPlayer,
   findAvailableRoom, finishRoom, getRoom, getRoomByCode, getRoomByPlayer, joinRematch,
+  updateLobbyControl,
   type LobbyEntry,
 } from "../../src/server/rooms.js";
+import { createMapChoiceMessage, createVisibilityMessage } from "../../src/shared/protocol/lobby-controls.js";
 import { generateRoomCode } from "../../src/server/room-codes.js";
 import { isRoomCode } from "../../src/shared/room-code.js";
 import type { Room } from "../../src/shared/types.js";
@@ -299,3 +301,119 @@ test("admission failure after room allocation rolls back its code/Host/deadline 
   assert.equal(getRoomByPlayer("creator"), existing); assert.equal(existing.players.length, 1);
   assert.equal(existing.hostPlayerId, "creator"); assert.equal(existing.deadlineMs, null);
 });
+
+test("one code survives joins, departures, Host/settings changes and every normal room phase", () => {
+  const target = admit("First");
+  const code = target.code;
+  const stable = () => {
+    assert.equal(target.code, code);
+    assert.equal(getRoomByCode(code), target);
+  };
+  stable();
+  updateLobbyControl("First", createMapChoiceMessage(target.id, "desert_rv", "req_1"), 1000);
+  for (const visibility of ["private", "public"] as const) {
+    updateLobbyControl("First", createVisibilityMessage(target.id, visibility, "req_2"), 1000);
+    stable();
+  }
+  for (const id of ["Second", "Third"]) {
+    assert.equal(admit(id, { kind: "code", code }), target);
+    stable();
+  }
+  departPlayer("First", 2000);
+  assert.equal(target.hostPlayerId, "Second");
+  assert.equal(target.deadlineMs, 21_000);
+  stable();
+  admit("Fourth", { kind: "code", code }, 3000);
+  applyRoomDeadlines(21_000);
+  assert.equal(target.phase, "countdown");
+  assert.equal(target.deadlineMs, 31_000);
+  stable();
+  departPlayer("Second", 22_000);
+  assert.equal(target.hostPlayerId, "Third");
+  assert.equal(target.deadlineMs, 31_000);
+  stable();
+  assert.deepEqual(applyRoomDeadlines(31_000), [target]);
+  assert.equal(target.phase, "playing");
+  stable();
+  assert.deepEqual(applyRoomDeadlines(32_000), []);
+  finishRoom(target.id, 32_000);
+  assert.equal(target.phase, "finished");
+  assert.equal(target.mapId, "desert_rv");
+  stable();
+  departPlayer("Third", 33_000);
+  stable();
+  departPlayer("Fourth", 34_000);
+  assert.equal(getRoom(target.id), undefined);
+  assert.equal(getRoomByCode(code), undefined);
+});
+
+test("shared rematches allocate once, keep fresh codes, and never redirect a deleted source code", () => {
+  const source = admit("First");
+  admit("Second");
+  const oldCode = source.code;
+  finishRoom(source.id, 31_000);
+  let attempts = 0;
+  const destination = joinRematch("Second", 31_000, allocate, {
+    candidate: () => ++attempts === 1 ? oldCode : (oldCode === "AAAAAA" ? "BBBBBB" : "AAAAAA"),
+  });
+  assert.equal(attempts, 2);
+  assert.notEqual(destination.id, source.id);
+  assert.ok(isRoomCode(destination.code));
+  assert.notEqual(destination.code, oldCode);
+  assert.equal(destination.hostPlayerId, "Second");
+  assert.equal(getRoomByCode(oldCode), source);
+  assert.throws(() => admit("Outsider", { kind: "code", code: oldCode }, 31_000), codeError("ROOM_CLOSED"));
+  const noAllocation = () => { throw new Error("Repeated return must not allocate"); };
+  assert.equal(joinRematch("Second", 31_001, noAllocation), destination);
+  assert.equal(joinRematch("First", 31_002, noAllocation), destination);
+  assert.equal(getRoom(source.id), undefined);
+  assert.equal(getRoomByCode(oldCode), undefined);
+  assert.throws(() => admit("Outsider", { kind: "code", code: oldCode }, 31_003), codeError("ROOM_NOT_FOUND"));
+  assert.equal(getRoomByPlayer("Outsider"), undefined);
+  assert.deepEqual(destination.players.map(player => player.id), ["Second", "First"]);
+  assert.equal(getRoomByCode(destination.code), destination);
+});
+
+for (const first of ["code", "quick"] as const) {
+  test(`mixed last-slot race with ${first} first commits exactly one admission to the target`, async () => {
+    const target = room(); populate(target, 3);
+    const order = first === "code" ? ["code", "quick"] as const : ["quick", "code"] as const;
+    const results = await Promise.allSettled(order.map(kind => Promise.resolve().then(() =>
+      admit(kind, kind === "code" ? { kind, code: target.code } : { kind }),
+    )));
+    assert.equal(target.players.length, 4);
+    assert.equal(new Set(target.players.map(player => player.id)).size, 4);
+    assert.equal(results.filter(result => result.status === "fulfilled" && result.value === target).length, 1);
+    assert.equal(getRoomByPlayer(first), target);
+    if (first === "quick") {
+      const rejected = results[1]!;
+      assert.equal(rejected.status, "rejected");
+      if (rejected.status === "rejected") assert.ok(codeError("ROOM_FULL")(rejected.reason));
+      assert.equal(getRoomByPlayer("code"), undefined);
+    } else assert.notEqual(getRoomByPlayer("quick"), target);
+  });
+}
+
+for (const phase of ["waiting", "countdown"] as const) {
+  test(`Host transfer during ${phase} immediately revokes old authority and preserves lobby settings/deadline`, () => {
+    const target = admit("OldHost");
+    updateLobbyControl("OldHost", createMapChoiceMessage(target.id, "desert_rv", "req_1"), 1000);
+    for (const id of ["Zebra", "Aaron", ...(phase === "countdown" ? ["Fourth"] : [])])
+      admit(id, { kind: "code", code: target.code });
+    const before = structuredClone(target);
+    departPlayer("OldHost", 2000);
+    const transferred = { ...before, hostPlayerId: "Zebra", players: before.players.slice(1) };
+    assert.deepEqual(target, transferred);
+    for (const actor of ["OldHost", "Aaron"]) {
+      assert.throws(() => updateLobbyControl(actor, createVisibilityMessage(target.id, "private", "req_2"), 2000), codeError("FORBIDDEN_AUTHORITY"));
+      assert.throws(() => updateLobbyControl(actor, createMapChoiceMessage(target.id, "super_meth_lab", "req_3"), 2000), codeError("FORBIDDEN_AUTHORITY"));
+      assert.deepEqual(target, transferred);
+    }
+    updateLobbyControl("Zebra", createVisibilityMessage(target.id, "private", "req_4"), 2000);
+    assert.deepEqual(target, { ...transferred, visibility: "private" });
+    if (phase === "waiting") {
+      updateLobbyControl("Zebra", createMapChoiceMessage(target.id, "super_meth_lab", "req_5"), 2000);
+      assert.deepEqual(target, { ...transferred, visibility: "private", mapId: "super_meth_lab" });
+    }
+  });
+}

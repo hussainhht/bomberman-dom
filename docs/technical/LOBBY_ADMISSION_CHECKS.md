@@ -439,3 +439,99 @@ stand-ins are unchanged. The provisional automatic start policy still requires
 Bader's evaluator clarification before R04 sign-off. These checks used localhost;
 no cross-machine, full gameplay/replay/performance qualification, rematch wire/UI
 flow, or qualification of the `.nvmrc` Node 24.21.0 patch is claimed.
+
+## C2 acceptance audit
+
+**Date:** 2026-10-16. **Authorization:** User requested only the ten specified C2
+acceptance checks. **Owner:** Hussain's server/lobby track. **Reviewers:** Bader
+and Qasim; team review remains pending. The working tree was clean before work.
+Production behavior already satisfied the scoped checks, so no application,
+protocol, dependency or configuration file was changed. Tests and documentation
+were extended; no gameplay, chat, replay, artwork or RV work was started.
+
+`ALREADY IMPLEMENTED` below means the existing behavior was inspected and passed
+the checks in this audit. It does not mean final schema approval, complete C2,
+playable matches or R04 sign-off.
+
+| Requested check | Result | Evidence and boundary |
+| --- | --- | --- |
+| 1. Quick play code reaches that exact room | ALREADY IMPLEMENTED | Real sockets target the Quick play room while a different, older public room would win automatic assignment; six-letter format and identical friend/owner updates checked. Chrome/Firefox also join the displayed Quick play code |
+| 2. Private exclusion and visibility switches | ALREADY IMPLEMENTED | Private creation excludes Quick play and admits by code. Both switch directions are exercised with subsequent automatic admissions; code/members/deadlines survive. Browser code admission into Private passes |
+| 3. Stable code, cleanup and fresh rematches | ALREADY IMPLEMENTED | Actual room APIs drive joins, leaves, Host/map/visibility changes, waiting, countdown, playing and finished phases without changing the code. Rematches share one new room/code, reject the previous code candidate, and old codes fail both before and after source deletion. Playing/results/rematch checks are server API checks; there is no playable rematch UI |
+| 4. Capacity and deadline races | ALREADY IMPLEMENTED | Concurrent real code requests for the last slot yield one admission/one full error. Mixed Quick play/code races exercise both commit orders. Supplied-time checks cover immediately before and exactly at closure, delayed maintenance, cancellation/replacement and one playing transition; no fifth or late admission |
+| 5. Explicit-target failures | ALREADY IMPLEMENTED | Invalid, unknown/deleted/expired, full, playing, finished, exact-deadline and reserved failures remain unjoined; an eligible public room stays untouched. Rejections are retained, with no code generation/fallback. Browser invalid/deleted-code failures retain nickname/code drafts |
+| 6. Duplicate joins | ALREADY IMPLEMENTED | Back-to-back same-ID and fresh-ID joins from one connection produce one membership, one changed roster broadcast, one wait deadline and stable acknowledgements. Existing conflict/unavailable-ID tests remain passing; duplicate IDs cannot repeat admissions |
+| 7. Host transfer and authorization | ALREADY IMPLEMENTED | Initial Host, Leave/disconnect transfer to earliest admission, old/non-host denial for both controls, and new Host permissions checked. Full room comparisons preserve map/code/visibility/deadlines and only remove the departing member. Four browser clients agree on transfer and enabled controls |
+| 8. Empty-room cleanup | ALREADY IMPLEMENTED | Waiting/countdown-origin rooms lose code lookup, membership, Host/deadline and socket message handlers. Repeated delayed maintenance cannot revive/start them. Old code fails and a new Quick play room starts with a fresh Host/defaults. There are no room-owned timers/subscriptions; the existing single transport maintenance interval survives rooms and is disposed on transport close |
+| 9. Client agreement | ALREADY IMPLEMENTED | Independent sockets compare full authoritative snapshots after joins, both maps/visibilities, countdown, Host/non-host departures and transfer. Chrome/Firefox compare complete room state plus rendered names/count/Host/code/selected map with four clients; no client-only setting authority introduced |
+| 10. Re-estimate after details settle | PASS | Dependencies are still unresolved. Days 2–3 remains explicitly Proposed; blockers/reason/impact are recorded in [the plan](../planning/PROJECT_PLAN.md#c2-acceptance-verification-and-estimate-status). No dates invented |
+
+**Tests changed:**
+
+- [lobbies.test.ts](../../tests/server/lobbies.test.ts): six new deterministic
+  cases for full code lifecycle, shared fresh rematch code/source deletion,
+  mixed last-slot ordering (both orders), and immediate Host authorization
+  transfer without deadline/settings reset (waiting/countdown).
+- [lobby-admission.test.ts](../../tests/server/lobby-admission.test.ts): ten new
+  real-socket cases for exact targeting with competing public rooms, six
+  explicit closed/full/reserved/expired target scenarios, pipelined duplicates,
+  and empty waiting/countdown cleanup with stale maintenance/removed handlers.
+- [lobby-controls.test.ts](../../tests/server/lobby-controls.test.ts): two existing
+  tests strengthened to compare complete snapshots across up to four clients,
+  settings, countdown and departures, and test Quick play immediately after a
+  switch back to Private.
+
+**Commands actually run** (stdout/stderr saved under `/tmp/bombing-bad-c2-*`):
+
+```sh
+npx tsx --test tests/server/lobbies.test.ts tests/server/lobby-admission.test.ts tests/server/lobby-controls.test.ts tests/server/rematch.test.ts
+npm test
+npm run check
+npm run build
+node --import tsx /tmp/bombing-bad-c2-server.mts
+python3 /tmp/bombing-bad-c2-browser.py
+python3 /tmp/bombing-bad-c2-firefox-run.py
+python3 /tmp/bombing-bad-c2-doc-check.py
+git diff --check
+```
+
+| Final verification | Result |
+| --- | --- |
+| Focused lobby/control/rematch suites | 90 passed; 0 failed, cancelled or skipped |
+| Full project suite | 283 passed; 0 failed, cancelled or skipped |
+| Strict TypeScript | Passed all three checker configurations |
+| Production build | Passed; 58 modules transformed |
+| Documentation links/anchors | Passed; 128 local links/anchors in four changed Markdown files |
+| Whitespace | `git diff --check` passed |
+
+**Browser verification:** Linux, Node **24.18.0**, npm **11.16.0**, Chrome
+**153.0.8010.52** via installed Python Playwright, Firefox **157.0.1** via the
+installed geckodriver, viewport **1366 × 900**. An isolated scratch HTTP/Vite
+middleware server imported the unchanged production server modules and attached
+the real `/ws` transport; no server clock override was used. Native browser
+typing/clicks ran in separate Chrome contexts or Firefox tabs, each with its own
+connection/UUID, with four clients sharing a room and another public room isolated.
+Both browsers passed blank input, Quick play/code joining, private exclusion and
+private code joining, synchronized settings/roster/count/code/Host, four-player
+countdown, disconnect/Host transfer, Leave, cancellation below two, restored map
+editing, deleted/invalid-code failure and draft retention. Chrome collected no
+page errors; Firefox assertions passed without a page-error collection claim.
+
+Scratch harness corrections preceded the passing runs: nickname-state inspection
+in Firefox initially imported a second module/app in WebDriver's environment;
+the final harness reads the page's actual app via a page module. An initial Chrome
+assertion helper also needed a Python variable fix. These were harness issues;
+application files were unchanged. Harnesses/logs stay local, outside the repository.
+
+**Remaining decisions/limits:** [Admission schemas/final responses](MESSAGES.md#lobby-admission-request-recommendation),
+room snapshot/protocol review, rematch/transfer wire/UI integration, remaining
+resource budgets, team availability and Bader's evaluator clarification of the
+provisional start policy still prevent a reliable C2 commitment. Tests qualify
+the existing single-process lobby boundary and localhost clients. Cross-machine,
+gameplay initialization/outcomes, actual rematch UI and performance are unverified.
+The `.nvmrc` Node 24.21.0 patch was not run.
+
+**Todo.md:** Its eight previously open Testing boxes are now safe to mark `[x]`:
+one/two browsers, unique IDs, shared room, blank-name rejection, disconnect removal,
+`npm test` and `npm run check`. They were marked with this evidence link. No full
+C2, rematch UI or R04 completion checkbox was added or marked.

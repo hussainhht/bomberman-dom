@@ -1,6 +1,6 @@
 # Lobby discovery and codes
 
-**Updated:** 2026-10-12.
+**Updated:** 2026-10-16.
 **Decision status:** Mixed — Approved entry/visibility direction by Bader on
 2026-10-10, including codes-only joining, six-letter format, and new rematch codes;
 Approved host/visibility controls, host map-choice authority, Los Pollos Hermanos
@@ -11,8 +11,9 @@ movement tuning, asset dimensions, and protocol details.
 **Implementation status:** The three admission paths, live codes, basic waiting
 view (roster, count out of four, code with Copy code, and the numeric countdown),
 initial/transfer Host, and supplied-time admission deadlines are implemented;
-[check record](../technical/LOBBY_ADMISSION_CHECKS.md). Full lobby scene, controls,
-chat, and gameplay integration remain pending.
+[check record](../technical/LOBBY_ADMISSION_CHECKS.md). Host-only map/visibility
+controls are also implemented and checked; the full lobby scene, chat, and
+gameplay integration remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 ## Approved player experience
@@ -253,7 +254,9 @@ are recorded in [the check record](../technical/LOBBY_ADMISSION_CHECKS.md):
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Not started; allocation/race/failure checks pending.
+**Implementation status:** Implemented and checked for admission and the server
+rematch API; see the [check record](../technical/LOBBY_ADMISSION_CHECKS.md#c2-acceptance-audit).
+Full post-match protocol/UI integration remains pending.
 
 **Approved decision:** Try at most 16 random code candidates per room creation:
 one initial candidate and up to 15 additional candidates. Use the Approved
@@ -441,7 +444,9 @@ Re-estimate connection/UI work once those details are agreed.
 **Owner:** Hussain for server lookup/admission and entry/lobby screens.
 **Reviewers:** Bader and Qasim. **Dependencies:** Setup, nickname validation,
 agreed request/room data, code lifecycle, and rematch reservation rules.
-Keep placeholders for presentation. No tests below have been run yet.
+Keep placeholders for presentation. Admission checks, including separate-client
+coverage, are recorded in the [C2 audit](../technical/LOBBY_ADMISSION_CHECKS.md#c2-acceptance-audit);
+full gameplay and cross-machine checks remain pending.
 
 Completion requires separate-client checks showing that a Quick play participant
 can share the visible code and a friend reaches that exact room. Verify

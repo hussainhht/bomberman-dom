@@ -264,7 +264,7 @@ not completed.
 | ID | When | What they build | How to check it |
 | --- | --- | --- | --- |
 | C1 | Days 1–2 | Start the server, connect players with WebSockets, and build the nickname text box/Join button using Rel3c | Empty names and Approved room-local normalized duplicates are rejected; preserve the draft on conflict without rerouting. Name claims follow membership and protect eligible rematch returnees. Follow Approved nickname format/editing and agree remaining join schemas; the [2026-10-12 user request](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle) assigns the UUID at accepted connection, later admission uses it, repeated joins retain it, and fresh connections get new IDs. Verify connection-derived identity under INTERFACES.md; sample data lets the page be checked independently |
-| C2 | Days 2–3 | Implement public Quick play assignment, private lobby creation, code admission, and the waiting page under [LOBBIES.md](../product/LOBBIES.md); show names, count out of four, approved six-letter code/Copy code, countdown, Host label, and host-only visibility/map controls. Invite links and searchable/browsable public room lists are outside the approved initial scope | Agree remaining code/join/control protocol first; use approved map defaults/countdown-start lock. Friends using a Quick play room's code reach that room; private rooms stay out of automatic assignment. Checks cover code lifecycle, fresh rematch codes, capacity/deadline races, explicit-target failures, duplicate joins, host transfer/authorization, and empty-room cleanup; each room's clients agree on membership and the selected map. Host controls are Approved; re-estimate proposed dates after remaining details are settled |
+| C2 | Days 2–3 — Proposed; [re-estimate blocked](#c2-acceptance-verification-and-estimate-status) | Implement public Quick play assignment, private lobby creation, code admission, and the waiting page under [LOBBIES.md](../product/LOBBIES.md); show names, count out of four, approved six-letter code/Copy code, countdown, Host label, and host-only visibility/map controls. Invite links and searchable/browsable public room lists are outside the approved initial scope | Agree remaining code/join/control protocol first; use approved map defaults/countdown-start lock. Friends using a Quick play room's code reach that room; private rooms stay out of automatic assignment. Checks cover code lifecycle, fresh rematch codes, capacity/deadline races, explicit-target failures, duplicate joins, host transfer/authorization, and empty-room cleanup; each room's clients agree on membership and the selected map. Host controls are Approved; re-estimate proposed dates after remaining details are settled |
 | C3 | Days 2–3 | Build the chat list, text box, Send button, validation, and room delivery under [approved chat rules](../product/GAME_RULES.md#approved-room-chat-rules); agree history/acknowledgement/error schemas first | Waiting/playing/eliminated/results members share their room channel. Enforce 200 visible characters/800 bytes, burst/refill limits, and latest 100 messages; preserve drafts on failure, isolate rooms and historical sender identity, handle rematch history, and prevent typing from triggering gameplay. Verify limits with supplied time and UI in separate Chrome/Firefox sessions |
 | C4 | Days 2–3 | Build the shared countdown and display “Game starts in 10,” then 9, 8, etc., using the selected provisional GAME_RULES.md policy; apply evaluator clarification when received | Every browser uses the same server deadline; planned checks cover two/three/four players and joins/leaves; final R04 sign-off waits for evaluator confirmation |
 | C5 | Days 3–4 | Write the browser connection code and connect Qasim's movement rules to it | Bader's client sends movement requests; the server calculates positions and sends them to both real browsers by Day 4 |
@@ -296,9 +296,40 @@ client and real-socket tests pass, including capacity/deadline races, reservatio
 and nickname checks, collision exhaustion/rollback, duplicates and cleanup.
 Chrome/Firefox input and waiting-view scenarios, type checking, full suite and
 build are recorded in [the evidence](../technical/LOBBY_ADMISSION_CHECKS.md).
-The numeric countdown is also checked in the evidence. The rest of C2 (full scene,
-chat and other integration) remains pending. This checklist does not sign off
-Provisional timing or R04.
+The numeric countdown is also checked in the evidence. Final C2 protocol agreement
+and integration remain pending; chat and the full scene belong to C3/C11. This
+checklist does not sign off Provisional timing or R04.
+
+### C2 acceptance verification and estimate status
+
+**Reviewed:** 2026-10-16, user-requested C2 acceptance audit. **Owner:** Hussain.
+**Reviewers:** Bader and Qasim; team review pending. Existing admission/control
+behavior was retained and regression coverage extended; the scoped results and
+limits are in the [C2 check record](../technical/LOBBY_ADMISSION_CHECKS.md#c2-acceptance-audit).
+Rematch code checks use the existing server API, not a completed rematch UI or
+gameplay implementation.
+
+**Estimate remains Proposed.** Keep the original relative Days 2–3 placeholder;
+do not turn it into a new commitment or assign calendar dates. Remaining details
+have not all been settled:
+
+- [Admission fields/final outcomes and room snapshots](../technical/MESSAGES.md#lobby-admission-request-recommendation)
+  still need team agreement; the implemented entry acknowledgements are stand-ins.
+  Host-control messages are scoped user-authorized shapes pending schema review.
+- [Rematch/transfer messages and client confirmation](../product/POST_MATCH.md#approved-room-transition-and-reset)
+  remain C7 integration dependencies for end-to-end fresh-code verification.
+- [Resource limits](OPEN_DECISIONS.md#4-shared-data-and-update-timing) still include room,
+  rate, queue and outbound budgets; existing allocation/result-count limits do
+  not settle these policies.
+- Bader must record [evaluator clarification](../product/GAME_RULES.md#2-evaluator-clarification)
+  of provisional timing before R04 sign-off. Actual team availability/kickoff
+  dates also remain necessary for calendar estimates.
+
+**Reason/impact:** Passing these admission checks removes verification uncertainty
+for the current slice, but does not settle protocol or integration scope. Bader,
+Hussain and the reviewers should re-estimate remaining implementation and checks
+after those dependencies are resolved. No decision approval or completion of all
+C2 is recorded by this audit.
 
 While evaluator clarification is pending, build room transitions against the
 selected provisional policy in [docs/product/GAME_RULES.md](../product/GAME_RULES.md), keeping

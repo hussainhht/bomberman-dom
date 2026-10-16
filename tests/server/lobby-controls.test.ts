@@ -73,21 +73,35 @@ function result(message: CommonMessage, status: "accepted" | "rejected", code?: 
   if (status === "rejected") { assert.equal(message.payload.status, "rejected"); if (message.payload.status === "rejected") assert.equal(message.payload.code, code); }
 }
 
-test("initial Host, map default and synchronized map/visibility changes preserve membership/code/wait", { timeout: 5000 }, async t => {
+test("independent clients agree on the complete room after joins, settings, countdown and Host departure", { timeout: 5000 }, async t => {
   const { host, room, initial, add, members } = await fixture(t);
   assert.equal(initial.payload.hostPlayerId, host.playerId); assert.equal(initial.payload.mapId, "super_meth_lab");
-  await add("Qasim");
+  await add("Qasim"); await add("Hussain");
   const before = structuredClone(room);
   for (const mapId of ["desert_rv", "super_meth_lab"] as const) {
     result(await host.request(createMapChoiceMessage(room.id, mapId, host.id())), "accepted");
-    for (const member of members) { const accepted = update(await member.next()); assert.equal(accepted.payload.mapId, mapId); assert.equal(accepted.payload.hostPlayerId, host.playerId); }
+    for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
     assert.deepEqual(room, { ...before, mapId });
   }
   for (const visibility of ["public", "private"] as const) {
     result(await host.request(createVisibilityMessage(room.id, visibility, host.id())), "accepted");
-    for (const member of members) assert.equal(update(await member.next()).payload.visibility, visibility);
+    for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
     assert.deepEqual(room, { ...before, visibility });
   }
+  await add("Fourth");
+  assert.equal(room.phase, "countdown");
+  const deadline = room.deadlineMs;
+  await host.close(); members.shift();
+  assert.equal(room.hostPlayerId, members[0]!.playerId);
+  assert.equal(room.deadlineMs, deadline);
+  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+  const newHost = members[0]!;
+  result(await newHost.request(createVisibilityMessage(room.id, "public", newHost.id())), "accepted");
+  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+  await members[1]!.close(); members.splice(1, 1);
+  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+  assert.equal(room.players.length, 2);
+  assert.equal(room.deadlineMs, deadline);
 });
 
 test("non-host, non-member, cross-room, invalid and authority-claim requests cannot change state", { timeout: 5000 }, async t => {
@@ -121,6 +135,7 @@ test("Private excludes Quick play; Public admits automatic joins; both retain co
   assert.equal((await add("Quick", true)).roomId, room.id);
   result(await host.request(createVisibilityMessage(room.id, "private", host.id())), "accepted");
   for (const member of members) await member.next();
+  assert.notEqual((await add("After switch", true)).roomId, room.id);
   await add("Code"); // code admission into Private still works
 });
 

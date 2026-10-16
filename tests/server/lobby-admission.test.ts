@@ -6,11 +6,12 @@ import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
-import { createRoom, deleteRoom, findAvailableRoom, getRoomByCode, getRoomByPlayer } from "../../src/server/rooms.js";
+import { addPlayer, applyRoomDeadlines, createRoom, deleteRoom, findAvailableRoom, finishRoom, getRoom, getRoomByCode, getRoomByPlayer, joinRematch } from "../../src/server/rooms.js";
 import { parseCommonMessage, isRoomId, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
 import { createPlayerJoinMessage, createPrivateLobbyMessage, createJoinByCodeMessage } from "../../src/shared/protocol/join.js";
 import { isPlayerJoinedMessage, isRoomUpdateMessage, isLobbyRoomUpdateMessage, isSystemErrorMessage } from "../../src/shared/protocol/room.js";
+import { createVisibilityMessage, isLobbyControlResult } from "../../src/shared/protocol/lobby-controls.js";
 
 async function fixture(t: TestContext, now: () => number = () => 1000) {
   const server = createServer(); const transport = createGameWebSocketServer(server);
@@ -169,3 +170,132 @@ test("admission and delayed maintenance publish authoritative countdown closure"
   t.mock.timers.tick(1000); await host.barrier();
   assert.equal(host.messages.filter(isRoomUpdateMessage).filter(message => message.payload.phase === "playing").length, 1);
 });
+
+test("a friend's code targets the Quick play room even when another public room would win automatic assignment", { timeout: 5000 }, async t => {
+  const { connect } = await fixture(t);
+  const older = await connect();
+  joined(await older.request(createPrivateLobbyMessage("Older", "req_1")));
+  const olderState = update(await older.next());
+  const playerA = await connect();
+  const targetId = joined(await playerA.request(createPlayerJoinMessage("Player A", "req_1"))).roomId;
+  const target = update(await playerA.next());
+  assert.match(target.payload.code, /^[A-HJ-NP-Z]{6}$/);
+  const switched = await older.request(createVisibilityMessage(olderState.roomId, "public", "req_2"));
+  assert.ok(isLobbyControlResult(switched)); assert.equal(switched.payload.status, "accepted");
+  await older.next();
+  assert.equal(findAvailableRoom(1000)?.id, olderState.roomId);
+  const playerB = await connect();
+  assert.equal(joined(await playerB.request(createJoinByCodeMessage("Player B", target.payload.code, "req_1"))).roomId, targetId);
+  assert.deepEqual(update(await playerB.next()), update(await playerA.next()));
+  assert.equal(getRoomByCode(olderState.payload.code)?.players.length, 1);
+});
+
+for (const failure of ["full", "playing", "finished", "deadline", "reserved", "expired"] as const) {
+  test(`explicit ${failure} code failure stays unjoined despite an eligible public room`, { timeout: 5000 }, async t => {
+    let now = 1000;
+    const { connect } = await fixture(t, () => now);
+    const available = await connect();
+    joined(await available.request(createPlayerJoinMessage("Available", "req_1")));
+    const publicState = update(await available.next());
+    const target = createRoom(`room_${crypto.randomUUID()}`, { visibility: "private" });
+    t.after(() => deleteRoom(target.id));
+    const roster = Array.from({ length: failure === "full" || failure === "reserved" ? 4 : 2 }, (_, index) => ({
+      id: crypto.randomUUID(), nickname: `Member ${index}`,
+    }));
+    for (const player of roster) addPlayer(target.id, player, now);
+    let code = target.code;
+    let expected = "ROOM_CLOSED";
+    if (failure === "full") expected = "ROOM_FULL";
+    else if (failure === "reserved") {
+      finishRoom(target.id, 31_000);
+      now = 31_000;
+      const destination = joinRematch(roster[0]!.id, now, () => `room_${crypto.randomUUID()}`);
+      t.after(() => deleteRoom(destination.id));
+      code = destination.code; expected = "ROOM_RESERVED";
+    } else {
+      now = 31_000; // Exact authoritative start deadline; no maintenance tick.
+      if (failure === "playing") applyRoomDeadlines(now);
+      if (failure === "finished" || failure === "expired") finishRoom(target.id, now);
+      if (failure === "expired") { now = 91_000; expected = "ROOM_NOT_FOUND"; }
+    }
+    const client = await connect();
+    const allocation = t.mock.method(crypto, "randomInt");
+    const request = createJoinByCodeMessage("Friend", code, "req_1");
+    const rejected = await client.request(request); error(rejected, expected);
+    assert.deepEqual(await client.request(request), rejected);
+    await client.barrier();
+    assert.equal(getRoomByPlayer(client.playerId), undefined);
+    assert.equal(client.messages.filter(isPlayerJoinedMessage).length, 0);
+    assert.equal(client.messages.filter(isRoomUpdateMessage).length, 0);
+    assert.equal(allocation.mock.callCount(), 0);
+    assert.equal(getRoomByCode(publicState.payload.code)?.players.length, 1);
+    assert.equal(findAvailableRoom(now)?.id, publicState.roomId);
+  });
+}
+
+test("back-to-back duplicate and fresh-ID joins add one member and start the wait only once", { timeout: 5000 }, async t => {
+  let now = 1000; const { connect } = await fixture(t, () => now);
+  const host = await connect();
+  joined(await host.request(createPlayerJoinMessage("Host", "req_1")));
+  const initial = update(await host.next());
+  const client = await connect();
+  const request = createJoinByCodeMessage("Friend", initial.payload.code, "req_1");
+  for (const message of [request, request, { ...request, requestId: "req_2" }])
+    client.socket.send(JSON.stringify(message));
+  const accepted = joined(await client.next());
+  const snapshot = update(await client.next());
+  assert.deepEqual(await client.next(), accepted);
+  assert.equal(joined(await client.next()).roomId, initial.roomId);
+  assert.deepEqual(update(await host.next()), snapshot);
+  assert.equal(snapshot.payload.players.length, 2);
+  assert.equal(snapshot.payload.deadlineMs, 21_000);
+  now = 2000;
+  assert.equal(joined(await client.request({ ...request, requestId: "req_3" })).roomId, initial.roomId);
+  await client.barrier(); await host.barrier();
+  assert.equal(client.messages.filter(isRoomUpdateMessage).length, 1);
+  assert.equal(host.messages.filter(isRoomUpdateMessage).length, 2);
+  assert.equal(getRoomByPlayer(client.playerId)?.deadlineMs, 21_000);
+  assert.equal(getRoomByPlayer(client.playerId)?.players.filter(player => player.id === client.playerId).length, 1);
+});
+
+for (const phase of ["waiting", "countdown"] as const) {
+  test(`empty ${phase} cleanup survives stale maintenance and removes room handlers/code/Host/deadlines`, { timeout: 5000 }, async t => {
+    t.mock.timers.enable({ apis: ["setInterval"] });
+    let now = 1000; const { connect, connections } = await fixture(t, () => now);
+    const host = await connect();
+    joined(await host.request(createPlayerJoinMessage("Host", "req_1")));
+    const initial = update(await host.next());
+    const members = [host];
+    for (let index = 1; index < (phase === "countdown" ? 4 : 2); index++) {
+      const client = await connect();
+      joined(await client.request(createJoinByCodeMessage(`Member ${index}`, initial.payload.code, "req_1")));
+      const snapshot = update(await client.next());
+      for (const prior of members) assert.deepEqual(update(await prior.next()), snapshot);
+      members.push(client);
+    }
+    const room = getRoom(initial.roomId)!;
+    assert.equal(room.phase, phase); assert.notEqual(room.deadlineMs, null);
+    const serverSockets = members.map(member => connections.get(member.playerId)!.socket);
+    for (const member of members) await member.close();
+    assert.equal(connections.size, 0);
+    assert.equal(getRoom(initial.roomId), undefined);
+    assert.equal(getRoomByCode(initial.payload.code), undefined);
+    assert.equal(room.hostPlayerId, null); assert.equal(room.deadlineMs, null);
+    assert.deepEqual(room.players, []);
+    for (const socket of serverSockets) assert.equal(socket.listenerCount("message"), 0);
+    now = 100_000; t.mock.timers.tick(5000);
+    assert.deepEqual(applyRoomDeadlines(now), []);
+    assert.equal(findAvailableRoom(now), undefined);
+    const next = await connect();
+    error(await next.request(createJoinByCodeMessage("Next", initial.payload.code, "req_1")), "ROOM_NOT_FOUND");
+    assert.equal(getRoomByPlayer(next.playerId), undefined);
+    const fresh = joined(await next.request(createPlayerJoinMessage("Next", "req_2")));
+    assert.notEqual(fresh.roomId, initial.roomId);
+    const snapshot = update(await next.next());
+    assert.equal(snapshot.payload.hostPlayerId, next.playerId);
+    assert.equal(snapshot.payload.deadlineMs, null);
+    assert.equal(snapshot.payload.mapId, "super_meth_lab");
+    t.mock.timers.tick(1000); await next.barrier();
+    assert.equal(next.messages.filter(isRoomUpdateMessage).length, 1);
+  });
+}
