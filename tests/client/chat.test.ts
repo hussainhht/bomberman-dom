@@ -4,7 +4,7 @@ import { createApp } from "Rel3c";
 import { createNicknameScreen } from "../../src/client/screens/nickname.js";
 import { createRequestSender } from "../../src/client/network/requests.js";
 import { connect, disconnect, sendChat, subscribeRoomMessages } from "../../src/client/network/connection.js";
-import { createChatMessage, createChatResult, type ChatEntry } from "../../src/shared/protocol/chat.js";
+import { createChatMessage, createChatResult, type ChatEntry, type ChatRejectionCode } from "../../src/shared/protocol/chat.js";
 import { createPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
 import { createPlayerJoinedMessage, createRoomUpdateMessage, createSystemErrorMessage, type RoomServerMessage } from "../../src/shared/protocol/room.js";
 import type { Room } from "../../src/shared/types.js";
@@ -140,4 +140,118 @@ test("session adapter normalizes history/live/results, filters foreign/stale mes
   socket.receive(createChatMessage(roomId, entry(100)));
   assert.equal(received.length, oldLength);
   assert.equal(FakeSocket.instances.length, 2);
+});
+
+test("client keeps exactly messages 1–100, 2–101, and 51–150 without duplicate history/live entries", t => {
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  const history = Array.from({ length: 100 }, (_, i) => entry(i + 1));
+  app.actions.loadChatHistory({ roomId, messages: history }); app.actions.showRoom(room);
+  assert.equal(app.state.chat.messages.length, 100);
+  app.actions.receiveChat(createChatMessage(roomId, entry(100)));
+  assert.equal(app.state.chat.messages.length, 100);
+  for (let n = 101; n <= 150; n++) {
+    app.actions.receiveChat(createChatMessage(roomId, entry(n)));
+    assert.equal(app.state.chat.messages.length, 100);
+    assert.deepEqual(app.state.chat.messages.map(message => message.messageId),
+      Array.from({ length: 100 }, (_, i) => `chat_${n - 99 + i}`));
+  }
+  app.actions.loadChatHistory({ roomId, messages: history });
+  assert.equal(app.state.chat.messages[0]!.messageId, "chat_51");
+  assert.equal(app.state.chat.messages.at(-1)!.messageId, "chat_150");
+});
+
+const rejectionCodes: ChatRejectionCode[] = ["CHAT_RATE_LIMITED", "CHAT_EMPTY", "CHAT_TOO_LONG", "CHAT_TOO_MANY_BYTES", "CHAT_INVALID_TEXT", "INVALID_REQUEST", "NOT_IN_ROOM", "CHAT_ID_EXHAUSTED"];
+for (const code of rejectionCodes) test(`${code} preserves the submitted draft/history and permits a manual edited retry`, t => {
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  app.actions.loadChatHistory({ roomId, messages: [entry(1)] }); app.actions.showRoom(room);
+  const draft = "hello guys";
+  app.actions.editChat(draft); app.actions.chatPending({ requestId: "req_2", draft });
+  assert.equal(app.state.chat.draft, draft);
+  app.actions.settleChat(createChatResult("req_2", { status: "rejected", code, message: "Please edit or retry manually." }));
+  assert.equal(app.state.chat.draft, draft); assert.equal(app.state.chat.pending, null);
+  assert.deepEqual(app.state.chat.messages, [entry(1)]);
+  app.actions.editChat("edited retry"); app.actions.chatPending({ requestId: "req_3", draft: "edited retry" });
+  app.actions.settleChat(createChatResult("req_3", { status: "accepted", data: { roomId, messageId: "chat_2" } }));
+  assert.equal(app.state.chat.draft, "");
+});
+
+test("pending/uncertain delivery keeps draft/history through phase changes without automatic send or retry", t => {
+  const sends: string[] = [];
+  const transport = { readyState: WebSocket.OPEN, send(message: string) { sends.push(message); } };
+  const sender = createRequestSender(transport);
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  app.actions.loadChatHistory({ roomId, messages: [entry(1)] }); app.actions.showRoom(room);
+  app.actions.editChat("uncertain draft"); const sent = sender.chat(app.state.chat.draft, roomId); assert.ok(sent.ok);
+  app.actions.chatPending({ requestId: sent.requestId, draft: app.state.chat.draft });
+  for (const phase of ["countdown", "playing", "finished"] as const) {
+    app.actions.showRoom({ ...room, phase, deadlineMs: phase === "countdown" ? 10_000 : null });
+    app.actions.receiveChat(createChatMessage(roomId, entry(2)));
+    assert.equal(app.state.chat.draft, "uncertain draft");
+    assert.equal(app.state.chat.pending?.requestId, sent.requestId);
+    assert.deepEqual(sender.chat("not an automatic retry", roomId), { ok: false, reason: "chat_pending" });
+  }
+  assert.equal(sends.length, 1);
+  app.actions.exitRoom("Connection ended");
+  assert.equal(app.state.chat.draft, "uncertain draft"); assert.equal(app.state.chat.pending, null);
+  assert.equal(app.state.chat.messages.length, 0); assert.equal(sends.length, 1);
+});
+
+test("history stores sender text independently of current roster order, departure and Host transfer", t => {
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  const otherId = "44444444-4444-4444-8444-444444444444";
+  const messages = [entry(1, "hello"), { ...entry(2, "ready"), playerId: otherId, nickname: "Jesse" }];
+  app.actions.loadChatHistory({ roomId, messages });
+  app.actions.showRoom({ ...room, players: [...room.players, { id: otherId, nickname: "Jesse" }] });
+  app.actions.showRoom({ ...room, players: [{ id: otherId, nickname: "Jesse" }, ...room.players] });
+  assert.deepEqual(app.state.chat.messages, messages);
+  app.actions.showRoom({ ...room, hostPlayerId: otherId, players: [{ id: otherId, nickname: "Jesse" }] });
+  assert.deepEqual(app.state.chat.messages, messages);
+  assert.equal(app.state.chat.messages[0]!.nickname, "بدر_2.-");
+});
+
+test("chat transition reducer preserves old history before confirmation/failure, then applies only destination history", t => {
+  // This tests the chat boundary; the checkout has no Play again wire/UI.
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  app.actions.loadChatHistory({ roomId, messages: [entry(1)] }); app.actions.showRoom({ ...room, phase: "finished" });
+  app.actions.editChat("results draft");
+  for (const feedback of ["Play again pending", "Admission failed"]) {
+    app.actions.showFeedback(feedback);
+    assert.equal(app.state.room?.id, roomId); assert.deepEqual(app.state.chat.messages, [entry(1)]);
+  }
+  const destination = [{ ...entry(1, "already in rematch"), nickname: "Jesse" }];
+  app.actions.loadChatHistory({ roomId: otherRoomId, messages: destination });
+  app.actions.showRoom({ ...room, id: otherRoomId });
+  app.actions.receiveChat(createChatMessage(roomId, entry(2, "late source message")));
+  app.actions.receiveChat(createChatMessage(otherRoomId, destination[0]!));
+  app.actions.receiveChat(createChatMessage(otherRoomId, entry(2, "new destination message")));
+  assert.deepEqual(app.state.chat.messages.map(message => message.text), ["already in rematch", "new destination message"]);
+  assert.equal(app.state.chat.draft, "results draft");
+  app.actions.showRoom({ ...room, id: "room_55555555-5555-4555-8555-555555555555" });
+  assert.equal(app.state.chat.messages.length, 0);
+});
+
+test("retired socket chat/history/results cannot populate a fresh session's room", t => {
+  const old = socketFixture(t); const received: RoomServerMessage[] = [];
+  t.after(subscribeRoomMessages(message => received.push(message)));
+  old.receive(createPlayerJoinedMessage(playerId, roomId, "req_1", [entry(1)]));
+  old.receive(createRoomUpdateMessage(room)); const pending = sendChat("old pending"); assert.ok(pending.ok);
+  disconnect(); connect(); const fresh = FakeSocket.instances[1]!;
+  fresh.receive(createPlayerConnectedMessage(playerId));
+  fresh.receive(createPlayerJoinedMessage(playerId, otherRoomId, "req_1"));
+  fresh.receive(createRoomUpdateMessage({ ...room, id: otherRoomId }));
+  const before = received.length;
+  old.receive(createChatMessage(roomId, entry(2)));
+  old.receive(createPlayerJoinedMessage(playerId, roomId, "req_1", [entry(1)]));
+  old.receive(createChatResult(pending.requestId, { status: "accepted", data: { roomId, messageId: "chat_2" } }));
+  fresh.receive(createChatMessage(roomId, entry(3)));
+  assert.equal(received.length, before);
+  fresh.receive(createChatMessage(otherRoomId, entry(1, "fresh")));
+  const delivered = received.at(-1)!;
+  assert.equal(delivered.type, "chat:message");
+  if (delivered.type === "chat:message") assert.equal(delivered.roomId, otherRoomId);
 });

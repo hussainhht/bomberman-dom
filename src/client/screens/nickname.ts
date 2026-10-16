@@ -580,7 +580,12 @@ export function createNicknameScreen(
                   onKey: (key, event) => {
                     // Reset is delivered by focusout/blur, whose propagation
                     // must continue so the focus lifecycle can clear chat focus.
-                    if (key.type === "reset") return;
+                    if (key.type === "reset") {
+                      // Focusout handles subtree exits below. Window blur/hidden
+                      // resets also retire the movement owner's held intentions.
+                      if (key.reason !== "focus") effects?.clearGameplayInput?.();
+                      return;
+                    }
                     event.stopPropagation();
                     if (key.type !== "keydown" || key.isComposing || composing) return;
                     if (key.key === "Enter") {
