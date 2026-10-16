@@ -3,9 +3,12 @@
 **Decision status:** Mixed; each topic marks its Approved, Proposed, or Open choices.
 **Implementation status:** Common-contract helpers, local server/transport startup,
 connection identity, Rel3c nickname entry/sending, server nickname admission, room
-membership updates, public/private/code admission, and a basic waiting view
+membership updates, public/private/code admission, and a basic waiting view with
+countdown and host-only map/visibility controls
 implemented; full lobby, gameplay, and the remaining browser protocol pending. See
 [admission evidence](LOBBY_ADMISSION_CHECKS.md).
+The scoped [host-control messages](MESSAGES.md#implemented-lobby-host-controls)
+use the Approved outcome wrapper; unrelated event/schema decisions remain Open.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership is Approved.
 
 This is the contract entry point and module-boundary document. Read the topic

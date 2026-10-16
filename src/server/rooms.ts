@@ -1,5 +1,14 @@
 import type { Player, Room } from "../shared/types.js";
-import { MAX_PLAYERS } from "../shared/constants.js";
+import {
+  DEFAULT_MAP_ID,
+  MAX_PLAYERS,
+  isMapId,
+  isRoomVisibility,
+} from "../shared/constants.js";
+import type {
+  LobbyControlMessage,
+  LobbyControlCode,
+} from "../shared/protocol/lobby-controls.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
 import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
 import type { ErrorCode } from "../shared/protocol/room.js";
@@ -28,6 +37,7 @@ type Rematch = {
   sourceRoomId: string;
   sourceCode: string;
   visibility: Room["visibility"];
+  mapId: Room["mapId"];
   deadlineMs: number;
   reservationsExpired: boolean;
   // Accepted server roster entries, never nickname text supplied by a returnee.
@@ -73,6 +83,7 @@ export function createRoom(id: string, options: CreationOptions = {}): Room {
     id,
     code,
     visibility: options.visibility ?? "public",
+    mapId: DEFAULT_MAP_ID,
     hostPlayerId: null,
     deadlineMs: null,
     players: [],
@@ -99,6 +110,61 @@ export function getRoomByPlayer(playerId: string): Room | undefined {
     if (room.players.some((player) => player.id === playerId)) return room;
   }
   return undefined;
+}
+
+export class LobbyControlError extends Error {
+  constructor(
+    readonly code: LobbyControlCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// The transport applies/broadcasts due deadlines before this synchronous commit.
+// Check the deadline too, so a stale phase can never authorize a late request.
+export function updateLobbyControl(
+  playerId: string,
+  message: LobbyControlMessage,
+  nowMs: number,
+): Room {
+  const room = getRoom(message.roomId);
+  if (!room || !room.players.some((player) => player.id === playerId))
+    throw new LobbyControlError(
+      "FORBIDDEN_AUTHORITY",
+      "You are not a member of this lobby.",
+    );
+  if (room.hostPlayerId !== playerId)
+    throw new LobbyControlError(
+      "FORBIDDEN_AUTHORITY",
+      "Only the current Host can change lobby options.",
+    );
+  if (
+    message.type === "room:set-map"
+      ? !isMapId(message.payload.mapId)
+      : !isRoomVisibility(message.payload.visibility)
+  )
+    throw new LobbyControlError(
+      "INVALID_REQUEST",
+      "Choose a valid lobby option.",
+    );
+  if (!accepting(room, nowMs))
+    throw new LobbyControlError(
+      "INVALID_REQUEST",
+      "Lobby options are closed for this match.",
+    );
+  if (message.type === "room:set-map") {
+    if (
+      room.phase !== "waiting" ||
+      (room.deadlineMs !== null && nowMs >= room.deadlineMs)
+    )
+      throw new LobbyControlError(
+        "INVALID_REQUEST",
+        "Destination is locked when the countdown begins.",
+      );
+    room.mapId = message.payload.mapId;
+  } else room.visibility = message.payload.visibility;
+  return room;
 }
 
 // Map insertion order is server-owned creation order, independent of UUID text.
@@ -310,6 +376,7 @@ export function finishRoom(roomId: string, nowMs: number): Room {
     sourceRoomId: roomId,
     sourceCode: state.room.code,
     visibility: state.room.visibility,
+    mapId: state.room.mapId,
     deadlineMs: nowMs + RESULTS_LIFETIME_MS,
     reservationsExpired: false,
     pendingPlayers: new Map(state.room.players.map((p) => [p.id, { ...p }])),
@@ -359,6 +426,7 @@ export function joinRematch(
       excludedCode: rematch.sourceCode,
     });
     destination = rooms.get(room.id)!;
+    room.mapId = rematch.mapId;
     destination.rematch = rematch;
     rematch.destinationId = room.id;
   }

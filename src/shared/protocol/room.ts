@@ -1,6 +1,7 @@
-import { MAX_PLAYERS } from "../constants.js";
+import { MAX_PLAYERS, isMapId, isRoomVisibility } from "../constants.js";
 import { nicknameKey, validateNickname } from "../nickname.js";
 import type { Room } from "../types.js";
+import type { LobbyControlResult } from "./lobby-controls.js";
 import { isRoomCode } from "../room-code.js";
 import {
   isCounterId,
@@ -23,9 +24,12 @@ export type RoomUpdateMessage = {
   type: "room:update";
   roomId: string;
   // Additive version-1 lobby metadata. Legacy membership snapshots remain valid.
-  payload: Pick<Room, "phase" | "players"> & Partial<Omit<Room, "id" | "phase" | "players">>;
+  payload: Pick<Room, "phase" | "players"> &
+    Partial<Omit<Room, "id" | "phase" | "players">>;
 };
-export type LobbyRoomUpdateMessage = RoomUpdateMessage & { payload: Omit<Room, "id"> };
+export type LobbyRoomUpdateMessage = RoomUpdateMessage & {
+  payload: Omit<Room, "id">;
+};
 export type PlayerLeaveMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
   type: "player:leave";
@@ -53,6 +57,7 @@ export type SystemErrorMessage = {
   payload: { code: ErrorCode; message: string };
 };
 export type RoomServerMessage =
+  | LobbyControlResult
   | PlayerJoinedMessage
   | RoomUpdateMessage
   | SystemErrorMessage;
@@ -79,6 +84,7 @@ export function createRoomUpdateMessage(room: Room): LobbyRoomUpdateMessage {
       phase: room.phase,
       code: room.code,
       visibility: room.visibility,
+      mapId: room.mapId,
       hostPlayerId: room.hostPlayerId,
       deadlineMs: room.deadlineMs,
       players: room.players.map((player) => ({
@@ -120,15 +126,20 @@ export function isPlayerLeaveMessage(
 export function isRoomUpdateMessage(
   message: CommonMessage,
 ): message is RoomUpdateMessage {
-  const { players, phase, code, visibility, hostPlayerId, deadlineMs } = message.payload;
+  const { players, phase, code, visibility, mapId, hostPlayerId, deadlineMs } =
+    message.payload;
   if (
     message.type !== "room:update" ||
     !isRoomId(message.roomId) ||
     (code !== undefined && !isRoomCode(code)) ||
-    (visibility !== undefined && !["public", "private"].includes(visibility as string)) ||
-    (deadlineMs !== undefined && !(deadlineMs === null || isMilliseconds(deadlineMs))) ||
+    (visibility !== undefined && !isRoomVisibility(visibility)) ||
+    (mapId !== undefined && !isMapId(mapId)) ||
+    (deadlineMs !== undefined &&
+      !(deadlineMs === null || isMilliseconds(deadlineMs))) ||
     (phase === "countdown" && deadlineMs === null) ||
-    (["playing", "finished"].includes(phase as string) && deadlineMs !== undefined && deadlineMs !== null) ||
+    (["playing", "finished"].includes(phase as string) &&
+      deadlineMs !== undefined &&
+      deadlineMs !== null) ||
     !["waiting", "countdown", "playing", "finished"].includes(
       phase as string,
     ) ||
@@ -158,13 +169,25 @@ export function isRoomUpdateMessage(
     ids.add(player.id);
     names.add(nicknameKey(player.nickname));
   }
-  return hostPlayerId === undefined || (players.length === 0 ? hostPlayerId === null : ids.has(hostPlayerId as string));
+  return (
+    hostPlayerId === undefined ||
+    (players.length === 0
+      ? hostPlayerId === null
+      : ids.has(hostPlayerId as string))
+  );
 }
 
-export function isLobbyRoomUpdateMessage(message: CommonMessage): message is LobbyRoomUpdateMessage {
-  return isRoomUpdateMessage(message) && message.payload.code !== undefined &&
-    message.payload.visibility !== undefined && message.payload.hostPlayerId !== undefined &&
-    message.payload.deadlineMs !== undefined;
+export function isLobbyRoomUpdateMessage(
+  message: CommonMessage,
+): message is LobbyRoomUpdateMessage {
+  return (
+    isRoomUpdateMessage(message) &&
+    message.payload.code !== undefined &&
+    message.payload.visibility !== undefined &&
+    message.payload.mapId !== undefined &&
+    message.payload.hostPlayerId !== undefined &&
+    message.payload.deadlineMs !== undefined
+  );
 }
 export function isSystemErrorMessage(
   message: CommonMessage,
@@ -178,8 +201,14 @@ export function isSystemErrorMessage(
       "INVALID_NICKNAME",
       "NICKNAME_TAKEN",
       "ROOM_FULL",
-      "ROOM_RESERVED", "ROOM_CLOSED", "ROOM_NOT_FOUND", "INVALID_ROOM_CODE",
-      "ROOM_CREATION_FAILED", "ALREADY_JOINED", "REQUEST_ID_CONFLICT", "RESULT_UNAVAILABLE",
+      "ROOM_RESERVED",
+      "ROOM_CLOSED",
+      "ROOM_NOT_FOUND",
+      "INVALID_ROOM_CODE",
+      "ROOM_CREATION_FAILED",
+      "ALREADY_JOINED",
+      "REQUEST_ID_CONFLICT",
+      "RESULT_UNAVAILABLE",
     ].includes(message.payload.code as string) &&
     typeof message.payload.message === "string"
   );

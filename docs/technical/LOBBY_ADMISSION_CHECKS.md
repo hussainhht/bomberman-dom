@@ -105,10 +105,9 @@ Final commands/results are recorded below; browser/suite logs are local diagnost
 ## Limits
 
 This completes the three admission paths, not all of C2 or R04. The provisional
-lobby timing still needs Bader's evaluator clarification. The waiting view shows
-phase rather than a numerically synchronized remaining-time clock. Full Los
-Pollos art/walking/RV, character selection, host visibility/map controls, chat,
-room revisions/clock synchronization, heartbeat, rate/room/cache-byte/outbound
+lobby timing still needs Bader's evaluator clarification. The later countdown and host-control checks below cover the numeric clock and
+waiting-page settings. Full Los Pollos art/walking/RV, character selection, chat,
+room revisions, heartbeat, rate/room/cache-byte/outbound
 budgets, gameplay start/state, rematch protocol/UI, and replay remain pending.
 Tests use localhost; cross-machine and gameplay/performance qualification remain
 submission work. The rematch API checks do not claim a playable rematch UI.
@@ -352,3 +351,91 @@ suggests showing time remaining during the waiting period; this task shows none,
 requested. The 20 s/10 s policy is still Provisional pending evaluator clarification
 (GAME_RULES.md section 2); nothing here records that approval. Firefox did not repeat the
 timer-cancellation scenarios.
+
+## Host label and host-only lobby controls
+
+**Date:** 2026-10-15. **Authorization:** User requested only the waiting-page Host
+label and host-only destination/visibility controls. **Owner:** Hussain's lobby/server
+track; reviewers Bader and Qasim, team review pending. The implemented scoped
+[message extension](MESSAGES.md#implemented-lobby-host-controls) follows the existing
+version-1 protocol, public Rel3c bindings/lifecycle and Approved host/map policies.
+No gameplay, art, RV, chat or replay feature was added.
+
+**Implemented:** The existing server-owned Host assignment/earliest-admission
+transfer is preserved. The compact Host badge now follows the nickname in its
+stable keyed row. All clients display the server's accepted map and visibility
+through selected buttons; guests see disabled controls. The current Host can edit
+map only while waiting, and visibility while waiting/counting down. Due deadlines
+are applied before authorization; neither a stale enabled button nor a forged
+request can bypass the countdown-start map lock. Cancellation below two players
+retains the map and restores editing in waiting. New rooms default to Lab; the
+existing rematch API retains the finished map. Code, members/reservations, other
+settings and deadlines survive control changes. Public/Private immediately affects
+Quick play eligibility while retaining code admission.
+
+Controls share the session socket/request counter and existing bounded duplicate
+registry. Final control outcomes use the Approved `request:result` wrapper; room
+updates remain the sole selection authority. Client result correlation is bounded
+to 32 unsettled controls and checks original room/session context; stale results
+cannot overwrite settings. No extra subscription, timer or application lifecycle
+was introduced. View-owned event handlers use Rel3c's existing scope disposal.
+
+**Automated checks:** `npm test` passed **265 tests, 0 failed, 0 skipped** (247 before
+this slice). Four new contract tests, ten real-socket integration tests and four
+client tests cover:
+
+- Shared map/visibility IDs, request/result validation, forbidden identity/Host
+  claims, invalid values/context and additive/legacy snapshot compatibility.
+- Initial Host and Lab default; two clients seeing identical accepted settings;
+  non-host/non-member/invalid requests preserving authoritative state.
+- Both visibility directions preserving code/roster/wait/countdown deadlines;
+  Quick play exclusion/inclusion and continued private code admission.
+- Four-client countdown lock, exact wait/start boundaries, stale map rejection,
+  Leave/disconnect Host transfer preserving the countdown, cancellation/unlock,
+  cached duplicates/conflicts/rejected-ID reuse, empty-room cleanup and rematch
+  default/first-returnee Host at the existing server API boundary.
+- Shared request counter, bounded result correlation/failed sends, ignored
+  unrelated/old-context/session results, normalized feedback and no optimistic
+  setting mutation; validated Rel3c state/identity and exit cleanup.
+
+`npm run check`, `npm run build` (58 modules) and `git diff --check` passed.
+All 482 local links/anchors in the ten changed Markdown files passed validation.
+Existing admission,
+nickname, countdown, clock, membership/rematch and transport checks also passed.
+The focused new contract/socket command is:
+
+```sh
+npx tsx --test tests/contracts/lobby-controls.test.ts tests/server/lobby-controls.test.ts
+```
+
+**Browser checks:** Linux, Node **24.18.0**, Chrome **153.0.8010.52** driven by
+Playwright **1.63.0**, Firefox **157.0.1** driven by geckodriver **0.37.1**, at
+1366 × 900. Scratch harnesses imported the unchanged server modules with Vite
+middleware on an isolated localhost port; browser checks used native clicks and
+text input. Harnesses/screenshots remain local diagnostic artifacts outside the repo.
+
+| Scenario | Result |
+| --- | --- |
+| Exactly one Host badge alongside the same nickname on every client; no P1–P4 labels; guest buttons disabled; both map/visibility values synchronize | Chrome (four separate contexts) and Firefox (two separate pages/sockets) passed |
+| Malicious guest map request using the adapter receives server rejection; selection stays unchanged | Chrome passed; both control types/non-member cases also covered by real-socket tests |
+| Map changes, Public/Private toggles preserve code, roster and wait deadline | Chrome passed; Firefox checked synchronized values and unchanged code |
+| Countdown disables map buttons; an adapter request bypassing disabled UI is rejected; Host visibility remains editable without changing countdown deadline | Chrome passed |
+| Host leaves during countdown: badge moves to earliest remaining member, visibility controls transfer, map stays locked and deadline stays unchanged | Chrome passed |
+| Leaving below two cancels countdown, retains map and restores Host map controls | Chrome passed |
+| Host leaves during waiting: new Host receives badge and enabled controls, then changes map | Firefox passed |
+| Keyed retained player row keeps its DOM node across settings and Host updates | Chrome passed |
+| Leave returns to entry with nickname retained; Arabic nickname survives transfer/Leave | Chrome/Firefox passed; Arabic checked in Firefox |
+| Page errors | None in Chrome; Firefox rendering/input assertions passed (no console-error collection claimed) |
+
+Visual inspection confirmed compact readable selected/disabled controls in the
+existing steel/cyan/yellow panel, with code/count/countdown/roster/Leave preserved.
+The current simple waiting page scrolls at this viewport; no scene redesign or
+whole-game viewport qualification is claimed.
+
+**Remaining limits:** Protocol field/event additions are scoped user-authorized
+implementation choices pending team schema review; unrelated Open events, room
+revisions, resource/rate/queue budgets and the earlier admission acknowledgement
+stand-ins are unchanged. The provisional automatic start policy still requires
+Bader's evaluator clarification before R04 sign-off. These checks used localhost;
+no cross-machine, full gameplay/replay/performance qualification, rematch wire/UI
+flow, or qualification of the `.nvmrc` Node 24.21.0 patch is claimed.

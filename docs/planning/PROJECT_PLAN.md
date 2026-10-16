@@ -286,6 +286,9 @@ provisional admission deadlines, and the scoped schemas recorded in MESSAGES.md.
 - [x] Public Quick play assignment
 - [x] Private lobby creation
 - [x] Admission by room code
+- [x] Waiting page Host label and authoritative transfer
+- [x] Host-only map and visibility controls (user-authorized 2026-10-15;
+  [checks and limits](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls))
 
 **Observable completion:** Each path runs through the real `/ws` server and
 Rel3c client with authoritative code/visibility/Host/roster. Focused room/contract/
@@ -293,8 +296,9 @@ client and real-socket tests pass, including capacity/deadline races, reservatio
 and nickname checks, collision exhaustion/rollback, duplicates and cleanup.
 Chrome/Firefox input and waiting-view scenarios, type checking, full suite and
 build are recorded in [the evidence](../technical/LOBBY_ADMISSION_CHECKS.md).
-The rest of C2 (full scene, numeric clock, host controls, chat and other integration)
-remains pending. This checklist does not sign off Provisional timing or R04.
+The numeric countdown is also checked in the evidence. The rest of C2 (full scene,
+chat and other integration) remains pending. This checklist does not sign off
+Provisional timing or R04.
 
 While evaluator clarification is pending, build room transitions against the
 selected provisional policy in [docs/product/GAME_RULES.md](../product/GAME_RULES.md), keeping

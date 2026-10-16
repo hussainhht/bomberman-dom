@@ -8,8 +8,11 @@ import {
   p,
   type ActionBuilder,
   type AppConfig,
+  type DeepReadonly,
 } from "Rel3c";
-import { MAX_PLAYERS } from "../../shared/constants.js";
+import { MAP_IDS, MAP_LABELS, MAX_PLAYERS, ROOM_VISIBILITIES } from "../../shared/constants.js";
+import type { MapId, RoomVisibility } from "../../shared/constants.js";
+import { isPlayerId } from "../../shared/protocol/common.js";
 import { hasNicknameText } from "../../shared/protocol/join.js";
 import { isLobbyRoomUpdateMessage } from "../../shared/protocol/room.js";
 import type { Room } from "../../shared/types.js";
@@ -21,6 +24,7 @@ export type NicknameState = {
   codeDraft: string;
   feedback: string;
   room: Room | null;
+  localPlayerId: string | null;
   // Display-only whole seconds, derived from the server's countdown deadline and the
   // estimated server clock; null while synchronizing. Never an authority.
   countdownSeconds: number | null;
@@ -53,6 +57,9 @@ const isRoom = (value: unknown): value is Room => {
   });
 };
 const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
+  identifyPlayer: action(isPlayerId, (draft, playerId) => {
+    draft.localPlayerId = playerId;
+  }),
   editNickname: action(isString, (draft, nickname) => {
     draft.nicknameDraft = nickname;
     draft.feedback = "";
@@ -81,6 +88,7 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
       id: room.id,
       code: room.code,
       visibility: room.visibility,
+      mapId: room.mapId,
       phase: room.phase,
       hostPlayerId: room.hostPlayerId,
       deadlineMs: room.deadlineMs,
@@ -93,16 +101,19 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
   }),
   exitRoom: action(isString, (draft, feedback) => {
     draft.room = null;
+    draft.localPlayerId = null;
     draft.countdownSeconds = null;
     draft.copyStatus = "idle";
     draft.feedback = feedback;
   }),
 });
-const schema = createActionSchema<NicknameState>({ version: "nickname/2" })(
+const schema = createActionSchema<NicknameState>({ version: "nickname/3" })(
   defineActions,
 );
 
 const failures: Record<JoinSendFailure, string> = {
+  invalid_option: "Choose a valid lobby option.",
+  request_limit_reached: "Wait for your pending lobby changes to finish.",
   empty_nickname: "Enter a nickname before joining.",
   invalid_code:
     "Enter six letters A–Z, excluding I and O, with no spaces or digits.",
@@ -110,7 +121,7 @@ const failures: Record<JoinSendFailure, string> = {
     "The connection is not ready. Keep your inputs and try Connect before joining again.",
   too_large: "This request is too large. Shorten your inputs and try again.",
   send_failed:
-    "The join request could not be sent. Your inputs have been kept.",
+    "The request could not be sent. Your inputs have been kept.",
   request_id_exhausted:
     "This connection cannot send more requests. Reload the page to connect again.",
 };
@@ -122,6 +133,8 @@ type EntryEffects = {
   connect: () => void;
   // Estimated server session time for the countdown display; null while unknown.
   serverTimeMs?: () => number | null;
+  setMap?: (roomId: string, mapId: MapId) => JoinSendResult;
+  setVisibility?: (roomId: string, visibility: RoomVisibility) => JoinSendResult;
 };
 
 // Configuration for the existing app; network and clipboard effects stay in
@@ -138,6 +151,7 @@ export function createNicknameScreen(
       codeDraft: "",
       feedback: "",
       room: null,
+      localPlayerId: null,
       countdownSeconds: null,
       copyStatus: "idle",
     },
@@ -241,6 +255,14 @@ export function createNicknameScreen(
             );
           },
           (lobby) => {
+            const isHost = (state: DeepReadonly<NicknameState>) => state.localPlayerId !== null &&
+              state.room?.hostPlayerId === state.localPlayerId;
+            const canChooseMap = (state: DeepReadonly<NicknameState>) => isHost(state) && state.room?.phase === "waiting";
+            const canChangeVisibility = (state: DeepReadonly<NicknameState>) => isHost(state) &&
+              (state.room?.phase === "waiting" || state.room?.phase === "countdown");
+            const reportSend = (result: JoinSendResult) => lobby.actions.showFeedback(
+              result.ok ? "Lobby change requested." : failures[result.reason],
+            );
             let live = true;
             let copiedTimer: ReturnType<typeof setTimeout> | undefined;
             lobby.onDispose(() => {
@@ -314,16 +336,16 @@ export function createNicknameScreen(
                     element(
                       "li",
                       { class: "lobby-player" },
+                      element(
+                        "span",
+                        { class: "lobby-nickname", dir: "auto" },
+                        row.item.nickname,
+                      ),
                       row.when(
                         row.derive(
                           (state) => state.room!.hostPlayerId === row.value.id,
                         ),
                         () => element("span", { class: "host-badge" }, "Host"),
-                      ),
-                      element(
-                        "span",
-                        { class: "lobby-nickname", dir: "auto" },
-                        row.item.nickname,
                       ),
                     ),
                 ),
@@ -389,6 +411,47 @@ export function createNicknameScreen(
                     ? "Private lobby"
                     : "Public lobby",
                 ),
+              ),
+              element(
+                "div",
+                { class: "lobby-options" },
+                element(
+                  "div",
+                  { class: "lobby-option-group", role: "group", "aria-labelledby": "lobby-destination-label" },
+                  element("h3", { id: "lobby-destination-label" }, "Destination"),
+                  ...MAP_IDS.map(mapId => button({
+                    id: `lobby-map-${mapId}`,
+                    type: "button",
+                    "aria-pressed": lobby.derive(state => state.room!.mapId === mapId),
+                    disabled: lobby.derive(state => !effects?.setMap || !canChooseMap(state)),
+                    onClick: () => {
+                      if (effects?.setMap && canChooseMap(lobby.state))
+                        reportSend(effects.setMap(lobby.state.room!.id, mapId));
+                    },
+                  }, MAP_LABELS[mapId])),
+                ),
+                element(
+                  "div",
+                  { class: "lobby-option-group", role: "group", "aria-labelledby": "lobby-room-label" },
+                  element("h3", { id: "lobby-room-label" }, "Room"),
+                  ...ROOM_VISIBILITIES.map(visibility => button({
+                    id: `lobby-room-${visibility}`,
+                    type: "button",
+                    "aria-pressed": lobby.derive(state => state.room!.visibility === visibility),
+                    disabled: lobby.derive(state => !effects?.setVisibility || !canChangeVisibility(state)),
+                    onClick: () => {
+                      if (effects?.setVisibility && canChangeVisibility(lobby.state))
+                        reportSend(effects.setVisibility(lobby.state.room!.id, visibility));
+                    },
+                  }, visibility === "public" ? "Public" : "Private")),
+                ),
+                p({ id: "lobby-options-help" }, lobby.derive(state => {
+                  if (state.room!.phase === "playing" || state.room!.phase === "finished")
+                    return "Lobby options are closed for this match.";
+                  if (state.room!.phase === "countdown")
+                    return isHost(state) ? "Destination locked. You can still change room visibility." : "Destination locked. Only the Host can change room visibility.";
+                  return isHost(state) ? "You are the Host. Choose the destination and room visibility." : "Only the Host can change lobby options.";
+                })),
               ),
               effects
                 ? button(

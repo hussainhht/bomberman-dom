@@ -49,9 +49,9 @@ test("client accepts matching join results and room updates on the existing sing
   assert.equal(getPlayerId(), playerId);
   assert.deepEqual(sendJoin("Hussain"), { ok: true });
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
-  socket.receive(createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }));
+  socket.receive(createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }));
   assert.equal(getRoomId(), roomId);
-  assert.deepEqual(getRoomState(), { phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] });
+  assert.deepEqual(getRoomState(), { phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] });
   assert.deepEqual(received.map(message => message.type), ["player:joined", "room:update"]);
   const copy = getRoomState()!;
   copy.players[0]!.nickname = "Changed";
@@ -70,8 +70,8 @@ test("client ignores malformed/foreign room data and releases membership on clos
   assert.equal(getRoomId(), undefined);
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
   for (const message of ["{", {}, { protocolVersion: 2 },
-    createRoomUpdateMessage({ id: "room_44444444-4444-4444-8444-444444444444", phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }),
-    createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: otherId, nickname: "Bader" }] })]) socket.receive(message);
+    createRoomUpdateMessage({ id: "room_44444444-4444-4444-8444-444444444444", phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }),
+    createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: otherId, nickname: "Bader" }] })]) socket.receive(message);
   assert.equal(getRoomState(), undefined);
   assert.equal(getPlayerId(), playerId);
   socket.close();
@@ -100,7 +100,7 @@ test("readable server rejection reaches a Rel3c action while retaining the nickn
   app.actions.editNickname("<script>");
   socket.receive(createSystemErrorMessage("INVALID_NICKNAME", "Use letters or numbers.", "req_1"));
   assert.deepEqual(app.state, {
-    nicknameDraft: "<script>", codeDraft: "", room: null, feedback: "Use letters or numbers.",
+    nicknameDraft: "<script>", codeDraft: "", room: null, localPlayerId: null, feedback: "Use letters or numbers.",
     countdownSeconds: null, copyStatus: "idle",
   });
   assert.equal(socket.sent.length, 0);
@@ -121,10 +121,47 @@ test("private and code admission reuse the session socket and forward metadata/e
 test("unknown additive snapshot/player fields stay outside retained state and subscribers", t => {
   const socket = fixture(t); socket.receive(createPlayerConnectedMessage(playerId));
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
-  const message = createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", visibility: "private",
+  const message = createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "private",
     hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Bader" }] });
   const received: RoomServerMessage[] = []; const off = subscribeRoomMessages(value => received.push(value)); t.after(off);
   socket.receive({ ...message, payload: { ...message.payload, extra: "ignored", players: [{ ...message.payload.players[0], extra: "ignored" }] } });
   assert.deepEqual(getRoomState(), message.payload);
   assert.deepEqual(received, [message]);
+});
+
+test("only current-session/context control results reach subscribers; room:update owns accepted settings", async t => {
+  const { sendMapChoice, sendVisibility } = await import("../../src/client/network/connection.js");
+  const { createLobbyControlResult } = await import("../../src/shared/protocol/lobby-controls.js");
+  const socket = fixture(t);
+  socket.receive(createPlayerConnectedMessage(playerId));
+  sendJoin("Bader"); socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
+  const room = { id: roomId, phase: "waiting" as const, code: "KQMPTR", mapId: "super_meth_lab" as const,
+    visibility: "public" as const, hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Bader" }] };
+  socket.receive(createRoomUpdateMessage(room));
+  const received: RoomServerMessage[] = [];
+  const off = subscribeRoomMessages(message => received.push(message)); t.after(off);
+  sendMapChoice(roomId, "desert_rv");
+  assert.equal(getRoomState()?.mapId, "super_meth_lab");
+  socket.receive(createLobbyControlResult("req_1")); // Not a control request.
+  socket.receive(createLobbyControlResult("req_999")); // Unknown request.
+  assert.equal(received.length, 0);
+  socket.receive({ ...createLobbyControlResult("req_2"), extra: "ignored", payload: { status: "accepted", data: {}, extra: "ignored" } });
+  socket.receive(createLobbyControlResult("req_2")); // Settled duplicate.
+  assert.equal(received.length, 1);
+  assert.deepEqual(received[0], createLobbyControlResult("req_2"));
+  assert.equal(getRoomState()?.mapId, "super_meth_lab");
+  socket.receive(createRoomUpdateMessage({ ...room, mapId: "desert_rv" }));
+  assert.equal(getRoomState()?.mapId, "desert_rv");
+  sendVisibility("room_44444444-4444-4444-8444-444444444444", "private");
+  socket.receive(createLobbyControlResult("req_3")); // Original room context differs.
+  assert.equal(received.length, 2);
+  sendVisibility(roomId, "private");
+  socket.receive(createLobbyControlResult("req_4", { code: "FORBIDDEN_AUTHORITY", message: "Only the Host." }));
+  assert.equal(received.at(-1)?.type, "request:result");
+  sendMapChoice(roomId, "super_meth_lab");
+  disconnect(); connect();
+  const fresh = FakeSocket.instances[1]!;
+  socket.receive(createLobbyControlResult("req_5"));
+  fresh.receive(createLobbyControlResult("req_5"));
+  assert.equal(received.length, 3);
 });

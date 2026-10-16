@@ -11,7 +11,8 @@ server-generated UUID, and logs it during development. A Rel3c entry screen supp
 joining a public/private lobby by its six-letter code. The basic waiting view shows
 the authoritative code, visibility, Host, roster/count and phase. Server admission
 processes provisional wait/countdown deadlines; gameplay, the full lobby scene,
-clock display, chat, host controls, and artwork remain pending. The lobby message
+chat, and artwork remain pending. The waiting page includes the numeric countdown,
+Host label/transfer, and host-only map/visibility controls. The lobby message
 shapes are user-authorized stand-ins, not Approved schemas (see the
 [message record](docs/technical/MESSAGES.md)). Decision approval does not mean
 implementation or verification.
@@ -55,7 +56,7 @@ controlled nickname/code inputs, Quick play, Create lobby, Join by code, and
 feedback. Source edits reload through Vite; replaced app instances are disposed
 before remounting. Vite proxies `/ws` to the Node backend on port 8080. The
 backend exposes `GET /health`. Stop both processes with Ctrl+C. Only lobby
-admission and Leave are dispatched; gameplay events are not.
+admission, host map/visibility controls and Leave are dispatched; gameplay events are not.
 
 ```sh
 npm run check
@@ -120,8 +121,10 @@ and phase. Leave closes the session;
 **Connect** explicitly opens a fresh connection while preserving drafts. No
 automatic reconnect is added. Initial/transfer Host and due admission deadlines
 are server-owned. Countdown expiry closes admission and marks the room playing;
-the browser explains that gameplay is still pending. This is a basic waiting view,
-without the full Los Pollos scene, a synchronized numeric clock, or host controls.
+the browser explains that gameplay is still pending. The basic waiting view shows
+the synchronized numeric countdown and server-accepted destination/visibility;
+the current Host's controls follow the server phase. The full Los Pollos scene
+remains pending.
 
 Exact [lobby messages](docs/technical/MESSAGES.md#implemented-lobby-entry-paths),
 [implementation/check evidence](docs/technical/LOBBY_ADMISSION_CHECKS.md), and

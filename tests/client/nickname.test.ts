@@ -13,12 +13,12 @@ test("nickname actions retain drafts/feedback as plain state and perform no send
   app.actions.editNickname("   \t   ");
   app.actions.showFeedback("Enter a nickname before joining.");
   assert.deepEqual(app.state, {
-    nicknameDraft: "   \t   ", codeDraft: "", room: null, feedback: "Enter a nickname before joining.",
+    nicknameDraft: "   \t   ", codeDraft: "", room: null, localPlayerId: null, feedback: "Enter a nickname before joining.",
     countdownSeconds: null, copyStatus: "idle",
   });
   app.actions.editNickname("بدر");
   assert.deepEqual(JSON.parse(JSON.stringify(app.state)), {
-    nicknameDraft: "بدر", codeDraft: "", room: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
+    nicknameDraft: "بدر", codeDraft: "", room: null, localPlayerId: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
   });
   assert.equal(sends.length, 0);
 });
@@ -28,7 +28,7 @@ test("nickname actions reject native event payloads without changing state", t =
   t.after(() => app.dispose());
   assert.throws(() => app.actions.editNickname(new Event("input") as unknown as string));
   assert.deepEqual(app.state, {
-    nicknameDraft: "", codeDraft: "", room: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
+    nicknameDraft: "", codeDraft: "", room: null, localPlayerId: null, feedback: "", countdownSeconds: null, copyStatus: "idle",
   });
 });
 
@@ -39,7 +39,7 @@ test("entry drafts survive server rejection and lobby/connection transitions wit
   app.actions.editNickname("Bader"); app.actions.editCode(" kqmptr ");
   app.actions.showFeedback("Room is full");
   assert.equal(app.state.nicknameDraft, "Bader"); assert.equal(app.state.codeDraft, " kqmptr ");
-  app.actions.showRoom({ id: "room_22222222-2222-4222-8222-222222222222", code: "KQMPTR", visibility: "private",
+  app.actions.showRoom({ id: "room_22222222-2222-4222-8222-222222222222", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "private",
     phase: "waiting", hostPlayerId: "11111111-1111-4111-8111-111111111111", deadlineMs: null,
     players: [{ id: "11111111-1111-4111-8111-111111111111", nickname: "Bader" }] });
   assert.equal(app.state.room?.code, "KQMPTR"); assert.equal(app.state.room?.visibility, "private");
@@ -56,7 +56,7 @@ const ids: Record<string, string> = {
   Jesse: "66666666-6666-4666-8666-666666666666",
 };
 const publish = (names: string[], host: string | null) => ({
-  id: roomId, code: "KQMPTR", visibility: "public" as const, phase: "waiting" as const,
+  id: roomId, code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public" as const, phase: "waiting" as const,
   hostPlayerId: host === null ? null : ids[host]!, deadlineMs: null,
   players: names.map(nickname => ({ id: ids[nickname]!, nickname })),
 });
@@ -86,4 +86,20 @@ test("a fifth waiting member is never accepted into state and keeps the last val
   assert.equal(app.state.room?.players.length, 4);
   assert.throws(() => app.actions.showRoom(publish(["Bader", "Hussain", "Qasim", "Walter", "Jesse"], "Bader")));
   assert.deepEqual(app.state.room?.players.map(player => player.nickname), ["Bader", "Hussain", "Qasim", "Walter"]);
+});
+
+test("Host identity and settings change only through validated authoritative updates, with session identity cleared on exit", t => {
+  const app = createApp(createNicknameScreen(() => ({ ok: true })));
+  t.after(() => app.dispose());
+  app.actions.identifyPlayer(ids.Hussain!);
+  app.actions.showRoom(publish(["Bader", "Hussain", "Qasim"], "Bader"));
+  assert.equal(app.state.localPlayerId, ids.Hussain);
+  assert.equal(app.state.room?.hostPlayerId === app.state.localPlayerId, false);
+  app.actions.showRoom({ ...publish(["Hussain", "Qasim"], "Hussain"), mapId: "desert_rv", visibility: "private" });
+  assert.equal(app.state.room?.hostPlayerId, app.state.localPlayerId);
+  assert.equal(app.state.room?.mapId, "desert_rv"); assert.equal(app.state.room?.visibility, "private");
+  const before = JSON.parse(JSON.stringify(app.state));
+  assert.throws(() => app.actions.showRoom({ ...publish(["Hussain", "Qasim"], "Hussain"), mapId: "random" as "desert_rv" }));
+  assert.deepEqual(app.state, before);
+  app.actions.exitRoom("Left"); assert.equal(app.state.localPlayerId, null); assert.equal(app.state.room, null);
 });

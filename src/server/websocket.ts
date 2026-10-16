@@ -8,6 +8,8 @@ import {
   departPlayer,
   getRoom,
   joinRematch,
+  updateLobbyControl,
+  LobbyControlError,
 } from "./rooms.js";
 import { validateNickname } from "../shared/nickname.js";
 import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
@@ -27,6 +29,7 @@ import {
   type SystemErrorMessage,
 } from "../shared/protocol/room.js";
 import type { Room } from "../shared/types.js";
+import { createLobbyControlResult, isLobbyControlMessage, type LobbyControlResult } from "../shared/protocol/lobby-controls.js";
 
 // Approved completed-result retention (CONVENTIONS.md): at most 256 completed
 // records per connection, each expired at exactly 30,000 ms after completion.
@@ -93,6 +96,11 @@ export function broadcastRoom(
 function requestMeaning(
   message: import("../shared/protocol/common.js").CommonMessage,
 ): string {
+  if (message.type === "room:set-map" || message.type === "room:set-visibility")
+    return JSON.stringify([message.type, message.roomId ?? null,
+      message.type === "room:set-map" ? message.payload.mapId ?? null : message.payload.visibility ?? null,
+      ["playerId", "hostPlayerId", "nickname", "host", "isHost"].some(key => Object.hasOwn(message, key) || Object.hasOwn(message.payload, key)),
+    ]);
   const name =
     typeof message.payload.nickname === "string"
       ? validateNickname(message.payload.nickname)
@@ -121,7 +129,7 @@ export function handleRoomRequests(
     string,
     {
       meaning: string;
-      outcome: PlayerJoinedMessage | SystemErrorMessage;
+      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult;
       completedAtMs: number;
     }
   >();
@@ -180,6 +188,8 @@ export function handleRoomRequests(
       "room:create",
       "room:join",
       "player:leave",
+      "room:set-map",
+      "room:set-visibility",
     ].includes(message.type);
     const meaning = requestMeaning(message);
     const registeredAt = nowMs();
@@ -208,9 +218,9 @@ export function handleRoomRequests(
       }
       greatestRequest = counter;
     }
-    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage) => {
+    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult) => {
       if (requestId && supported) {
-        // Admission settles synchronously, so completion time is receipt time.
+        // These requests settle synchronously, so completion time is receipt time.
         completed.set(requestId, { meaning, outcome, completedAtMs: registeredAt });
         while (completed.size > COMPLETED_RESULT_LIMIT) {
           const oldest = completed.keys().next();
@@ -222,6 +232,27 @@ export function handleRoomRequests(
     };
     const reject = (code: ErrorCode, detail: string) =>
       reply(createSystemErrorMessage(code, detail, requestId));
+    if (message.type === "room:set-map" || message.type === "room:set-visibility") {
+      if (!requestId) {
+        reject("INVALID_MESSAGE", "Lobby options require a valid request ID.");
+        return;
+      }
+      if (!isLobbyControlMessage(message)) {
+        reply(createLobbyControlResult(requestId, { code: "INVALID_REQUEST", message: "Send a valid room and lobby option without identity or Host claims." }));
+        return;
+      }
+      const at = nowMs();
+      for (const room of applyRoomDeadlines(at)) broadcast(room);
+      try {
+        const room = updateLobbyControl(playerId, message, at);
+        reply(createLobbyControlResult(requestId));
+        broadcast(room);
+      } catch (error) {
+        if (!(error instanceof LobbyControlError)) throw error;
+        reply(createLobbyControlResult(requestId, { code: error.code, message: error.message }));
+      }
+      return;
+    }
     if (isPlayerLeaveMessage(message)) {
       depart();
       socket.close(1000);

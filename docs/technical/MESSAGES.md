@@ -79,7 +79,8 @@ Contents:
 
 **Prepared:** 2026-10-11, following approval of the browser connection/screen contract.
 **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Not started; no events, validators, or dispatch added.
+**Implementation status:** Implemented for the scoped lobby host controls below;
+join still uses its recorded stand-ins. Other request outcomes remain pending.
 
 **Approved decision:** Use one private `request:result` message for the final outcome
 of an admitted request that requires explicit outcome feedback. Use `system:error`
@@ -422,6 +423,7 @@ additive fields in its payload:
   "players": [{ "id": "11111111-1111-4111-8111-111111111111", "nickname": "Bader" }],
   "code": "KQMPTR",
   "visibility": "private",
+  "mapId": "super_meth_lab",
   "hostPlayerId": "11111111-1111-4111-8111-111111111111",
   "deadlineMs": null
 }
@@ -451,6 +453,56 @@ changed content/type is rejected with `REQUEST_ID_CONFLICT`. An evicted or expir
 ID reports `RESULT_UNAVAILABLE` and never repeats allocation/admission. Rejected
 requests consume their IDs too. Corrections use a fresh ID; the browser's existing
 counter now serves all three requests. No automatic retry is introduced.
+
+#### Implemented lobby host controls
+
+**Authorization:** User's Host label and host-only map/visibility tasks,
+2026-10-15. **Status:** Implemented and checked in the existing lobby slice;
+team schema review remains pending. This adds only the fields/events needed for
+these controls, using the Approved version-1 envelope and `request:result`
+wrapper. It does not settle unrelated Open admission/gameplay schemas.
+
+| Browser request | Required top-level context | Required payload | Allowed phase |
+| --- | --- | --- | --- |
+| `room:set-map` | `roomId`, canonical `requestId` | `{ "mapId": "super_meth_lab" }` or `{ "mapId": "desert_rv" }` | Waiting, before the countdown-start deadline |
+| `room:set-visibility` | `roomId`, canonical `requestId` | `{ "visibility": "public" }` or `{ "visibility": "private" }` | Waiting/countdown, before match start |
+
+The shared [control validators](../../src/shared/protocol/lobby-controls.ts)
+reject malformed values/context and explicit player/nickname/Host claims at the
+top level or in the payload. Harmless extras are ignored. The server identifies
+the sender from the active connection, applies/broadcasts due deadlines, then
+checks membership in the targeted room, current Host, value and phase/lock before
+committing. No asynchronous work separates validation and the single-field change.
+
+Final outcomes go only to the requesting connection as `request:result` with its
+original ID: accepted uses `{ "status": "accepted", "data": {} }`; rejected
+uses `status: "rejected"`, `code: "INVALID_REQUEST"` (invalid option/context or
+phase/lock) or `"FORBIDDEN_AUTHORITY"` (non-member/non-host), and a readable
+`message`. Malformed envelopes/IDs and duplicate conflicts/unavailable results
+retain the existing `system:error` protocol handling. Controls share the existing
+greatest-request counter and 256-result/30,000-ms retention; duplicate success
+returns its original result without changing or rebroadcasting old room state.
+
+Every accepted control request broadcasts the existing `room:update` to all
+current room members. Its additive `mapId` field uses the shared catalog and is
+validated when present; legacy membership snapshots remain valid. The current
+waiting screen requires the complete lobby metadata, including map, and never
+guesses a missing selection. `hostPlayerId` remains the server's first-admission/
+earliest-remaining identity. The current map and visibility are visible to all;
+only the Host's phase-allowed controls are enabled. Room updates own selection;
+private results provide feedback and never overwrite it.
+
+New rooms start at the lab. The existing rematch API initializes from the finished
+map. Countdown cancellation retains selection and restores map editing on return
+to waiting. Control changes preserve code, members/reservations, other settings
+and existing wait/countdown deadlines. Public becomes eligible for Quick play;
+Private remains code-joinable and excluded from automatic assignment.
+
+The client uses the same session socket/request counter. It retains at most 32
+unsettled control IDs with their original room context, removes them on settlement
+or failed send, and releases them with the socket. Unknown/duplicate/old-context
+results cannot update the UI. No automatic resend, socket, view subscription or
+timer is added. [Verification and limits](LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
 
 #### Implemented clock probe
 
@@ -510,8 +562,8 @@ follows the [approved code policy](../product/LOBBIES.md#approved-code-policy):
 six-letter codes map to the server's current room identity. Invite links and their
 URL/prefill fields are outside initial scope. Join/lookup schemas remain Open.
 The [host controls](../product/LOBBIES.md#approved-host-controls) and host map-choice
-authority are Approved; exact role/control/map fields and acknowledgement schemas
-remain Open. Explicit target
+authority are Approved; the scoped implementation above records role/control/map
+fields and outcomes, with team schema review pending. Explicit target
 failures must not silently route elsewhere. Admission must apply due
 deadlines first and preserve one membership for repeated joins from the same
 connection. Normal fullness routes to another room; only exhausted server
@@ -679,7 +731,7 @@ Snapshots for another room or identity are ignored; close clears session data.
 **Implementation/checks:** Implemented; automated contract, server, client, and
 headless browser evidence is recorded in
 [ARCHITECTURE.md](ARCHITECTURE.md#server-join-and-room-updates-check).
-**Pending:** Full lobby scene/controls, room revisions, heartbeat, outbound/rate/resource budgets, and game lifecycle. Codes/visibility,
+**Pending:** Full lobby scene, room revisions, heartbeat, outbound/rate/resource budgets, and game lifecycle. Host map/visibility controls are implemented above. Codes/visibility,
 initial/transfer Host, reservation-aware admission, supplied-time deadlines and
 Approved result retention are implemented in the lobby entry extension above. Changing a required payload type requires the
 Approved version/compatibility review. No proposed fields below are implemented
@@ -690,7 +742,7 @@ by this membership slice.
 The approved lobby presentation is Los Pollos Hermanos, with creator/current-host
 map selection and characters boarding/departing in the RV before arena spawn;
 see [LOBBIES.md](../product/LOBBIES.md#approved-los-pollos-hermanos-lobby-and-rv-departure).
-Before integration, agree host/setting fields and controls, the scene layout
+Before full scene integration, review the scoped host/setting fields and controls, and agree the scene layout
 identifier, and deadline synchronization. Free walking followed by automatic
 boarding is Approved; agree
 lobby position/facing/input schemas and server boundary validation; gameplay

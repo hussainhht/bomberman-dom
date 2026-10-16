@@ -6,6 +6,8 @@ import {
   sendJoin,
   sendCreateLobby,
   sendJoinByCode,
+  sendMapChoice,
+  sendVisibility,
   subscribeConnectionClose,
   subscribeRoomMessages,
 } from "./network/connection.js";
@@ -16,13 +18,18 @@ import "./styles.css";
 export const app = createApp(createNicknameScreen(sendJoin, {
   createLobby: sendCreateLobby, joinByCode: sendJoinByCode, leave: disconnect, connect,
   serverTimeMs: getServerTimeMs,
+  setMap: sendMapChoice, setVisibility: sendVisibility,
 }));
 app.mount();
 const unsubscribe = subscribeRoomMessages((message) => {
   if (message.type === "system:error")
     app.actions.showFeedback(message.payload.message);
-  if (message.type === "player:joined")
+  if (message.type === "request:result")
+    app.actions.showFeedback(message.payload.status === "rejected" ? message.payload.message : "Lobby option accepted.");
+  if (message.type === "player:joined") {
+    app.actions.identifyPlayer(message.payload.playerId);
     app.actions.showFeedback("Joined room successfully.");
+  }
   if (message.type === "room:update" && isLobbyRoomUpdateMessage(message))
     app.actions.showRoom({ id: message.roomId, ...message.payload });
 });

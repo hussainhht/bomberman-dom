@@ -1,3 +1,4 @@
+import type { MapId, RoomVisibility } from "./constants.js";
 // Minimal room-storage types; these are not an approved wire snapshot schema.
 export type RoomPhase = "waiting" | "countdown" | "playing" | "finished";
 
@@ -9,7 +10,8 @@ export type Player = {
 export type Room = {
   id: string;
   code: string;
-  visibility: "public" | "private";
+  visibility: RoomVisibility;
+  mapId: MapId;
   hostPlayerId: string | null;
   // One server-process monotonic deadline: wait in waiting, start in countdown.
   deadlineMs: number | null;

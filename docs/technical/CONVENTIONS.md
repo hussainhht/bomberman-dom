@@ -323,7 +323,9 @@ shareable lobby code continues to be a separate approved lookup mechanism.
 ### Approved shared character, map, and power-up IDs
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; shared catalog, validators, assets, and integration checks pending.
+**Implementation status:** Shared map IDs/labels and visibility values with validators
+are implemented for the lobby controls; character/power-up catalogs and asset/
+gameplay integration remain pending. See [control evidence](LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
 
 Use these exact, case-sensitive lowercase values in server state, agreed message
 schemas, frontend asset lookup, fixtures, and replay. They identify a character
@@ -337,7 +339,8 @@ pickup entity IDs still identify individual participants and spawned items.
 | Power-up types | `bomb_capacity`, `flame_range`, `speed` |
 
 Keep one browser/Node-compatible shared catalog for these values and reuse it in
-validation and asset mapping. The catalog is planned, not implemented. The server
+validation and asset mapping. The map portion is in `src/shared/constants.ts`;
+the other catalog entries remain planned. The server
 rejects unknown selection/type values before changing authoritative state; known
 values still need membership, phase, availability, and gameplay validation.
 Exact selection fields, event names, error responses, and entity schemas remain
@@ -511,7 +514,8 @@ because identity comes from the connection rather than the request string.
 
 **Implementation, aligned on 2026-10-14 with Bader's 2026-10-11 approval:** the
 existing WebSocket handler for `player:join`, `room:create`, `room:join`, and the
-Leave dispatch follows the [Approved completed request-result retention](#approved-completed-request-result-retention):
+Leave dispatch follows the [Approved completed request-result retention](#approved-completed-request-result-retention).
+The user-authorized 2026-10-15 map/visibility controls reuse this same registry:
 at most 256 completed records per connection, each expired at exactly 30,000 ms of
 the supplied monotonic clock, oldest completion evicted first, and duplicate access
 never renewing a record or changing its eviction order. The greatest-seen counter

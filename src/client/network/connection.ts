@@ -3,6 +3,8 @@ import { isClockPongMessage } from "../../shared/protocol/clock.js";
 import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
 import { createClockSync, type Visibility } from "./clock.js";
 import { createRequestSender, type JoinSendResult } from "./requests.js";
+import { createLobbyControlResult, isLobbyControlResult } from "../../shared/protocol/lobby-controls.js";
+import type { MapId, RoomVisibility } from "../../shared/constants.js";
 import {
   isPlayerJoinedMessage,
   isRoomUpdateMessage,
@@ -87,6 +89,13 @@ export function sendJoinByCode(nickname: string, code: string): JoinSendResult {
   );
 }
 
+export function sendMapChoice(roomId: string, mapId: MapId): JoinSendResult {
+  return requests?.setMap(roomId, mapId) ?? { ok: false, reason: "not_connected" };
+}
+export function sendVisibility(roomId: string, visibility: RoomVisibility): JoinSendResult {
+  return requests?.setVisibility(roomId, visibility) ?? { ok: false, reason: "not_connected" };
+}
+
 const log = import.meta.env?.DEV
   ? (message: string) => console.log(`[ws] ${message}`)
   : () => {};
@@ -168,12 +177,18 @@ export function connect(): void {
         players: payload.players.map(player => ({ id: player.id, nickname: player.nickname })),
         ...(payload.code !== undefined ? { code: payload.code } : {}),
         ...(payload.visibility !== undefined ? { visibility: payload.visibility } : {}),
+        ...(payload.mapId !== undefined ? { mapId: payload.mapId } : {}),
         ...(payload.hostPlayerId !== undefined ? { hostPlayerId: payload.hostPlayerId } : {}),
         ...(payload.deadlineMs !== undefined ? { deadlineMs: payload.deadlineMs } : {}),
       };
       log(`room:update = ${JSON.stringify(room)}`);
       accepted = { protocolVersion: 1, type: "room:update", roomId: message.roomId, payload: structuredClone(room) };
+    } else if (isLobbyControlResult(message)) {
+      if (!sender.settleControl(message.requestId, roomId)) return;
+      accepted = createLobbyControlResult(message.requestId, message.payload.status === "rejected"
+        ? { code: message.payload.code, message: message.payload.message } : undefined);
     } else if (isSystemErrorMessage(message)) {
+      if (message.requestId !== null) sender.settleControl(message.requestId, roomId);
       log(message.payload.message);
       accepted = message;
     } else {

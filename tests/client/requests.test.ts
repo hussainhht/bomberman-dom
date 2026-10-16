@@ -112,3 +112,38 @@ test("new entry paths reuse nickname/connection/UTF-8 guards and never queue or 
   assert.equal(messages.length, 0);
   sender.joinByCode("Bader", "KQMPTR"); assert.equal(JSON.parse(messages[0]!).requestId, "req_1");
 });
+
+test("map/visibility requests share admission/probe IDs, validate inputs and never predict room state", () => {
+  const { sender, messages } = fixture();
+  const roomId = "room_33333333-3333-4333-8333-333333333333";
+  sender.join("Bader"); sender.probe();
+  assert.deepEqual(sender.setMap(roomId, "desert_rv"), { ok: true });
+  assert.deepEqual(sender.setVisibility(roomId, "private"), { ok: true });
+  assert.deepEqual(messages.map(text => JSON.parse(text).requestId), ["req_1", "req_2", "req_3", "req_4"]);
+  assert.deepEqual(JSON.parse(messages[2]!), { protocolVersion: 1, type: "room:set-map", requestId: "req_3", roomId, payload: { mapId: "desert_rv" } });
+  assert.equal(sender.settleControl("req_2", roomId), false);
+  assert.equal(sender.settleControl("req_3", "room_other"), false);
+  assert.equal(sender.settleControl("req_3", roomId), false);
+  assert.equal(sender.settleControl("req_4", roomId), true);
+  assert.equal(sender.settleControl("req_4", roomId), false);
+  assert.deepEqual(sender.setMap("invalid", "desert_rv"), { ok: false, reason: "invalid_option" });
+  assert.deepEqual(sender.setVisibility(roomId, "secret" as "private"), { ok: false, reason: "invalid_option" });
+  assert.equal(messages.length, 4);
+});
+
+test("control correlation is bounded, releases settled/failed sends and sends nothing while closed", () => {
+  const { sender, transport, messages } = fixture();
+  const roomId = "room_33333333-3333-4333-8333-333333333333";
+  transport.readyState = WebSocket.CLOSED;
+  assert.deepEqual(sender.setMap(roomId, "desert_rv"), { ok: false, reason: "not_connected" });
+  transport.readyState = WebSocket.OPEN;
+  transport.send = () => { throw new Error("send failed"); };
+  assert.deepEqual(sender.setMap(roomId, "desert_rv"), { ok: false, reason: "send_failed" });
+  assert.equal(sender.settleControl("req_1", roomId), false);
+  transport.send = text => messages.push(text);
+  for (let i = 0; i < 32; i++) assert.deepEqual(sender.setMap(roomId, "desert_rv"), { ok: true });
+  assert.deepEqual(sender.setVisibility(roomId, "public"), { ok: false, reason: "request_limit_reached" });
+  assert.equal(sender.settleControl("req_2", roomId), true);
+  assert.deepEqual(sender.setVisibility(roomId, "public"), { ok: true });
+  assert.equal(JSON.parse(messages.at(-1)!).requestId, "req_34");
+});

@@ -924,7 +924,10 @@ These are expected results, not tests already run:
 
 **Updated:** 2026-10-10. **Decision status:** Mixed — Approved host map-choice
 authority, map defaults/lock timing, and RV scenery role; Open export/schema details.
-**Implementation status:** Not started; gameplay/browser/replay checks pending.
+**Implementation status:** Lobby selection, defaults (including the existing rematch
+API) and countdown-start lock implemented and checked on 2026-10-15; see
+[control evidence](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
+Map generation, gameplay, RV scenery and replay integration remain pending.
 
 **Approved — Bader, 2026-10-10:** The host chooses super meth lab or desert with
 the cooking RV. This replaces the earlier random-only new-room choice,
@@ -1038,8 +1041,10 @@ lists, viewport support, protocol fields, or RV export dimensions.
   and never masks playable cells or controls. Check the full composition in
   Chrome/Firefox at the eventual supported viewport/device conditions.
 
-No checks above have run. Host choice, defaults/lock timing, and section 7's shared
-map rules and the RV's scenery role are Approved; implementation and checks remain pending.
+Lobby authority/default/lock/cancellation checks and synchronized browser selection
+have run as recorded above; the shared rematch API retains the completed map.
+Gameplay maps, generated blocks, replay and RV checks remain pending. Their
+Approved decisions are unchanged.
 
 ## 10. Approved starting-corner assignment
 

@@ -6,8 +6,9 @@ provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tas
 Approved coding owners, dependencies, and completion checks. A minimal Rel3c/Vite browser
 shell, Node HTTP/WebSocket startup, Vite proxy, common-contract helpers, connection UUID
 assignment, nickname entry, and user-authorized public/private/code lobby admission with
-room membership updates and a basic waiting view exist; the full lobby scene, clock
-display, and game protocol are not implemented yet. See the
+room membership updates and a basic waiting view with countdown, Host label/transfer
+and host-only map/visibility controls exist; the full lobby scene and game protocol
+are not implemented yet. See the
 [lobby admission check record](technical/LOBBY_ADMISSION_CHECKS.md) and the root
 [startup instructions](../README.md#run-the-frontend-shell).
 

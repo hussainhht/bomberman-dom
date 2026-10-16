@@ -291,9 +291,9 @@ the registry and old membership/results remain correct.
 ## Approved host controls
 
 **Decision status:** Approved by Bader on 2026-10-10, including host map-choice authority.
-**Implementation status:** Initial/transfer Host is implemented and checked;
-visibility/map controls and full lobby integration remain pending. See
-[admission evidence](../technical/LOBBY_ADMISSION_CHECKS.md).
+**Implementation status:** Initial/transfer Host and host-only visibility/map
+controls are implemented and checked in the waiting view. Full lobby/gameplay
+integration remains pending. See [control evidence](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
 **Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Identified room membership, serialized join/leave/deadline
 operations, agreed room-update/control responses, and map-selection details in
@@ -319,10 +319,12 @@ the authoritative Node server continues to run every match.
 whether strangers can fill the room and which map the group plays. Automatic transfer keeps the lobby usable
 when that person leaves. Bader displays role changes and Hussain validates them;
 Qasim reviews phase/outcome boundaries so host changes never affect simulation.
-Host identity/control fields and response schemas remain Open in INTERFACES.md.
+The scoped, user-authorized identity/control fields and responses are recorded in
+[MESSAGES.md](../technical/MESSAGES.md#implemented-lobby-host-controls); remaining
+schemas and team review stay Open.
 
-Host acceptance cases; initial/transfer Host is checked in the admission slice,
-while visibility/map-control and gameplay checks remain pending:
+Host acceptance cases; initial/transfer Host and waiting-page controls are checked
+in the admission slice; gameplay checks remain pending:
 
 - Creator/first automatic arrival becomes host; all clients agree on the role.
   Non-host, departed, and malformed requests cannot change visibility, map, or timers.
@@ -341,8 +343,9 @@ while visibility/map-control and gameplay checks remain pending:
 
 ## Remaining discovery and protocol choices
 
-Public lobby-list deferral is Approved below. Lookup/join/host message schemas,
-acknowledgements, and request limits remain Open in INTERFACES.md. The initial
+Public lobby-list deferral is Approved below. Scoped user-authorized admission/host
+messages are recorded in MESSAGES.md; remaining schemas, acknowledgements and
+request limits remain Open in INTERFACES.md. The initial
 release uses Quick play, Create lobby, Join by code, and Copy code; invite links
 are deferred. The [approved rematch policy](POST_MATCH.md#approved-shared-rematch-lobby-policy)
 creates a new room, inherits visibility, and uses the approved new-code rule.

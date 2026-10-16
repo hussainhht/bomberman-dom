@@ -86,7 +86,7 @@ test("joins through existing room mutation, retains the connection UUID and ackn
   });
   assert.deepEqual(update, {
     protocolVersion: 1, type: "room:update", roomId: joined.roomId,
-    payload: { phase: "waiting", code: getRoom(joined.roomId)!.code, visibility: "public", hostPlayerId: first.playerId, deadlineMs: null, players: [{ id: first.playerId, nickname: "Hussain" }] },
+    payload: { phase: "waiting", code: getRoom(joined.roomId)!.code, mapId: "super_meth_lab", visibility: "public", hostPlayerId: first.playerId, deadlineMs: null, players: [{ id: first.playerId, nickname: "Hussain" }] },
   });
   assert.deepEqual(getRoomByPlayer(first.playerId)?.players, [{ id: first.playerId, nickname: "Hussain" }]);
   assert.equal(connections.get(first.playerId), first.connection);
