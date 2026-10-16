@@ -31,8 +31,12 @@ are implemented for admission and checked independently and through sockets;
 [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Countdown expiry closes admission
 and marks the room playing. The waiting page displays the numeric countdown from the
 server deadline and the Approved clock estimate, checked with separate Chrome and
-Firefox sessions ([record](../technical/LOBBY_ADMISSION_CHECKS.md#waiting-page-player-count-room-code-and-countdown)). Gameplay initialization and full lobby
-integration remain pending; R04 is not signed off and the policy stays Provisional.
+Firefox sessions ([record](../technical/LOBBY_ADMISSION_CHECKS.md#waiting-page-player-count-room-code-and-countdown)). The C4 audit on 2026-10-16
+added the full supplied-time transition matrix, forged-client-message, stale-maintenance
+and late-joiner checks, and re-ran separate Chrome and Firefox sessions against the real
+server ([record](../technical/LOBBY_ADMISSION_CHECKS.md#c4-shared-countdown-audit)).
+Gameplay initialization and full lobby integration remain pending; **the evaluator's
+answer has not been received**, so R04 is not signed off and the policy stays Provisional.
 
 The server owns room membership, phase, timer deadlines, and match start.
 Browser timers only display remaining time; they cannot start a match.
@@ -92,7 +96,9 @@ agreed room message fields and clock
 synchronization. Tests can use supplied logical time and membership changes;
 they do not require finished game rules or artwork.
 
-These are planned checks, not verification results:
+These were planned checks. The C4 results for all but the last bullet are in the
+[C4 audit record](../technical/LOBBY_ADMISSION_CHECKS.md#c4-shared-countdown-audit); the
+comparison with the evaluator's clarification cannot happen until it is received:
 
 - Zero/one player produces no active deadline; the second arrival starts one
   20,000 ms waiting period.

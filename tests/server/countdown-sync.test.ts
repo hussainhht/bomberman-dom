@@ -195,6 +195,13 @@ test("wait expiry with two players starts the countdown for both; the server, no
   await a.until(() => [a, b, c, d].every(p => p.count() === 4));
   for (const p of [a, b, c, d]) { assert.equal(p.phase(), "countdown"); assert.equal(p.deadline(), waitDeadline + 10_000); }
   assert.ok(waitDeadline + 10_000 - serverNow() <= 7000);
+  // The late arrival derives the CURRENT number from the same deadline (about 7),
+  // not a fresh 10. Only its estimate is fresh: the test server's clock was jumped
+  // after the earlier members last probed, so theirs lags until their next probe.
+  const lateShown = remainingSeconds(d.deadline()!, d.sync.serverTime()!);
+  const serverShown = remainingSeconds(d.deadline()!, serverNow());
+  assert.ok(lateShown === 6 || lateShown === 7, `late joiner displayed ${lateShown}`);
+  assert.ok(Math.abs(lateShown - serverShown) <= 1, `late joiner ${lateShown} vs server ${serverShown}`);
 
   // Reaching the deadline closes the room to the match; late join is refused.
   jump(waitDeadline + 10_000 - serverNow() + 1);
@@ -234,6 +241,53 @@ test("a departure leaving two keeps the deadline; dropping below two cancels it 
   assert.equal(a.phase(), "waiting");
   assert.ok(a.deadline()! >= joinedAt + 19_000 && a.deadline()! <= serverNow() + 20_000);
   assert.notEqual(a.deadline(), waitDeadline);
+});
+
+test("clients cannot start the match or set a phase/deadline: forged messages change nothing", { timeout: 15_000 }, async t => {
+  const { client } = await fixture(t);
+  const [a, b, c, d, outsider] = await Promise.all([0, 11, 222, 3333, 44_444].map(origin => client(origin)));
+  await a!.join("Bader");
+  const code = a!.code();
+  await b!.join("Hussain", code); await c!.join("Qasim", code); await d!.join("Walter", code);
+  const members = [a!, b!, c!, d!];
+  await a!.until(() => members.every(p => p.count() === 4 && p.phase() === "countdown"));
+  const deadline = a!.deadline()!;
+  const roomId = a!.room!.roomId as string;
+  const updatesBefore = members.map(p => p.messages.filter(isLobbyRoomUpdateMessage).length);
+
+  // Server-to-client events and invented start/finish commands are not client requests.
+  const forged = [
+    { type: "room:start", payload: {} },
+    { type: "match:start", payload: { roomId } },
+    { type: "countdown:finished", payload: { deadlineMs: 0, remainingSeconds: 0 } },
+    { type: "lobby:countdown", payload: { deadlineMs: 1, phase: "playing" } },
+    { type: "room:update", roomId, payload: { phase: "playing", deadlineMs: null, players: [] } },
+  ].map(message => ({ protocolVersion: 1, ...message }));
+  const errorsBefore = (p: typeof b) => p!.messages.filter(isSystemErrorMessage).length;
+  const bBefore = errorsBefore(b), outsiderBefore = errorsBefore(outsider);
+  for (const sender of [b!, outsider!]) for (const message of forged) sender.socket.send(JSON.stringify(message));
+  await b!.until(() => errorsBefore(b) - bBefore === forged.length);
+  await outsider!.until(() => errorsBefore(outsider) - outsiderBefore === forged.length);
+  for (const sender of [b!, outsider!])
+    for (const reply of sender.messages.filter(isSystemErrorMessage).slice(-forged.length)) assert.equal(reply.payload.code, "INVALID_MESSAGE");
+
+  // Authority fields riding on a legitimate join are ignored. The full room sends
+  // this outsider to a new lobby whose phase/deadline are the server's own.
+  const joinAttempt = outsider!.messages.length;
+  outsider!.socket.send(JSON.stringify({
+    protocolVersion: 1, type: "player:join", requestId: "req_9001",
+    payload: { nickname: "Mallory", phase: "playing", deadlineMs: 1, countdownDeadlineMs: 1, remainingSeconds: 0, hostPlayerId: "x" },
+  }));
+  await outsider!.until(() => outsider!.messages.slice(joinAttempt).some(isPlayerJoinedMessage));
+  await outsider!.until(() => outsider!.count() === 1);
+  assert.notEqual(outsider!.code(), code);
+  assert.equal(outsider!.phase(), "waiting");
+  assert.equal(outsider!.deadline(), null);
+
+  await new Promise(resolve => setTimeout(resolve, 150));
+  // The four members saw no publication at all and still share the original deadline.
+  assert.deepEqual(members.map(p => p.messages.filter(isLobbyRoomUpdateMessage).length), updatesBefore);
+  for (const p of members) { assert.equal(p.phase(), "countdown"); assert.equal(p.deadline(), deadline); assert.equal(p.count(), 4); }
 });
 
 test("two rooms keep separate codes, counts, and deadlines", { timeout: 15_000 }, async t => {

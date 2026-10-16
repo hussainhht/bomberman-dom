@@ -535,3 +535,136 @@ The `.nvmrc` Node 24.21.0 patch was not run.
 one/two browsers, unique IDs, shared room, blank-name rejection, disconnect removal,
 `npm test` and `npm run check`. They were marked with this evidence link. No full
 C2, rematch UI or R04 completion checkbox was added or marked.
+
+## C4 shared countdown audit
+
+**Date:** 2026-10-16. **Authorization:** User requested only C4 (shared countdown):
+server-owned deadline, "Game starts in N" display, the Provisional join/leave rules
+and the evaluator clarification. **Owner:** Hussain's server/lobby track.
+**Reviewers:** Bader and Qasim; team review remains pending. The working tree was
+clean before work (HEAD `7e8678c`). Production behavior already satisfied the scoped
+checks, so **no application, protocol, dependency or configuration file changed**;
+tests and documentation were extended. No gameplay, chat, replay, artwork, map
+rendering or RV work was started, and no Quick play, room-code, Host-control,
+map-lock or chat behavior was touched.
+
+**Evaluator clarification: NOT RECEIVED.** [GAME_RULES.md section 2](../product/GAME_RULES.md#2-evaluator-clarification)
+still says the question has not been sent or answered, and no project document
+records an answer. The policy stays Provisional, R04 is not signed off, and the
+evaluator checkbox in the Todo stays unchecked. This is a missing external input,
+not a coding failure. The rules live in two functions of
+[rooms.ts](../../src/server/rooms.ts) (`membershipChanged`, `applyRoomDeadlines`)
+plus the `WAIT_MS`/`COUNTDOWN_MS` constants, so an answer changes one place.
+
+### Authoritative state and display
+
+| Concern | Where it lives |
+| --- | --- |
+| Phase and deadline | `Room.phase` (`waiting`/`countdown`/`playing`/`finished`) and one `Room.deadlineMs` on the server's monotonic clock: the wait deadline while `waiting`, the match-start deadline while `countdown`, `null` otherwise. Published to every member as `room:update` `phase` + `deadlineMs`. No second field was added |
+| Transitions | `addPlayer`/`removePlayer`/`departPlayer` call the private `membershipChanged`; `applyRoomDeadlines(nowMs)` applies due deadlines. All take supplied time and import no socket, DOM or ambient clock |
+| Wait expiry | `countdown` deadline = wait deadline + 10,000, never "now" + 10,000, so a late maintenance pass cannot extend it |
+| Stale timers | There are no per-room callbacks. The transport's single 1,000 ms maintenance interval and every admission/leave/chat/control request call `applyRoomDeadlines`, which re-reads the current room each time. A cancelled, replaced, emptied or deleted deadline therefore cannot fire |
+| Match start | Reaching the countdown deadline sets `phase = "playing"`, clears the deadline and closes admission, once. The room appears in the returned changed-list a single time. Gameplay initialization is C6 and absent |
+| Client authority | The wire protocol has no start/finish/countdown request. Unknown, wrong-direction and authority-bearing messages are rejected, and authority fields riding on a legitimate join are ignored |
+| Display | `remainingSeconds = max(0, ceil((deadlineMs − estimatedServerNowMs) / 1000))` in [countdown.ts](../../src/client/countdown.ts), where the estimate comes from the Approved four-timestamp probe in [clock.ts](../../src/client/network/clock.ts). One ticker per deadline in a Rel3c keyed scope, stopped on cancel, replacement, phase change, leaving and disposal. Zero shows "Starting..." and waits for the server's `playing` update |
+
+### Supplied-time matrix
+
+[lobby-countdown.test.ts](../../tests/server/lobby-countdown.test.ts) (22 tests) runs
+the rules with supplied milliseconds only; it never sleeps and reads no clock.
+
+| Requested case | Result | Test |
+| --- | --- | --- |
+| 1. One player | waiting, no deadline, no start however late | `1.` |
+| 2. Second joins at 1,000 | wait deadline 21,000 | `2.` |
+| 3. Third joins at 5,000 | still 21,000 | `3.` |
+| 4. Fourth joins at 7,000 | countdown, deadline 17,000; the old wait cannot start anything | `4.` |
+| 5. Two at the wait deadline | 20,999 waiting; 21,000 countdown 31,000; late pass at 21,800 still 31,000 | `5.`, `5b.` |
+| 6. Three at the wait deadline | one countdown, 31,000; repeats change nothing | `6.` |
+| 7/8. Third or fourth joins during countdown | deadline stays 31,000; a fourth after the wait expired joins the existing countdown (31,000, not 31,500) | `7.`, `8.`, `8b.` |
+| 9. Leave with two or more remaining | deadline preserved, including Host leaving and 4 → 3 | `9.`, `9b.` |
+| 10. Drop below two | back to waiting, deadline `null` | `10.` |
+| 11. Second player returns at 50,000 | fresh deadline 70,000; old timers do not resume | `11.` |
+| 12. Countdown finishes | 30,999 no match; 31,000 exactly one match, admission closed | `12.`, `12b.` |
+| 13. Duplicate processing | no second match across repeated and later passes | `13.`, `13b.` |
+| 14. Stale callback | cancelled, emptied or deleted rooms are never started | `14.`, `14b.` |
+| 15. Fifth player | `ROOM_FULL` by code, Quick play routed elsewhere, full room untouched | `15.` |
+
+Also added: a join at exactly the wait deadline is a countdown join and one at
+exactly the countdown deadline is closed; `countdown-sync.test.ts` gained a late
+joiner who derives about 7 (not 10) and a real-socket test where room-start, match-start,
+countdown-finished, forged `room:update` and join payloads carrying `phase`/`deadlineMs`
+change nothing and publish nothing; `lobby-admission.test.ts` gained a maintenance test
+that runs five ticks past a cancelled deadline and then expects a fresh 20,000 ms wait;
+`countdown.test.ts` gained a frozen-then-resumed client (8 → 4, never back to 7), a
+mid-countdown watcher (5, not 10), and zero as display-only. The existing four-client
+real-socket test (different local clock origins) is the Multi-client agreement check.
+
+**Regression check.** Ten deliberate defects were applied to `rooms.ts` one at a time
+and each failed the suite, including the new file: third join resets the wait,
+countdown join resets the countdown, below two keeps the deadline, late maintenance
+extends the countdown, match start reported on every pass, fifth player admitted,
+deadline compared with `>`, fourth player not starting the countdown, second player
+not starting a wait, and a 15 s wait. `rooms.ts` was then restored; `git diff` on it is empty.
+
+### Real-browser checks
+
+Linux, Node **24.18.0**, npm **11.16.0**, Chrome **153.0.8010.52** driven by Playwright
+**1.62.0**, Firefox **157.0.1** driven by geckodriver **0.37.1**. These ran against the
+repository's own `npm start` server and `npm run dev` Vite proxy (no scratch server) at
+1280 × 900. Every player was a separate Chrome context or Firefox session with its own
+socket and clock origin, using real typing and clicks. Each page logged `#lobby-phase`
+and `#lobby-count` changes with `Date.now()`; one machine's clock makes the logs
+directly comparable. Two harness defects (a log anchored to an earlier countdown, and a
+read of the in-flight "Join request sent." text) were corrected and the affected
+scenarios re-run; application code did not change.
+
+| Scenario | Result |
+| --- | --- |
+| One player: `Players 1 / 4`, "Waiting for another player.", no countdown for 1.5 s | Chrome passed |
+| Second and third join: still "Waiting for more players."; countdown began 20.23–20.24 s after the **second** player although the third joined 8.2 s later, so the wait did not reset | Chrome passed (3 players) |
+| Fourth joins: countdown shown 4–35 ms after the click on all four, first number 10; every second within 31 ms of each other (Chrome) / 37 ms (two Chrome + two Firefox); only decreasing; one "Admission closed" per client, within 1 ms (Chrome) | Chrome and Firefox passed |
+| Two players: countdown 20.1 s after the second player, both at 10 | Chrome passed |
+| Fifth player by code during the countdown: "Room is full", stays out; Quick play lands in a different lobby at 1 / 4 | Chrome passed |
+| Late joiner at "Game starts in 7": sees 7, 6, 5 … 1, not 10; match start within 1 ms of the others | Chrome passed; Firefox joiner mid-countdown saw 8, matching Chrome |
+| Chrome renderer frozen for 4 s at "7": resumes at "3", the same as the others, skipping 6–4; never rises | Chrome passed |
+| Leave with two remaining: countdown continues (still "Game starts in 8") | Firefox leaver passed |
+| Below two: `Players 1 / 4`, "Waiting for another player."; no match 11–13 s after the cancellation, which is past the old deadline | Chrome and Firefox passed |
+| Second player returns: fresh wait, countdown 20.4 s (Chrome) / 20.95–20.97 s (Firefox) after their join | Chrome and Firefox passed |
+| Page or console errors | None in Chrome |
+
+### Commands and results
+
+```sh
+npx tsx --test tests/server/lobby-countdown.test.ts
+npx tsx --test tests/server/countdown-sync.test.ts tests/server/lobby-admission.test.ts tests/client/countdown.test.ts
+npm test
+npm run check
+npm run build
+git diff --check
+```
+
+| Final verification | Result |
+| --- | --- |
+| New matrix file | 22 passed, 0 failed |
+| Full project suite | **355 passed**, 0 failed, cancelled or skipped (328 before; 27 new tests) |
+| Strict TypeScript | Passed all three checker configurations |
+| Production build | Passed; 142 kB JavaScript |
+| Whitespace | `git diff --check` passed |
+
+### Limits
+
+- **Publication can lag a deadline by up to 1,000 ms.** The deadline and admission
+  closure are exact, but the `countdown` and `playing` updates go out on the existing
+  1,000 ms maintenance tick (or the next request). Browsers measured the countdown
+  starting 20.1–21.0 s after the second join (the Chrome four-player run measured a 10.6 s countdown). Changing the cadence was out of scope.
+- The frozen-client check blocked the page's main thread for 4 s; it was **not** a real
+  hidden/background tab, which remains unchecked. Localhost only: no cross-machine run, and the
+  50 ms clock-accuracy target under controlled latency was not tested.
+- The "match start" is the `playing` phase with admission closed. No match object,
+  state publication or gameplay exists until C6.
+- Firefox covered the mixed room, a mid-countdown joiner, leaving, cancellation and the
+  fresh wait; the 3-player wait, frozen tab and fifth-player cases ran in Chrome only.
+- Two idle snap `geckodriver` processes (ports 4501, 4502) from this run could not be
+  killed from the agent shell (permission denied); their sessions were closed.
+- Harness scripts and logs stayed in the session scratch directory and are not committed.

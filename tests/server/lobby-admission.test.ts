@@ -171,6 +171,41 @@ test("admission and delayed maintenance publish authoritative countdown closure"
   assert.equal(host.messages.filter(isRoomUpdateMessage).filter(message => message.payload.phase === "playing").length, 1);
 });
 
+test("maintenance after a cancelled countdown starts nothing, and a returning second player gets a fresh wait", { timeout: 5000 }, async t => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  let now = 1000; const { connect } = await fixture(t, () => now);
+  const host = await connect(); joined(await host.request(createPlayerJoinMessage("Bader", "req_1")));
+  const initial = update(await host.next());
+  assert.equal(initial.payload.deadlineMs, null);
+  const guest = await connect(); joined(await guest.request(createJoinByCodeMessage("Qasim", initial.payload.code, "req_1")));
+  assert.equal(update(await guest.next()).payload.deadlineMs, 21_000); await host.next();
+  now = 21_000; t.mock.timers.tick(1000);
+  const countdown = update(await host.next()); await guest.next();
+  assert.equal(countdown.payload.phase, "countdown"); assert.equal(countdown.payload.deadlineMs, 31_000);
+
+  // The guest leaves at 25,000: below two cancels the countdown.
+  now = 25_000; await guest.close();
+  const cancelled = update(await host.next());
+  assert.equal(cancelled.payload.phase, "waiting"); assert.equal(cancelled.payload.deadlineMs, null);
+
+  // Maintenance runs five more times, well past the cancelled 31,000 deadline: nothing is published.
+  const published = host.messages.filter(isRoomUpdateMessage).length;
+  now = 60_000; t.mock.timers.tick(5000); await host.barrier();
+  assert.equal(host.messages.filter(isRoomUpdateMessage).length, published);
+  assert.equal(getRoomByPlayer(host.playerId)?.phase, "waiting");
+  assert.equal(getRoomByPlayer(host.playerId)?.deadlineMs, null);
+
+  // A second player returning at 70,000 starts a fresh 20,000 ms wait, not the old one.
+  now = 70_000; const again = await connect();
+  joined(await again.request(createJoinByCodeMessage("Hussain", initial.payload.code, "req_1")));
+  assert.equal(update(await again.next()).payload.deadlineMs, 90_000); await host.next();
+  now = 89_999; t.mock.timers.tick(1000); await host.barrier();
+  assert.equal(getRoomByPlayer(host.playerId)?.phase, "waiting");
+  now = 90_000; t.mock.timers.tick(1000);
+  const next = update(await host.next());
+  assert.equal(next.payload.phase, "countdown"); assert.equal(next.payload.deadlineMs, 100_000);
+});
+
 test("a friend's code targets the Quick play room even when another public room would win automatic assignment", { timeout: 5000 }, async t => {
   const { connect } = await fixture(t);
   const older = await connect();

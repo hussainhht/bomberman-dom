@@ -46,6 +46,49 @@ test("ticker publishes seconds from the estimated server time and never lets cor
   assert.equal(timers.active.size, 0);
 });
 
+test("a client frozen mid-countdown resumes at the number its deadline dictates, never from stale local state", () => {
+  const timers = fakeTimers();
+  let estimate = 122_000; // 8 s remain
+  const shown: (number | null)[] = [];
+  const ticker = createCountdownTicker({
+    deadlineMs: 130_000, serverTimeMs: () => estimate, publish: seconds => shown.push(seconds),
+    setTimer: timers.setTimer, clearTimer: timers.clearTimer,
+  });
+  timers.fire();
+  // The tab is frozen for four seconds: no ticks run, but the server clock estimate keeps advancing.
+  estimate = 126_300;
+  timers.fire();
+  estimate = 127_050; timers.fire();
+  assert.deepEqual(shown, [8, 4, 3]); // 7, 6 and 5 were never shown, and 7 never reappears
+  ticker.stop();
+});
+
+test("a client that starts watching mid-countdown shows the current number, not a fresh ten", () => {
+  const timers = fakeTimers();
+  const shown: (number | null)[] = [];
+  const ticker = createCountdownTicker({
+    deadlineMs: 130_000, serverTimeMs: () => 125_000, publish: seconds => shown.push(seconds),
+    setTimer: timers.setTimer, clearTimer: timers.clearTimer,
+  });
+  ticker.tick();
+  assert.deepEqual(shown, [5]);
+  ticker.stop();
+});
+
+test("a displayed zero only waits: the ticker keeps publishing zero and offers no way to start anything", () => {
+  const timers = fakeTimers();
+  const shown: (number | null)[] = [];
+  let estimate = 129_900;
+  const ticker = createCountdownTicker({
+    deadlineMs: 130_000, serverTimeMs: () => estimate, publish: seconds => shown.push(seconds),
+    setTimer: timers.setTimer, clearTimer: timers.clearTimer,
+  });
+  timers.fire(); estimate = 131_500; timers.fire(); estimate = 140_000; timers.fire();
+  assert.deepEqual(shown, [1, 0, 0]);
+  assert.deepEqual(Object.keys(ticker).sort(), ["stop", "tick"]);
+  ticker.stop();
+});
+
 test("stopping is idempotent and later ticks publish nothing", () => {
   const timers = fakeTimers();
   const shown: (number | null)[] = [];

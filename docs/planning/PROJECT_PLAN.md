@@ -300,6 +300,18 @@ The numeric countdown is also checked in the evidence. Final C2 protocol agreeme
 and integration remain pending; chat and the full scene belong to C3/C11. This
 checklist does not sign off Provisional timing or R04.
 
+### C4 shared countdown verification
+
+**Verified:** 2026-10-16 against the selected Provisional policy, at the user's
+request. **Owner:** Hussain; **reviewers:** Bader and Qasim, team review pending. The
+server already owned one `phase`/`deadlineMs` pair and clients already derived "Game
+starts in N" from it, so only tests and records were added: the supplied-time
+transition matrix, forged-message, stale-maintenance, late-joiner and frozen-client
+checks, plus separate Chrome and Firefox sessions. Evidence and limits are in the
+[C4 record](../technical/LOBBY_ADMISSION_CHECKS.md#c4-shared-countdown-audit).
+**Evaluator clarification has not been received**, so that task and R04 sign-off stay
+open. C4 is not marked fully Done and no new dates are assigned.
+
 ### C3 scoped chat implementation
 
 **Implemented:** 2026-10-16 under the user's six lobby/chat tasks. **Owner:**
