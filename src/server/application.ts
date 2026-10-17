@@ -5,6 +5,7 @@ import type { AddressInfo, ListenOptions } from "node:net";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { createGameWebSocketServer } from "./websocket.js";
+import { createGameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -76,8 +77,15 @@ async function serveFrontend(root: string | null, request: IncomingMessage, resp
   else await pipeline(createReadStream(file), response);
 }
 
-// This owns HTTP/transport resources only. There is no game-event dispatcher yet.
-export async function createApplication({ frontendDir = null }: { frontendDir?: string | null } = {}) {
+export async function createApplication({
+  frontendDir = null,
+  enableOrchestrator = false,
+  orchestratorOptions,
+}: {
+  frontendDir?: string | null;
+  enableOrchestrator?: boolean;
+  orchestratorOptions?: OrchestratorOptions;
+} = {}) {
   let root: string | null = null;
   if (frontendDir !== null) {
     try {
@@ -104,10 +112,14 @@ export async function createApplication({ frontendDir = null }: { frontendDir?: 
   transport.on("error", error => console.error("WebSocket transport failed:", error.message));
   // Receiver errors (including the byte cap) must stay local to that connection.
   transport.on("connection", socket => socket.on("error", () => {}));
+  const orchestrator = enableOrchestrator
+    ? createGameOrchestrator(transport, orchestratorOptions)
+    : undefined;
   let closing: Promise<void> | undefined;
   return {
     server,
     transport,
+    orchestrator,
     listen(options: ListenOptions): Promise<AddressInfo> {
       return new Promise((resolveListen, reject) => {
         const onError = (error: Error) => reject(error);
@@ -123,6 +135,7 @@ export async function createApplication({ frontendDir = null }: { frontendDir?: 
     close() {
       if (closing) return closing;
       closing = new Promise<void>(resolveClose => {
+        orchestrator?.dispose();
         // Teardown is immediate; healthy-session departure policy is separate.
         for (const socket of transport.clients) socket.terminate();
         transport.close(() => {

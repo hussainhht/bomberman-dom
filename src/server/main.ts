@@ -7,6 +7,7 @@ try {
   const config = readServerConfig();
   application = await createApplication({
     frontendDir: process.argv.includes("--dev") ? null : fileURLToPath(new URL("../../dist/", import.meta.url)),
+    enableOrchestrator: true,
   });
   await application.listen(config);
   console.log(`Bombing Bad server: ${serverUrl(config)} (${process.argv.includes("--dev") ? "development transport" : "built frontend"})`);
