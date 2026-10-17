@@ -1,0 +1,199 @@
+{
+  "source": "assets/source/players/walter-sample-v1/atlas-gait-revision.png",
+  "sourceSha256": "3480d78300f93fb21ecc90314616b76c83d90ae9f01fd2c25fa8ddd139f6ee30",
+  "alphaThreshold": 128,
+  "walkSourceColumns": [
+    0,
+    1
+  ],
+  "walkNote": "Generated contact/idle pose plus passing pose; third source pose remains too similar. Gait needs team review.",
+  "scale": 0.12467532467532468,
+  "method": "largest separated source silhouettes, shared scale, nearest-neighbor, bottom-center registration at (24,56), common 32-color quantization",
+  "sourceRowOrder": [
+    "up",
+    "down",
+    "right",
+    "left"
+  ],
+  "exportRowOrder": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "frames": [
+    {
+      "sourceBox": [
+        76,
+        47,
+        270,
+        425
+      ],
+      "exportBox": [
+        12,
+        9,
+        36,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        367,
+        47,
+        584,
+        431
+      ],
+      "exportBox": [
+        11,
+        8,
+        38,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        673,
+        46,
+        874,
+        431
+      ],
+      "exportBox": [
+        12,
+        8,
+        37,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        75,
+        844,
+        270,
+        1207
+      ],
+      "exportBox": [
+        12,
+        11,
+        36,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        365,
+        844,
+        576,
+        1206
+      ],
+      "exportBox": [
+        11,
+        11,
+        37,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        668,
+        844,
+        874,
+        1206
+      ],
+      "exportBox": [
+        11,
+        11,
+        37,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        66,
+        447,
+        269,
+        821
+      ],
+      "exportBox": [
+        12,
+        9,
+        37,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        361,
+        447,
+        582,
+        825
+      ],
+      "exportBox": [
+        10,
+        9,
+        38,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        668,
+        447,
+        890,
+        825
+      ],
+      "exportBox": [
+        10,
+        9,
+        38,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        73,
+        1226,
+        275,
+        1602
+      ],
+      "exportBox": [
+        12,
+        9,
+        37,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        366,
+        1226,
+        583,
+        1605
+      ],
+      "exportBox": [
+        11,
+        9,
+        38,
+        56
+      ]
+    },
+    {
+      "sourceBox": [
+        670,
+        1226,
+        886,
+        1604
+      ],
+      "exportBox": [
+        11,
+        9,
+        38,
+        56
+      ]
+    }
+  ],
+  "outputs": {
+    "idle.png": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+    "sprite.json": "c0c766adfb91c83895b73696639b947ce458e2e5c0b7308440432c351790d34b",
+    "walk.png": "e11fadc2908840c7fe797bd428f256b0c683d9e44e8d5c8c30dd48b0a9773d2b"
+  }
+}

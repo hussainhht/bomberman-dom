@@ -1,0 +1,202 @@
+{
+  "candidate": "walter-v2",
+  "owner": "Bader",
+  "date": "2026-10-15",
+  "tool": "built-in image_gen.imagegen",
+  "modelVersion": null,
+  "seed": null,
+  "metadataNote": "Tool exposed image URL and output hint, not model/version or seed. Do not infer either.",
+  "licenseNote": "AI-generated source, no external downloaded art pack and no CC0 claim. Retain project attribution/source records.",
+  "referenceCandidate": "industrial-neopixel-candidate-v1; not team-accepted",
+  "calls": [
+    {
+      "toolOutputId": "exec-60bfa50f-843b-410f-abf9-6f46d01ed0b5",
+      "output": "attempt-1.png",
+      "outputSha256": "2992e84622cae57f678de4e6abf2bfaa03cc02c05d444fd9dc40eea8e5a4dd3d",
+      "prompt": "prompt.txt",
+      "promptSha256": "b20c2e22e6f773a41da80795bc9f253677f65dcd9a3515743a1d2abda873e723",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v1/atlas-gait-revision.png": "3480d78300f93fb21ecc90314616b76c83d90ae9f01fd2c25fa8ddd139f6ee30",
+        "assets/source/reference/industrial-neopixel-candidate-v1/reference.png": "616acd0caa0786858d1c8fbd3369efbd1f9fb6f2af45f4c8b7da82836baaf0db"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Rejected full-sheet gait: repeated cross-step. Used only as registered input for isolated edits."
+    },
+    {
+      "toolOutputId": "exec-c1157d90-8390-4799-8f5e-0dc12a86d8a7",
+      "output": "attempt-2.png",
+      "outputSha256": "7bccf795b34a58c2a39695445fc172e6745b84d727f1b038c3b22257e614964c",
+      "prompt": "fresh-strides.txt",
+      "promptSha256": "7c5d9ac98b977e4916bb92efad3a5d166908daae08a402796016391882537db0",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/reference/industrial-neopixel-candidate-v1/reference.png": "616acd0caa0786858d1c8fbd3369efbd1f9fb6f2af45f4c8b7da82836baaf0db"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Rejected: repeated gait and unwanted painted background."
+    },
+    {
+      "toolOutputId": "exec-1e5c3213-edce-45e2-8ced-b2dbab50037b",
+      "output": "attempt-3-down-pair.png",
+      "outputSha256": "0f1b9b90dc574f75c631c9410949fde11294832f55a84c350422f638482551c0",
+      "prompt": "down-pair-prompt.txt",
+      "promptSha256": "5ff70afedadf02d753fc7dea9a71612d12dd7447edfcb4185b03bdd55968cbb8",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/reference/industrial-neopixel-candidate-v1/reference.png": "616acd0caa0786858d1c8fbd3369efbd1f9fb6f2af45f4c8b7da82836baaf0db"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Rejected: both down poses still lead with the same leg; unwanted background."
+    },
+    {
+      "toolOutputId": "exec-9a5a00cc-bf67-4ac7-91ac-698bdb5ce8d6",
+      "output": "attempt-4-reverse.png",
+      "outputSha256": "39d894f83f18d4a29d77548364ecc896dd481c8a523e7e3fe27307ee741b8982",
+      "prompt": "reverse-strides.txt",
+      "promptSha256": "ad0ac304dc6f57276c7803faf5ce4bfb665e9c88ad8af3c0f7b2fdb3af7fb38f",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/attempt-1.png": "2992e84622cae57f678de4e6abf2bfaa03cc02c05d444fd9dc40eea8e5a4dd3d"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Rejected as a complete cycle: arm/leg reversal insufficient. Selected its four generated open-stride figures as phase A, paired with independently generated opposite phase B."
+    },
+    {
+      "toolOutputId": "exec-9eb4b009-c3c5-46ba-9d04-5c98c561510f",
+      "output": "attempt-5.png",
+      "outputSha256": "4942260da753287c2fb40d1a1394ccc96368cc9e138e36af7bbcfa33003236c2",
+      "prompt": "fresh-unreferenced.txt",
+      "promptSha256": "9a780460e5b803b9c4d58b67adb04783e601d164a5042af6518c12c4fd3543f3",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {},
+      "transparentBackgroundRequested": true,
+      "review": "Rejected: same leading-leg pair and painted background; text-only attempt did not retain reference input."
+    },
+    {
+      "toolOutputId": "exec-711d83d4-69c2-4f78-b97a-23c43e261ecd",
+      "output": "down-reverse.png",
+      "outputSha256": "d244124b552b799110e491ace2191e64a8cd07db154421c71ae5833f97ae439f",
+      "prompt": "isolated-down-prompt.txt",
+      "promptSha256": "3567c61b850f75a956edf2e87800669beccd7bb1353a1dbb013871560f21cddf",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/down-edit-target.png": "c88dfd0d32efbe982d8561244a3ef45316dddf72bd2e5978832943445391e4f7"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Selected down B. Tool input was identical crop at /private/tmp/walter-v2-down-edit-target.png; persisted here."
+    },
+    {
+      "toolOutputId": "exec-e2ed0e56-c185-4c2e-8632-c8f76afb57ad",
+      "output": "up-reverse-initial.png",
+      "outputSha256": "45ce2a11b742a4005a9535613d639df7a847b8fd9782208f9b16f959d443fbce",
+      "prompt": "up-reverse-prompt.txt",
+      "promptSha256": "8fb0d30e1b8b29eb58cb1b78d902ef2239fe770ccf646e62f52faf643b7ec376",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/up-edit-target.png": "4fa81752679375c77d72a1e950704116bf7c9be2e1acda7b88b19178ca55cb43"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Intermediate: leg reversal, arm heights needed reversal."
+    },
+    {
+      "toolOutputId": "exec-0b661fe3-ab86-4816-ac58-d9c526640cc5",
+      "output": "right-reverse.png",
+      "outputSha256": "fe4a5e937d4ef38cf09e371d7b6be724743ada4ad7c00af634d03d0de078e4d1",
+      "prompt": "right-reverse-prompt.txt",
+      "promptSha256": "609569a49d0f41e77b3a27642302c79ba983efa2358f6e0b195e770a21d4da22",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/right-edit-target.png": "241f112aaaaeb45275272c633554cc2f43ae9b240c5d820f882c624248807332"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Selected right B."
+    },
+    {
+      "toolOutputId": "exec-8192f00e-2e4e-4798-b868-66723814909a",
+      "output": "left-reverse-initial.png",
+      "outputSha256": "ca3e099dbb1298b773b59f36b78ca2702150b086bbd2fe0de064e1c0e356eec3",
+      "prompt": "left-reverse-prompt.txt",
+      "promptSha256": "ddf0d07da03a432cfbb18a1a4d6d1c82b8f4b45e9ff4c6b6e8950411ec82c2ed",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/left-edit-target.png": "40eaec66a81815158c425ca1624209b0b423fa04f977dccb53269b4e84d6d644"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Intermediate: insufficient boot and arm reversal."
+    },
+    {
+      "toolOutputId": "exec-72c7a5ff-adda-48d6-8529-71f65ed4fb76",
+      "output": "up-reverse.png",
+      "outputSha256": "ce3eee34c1abeaf33a9c8f5d2cdbf09228dec60ce81ba5fd0581bdc5c73139ee",
+      "prompt": "up-polish-prompt.txt",
+      "promptSha256": "dddb6d0055c4880367f9ae43c0de3f9b7651a690ab154e8ee12780f64a277575",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/up-reverse-initial.png": "45ce2a11b742a4005a9535613d639df7a847b8fd9782208f9b16f959d443fbce"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Selected up B; reversed glove heights while retaining new leg phase."
+    },
+    {
+      "toolOutputId": "exec-efaf66fc-3178-4ee2-a86a-377d9778a2b2",
+      "output": "left-reverse.png",
+      "outputSha256": "3f4269876ea519c986c22cecfc2e9e12266aea5342f61540211336cbd23c7f08",
+      "prompt": "left-polish-prompt.txt",
+      "promptSha256": "fed2a702c3d89c0d08c874151ca8319249c57a9af61e5da57769dd49c5bc6c3c",
+      "promptNote": "Exact tool prompt equals this UTF-8 file with its terminal newline removed.",
+      "inputs": {
+        "assets/source/players/walter-sample-v2/left-reverse-initial.png": "ca3e099dbb1298b773b59f36b78ca2702150b086bbd2fe0de064e1c0e356eec3"
+      },
+      "transparentBackgroundRequested": true,
+      "review": "Selected left B; reversed near/far boots and glove heights."
+    }
+  ],
+  "mechanicalInputCrops": {
+    "source": "assets/source/players/walter-sample-v2/attempt-1.png",
+    "boxes": {
+      "up": [
+        120,
+        20,
+        420,
+        440
+      ],
+      "right": [
+        120,
+        830,
+        420,
+        1220
+      ],
+      "down": [
+        120,
+        430,
+        420,
+        835
+      ],
+      "left": [
+        120,
+        1210,
+        420,
+        1620
+      ]
+    }
+  },
+  "v1Preservation": {
+    "assets/source/players/walter-sample-v1/export-checks.json": "63216d79a18e6efc441fd2572ddcc3c4e9ba6797c91ee13ef66e884fb4390da7",
+    "assets/source/players/walter-sample-v1/provenance.json": "84d3ccace150f1110c364280c61645f40780930b7cc061474d3c4bd292fa41bd",
+    "assets/source/players/walter-sample-v1/atlas-gait-revision.png": "3480d78300f93fb21ecc90314616b76c83d90ae9f01fd2c25fa8ddd139f6ee30",
+    "assets/source/players/walter-sample-v1/prompt.txt": "008ec2b016edb09a3265974c7fd4f3d2f95ecb27a73fb5cfd50c8e19a51e7a24",
+    "assets/source/players/walter-sample-v1/atlas-original.png": "36526484d98b729cb48b2a231ecd5b35b62ae7b115155978aa7cc9069d1cea73",
+    "assets/source/players/walter-sample-v1/export-record.json": "3e750965d84ff42ff966e4bd9817b6803b8c6927e4c7835e7036773b8d645c4c",
+    "assets/source/players/walter-sample-v1/gait-revision.txt": "fec4023b1e38887385ce6a4437119466432298e8c1f57a719a0a1faaa9f85688",
+    "assets/source/players/walter-sample-v1/review/fhd-idle-up.png": "0da8cb6d6ed87238d650ef0afb9111cdcab07042b306a8e02da1e0c0af4d9ac7",
+    "assets/source/players/walter-sample-v1/review/fhd-walk-down.png": "015771fca9582c92a74aede9f7730b3b7c0d86fcc5da21a1ba5cb63501c5cbd0",
+    "assets/source/players/walter-sample-v1/review/minimum-crowd.png": "5b72108eae635011256be73f55eacc3c6fe2dd5200d6d7a5e848a1b86c8fb743",
+    "assets/source/players/walter-sample-v1/review/reference-walk-right.png": "4e76ac3eecb10b1fc9ff0d30a41089b7c2e9e75031714609e65ea6343c55fd77",
+    "assets/source/players/walter-sample-v1/review/minimum-walk-down.png": "9b67c829a0a5ba71bef5b28db1fb36648a99081f92eb53b5e2de6b8f8b629c94",
+    "public/assets/review/walter-sample-v1/idle.png": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+    "public/assets/review/walter-sample-v1/walk.png": "e11fadc2908840c7fe797bd428f256b0c683d9e44e8d5c8c30dd48b0a9773d2b",
+    "public/assets/review/walter-sample-v1/sprite.json": "c0c766adfb91c83895b73696639b947ce458e2e5c0b7308440432c351790d34b"
+  },
+  "acceptance": "Review candidate. Visual gait, independent re-review and team shared-reference acceptance are separate from pixel-format checks."
+}

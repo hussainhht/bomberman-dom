@@ -5,15 +5,25 @@ supplied UI/art direction, export/animation contract, character selection,
 Los Pollos Hermanos lobby, RV departure, desert RV scenery role, FHD/viewport/scaling,
 typography, and shared art-sourcing/sample workflow;
 Proposed exact wall layouts; Open source-art reference and remaining display details.
-**Implementation status:** Not started; verification pending.
-No artwork has been sourced/generated, delivered, or integrated.
+**Implementation status:** A generated shared-reference candidate and one Walter
+idle/walk sample are prepared for review in the opt-in arena preview. The shared
+reference is not accepted; mixed-asset review, production delivery and full
+verification remain pending. Existing Walter v1/v2 samples use the superseded
+two-frame walk contract; [Walter v3](WALTER_V3_REVIEW.md) implements a separate
+six-frame technical candidate with source gait issues and independent review
+still open. See [WALTER_SAMPLE_REVIEW.md](WALTER_SAMPLE_REVIEW.md) and
+[the current contract](#approved-six-frame-walk-revision).
+The separate [Walter v4 three-cell refinement](WALTER_V4_REVIEW.md) preserves all
+earlier evidence and 21 v3 walk cells. Its component checks do not settle the
+remaining head/chest/support-foot findings or establish team acceptance.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 **Confirmed:** A 2D Breaking Bad-themed game. Find free assets online or generate
 them with AI; manual drawing is not planned. All three teammates prepare artwork.
 Character designs, map settings, lobby setting/departure, and power-up appearances
 below are confirmed.
-Image files have not been sourced/generated or delivered yet. Bonus designs
+Only the candidate reference and Walter sample below have been generated; final
+asset delivery remains pending. Bonus designs
 will be decided later.
 
 Use [STYLE_GUIDE.md](STYLE_GUIDE.md) as the visual reference for **Bombing Bad**:
@@ -138,7 +148,7 @@ choices are identified below. Bader supplied the style/palette/UI direction on 2
 | Exact wall layouts, map use, decoration, and RV display/export | GAME_RULES.md section 9 records Approved host map choice/defaults/countdown-start lock and outside-grid non-interactive RV scenery. Exact walls are Proposed; RV display placement/export and other decoration remain Open; preserve approved starting areas |
 | Tile display size, source resolution, scale, and character size within a tile | Section 7's frame sizes and ground anchors approved on 2026-10-10; [FHD target and viewport/scaling are Approved on 2026-10-11](STYLE_GUIDE.md#approved-viewport-and-scaling); other HUD icon sizes and RV dimensions remain Open |
 | Transparency, file formats, naming, sprite-sheet layout, and animation timing | [Section 7's export/animation contract](#7-approved-export-and-animation-contract) approved on 2026-10-10; preparation and browser checks pending |
-| Required character directions/states and bomb/explosion frames | Approved in section 7: four logical directions, static idle, two-frame walk, static bombs/pickups, and two-frame flame cells |
+| Required character directions/states and bomb/explosion frames | Approved in section 7, revised by Bader on 2026-10-15: four logical directions, static idle, six-frame walk, static bombs/pickups, and two-frame flame cells; six-frame sample production/review pending |
 
 Follow the Approved shared AI reference/sample workflow below, with matching
 licensed downloads as fallback. Test samples together in the actual arena before
@@ -151,7 +161,9 @@ Map decoration must preserve clear walls, blocks, escape paths, and hazards.
 ### Approved shared art sourcing and sample review
 
 **Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Not started; no reference image, generated samples, or browser review exists.
+**Implementation status:** Candidate v1 and a Walter-only sample exist; see the
+[review package](WALTER_SAMPLE_REVIEW.md). No shared reference has been accepted;
+Qasim/Hussain samples and three-owner review remain pending.
 
 **Approved decision:** Use AI generation as the primary sprite-source workflow,
 guided by one shared reference image and STYLE_GUIDE.md. Review a small sample set
@@ -220,7 +232,7 @@ until the team records kickoff and available hours. Use placeholders for coding.
 
 | Required group | Owner | Completion check | Status |
 | --- | --- | --- | --- |
-| Walter White (the cook), Jesse (Season 1), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket) | Bader | All five match the brief; active players are distinguishable; agreed directions/states align at a consistent scale | Not started |
+| Walter White (the cook), Jesse (Season 1), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket) | Bader | All five match the brief; active players are distinguishable; agreed directions/states align at a consistent scale | Walter v1/v2 retained; [v3 six-frame candidate](WALTER_V3_REVIEW.md) prepared with source gait issues/re-review pending; other four characters not started |
 | Super meth lab tiles | Hussain | Floor, walls, and blocks align without gaps and remain distinguishable | Not started |
 | Desert tiles and cooking RV | Hussain | Floor, walls, blocks, and RV fit the agreed layout; decoration and collision behavior are consistent | Not started |
 | Los Pollos Hermanos lobby environment | Hussain | Matching sourced/AI-generated restaurant/gathering scenery; exact dimensions/format record and layout agreed before export; all four avatars, controls, and boarding routes readable | Not started |
@@ -229,7 +241,7 @@ until the team records kickoff and available hours. Use placeholders for coding.
 | Explosion cells | Qasim | Approved two-frame diamond sprite covers each hazardous cell and clearly shows danger; no separate ray/end sheets initially | Not started |
 | Bomb with small meth piece, blue meth, chili powder meth | Qasim | Bomb-capacity, speed, and flame-range pickups match their confirmed appearances and are distinguishable at game display size | Not started |
 | Life markers and interface icons | Qasim | Exactly three heart slots, Bombing Bad HUD/button/logo/portrait frames, and icons match STYLE_GUIDE.md and remain clear in required screens | Not started |
-| Approved UI fonts | Bader; Hussain/Qasim review | Prepare the selected fonts and source/license records under STYLE_GUIDE.md's typography contract; Latin/Arabic/mixed text, timer, same-origin loading/fallback, and layout reviewed at Approved scales | Not started |
+| Approved UI fonts | Bader; Hussain/Qasim review | Prepare the selected fonts and source/license records under STYLE_GUIDE.md's typography contract; Latin/Arabic/mixed text, timer, same-origin loading/fallback, and layout reviewed at Approved scales | Reviewed assets and combined arena integration; see [FONT_ASSETS.md](FONT_ASSETS.md) and [FONT_INTEGRATION.md](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16). Live/replay/team/performance acceptance pending |
 
 Decoration and extra animation are optional polish after required images work.
 The roster now contains five characters and artwork covers two combat settings
@@ -263,7 +275,14 @@ file or sprite sheet; do not mark it ready until checks and source records pass.
 
 | File/path | Owner | Dimensions, format, frames/states | Source URL + license/credits, or AI tool + prompt/reference + original path | Status |
 | --- | --- | --- | --- | --- |
-| To fill when a file is selected | Assigned group owner | To fill | To fill | Not selected |
+| [Reference candidate v1](../../assets/source/reference/industrial-neopixel-candidate-v1/reference.png) | Bader | 1536 × 1024 PNG reference board | [Prompt/source](../../assets/source/reference/industrial-neopixel-candidate-v1/SOURCE.md), built-in image generation, metadata/seed unavailable | Candidate only; shared acceptance pending |
+| Walter source atlas, original + gait revision | Bader | 941 × 1672 RGBA source images; originals retained | [Provenance, exact prompts, hashes](../../assets/source/players/walter-sample-v1/provenance.json) | Source defects and export preparation recorded; not runtime sheets |
+| [Walter idle/walk/metadata](../../public/assets/review/walter-sample-v1/sprite.json) | Bader | 48 × 256 idle, 96 × 256 walk, 48 × 64 frames, 24/56 anchor, four rows, 120 ms walk | [Export record](../../assets/source/players/walter-sample-v1/export-record.json), [pixel checks](../../assets/source/players/walter-sample-v1/export-checks.json), [review](WALTER_SAMPLE_REVIEW.md) | Prepared candidate; no production approval or portrait |
+| [Walter v2 idle/walk/metadata](../../public/assets/review/walter-sample-v2/sprite.json) | Bader | Historical two-frame walk: 96 × 256 sheet, original boxes/anchors/120-ms timing; static idle preserved, opposing walk poses | [Originals/prompts/provenance](../../assets/source/players/walter-sample-v2/SOURCE.md), [export record](../../assets/source/players/walter-sample-v2/export-record.json), [review/comparisons](WALTER_V2_REVIEW.md) | Preserved comparison candidate; superseded by the six-frame production contract; mixed-asset and team acceptance pending |
+| [Walter v3 idle/walk/metadata](../../public/assets/review/walter-sample-v3/sprite.json) | Bader | 288 × 256 six-frame walk, 48 × 256 static idle, 48 × 64 frames, 24/56 anchor, four rows, 120 ms / 720-ms loop | [Sources/prompts](../../assets/source/players/walter-sample-v3/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v3/export-checks.json), [review/comparisons](WALTER_V3_REVIEW.md) | Technical subset checked; natural-walk polish, independent/team/mixed-asset acceptance pending |
+| [Walter v4 idle/walk/metadata](../../public/assets/review/walter-sample-v4/sprite.json) | Bader | Same six-frame contract; up/right/down frame 4 changed, 21 walk cells and static idle retained byte-for-byte | [Sources/prompts/rejected attempts](../../assets/source/players/walter-sample-v4/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v4/export-checks.json), [native comparisons and component checks](WALTER_V4_REVIEW.md) | Prepared for bounded independent re-review; anatomy/contour/wrap findings and team/mixed-asset acceptance remain open |
+
+Font originals, notices, exact upstream revisions and runtime hashes are recorded in [FONT_ASSETS.md](FONT_ASSETS.md) and its manifests. [Combined fixture validation](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16) preserves the existing Walter candidate status.
 
 Record downloaded assets' original source, usage terms, and required attribution.
 For AI assets, keep the tool, prompt/reference, and original outputs. Before
@@ -272,8 +291,14 @@ with the other groups. Display images through Rel3c with DOM images/CSS.
 
 ## 7. Approved export and animation contract
 
-**Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; no files or browser checks exist yet.
+**Approved by Bader:** 2026-10-10; character walk frame count revised on
+2026-10-15. **Decision status:** Approved.
+**Implementation status:** [Walter v1](WALTER_SAMPLE_REVIEW.md) and
+[Walter v2](WALTER_V2_REVIEW.md) retain two-frame sheets/previews. A separate
+[Walter v3](WALTER_V3_REVIEW.md) six-frame candidate has prepared exports and
+metadata-based DOM preview checks; source gait polish and independent review
+remain pending. Other character sets/portraits,
+equipment, map exports and combined browser/visual acceptance remain pending.
 This decision supplies the initial export contract for the approved visual
 direction; it does not approve viewport support, wire schemas, or the RV's role.
 
@@ -283,6 +308,48 @@ and a small animation set that can be integrated through Rel3c DOM bindings.
 Hussain exports map tiles. **Reviewers:** All three; Bader coordinates the arena
 sample. **Dependencies:** One matching style reference, prepared sample images,
 Rel3c setup/public bindings for real integration, and the RV decision for its export.
+
+### Approved six-frame walk revision
+
+**Approved by Bader:** 2026-10-15, explicitly in the project conversation.
+**Decision status:** Approved. **Implementation status:** A separate
+[six-frame Walter v3 candidate](WALTER_V3_REVIEW.md) is prepared with source,
+export, preview and Chrome evidence. Natural-walk/source polish, independent
+re-review and mixed-asset acceptance remain open. Preserved v1/v2 evidence covers
+their historical two-frame candidates only.
+
+**Decision and reason:** Replace two walking frames with **six walking frames per
+logical direction** for all five characters. Bader found the two-frame animation
+visually insufficient and approved six frames to provide opposing contact,
+passing, and transition poses. Static idle remains one frame per direction.
+
+**Impact:** Keep the 48 × 64 frame box, 24/56 ground anchor, direction row order,
+and existing **120 ms per walk frame**. A six-frame loop therefore initially lasts
+720 ms; perceived cadence at actual movement speed is unverified. This approval
+changes the frame count, not the frame duration or gameplay speed. Record any
+proposed timing adjustment for Bader's decision after viewing the sample. Flame
+frames/timing and the other asset groups retain their existing contracts.
+
+The character walk sheet becomes **288 × 256**, with six columns and four rows.
+The idle sheet stays **48 × 256**. Across five characters this requires 120 walk
+cells plus 20 idle cells: **140 character frame cells**, up from 60, plus five
+portraits. Re-estimate A7/A8 preparation and review against actual capacity; no
+new milestone date or automatic completion is established by this approval.
+
+**Owners/reviewers:** Bader produces the Walter sample and owns client animation;
+Qasim reviews readability with hazards/equipment and Hussain reviews lobby/map
+integration. All three review the shared sample gate. Character sheets are also
+used for automatic lobby boarding, so check that presentation after integration.
+
+**Pending checks:** Refine and independently review the separate six-frame Walter
+candidate before the other four characters; its [component evidence](WALTER_V3_REVIEW.md)
+does not replace complete visual acceptance. Inspect the loop in all four directions at
+FHD/reference/minimum scales, including the last-to-first transition, foot/torso
+stability, silhouette and cadence. Verify exports/metadata, frame selection,
+node reuse, disposal, Chrome/Firefox, live/replay consistency when implemented,
+and measured four-player animation/recording/playback cost. Keep mixed-asset and
+shared-reference acceptance pending. Preserve two-frame v1/v2 source records,
+exports, preview URLs, hashes and dated evidence as comparison material.
 
 ### Format, scale, and ground anchor
 
@@ -311,7 +378,7 @@ Anchor/box dimensions control artwork placement, not authoritative collision.
 | --- | --- | --- | --- |
 | Floor tile | 64 × 32 px | 32 / 16 | One static diamond per selected floor variant |
 | Wall / destructible block | 64 × 64 px | 32 / 48 | One static frame per selected tile; footprint diamond occupies the lower 32 px |
-| Character | 48 × 64 px | 24 / 56 | Four directions; one idle and two walking frames per direction |
+| Character | 48 × 64 px | 24 / 56 | Four directions; one idle and six walking frames per direction |
 | Placed bomb | 48 × 48 px | 24 / 40 | One static frame; optional restrained CSS fuse accent |
 | Flame cell | 64 × 32 px | 32 / 16 | Two frames of one clearly hazardous diamond; no extra ray/end sheets initially |
 | Pickup + pedestal | 32 × 40 px | 16 / 32 | One static sprite for each of the three confirmed pickup types |
@@ -335,20 +402,26 @@ approved isometric view these face upper-right, lower-right, lower-left,
 upper-left respectively. Columns are animation frames, left to right:
 
 ```text
-idle.png: 48 × 256 px       walk.png: 96 × 256 px
-up:       [pose]           up:       [step A][step B]
-right:    [pose]           right:    [step A][step B]
-down:     [pose]           down:     [step A][step B]
-left:     [pose]           left:     [step A][step B]
+idle.png: 48 × 256 px       walk.png: 288 × 256 px
+up:       [pose]           up:       [1][2][3][4][5][6]
+right:    [pose]           right:    [1][2][3][4][5][6]
+down:     [pose]           down:     [1][2][3][4][5][6]
+left:     [pose]           left:     [1][2][3][4][5][6]
 ```
 
 Use **120 ms per walk frame**, looping only while displayed movement is
 occurring. Idle is static and uses the retained facing direction. All five
-characters therefore require 60 character frame cells total, plus five portraits;
+characters therefore require 140 character frame cells total, plus five portraits;
 this is a production estimate, not a delivered asset count. Defer attack, death,
-idle-bob, and extra movement frames; show elimination in UI and approved damage
+idle-bob, and movement frames beyond the approved six; show elimination in UI and approved damage
 protection with a clear outline/restrained blink. No new gameplay action follows
 from a visual state.
+
+The six columns form one complete looping walk cycle with opposite leg/arm
+phases and transitions. Do not duplicate or relabel two source poses into six
+cells. Test the last-to-first transition as well as adjacent frames. The initial
+720-ms cycle and increased production work follow the
+[2026-10-15 revision](#approved-six-frame-walk-revision).
 
 Flame art uses a horizontal 128 × 32 sheet: two 64 × 32 frames, **80 ms per frame**.
 Repeat only during the server's published flame lifetime, including overlaps.
@@ -387,10 +460,16 @@ The character metadata record uses this shape and initial values:
   "directionRows": ["up", "right", "down", "left"],
   "sheets": {
     "idle": { "file": "idle.png", "columns": 1, "rows": 4, "frameDurationMs": null },
-    "walk": { "file": "walk.png", "columns": 2, "rows": 4, "frameDurationMs": 120 }
+    "walk": { "file": "walk.png", "columns": 6, "rows": 4, "frameDurationMs": 120 }
   }
 }
 ```
+
+The metadata schema/asset-format version remains 1; the existing `columns` field
+expresses the revised count. Select frames and sheet widths from each asset's
+metadata rather than assuming two columns globally. Preserved v1/v2 review assets
+retain their original two-column metadata and timing; loading them for comparison
+must not reinterpret their pixels as six-frame art.
 
 Use the frame offset through Rel3c-bound CSS `background-position`, with no
 repeat and a frame-sized box; scaled sheets/offsets/anchors use the same factor.
@@ -432,11 +511,13 @@ setting, a bomb, flame, all three pickups, portrait, and hearts together. Check:
 - Live and replay share anchors and visual timing; pause/restart/exit do not
   leave animation drivers or old images/subscriptions active.
 - Then profile four-player DOM play with explosions/chat and replay. Measure
-  frame intervals/dropped frames and relevant median/p95 costs; a two-frame sheet
+  frame intervals/dropped frames and relevant median/p95 costs; a six-frame sheet
   alone does not establish the 60 FPS/no-frame-drop requirement.
 
-No checks above have run. Approval establishes the production contract, not
-delivered artwork or measured performance. FHD/viewport/scaling are separately Approved
+The Walter-only candidate has the subset checks recorded in its
+[review](WALTER_SAMPLE_REVIEW.md). The combined sample checks above remain open.
+Approval establishes the production contract, not full delivered artwork or
+measured performance. FHD/viewport/scaling are separately Approved
 in STYLE_GUIDE.md; typography is Approved, other HUD icon sizes and RV export remain Open. Character selection is Approved
 in section 8; map choice/defaults/lock and the RV scenery role are Approved in
 GAME_RULES.md section 9; exact wall layouts remain Proposed in section 11.

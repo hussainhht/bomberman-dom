@@ -1,0 +1,11 @@
+import {chromium} from '/private/tmp/bombing-bad-heart-browser/node_modules/playwright/index.mjs';
+import {writeFile,mkdir} from 'node:fs/promises';
+const out='/private/tmp/walter-v4/motion';await mkdir(out,{recursive:true});
+const b=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});const reports=[];
+try {const p=await b.newPage();for(const [width,height] of [[1920,1080],[1280,720],[1024,576]]) for(const facing of ['up','right','down','left'])for(const version of ['v3','v4'])for(const scene of ['corners','crowd']){
+ await p.setViewportSize({width,height});await p.goto(`http://127.0.0.1:5173/?art=walter-${version}&pose=walk&facing=${facing}`,{waitUntil:'networkidle'});await p.getByRole('button',{name:'Show four players',exact:true}).click();if(scene==='crowd'){await p.getByRole('button',{name:'Apply sample update',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.sample-status').textContent.includes('crowd'));}
+ const bg=await p.locator('.walter-review-sprite').evaluate(e=>getComputedStyle(e).backgroundImage);if(!bg.includes(`walter-sample-${version}/walk.png`))throw Error('Missing asset '+bg);
+ const r=await p.locator('[data-entity="example-walter"]').boundingBox(),s=width/1280;const clip={x:r.x-20*s,y:r.y-10*s,width:88*s,height:90*s};let frames=[];const started=Date.now();let last=-1;
+ while(Date.now()-started<2400){const before=await p.locator('.walter-review-sprite').evaluate(e=>-parseFloat(getComputedStyle(e).backgroundPositionX)/48);if(before===last){await p.waitForTimeout(12);continue;}const file=`${width}-${version}-${scene}-${facing}-${frames.length}-${before+1}.png`;await p.screenshot({path:`${out}/${file}`,clip});const after=await p.locator('.walter-review-sprite').evaluate(e=>-parseFloat(getComputedStyle(e).backgroundPositionX)/48);if(before===after){frames.push({frame:before+1,at:Date.now()-started,file});last=after;}}
+ if(new Set(frames.map(f=>f.frame)).size!==6||!frames.some((f,i)=>i&&frames[i-1].frame===6&&f.frame===1))throw Error('Incomplete native loop '+JSON.stringify({width,facing,version,scene,frames}));reports.push({width,height,facing,version,scene,frames});console.log(width,facing,frames.map(f=>f.frame).join(','));}
+ await writeFile(`${out}/sequences.json`,JSON.stringify(reports,null,2));}finally{await b.close();}

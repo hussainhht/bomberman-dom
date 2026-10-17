@@ -1,0 +1,636 @@
+{
+  "matrix": {
+    "browser": "155.0.8059.79",
+    "reports": [
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      }
+    ],
+    "errors": []
+  },
+  "firefox": {
+    "status": "unverified",
+    "reason": "browserType.launch: Executable doesn't exist at /Users/baderal3foo/Library/Caches/ms-playwright/firefox-1555/firefox/Nightly.app/Contents/MacOS/firefox"
+  },
+  "input": {
+    "browser": "155.0.8059.79",
+    "dev": [
+      "trusted WASD/arrows opposing priority, aliases, repeat priority and release fallback",
+      "trusted held/repeated Space is one fresh intention; combat gate and no bomb refresh",
+      "actual arena-to-text focus stops immediately; typing safe; returning held-repeat needs fresh press",
+      "Space focus-resume guard; composition and ctrl/alt/meta shortcuts suppressed without cancelling browser defaults",
+      "synthetic empty/Unidentified fallback aliases retain framework blur/hidden reset; no repeat restart",
+      "physical-code authority, enabled neutral resume, captured A stop before B swap, stale timer ignored, unusable drops without queues",
+      "sample update/reset reuses nodes, keys leave scene unchanged, no page/panel overflow at FHD/reference/minimum/small sizes",
+      "dispose stops old destination; cancelled callbacks/detached events inert; five remounts have no duplicated intentions or timers"
+    ],
+    "errors": []
+  },
+  "ordinary": {
+    "browser": "155.0.8059.79",
+    "reports": [
+      {
+        "mode": "dev",
+        "players": 2,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      },
+      {
+        "mode": "dev",
+        "players": 4,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      },
+      {
+        "mode": "build",
+        "players": 2,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      },
+      {
+        "mode": "build",
+        "players": 4,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      }
+    ],
+    "errors": []
+  },
+  "captures": {
+    "browser": "155.0.8059.79",
+    "nativeWalkLoops": 24,
+    "capturedFramePairs": 24,
+    "errors": []
+  },
+  "environment": {
+    "os": "macOS 27.0.1 build 26A434 / Darwin 27.0.0 arm64",
+    "node": "24.21.0",
+    "npm": "11.16.0",
+    "chrome": "155.0.8059.79",
+    "playwright": "1.64.0",
+    "devicePixelRatio": 1,
+    "zoom": "default",
+    "availableBrowserDiscovery": []
+  }
+}

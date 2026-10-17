@@ -1,0 +1,1030 @@
+{
+  "browser": "155.0.8059.79",
+  "reports": [
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": false
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "scales": [
+        1.5,
+        1,
+        0.8
+      ],
+      "rgbaSheets": true,
+      "frameAndAnchor": true,
+      "nodeReuse": true,
+      "inputFocus": true,
+      "oneDisposableClock": true
+    }
+  ],
+  "errors": []
+}

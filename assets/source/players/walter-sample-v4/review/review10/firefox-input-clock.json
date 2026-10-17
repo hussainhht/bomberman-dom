@@ -1,0 +1,109 @@
+{
+  "error": null,
+  "report": {
+    "after": {
+      "commits": 0,
+      "frame": 0,
+      "pending": 1
+    },
+    "before": {
+      "commits": 0,
+      "frame": 0,
+      "pending": 1
+    },
+    "idlePending": 0,
+    "idleRetired": {
+      "pending": 0,
+      "resources": {}
+    },
+    "legacy": [
+      {
+        "at": 1120,
+        "commits": 1,
+        "frame": 1,
+        "pending": 1
+      },
+      {
+        "at": 1240,
+        "commits": 2,
+        "frame": 0,
+        "pending": 1
+      }
+    ],
+    "legacyRetired": {
+      "pending": 0,
+      "resources": {}
+    },
+    "ordinaryPending": 0,
+    "ordinaryRetired": {
+      "pending": 0,
+      "resources": {}
+    },
+    "retired": {
+      "pending": 0,
+      "resources": {}
+    },
+    "samples": [
+      {
+        "at": 1119,
+        "commits": 0,
+        "frame": 0,
+        "pending": 1
+      },
+      {
+        "at": 1120,
+        "commits": 1,
+        "frame": 1,
+        "pending": 1
+      },
+      {
+        "at": 1240,
+        "commits": 2,
+        "frame": 2,
+        "pending": 1
+      },
+      {
+        "at": 1360,
+        "commits": 3,
+        "frame": 3,
+        "pending": 1
+      },
+      {
+        "at": 1480,
+        "commits": 4,
+        "frame": 4,
+        "pending": 1
+      },
+      {
+        "at": 1600,
+        "commits": 5,
+        "frame": 5,
+        "pending": 1
+      },
+      {
+        "at": 1720,
+        "commits": 6,
+        "frame": 0,
+        "pending": 1
+      },
+      {
+        "at": 1800,
+        "commits": 6,
+        "frame": 0,
+        "pending": 1
+      },
+      {
+        "at": 5000,
+        "commits": 7,
+        "frame": 3,
+        "pending": 1
+      },
+      {
+        "at": 5000,
+        "commits": 7,
+        "frame": 3,
+        "pending": 1
+      }
+    ]
+  }
+}

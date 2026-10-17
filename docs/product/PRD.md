@@ -92,7 +92,10 @@ Select matching references for the confirmed characters/maps before producing
 final sprites, using free assets or consistent AI generation. Bader approved the
 [export/animation contract](../art/ASSETS.md#7-approved-export-and-animation-contract)
 on 2026-10-10: alpha PNGs, frame dimensions/anchors, sheet order, and initial
-frame timing. [FHD target and viewport/scaling](../art/STYLE_GUIDE.md#approved-viewport-and-scaling)
+frame timing. On 2026-10-15, Bader approved
+[six walking frames per direction](../art/ASSETS.md#approved-six-frame-walk-revision),
+replacing the original two-frame set; sample production/review remain pending.
+[FHD target and viewport/scaling](../art/STYLE_GUIDE.md#approved-viewport-and-scaling)
 are Approved on 2026-10-11; [typography is Approved](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery),
 other HUD icon sizes and RV dimensions remain Open. Artwork
 preparation and browser checks are pending.
@@ -103,7 +106,7 @@ designs using the approved initial animation set:
 
 | Asset group | Owner | Initial deliverables |
 | --- | --- | --- |
-| Players | Bader (Player 1) | Walter White (the cook), Jesse (Season 1 edition), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket); four logical directions with static idle and two-frame walk |
+| Players | Bader (Player 1) | Walter White (the cook), Jesse (Season 1 edition), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket); four logical directions with static idle and six-frame walk |
 | Arena | Hussain (Player 3) | Super meth lab and desert with the cooking RV; floor, indestructible walls, destructible blocks, and agreed decoration for each |
 | Bombs | Qasim (Player 2) | Static placed-bomb sprite; optional restrained CSS fuse accent |
 | Explosions | Qasim (Player 2) | Two-frame flame diamond for each hazardous cell; no separate ray/end sheets initially |

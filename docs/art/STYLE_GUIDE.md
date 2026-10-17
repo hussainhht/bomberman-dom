@@ -189,7 +189,10 @@ Use the circular riveted pressure-gauge chassis with dark face and cyan digital
 `MM:SS` text. Under the [Approved five-minute match limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
 during play it shows **remaining authoritative match time**, starting at `05:00`.
 Derive it from 300,000 ms minus confirmed match time; clamp at zero and round only
-the human-facing display. A displayed zero waits for the server's final result.
+the human-facing display. Bader approved rounding positive remaining time up to
+whole seconds on 2026-10-16: retain `00:01` while any time remains. See the
+[supplied-time helper contract](../technical/MATCH_TIMER_DISPLAY.md). A displayed
+zero waits for the server's final result.
 Freeze the display at the actual end: an early winner can finish with time left;
 a timeout draw shows `00:00`. Replay derives remaining time from its captured match
 time/limit at the current playback position. This corrects the earlier elapsed-only
@@ -282,10 +285,20 @@ Prepare all five confirmed characters: **Walter White (the cook), Jesse (Season
 Do not turn the whole roster into generic hazmat-suit portraits. Use
 [Bader's confirmed appearances](ASSETS.md#characters--bader) for character
 samples and prompts; obtain any missing description from his existing notes.
-Actual reference images remain Open. Follow the
+A [candidate reference and Walter sample](WALTER_SAMPLE_REVIEW.md) are prepared;
+the separate [Walter v2 gait candidate](WALTER_V2_REVIEW.md) keeps that reference
+identity and remains subject to the same review gate.
+Shared reference acceptance remains Open. Follow the
 [Approved shared art-sourcing/sample workflow](ASSETS.md#approved-shared-art-sourcing-and-sample-review). The
-approved export contract uses four logical directions, one idle frame and two
-walking frames per direction; review samples before full production.
+approved export contract uses four logical directions, one idle frame and six
+walking frames per direction following
+[Bader's 2026-10-15 revision](ASSETS.md#approved-six-frame-walk-revision).
+Existing v1/v2 samples are historical two-frame comparisons. The separate
+[Walter v3 six-frame candidate](WALTER_V3_REVIEW.md) has prepared exports/preview
+evidence; natural-walk polish and shared review remain required before full production.
+The separate [Walter v4](WALTER_V4_REVIEW.md) changes only three contact cells;
+new component checks preserve the contract, while contour/support-foot findings
+and independent/team acceptance remain open. No new style reference is selected.
 [ASSETS.md section 8](ASSETS.md#8-approved-character-selection) records the
 approved automatic free-character assignment, optional lobby/countdown selection,
 no room duplicates, and lock at match start. Implementation/checks remain pending.
@@ -341,7 +354,7 @@ pending. RV display placement/export remain open.
 ### Approved typography and font delivery
 
 **Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Not started; font files/loading/shaping/browser checks pending.
+**Implementation status:** Reviewed source/runtime fonts and combined Walter/arena integration are recorded in [FONT_ASSETS.md](FONT_ASSETS.md) and [FONT_INTEGRATION.md](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16). Live/replay typography, final HUD packing, team review and performance acceptance remain pending.
 
 **Approved decision:** Use readable body fonts for essential information, a stencil
 face for large fixed headings, and one segmented face for the timer. Keep all
@@ -378,7 +391,7 @@ OFL 1.1 and its [CSS](https://github.com/keshikan/DSEG/blob/master/css/dseg.css)
 identifies the selected Classic Regular face and WOFF2 format. During preparation,
 record exact revisions/releases, original files, exported-file hashes, and each
 bundled copyright/license in ASSETS.md. Do not use DSEG's older differently
-licensed releases. No files have been selected/downloaded or integrated here.
+licensed releases. That describes the 2026-10-11 source-evidence check; later prepared files and exact pins are recorded in [FONT_ASSETS.md](FONT_ASSETS.md), with component integration evidence above.
 
 **Reason/impact:** The logo/headings and gauge retain the industrial/digital
 direction while ordinary text has one readable shared stack for Latin/Arabic.
@@ -397,7 +410,7 @@ Arabic chat/diacritics, numbers/codes, and timer values from `05:00` to `00:00`.
 Verify joined Arabic glyphs, correct text direction, no clipping or hidden hazards,
 stable timer/card geometry, slow/failed font fallback, usable input throughout,
 same-origin font delivery, licenses, and live/replay consistency. Record loaded
-bytes and layout/paint/frame work. No font/browser checks have run.
+bytes and layout/paint/frame work. The initial decision had no font/browser checks; dated component results and remaining gaps are in [FONT_INTEGRATION.md](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16).
 
 ## 7. Rel3c and DOM presentation contract
 
@@ -507,8 +520,12 @@ generation request; a generator cannot infer either from a filename alone.
 > lighting, consistent sprite scale/origin, and transparent background. Preserve
 > the character's agreed clothing and readable silhouette. Generate only the
 > requested sample pose/state. For the full set, prepare four logical directions
-> with one idle and two walking frames per direction in the approved 48 × 64 px
+> with one idle and six walking frames per direction in the approved 48 × 64 px
 > fixed boxes and ASSETS.md sheet order, with a shared foot anchor at 24 / 56 px.
+> The six walk poses form one continuous loop with opposing contact, passing,
+> and transition phases; preserve consistent head/torso proportions and ground
+> registration through the last-to-first transition. Do not repeat two poses
+> across six columns. Follow ASSETS.md for the current sheet sizes and timing.
 > No generic replacement hazmat outfit, baked nickname/player number, photo texture,
 > blurry edges, random frame arrangement, or extra characters.
 

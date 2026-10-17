@@ -1,0 +1,103 @@
+{
+  "idle.png": {
+    "size": [
+      48,
+      256
+    ],
+    "alpha": "binary transparent/opaque",
+    "colors": 31,
+    "frameBounds": [
+      [
+        12,
+        9,
+        36,
+        56
+      ],
+      [
+        12,
+        11,
+        36,
+        56
+      ],
+      [
+        12,
+        9,
+        37,
+        56
+      ],
+      [
+        12,
+        9,
+        37,
+        56
+      ]
+    ],
+    "sha256": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f"
+  },
+  "walk.png": {
+    "size": [
+      96,
+      256
+    ],
+    "alpha": "binary transparent/opaque",
+    "colors": 32,
+    "frameBounds": [
+      [
+        12,
+        9,
+        36,
+        56
+      ],
+      [
+        11,
+        8,
+        38,
+        56
+      ],
+      [
+        12,
+        11,
+        36,
+        56
+      ],
+      [
+        11,
+        11,
+        37,
+        56
+      ],
+      [
+        12,
+        9,
+        37,
+        56
+      ],
+      [
+        10,
+        9,
+        38,
+        56
+      ],
+      [
+        12,
+        9,
+        37,
+        56
+      ],
+      [
+        11,
+        9,
+        38,
+        56
+      ]
+    ],
+    "sha256": "e11fadc2908840c7fe797bd428f256b0c683d9e44e8d5c8c30dd48b0a9773d2b"
+  },
+  "walkChangedPixelsByRow": [
+    632,
+    518,
+    606,
+    562
+  ],
+  "status": "export checks passed; visual gait/reference/mixed-asset approval still pending"
+}

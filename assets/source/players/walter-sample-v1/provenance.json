@@ -1,0 +1,60 @@
+{
+  "status": "candidate for team review; not the accepted shared reference",
+  "owner": "Bader",
+  "reviewers": [
+    "Qasim",
+    "Hussain"
+  ],
+  "date": "2026-10-15",
+  "tool": "built-in image_gen.imagegen",
+  "mode": "built-in tool, not CLI/API fallback",
+  "modelVersion": "not exposed by tool",
+  "seed": "not exposed by tool",
+  "externalAssetLicense": "No downloaded art pack or third-party image file used; generated candidate, no CC0/public-domain claim.",
+  "calls": [
+    {
+      "output": "assets/source/reference/industrial-neopixel-candidate-v1/reference.png",
+      "prompt": "assets/source/reference/industrial-neopixel-candidate-v1/prompt.txt",
+      "referenceInputs": [],
+      "transparent_background": false,
+      "toolOutputId": "exec-b02bb816-8193-4f23-af0c-c33625a87f33",
+      "sha256": "616acd0caa0786858d1c8fbd3369efbd1f9fb6f2af45f4c8b7da82836baaf0db"
+    },
+    {
+      "output": "assets/source/players/walter-sample-v1/atlas-original.png",
+      "prompt": "assets/source/players/walter-sample-v1/prompt.txt",
+      "referenceInputs": [
+        "assets/source/reference/industrial-neopixel-candidate-v1/reference.png"
+      ],
+      "transparent_background": true,
+      "toolOutputId": "exec-35eec31f-9bf4-4fa4-b24b-16ade2b5afd6",
+      "sha256": "36526484d98b729cb48b2a231ecd5b35b62ae7b115155978aa7cc9069d1cea73"
+    },
+    {
+      "output": "assets/source/players/walter-sample-v1/atlas-gait-revision.png",
+      "prompt": "assets/source/players/walter-sample-v1/gait-revision.txt",
+      "referenceInputs": [
+        "assets/source/players/walter-sample-v1/atlas-original.png"
+      ],
+      "transparent_background": true,
+      "toolOutputId": "exec-76432686-0f81-4448-ada3-827bc5e2df6b",
+      "sha256": "3480d78300f93fb21ecc90314616b76c83d90ae9f01fd2c25fa8ddd139f6ee30"
+    }
+  ],
+  "preparation": {
+    "script": "scripts/art/export-walter-sample.py",
+    "check": "scripts/art/check-walter-sample.py",
+    "python": "3.13.5",
+    "Pillow": "11.3.0",
+    "runtimeDependenciesAdded": false,
+    "originalsPreserved": true,
+    "runtimeDirectory": "public/assets/review/walter-sample-v1"
+  },
+  "reviewFindings": [
+    "Source atlas has irregular framing, fixed offline by silhouette extraction and shared-scale registration.",
+    "Last two generated stride poses too similar; candidate cycle uses generated contact/idle plus passing pose.",
+    "Up-facing source has one-design-pixel top/width variation between poses.",
+    "Palette follows yellow/steel/skin direction with a common 32-color export; exact color/outline/style acceptance still requires mixed-asset review.",
+    "No portrait or other four character sheets produced."
+  ]
+}

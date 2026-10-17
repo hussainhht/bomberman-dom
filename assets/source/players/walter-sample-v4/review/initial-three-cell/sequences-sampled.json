@@ -1,0 +1,30 @@
+{
+  "assessment": "Native 0.8x down5/6/1 after three-cell corrections, before rejected down6 attempt; only these raw crops and the full crowd contact sheet archived here. Full final native cycles are in ../native.",
+  "case": {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 5,
+        "at": 670,
+        "file": "down-frame5.png",
+        "originalFile": "1024-v4-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 784,
+        "file": "down-frame6.png",
+        "originalFile": "1024-v4-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 918,
+        "file": "down-frame1.png",
+        "originalFile": "1024-v4-crowd-down-7-1.png"
+      }
+    ]
+  }
+}

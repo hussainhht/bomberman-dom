@@ -1,0 +1,180 @@
+{
+  "candidate": "walter-v2",
+  "method": "generated opposite poses; alpha>=128 largest component; uniform nearest-neighbor reduction; v1 palette; rigid registration; no drawing, reflection or anisotropic stretching",
+  "alphaThreshold": 128,
+  "aSource": "assets/source/players/walter-sample-v2/attempt-4-reverse.png",
+  "aSourceSha256": "39d894f83f18d4a29d77548364ecc896dd481c8a523e7e3fe27307ee741b8982",
+  "paletteSource": "public/assets/review/walter-sample-v1/walk.png",
+  "paletteSourceSha256": "e11fadc2908840c7fe797bd428f256b0c683d9e44e8d5c8c30dd48b0a9773d2b",
+  "idlePreservedSha256": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+  "sources": {
+    "assets/source/players/walter-sample-v2/up-reverse.png": "ce3eee34c1abeaf33a9c8f5d2cdbf09228dec60ce81ba5fd0581bdc5c73139ee",
+    "assets/source/players/walter-sample-v2/right-reverse.png": "fe4a5e937d4ef38cf09e371d7b6be724743ada4ad7c00af634d03d0de078e4d1",
+    "assets/source/players/walter-sample-v2/down-reverse.png": "d244124b552b799110e491ace2191e64a8cd07db154421c71ae5833f97ae439f",
+    "assets/source/players/walter-sample-v2/left-reverse.png": "3f4269876ea519c986c22cecfc2e9e12266aea5342f61540211336cbd23c7f08"
+  },
+  "frames": [
+    {
+      "direction": "up",
+      "aSource": "assets/source/players/walter-sample-v2/attempt-4-reverse.png",
+      "aSourceBox": [
+        321,
+        41,
+        625,
+        434
+      ],
+      "aUniformScale": 0.12090680100755667,
+      "bSource": "assets/source/players/walter-sample-v2/up-reverse.png",
+      "sourceBox": [
+        83,
+        73,
+        984,
+        1431
+      ],
+      "uniformScale": 0.035346097201767304,
+      "preparedSize": [
+        32,
+        48
+      ],
+      "headTranslationX": -2,
+      "headTranslationY": 0,
+      "aBounds": [
+        6,
+        8,
+        43,
+        56
+      ],
+      "bBounds": [
+        6,
+        8,
+        38,
+        56
+      ],
+      "aHeadCenterX": 25.5,
+      "bHeadCenterX": 25.0
+    },
+    {
+      "direction": "right",
+      "aSource": "assets/source/players/walter-sample-v2/attempt-4-reverse.png",
+      "aSourceBox": [
+        317,
+        840,
+        631,
+        1220
+      ],
+      "aUniformScale": 0.12090680100755667,
+      "bSource": "assets/source/players/walter-sample-v2/right-reverse.png",
+      "sourceBox": [
+        106,
+        29,
+        1031,
+        1388
+      ],
+      "uniformScale": 0.034594594594594595,
+      "preparedSize": [
+        32,
+        47
+      ],
+      "headTranslationX": 0,
+      "headTranslationY": 1,
+      "aBounds": [
+        5,
+        10,
+        43,
+        56
+      ],
+      "bBounds": [
+        8,
+        10,
+        40,
+        57
+      ],
+      "aHeadCenterX": 24.5,
+      "bHeadCenterX": 25.0
+    },
+    {
+      "direction": "down",
+      "aSource": "assets/source/players/walter-sample-v2/attempt-4-reverse.png",
+      "aSourceBox": [
+        289,
+        446,
+        592,
+        829
+      ],
+      "aUniformScale": 0.12090680100755667,
+      "bSource": "assets/source/players/walter-sample-v2/down-reverse.png",
+      "sourceBox": [
+        145,
+        56,
+        992,
+        1428
+      ],
+      "uniformScale": 0.03498542274052478,
+      "preparedSize": [
+        30,
+        48
+      ],
+      "headTranslationX": 1,
+      "headTranslationY": 2,
+      "aBounds": [
+        6,
+        10,
+        43,
+        56
+      ],
+      "bBounds": [
+        10,
+        10,
+        40,
+        58
+      ],
+      "aHeadCenterX": 22.5,
+      "bHeadCenterX": 22.5
+    },
+    {
+      "direction": "left",
+      "aSource": "assets/source/players/walter-sample-v2/attempt-4-reverse.png",
+      "aSourceBox": [
+        303,
+        1222,
+        594,
+        1619
+      ],
+      "aUniformScale": 0.12090680100755667,
+      "bSource": "assets/source/players/walter-sample-v2/left-reverse.png",
+      "sourceBox": [
+        123,
+        41,
+        1025,
+        1440
+      ],
+      "uniformScale": 0.034310221586847746,
+      "preparedSize": [
+        31,
+        48
+      ],
+      "headTranslationX": 1,
+      "headTranslationY": 0,
+      "aBounds": [
+        9,
+        8,
+        44,
+        56
+      ],
+      "bBounds": [
+        10,
+        8,
+        41,
+        56
+      ],
+      "aHeadCenterX": 24.0,
+      "bHeadCenterX": 24.0
+    }
+  ],
+  "outputs": {
+    "idle.png": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+    "walk.png": "e9cf680ee2eb8012ab8b279e4990ec71b80dc399c56c051c2c625ed80497ec5d",
+    "sprite.json": "c0c766adfb91c83895b73696639b947ce458e2e5c0b7308440432c351790d34b"
+  },
+  "acceptance": "Format checks are separate from visual gait and team acceptance."
+}
