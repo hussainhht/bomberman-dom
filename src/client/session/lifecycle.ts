@@ -11,6 +11,7 @@ import type { InputController } from "../input/controller.js";
 import type { LocalMovementPredictor, RemotePlayerInterpolator } from "../arena/movement-sync.js";
 import type { AuthoritativeMatchConsumer } from "../arena/match-consumer.js";
 import type { CommonMessage } from "../../shared/protocol/common.js";
+import { createRequestIdAllocator, type RequestIdAllocator } from "../input/boundary.js";
 
 export type ScreenId =
   | "entry"
@@ -20,12 +21,32 @@ export type ScreenId =
   | "results"
   | "replay";
 
+export interface RoomPlayerSummary {
+  id: string;
+  nickname: string;
+  characterId: string;
+  appearance: "walter" | "jesse" | "hank" | "gus";
+  isHost: boolean;
+}
+
+export interface ChatMessageSummary {
+  id: string;
+  senderPlayerId: string;
+  senderNickname: string;
+  text: string;
+  timestampMs: number;
+}
+
 export interface ClientSessionState {
   screen: ScreenId;
   connectionStatus: ConnectionStatus;
   playerId: string | null;
   nickname: string | null;
   roomId: string | null;
+  roomCode: string | null;
+  players: RoomPlayerSummary[];
+  countdownRemainingMs: number | null;
+  chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
   error: string | null;
@@ -58,6 +79,7 @@ export class ClientSessionController {
   private movementPredictor?: LocalMovementPredictor | undefined;
   private remoteInterpolator?: RemotePlayerInterpolator | undefined;
   private matchConsumer?: AuthoritativeMatchConsumer | undefined;
+  private requestIdAllocator: RequestIdAllocator = createRequestIdAllocator();
 
   private onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
   private onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
@@ -72,6 +94,10 @@ export class ClientSessionController {
     playerId: null,
     nickname: null,
     roomId: null,
+    roomCode: null,
+    players: [],
+    countdownRemainingMs: null,
+    chatMessages: [],
     matchId: null,
     isHost: false,
     error: null,
@@ -127,7 +153,105 @@ export class ClientSessionController {
       payload?: any;
     };
 
-    if (raw.type === "game:start" && raw.matchId && typeof raw.seq === "number") {
+    if (raw.type === "request:result") {
+      const payload = raw.payload as { status?: string; code?: string; reason?: string; data?: any } | undefined;
+      if (payload?.status === "accepted") {
+        if (payload.data?.playerId) {
+          this.setIdentity(payload.data.playerId, payload.data.nickname ?? this.state.nickname ?? "");
+        }
+        if (payload.data?.roomId) {
+          const isHost = Boolean(payload.data.isHost);
+          const roomCode = typeof payload.data.roomCode === "string" ? payload.data.roomCode : this.state.roomCode;
+          this.updateState({
+            roomId: payload.data.roomId,
+            roomCode,
+            isHost,
+            error: null,
+          });
+          if (this.state.screen === "entry") {
+            this.transitionScreen("waiting", { roomId: payload.data.roomId, isHost });
+          }
+        }
+      } else if (payload?.status === "rejected") {
+        this.setError(payload.reason ?? payload.code ?? "Request rejected");
+      }
+    } else if (raw.type === "room:update") {
+      const payload = raw.payload as {
+        roomId?: string;
+        roomCode?: string;
+        phase?: "waiting" | "countdown";
+        countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
+        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>;
+      } | undefined;
+
+      if (payload) {
+        const roomId = payload.roomId ?? this.state.roomId;
+        const roomCode = payload.roomCode ?? this.state.roomCode;
+        const phase = payload.phase ?? "waiting";
+        const appearances: Array<"walter" | "jesse" | "hank" | "gus"> = ["walter", "jesse", "hank", "gus"];
+        const players: RoomPlayerSummary[] = (payload.players ?? []).map((p, idx) => {
+          const charId = p.characterId ?? "walter_white";
+          let appearance: "walter" | "jesse" | "hank" | "gus" = appearances[idx % 4]!;
+          if (charId.includes("jesse")) appearance = "jesse";
+          else if (charId.includes("hank")) appearance = "hank";
+          else if (charId.includes("gus")) appearance = "gus";
+          else if (charId.includes("walter")) appearance = "walter";
+          return {
+            id: p.id,
+            nickname: p.nickname,
+            characterId: charId,
+            appearance,
+            isHost: Boolean(p.isHost),
+          };
+        });
+
+        const countdownRemainingMs = typeof payload.countdown?.remainingMs === "number"
+          ? payload.countdown.remainingMs
+          : null;
+
+        const isLocalHost = this.state.playerId
+          ? players.some(p => p.id === this.state.playerId && p.isHost)
+          : this.state.isHost;
+
+        this.updateState({
+          roomId,
+          roomCode,
+          players,
+          countdownRemainingMs,
+          isHost: isLocalHost,
+          error: null,
+        });
+
+        if (phase === "waiting" && (this.state.screen === "entry" || this.state.screen === "countdown")) {
+          this.transitionScreen("waiting", { roomId: roomId ?? undefined, isHost: isLocalHost });
+        } else if (phase === "countdown" && this.state.screen === "waiting") {
+          this.transitionScreen("countdown", { roomId: roomId ?? undefined, isHost: isLocalHost });
+        }
+      }
+    } else if (raw.type === "chat:message") {
+      const payload = raw.payload as {
+        messageId?: string;
+        senderPlayerId?: string;
+        senderNickname?: string;
+        text?: string;
+        timestampMs?: number;
+      } | undefined;
+
+      if (payload?.text) {
+        const item: ChatMessageSummary = {
+          id: payload.messageId ?? `chat_${Date.now()}`,
+          senderPlayerId: payload.senderPlayerId ?? "unknown",
+          senderNickname: payload.senderNickname ?? "Player",
+          text: payload.text,
+          timestampMs: payload.timestampMs ?? Date.now(),
+        };
+        const nextMessages = [...this.state.chatMessages, item];
+        if (nextMessages.length > 100) {
+          nextMessages.splice(0, nextMessages.length - 100);
+        }
+        this.updateState({ chatMessages: nextMessages });
+      }
+    } else if (raw.type === "game:start" && raw.matchId && typeof raw.seq === "number") {
       this.matchConsumer?.applyGameStart(
         raw.matchId,
         raw.seq,
@@ -256,10 +380,123 @@ export class ClientSessionController {
     this.updateState({
       screen: "entry",
       roomId: null,
+      roomCode: null,
       matchId: null,
       isHost: false,
+      players: [],
+      countdownRemainingMs: null,
       error: null,
     });
+  }
+
+  /**
+   * Sends player:join for quick play matchmaking.
+   */
+  joinQuickPlay(nickname: string): boolean {
+    const trimmed = nickname.trim();
+    if (trimmed.length < 1 || trimmed.length > 16) {
+      this.setError("Nickname must be between 1 and 16 characters");
+      return false;
+    }
+    const requestId = this.requestIdAllocator.next();
+    const message: CommonMessage = {
+      protocolVersion: 1,
+      type: "player:join",
+      requestId,
+      payload: {
+        nickname: trimmed,
+        mode: "quick_play",
+      },
+    };
+    const res = this.connection.send(message);
+    if (!res.ok) {
+      this.setError(`Failed to join: ${res.kind}`);
+      return false;
+    }
+    this.updateState({ nickname: trimmed, error: null });
+    return true;
+  }
+
+  /**
+   * Sends player:join with a specific 6-letter room code.
+   */
+  joinByCode(nickname: string, roomCode: string): boolean {
+    const trimmedNick = nickname.trim();
+    const trimmedCode = roomCode.trim().toUpperCase();
+    if (trimmedNick.length < 1 || trimmedNick.length > 16) {
+      this.setError("Nickname must be between 1 and 16 characters");
+      return false;
+    }
+    if (trimmedCode.length !== 6) {
+      this.setError("Room code must be exactly 6 characters");
+      return false;
+    }
+    const requestId = this.requestIdAllocator.next();
+    const message: CommonMessage = {
+      protocolVersion: 1,
+      type: "player:join",
+      requestId,
+      payload: {
+        nickname: trimmedNick,
+        mode: "code",
+        roomCode: trimmedCode,
+      },
+    };
+    const res = this.connection.send(message);
+    if (!res.ok) {
+      this.setError(`Failed to join: ${res.kind}`);
+      return false;
+    }
+    this.updateState({ nickname: trimmedNick, error: null });
+    return true;
+  }
+
+  /**
+   * Sends chat:send to the current room.
+   */
+  sendChatMessage(text: string): boolean {
+    const trimmed = text.trim();
+    if (trimmed.length < 1 || trimmed.length > 200) {
+      return false;
+    }
+    const roomId = this.state.roomId;
+    if (!roomId) {
+      this.setError("Cannot send chat outside a room");
+      return false;
+    }
+    const requestId = this.requestIdAllocator.next();
+    const message: CommonMessage = {
+      protocolVersion: 1,
+      type: "chat:send",
+      requestId,
+      roomId,
+      payload: {
+        text: trimmed,
+      },
+    };
+    const res = this.connection.send(message);
+    if (!res.ok) {
+      this.setError(`Failed to send chat: ${res.kind}`);
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Leaves current room and transitions to entry.
+   */
+  leaveRoom(): void {
+    if (this.state.roomId) {
+      const requestId = this.requestIdAllocator.next();
+      this.connection.send({
+        protocolVersion: 1,
+        type: "player:leave",
+        requestId,
+        roomId: this.state.roomId,
+        payload: {},
+      });
+    }
+    this.leaveMatch();
   }
 
   /**
