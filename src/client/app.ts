@@ -198,7 +198,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         playAgain: () => {
           context.actions.setRematchStatus({ status: "pending" });
           const nick = sessionController.getState().nickname ?? "Player";
-          sessionController.joinQuickPlay(nick);
+          sessionController.joinRematch(nick);
         },
         openReplay: () => context.actions.openReplay(),
         closeReplay: () => context.actions.closeReplay(),

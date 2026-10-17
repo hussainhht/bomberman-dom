@@ -102,7 +102,18 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.isHost = session.isHost;
     draft.players = (session.players ?? []).map((p: any) => ({ ...p }));
     draft.chatMessages = (session.chatMessages ?? []).map((m: any) => ({ ...m }));
-    if (session.error !== undefined) draft.error = session.error;
+    if (session.error !== undefined) {
+      draft.error = session.error;
+      if (session.error && draft.postMatch.rematchStatus === "pending") {
+        draft.postMatch.rematchStatus = "failed";
+        draft.postMatch.rematchError = session.error;
+      }
+    }
+    if (session.screen !== "results") {
+      draft.postMatch.rematchStatus = "idle";
+      draft.postMatch.rematchError = null;
+      draft.postMatch.replayActive = false;
+    }
 
     if (session.countdownRemainingMs != null) {
       draft.phase = "countdown";

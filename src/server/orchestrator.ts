@@ -48,6 +48,9 @@ export interface ServerRoom {
   pendingBombRequests: Map<string, { socket: WebSocket; requestId: string }>;
   chatCounter: number;
   expiryTimer?: NodeJS.Timeout | undefined;
+  rematchRoomId?: string | undefined;
+  rematchEligiblePlayerIds?: string[] | undefined;
+  rematchReservedUntilMs?: number | undefined;
 }
 
 export interface OrchestratorOptions {
@@ -198,8 +201,8 @@ export class GameOrchestrator {
     const payload = msg.payload as Record<string, unknown>;
     const rawNickname = typeof payload.nickname === "string" ? payload.nickname.trim() : "";
     const mode = payload.mode;
-    if (mode !== "quick_play" && mode !== "create_lobby" && mode !== "code") {
-      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Choose Quick play, Create lobby, or Join by code." });
+    if (mode !== "quick_play" && mode !== "create_lobby" && mode !== "code" && mode !== "rematch") {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Choose Quick play, Create lobby, Join by code, or Rematch." });
       return;
     }
 
@@ -215,7 +218,66 @@ export class GameOrchestrator {
     // Select or create room
     let room: ServerRoom | undefined;
 
-    if (mode === "code") {
+    const currentRoom = client.roomId ? this.rooms.get(client.roomId) : undefined;
+    const isRematch = mode === "rematch" || (currentRoom !== undefined && currentRoom.phase === "results");
+
+    if (isRematch) {
+      if (!currentRoom || currentRoom.phase !== "results") {
+        this.sendResult(client.socket, requestId, {
+          status: "rejected",
+          code: "REMATCH_UNAVAILABLE",
+          message: "No completed match to rematch.",
+        });
+        return;
+      }
+
+      if (currentRoom.rematchEligiblePlayerIds && !currentRoom.rematchEligiblePlayerIds.includes(client.playerId ?? "")) {
+        this.sendResult(client.socket, requestId, {
+          status: "rejected",
+          code: "REMATCH_INELIGIBLE",
+          message: "You are not eligible for this rematch lobby.",
+        });
+        return;
+      }
+
+      if (currentRoom.rematchRoomId) {
+        const existingRematch = this.rooms.get(currentRoom.rematchRoomId);
+        if (existingRematch) {
+          if (existingRematch.phase === "playing" || existingRematch.phase === "results") {
+            this.sendResult(client.socket, requestId, {
+              status: "rejected",
+              code: "REMATCH_ALREADY_STARTED",
+              message: "The rematch has already started.",
+            });
+            return;
+          }
+          if (existingRematch.players.length >= 4) {
+            this.sendResult(client.socket, requestId, {
+              status: "rejected",
+              code: "ROOM_FULL",
+              message: "Rematch lobby is already full.",
+            });
+            return;
+          }
+          room = existingRematch;
+        } else if (Date.now() < (currentRoom.rematchReservedUntilMs ?? 0)) {
+          room = this.createRematchRoom(currentRoom);
+        } else {
+          this.sendResult(client.socket, requestId, {
+            status: "rejected",
+            code: "REMATCH_EXPIRED",
+            message: "Rematch lobby has expired.",
+          });
+          return;
+        }
+      } else {
+        room = this.createRematchRoom(currentRoom);
+      }
+
+      // Remove client from finished room before entering rematch room
+      this.handleClientDeparture(client);
+      client.roomId = null;
+    } else if (mode === "code") {
       const code = typeof payload.code === "string" ? payload.code.trim().toUpperCase() : "";
       if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
         this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_CODE", message: "Enter six letters, excluding I and O." });
@@ -230,13 +292,36 @@ export class GameOrchestrator {
         });
         return;
       }
-      room = this.rooms.get(roomId)!;
+      const candidateRoom = this.rooms.get(roomId)!;
+      const isRematchActive = typeof candidateRoom.rematchReservedUntilMs === "number" && Date.now() < candidateRoom.rematchReservedUntilMs;
+      const isEligibleParticipant = candidateRoom.rematchEligiblePlayerIds?.includes(client.playerId ?? "") ?? false;
+      if (isRematchActive && !isEligibleParticipant) {
+        const reservedSeats = candidateRoom.rematchEligiblePlayerIds
+          ? candidateRoom.rematchEligiblePlayerIds.filter(id => !candidateRoom.players.some(p => p.id === id)).length
+          : 0;
+        if (candidateRoom.players.length + reservedSeats >= 4) {
+          this.sendResult(client.socket, requestId, {
+            status: "rejected",
+            code: "ROOM_RESERVED",
+            message: "Room is currently reserved for rematch participants.",
+          });
+          return;
+        }
+      }
+      room = candidateRoom;
     } else if (mode === "quick_play") {
-      // Find oldest waiting or countdown room with space
+      // Find oldest waiting or countdown room with space, respecting rematch reservations
       for (const r of this.rooms.values()) {
-        if (r.visibility === "public" && (r.phase === "waiting" || r.phase === "countdown") && r.players.length < 4) {
-          room = r;
-          break;
+        if (r.visibility === "public" && (r.phase === "waiting" || r.phase === "countdown")) {
+          const isRematchActive = typeof r.rematchReservedUntilMs === "number" && Date.now() < r.rematchReservedUntilMs;
+          const reservedSeats = isRematchActive && r.rematchEligiblePlayerIds
+            ? r.rematchEligiblePlayerIds.filter(id => !r.players.some(p => p.id === id)).length
+            : 0;
+          const availableCapacity = 4 - r.players.length - reservedSeats;
+          if (availableCapacity > 0) {
+            room = r;
+            break;
+          }
         }
       }
     }
@@ -268,6 +353,15 @@ export class GameOrchestrator {
       };
       this.rooms.set(roomId, room);
       this.roomByCode.set(code, roomId);
+    }
+
+    if (room.phase === "playing" || room.phase === "results") {
+      this.sendResult(client.socket, requestId, {
+        status: "rejected",
+        code: mode === "rematch" ? "REMATCH_ALREADY_STARTED" : "MATCH_ALREADY_STARTED",
+        message: "Match has already started.",
+      });
+      return;
     }
 
     if (room.players.length >= 4) {
@@ -328,6 +422,37 @@ export class GameOrchestrator {
 
     // Broadcast room:update to all room members
     this.publishRoomUpdate(room);
+  }
+
+  private createRematchRoom(finishedRoom: ServerRoom): ServerRoom {
+    const roomId = `room_${randomUUID()}`;
+    let code = "";
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const candidate = generateRoomCode();
+      if (!this.roomByCode.has(candidate)) {
+        code = candidate;
+        break;
+      }
+    }
+    const newRoom: ServerRoom = {
+      id: roomId,
+      code: code || generateRoomCode(),
+      visibility: finishedRoom.visibility,
+      phase: "waiting",
+      revision: 0,
+      players: [],
+      matchTick: 0,
+      matchSeq: 0,
+      queuedInputs: [],
+      pendingBombRequests: new Map(),
+      chatCounter: 0,
+      rematchEligiblePlayerIds: finishedRoom.rematchEligiblePlayerIds ? [...finishedRoom.rematchEligiblePlayerIds] : undefined,
+      rematchReservedUntilMs: finishedRoom.rematchReservedUntilMs,
+    };
+    finishedRoom.rematchRoomId = roomId;
+    this.rooms.set(roomId, newRoom);
+    this.roomByCode.set(newRoom.code, roomId);
+    return newRoom;
   }
 
   private publishRoomUpdate(room: ServerRoom): void {
@@ -549,6 +674,8 @@ export class GameOrchestrator {
           room.matchTimer = undefined;
         }
         room.phase = "results";
+        room.rematchEligiblePlayerIds = room.players.map((p) => p.id);
+        room.rematchReservedUntilMs = Date.now() + 60_000;
         room.expiryTimer = setTimeout(() => {
           this.expireFinishedRoom(room);
         }, this.finishedRoomExpiryMs);

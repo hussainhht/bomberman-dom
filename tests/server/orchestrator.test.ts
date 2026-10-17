@@ -330,3 +330,125 @@ test("orchestrator: finished room expires after deadline and cleans up server st
   assert.equal(chatFail.payload.status, "rejected");
   assert.equal(chatFail.payload.code, "NOT_IN_ROOM");
 });
+
+test("orchestrator: rematch transfers eligible participants to a shared rematch room with fresh code and preserved player UUID", async (t) => {
+  const { connectClient, application } = await createServerFixture(t, {
+    countdownDurationMs: 50,
+    finishedRoomExpiryMs: 5000,
+  });
+  const client1 = await connectClient();
+  const client2 = await connectClient();
+
+  // 1. Initial join
+  client1.send(JSON.stringify({
+    protocolVersion: 1,
+    type: "player:join",
+    requestId: "req_p1",
+    payload: { nickname: "Walter", mode: "quick_play" },
+  }));
+  const p1Join = await waitForMessage(client1, (m) => m.type === "request:result" && m.requestId === "req_p1");
+  const origP1Id = p1Join.payload.data.playerId;
+  const origRoomId = p1Join.payload.data.roomId;
+
+  client2.send(JSON.stringify({
+    protocolVersion: 1,
+    type: "player:join",
+    requestId: "req_p2",
+    payload: { nickname: "Jesse", mode: "quick_play" },
+  }));
+  const p2Join = await waitForMessage(client2, (m) => m.type === "request:result" && m.requestId === "req_p2");
+  const origP2Id = p2Join.payload.data.playerId;
+
+  // Wait for match to start
+  await waitForMessage(client1, (m) => m.type === "game:start");
+  await waitForMessage(client2, (m) => m.type === "game:start");
+
+  // Detonate a bomb on Jesse or simulate forfeiture by dropping Jesse
+  // Let's end the match cleanly by sending departure from Jesse
+  client2.send(JSON.stringify({
+    protocolVersion: 1,
+    type: "player:leave",
+    requestId: "req_p2_leave",
+    payload: {},
+  }));
+
+  // Wait for game:end
+  const gameEnd = await waitForMessage(client1, (m) => m.type === "game:end");
+  assert.ok(gameEnd.payload.state.outcome);
+
+  // 2. Walter (client 1) requests rematch
+  const rematch1Promise = waitForMessage(client1, (m) => m.type === "request:result" && m.requestId === "req_rematch_1");
+  client1.send(JSON.stringify({
+    protocolVersion: 1,
+    type: "player:join",
+    requestId: "req_rematch_1",
+    payload: { nickname: "Walter", mode: "rematch" },
+  }));
+
+  const rematch1 = await rematch1Promise;
+  assert.equal(rematch1.payload.status, "accepted");
+  assert.equal(rematch1.payload.data.playerId, origP1Id, "Player UUID must be preserved on same connection");
+  assert.notEqual(rematch1.payload.data.roomId, origRoomId, "Must create fresh rematch room");
+  const rematchRoomId = rematch1.payload.data.roomId;
+  const rematchCode = rematch1.payload.data.roomCode;
+  assert.ok(rematchCode);
+
+  // 3. Jesse (client 2) also requests rematch (joining the same shared rematch room)
+  // Jesse re-joins the finished room or requests code join using the code
+  const rematch2Promise = waitForMessage(client2, (m) => m.type === "request:result" && m.requestId === "req_rematch_2");
+  client2.send(JSON.stringify({
+    protocolVersion: 1,
+    type: "player:join",
+    requestId: "req_rematch_2",
+    payload: { nickname: "Jesse", mode: "code", code: rematchCode },
+  }));
+
+  const rematch2 = await rematch2Promise;
+  assert.equal(rematch2.payload.status, "accepted");
+  assert.equal(rematch2.payload.data.roomId, rematchRoomId, "Jesse must be admitted to the same shared rematch room");
+
+  // 4. Verify that rematch countdown starts and both clients receive room:update with 2/4
+  const rematchCountdown = await waitForMessage(client1, (m) => m.type === "room:update" && m.payload.phase === "countdown");
+  assert.equal(rematchCountdown.payload.playerCount, 2);
+});
+
+test("orchestrator: rematch rejection when rematch match has already started", async (t) => {
+  const { connectClient } = await createServerFixture(t, {
+    countdownDurationMs: 40,
+    finishedRoomExpiryMs: 5000,
+  });
+  const client1 = await connectClient();
+  const client2 = await connectClient();
+  const client3 = await connectClient();
+
+  // Client 1 & 2 join and start match
+  client1.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "p1", payload: { nickname: "Walt", mode: "quick_play" } }));
+  await waitForMessage(client1, (m) => m.type === "request:result" && m.requestId === "p1");
+  client2.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "p2", payload: { nickname: "Jesse", mode: "quick_play" } }));
+  await waitForMessage(client2, (m) => m.type === "request:result" && m.requestId === "p2");
+
+  await waitForMessage(client1, (m) => m.type === "game:start");
+  await waitForMessage(client2, (m) => m.type === "game:start");
+
+  // Client 2 leaves to end match
+  client2.send(JSON.stringify({ protocolVersion: 1, type: "player:leave", requestId: "p2_leave", payload: {} }));
+  await waitForMessage(client1, (m) => m.type === "game:end");
+
+  // Client 1 initiates rematch
+  client1.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "rematch_p1", payload: { nickname: "Walt", mode: "rematch" } }));
+  const rem1 = await waitForMessage(client1, (m) => m.type === "request:result" && m.requestId === "rematch_p1");
+  const rematchCode = rem1.payload.data.roomCode;
+
+  // External client 3 joins rematch to trigger countdown
+  client3.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "p3", payload: { nickname: "Hank", mode: "code", code: rematchCode } }));
+  await waitForMessage(client3, (m) => m.type === "request:result" && m.requestId === "p3");
+
+  // Wait for rematch match to start
+  await waitForMessage(client1, (m) => m.type === "game:start");
+
+  // Late client 2 attempts to join the rematch that already started
+  client2.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "late_join", payload: { nickname: "Jesse", mode: "code", code: rematchCode } }));
+  const reject = await waitForMessage(client2, (m) => m.type === "request:result" && m.requestId === "late_join");
+  assert.equal(reject.payload.status, "rejected");
+  assert.equal(reject.payload.code, "MATCH_ALREADY_STARTED");
+});

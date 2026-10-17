@@ -199,7 +199,7 @@ export class ClientSessionController {
             isHost,
             error: null,
           });
-          if (this.state.screen === "entry") {
+          if (this.state.screen === "entry" || this.state.screen === "results") {
             this.transitionScreen("waiting", { roomId: payload.data.roomId, isHost });
           }
         }
@@ -272,9 +272,9 @@ export class ClientSessionController {
           this.clearCountdownTimer();
         }
 
-        if (phase === "waiting" && (this.state.screen === "entry" || this.state.screen === "countdown")) {
+        if (phase === "waiting" && (this.state.screen === "entry" || this.state.screen === "countdown" || this.state.screen === "results")) {
           this.transitionScreen("waiting", { roomId: roomId ?? undefined, isHost: isLocalHost });
-        } else if (phase === "countdown" && this.state.screen === "waiting") {
+        } else if (phase === "countdown" && (this.state.screen === "waiting" || this.state.screen === "results")) {
           this.transitionScreen("countdown", { roomId: roomId ?? undefined, isHost: isLocalHost });
         }
       }
@@ -451,11 +451,18 @@ export class ClientSessionController {
     return this.joinLobby(nickname, "quick_play");
   }
 
+  /**
+   * Sends player:join for a shared rematch lobby.
+   */
+  joinRematch(nickname: string): boolean {
+    return this.joinLobby(nickname, "rematch");
+  }
+
   createLobby(nickname: string): boolean {
     return this.joinLobby(nickname, "create_lobby");
   }
 
-  private joinLobby(nickname: string, mode: "quick_play" | "create_lobby" | "code", code?: string): boolean {
+  private joinLobby(nickname: string, mode: "quick_play" | "create_lobby" | "code" | "rematch", code?: string): boolean {
     if (this.disposed || this.pendingJoinRequestId !== null) return false;
     const trimmed = nickname.trim();
     if (trimmed.length < 1 || trimmed.length > 16) {
