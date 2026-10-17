@@ -1,0 +1,4072 @@
+{
+  "browser": "158.0",
+  "build": "20261007201254",
+  "headless": true,
+  "reports": [
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 720,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 576,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "two",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": false,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": false,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 720,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 576,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 0.8,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 0,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 1,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": true,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 2,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "crowd": true,
+      "eliminated": false,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 3,
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "anchors": true,
+      "combat": [],
+      "crowd": true,
+      "eliminated": true,
+      "height": 1080,
+      "mode": "four",
+      "protected": false,
+      "reused": true,
+      "scale": 1.5,
+      "sideHeight": 624,
+      "stage": 4,
+      "width": 1920
+    }
+  ],
+  "compatibility": [
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": true
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": true
+    }
+  ],
+  "trustedInput": true,
+  "spaceIsolated": true,
+  "lifecycle": [
+    {
+      "after": 0,
+      "before": 0,
+      "final": 0,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 0,
+      "before": 0,
+      "final": 0,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 0,
+      "before": 0,
+      "final": 0,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 0,
+      "before": 0,
+      "final": 0,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 0,
+      "before": 0,
+      "final": 0,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    }
+  ]
+}

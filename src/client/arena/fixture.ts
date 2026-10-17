@@ -1,3 +1,4 @@
+import type { FixtureCombatEntity } from "./combat-fixture.js";
 import { cellCenter, type Point } from "./geometry.js";
 
 // Local display examples only: not wire schemas, map generation, or approved walls.
@@ -12,6 +13,22 @@ export interface FixtureObstacle extends Point {
   kind: "wall" | "block";
 }
 export type FixtureMode = "two" | "four";
+export interface FixtureUpgrades {
+  // Approved initial values and caps from GAME_RULES.md and STYLE_GUIDE.md:
+  // Bomb capacity: 1..5, placed: 0..capacity
+  // Flame range: 1..6 cells in cardinal directions
+  // Speed level: 0..4 (+15% per upgrade, max +60% over 3 tiles/s baseline)
+  bombCapacity: number;
+  placedBombs: number;
+  flameRange: number;
+  speedLevel: number;
+}
+export const DEFAULT_FIXTURE_UPGRADES: Readonly<FixtureUpgrades> = {
+  bombCapacity: 1,
+  placedBombs: 0,
+  flameRange: 1,
+  speedLevel: 0,
+};
 export interface FixturePlayer extends Point {
   id: string;
   kind: "player";
@@ -22,8 +39,12 @@ export interface FixturePlayer extends Point {
   // or a production name-packing policy. Player/frame anchors never move.
   nameOffset?: Point;
   lives: number;
+  // Supplied display flags; never inferred from local damage or a timer.
+  protected?: boolean;
+  eliminated?: boolean;
+  upgrades?: FixtureUpgrades | undefined;
 }
-export type FixtureEntity = FixtureObstacle | FixturePlayer;
+export type FixtureEntity = FixtureObstacle | FixturePlayer | FixtureCombatEntity;
 export interface FixtureScene {
   cells: FixtureCell[];
   entities: FixtureEntity[];
@@ -57,17 +78,17 @@ export function createFixture(mode: FixtureMode = "two"): FixtureScene {
 export function samplePlayers(updated: boolean, mode: FixtureMode = "two"): FixturePlayer[] {
   const players: FixturePlayer[] = [
     { id: "example-walter", kind: "player", name: "Heisenberg_Alpha", character: "Walter White",
-      appearance: "walter", lives: 3, x: updated ? 2.5 : 1.5, y: 1.5 },
+      appearance: "walter", lives: 3, x: updated ? 2.5 : 1.5, y: 1.5, upgrades: { ...DEFAULT_FIXTURE_UPGRADES } },
     { id: "example-jesse", kind: "player", name: "عبدالرحمن البحرين", character: "Jesse",
-      appearance: "jesse", lives: updated ? 2 : 3, x: updated ? 10.5 : 11.5, y: 9.5 },
+      appearance: "jesse", lives: updated ? 2 : 3, x: updated ? 10.5 : 11.5, y: 9.5, upgrades: { ...DEFAULT_FIXTURE_UPGRADES } },
   ];
   if (mode === "two") return players;
   players[1]!.name = "عبدالرحمن_بحريني";
   players.push(
     { id: "example-hank", kind: "player", name: "Desert_AgentHank", character: "Hank",
-      appearance: "hank", lives: 3, x: 11.5, y: 1.5 },
+      appearance: "hank", lives: 3, x: 11.5, y: 1.5, upgrades: { ...DEFAULT_FIXTURE_UPGRADES } },
     { id: "example-gus", kind: "player", name: "غوستافو آل فرينغ", character: "Gus Fring",
-      appearance: "gus", lives: 3, x: 1.5, y: 9.5 },
+      appearance: "gus", lives: 3, x: 1.5, y: 9.5, upgrades: { ...DEFAULT_FIXTURE_UPGRADES } },
   );
   if (updated) {
     // Four adjacent centers include a depth tie and deliberately crowded heads.

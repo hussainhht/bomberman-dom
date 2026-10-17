@@ -4,6 +4,9 @@ export const ARENA = { width: 992, height: 624, originX: 464, originY: 120 } as 
 export const FRAMES = {
   floor: { width: 64, height: 32, anchorX: 32, anchorY: 16 },
   obstacle: { width: 64, height: 64, anchorX: 32, anchorY: 48 },
+  bomb: { width: 48, height: 48, anchorX: 24, anchorY: 40 },
+  flame: { width: 64, height: 32, anchorX: 32, anchorY: 16 },
+  pickup: { width: 32, height: 40, anchorX: 16, anchorY: 32 },
   player: { width: 48, height: 64, anchorX: 24, anchorY: 56 },
 } as const;
 
@@ -48,7 +51,7 @@ export function compareDepth(
   b: Readonly<Point & { id: string; kind: string }>,
 ): number {
   return (a.x + a.y) - (b.x + b.y)
-    || Number(a.kind === "player") - Number(b.kind === "player")
+    || displayLayer(a.kind) - displayLayer(b.kind)
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
@@ -62,4 +65,14 @@ export function namePlacement(point: Readonly<Point>, offset: Readonly<Point> = 
     startX: start.x, startY: start.y,
     length: Math.hypot(offset.x, offset.y), angle: Math.atan2(offset.y, offset.x),
   };
+}
+
+// Ground hazards sit beneath solids/players at an equal footprint. The normal
+// ground-depth ordering still applies; this is presentation, not collision Z.
+function displayLayer(kind: string): number {
+  return kind === "flame" ? 0 : kind === "player" ? 2 : 1;
+}
+
+export function entityFrame(kind: "wall" | "block" | "player" | "bomb" | "flame" | "pickup"): keyof typeof FRAMES {
+  return kind === "wall" || kind === "block" ? "obstacle" : kind;
 }

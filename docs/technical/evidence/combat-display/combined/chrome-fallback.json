@@ -1,0 +1,310 @@
+{
+  "browser": "155.0.8059.82",
+  "genuine503": true,
+  "cases": [
+    {
+      "width": 1024,
+      "height": 576,
+      "crowd": false,
+      "pose": "idle",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "crowd": false,
+      "pose": "walk",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "crowd": true,
+      "pose": "idle",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "crowd": true,
+      "pose": "walk",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "crowd": false,
+      "pose": "idle",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "crowd": false,
+      "pose": "walk",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "crowd": true,
+      "pose": "idle",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "crowd": true,
+      "pose": "walk",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "sprites": 1
+    }
+  ]
+}
