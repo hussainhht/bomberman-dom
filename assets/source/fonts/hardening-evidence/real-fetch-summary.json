@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "optimized_python": true,
+  "real_network_fetch_output": "/private/tmp/bombing-bad-font-hardening-refetched",
+  "verified_original_files": 13,
+  "archive_sha256": "a6c2f43520971ca8067262e78d49025e605f749bf716ec5394bad9a0ee1c238c",
+  "reviewed_manifest_unchanged": true,
+  "files": [
+    {
+      "path": "assets/source/fonts/noto-sans/NotoSans[wdth,wght].ttf",
+      "bytes": 2049096,
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+    },
+    {
+      "path": "assets/source/fonts/noto-sans/OFL.txt",
+      "bytes": 4396,
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+    },
+    {
+      "path": "assets/source/fonts/noto-sans/METADATA.pb",
+      "bytes": 32340,
+      "sha256": "9fd9566184e9833ae3a33b8950e2782a8abb1f0a9d6fb2c51b3fb615f2d78cfe"
+    },
+    {
+      "path": "assets/source/fonts/noto-sans-arabic/NotoSansArabic[wdth,wght].ttf",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
+    },
+    {
+      "path": "assets/source/fonts/noto-sans-arabic/OFL.txt",
+      "bytes": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    {
+      "path": "assets/source/fonts/noto-sans-arabic/METADATA.pb",
+      "bytes": 4424,
+      "sha256": "514bf8961fb28742be1947e6627d6c46f5a5bf3c6d7136548b16e9a8885991b9"
+    },
+    {
+      "path": "assets/source/fonts/black-ops-one/BlackOpsOne-Regular.ttf",
+      "bytes": 166532,
+      "sha256": "282a825b5f294377387e3969f765408157dbea8da0f5d0aae68c6bc704b145b3"
+    },
+    {
+      "path": "assets/source/fonts/black-ops-one/OFL.txt",
+      "bytes": 4411,
+      "sha256": "f67ca4a200424868ee8fcd5464d7b35ac1cbf7723f6bfdbd19a8524689fab9a8"
+    },
+    {
+      "path": "assets/source/fonts/black-ops-one/FONTLOG.txt",
+      "bytes": 2009,
+      "sha256": "67c8d65ac380e80470a10f12435c102c59a86baf352ba68d75f1c1c854006e90"
+    },
+    {
+      "path": "assets/source/fonts/black-ops-one/METADATA.pb",
+      "bytes": 827,
+      "sha256": "6cde1dc35680e6c97102e84b18a5ae87c0970a0d96371246bdc1d58602117395"
+    },
+    {
+      "path": "assets/source/fonts/dseg7-classic/DSEG-LICENSE.txt",
+      "bytes": 4487,
+      "sha256": "c6ee0567859cb7cc8d992149bbd96ad359ef65fb7355f7feae0547555ffacd23"
+    },
+    {
+      "path": "assets/source/fonts/dseg7-classic/DSEG7Classic-Regular.ttf",
+      "bytes": 23272,
+      "sha256": "e3270928ced68082f32d3b62877a6741426116335ac0832919326341a8b5cfaf"
+    },
+    {
+      "path": "assets/source/fonts/dseg7-classic/DSEG7Classic-Regular.woff2",
+      "bytes": 5188,
+      "sha256": "8a61b7dbc89367dbc0face2541ed69a2bf0cc05b23d1064f670284ab61044481"
+    }
+  ]
+}
