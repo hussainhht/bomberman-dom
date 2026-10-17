@@ -29,7 +29,7 @@ export interface AuthoritativePlayerRecord {
   id: string;
   nickname: string;
   characterId: string;
-  appearance: "walter" | "jesse" | "hank" | "gus";
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
   x: number;
   y: number;
   facing: "up" | "down" | "left" | "right";
@@ -497,12 +497,19 @@ export class AuthoritativeMatchConsumer {
     for (const p of this.players.values()) {
       let x = p.x;
       let y = p.y;
+      let facing: "up" | "right" | "down" | "left" = p.facing;
+      let moving = false;
 
       if (p.id === this.localPlayerId) {
         if (!p.eliminated && !this.isFinished) {
           const vis = this.movementPredictor.getVisualPosition();
           x = vis.x;
           y = vis.y;
+          const activeDir = this.movementPredictor.getActiveDirection();
+          if (activeDir !== "none") {
+            moving = true;
+            facing = activeDir;
+          }
         }
       } else {
         if (!p.eliminated && !this.isFinished) {
@@ -511,9 +518,15 @@ export class AuthoritativeMatchConsumer {
             x = interp.x;
             y = interp.y;
           }
+          const motion = this.remoteInterpolator.getInterpolatedMotion(p.id, pTime);
+          moving = motion.moving;
+          if (motion.facing && motion.facing !== "none") {
+            facing = motion.facing;
+          }
         }
       }
 
+      const frame = moving ? Math.floor((pTime / 120) % 6) : 0;
       const isProtected = p.protectedUntilMs > this.matchTimeMs;
 
       const upgrades: FixtureUpgrades = {
@@ -533,7 +546,9 @@ export class AuthoritativeMatchConsumer {
             ? "Jesse"
             : p.characterId.includes("hank")
               ? "Hank"
-              : "Gus Fring",
+              : p.characterId.includes("mike")
+                ? "Mike"
+                : "Gus Fring",
         appearance: p.appearance,
         lives: p.lives,
         eliminated: p.eliminated || p.lives === 0,
@@ -541,6 +556,9 @@ export class AuthoritativeMatchConsumer {
         upgrades,
         x,
         y,
+        facing,
+        moving,
+        frame,
       } as FixturePlayer);
     }
 

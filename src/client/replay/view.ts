@@ -1,18 +1,19 @@
 import { div, element, p, span, type Child, type ViewContext } from "Rel3c";
-import { cellCenter, compareDepth, entityFrame, frameTransform, namePlacement } from "../arena/geometry.js";
+import { cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { PICKUP_GLYPHS, type FixturePickupType } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
 import type {
   AuthoritativeMatchState,
 } from "./match-schema.js";
-import type { FixtureEntity } from "../arena/fixture.js";
+import type { FixtureEntity, FixturePlayer } from "../arena/fixture.js";
 
-const CHARACTER_DISPLAY: Record<string, "Walter White" | "Jesse" | "Hank" | "Gus Fring"> = {
+const CHARACTER_DISPLAY: Record<string, "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike"> = {
   walter: "Walter White",
   jesse: "Jesse",
   hank: "Hank",
   gus: "Gus Fring",
+  mike: "Mike",
 };
 
 /**
@@ -35,7 +36,7 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
   }
 
   // Blocks
-  for (const [id, block] of Object.entries(state.map.blocks)) {
+  for (const [id, block] of Object.entries(state.map?.blocks ?? {})) {
     entities.push({
       id,
       kind: "block",
@@ -44,7 +45,7 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
   }
 
   // Bombs
-  for (const [id, bomb] of Object.entries(state.bombs)) {
+  for (const [id, bomb] of Object.entries(state.bombs ?? {})) {
     entities.push({
       id,
       kind: "bomb",
@@ -53,8 +54,8 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
   }
 
   // Flames
-  for (const [flameId, flame] of Object.entries(state.flames)) {
-    for (const cell of flame.cells) {
+  for (const [flameId, flame] of Object.entries(state.flames ?? {})) {
+    for (const cell of flame.cells ?? []) {
       entities.push({
         id: `${flameId}-${cell.x}-${cell.y}`,
         kind: "flame",
@@ -64,7 +65,8 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
   }
 
   // Pickups
-  for (const [id, pickup] of Object.entries(state.powerups)) {
+  const pickups = state.powerups ?? (state as any).pickups ?? {};
+  for (const [id, pickup] of Object.entries(pickups) as [string, any][]) {
     entities.push({
       id,
       kind: "pickup",
@@ -74,7 +76,9 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
   }
 
   // Players
-  for (const player of Object.values(state.players)) {
+  for (const player of Object.values(state.players ?? {})) {
+    const isMoving = !player.eliminated && Boolean(player.path && player.path.length > 0);
+    const frame = isMoving ? Math.floor((state.matchTimeMs / 120) % 6) : 0;
     entities.push({
       id: player.id,
       kind: "player",
@@ -92,6 +96,9 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
         flameRange: player.flameRange,
         speedLevel: player.speedLevel,
       },
+      facing: player.facing,
+      moving: isMoving,
+      frame,
     });
   }
 
@@ -171,7 +178,20 @@ export function createReplayArenaView(
             style: { transform: entity.derive(() => frameTransform(entity.value, entityFrame(entity.value.kind))) },
           }, isPlayer ? [
             div({ class: "player-shadow", "aria-hidden": "true" }),
-            div({ class: "player-body", "aria-hidden": "true" }),
+            div({
+              class: entity.derive(() => {
+                const p = entity.value as FixturePlayer;
+                const isMoving = Boolean(p.moving);
+                return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+              }),
+              style: {
+                backgroundPosition: entity.derive(() => {
+                  const p = entity.value as FixturePlayer;
+                  return getPlayerSpritePosition(p);
+                }),
+              },
+              "aria-hidden": "true",
+            }),
             div({ class: "ground-anchor", "aria-hidden": "true" }),
           ] : entity.value.kind === "wall" || entity.value.kind === "block"
             ? div({ class: "obstacle-shape" })

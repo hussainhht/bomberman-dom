@@ -76,3 +76,20 @@ function displayLayer(kind: string): number {
 export function entityFrame(kind: "wall" | "block" | "player" | "bomb" | "flame" | "pickup"): keyof typeof FRAMES {
   return kind === "wall" || kind === "block" ? "obstacle" : kind;
 }
+
+export const DIRECTION_ROWS: Record<string, number> = {
+  up: 0,
+  right: 1,
+  down: 2,
+  left: 3,
+};
+
+export function getPlayerSpritePosition(player: {
+  facing?: "up" | "right" | "down" | "left" | undefined;
+  moving?: boolean | undefined;
+  frame?: number | undefined;
+}): string {
+  const row = DIRECTION_ROWS[player.facing ?? "down"] ?? 2;
+  const col = player.moving ? (player.frame ?? 0) : 0;
+  return `${-col * 48}px ${-row * 64}px`;
+}

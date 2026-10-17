@@ -147,12 +147,51 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .four-player .upgrade-badge { font-size: 9px; padding: 0 2px; }
 .hank { --identity-color: var(--muted); }
 .gus { --identity-color: var(--yellow); }
-.identity.hank { color: var(--muted); border-width: 6px 2px; }
-.identity.gus { color: var(--yellow); background: #49401d; border-style: double; border-width: 5px; }
-/* Shape/outfit cues remain CSS placeholders, not production character artwork. */
-.hank .player-body::before { content: ""; position: absolute; left: -6px; top: 3px; width: 34px; height: 12px; background: var(--identity-color); }
-.gus .player-body { border-radius: 0; border-width: 2px; }
-.gus .player-body::after { content: ""; position: absolute; left: 10px; top: 6px; width: 3px; height: 24px; background: #101214; }
+.mike { --identity-color: #415a77; }
+
+/* 32x32 character portraits */
+.identity.walter { color: var(--green); background-image: url("/assets/players/walter/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
+.identity.jesse { color: var(--yellow); background-image: url("/assets/players/jesse/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
+.identity.hank { color: var(--muted); background-image: url("/assets/players/hank/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
+.identity.gus { color: var(--yellow); background-image: url("/assets/players/gus/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
+.identity.mike { color: #415a77; background-image: url("/assets/players/mike/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
+
+/* Production player sprite presentation */
+.player-body.player-sprite {
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 64px;
+  border: 0;
+  box-shadow: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.player-body.player-sprite::before,
+.player-body.player-sprite::after {
+  display: none !important;
+}
+
+.walter .player-sprite.idle { background-image: url("/assets/players/walter/idle.png"); background-size: 48px 256px; }
+.walter .player-sprite.walk { background-image: url("/assets/players/walter/walk.png"); background-size: 288px 256px; }
+
+.jesse .player-sprite.idle { background-image: url("/assets/players/jesse/idle.png"); background-size: 48px 256px; }
+.jesse .player-sprite.walk { background-image: url("/assets/players/jesse/walk.png"); background-size: 288px 256px; }
+
+.hank .player-sprite.idle { background-image: url("/assets/players/hank/idle.png"); background-size: 48px 256px; }
+.hank .player-sprite.walk { background-image: url("/assets/players/hank/walk.png"); background-size: 288px 256px; }
+
+.gus .player-sprite.idle { background-image: url("/assets/players/gus/idle.png"); background-size: 48px 256px; }
+.gus .player-sprite.walk { background-image: url("/assets/players/gus/walk.png"); background-size: 288px 256px; }
+
+.mike .player-sprite.idle { background-image: url("/assets/players/mike/idle.png"); background-size: 48px 256px; }
+.mike .player-sprite.walk { background-image: url("/assets/players/mike/walk.png"); background-size: 288px 256px; }
+
+/* Placeholder shape cues when player-sprite class is not active */
+.hank .player-body:not(.player-sprite)::before { content: ""; position: absolute; left: -6px; top: 3px; width: 34px; height: 12px; background: var(--identity-color); }
+.gus .player-body:not(.player-sprite) { border-radius: 0; border-width: 2px; }
+.gus .player-body:not(.player-sprite)::after { content: ""; position: absolute; left: 10px; top: 6px; width: 3px; height: 24px; background: #101214; }
 .label-layer { z-index: 2; }
 .name-leader { position: absolute; left: 0; top: 0; height: 1px; background: var(--identity-color); transform-origin: 0 0; }
 
@@ -195,7 +234,7 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .flame_range .combat-glyph { background: #b34d27; color: #fff4cb; border-color: #ffe3a1; border-radius: 2px 2px 10px 10px; }
 .speed .combat-glyph { background: var(--cyan); border-color: #d2fbff; clip-path: polygon(50% 0,100% 25%,90% 80%,50% 100%,10% 80%,0 25%); }
 .player.protected .player-body { outline: 3px solid var(--cyan); outline-offset: 2px; }
-.player.eliminated .player-body { border-style: dashed; box-shadow: none; }
+.player.eliminated .player-body { border-style: dashed; box-shadow: none; opacity: 0.35; filter: grayscale(1); }
 .combat-player-status { display: none; }
 .combat-enabled .combat-player-status { display: block; color: var(--muted); font-size: 12px; line-height: 1.1; }
 .combat-enabled .protected .combat-player-status, .world-status { color: var(--cyan); }

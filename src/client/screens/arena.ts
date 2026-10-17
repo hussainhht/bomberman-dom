@@ -1,5 +1,5 @@
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
-import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement } from "../arena/geometry.js";
+import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { formatRemainingTime } from "../arena/match-fixture.js";
@@ -68,7 +68,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     const roster = state.sceneEntities.filter(
       (entity): entity is FixturePlayer => entity.kind === "player",
     );
-    const order = ["walter", "jesse", "hank", "gus"];
+    const order = ["walter", "jesse", "mike", "hank", "gus"];
     return roster.sort((a, b) => order.indexOf(a.appearance) - order.indexOf(b.appearance));
   });
 
@@ -211,7 +211,20 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               "aria-hidden": entity.value.kind === "wall" || entity.value.kind === "block" ? "true" : null,
             }, isPlayer ? [
               div({ class: "player-shadow", "aria-hidden": "true" }),
-              div({ class: "player-body", "aria-hidden": "true" }),
+              div({
+                class: entity.derive(() => {
+                  const p = entity.value as FixturePlayer;
+                  const isMoving = Boolean(p.moving);
+                  return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+                }),
+                style: {
+                  backgroundPosition: entity.derive(() => {
+                    const p = entity.value as FixturePlayer;
+                    return getPlayerSpritePosition(p);
+                  }),
+                },
+                "aria-hidden": "true",
+              }),
               div({ class: "ground-anchor", "aria-hidden": "true" }),
             ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
               : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"

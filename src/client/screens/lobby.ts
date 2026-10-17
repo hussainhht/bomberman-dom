@@ -114,6 +114,7 @@ export function createLobbyScreen<TState extends LobbyStateProps>(
                         return charId.includes("walter") ? "Walter White"
                           : charId.includes("jesse") ? "Jesse Pinkman"
                           : charId.includes("hank") ? "Hank Schrader"
+                          : charId.includes("mike") ? "Mike Ehrmantraut"
                           : "Gus Fring";
                       })),
                       span({ class: "slot-ready-tag" }, "● READY"),

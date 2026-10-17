@@ -146,10 +146,11 @@ export interface StepMatchResult {
   transitions: AuthoritativeTransition[];
 }
 
-const DEFAULT_CHARACTERS = ["walter_white", "jesse_s1", "hank", "gus_fring"] as const;
+const DEFAULT_CHARACTERS = ["walter_white", "jesse_s1", "mike", "hank", "gus_fring"] as const;
 
-export function characterToAppearance(characterId: string): "walter" | "jesse" | "hank" | "gus" {
+export function characterToAppearance(characterId: string): "walter" | "jesse" | "hank" | "gus" | "mike" {
   if (characterId.startsWith("jesse")) return "jesse";
+  if (characterId.startsWith("mike")) return "mike";
   if (characterId.startsWith("hank")) return "hank";
   if (characterId.startsWith("gus")) return "gus";
   return "walter";

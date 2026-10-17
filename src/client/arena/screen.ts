@@ -1,5 +1,5 @@
 import { button, div, element, input as textInput, label, p, span } from "Rel3c";
-import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement } from "./geometry.js";
+import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "./geometry.js";
 import { createMatchClock, createMatchTools } from "./match-tools.js";
 import { createCombatTools } from "./combat-tools.js";
 import { PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
@@ -36,7 +36,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
     );
     // The crowd sample deliberately reorders entity data; keep its HUD identity
     // locations steady while the separate world list follows ground depth.
-    const order = ["walter", "jesse", "hank", "gus"];
+    const order = ["walter", "jesse", "mike", "hank", "gus"];
     return state.fixtureMode === "four"
       ? roster.sort((a, b) => order.indexOf(a.appearance) - order.indexOf(b.appearance))
       : roster;
@@ -191,10 +191,20 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
           }, isPlayer ? [
             div({ class: "player-shadow", "aria-hidden": "true" }),
             div({
-              class: entity.derive(() => `player-body${review() ? ` walter-review-sprite review-${review()!.version} review-${review()!.pose}` : ""}`),
+              class: entity.derive(() => {
+                if (review()) {
+                  return `player-body walter-review-sprite review-${review()!.version} review-${review()!.pose}`;
+                }
+                const p = entity.value as FixturePlayer;
+                const isMoving = Boolean(p.moving);
+                return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+              }),
               "aria-hidden": "true",
               style: {
-                backgroundPosition: entity.derive(() => review() ? artBackground(review()!) : null),
+                backgroundPosition: entity.derive(() => {
+                  if (review()) return artBackground(review()!);
+                  return getPlayerSpritePosition(entity.value as FixturePlayer);
+                }),
                 backgroundSize: entity.derive(() => review() ? artBackgroundSize(review()!) : null),
               },
             }),

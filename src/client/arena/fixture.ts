@@ -33,8 +33,8 @@ export interface FixturePlayer extends Point {
   id: string;
   kind: "player";
   name: string;
-  character: "Walter White" | "Jesse" | "Hank" | "Gus Fring";
-  appearance: "walter" | "jesse" | "hank" | "gus";
+  character: "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike";
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
   // Hand-picked label offsets for the development crowd sample, not wire data
   // or a production name-packing policy. Player/frame anchors never move.
   nameOffset?: Point;
@@ -43,6 +43,9 @@ export interface FixturePlayer extends Point {
   protected?: boolean;
   eliminated?: boolean;
   upgrades?: FixtureUpgrades | undefined;
+  facing?: "up" | "right" | "down" | "left" | undefined;
+  moving?: boolean | undefined;
+  frame?: number | undefined;
 }
 export type FixtureEntity = FixtureObstacle | FixturePlayer | FixtureCombatEntity;
 export interface FixtureScene {

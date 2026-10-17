@@ -316,6 +316,10 @@ export class LocalMovementPredictor {
       y: this.displayOffset.y * factor,
     };
   }
+
+  getActiveDirection(): Direction {
+    return this.activeDirection;
+  }
 }
 
 export interface RemoteSample {
@@ -430,6 +434,49 @@ export class RemotePlayerInterpolator {
       x: s0.x + t * (s1.x - s0.x),
       y: s0.y + t * (s1.y - s0.y),
     };
+  }
+
+  /**
+   * Returns whether the remote player is actively translating in the interpolation buffer
+   * and what logical direction their motion vector indicates.
+   */
+  getInterpolatedMotion(playerId: string, presentationTimeMs: number): { moving: boolean; facing?: Direction } {
+    const samples = this.playerSamples.get(playerId);
+    if (!samples || samples.length < 2) {
+      return { moving: false };
+    }
+
+    const latest = samples[samples.length - 1]!;
+    if (presentationTimeMs >= latest.matchTimeMs || presentationTimeMs <= samples[0]!.matchTimeMs) {
+      return { moving: false };
+    }
+
+    let s0 = samples[0]!;
+    let s1 = samples[1]!;
+
+    for (let i = 0; i < samples.length - 1; i++) {
+      if (samples[i]!.matchTimeMs <= presentationTimeMs && presentationTimeMs <= samples[i + 1]!.matchTimeMs) {
+        s0 = samples[i]!;
+        s1 = samples[i + 1]!;
+        break;
+      }
+    }
+
+    const dx = s1.x - s0.x;
+    const dy = s1.y - s0.y;
+    const distSq = dx * dx + dy * dy;
+    if (distSq < 0.0001) {
+      return { moving: false };
+    }
+
+    let facing: Direction = "down";
+    if (Math.abs(dx) > Math.abs(dy)) {
+      facing = dx > 0 ? "right" : "left";
+    } else {
+      facing = dy > 0 ? "down" : "up";
+    }
+
+    return { moving: true, facing };
   }
 
   /**
