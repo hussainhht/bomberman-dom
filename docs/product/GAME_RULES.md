@@ -340,7 +340,9 @@ a quiet connection alone must not instantly count as a detected departure.
 ### Approved five-minute match limit
 
 **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; rule/server/browser/replay checks pending.
+**Implementation status:** Pure supplied-time display helpers implemented and
+Node-checked; rule/server/HUD/replay integration and browser checks pending. See
+[the timer component record](../technical/MATCH_TIMER_DISPLAY.md).
 
 Each combat match lasts at most **300,000 ms (five minutes) of authoritative
 logical match time**. Start the limit at initial arena state/time 0, after the
@@ -365,12 +367,21 @@ hazards are outside the selected initial-release rule.
 - Show a **5:00** remaining-time display in the HUD, reaching zero from the
   authoritative logical match time. Round only display values and clamp at zero;
   a browser reaching displayed zero waits for the server's final result. Clients
-  cannot pause or extend the match. Exact timer presentation and wire fields
-  still need agreement; the rule does not select an additional warning mechanic.
+  cannot pause or extend the match. Round positive remaining milliseconds up to
+  whole seconds for `MM:SS`, as approved below. Wire fields and remaining visual
+  details still need agreement; the rule selects no additional warning mechanic.
 - Include the limit in initial match configuration and capture the actual final
   time, state, and outcome/reason for replay. Early wins have shorter recordings;
   playback does not wait until five minutes or use a live deadline. A gameplay
   duration bound does not prove that a recording fits its data/action budget.
+
+**Display rounding approved by Bader on 2026-10-16:** Calculate exact remaining
+milliseconds first, then round up to whole seconds only for display. Reason:
+retain `00:01` while any time remains; show `00:00` at/after the supplied limit.
+This applies to supplied live, frozen-final and captured replay times without
+changing authoritative timing or outcome rules. Impact: the client adapter is
+Node-checked; validated time/config delivery, HUD/replay integration and browser
+checks remain pending. See [examples and checks](../technical/MATCH_TIMER_DISPLAY.md).
 
 **Reason/impact:** Prevent stalled matches from continuing indefinitely while
 keeping the selected bomb, movement, fixed-map, and three-life rules. Five minutes
