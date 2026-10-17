@@ -8,7 +8,7 @@ import {
 } from "../../src/client/network/connection.js";
 import { createRequestSender } from "../../src/client/network/requests.js";
 import { createNicknameScreen } from "../../src/client/screens/nickname.js";
-import { applyMatchUpdate, createMatchView } from "../../src/client/screens/match-movement.js";
+import { applyMatchUpdate, createMatchView, formatClock, matchRemainingMs } from "../../src/client/screens/match-movement.js";
 import { createPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
 import type { GameStartMessage, GameUpdateMessage, MoveDirection } from "../../src/shared/protocol/game.js";
 import { createPlayerJoinedMessage, createRoomUpdateMessage, type RoomServerMessage } from "../../src/shared/protocol/room.js";
@@ -77,6 +77,7 @@ const startMessage = (overrides: Partial<GameStartMessage> = {}): GameStartMessa
   protocolVersion: 1, type: "game:start", roomId, matchId, seq: 0, tick: 0, matchTimeMs: 0,
   payload: {
     rulesVersion: "movement-slice-1",
+    configuration: { matchLimitMs: 300000 },
     map: {
       settingId: "super_meth_lab", layoutId: "generic_pillars", columns: 5, rows: 5,
       walls: ["#####", "#...#", "#.#.#", "#...#", "#####"], blocks: [{ x: 3, y: 1 }],
@@ -434,4 +435,54 @@ test("the pure view helpers never act on another match or an older update", () =
   assert.equal(applyMatchUpdate(view, updateMessage(1)), false);
   assert.equal(applyMatchUpdate(view, updateMessage(0)), false);
   assert.equal(view.seq, 1);
+});
+
+test("the HUD limit comes only from the server's start; remaining time derives from authoritative match time and clamps at zero", () => {
+  const view = createMatchView(startMessage());
+  assert.equal(view.matchLimitMs, 300000);
+  assert.equal(matchRemainingMs(view), 300000);
+  assert.equal(applyMatchUpdate(view, updateMessage(1)), true);
+  assert.equal(view.matchTimeMs, 50);
+  assert.equal(view.matchLimitMs, 300000, "an update never changes the limit");
+  assert.equal(matchRemainingMs(view), 299950);
+  // Reaching or passing the limit is display only: remaining stays at zero and nothing finalizes.
+  const late = updateMessage(2, { tick: 18000, matchTimeMs: 300000 });
+  assert.equal(applyMatchUpdate(view, late), true);
+  assert.equal(matchRemainingMs(view), 0);
+  assert.equal(applyMatchUpdate(view, updateMessage(3, { tick: 18003, matchTimeMs: 300050 })), true, "no local final state: play data still applies");
+  assert.equal(matchRemainingMs(view), 0);
+  assert.deepEqual(Object.keys(view).sort(), ["cells", "columns", "id", "matchLimitMs", "matchTimeMs", "players", "rows", "seq", "tick"]);
+  assert.deepEqual([300000, 299999, 299001, 61000, 1, 0, -5].map(formatClock), ["5:00", "5:00", "5:00", "1:01", "0:01", "0:00", "0:00"]);
+});
+
+test("a start without a usable limit never reaches the page or becomes the current match", t => {
+  installSocket(t);
+  connect();
+  const socket = FakeSocket.instances[0]!;
+  socket.receive(createPlayerConnectedMessage(me));
+  assert.deepEqual(sendJoin("Bader"), { ok: true });
+  socket.receive(createPlayerJoinedMessage(me, roomId, "req_1"));
+  socket.receive(createRoomUpdateMessage(roomSnapshot()));
+  const received: RoomServerMessage[] = [];
+  t.after(subscribeRoomMessages(message => received.push(message)));
+  const good = startMessage();
+  for (const configuration of [undefined, {}, { matchLimitMs: 0 }, { matchLimitMs: "300000" }, { matchLimitMs: 12.5 }]) {
+    socket.receive({ ...good, payload: { ...good.payload, configuration } });
+  }
+  assert.equal(getMatchId(), undefined);
+  assert.equal(received.some(message => message.type === "game:start"), false);
+  socket.receive(good);
+  assert.equal(getMatchId(), matchId);
+  assert.equal((received.find(message => message.type === "game:start") as GameStartMessage).payload.configuration.matchLimitMs, 300000);
+});
+
+test("a new match view starts at time zero with its own limit; a delayed update from the old match cannot change it", () => {
+  const matchA = createMatchView(startMessage());
+  applyMatchUpdate(matchA, updateMessage(4));
+  assert.equal(matchA.matchTimeMs, 200);
+  const matchB = createMatchView(startMessage({ matchId: otherMatchId }));
+  assert.deepEqual([matchB.id, matchB.seq, matchB.tick, matchB.matchTimeMs, matchB.matchLimitMs], [otherMatchId, 0, 0, 0, 300000]);
+  assert.equal(applyMatchUpdate(matchB, updateMessage(5)), false, "Match A's late update is for another match");
+  assert.deepEqual([matchB.seq, matchB.tick, matchB.matchTimeMs], [0, 0, 0]);
+  assert.equal(matchRemainingMs(matchB), 300000);
 });

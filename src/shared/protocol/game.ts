@@ -13,9 +13,10 @@ import {
   type CommonMessage,
 } from "./common.js";
 
-// Movement slice of the match protocol (C5). The event names and fields follow the
-// Proposed examples in MESSAGES.md; the user-authorized slice implements only
-// movement, so bombs, flames, lives, pickups and outcomes are absent and not claimed.
+// Movement slice of the match protocol (C5) plus the Approved match limit (C6). The
+// event names and fields follow the Proposed examples in MESSAGES.md; the user-authorized
+// slices implement movement and the limit only, so bombs, flames, lives, pickups, block
+// changes and outcomes are absent and not claimed. Those need Qasim's B3-B6 rule output.
 
 export const MOVE_DIRECTIONS = ["up", "down", "left", "right", "none"] as const satisfies readonly Direction[];
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
@@ -43,6 +44,7 @@ const movementAuthorityFields = [
   "playerId", "senderId", "id", "nickname", "hostPlayerId", "roomId",
   "x", "y", "position", "cell", "column", "row", "path", "facing",
   "lives", "damage", "pickup", "pickups", "winner", "winnerPlayerId", "victory", "outcome",
+  "matchLimitMs", "matchLimit", "limitMs", "configuration", "config",
   "speed", "speedTilesPerSecond", "velocity", "distance", "elapsedMs", "deltaMs", "dt",
   "tick", "seq", "matchTimeMs", "serverTimeMs", "timestamp", "time",
   "settledInputSeq", "acceptedInputSeq", "movement",
@@ -102,6 +104,10 @@ export type GameMapData = {
   blocks: GameCell[];
   starts: Record<string, GameCell>;
 };
+// Initial match configuration, owned by the server's rules. The limit is logical match
+// time starting at arena time 0 (GAME_RULES.md five-minute limit); the field name is a
+// scoped implemented choice because MESSAGES.md leaves it Open.
+export type GameConfiguration = { matchLimitMs: number };
 export type GameStartMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
   type: "game:start";
@@ -110,7 +116,7 @@ export type GameStartMessage = {
   seq: 0;
   tick: 0;
   matchTimeMs: 0;
-  payload: { rulesVersion: string; map: GameMapData; state: { players: GamePlayers } };
+  payload: { rulesVersion: string; configuration: GameConfiguration; map: GameMapData; state: { players: GamePlayers } };
 };
 export type GameUpdateMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
@@ -197,6 +203,15 @@ export function readGamePlayers(value: unknown): GamePlayers | undefined {
   return players;
 }
 
+// A positive whole number of logical milliseconds; anything else is not a usable limit.
+export function readGameConfiguration(value: unknown): GameConfiguration | undefined {
+  if (!object(value)) return undefined;
+  const { matchLimitMs } = value;
+  return Number.isSafeInteger(matchLimitMs) && (matchLimitMs as number) > 0
+    ? { matchLimitMs: matchLimitMs as number }
+    : undefined;
+}
+
 function readCell(value: unknown, columns: number, rows: number): GameCell | undefined {
   if (!object(value)) return undefined;
   const { x, y } = value;
@@ -266,10 +281,11 @@ function isContext(message: CommonMessage): boolean {
 export function readGameStart(message: CommonMessage): GameStartMessage | undefined {
   if (message.type !== "game:start" || !isContext(message)) return undefined;
   if (message.seq !== 0 || message.tick !== 0 || message.matchTimeMs !== 0) return undefined;
-  const { rulesVersion, map, state } = message.payload;
+  const { rulesVersion, configuration, map, state } = message.payload;
   if (typeof rulesVersion !== "string" || rulesVersion.length < 1 || rulesVersion.length > 40 || !object(state)) return undefined;
+  const config = readGameConfiguration(configuration);
   const players = readGamePlayers(state.players);
-  if (!players) return undefined;
+  if (!config || !players) return undefined;
   const mapData = readGameMap(map, new Set(Object.keys(players)));
   if (!mapData) return undefined;
   return {
@@ -280,7 +296,7 @@ export function readGameStart(message: CommonMessage): GameStartMessage | undefi
     seq: 0,
     tick: 0,
     matchTimeMs: 0,
-    payload: { rulesVersion, map: mapData, state: { players } },
+    payload: { rulesVersion, configuration: config, map: mapData, state: { players } },
   };
 }
 

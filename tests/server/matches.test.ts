@@ -196,3 +196,58 @@ test("an automatic driver advances a match by itself and dispose stops every tim
   await new Promise(resolve => setTimeout(resolve, 150));
   assert.equal(peers.get(ids[0]!)!.sent.length, count);
 });
+
+test("all four members of one room receive the same start, limit and logical time", () => {
+  const { manager, messages, sent, setNow } = fixture();
+  const full = room("room_cccccccc-cccc-4ccc-8ccc-cccccccccccc", ids.map((id, index) => [id, `Player${index + 1}`]));
+  manager.ensureStarted(full);
+  assert.equal(manager.activeMatches, 1);
+  const starts = ids.map(id => sent(id)[0]!);
+  assert.equal(new Set(starts).size, 1, "one serialized start for the whole room");
+  const start = messages(ids[0]!)[0] as GameStartMessage;
+  assert.deepEqual([start.type, start.seq, start.tick, start.matchTimeMs, start.payload.configuration], ["game:start", 0, 0, 0, { matchLimitMs: 300_000 }]);
+  for (let step = 1; step <= 6; step++) { setNow(1000 + step * STEP_INTERVAL_MS); manager.runPass(); }
+  const texts = ids.map(id => sent(id).slice(1));
+  assert.equal(texts[0]!.length, 2);
+  for (const list of texts) assert.deepEqual(list, texts[0], "identical routine publications for every member");
+  const updates = messages(ids[0]!).filter((m): m is GameUpdateMessage => m.type === "game:update");
+  assert.deepEqual(updates.map(m => [m.seq, m.tick]), [[1, 3], [2, 6]]);
+  // Logical time is tick x 1,000/60 ms; the binary quotient is not an exact decimal.
+  for (const update of updates) assert.ok(Math.abs(update.matchTimeMs - update.tick * STEP_INTERVAL_MS) < 1e-9);
+  assert.ok(Math.abs(updates[1]!.matchTimeMs - 100) < 1e-9);
+  manager.dispose();
+});
+
+test("a later match for the same players is a new match: new ID, sequence 0, time 0, limit again, cadence from tick 3", () => {
+  const { manager, roomA, setNow, messages, sent } = fixture();
+  manager.ensureStarted(roomA);
+  manager.submitMovement(ids[0]!, createPlayerMoveMessage(MATCH_A, 1, "right", "req_1"), 1000);
+  for (let step = 1; step <= 30; step++) { setNow(1000 + step * STEP_INTERVAL_MS); manager.runPass(); }
+  const first = messages(ids[0]!).filter((m): m is GameUpdateMessage => m.type === "game:update");
+  assert.deepEqual([first.length, first.at(-1)!.seq, first.at(-1)!.tick], [10, 10, 30]);
+  assert.ok(Math.abs(first.at(-1)!.matchTimeMs - 500) < 1e-9);
+  const framesBefore = sent(ids[0]!).length;
+  manager.handleDeparture(ids[0]!);
+  manager.handleDeparture(ids[1]!);
+  assert.equal(manager.activeMatches, 0);
+
+  // Rematch admission (C7) creates a new room; the manager sees only another playing room.
+  const rematchRoom = room("room_dddddddd-dddd-4ddd-8ddd-dddddddddddd", [[ids[0]!, "Bader"], [ids[1]!, "Qasim"]]);
+  setNow(1000 + 400 * STEP_INTERVAL_MS);
+  manager.ensureStarted(rematchRoom);
+  const secondFrames = sent(ids[0]!).slice(framesBefore);
+  const second = JSON.parse(secondFrames[0]!) as GameStartMessage;
+  assert.deepEqual([second.type, second.matchId, second.roomId, second.seq, second.tick, second.matchTimeMs], ["game:start", MATCH_B, rematchRoom.id, 0, 0, 0]);
+  assert.deepEqual(second.payload.configuration, { matchLimitMs: 300_000 });
+  assert.equal(manager.matchForRoom(roomA.id), undefined);
+  // The old match number can no longer move anyone; the new one can.
+  assert.deepEqual(manager.submitMovement(ids[0]!, createPlayerMoveMessage(MATCH_A, 2, "right", "req_2"), 2000), { status: "ignored", reason: "wrong_match" });
+  assert.equal(manager.submitMovement(ids[0]!, createPlayerMoveMessage(MATCH_B, 1, "right", "req_3"), 2000).status, "accepted");
+  for (let step = 1; step <= 6; step++) { setNow(1000 + (400 + step) * STEP_INTERVAL_MS); manager.runPass(); }
+  const next = sent(ids[0]!).slice(framesBefore + 1).map(text => JSON.parse(text) as GameUpdateMessage);
+  assert.deepEqual(next.map(m => [m.matchId, m.seq, m.tick]), [[MATCH_B, 1, 3], [MATCH_B, 2, 6]]);
+  assert.ok(Math.abs(next[0]!.matchTimeMs - 50) < 1e-9, "match time restarted from zero, not from the earlier 500 ms");
+  // Nothing from the first match is republished into the second.
+  assert.ok(!secondFrames.some(text => text.includes(MATCH_A)));
+  manager.dispose();
+});

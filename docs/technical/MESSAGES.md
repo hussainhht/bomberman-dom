@@ -858,8 +858,9 @@ implementation evidence. Chat is outside recorded match state.
 
 **Authorization:** the user's C5 task, 2026-10-17. **Status:** implemented and checked
 ([record](MOVEMENT_CHECKS.md)); these are scoped implemented choices that follow the
-Proposed examples in this document, not formally approved schemas. Only movement is
-covered: there are no bombs, flames, pickups, lives, outcomes or match limit.
+Proposed examples in this document, not formally approved schemas. Movement and the
+match-limit configuration (C6, below) are covered: there are no bombs, flames, pickups,
+lives or outcomes, and the limit is published but not enforced.
 
 ```json
 { "protocolVersion": 1, "type": "player:move", "requestId": "req_7",
@@ -878,8 +879,11 @@ covered: there are no bombs, flames, pickups, lives, outcomes or match limit.
   changing direction or expiry. It uses the connection's existing `req_N` registry:
   a duplicate is silent and a reused ID with different content is `REQUEST_ID_CONFLICT`.
 - **`game:start`:** `roomId`, `matchId`, `seq: 0`, `tick: 0`, `matchTimeMs: 0`, and
-  `payload: { rulesVersion, map, state: { players } }`. `rulesVersion` is
-  `movement-slice-1`. `map` has `settingId` (the room's map ID), `layoutId`
+  `payload: { rulesVersion, configuration, map, state: { players } }`. `rulesVersion` is
+  `movement-slice-1`. `configuration` is `{ matchLimitMs }`, the Approved 300,000 ms of
+  logical match time from time 0 (C6; the field name is a scoped implemented choice and
+  clients show remaining time as `max(0, matchLimitMs − matchTimeMs)` without ending the
+  match locally; clients cannot send it, see [MOVEMENT_CHECKS.md](MOVEMENT_CHECKS.md)). `map` has `settingId` (the room's map ID), `layoutId`
   (`generic_pillars`), `columns`, `rows`, `walls` (one `#`/`.` string per row),
   `blocks` (`[{ x, y }]` cells) and `starts` (`{ [playerId]: { x, y } }` cells).
   Players are keyed by player UUID in room admission order.

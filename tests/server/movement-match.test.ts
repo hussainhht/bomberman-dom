@@ -5,6 +5,7 @@ import { BASE_SPEED_TILES_PER_SECOND, movePlayer, type MovementCollision, type M
 import {
   createMovementMatch,
   MAX_BACKLOG_STEPS,
+  MATCH_LIMIT_MS,
   MAX_PENDING_INTENTS,
   PUBLISH_EVERY_STEPS,
   STEP_INTERVAL_MS,
@@ -313,4 +314,79 @@ test("the start message holds explicit map data and corner starts converted to c
   assert.deepEqual([state.players[qasim]!.x, state.players[qasim]!.y], [map.columns - 1.5, map.rows - 1.5]);
   assert.equal(state.players[bader]!.speedTilesPerSecond, 3);
   for (const block of map.blocks) assert.equal(map.walls[block.y]![block.x], ".");
+});
+
+test("the start publishes the Approved 300,000 ms limit at match time zero, equal to step 18,000", () => {
+  const start = create().startMessage();
+  assert.equal(MATCH_LIMIT_MS, 300_000);
+  assert.deepEqual(start.payload.configuration, { matchLimitMs: 300_000 });
+  assert.deepEqual([start.seq, start.tick, start.matchTimeMs], [0, 0, 0]);
+  assert.equal(Math.round(MATCH_LIMIT_MS / STEP_INTERVAL_MS), 18_000);
+  // The same fixed limit for any roster, map and seed; the match itself carries no other deadline.
+  const four = createMovementMatch({
+    matchId: "match_55555555-5555-4555-8555-555555555555", roomId: "room_33333333-3333-4333-8333-333333333333",
+    settingId: "desert_rv", seed: 99, startedAtMs: START,
+    players: [bader, qasim, "33333333-3333-4333-8333-333333333333", "44444444-4444-4444-8444-444444444444"].map((id, index) => ({ id, nickname: `P${index + 1}` })),
+  });
+  assert.deepEqual(four.startMessage().payload.configuration, { matchLimitMs: 300_000 });
+});
+
+test("logical match time advances only with executed steps, never with wall time or pass count", () => {
+  const stepwise = create();
+  const burst = create();
+  const stepwiseTimes = stepwise.advance(at(0)).concat(...Array.from({ length: 30 }, (_, i) => stepwise.advance(at(i + 1))));
+  const burstTimes = burst.advance(at(30));
+  assert.deepEqual(burstTimes.map(m => [m.tick, m.matchTimeMs]), stepwiseTimes.map(m => [m.tick, m.matchTimeMs]));
+  assert.ok(Math.abs(burst.matchTimeMs - 30 * STEP_INTERVAL_MS) < NEAR);
+  // A server stall of 100 s executes only the retained 60 steps: match time is one second, not 100.
+  const stalled = create();
+  stalled.advance(at(6000));
+  assert.equal(stalled.tick, MAX_BACKLOG_STEPS);
+  assert.ok(Math.abs(stalled.matchTimeMs - 1000) < NEAR, `matchTimeMs = ${stalled.matchTimeMs}`);
+  assert.ok(stalled.matchTimeMs < MATCH_LIMIT_MS);
+  // The stall is fully drained: another pass at the same supplied time executes and publishes nothing.
+  assert.equal(stalled.advance(at(6000)).length, 0);
+  assert.equal(stalled.tick, MAX_BACKLOG_STEPS);
+});
+
+test("a completed step yields at most one publication: stepOnce returns one message or none, ticks never repeat", () => {
+  const match = create();
+  const published: { seq: number; tick: number }[] = [];
+  let steps = 0;
+  while (match.hasDue(at(61))) {
+    const before = match.tick;
+    const message = match.stepOnce(at(61));
+    steps++;
+    assert.equal(match.tick, before + 1, "exactly one step per call");
+    if (message) published.push({ seq: message.seq, tick: message.tick });
+  }
+  assert.equal(steps, 61);
+  assert.deepEqual(published.map(m => m.tick), Array.from({ length: 20 }, (_, i) => (i + 1) * 3));
+  assert.deepEqual(published.map(m => m.seq), published.map((_, i) => i + 1), "one shared increasing sequence");
+  assert.equal(new Set(published.map(m => m.tick)).size, published.length);
+  // Catch-up through advance() obeys the same bound: floor(steps / 3) publications for N steps.
+  const caught = create().advance(at(40));
+  assert.equal(caught.length, Math.floor(40 / PUBLISH_EVERY_STEPS));
+  assert.equal(new Set(caught.map(m => m.tick)).size, caught.length);
+});
+
+test("a fresh match has its own timing: sequence, tick, match time, cadence and discard counters start over", () => {
+  const first = create();
+  first.advance(at(130)); // cap discards 70 steps, then 60 execute
+  first.advance(at(130));
+  assert.equal(first.tick, 60);
+  assert.equal(first.discardedSteps, 70);
+  const second = createMovementMatch({
+    matchId: "match_55555555-5555-4555-8555-555555555555", roomId: "room_33333333-3333-4333-8333-333333333333",
+    settingId: "super_meth_lab", seed: OPEN_SEED, startedAtMs: at(130),
+    players: [{ id: bader, nickname: "Bader" }, { id: qasim, nickname: "Qasim" }],
+  });
+  const start = second.startMessage();
+  assert.deepEqual([start.seq, start.tick, start.matchTimeMs, start.payload.configuration.matchLimitMs], [0, 0, 0, 300_000]);
+  assert.deepEqual([second.tick, second.matchTimeMs, second.discardedSteps], [0, 0, 0]);
+  const published = second.advance(at(130) + 7 * STEP_INTERVAL_MS);
+  assert.deepEqual(published.map(m => [m.seq, m.tick]), [[1, 3], [2, 6]]);
+  assert.notEqual(published[0]!.matchId, first.matchId);
+  // Nothing carried over: the earlier match's state is unchanged by the later one.
+  assert.equal(first.tick, 60);
 });

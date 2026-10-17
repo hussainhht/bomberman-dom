@@ -300,6 +300,19 @@ The numeric countdown is also checked in the evidence. Final C2 protocol agreeme
 and integration remain pending; chat and the full scene belong to C3/C11. This
 checklist does not sign off Provisional timing or R04.
 
+### C6 match-state broadcast (partial)
+
+**Checked:** 2026-10-17 under the user's scoped C6 task. **Owner:** Hussain; **reviewers:**
+Bader and Qasim, team review pending. **Overall: PARTIAL.** The Approved 300,000 ms match
+limit is published in `game:start`, clients derive remaining time from authoritative match
+time without finalizing locally, clients cannot supply it, and four Chrome contexts plus a
+Chrome and Firefox pair received identical start and update frames. Bombs, flames, lives,
+power-ups, block changes, final results/reasons, the single final state and the
+frozen early/time-expired outcomes are **blocked** on Qasim's B3–B6 rules, which do not exist
+on any branch; none was simulated in the network layer. The limit is published but not
+enforced. Evidence, item status and the hand-off are in
+[MOVEMENT_CHECKS.md](../technical/MOVEMENT_CHECKS.md#c6-match-state-broadcast-partial-record).
+
 ### C5 browser connection and movement hookup
 
 **Implemented and checked:** 2026-10-17 under the user's scoped C5 task. **Owner:**

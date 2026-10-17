@@ -9,6 +9,7 @@ import {
   isPlayerMoveMessage,
   MOVE_DIRECTIONS,
   playersInsideMap,
+  readGameConfiguration,
   readGameStart,
   readGameUpdate,
   type GamePlayerState,
@@ -34,6 +35,7 @@ const start = (): GameStartMessage => ({
   protocolVersion: 1, type: "game:start", roomId, matchId, seq: 0, tick: 0, matchTimeMs: 0,
   payload: {
     rulesVersion: "movement-slice-1",
+    configuration: { matchLimitMs: 300000 },
     map: {
       settingId: "super_meth_lab", layoutId: "generic_pillars", columns: 5, rows: 5,
       walls: ["#####", "#...#", "#.#.#", "#...#", "#####"],
@@ -105,6 +107,33 @@ test("game:start validates the map, roster and complete players, then normalizes
     { starts: { [bader]: { x: 1, y: 1 } } }, { starts: { [bader]: { x: 0, y: 0 }, [qasim]: { x: 3, y: 3 } } },
     { starts: { [bader]: { x: 1, y: 1 }, "33333333-3333-4333-8333-333333333333": { x: 3, y: 3 } } },
   ]) assert.equal(isGameStartMessage(wire(mapChange(map))), false, JSON.stringify(map));
+});
+
+test("game:start must carry the match limit as a positive whole number of milliseconds, copied field by field", () => {
+  const message = start();
+  assert.equal(message.payload.configuration.matchLimitMs, 300_000);
+  const withConfiguration = (configuration: unknown) => wire({ ...message, payload: { ...message.payload, configuration } });
+  // Only the supported field survives normalization.
+  assert.deepEqual(readGameStart(withConfiguration({ matchLimitMs: 300000, extra: true }))!.payload.configuration, { matchLimitMs: 300000 });
+  assert.deepEqual(readGameConfiguration({ matchLimitMs: 1 }), { matchLimitMs: 1 });
+  // A start without a usable limit is malformed: clients never invent their own deadline.
+  for (const configuration of [
+    undefined, null, {}, [], "300000", 300000, { matchLimitMs: 0 }, { matchLimitMs: -1 }, { matchLimitMs: 1.5 },
+    { matchLimitMs: "300000" }, { matchLimitMs: null }, { matchLimitMs: 2 ** 53 }, { matchLimitMs: 1e999 }, { limit: 300000 },
+  ]) assert.equal(isGameStartMessage(withConfiguration(configuration)), false, JSON.stringify(configuration));
+  const { configuration: _omitted, ...withoutConfiguration } = message.payload;
+  assert.equal(isGameStartMessage(wire({ ...message, payload: withoutConfiguration })), false);
+  // An update never carries or changes the limit.
+  assert.deepEqual(Object.keys(readGameUpdate(wire({ ...update(), payload: { state: update().payload.state, configuration: { matchLimitMs: 1 } } }))!.payload), ["state"]);
+});
+
+test("a client cannot supply or alter the match limit or configuration anywhere in a movement request", () => {
+  const request = createPlayerMoveMessage(matchId, 1, "right", "req_3");
+  for (const key of ["matchLimitMs", "matchLimit", "limitMs", "configuration", "config"]) {
+    assert.equal(hasMovementAuthorityClaims(wire({ ...request, [key]: 1000 })), true, `top-level ${key}`);
+    assert.equal(isPlayerMoveMessage(wire({ ...request, [key]: 1000 })), false, `top-level ${key}`);
+    assert.equal(isPlayerMoveMessage(wire({ ...request, payload: { ...request.payload, [key]: { matchLimitMs: 1 } } })), false, `payload ${key}`);
+  }
 });
 
 test("player state needs exact types, valid names, finite coordinates and ordered confirmation", () => {

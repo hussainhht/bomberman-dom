@@ -25,6 +25,11 @@ export const MAX_BACKLOG_STEPS = 60;
 // Order-preserving bound on admitted-but-unapplied intentions per player (budget Open).
 export const MAX_PENDING_INTENTS = 16;
 export const RULES_VERSION = "movement-slice-1";
+// Approved GAME_RULES.md match limit: 300,000 ms of logical match time from arena time 0
+// (step 18,000 at 60 steps/s). It is published in the initial configuration so every
+// client shows the same HUD limit. This movement slice does not enforce it: the timeout
+// outcome belongs to Qasim's B5 rules and the final state to the not-yet-built game:end.
+export const MATCH_LIMIT_MS = 300_000;
 export const LAYOUT_ID = "generic_pillars";
 
 export type MovementIntent = { inputSeq: number; direction: MoveDirection };
@@ -283,7 +288,12 @@ export function createMovementMatch(options: MovementMatchOptions) {
         seq: 0,
         tick: 0,
         matchTimeMs: 0,
-        payload: { rulesVersion: RULES_VERSION, map: mapData(), state: { players: players() } },
+        payload: {
+          rulesVersion: RULES_VERSION,
+          configuration: { matchLimitMs: MATCH_LIMIT_MS },
+          map: mapData(),
+          state: { players: players() },
+        },
       };
     },
     players,

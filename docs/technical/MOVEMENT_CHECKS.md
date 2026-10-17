@@ -160,8 +160,9 @@ Observed in both runs:
   assignment for three and four players ([section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment))
   is not implemented in the rule module yet.
 - **Slice contents:** `game:update` carries `players` only. Blocks are sent once in
-  `game:start`; bombs, flames, pickups, lives, outcomes and the match limit belong to
-  C6 and later. Until then a client must not read an omitted dictionary as removal.
+  `game:start`, together with the match limit (see the C6 record below); bombs, flames,
+  pickups, lives and outcomes are not published because the rules that produce them do
+  not exist yet. Until they do, a client must not read an omitted dictionary as removal.
 - **Expiry edge:** the pass that finds an input expired at the exact 500 ms boundary
   clears it before running the step that ends there, so an unrefreshed hold travels at
   most one step (0.05 tile) short of 1.5 tiles. This applies the Approved "clear input
@@ -182,3 +183,109 @@ Observed in both runs:
   the 20 Hz snapshots directly.
 - **Process note:** the geckodriver started for the Firefox run (snap-confined) could
   not be stopped from the agent shell and may still be listening on port 4466.
+
+---
+
+# C6 match-state broadcast: partial record
+
+**Date:** 2026-10-17. **Owner:** Hussain; **reviewers:** Bader and Qasim, team review
+pending. **Authorization:** the user's scoped C6 task. The working tree was clean on
+`feat/websocet` before edits. **Overall result: PARTIAL.** What can be published and
+verified without Qasim's unwritten rules is done; the rest is **blocked** on those rules
+and was deliberately not simulated in the network layer.
+
+## Dependency finding
+
+`src/game` contains only `map.ts`, `movement.ts`, `movementSnapshot.ts` and `seedGen.ts` on this
+branch and on every local and remote branch (`origin/main`, `origin/feat/add-map-movement`,
+`origin/feat/arena-display`, `origin/feet/backend-start`). A search of `src` for bomb, flame,
+explosion, lives, damage, pickup, power-up, outcome and winner finds only the movement-collision
+hooks (`hasBomb: () => false`, `grantBombExit`), the map's initial-range constant and escape-lane
+check, the client's Space-to-bomb key mapping, ID-prefix syntax and the forbidden-claim list. Qasim's
+[B3–B6](../planning/PROJECT_PLAN.md) (bombs, blasts and chains, damage/lives/elimination and the
+timeout/outcome decision, drops and pickups) are not implemented, and `createMatch` / `stepMatch` /
+`getMatchSnapshot` from [INTERFACES.md](INTERFACES.md) do not exist. Publishing those entities now
+would mean inventing the rules and Proposed entity schemas in the transport layer, which
+[AGENTS.md](../../AGENTS.md) and the C6 task forbid.
+
+## What was implemented
+
+| Piece | Where | Behavior |
+| --- | --- | --- |
+| Match-limit configuration | [movement-match.ts](../../src/server/movement-match.ts), [game.ts](../../src/shared/protocol/game.ts) | `game:start` carries `payload.configuration = { matchLimitMs: 300000 }` (the Approved GAME_RULES.md value; step 18,000 at 60 steps/s). The reader requires a positive safe integer and copies only that field; a start without it is invalid. Updates never repeat or change it |
+| Client authority | [game.ts](../../src/shared/protocol/game.ts) | `matchLimitMs`, `matchLimit`, `limitMs`, `configuration` and `config` join the forbidden client claims for `player:move`, at the top level or in `payload`: `system:error` `INVALID_MESSAGE` |
+| Client state and HUD derivation | [match-movement.ts](../../src/client/screens/match-movement.ts) | `MatchView.matchLimitMs` holds the server's limit; `matchRemainingMs` is `max(0, limit − matchTimeMs)` and `formatClock` rounds up whole seconds. The placeholder readout `#match-clock` shows match time, limit and remaining. Reaching 0:00 finalizes nothing: the page waits for a server result that does not exist yet |
+
+Existing C5 behavior that already satisfies the cadence rows of
+[MATCH_SYNC.md](MATCH_SYNC.md#network-publication-recommendation): routine complete snapshots after every
+third completed step (ticks 3, 6, 9 …), one shared increasing `seq`, one publication at most per
+completed step (`stepOnce` returns one message or none), room-isolated delivery, five steps per
+room per pass with the 60-step backlog cap. New tests make those properties explicit.
+
+Not changed: `RULES_VERSION` stays `movement-slice-1` because the rule set is unchanged; the start
+payload gained a field. The limit field name is a scoped implemented choice (MESSAGES.md leaves it
+Open). The limit is **published but not enforced**: this adapter keeps stepping past step 18,000,
+because the timeout outcome belongs to Qasim's B5 and the final `game:end` to a result that does
+not exist. Logical time is `tick × 1000/60`, a binary quotient (30 ticks give `500.00000000000006`);
+B5 should test the limit on the step count (18,000, where the product is exactly 300000) rather than
+on the float.
+
+## Evidence
+
+All commands ran from the repository root on Node v24.18.0.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | Passed |
+| `npm test` | 474 tests passed, 0 failed (461 before; 13 new) |
+| `npm run build` | Passed |
+| `git diff --check` | Clean |
+| New contract tests | `tests/contracts/game.test.ts` +2: limit shape (14 invalid forms), forged limit claims |
+| New server tests | `movement-match.test.ts` +4 (start limit/18,000 steps, logical time vs a 100 s stall, one publication per step and per catch-up, fresh-match timing); `matches.test.ts` +2 (four members get one serialized start and identical updates, a later match for the same players restarts at seq 0 / tick 0 / time 0 with the limit again and cannot be moved by the old match ID); `movement-sync.test.ts` +2 (four real sockets in one room, forged limit rejected over real sockets with another room unaffected) |
+| New client tests | `tests/client/movement.test.ts` +3: remaining time and clamp, a start without a usable limit never becomes a match, a late Match A update cannot touch Match B's view |
+
+### Real browsers
+
+Server: `npm run build`, then `npm start` (127.0.0.1:3000). Each browser used its own context or
+session; every join was a real private-lobby create and join by code through the page, followed
+by the real wait and countdown. Scripts ran from the session scratchpad and are not committed.
+
+| Run | Browsers | Result |
+| --- | --- | --- |
+| 1 | Four Chrome contexts (Walter, Jesse, Hank, Gus), headless | 19 of 19 checks passed |
+| 2 | Chrome (Walter) plus Firefox 157.0.1 (Jesse), headless | 15 of 15 checks passed |
+
+Observed in both runs: every browser received one `game:start`, byte-identical, with the same
+`matchId`, `seq`/`tick`/`matchTimeMs` 0 and `configuration.matchLimitMs` 300000. Every update
+sequence number seen by several browsers was byte-identical (65 shared updates in run 1, 62 in run 2).
+Each update had `tick = 3 × seq` and `matchTimeMs = tick × 1000/60`, advanced 50 ms of logical time
+per update, and repeated no configuration. Each page's `#match-clock` text equalled the value
+derived from its own last applied update (for example `Match time 3150.0 ms · limit 300000 ms ·
+remaining 4:57`), and over two seconds every page advanced about 123 ticks, from server steps and
+not its own frame rate. A forged `matchLimitMs` sent through a page's real socket (Chrome in run 1,
+Firefox in run 2) returned `system:error` `INVALID_MESSAGE` correlated to its request; the other
+browsers saw no error and every page kept showing limit 300000 ms. The server logged each match
+ending with `all players departed`.
+
+## C6 item status
+
+| Item | Status | Why |
+| --- | --- | --- |
+| Publish match-limit configuration | **Done and verified** | Tests above and both browser runs |
+| Connected players share match time and limit | **Done and verified** | Four Chrome contexts and a Chrome + Firefox pair |
+| Publish bombs, flames, lives, power-ups | **Blocked** | No B3–B6 rule output exists; nothing authoritative to publish |
+| Publish blocks (current state) | **Blocked** | Initial blocks are in `game:start`, but block destruction (B4) does not exist, so there is no change to publish |
+| Publish final results and reasons; exactly one final state; frozen early outcome; time-expired outcome | **Blocked** | The outcome rules (B5) and the `game:end` result/reason schema do not exist. Nothing is finalized and no `game:end` is sent |
+| MATCH_SYNC cadence | **Partial, left unchecked** | Routine every-third-step publication, at-most-one-per-step and room isolation are implemented and tested; the extra publication for important changes has no producer until Qasim's transitions exist, so it was not built or tested |
+| Reset timing for rematches | **Partial, left unchecked** | Every match owns its sequence, tick, time, backlog counters and limit by construction, and a later match for the same players restarts cleanly in tests. The rematch path from a finished match (finalization plus C7 room handling) cannot run end to end, and there are no final-state flags to reset |
+
+## Hand-off to Qasim and Bader
+
+When `createMatch` / `stepMatch` / `getMatchSnapshot` land, C6 needs: the agreed entity and
+`transitions` schemas; a `game:end` carrying the complete final state, the outcome kind and a reason
+that separates time-expired draws from zero-survivor draws, and the actual end time; the adapter's
+publication rule changed from `tick % 3` to "routine third step or any important transition, one
+message per completed step"; and a one-shot final guard so a second finalization neither republishes
+nor changes the result. The checks in the C6 task (same-step coalescing, last-step precedence,
+freeze after the end, rematch reset with no stale final state, and four clients agreeing on early
+and time-expired outcomes) have not run and are not claimed.

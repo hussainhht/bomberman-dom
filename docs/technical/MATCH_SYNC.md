@@ -4,8 +4,11 @@
 **Implementation status:** Movement-only start (seq 0) and routine every-third-step
 `game:update` publication are implemented for C5, with room-isolated delivery and
 client-side context/sequence checks; two-browser movement checks passed
-([record](MOVEMENT_CHECKS.md)). Recovery, important-change publication, transitions,
-replay capture, prediction/interpolation and load checks remain pending.
+([record](MOVEMENT_CHECKS.md)). The 300,000 ms match limit is published in `game:start`
+and shared by four Chrome contexts and a Chrome + Firefox pair (C6, partial). Recovery,
+important-change publication, transitions, `game:end` and final-state freeze, replay
+capture, prediction/interpolation and load checks remain pending; bombs, flames, lives,
+pickups and outcomes wait for Qasim's rules.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). This document owns publication,

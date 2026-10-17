@@ -242,3 +242,65 @@ test("a malicious client cannot supply positions or identity, address another ma
   b.send(move(matchA, 2, "none", "req_12"));
   await a.until(() => a.latest()!.payload.state.players[b.id]!.movement.direction === "none", "stop");
 });
+
+test("four real clients in one room receive the same match ID, 300,000 ms limit and logical time", { timeout: 30_000 }, async t => {
+  const { client, jump } = await fixture(t);
+  const players = await Promise.all([client(), client(), client(), client()]);
+  const [host, ...guests] = players;
+  await host!.join("Walter", "create");
+  for (const [index, guest] of guests.entries()) await guest.join(["Jesse", "Hank", "Gus"][index]!, { code: host!.room!.payload.code as string });
+  jump(20_001);
+  // A full room may enter its countdown at once; cross whichever deadline is outstanding.
+  await Promise.all(players.map(p => p.until(() => p.start !== undefined || p.room?.payload.phase === "countdown", "countdown or start")));
+  if (players.some(p => p.start === undefined)) jump(10_001);
+  await Promise.all(players.map(p => p.until(() => p.start !== undefined, "game:start")));
+  await Promise.all(players.map(p => p.until(() => p.updates().length >= 3, "three routine updates")));
+
+  const startFrames = players.map(p => p.frames.find(frame => frame.includes('"game:start"'))!);
+  assert.equal(new Set(startFrames).size, 1, "byte-identical start for all four");
+  const start = host!.start!;
+  assert.deepEqual([start.seq, start.tick, start.matchTimeMs, start.payload.configuration], [0, 0, 0, { matchLimitMs: 300_000 }]);
+  assert.equal(Object.keys(start.payload.state.players).length, 4);
+  for (const p of players) assert.equal(p.start!.matchId, start.matchId);
+
+  // For every sequence number two or more clients received, the frames are identical, and
+  // logical time is the tick count times the fixed step, not a browser or wall-clock value.
+  const bySeq = new Map<number, Set<string>>();
+  for (const p of players) {
+    for (const frame of p.frames.filter(f => f.includes('"game:update"'))) {
+      const seq = (JSON.parse(frame) as { seq: number }).seq;
+      bySeq.set(seq, (bySeq.get(seq) ?? new Set()).add(frame));
+    }
+    for (const update of p.updates()) {
+      assert.equal(update.matchId, start.matchId);
+      assert.equal(update.tick, update.seq * 3);
+      assert.ok(Math.abs(update.matchTimeMs - update.tick * (1000 / 60)) < 1e-9);
+      assert.ok(update.matchTimeMs < 300_000);
+    }
+  }
+  assert.ok(bySeq.size >= 3);
+  for (const [seq, frames] of bySeq) assert.equal(frames.size, 1, `update ${seq} differs between clients`);
+  // An update carries no configuration: the limit is established once, at the start.
+  for (const frame of host!.frames.filter(f => f.includes('"game:update"'))) assert.ok(!frame.includes("matchLimitMs"));
+});
+
+test("a client cannot change the match limit: forged limit claims are rejected and the match is unaffected", { timeout: 30_000 }, async t => {
+  const { a, b, c } = await twoRooms(t);
+  const matchA = a.start!.matchId;
+  const errors = (client: typeof a) => client.messages.filter(isSystemErrorMessage);
+  const base = createPlayerMoveMessage(matchA, 1, "right", "req_10");
+  a.send({ ...base, matchLimitMs: 1000 });
+  a.send({ ...createPlayerMoveMessage(matchA, 2, "right", "req_11"), payload: { inputSeq: 2, direction: "right", matchLimitMs: 1000 } });
+  a.send({ ...createPlayerMoveMessage(matchA, 3, "right", "req_12"), payload: { inputSeq: 3, direction: "right", configuration: { matchLimitMs: 1000 } } });
+  await a.until(() => errors(a).length >= 3, "errors for forged limits");
+  assert.deepEqual(errors(a).map(e => [e.requestId, e.payload.code]), [["req_10", "INVALID_MESSAGE"], ["req_11", "INVALID_MESSAGE"], ["req_12", "INVALID_MESSAGE"]]);
+  await sleep(150);
+  for (const client of [a, b, c]) {
+    assert.deepEqual(client.start!.payload.configuration, { matchLimitMs: 300_000 });
+    for (const state of Object.values(client.latest()!.payload.state.players)) assert.equal(state.movement.acceptedInputSeq, 0);
+    assert.ok(client.frames.every(frame => !frame.includes('"matchLimitMs":1000')));
+  }
+  // The other room runs its own match with the same fixed limit and sees none of this.
+  assert.notEqual(c.start!.matchId, matchA);
+  assert.equal(errors(c).length, 0);
+});

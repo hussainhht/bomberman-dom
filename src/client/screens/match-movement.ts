@@ -33,6 +33,8 @@ export type MatchView = {
   seq: number;
   tick: number;
   matchTimeMs: number;
+  // Authoritative limit from game:start; remaining time is derived, never stored.
+  matchLimitMs: number;
   columns: number;
   rows: number;
   cells: MatchCellView[];
@@ -52,6 +54,16 @@ export const isMatchUpdateInput = (value: unknown): value is GameUpdateMessage =
   return message !== undefined && readGameUpdate(message) !== undefined;
 };
 
+// HUD remaining time from authoritative logical time only. Reaching zero is display
+// only: the match ends when the server publishes its final result, never locally.
+export const matchRemainingMs = (view: { matchTimeMs: number; matchLimitMs: number }): number =>
+  Math.max(0, view.matchLimitMs - view.matchTimeMs);
+
+export function formatClock(ms: number): string {
+  const seconds = Math.ceil(Math.max(0, ms) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 export function createMatchView(start: DeepReadonly<GameStartMessage>): MatchView {
   const { map, state } = start.payload;
   const cells: MatchCellView[] = [];
@@ -66,6 +78,7 @@ export function createMatchView(start: DeepReadonly<GameStartMessage>): MatchVie
     seq: start.seq,
     tick: start.tick,
     matchTimeMs: start.matchTimeMs,
+    matchLimitMs: start.payload.configuration.matchLimitMs,
     columns: map.columns,
     rows: map.rows,
     cells,
@@ -164,6 +177,15 @@ export function createMovementPanel<S extends PanelState, D extends Definitions<
       context.derive((state) => {
         const match = matchOf(state);
         return match ? `Tick ${match.tick} · update ${match.seq}` : "";
+      }),
+    ),
+    p(
+      { id: "match-clock" },
+      context.derive((state) => {
+        const match = matchOf(state);
+        return match
+          ? `Match time ${match.matchTimeMs.toFixed(1)} ms · limit ${match.matchLimitMs} ms · remaining ${formatClock(matchRemainingMs(match))}`
+          : "";
       }),
     ),
     div(
