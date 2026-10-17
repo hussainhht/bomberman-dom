@@ -54,6 +54,29 @@ or place bombs. See the [keyboard fixture record](docs/technical/KEYBOARD_INPUT.
 For this fixture alone, only `npm run dev` is needed.
 Geometry/data are development examples, not production maps or wire schemas.
 See the [arena display record](docs/technical/ARENA_DISPLAY.md) for boundaries and checks.
+**Show combat samples** opens explicit step/reset examples for bombs, flames,
+pickups, lives/protection and elimination. It works alongside the font and Walter
+previews; Space remains a mock intention. See the [combat component and combined checks](docs/technical/COMBAT_DISPLAY.md#combined-main-workspace-integration--2026-10-16).
+**Show match samples** opens supplied remaining-time, winner/draw and final-life
+examples. **Next time** reaches zero and waits; result buttons select independent
+final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
+An opt-in [Walter/reference review](docs/art/WALTER_SAMPLE_REVIEW.md) is available
+at **http://127.0.0.1:5173/?art=walter-v1&pose=walk&facing=down**. It animates
+one candidate sprite in place; it is not approved final artwork or gameplay.
+Compare the separate [Walter v2 gait candidate](docs/art/WALTER_V2_REVIEW.md)
+at **http://127.0.0.1:5173/?art=walter-v2&pose=walk&facing=down**; v1 remains available.
+The [six-frame Walter v3 candidate](docs/art/WALTER_V3_REVIEW.md) is at
+**http://127.0.0.1:5173/?art=walter-v3&pose=walk&facing=down**. It preserves both
+older previews; source gait polish and team review remain pending.
+The bounded [Walter v4 pose candidate](docs/art/WALTER_V4_REVIEW.md) is at
+**http://127.0.0.1:5173/?art=walter-v4&pose=walk&facing=down**; it changes only
+three frame-4 cells and retains unresolved visual findings for independent review.
+The approved fonts are now used by this fixture. Add **`typography=sample`** to
+any preview URL to show two fixed development timer samples, for example
+**http://127.0.0.1:5196/?art=walter-v4&pose=walk&facing=down&typography=sample**
+when using the combined-review server. These are static typography examples,
+not a match clock. See [combined font/art checks](docs/technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16).
+
 Source edits reload through Vite; replaced app instances
 are disposed before remounting. Vite proxies `/ws` to the Node backend on port
 3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.

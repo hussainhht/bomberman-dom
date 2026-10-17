@@ -87,11 +87,20 @@ contract into the same context for an unrelated change.
 | Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
 | Technical | [ARENA_DISPLAY.md](technical/ARENA_DISPLAY.md) | Local placeholder arena, display boundaries, run/check instructions, and browser evidence |
+| Technical | [MATCH_TIMER_DISPLAY.md](technical/MATCH_TIMER_DISPLAY.md) | Pure supplied-time calculation, Approved display round-up, formatting tests and authoritative-time/HUD/replay handoff |
+| Technical | [MATCH_DISPLAY.md](technical/MATCH_DISPLAY.md) | Local A6 timer/results HUD, supplied finals, combined browser checks and authoritative integration handoff |
+| Technical | [COMBAT_DISPLAY.md](technical/COMBAT_DISPLAY.md) | Supplied A6 combat display, original isolated evidence and combined font/Walter checks with integration limits |
 | Technical | [KEYBOARD_INPUT.md](technical/KEYBOARD_INPUT.md) | Mock keyboard intentions, public input lifecycle, framework fix, checks, and session/rule handoffs |
 | Technical | [CLIENT_FOUNDATION.md](technical/CLIENT_FOUNDATION.md) | Independent client prerequisites, section 2 evidence/dependencies, and session/capture handoff |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
+| Technical | [FONT_INTEGRATION.md](technical/FONT_INTEGRATION.md) | Dated isolated font evidence and combined Walter/font validation with loading/fallback limits |
+| Art | [FONT_ASSETS.md](art/FONT_ASSETS.md) | Preserved font originals, notices, manifests and preparation handoff |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
+| Art | [WALTER_SAMPLE_REVIEW.md](art/WALTER_SAMPLE_REVIEW.md) | Candidate reference, Walter preview links, provenance, checks and team review gate |
+| Art | [WALTER_V2_REVIEW.md](art/WALTER_V2_REVIEW.md) | Separate opposing-gait candidate, preserved v1, runtime comparisons and re-review limits |
+| Art | [WALTER_V3_REVIEW.md](art/WALTER_V3_REVIEW.md) | Six-frame candidate, metadata-based preview, legacy preservation, pose/cadence findings and production estimate |
+| Art | [WALTER_V4_REVIEW.md](art/WALTER_V4_REVIEW.md) | Three-cell source refinement, preserved v1/v2/v3, native-motion comparison, new component checks and bounded re-review handoff |
 | Art | [STYLE_GUIDE.md](art/STYLE_GUIDE.md) | Bombing Bad UI/art direction, palette, HUD, corrected generation prompts, and rendering constraints |
 
 ```text
