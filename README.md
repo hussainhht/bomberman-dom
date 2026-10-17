@@ -3,10 +3,11 @@
 A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
-The game is not playable yet. A Rel3c placeholder arena display and standalone
-common-contract helpers exist, with Node HTTP/WebSocket startup and a Vite proxy.
-Game messages, gameplay, and final artwork remain pending. Decision approval does not
-mean implementation or verification.
+The default Rel3c client now provides nickname entry, Quick play, private lobby
+creation, joining by code, a shared roster and chat. An experimental authoritative
+match loop and replay components also exist, alongside the local arena/art
+fixtures. Complete multiplayer, rules, browser and performance qualification and
+final artwork remain pending. Decision approval does not mean verification.
 
 TypeScript with strict checking is now the Approved language for application
 code, shared contracts, and tests. Existing source and startup have been migrated;
@@ -42,8 +43,17 @@ npm ci
 ```
 
 In one terminal run `npm run dev:server`; in another run `npm run dev`.
-Open **http://127.0.0.1:5173/**. The page shows a local 13 × 11 placeholder arena
-with two example players by default. **Show four players** adds a development
+Open **http://127.0.0.1:5173/** for the live entry screen. Enter a nickname and
+choose **Quick Play**, **Create Lobby**, or **Join Code**. Create Lobby starts a
+private room; Quick Play assigns public rooms. Share the displayed six-letter
+code to admit friends to the same room. Roster, Host and chat updates come from
+the server. The [lobby integration tests](tests/client/lobby-integration.test.ts)
+exercise the real client connection/controller against the real server, including
+private-room isolation, code admission, chat, rejection and departure. This does
+not establish complete game or browser qualification.
+
+Open **http://127.0.0.1:5173/?fixture=arena** for the local 13 × 11 placeholder
+arena with two example players. **Show four players** adds a development
 corner/crowd sample with Walter, Jesse, Hank, and Gus; **Show two players** restores
 the original fixture. **Apply sample update** changes example positions/lives
 (and clusters all four players in four-player mode);
@@ -80,7 +90,7 @@ not a match clock. See [combined font/art checks](docs/technical/FONT_INTEGRATIO
 Source edits reload through Vite; replaced app instances
 are disposed before remounting. Vite proxies `/ws` to the Node backend on port
 3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
-Game message dispatch is not implemented.
+Lobby and experimental match dispatch are implemented; full protocol and game qualification remain pending.
 
 ```sh
 npm run check

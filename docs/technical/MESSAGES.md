@@ -153,7 +153,14 @@ drafts; verify no automatic resend or response entry in match replay.
 **Prepared:** 2026-10-11, after approval of common request outcomes.
 **Reviewed:** 2026-10-12.
 **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
-**Implementation status:** Not started; validators/admission/browser checks pending.
+**Implementation status (2026-10-17):** The current client/server now connect all
+three entry modes using `payload.code`, correlated admission results, private
+room exclusion from Quick play and canonical six-letter codes. The
+[real-client/server regression checks](../../tests/client/lobby-integration.test.ts)
+cover the roster/code/chat/host handoff and rejected admission. Complete event
+validation, nickname/resource/deadline policies and browser qualification remain
+pending; the current room snapshot representation is an implementation detail,
+not approval of the illustrative snapshot schemas below.
 
 **Approved decision:** Use the existing `player:join` event for all three Approved
 entry options. Its mode selects Quick play, private lobby creation, or explicit

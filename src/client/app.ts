@@ -162,6 +162,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 6. User commands passed down to screens
       const entryCommands = {
         joinQuickPlay: (nickname: string) => sessionController.joinQuickPlay(nickname),
+        createLobby: (nickname: string) => sessionController.createLobby(nickname),
         joinByCode: (nickname: string, code: string) => sessionController.joinByCode(nickname, code),
         setNickname: (name: string) => context.actions.setNickname(name),
         setRoomCode: (code: string) => context.actions.setRoomCodeInput(code),

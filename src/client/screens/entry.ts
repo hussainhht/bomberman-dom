@@ -2,6 +2,7 @@ import { button, div, element, input as textInput, label, p, span, type ViewCont
 
 export interface EntryCommands {
   joinQuickPlay(nickname: string): void;
+  createLobby(nickname: string): void;
   joinByCode(nickname: string, code: string): void;
   setNickname(nickname: string): void;
   setRoomCode(code: string): void;
@@ -21,7 +22,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
   const { derive } = context;
 
   const isValidNick = (nick: string) => nick.trim().length >= 1 && nick.trim().length <= 16;
-  const isValidCode = (code: string) => code.trim().length === 6;
+  const isValidCode = (code: string) => /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code.trim().toUpperCase());
 
   return element("div", { class: "entry-screen-wrapper" },
     div({ class: "entry-card" },
@@ -44,7 +45,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
             input: (e: any) => commands.setNickname(e.target?.value ?? ""),
             keydown: (e: any) => {
               if (
-                e.key === "Enter"
+                e.nativeEvent.key === "Enter" && !e.nativeEvent.isComposing
                 && isValidNick(context.state.nickname)
                 && context.state.connectionStatus === "open"
               ) {
@@ -63,6 +64,12 @@ export function createEntryScreen<TState extends EntryStateProps>(
           disabled: derive(s => s.connectionStatus !== "open" || !isValidNick(s.nickname)),
           onClick: () => commands.joinQuickPlay(context.state.nickname),
         }, derive(s => s.connectionStatus !== "open" ? "Connecting to server..." : "Quick Play (Matchmaking)")),
+        button({
+          type: "button",
+          class: "btn-entry btn-code-join btn-create-lobby",
+          disabled: derive(s => s.connectionStatus !== "open" || !isValidNick(s.nickname)),
+          onClick: () => commands.createLobby(context.state.nickname),
+        }, "Create Lobby"),
       ),
 
       div({ class: "entry-divider" },
@@ -83,7 +90,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
             input: (e: any) => commands.setRoomCode((e.target?.value ?? "").toUpperCase()),
             keydown: (e: any) => {
               if (
-                e.key === "Enter"
+                e.nativeEvent.key === "Enter" && !e.nativeEvent.isComposing
                 && isValidNick(context.state.nickname)
                 && isValidCode(context.state.roomCodeInput)
                 && context.state.connectionStatus === "open"
@@ -113,7 +120,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
         }),
         span({ class: "status-text" }, derive(s =>
           s.connectionStatus === "open"
-            ? "Server connected (127.0.0.1:49585 /ws)"
+            ? "Server connected"
             : s.connectionStatus === "connecting"
               ? "Connecting to server..."
               : "Server offline (run npm start)",

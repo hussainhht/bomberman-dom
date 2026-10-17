@@ -34,6 +34,7 @@ export interface ServerRoomPlayer {
 export interface ServerRoom {
   id: string;
   code: string;
+  visibility: "public" | "private";
   phase: "waiting" | "countdown" | "playing" | "results";
   revision: number;
   players: ServerRoomPlayer[];
@@ -59,7 +60,7 @@ export interface OrchestratorOptions {
 const CHARACTERS = ["walter_white", "jesse_s1", "hank", "gus_fring"] as const;
 
 export function generateRoomCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   let code = "";
   for (let i = 0; i < 6; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -196,7 +197,11 @@ export class GameOrchestrator {
 
     const payload = msg.payload as Record<string, unknown>;
     const rawNickname = typeof payload.nickname === "string" ? payload.nickname.trim() : "";
-    const mode = typeof payload.mode === "string" ? payload.mode : "quick_play";
+    const mode = payload.mode;
+    if (mode !== "quick_play" && mode !== "create_lobby" && mode !== "code") {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Choose Quick play, Create lobby, or Join by code." });
+      return;
+    }
 
     if (!rawNickname || rawNickname.length < 1 || rawNickname.length > 16) {
       this.sendResult(client.socket, requestId, {
@@ -212,6 +217,10 @@ export class GameOrchestrator {
 
     if (mode === "code") {
       const code = typeof payload.code === "string" ? payload.code.trim().toUpperCase() : "";
+      if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
+        this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_CODE", message: "Enter six letters, excluding I and O." });
+        return;
+      }
       const roomId = this.roomByCode.get(code);
       if (!roomId || !this.rooms.has(roomId)) {
         this.sendResult(client.socket, requestId, {
@@ -225,7 +234,7 @@ export class GameOrchestrator {
     } else if (mode === "quick_play") {
       // Find oldest waiting or countdown room with space
       for (const r of this.rooms.values()) {
-        if ((r.phase === "waiting" || r.phase === "countdown") && r.players.length < 4) {
+        if (r.visibility === "public" && (r.phase === "waiting" || r.phase === "countdown") && r.players.length < 4) {
           room = r;
           break;
         }
@@ -235,10 +244,19 @@ export class GameOrchestrator {
     if (!room) {
       // Create new room
       const roomId = `room_${randomUUID()}`;
-      const code = generateRoomCode();
+      let code = "";
+      for (let attempt = 0; attempt < 16; attempt++) {
+        const candidate = generateRoomCode();
+        if (!this.roomByCode.has(candidate)) { code = candidate; break; }
+      }
+      if (!code) {
+        this.sendResult(client.socket, requestId, { status: "rejected", code: "CODE_ALLOCATION_FAILED", message: "Could not allocate a lobby code. Try again." });
+        return;
+      }
       room = {
         id: roomId,
         code,
+        visibility: mode === "create_lobby" ? "private" : "public",
         phase: "waiting",
         revision: 0,
         players: [],
@@ -325,6 +343,8 @@ export class GameOrchestrator {
       revision: room.revision,
       serverTimeMs: Date.now(),
       payload: {
+        roomCode: room.code,
+        hostPlayerId: room.players[0]?.id ?? null,
         phase: room.phase,
         players: playersObj,
         playerCount: room.players.length,

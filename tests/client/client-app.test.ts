@@ -205,10 +205,9 @@ test("ClientSessionController handles join, room:update, chat, and leaveRoom cle
     roomId: "room_123",
     payload: {
       messageId: "chat_1",
-      senderPlayerId: "player_jesse",
-      senderNickname: "Jesse",
+      playerId: "player_jesse",
+      nickname: "Jesse",
       text: "Yeah science!",
-      timestampMs: 1000,
     },
   }));
 
@@ -225,6 +224,18 @@ test("ClientSessionController handles join, room:update, chat, and leaveRoom cle
   const sentLeave = JSON.parse(ws.sentData[ws.sentData.length - 1]!);
   assert.equal(sentLeave.type, "player:leave");
 
+  // Late room publications and non-admission acknowledgements cannot reopen a lobby.
+  ws.simulateMessage(JSON.stringify({
+    protocolVersion: 1, type: "room:update", roomId: "room_123",
+    payload: { phase: "waiting", players: [] },
+  }));
+  ws.simulateMessage(JSON.stringify({
+    protocolVersion: 1, type: "request:result", requestId: sentChat.requestId,
+    payload: { status: "accepted", data: { roomId: "room_123", messageId: "chat_1" } },
+  }));
+  assert.equal(controller.getState().screen, "entry");
+  assert.equal(controller.getState().roomId, null);
+
   controller.dispose();
 });
 
@@ -239,13 +250,13 @@ test("ClientSessionController joinByCode validates 6-letter room code", () => {
   assert.equal(controller.joinByCode("Walter", "ABC"), false, "Short room code must be rejected");
   assert.equal(controller.joinByCode("Walter", "TOOLONG"), false, "Long room code must be rejected");
 
-  const success = controller.joinByCode("Walter", "POLLOS");
+  const success = controller.joinByCode("Walter", "KQMPTR");
   assert.equal(success, true);
 
   const sent = JSON.parse(ws.sentData[ws.sentData.length - 1]!);
   assert.equal(sent.type, "player:join");
   assert.equal(sent.payload.mode, "code");
-  assert.equal(sent.payload.roomCode, "POLLOS");
+  assert.equal(sent.payload.code, "KQMPTR");
 
   controller.dispose();
 });

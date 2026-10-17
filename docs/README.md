@@ -4,8 +4,9 @@ Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
 Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
-placeholder arena display, Node HTTP/WebSocket startup, Vite proxy, and common-contract helpers exist; gameplay and the live protocol
-are not implemented yet. See the root [startup instructions](../README.md#run-the-frontend-shell).
+client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
+Vite proxy and common-contract helpers exist, with experimental match/replay
+integration. Complete gameplay/protocol and browser qualification remain pending. See the root [startup instructions](../README.md#run-the-frontend-shell).
 
 ## Document authority
 

@@ -80,6 +80,7 @@ export class ClientSessionController {
   private remoteInterpolator?: RemotePlayerInterpolator | undefined;
   private matchConsumer?: AuthoritativeMatchConsumer | undefined;
   private requestIdAllocator: RequestIdAllocator = createRequestIdAllocator();
+  private pendingJoinRequestId: string | null = null;
 
   private onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
   private onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
@@ -154,8 +155,10 @@ export class ClientSessionController {
     };
 
     if (raw.type === "request:result") {
-      const payload = raw.payload as { status?: string; code?: string; reason?: string; data?: any } | undefined;
-      if (payload?.status === "accepted") {
+      const payload = raw.payload as { status?: string; code?: string; message?: string; reason?: string; data?: any } | undefined;
+      const isJoinResult = this.pendingJoinRequestId !== null && message.requestId === this.pendingJoinRequestId;
+      if (isJoinResult) this.pendingJoinRequestId = null;
+      if (payload?.status === "accepted" && isJoinResult) {
         if (payload.data?.playerId) {
           this.setIdentity(payload.data.playerId, payload.data.nickname ?? this.state.nickname ?? "");
         }
@@ -173,23 +176,34 @@ export class ClientSessionController {
           }
         }
       } else if (payload?.status === "rejected") {
-        this.setError(payload.reason ?? payload.code ?? "Request rejected");
+        this.setError(payload.message ?? payload.reason ?? payload.code ?? "Request rejected");
       }
+    } else if (raw.type === "system:error") {
+      if (message.requestId === this.pendingJoinRequestId) this.pendingJoinRequestId = null;
+      this.setError(typeof raw.payload?.message === "string" ? raw.payload.message : "Server rejected the request");
     } else if (raw.type === "room:update") {
       const payload = raw.payload as {
         roomId?: string;
         roomCode?: string;
+        hostPlayerId?: string;
         phase?: "waiting" | "countdown";
+        countdownEndsAtMs?: number | null;
         countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
-        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>;
+        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
+          | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
       } | undefined;
 
       if (payload) {
-        const roomId = payload.roomId ?? this.state.roomId;
+        const roomId = raw.roomId ?? payload.roomId ?? this.state.roomId;
+        // A publication cannot establish membership or revive a departed room.
+        if (!this.state.roomId || roomId !== this.state.roomId) return;
         const roomCode = payload.roomCode ?? this.state.roomCode;
         const phase = payload.phase ?? "waiting";
         const appearances: Array<"walter" | "jesse" | "hank" | "gus"> = ["walter", "jesse", "hank", "gus"];
-        const players: RoomPlayerSummary[] = (payload.players ?? []).map((p, idx) => {
+        const roster = Array.isArray(payload.players)
+          ? payload.players
+          : Object.entries(payload.players ?? {}).map(([id, player]) => ({ ...player, id }));
+        const players: RoomPlayerSummary[] = roster.map((p, idx) => {
           const charId = p.characterId ?? "walter_white";
           let appearance: "walter" | "jesse" | "hank" | "gus" = appearances[idx % 4]!;
           if (charId.includes("jesse")) appearance = "jesse";
@@ -201,12 +215,14 @@ export class ClientSessionController {
             nickname: p.nickname,
             characterId: charId,
             appearance,
-            isHost: Boolean(p.isHost),
+            isHost: payload.hostPlayerId !== undefined ? p.id === payload.hostPlayerId : Boolean(p.isHost),
           };
         });
 
         const countdownRemainingMs = typeof payload.countdown?.remainingMs === "number"
           ? payload.countdown.remainingMs
+          : phase === "countdown" && typeof payload.countdownEndsAtMs === "number" && typeof message.serverTimeMs === "number"
+          ? Math.max(0, payload.countdownEndsAtMs - message.serverTimeMs)
           : null;
 
         const isLocalHost = this.state.playerId
@@ -231,19 +247,19 @@ export class ClientSessionController {
     } else if (raw.type === "chat:message") {
       const payload = raw.payload as {
         messageId?: string;
-        senderPlayerId?: string;
-        senderNickname?: string;
+        playerId?: string;
+        nickname?: string;
         text?: string;
         timestampMs?: number;
       } | undefined;
 
-      if (payload?.text) {
+      if (payload?.text && raw.roomId === this.state.roomId) {
         const item: ChatMessageSummary = {
           id: payload.messageId ?? `chat_${Date.now()}`,
-          senderPlayerId: payload.senderPlayerId ?? "unknown",
-          senderNickname: payload.senderNickname ?? "Player",
+          senderPlayerId: payload.playerId ?? "unknown",
+          senderNickname: payload.nickname ?? "Player",
           text: payload.text,
-          timestampMs: payload.timestampMs ?? Date.now(),
+          timestampMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : Date.now(),
         };
         const nextMessages = [...this.state.chatMessages, item];
         if (nextMessages.length > 100) {
@@ -367,6 +383,7 @@ export class ClientSessionController {
    */
   leaveMatch(): void {
     if (this.disposed) return;
+    this.pendingJoinRequestId = null;
 
     if (this.activeContextId) {
       this.inputController?.retireContext(this.activeContextId);
@@ -393,6 +410,15 @@ export class ClientSessionController {
    * Sends player:join for quick play matchmaking.
    */
   joinQuickPlay(nickname: string): boolean {
+    return this.joinLobby(nickname, "quick_play");
+  }
+
+  createLobby(nickname: string): boolean {
+    return this.joinLobby(nickname, "create_lobby");
+  }
+
+  private joinLobby(nickname: string, mode: "quick_play" | "create_lobby" | "code", code?: string): boolean {
+    if (this.disposed || this.pendingJoinRequestId !== null) return false;
     const trimmed = nickname.trim();
     if (trimmed.length < 1 || trimmed.length > 16) {
       this.setError("Nickname must be between 1 and 16 characters");
@@ -405,11 +431,14 @@ export class ClientSessionController {
       requestId,
       payload: {
         nickname: trimmed,
-        mode: "quick_play",
+        mode,
+        ...(code !== undefined ? { code } : {}),
       },
     };
+    this.pendingJoinRequestId = requestId;
     const res = this.connection.send(message);
     if (!res.ok) {
+      this.pendingJoinRequestId = null;
       this.setError(`Failed to join: ${res.kind}`);
       return false;
     }
@@ -421,34 +450,12 @@ export class ClientSessionController {
    * Sends player:join with a specific 6-letter room code.
    */
   joinByCode(nickname: string, roomCode: string): boolean {
-    const trimmedNick = nickname.trim();
-    const trimmedCode = roomCode.trim().toUpperCase();
-    if (trimmedNick.length < 1 || trimmedNick.length > 16) {
-      this.setError("Nickname must be between 1 and 16 characters");
+    const code = roomCode.trim().replace(/[a-z]/g, letter => letter.toUpperCase());
+    if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
+      this.setError("Room code must be six letters, excluding I and O");
       return false;
     }
-    if (trimmedCode.length !== 6) {
-      this.setError("Room code must be exactly 6 characters");
-      return false;
-    }
-    const requestId = this.requestIdAllocator.next();
-    const message: CommonMessage = {
-      protocolVersion: 1,
-      type: "player:join",
-      requestId,
-      payload: {
-        nickname: trimmedNick,
-        mode: "code",
-        roomCode: trimmedCode,
-      },
-    };
-    const res = this.connection.send(message);
-    if (!res.ok) {
-      this.setError(`Failed to join: ${res.kind}`);
-      return false;
-    }
-    this.updateState({ nickname: trimmedNick, error: null });
-    return true;
+    return this.joinLobby(nickname, "code", code);
   }
 
   /**

@@ -27,6 +27,8 @@
 .entry-card {
   width: 100%;
   max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
   background: #202428;
   border: 2px solid var(--steel-light);
   border-top: 4px solid var(--yellow);
@@ -158,6 +160,11 @@
   background: transparent;
   color: var(--cyan);
   border: 2px solid var(--cyan);
+}
+
+.btn-create-lobby {
+  width: 100%;
+  margin-top: 8px;
 }
 
 .btn-code-join:hover:not(:disabled) {

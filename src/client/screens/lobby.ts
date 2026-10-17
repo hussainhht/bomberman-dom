@@ -15,6 +15,7 @@ export interface LobbyStateProps {
   players: RoomPlayerSummary[];
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
+  error: string | null;
 }
 
 export function createLobbyScreen<TState extends LobbyStateProps>(
@@ -152,7 +153,7 @@ export function createLobbyScreen<TState extends LobbyStateProps>(
               on: {
                 input: (e: any) => commands.setChatDraft(e.target?.value ?? ""),
                 keydown: (e: any) => {
-                  if (e.key === "Enter") handleSendChat();
+                  if (e.nativeEvent.key === "Enter" && !e.nativeEvent.isComposing) handleSendChat();
                 },
               },
             }),
@@ -166,6 +167,10 @@ export function createLobbyScreen<TState extends LobbyStateProps>(
       ),
 
       // Bottom control bar
+      context.when(derive(s => s.error !== null), () =>
+        div({ class: "entry-error-banner", role: "alert" },
+          p({ class: "error-message" }, derive(s => s.error ?? "")),
+        )),
       div({ class: "lobby-bottom-bar" },
         button({
           type: "button",
