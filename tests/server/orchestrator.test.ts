@@ -230,3 +230,103 @@ test("orchestrator: two players trigger countdown, game:start, movement, bombs, 
   assert.equal(gameEnd.payload.state.outcome.winnerPlayerId, j1.payload.data.playerId);
   assert.equal(gameEnd.payload.state.outcome.reason, "last_player_standing");
 });
+
+test("orchestrator: player:leave releases membership and returns accepted result", async (t) => {
+  const { connectClient } = await createServerFixture(t);
+  const client1 = await connectClient();
+
+  // Join
+  client1.send(
+    JSON.stringify({
+      protocolVersion: 1,
+      type: "player:join",
+      requestId: "req_j1",
+      payload: { nickname: "Gus", mode: "quick_play" },
+    }),
+  );
+  const j1 = await waitForMessage(client1, (m) => m.type === "request:result" && m.requestId === "req_j1");
+  assert.equal(j1.payload.status, "accepted");
+
+  // Leave
+  const leavePromise = waitForMessage(
+    client1,
+    (m) => m.type === "request:result" && m.requestId === "req_leave_1",
+  );
+  client1.send(
+    JSON.stringify({
+      protocolVersion: 1,
+      type: "player:leave",
+      requestId: "req_leave_1",
+      roomId: j1.payload.data.roomId,
+      payload: {},
+    }),
+  );
+
+  const leaveResult = await leavePromise;
+  assert.equal(leaveResult.payload.status, "accepted");
+});
+
+test("orchestrator: finished room expires after deadline and cleans up server state", async (t) => {
+  const { connectClient, application } = await createServerFixture(t, {
+    countdownDurationMs: 40,
+    finishedRoomExpiryMs: 60,
+  });
+  const client1 = await connectClient();
+  const client2 = await connectClient();
+
+  // Join both
+  client1.send(
+    JSON.stringify({
+      protocolVersion: 1,
+      type: "player:join",
+      requestId: "req_1",
+      payload: { nickname: "Walter", mode: "quick_play" },
+    }),
+  );
+  await waitForMessage(client1, (m) => m.type === "request:result" && m.requestId === "req_1");
+
+  client2.send(
+    JSON.stringify({
+      protocolVersion: 1,
+      type: "player:join",
+      requestId: "req_2",
+      payload: { nickname: "Jesse", mode: "quick_play" },
+    }),
+  );
+  await waitForMessage(client2, (m) => m.type === "request:result" && m.requestId === "req_2");
+
+  // Wait for game start
+  await waitForMessage(client1, (m) => m.type === "game:start");
+
+  // End match immediately by closing client 2
+  client2.close();
+  await waitForMessage(client1, (m) => m.type === "game:end");
+
+  // Room is in "results" phase
+  const orchestrator = application.orchestrator!;
+  assert.equal(orchestrator.getRooms().size, 1);
+
+  // Wait for finishedRoomExpiryMs (60ms + margin)
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  // Room should be expired and deleted
+  assert.equal(orchestrator.getRooms().size, 0);
+
+  // Chat attempt on expired room fails with NOT_IN_ROOM
+  const chatFailPromise = waitForMessage(
+    client1,
+    (m) => m.type === "request:result" && m.requestId === "req_chat_after_expiry",
+  );
+  client1.send(
+    JSON.stringify({
+      protocolVersion: 1,
+      type: "chat:send",
+      requestId: "req_chat_after_expiry",
+      payload: { text: "Still here?" },
+    }),
+  );
+
+  const chatFail = await chatFailPromise;
+  assert.equal(chatFail.payload.status, "rejected");
+  assert.equal(chatFail.payload.code, "NOT_IN_ROOM");
+});

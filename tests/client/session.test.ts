@@ -364,3 +364,30 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
 
   controller.dispose();
 });
+
+test("leaveMatch and manualRecovery transition to entry and preserve prefilled nickname", () => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+
+  controller.setIdentity("p-123", "Bader");
+  controller.transitionScreen("arena", { roomId: "r-1", matchId: "m-1" });
+  assert.equal(controller.getState().screen, "arena");
+
+  // Leave match
+  controller.leaveMatch();
+  assert.equal(controller.getState().screen, "entry");
+  assert.equal(controller.getState().nickname, "Bader", "Nickname must be preserved for prefill");
+  assert.equal(controller.getState().roomId, null);
+  assert.equal(controller.getState().matchId, null);
+
+  // Manual recovery
+  const newConnection = createMockConnection();
+  controller.transitionScreen("waiting", { roomId: "r-2" });
+  controller.manualRecovery(newConnection);
+  assert.equal(controller.getState().screen, "entry");
+  assert.equal(controller.getState().nickname, "Bader");
+  assert.equal(controller.getState().roomId, null);
+  assert.equal(controller.getConnection(), newConnection);
+
+  controller.dispose();
+});
