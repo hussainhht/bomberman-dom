@@ -4,7 +4,7 @@ import type { Direction, InputStatus } from "../input/controller.js";
 
 export type MockLabel = "A" | "B";
 type MockObservation = { destination: MockLabel } & (
-  | { kind: "move"; direction: Direction }
+  | { kind: "move"; direction: Direction; inputSeq: number }
   | { kind: "bomb" }
 );
 
@@ -18,7 +18,8 @@ function isInputStatus(value: unknown): value is InputStatus {
     && "enabled" in value && typeof value.enabled === "boolean"
     && "composing" in value && typeof value.composing === "boolean"
     && "combat" in value && typeof value.combat === "boolean"
-    && "usable" in value && typeof value.usable === "boolean";
+    && "usable" in value && typeof value.usable === "boolean"
+    && "inputSeq" in value && typeof value.inputSeq === "number" && Number.isSafeInteger(value.inputSeq);
 }
 
 export interface FixtureState {
@@ -62,6 +63,7 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
     draft.input.composing = value.composing;
     draft.input.combat = value.combat;
     draft.input.usable = value.usable;
+    draft.input.inputSeq = value.inputSeq;
   }),
   mockDestination: action((value: unknown): value is MockLabel => value === "A" || value === "B", (draft, value) => {
     draft.input.destination = value;
@@ -70,11 +72,17 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
     return typeof value === "object" && value !== null
       && "destination" in value && (value.destination === "A" || value.destination === "B")
       && "kind" in value && (value.kind === "bomb"
-        || (value.kind === "move" && "direction" in value && isDirection(value.direction)));
+        || (value.kind === "move" && "direction" in value && isDirection(value.direction)
+          && "inputSeq" in value && typeof value.inputSeq === "number" && Number.isSafeInteger(value.inputSeq)));
   }, (draft, value) => {
-    if (value.kind === "move") draft.input.moveCount = Math.min(9999, draft.input.moveCount + 1);
-    else draft.input.bombCount = Math.min(9999, draft.input.bombCount + 1);
-    draft.input.last = `Input target ${value.destination} → ${value.kind === "move" ? `move ${value.direction}` : "bomb"}`;
+    if (value.kind === "move") {
+      draft.input.moveCount = Math.min(9999, draft.input.moveCount + 1);
+      draft.input.inputSeq = value.inputSeq;
+      draft.input.last = `Input target ${value.destination} → move ${value.direction} (seq ${value.inputSeq})`;
+    } else {
+      draft.input.bombCount = Math.min(9999, draft.input.bombCount + 1);
+      draft.input.last = `Input target ${value.destination} → bomb`;
+    }
   }),
 }));
 
@@ -85,7 +93,7 @@ export function initialFixtureState(): FixtureState {
   return {
     scene: createFixture(), layout: { width: 0, height: 0 }, updated: false, fixtureMode: "two",
     input: {
-      direction: "none", focused: false, enabled: true, composing: false, combat: true, usable: true,
+      direction: "none", focused: false, enabled: true, composing: false, combat: true, usable: true, inputSeq: 0,
       destination: "A", moveCount: 0, bombCount: 0, last: "No mock intentions",
     },
   };

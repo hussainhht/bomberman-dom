@@ -1,10 +1,11 @@
 // Local command boundary, not a wire message, request allocator, or simulation.
 export type Direction = "up" | "down" | "left" | "right" | "none";
 export interface IntentionCommands {
-  move(direction: Direction): void;
+  move(direction: Direction, inputSeq: number): void;
   bomb(): void;
 }
 export interface CommandDestination {
+  contextId?: string | undefined;
   commands: IntentionCommands;
   usable(): boolean;
   combat: boolean;
@@ -30,6 +31,7 @@ export interface InputStatus {
   composing: boolean;
   combat: boolean;
   usable: boolean;
+  inputSeq: number;
 }
 
 const physicalKeys: Readonly<Record<string, Exclude<Direction, "none"> | "bomb">> = {
@@ -51,6 +53,8 @@ export function gameplayKey(input: Pick<KeyTransition, "code" | "key" | "locatio
   return { id: `${fallback ? "key" : "code"}:${name}:${input.location}`, intention: mapping[name]! };
 }
 
+export type InputController = ReturnType<typeof createInputController>;
+
 export function createInputController({ destination: initialDestination, scheduler, onStatus = () => {} }: {
   destination: CommandDestination;
   scheduler: RefreshScheduler;
@@ -58,6 +62,7 @@ export function createInputController({ destination: initialDestination, schedul
 }) {
   let destination = initialDestination;
   const held = new Map<string, Exclude<Direction, "none"> | "bomb">();
+  const contextSeqs = new Map<string, number>();
   let direction: Direction = "none";
   let focused = false;
   let enabled = true;
@@ -66,9 +71,36 @@ export function createInputController({ destination: initialDestination, schedul
   let generation = 0;
   let cancelRefresh: (() => void) | null = null;
 
+  function contextKey(target: CommandDestination): string {
+    return target.contextId ?? "default";
+  }
+  function allocateSeq(target: CommandDestination): number {
+    const key = contextKey(target);
+    const current = contextSeqs.get(key) ?? 0;
+    if (current >= Number.MAX_SAFE_INTEGER) {
+      throw new RangeError("Movement input sequence safe integer overflow");
+    }
+    const next = current + 1;
+    contextSeqs.set(key, next);
+    return next;
+  }
+  function currentSeq(target: CommandDestination): number {
+    return contextSeqs.get(contextKey(target)) ?? 0;
+  }
+
   const active = () => !disposed && focused && enabled && !composing && destination.usable();
   const report = () => {
-    if (!disposed) onStatus({ direction, focused, enabled, composing, combat: destination.combat, usable: destination.usable() });
+    if (!disposed) {
+      onStatus({
+        direction,
+        focused,
+        enabled,
+        composing,
+        combat: destination.combat,
+        usable: destination.usable(),
+        inputSeq: currentSeq(destination),
+      });
+    }
   };
   function cancel() {
     generation++;
@@ -83,9 +115,11 @@ export function createInputController({ destination: initialDestination, schedul
       cancelRefresh = null;
       if (!active()) { reset(); return; }
       if (direction === "none") return;
-      target.commands.move(direction);
+      const seq = allocateSeq(target);
+      target.commands.move(direction, seq);
       // Re-arm relative to delivery, without replaying elapsed refresh intervals.
       if (!disposed && epoch === generation && active()) armRefresh();
+      report();
     });
   }
   function reset() {
@@ -94,7 +128,10 @@ export function createInputController({ destination: initialDestination, schedul
     cancel();
     held.clear();
     direction = "none";
-    if (oldDirection !== "none" && target.usable()) target.commands.move("none");
+    if (oldDirection !== "none" && target.usable()) {
+      const seq = allocateSeq(target);
+      target.commands.move("none", seq);
+    }
     report();
   }
   function updateDirection() {
@@ -103,7 +140,8 @@ export function createInputController({ destination: initialDestination, schedul
     cancel();
     direction = newest;
     const epoch = generation;
-    destination.commands.move(direction);
+    const seq = allocateSeq(destination);
+    destination.commands.move(direction, seq);
     if (epoch === generation && active() && direction !== "none") armRefresh();
     report();
   }
@@ -160,11 +198,14 @@ export function createInputController({ destination: initialDestination, schedul
       destination = next;
       report();
     },
+    retireContext(contextId: string) {
+      contextSeqs.delete(contextId);
+    },
     reset() { if (!disposed) reset(); },
     dispose() {
       if (disposed) return;
       try { reset(); }
-      finally { disposed = true; cancel(); held.clear(); }
+      finally { disposed = true; cancel(); held.clear(); contextSeqs.clear(); }
     },
   };
 }

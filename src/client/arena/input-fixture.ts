@@ -15,12 +15,13 @@ export function createInputFixture(context: FixtureContext, options: MockInputOp
   function makeDestination(destination: MockLabel) {
     const injected = options.commandsFor?.(destination);
     return {
+      contextId: `mock-${destination}`,
       usable: () => usable,
       combat,
       commands: {
-        move(direction: Parameters<IntentionCommands["move"]>[0]) {
-          if (live) context.actions.observeMock({ destination, kind: "move", direction });
-          injected?.move(direction);
+        move(direction: Parameters<IntentionCommands["move"]>[0], inputSeq: Parameters<IntentionCommands["move"]>[1]) {
+          if (live) context.actions.observeMock({ destination, kind: "move", direction, inputSeq });
+          injected?.move(direction, inputSeq);
         },
         bomb() {
           if (live) context.actions.observeMock({ destination, kind: "bomb" });

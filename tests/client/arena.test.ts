@@ -132,7 +132,7 @@ test("mock feedback stays bounded and never changes scene data", () => {
   try {
     const before = app.state;
     for (let i = 0; i < 3; i++) {
-      app.actions.observeMock({ destination: "A", kind: "move", direction: "up" });
+      app.actions.observeMock({ destination: "A", kind: "move", direction: "up", inputSeq: i + 1 });
       app.actions.observeMock({ destination: "B", kind: "bomb" });
     }
     assert.equal(app.state.input.moveCount, 9999);
