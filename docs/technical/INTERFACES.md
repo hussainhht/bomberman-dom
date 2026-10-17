@@ -5,8 +5,10 @@
 connection identity, Rel3c nickname entry/sending, server nickname admission, room
 membership updates, public/private/code admission, and a basic waiting view with
 countdown and host-only map/visibility controls
-implemented; full lobby, gameplay, and the remaining browser protocol pending. See
-[admission evidence](LOBBY_ADMISSION_CHECKS.md).
+implemented; the C5 movement slice (browser movement requests, a fixed-step server
+adapter over Qasim's movement rules, and room-wide position updates) is implemented and
+[checked](MOVEMENT_CHECKS.md); full lobby, remaining gameplay, and the remaining browser
+protocol pending. See [admission evidence](LOBBY_ADMISSION_CHECKS.md).
 The scoped [host-control messages](MESSAGES.md#implemented-lobby-host-controls)
 use the Approved outcome wrapper; unrelated event/schema decisions remain Open.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership is Approved.
@@ -417,7 +419,10 @@ as part of the existing browser/server performance checks.
 **Prepared:** 2026-10-11, as the next decision after Bader approved the setup pins
 and local configuration. **Approved by Bader:** 2026-10-11.
 **Decision status:** Approved.
-**Implementation status:** Not started; no browser socket or screen adapter added.
+**Implementation status:** The session's one browser socket lives in
+`src/client/network/connection.ts` as a module-level owner with connect, send, receive,
+subscribe and handler-detaching disposal (including the C5 match context); it is not yet
+the injectable `createConnection` factory below, and no `createScreen` builders exist.
 
 **Approved decision:** One connection adapter belongs to a live browser session.
 One application controller consumes its validated updates and dispatches the

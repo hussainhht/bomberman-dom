@@ -300,6 +300,19 @@ The numeric countdown is also checked in the evidence. Final C2 protocol agreeme
 and integration remain pending; chat and the full scene belong to C3/C11. This
 checklist does not sign off Provisional timing or R04.
 
+### C5 browser connection and movement hookup
+
+**Implemented and checked:** 2026-10-17 under the user's scoped C5 task. **Owner:**
+Hussain; **reviewers:** Bader and Qasim, team review pending. Bader's input controller
+now sends direction-only intentions over the session socket, the server applies them on
+fixed steps through Qasim's movement rules, and every member of the room receives the
+same authoritative positions; two real Chrome contexts and a Chrome plus Firefox pair
+agreed on coordinates, collisions and stop behavior. Evidence, the schemas as
+implemented, and open items (the 15 × 13 versus Approved 13 × 11 map size, join-order
+spawns, no bombs/lives/outcomes, no prediction, no four-player or latency runs) are in
+[MOVEMENT_CHECKS.md](../technical/MOVEMENT_CHECKS.md). This does not complete C6, C7 or the
+Day 4 integration gate for bombs, display or replay.
+
 ### C4 shared countdown verification
 
 **Verified:** 2026-10-16 against the selected Provisional policy, at the user's

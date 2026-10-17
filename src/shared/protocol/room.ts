@@ -4,6 +4,7 @@ import { nicknameKey, validateNickname } from "../nickname.js";
 import type { Room } from "../types.js";
 import type { LobbyControlResult } from "./lobby-controls.js";
 import { isRoomCode } from "../room-code.js";
+import type { GameServerMessage } from "./game.js";
 import {
   isCounterId,
   isPlayerId,
@@ -58,6 +59,7 @@ export type SystemErrorMessage = {
   payload: { code: ErrorCode; message: string };
 };
 export type RoomServerMessage =
+  | GameServerMessage
   | ChatMessage
   | ChatResult
   | LobbyControlResult

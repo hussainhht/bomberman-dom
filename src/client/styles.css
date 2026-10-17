@@ -155,3 +155,20 @@ body {
 #chat-input { min-width: 0; padding: 0.75rem; font: inherit; color: var(--color-text-light); background: var(--color-lab-steel-dark); border: 1px solid var(--color-lab-steel-light); }
 #chat-send:disabled { cursor: default; opacity: 0.6; }
 #chat-feedback { min-height: 1.5em; }
+
+/* Placeholder movement board (C5); Bader's arena display replaces it. */
+.match-arena { display: grid; gap: 0.5rem; padding: 1rem; border: 2px solid var(--color-lab-steel-light); background: var(--color-lab-steel-dark); }
+.match-arena:focus-visible { outline: 3px solid var(--color-meth-cyan); outline-offset: 2px; }
+.match-arena h3, .match-arena p { margin: 0; }
+.match-help { font-size: 0.85rem; color: var(--color-text-muted); }
+.match-board { position: relative; overflow: hidden; background: var(--color-lab-steel-mid); }
+.match-cell, .match-player { position: absolute; left: 0; top: 0; }
+.match-cell { width: 24px; height: 24px; box-sizing: border-box; }
+.match-cell.wall { background: #20262c; border: 1px solid #3a444d; }
+.match-cell.block { background: #8a6a3d; border: 1px solid #b08a52; }
+.match-player { width: 16.8px; height: 16.8px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+.match-player.p0 { background: #e5484d; }
+.match-player.p1 { background: #3e8ef7; }
+.match-player.p2 { background: #46c27d; }
+.match-player.p3 { background: #f5c542; }
+#match-players { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }

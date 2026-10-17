@@ -9,9 +9,11 @@ import {
   sendMapChoice,
   sendVisibility,
   sendChat,
+  sendMovement,
   subscribeConnectionClose,
   subscribeRoomMessages,
 } from "./network/connection.js";
+import { clearGameplayInput, registerGameplayInput } from "./gameplay/movement-input.js";
 import { createNicknameScreen } from "./screens/nickname.js";
 import { isLobbyRoomUpdateMessage } from "../shared/protocol/room.js";
 import { isChatResult } from "../shared/protocol/chat.js";
@@ -22,6 +24,9 @@ export const app = createApp(createNicknameScreen(sendJoin, {
   serverTimeMs: getServerTimeMs,
   setMap: sendMapChoice, setVisibility: sendVisibility,
   sendChat,
+  // Movement is owned by the match panel's scope; the socket stays in the session
+  // module and these callbacks carry only a direction (or a reset request).
+  sendMovement, registerGameplayInput, clearGameplayInput,
 }));
 app.mount();
 const unsubscribe = subscribeRoomMessages((message) => {
@@ -34,6 +39,8 @@ const unsubscribe = subscribeRoomMessages((message) => {
     else app.actions.showFeedback(message.payload.status === "rejected" ? message.payload.message : "Lobby option accepted.");
   }
   if (message.type === "chat:message") app.actions.receiveChat(message);
+  if (message.type === "game:start") app.actions.startMatch(message);
+  if (message.type === "game:update") app.actions.updateMatch(message);
   if (message.type === "player:joined") {
     app.actions.identifyPlayer(message.payload.playerId);
     app.actions.loadChatHistory({ roomId: message.roomId, messages: message.payload.chatHistory ?? [] });

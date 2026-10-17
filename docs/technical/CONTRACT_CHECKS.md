@@ -22,6 +22,7 @@ game integration are not complete. See the
 | [join.ts](../../src/shared/protocol/join.ts), [join.json](../../tests/fixtures/contracts/join.json), and [join.test.ts](../../tests/contracts/join.test.ts) | Existing outbound `player:join` shape/local blank check, plus inbound shape guard for authoritative nickname feedback |
 | [nickname.ts](../../src/shared/nickname.ts) and [nickname.test.ts](../../tests/contracts/nickname.test.ts) | Approved Unicode normalization, characters, grapheme/byte limits, and normalized room-local comparison |
 | [room.ts](../../src/shared/protocol/room.ts), [room.json](../../tests/fixtures/contracts/room.json), and [room.test.ts](../../tests/contracts/room.test.ts) | Exact join result, public room update, leave request, and error shapes for the [user-authorized membership slice](MESSAGES.md#implemented-room-membership-messages) |
+| [game.ts](../../src/shared/protocol/game.ts) and [game.test.ts](../../tests/contracts/game.test.ts) | `player:move`, `game:start` and `game:update` shapes, forbidden client claims and normalizing readers for the [user-authorized movement slice](MESSAGES.md#implemented-movement-slice-c5); checks are in [MOVEMENT_CHECKS.md](MOVEMENT_CHECKS.md) |
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.

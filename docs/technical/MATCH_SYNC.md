@@ -1,7 +1,11 @@
 # Match publication, ordering, and state recovery
 
 **Decision status:** Approved room-update revisions, match ordering/full-snapshot recovery, network publication, and movement display; snapshot-recovery timeout/retry budget is Proposed; exact schemas and other resource budgets remain Open.
-**Implementation status:** Not started; multi-client/replay/load checks pending.
+**Implementation status:** Movement-only start (seq 0) and routine every-third-step
+`game:update` publication are implemented for C5, with room-isolated delivery and
+client-side context/sequence checks; two-browser movement checks passed
+([record](MOVEMENT_CHECKS.md)). Recovery, important-change publication, transitions,
+replay capture, prediction/interpolation and load checks remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). This document owns publication,

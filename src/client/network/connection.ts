@@ -2,7 +2,8 @@ import { parseCommonMessage } from "../../shared/protocol/common.js";
 import { isClockPongMessage } from "../../shared/protocol/clock.js";
 import { isPlayerConnectedMessage } from "../../shared/protocol/connection.js";
 import { createClockSync, type Visibility } from "./clock.js";
-import { createRequestSender, type JoinSendResult, type ChatSendResult } from "./requests.js";
+import { createRequestSender, type JoinSendResult, type ChatSendResult, type MoveSendResult } from "./requests.js";
+import { playersInsideMap, readGameStart, readGameUpdate, type GameCell, type MoveDirection } from "../../shared/protocol/game.js";
 import { copyChatEntry, createChatMessage, createChatResult, isChatMessage, isChatResult } from "../../shared/protocol/chat.js";
 import { createLobbyControlResult, isLobbyControlResult } from "../../shared/protocol/lobby-controls.js";
 import type { MapId, RoomVisibility } from "../../shared/constants.js";
@@ -22,6 +23,22 @@ let playerId: string | undefined;
 let roomId: string | undefined;
 let room: RoomUpdateMessage["payload"] | undefined;
 let requests: ReturnType<typeof createRequestSender> | undefined;
+// Current match context for this socket: the only match whose updates are applied.
+// Plain data kept outside Rel3c state; replaced or dropped with the room/socket.
+type MatchContext = {
+  id: string;
+  seq: number;
+  tick: number;
+  matchTimeMs: number;
+  columns: number;
+  rows: number;
+  walls: readonly string[];
+  blocks: readonly GameCell[];
+  playerIds: ReadonlySet<string>;
+};
+let match: MatchContext | undefined;
+// Removes every native handler this module attached to the current socket.
+let detachSocket: (() => void) | undefined;
 // Display-only browser-to-server clock mapping for this socket; a new socket starts
 // with no estimate, since a server restart is a new clock domain.
 let clock: ReturnType<typeof createClockSync> | undefined;
@@ -97,6 +114,16 @@ export function sendVisibility(roomId: string, visibility: RoomVisibility): Join
   return requests?.setVisibility(roomId, visibility) ?? { ok: false, reason: "not_connected" };
 }
 
+// A movement intention only: the browser never supplies positions, timing or identity.
+// The match ID and numbering come from the validated start of the current match.
+export function sendMovement(direction: MoveDirection): MoveSendResult {
+  if (!match) return { ok: false, reason: "not_in_match" };
+  return requests?.move(match.id, direction) ?? { ok: false, reason: "not_connected" };
+}
+export function getMatchId(): string | undefined {
+  return match?.id;
+}
+
 export function sendChat(text: string): ChatSendResult {
   if (!roomId) return { ok: false, reason: "not_in_room" };
   return requests?.chat(text, roomId) ?? { ok: false, reason: "not_connected" };
@@ -126,11 +153,11 @@ export function connect(): void {
   });
   clock = sync;
 
-  current.addEventListener("open", () => {
+  const onOpen = () => {
     log("connected");
     if (socket === current) sync.start();
-  });
-  current.addEventListener("error", () => log("connection error"));
+  };
+  const onError = () => log("connection error");
   const onMessage = (event: MessageEvent<unknown>) => {
     // t3 for a clock probe: captured before any parsing work.
     const receivedAtMs = performance.now();
@@ -194,6 +221,31 @@ export function connect(): void {
       };
       log(`room:update = ${JSON.stringify(room)}`);
       accepted = { protocolVersion: 1, type: "room:update", roomId: message.roomId, payload: structuredClone(room) };
+    } else if (message.type === "game:start") {
+      // One start per room on this socket; a repeat or foreign room is stale context.
+      const start = readGameStart(message);
+      if (!start || match !== undefined || start.roomId !== roomId || playerId === undefined) return;
+      const ids = new Set(Object.keys(start.payload.state.players));
+      if (!ids.has(playerId) || !playersInsideMap(start.payload.state.players, start.payload.map.columns, start.payload.map.rows)) return;
+      match = {
+        id: start.matchId, seq: 0, tick: 0, matchTimeMs: 0,
+        columns: start.payload.map.columns, rows: start.payload.map.rows,
+        walls: start.payload.map.walls, blocks: start.payload.map.blocks, playerIds: ids,
+      };
+      log(`game:start match=${match.id}`);
+      accepted = start;
+    } else if (message.type === "game:update") {
+      const update = readGameUpdate(message);
+      if (!update || !match || update.roomId !== roomId || update.matchId !== match.id) return;
+      // Duplicate, older or time-reversed data cannot change current state.
+      if (update.seq <= match.seq || update.tick < match.tick || update.matchTimeMs < match.matchTimeMs) return;
+      const ids = Object.keys(update.payload.state.players);
+      if (ids.length !== match.playerIds.size || !ids.every((id) => match!.playerIds.has(id))) return;
+      if (!playersInsideMap(update.payload.state.players, match.columns, match.rows)) return;
+      match.seq = update.seq;
+      match.tick = update.tick;
+      match.matchTimeMs = update.matchTimeMs;
+      accepted = update;
     } else if (isChatMessage(message)) {
       if (message.roomId !== roomId) return;
       accepted = createChatMessage(message.roomId, { ...message.payload, serverTimeMs: message.serverTimeMs });
@@ -222,21 +274,33 @@ export function connect(): void {
     }
     for (const listener of listeners) listener(structuredClone(accepted));
   };
-  current.addEventListener("message", onMessage);
-  current.addEventListener("close", (event) => {
-    current.removeEventListener("message", onMessage);
-    log(`disconnected (code ${event.code})`);
+  const onClose = (event: Event) => {
+    detach();
+    log(`disconnected (code ${(event as CloseEvent).code})`);
     sync.stop();
     if (socket === current) {
       socket = undefined;
       clock = undefined;
       playerId = undefined;
       roomId = undefined;
+      match = undefined;
       room = undefined;
       requests = undefined;
       for (const listener of closeListeners) listener();
     }
-  });
+  };
+  const detach = () => {
+    current.removeEventListener("open", onOpen);
+    current.removeEventListener("error", onError);
+    current.removeEventListener("message", onMessage);
+    current.removeEventListener("close", onClose);
+    if (detachSocket === detach) detachSocket = undefined;
+  };
+  detachSocket = detach;
+  current.addEventListener("open", onOpen);
+  current.addEventListener("error", onError);
+  current.addEventListener("message", onMessage);
+  current.addEventListener("close", onClose);
 }
 
 export function disconnect(): void {
@@ -246,8 +310,11 @@ export function disconnect(): void {
   socket = undefined;
   playerId = undefined;
   roomId = undefined;
+  match = undefined;
   room = undefined;
   requests = undefined;
+  // The owner is retiring this session: no handler may run for it after this point.
+  detachSocket?.();
   current?.close(1000);
   if (current) for (const listener of closeListeners) listener();
 }

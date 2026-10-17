@@ -1,7 +1,10 @@
 # Clocks, input delivery, and server scheduling
 
 **Decision status:** Approved timing/input-ordering and browser clock-alignment policies below. Exact schemas, transport budgets, and capacity limits remain Open.
-**Implementation status:** Not started; scheduler/browser/network checks pending.
+**Implementation status:** Movement-only delivery, ordering, stepping and catch-up are
+implemented for C5 and checked with supplied time and two real browsers (see
+[MOVEMENT_CHECKS.md](MOVEMENT_CHECKS.md)); heartbeat, bombs, latency, four-player and
+performance checks remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; implementation ownership is Approved.
 
 Start with [INTERFACES.md](INTERFACES.md). This document owns timing decisions;
@@ -216,7 +219,10 @@ accurate; the numeric accuracy target is unverified and not an Internet guarante
 ### Approved movement delivery
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; rule/server/browser/network checks pending.
+**Implementation status:** Implemented 2026-10-17 for movement (immediate changes,
+100 ms refresh, 500 ms expiry, focus/chat/blur/hidden clearing, departure clearing);
+supplied-time, real-socket and Chrome/Firefox checks passed. Latency, buffered-delivery,
+four-player and congestion checks remain pending.
 
 **Approved policy:** Send direction changes immediately, refresh the current held
 direction every **100 ms**, and stop manual movement after **500 ms** without a
@@ -302,6 +308,11 @@ lobby/match movement schemas and sequence rules, and simulation scheduling.
 **Decision status:** Approved.
 **Implementation status:** Not started; rule/transport/prediction checks pending.
 
+**Implementation status (2026-10-17):** Movement numbering, admission, the settled
+watermark and snapshot confirmation fields are implemented for matches; lobby walking
+and bomb request handling are not. Real-browser checks passed; reconciliation is not
+implemented.
+
 **Approved decision:** Number movement intentions within each player's current
 control context, preserve the server's receipt/processing order, and include
 movement confirmation data in complete snapshots. Keep one-shot bomb requests
@@ -377,7 +388,9 @@ and test overflow without generating enormous histories.
 ### Approved server simulation interval
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; scheduler/rule/performance checks pending.
+**Implementation status:** The fixed step and driver are implemented for the C5
+movement adapter (no bombs yet); supplied-time and real-browser movement checks
+passed. Rule-order, deadline, profiling and capacity checks remain pending.
 
 **Approved policy:** Advance authoritative gameplay in **60 fixed steps per second**.
 Each step represents exactly **1,000 / 60 ms** of logical match time, approximately
@@ -432,7 +445,9 @@ chat, replay capture, and multiple rooms; separately profile browser frames for 
 ### Approved server catch-up and overload
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; scheduler/input/replay/load checks pending.
+**Implementation status:** The five-step batches, rotating rooms, 5 ms budget, 1,000 ms
+cap and expired-input clearing are implemented for the movement adapter and checked with
+supplied time. Load, overload profiling and transition capture remain pending.
 
 **Approved policy:** Retain a bounded backlog and drain it in small batches. Use
 at most **five fixed steps per active room per scheduler pass**, with a **5 ms

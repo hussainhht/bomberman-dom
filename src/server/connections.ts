@@ -3,6 +3,7 @@ import type { WebSocket, WebSocketServer } from "ws";
 import { createPlayerConnectedMessage } from "../shared/protocol/connection.js";
 import { broadcastRoom, handleRoomRequests } from "./websocket.js";
 import { applyRoomDeadlines } from "./rooms.js";
+import { createMatchManager } from "./matches.js";
 
 export type Connection = Readonly<{
   playerId: string;
@@ -17,21 +18,26 @@ export function trackConnections(
   nowMs: () => number = () => performance.now(),
 ): ReadonlyMap<string, Connection> {
   const connections = new Map<string, Connection>();
+  // One match manager and fixed-step driver per transport, disposed with it.
+  const matchManager = createMatchManager({ connections, nowMs, log });
   let nextNumber = 1;
   // Maintenance also releases idle results rooms. Admissions independently
   // apply deadlines, so delayed callbacks never prolong name/seat protection.
   const maintenance = setInterval(() => {
-    for (const room of applyRoomDeadlines(nowMs())) broadcastRoom(room, connections);
+    for (const room of applyRoomDeadlines(nowMs())) broadcastRoom(room, connections, matchManager);
   }, 1000);
   maintenance.unref();
-  transport.once("close", () => clearInterval(maintenance));
+  transport.once("close", () => {
+    clearInterval(maintenance);
+    matchManager.dispose();
+  });
 
   transport.on("connection", (socket, request) => {
     let playerId = crypto.randomUUID();
     while (connections.has(playerId)) playerId = crypto.randomUUID();
     const connection = Object.freeze({ playerId, socket });
     connections.set(playerId, connection);
-    const disposeRoomRequests = handleRoomRequests(connection, connections, nowMs);
+    const disposeRoomRequests = handleRoomRequests(connection, connections, nowMs, matchManager);
 
     // This number labels log lines only; identity is the server-generated UUID.
     const label = `#${nextNumber++}`;

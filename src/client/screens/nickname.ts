@@ -21,6 +21,15 @@ import { isLobbyRoomUpdateMessage } from "../../shared/protocol/room.js";
 import type { Room } from "../../shared/types.js";
 import { createCountdownTicker } from "../countdown.js";
 import type { ChatSendResult, JoinSendFailure, JoinSendResult } from "../network/requests.js";
+import type { MoveDirection } from "../../shared/protocol/game.js";
+import {
+  applyMatchUpdate,
+  createMatchView,
+  createMovementPanel,
+  isMatchStartInput,
+  isMatchUpdateInput,
+  type MatchView,
+} from "./match-movement.js";
 
 export function createChatState(draft = "") {
   return {
@@ -46,6 +55,9 @@ export type NicknameState = {
   copyStatus: "idle" | "copied";
   // Local chat/UI state, separate from future recorded match state.
   chat: ReturnType<typeof createChatState>;
+  // Validated authoritative movement data for the current match (plain data only:
+  // no sockets, events or timers); null outside a match.
+  match: MatchView | null;
 };
 
 const COPIED_LABEL_MS = 2000;
@@ -148,8 +160,10 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     if (draft.copyStatus !== status) draft.copyStatus = status;
   }),
   showRoom: action(isRoom, (draft, room) => {
-    if (draft.chat.roomId !== room.id)
+    if (draft.chat.roomId !== room.id) {
       draft.chat = { ...createChatState(draft.chat.draft), roomId: room.id };
+      draft.match = null;
+    }
     // A cancelled or replaced deadline restarts the display from fresh authority.
     if (
       room.phase !== "countdown" ||
@@ -171,8 +185,18 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     };
     draft.feedback = "";
   }),
+  startMatch: action(isMatchStartInput, (draft, start) => {
+    // One match per room: a repeated or foreign start never replaces current state.
+    if (draft.match !== null || draft.room?.id !== start.roomId) return;
+    draft.match = createMatchView(start);
+  }),
+  updateMatch: action(isMatchUpdateInput, (draft, update) => {
+    if (draft.match === null || draft.room?.id !== update.roomId) return;
+    applyMatchUpdate(draft.match, update);
+  }),
   exitRoom: action(isString, (draft, feedback) => {
     draft.chat = createChatState(draft.chat.draft);
+    draft.match = null;
     draft.room = null;
     draft.localPlayerId = null;
     draft.countdownSeconds = null;
@@ -180,7 +204,7 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     draft.feedback = feedback;
   }),
 });
-const schema = createActionSchema<NicknameState>({ version: "nickname/4" })(
+const schema = createActionSchema<NicknameState>({ version: "nickname/5" })(
   defineActions,
 );
 
@@ -209,9 +233,13 @@ type EntryEffects = {
   setMap?: (roomId: string, mapId: MapId) => JoinSendResult;
   setVisibility?: (roomId: string, visibility: RoomVisibility) => JoinSendResult;
   sendChat?: (text: string) => ChatSendResult;
-  // Future movement owner clears held input/refreshes and sends stop here.
+  // Clears the movement owner's held input/refreshes and sends a stop intention.
   // Called on entry, exit and disposal: returning focus requires a fresh press.
   clearGameplayInput?: () => void;
+  // Sends one movement intention (direction only) for the current match.
+  sendMovement?: (direction: MoveDirection) => unknown;
+  // Lets the movement panel register itself as the owner clearGameplayInput resets.
+  registerGameplayInput?: (owner: { reset(): void }) => () => void;
 };
 
 // Configuration for the existing app; network and clipboard effects stay in
@@ -232,6 +260,7 @@ export function createNicknameScreen(
       countdownSeconds: null,
       copyStatus: "idle",
       chat: createChatState(),
+      match: null,
     },
     schema,
     view: (context) =>
@@ -461,7 +490,7 @@ export function createNicknameScreen(
                 lobby.derive((state) => {
                   const room = state.room!;
                   if (room.phase === "playing")
-                    return "Admission closed. Gameplay is not implemented yet.";
+                    return "Admission closed. Match in progress.";
                   if (room.phase === "finished")
                     return "Match finished. Admission closed.";
                   if (room.phase === "countdown") {
@@ -502,6 +531,18 @@ export function createNicknameScreen(
                   });
                 },
               ),
+              // The movement panel exists only while a match does; its scope owns the
+              // input controller and refresh timer, and never owns the socket.
+              effects?.sendMovement
+                ? lobby.when(
+                    lobby.derive((state) => state.match !== null),
+                    (arena) =>
+                      createMovementPanel(arena, {
+                        sendMovement: effects.sendMovement!,
+                        ...(effects.registerGameplayInput ? { registerGameplayInput: effects.registerGameplayInput } : {}),
+                      }),
+                  )
+                : null,
               p(
                 { id: "lobby-visibility" },
                 lobby.derive((state) =>

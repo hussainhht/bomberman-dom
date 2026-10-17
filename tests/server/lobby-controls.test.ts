@@ -189,6 +189,8 @@ test("countdown locks maps at the exact wait deadline; visibility preserves coun
   at(deadline!);
   host.socket.send(JSON.stringify(createVisibilityMessage(room.id, "public", host.id())));
   for (const member of members) assert.equal(update(await member.next()).payload.phase, "playing");
+  // The playing snapshot is followed by the match start for every member of this room.
+  for (const member of members) assert.equal((await member.next()).type, "game:start");
   result(await host.next(), "rejected", "INVALID_REQUEST"); assert.equal(room.visibility, "private");
   const before = structuredClone(room);
   result(await host.request(createMapChoiceMessage(room.id, "super_meth_lab", host.id())), "rejected", "INVALID_REQUEST");

@@ -36,6 +36,8 @@ import type { Room } from "../shared/types.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
 import { createChatMessage, createChatResult, hasChatAuthorityClaims, isChatSendMessage, type ChatResult } from "../shared/protocol/chat.js";
 import { createChatAllowance } from "./chat.js";
+import type { MatchManager } from "./matches.js";
+import { hasMovementAuthorityClaims, isPlayerMoveMessage } from "../shared/protocol/game.js";
 import { createLobbyControlResult, isLobbyControlMessage, type LobbyControlResult } from "../shared/protocol/lobby-controls.js";
 
 // Approved completed-result retention (CONVENTIONS.md): at most 256 completed
@@ -78,10 +80,11 @@ export function admitRematch(
 
 // Sends follow committed mutations. A closing peer must not stop publication to
 // other members or turn a committed join into a reported admission failure.
-function send(socket: WebSocket, message: object): void {
+// A string is already-serialized JSON, so one publication is encoded once.
+export function send(socket: WebSocket, message: object | string): void {
   if (socket.readyState !== WebSocket.OPEN) return;
   try {
-    socket.send(JSON.stringify(message));
+    socket.send(typeof message === "string" ? message : JSON.stringify(message));
   } catch {
     /* Close owns departure. */
   }
@@ -90,12 +93,15 @@ function send(socket: WebSocket, message: object): void {
 export function broadcastRoom(
   room: Room,
   connections: ReadonlyMap<string, Connection>,
+  matches?: MatchManager,
 ): void {
   const snapshot = createRoomUpdateMessage(room);
   for (const player of room.players) {
     const member = connections.get(player.id);
     if (member) send(member.socket, snapshot);
   }
+  // The room snapshot above always reaches members before game:start.
+  matches?.ensureStarted(room);
 }
 
 // Only validated intention fields affect duplicate meaning; additive authority
@@ -107,6 +113,9 @@ function requestMeaning(
     const text = typeof message.payload.text === "string" ? validateChatText(message.payload.text) : undefined;
     return JSON.stringify([message.type, text?.ok ? text.text : message.payload.text ?? null, hasChatAuthorityClaims(message)]);
   }
+  if (message.type === "player:move")
+    return JSON.stringify([message.type, message.matchId ?? null, message.payload.inputSeq ?? null,
+      message.payload.direction ?? null, hasMovementAuthorityClaims(message)]);
   if (message.type === "room:set-map" || message.type === "room:set-visibility")
     return JSON.stringify([message.type, message.roomId ?? null,
       message.type === "room:set-map" ? message.payload.mapId ?? null : message.payload.visibility ?? null,
@@ -129,19 +138,21 @@ export function handleRoomRequests(
   connection: Connection,
   connections: ReadonlyMap<string, Connection>,
   nowMs: () => number = () => performance.now(),
+  matches?: MatchManager,
 ): () => void {
   const { socket, playerId } = connection;
-  const broadcast = (room: Room) => broadcastRoom(room, connections);
+  const broadcast = (room: Room) => broadcastRoom(room, connections, matches);
   let greatestRequest = 0;
   const chatAllowance = createChatAllowance();
   // Map order is completion order, so expired and over-limit records are the
   // oldest entries. Lookups never renew a record or change its eviction order.
   // The records are released with this handler.
+  // Movement has no response message, so its settled record carries a null outcome.
   const completed = new Map<
     string,
     {
       meaning: string;
-      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult;
+      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | null;
       completedAtMs: number;
     }
   >();
@@ -156,6 +167,8 @@ export function handleRoomRequests(
     for (const room of applyRoomDeadlines(at)) broadcast(room);
     const updated = departPlayer(playerId, at);
     if (updated) broadcast(updated);
+    // Input stops at once; the room's remaining members keep playing.
+    matches?.handleDeparture(playerId);
   };
   const fail = (code: ErrorCode, message: string, requestId: string | null) => {
     send(socket, createSystemErrorMessage(code, message, requestId));
@@ -203,6 +216,7 @@ export function handleRoomRequests(
       "room:set-map",
       "room:set-visibility",
       "chat:send",
+      "player:move",
     ].includes(message.type);
     const meaning = requestMeaning(message);
     const registeredAt = nowMs();
@@ -214,13 +228,17 @@ export function handleRoomRequests(
       if (counter <= greatestRequest) {
         const record = completed.get(requestId);
         if (record) {
-          if (record.meaning === meaning) send(socket, record.outcome);
-          else
+          // A duplicate never repeats work or renews held-input freshness.
+          if (record.meaning === meaning) {
+            if (record.outcome) send(socket, record.outcome);
+          } else
             fail(
               "REQUEST_ID_CONFLICT",
               "That request ID was already used for different input. Try again with a new request.",
               requestId,
             );
+        } else if (message.type === "player:move") {
+          // No response exists for movement, so an unavailable old result is discarded.
         } else
           fail(
             "RESULT_UNAVAILABLE",
@@ -231,20 +249,40 @@ export function handleRoomRequests(
       }
       greatestRequest = counter;
     }
-    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult) => {
-      if (requestId && supported) {
-        // These requests settle synchronously, so completion time is receipt time.
-        completed.set(requestId, { meaning, outcome, completedAtMs: registeredAt });
-        while (completed.size > COMPLETED_RESULT_LIMIT) {
-          const oldest = completed.keys().next();
-          if (oldest.done) break;
-          completed.delete(oldest.value);
-        }
+    const settle = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | null) => {
+      if (!requestId || !supported) return;
+      // These requests settle synchronously, so completion time is receipt time.
+      completed.set(requestId, { meaning, outcome, completedAtMs: registeredAt });
+      while (completed.size > COMPLETED_RESULT_LIMIT) {
+        const oldest = completed.keys().next();
+        if (oldest.done) break;
+        completed.delete(oldest.value);
       }
+    };
+    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult) => {
+      settle(outcome);
       send(socket, outcome);
     };
     const reject = (code: ErrorCode, detail: string) =>
       reply(createSystemErrorMessage(code, detail, requestId));
+    if (message.type === "player:move") {
+      if (!requestId) {
+        reject("INVALID_MESSAGE", "Movement requires a valid request ID.");
+        return;
+      }
+      if (!isPlayerMoveMessage(message)) {
+        reject(
+          "INVALID_MESSAGE",
+          "Send only a match ID, a movement number, and up, down, left, right, or none. Positions, identity, and timing are chosen by the server.",
+        );
+        return;
+      }
+      // The player is the connection's, never a message field. Requests outside the
+      // sender's current match or older than its admitted sequence change nothing.
+      matches?.submitMovement(playerId, message, receivedAtMs);
+      settle(null);
+      return;
+    }
     if (message.type === "chat:send") {
       if (!requestId) {
         reject("INVALID_MESSAGE", "Chat requires a valid request ID.");

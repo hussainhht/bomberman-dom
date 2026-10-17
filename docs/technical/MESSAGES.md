@@ -7,8 +7,9 @@ per-event/entity schemas remain Proposed/Open. Common conventions and gameplay
 choices are separately Approved.
 **Implementation status:** Connection identity assignment, outbound join sending,
 server nickname admission, public/private/code lobby entry, and room membership
-updates and C3 room chat implemented (see each section); `request:result` is used
-for host controls and chat. Full lobby/gameplay and other event dispatch remain pending.
+updates, C3 room chat and the C5 movement slice implemented (see each section);
+`request:result` is used for host controls and chat. Full lobby/gameplay and other
+event dispatch remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 ## C1 basic Join schema review
@@ -657,6 +658,9 @@ payload does not settle notification schemas.
 
 ### Movement and placing a bomb
 
+The `player:move` request below is implemented for the user-authorized
+[C5 movement slice](#implemented-movement-slice-c5); the bomb request is not.
+
 ```json
 {
   "protocolVersion": 1,
@@ -849,6 +853,46 @@ and the latest 100 messages for all connected room members including eliminated/
 results players. History, acknowledgement/error fields and sender identity follow
 the finalized C3 contract above; [checks and limits](CHAT_CHECKS.md) record the
 implementation evidence. Chat is outside recorded match state.
+
+### Implemented movement slice (C5)
+
+**Authorization:** the user's C5 task, 2026-10-17. **Status:** implemented and checked
+([record](MOVEMENT_CHECKS.md)); these are scoped implemented choices that follow the
+Proposed examples in this document, not formally approved schemas. Only movement is
+covered: there are no bombs, flames, pickups, lives, outcomes or match limit.
+
+```json
+{ "protocolVersion": 1, "type": "player:move", "requestId": "req_7",
+  "matchId": "match_44444444-4444-4444-8444-444444444444",
+  "payload": { "inputSeq": 4, "direction": "right" } }
+```
+
+- **Request:** `direction` is `up`, `down`, `left`, `right` or `none`; `inputSeq` is a
+  positive safe integer numbered per match by the browser, consumed only by a message
+  actually sent. The sender is the connection. Any client claim about identity,
+  position, cell, facing, speed, distance, elapsed time, tick, server time, lives,
+  outcome or confirmation, at the top level or in `payload`, makes the request invalid
+  (`system:error` `INVALID_MESSAGE`, correlated by `requestId`). Unknown harmless fields
+  are ignored. A valid request has no response; requests for no match, another match,
+  a departed player, or an `inputSeq` not above the admitted one are ignored without
+  changing direction or expiry. It uses the connection's existing `req_N` registry:
+  a duplicate is silent and a reused ID with different content is `REQUEST_ID_CONFLICT`.
+- **`game:start`:** `roomId`, `matchId`, `seq: 0`, `tick: 0`, `matchTimeMs: 0`, and
+  `payload: { rulesVersion, map, state: { players } }`. `rulesVersion` is
+  `movement-slice-1`. `map` has `settingId` (the room's map ID), `layoutId`
+  (`generic_pillars`), `columns`, `rows`, `walls` (one `#`/`.` string per row),
+  `blocks` (`[{ x, y }]` cells) and `starts` (`{ [playerId]: { x, y } }` cells).
+  Players are keyed by player UUID in room admission order.
+- **`game:update`:** `roomId`, `matchId`, increasing `seq`, `tick`, `matchTimeMs`, and
+  `payload: { state: { players } }`, sent after every third completed step. Clients
+  apply only the current room and match, a greater `seq`, a nondecreasing tick and
+  match time, the match's exact player set, and positions inside the map.
+- **Player record:** `nickname`, `x`, `y` (body centre in tiles), `facing`,
+  `speedTilesPerSecond`, and `movement: { settledInputSeq, acceptedInputSeq,
+  direction, appliedAtMatchTimeMs, expiresAtServerTimeMs }`, exactly Qasim's
+  `buildPlayerMovementSnapshot` shape. The two time fields keep their separate
+  logical-match and server-clock domains. Every member of the room receives the same
+  serialized message.
 
 ## 5. Initial match and authoritative updates
 

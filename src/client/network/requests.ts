@@ -11,6 +11,7 @@ import { createMapChoiceMessage, createVisibilityMessage, isLobbyControlMessage,
 import type { MapId, RoomVisibility } from "../../shared/constants.js";
 import { validateChatText, type ChatTextCode } from "../../shared/chat.js";
 import { createChatSendMessage, type ChatSendMessage } from "../../shared/protocol/chat.js";
+import { createPlayerMoveMessage, isMoveDirection, type MoveDirection, type PlayerMoveMessage } from "../../shared/protocol/game.js";
 
 export type JoinSendFailure =
   | "empty_nickname"
@@ -36,6 +37,12 @@ export type ChatSendResult =
   | { ok: true; requestId: string }
   | { ok: false; reason: JoinSendFailure | ChatTextCode | "chat_pending" | "not_in_room" };
 
+// A movement intention is a direction plus the next number in this player's movement
+// sequence for the current match (TIMING.md); the number is consumed only when sent.
+export type MoveSendResult =
+  | { ok: true; inputSeq: number }
+  | { ok: false; reason: JoinSendFailure | "invalid_direction" | "input_sequence_exhausted" | "not_in_match" };
+
 type RequestTransport = {
   readonly readyState: number;
   send(message: string): void;
@@ -47,8 +54,10 @@ export function createRequestSender(transport: RequestTransport) {
   let nextRequest = 1;
   const pendingControls = new Map<string, string>();
   let pendingChat: { requestId: string; roomId: string } | undefined;
+  // Movement numbering restarts for every match ID and never wraps or repeats.
+  let movement: { matchId: string; nextInputSeq: number } | undefined;
   const send = (
-    make: (id: string) => LobbyAdmissionMessage | LobbyControlMessage | ChatSendMessage,
+    make: (id: string) => LobbyAdmissionMessage | LobbyControlMessage | ChatSendMessage | PlayerMoveMessage,
     controlRoomId?: string,
   ): JoinSendResult => {
     if (transport.readyState !== WebSocket.OPEN)
@@ -97,6 +106,17 @@ export function createRequestSender(transport: RequestTransport) {
       const matches = pendingChat.roomId === currentRoomId;
       pendingChat = undefined;
       return matches;
+    },
+    move(matchId: string, direction: MoveDirection): MoveSendResult {
+      if (!isMoveDirection(direction)) return { ok: false, reason: "invalid_direction" };
+      const context = movement?.matchId === matchId ? movement : { matchId, nextInputSeq: 1 };
+      if (!Number.isSafeInteger(context.nextInputSeq)) return { ok: false, reason: "input_sequence_exhausted" };
+      const inputSeq = context.nextInputSeq;
+      const result = send(id => createPlayerMoveMessage(matchId, inputSeq, direction, id));
+      if (!result.ok) return result;
+      context.nextInputSeq = inputSeq + 1;
+      movement = context;
+      return { ok: true, inputSeq };
     },
     setMap: (roomId: string, mapId: MapId) => send(id => createMapChoiceMessage(roomId, mapId, id), roomId),
     setVisibility: (roomId: string, visibility: RoomVisibility) => send(id => createVisibilityMessage(roomId, visibility, id), roomId),
