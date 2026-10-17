@@ -182,10 +182,10 @@ See [the setup record](../technical/ARCHITECTURE.md#frontend-framework-initializ
 for actual check evidence. The Approved compression/client-size settings now
 have a `ws`-pinned transport factory and receiver/handshake checks; see
 [transport evidence](../technical/ARCHITECTURE.md#compression-and-byte-limit-checks).
-**Progress:** Node startup (fixed port 8080) and Vite development/preview `/ws`
-proxies are implemented on the current backend; built-frontend serving, signal
-shutdown, and `SERVER_HOST`/`SERVER_PORT` configuration are not (the 2026-10-11
-evidence covers `origin/main`'s separate implementation); see the
+**Progress on 2026-10-17:** PR #4 conflict resolution integrates main's Node
+startup/shutdown, built-frontend serving, `SERVER_HOST`/`SERVER_PORT` configuration
+and Vite development/preview `/ws` proxies with the existing lobby/session
+handlers. Strict checking, 364 tests and the build pass; see the
 [runtime configuration/checks](../technical/ARCHITECTURE.md#local-runtime-configuration).
 Bader approved both the exact runtime/dependency pin set and local configuration
 on 2026-10-11. Hosting remains a separate Open decision.

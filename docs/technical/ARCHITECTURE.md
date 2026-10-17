@@ -1,7 +1,6 @@
 # Project structure and how the parts work together
 
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
-**Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
 runtime/dependency pins and local configuration Approved; hosting Open.
 **Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
@@ -42,7 +41,7 @@ is not required. The lobby-rule clarification in GAME_RULES.md remains separate.
 | Rule/server tests | Node's built-in test runner | Test DOM-independent rules and room transitions; real browser/multiplayer checks remain required |
 | Initial server/storage | One authoritative Node process; room/session handling separate from gameplay rules; rooms and matches in memory | Keeps initial operation simple; server restart loses active rooms/matches, with no server-side persistence planned |
 | Development connection | Vite serves the browser app and proxies `/ws` to Node | Browser connections use the frontend origin; choose/document actual ports and configuration during setup |
-| Deployment shape | Node serves the built frontend and `/ws` from one origin on a host supporting a continuously running process and WebSockets | The current Node server does not serve the built frontend yet; hosting provider and deployment remain open |
+| Deployment shape | Node serves the built frontend and `/ws` from one origin on a host supporting a continuously running process and WebSockets | Built-frontend startup checked locally; hosting provider and deployment remain open |
 
 **Version and compatibility follow-up:** Frontend/runtime pins are recorded below;
 the `ws` pin and transport checks are in the compression section. Full backend
@@ -220,10 +219,10 @@ the updated lockfile rather than retained as a second framework.
 
 Development uses loopback port 5173; built preview uses loopback port 4173, both
 with strict port selection. No environment variables are required for defaults.
-The Approved [local runtime configuration](#local-runtime-configuration) selects Node
-startup, the `/ws` proxy, and same-origin built serving; the current server
-implements startup and the proxy (fixed port 8080) but not built serving. Two-client game message exchange
-remains pending S1 work. The transport factory and `ws` pin are recorded in the
+The Approved [local runtime configuration](#local-runtime-configuration) now
+provides Node startup/shutdown, the configured `/ws` proxy, and same-origin built
+serving alongside the lobby handlers. Two-client game message exchange remains
+pending S1 work. The transport factory and `ws` pin are recorded in the
 compression section, and connection tracking in the
 [connection setup check](#connection-setup-check). Only the user-authorized lobby
 admission messages are dispatched; no game messages are.
@@ -275,8 +274,9 @@ These settings are implemented by
 public `WebSocketServer` constructor from `ws` **8.22.0**, pinned in package.json
 and package-lock.json. The factory attaches `/ws` upgrade handling to a supplied
 HTTP server. Its caller owns connection handlers, validation, admission, and
-shutdown. [main.ts](../../src/server/main.ts) supplies the HTTP server and
-connection tracking, and a Vite proxy targets it; there is no game dispatcher.
+shutdown. [application.ts](../../src/server/application.ts) owns HTTP/transport
+resources; [main.ts](../../src/server/main.ts) attaches connection tracking and
+handles startup/signals. A Vite proxy targets it; there is no game dispatcher.
 The [Approved 8 KiB client cap](INTERFACES.md#client-request-size-recommendation)
 still applies to each complete incoming message. Server snapshots, publication
 order, gameplay timing, and replay's normalized data retain their agreed meaning.
@@ -351,10 +351,13 @@ coding ownership remains Proposed. **Reviewers:** team review pending. Socket.IO
 requested first and not used, because it conflicts with the Approved native-WebSocket
 transport, message format, and heartbeat above.
 
-[main.ts](../../src/server/main.ts) passes its single HTTP server to
-`createGameWebSocketServer` (the existing server and port 8080 are unchanged) and
-[connections.ts](../../src/server/connections.ts) logs each connection and
+**Historical implementation (2026-10-12):** [main.ts](../../src/server/main.ts)
+passed its single HTTP server to `createGameWebSocketServer` on port 8080, and
+[connections.ts](../../src/server/connections.ts) logged each connection and
 disconnection, plus transport errors that would otherwise stop the process.
+The [2026-10-17 integration](#local-runtime-configuration) now creates transport
+through `application.ts`, attaches those same handlers before listening, and
+uses the Approved configurable backend port.
 [connection.ts](../../src/client/network/connection.ts) owns the page's one browser
 `WebSocket`, opened from [main.ts](../../src/client/main.ts) after mounting and closed
 when hot reload replaces the app. It stays outside Rel3c state, uses the page origin
@@ -637,38 +640,42 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
 | Startup/shutdown | Development watches the backend; built startup fails if `dist/index.html` is missing. Occupied ports fail. SIGINT/SIGTERM close HTTP connections and terminate transport sockets |
 
-**Implementation status on this branch (2026-10-14):** The current backend
-implements only part of this configuration. [config.ts](../../src/server/config.ts)
-fixes the port at 8080 (there is no `SERVER_HOST`/`SERVER_PORT` handling), and
-[vite.config.ts](../../vite.config.ts) proxies `/ws` to it for development and
-preview. [main.ts](../../src/server/main.ts) starts one HTTP server that answers
-`GET /health` and attaches the WebSocket transport, connection tracking, and the
-user-authorized lobby-admission handler through
-[connections.ts](../../src/server/connections.ts) (see the checks above). It does
-not serve `dist/`, has no signal-driven shutdown, and does not validate bind
-settings; there is no heartbeat scheduling or gameplay event dispatch yet. A
-separate startup implementation (`application.ts` and its tests, with
-`SERVER_HOST`/`SERVER_PORT` and built serving) exists on `origin/main` but was not
-carried into this branch's backend. The gap between this Approved configuration
-and the current backend is unresolved and awaits Bader's and the team's direction.
+**Implementation status after PR #4 conflict resolution (2026-10-17):**
+[config.ts](../../src/server/config.ts) validates `SERVER_HOST`/`SERVER_PORT` and
+shares settings with [vite.config.ts](../../vite.config.ts).
+[application.ts](../../src/server/application.ts) owns HTTP/transport resources
+and built serving; [main.ts](../../src/server/main.ts) attaches the PR's
+[connection tracking](../../src/server/connections.ts) before listening, then
+owns signal shutdown. This preserves nickname/lobby admission, room updates,
+chat and supplied-time countdown handling on the same `/ws` transport.
+The former fixed-port backend and the separate startup implementation are now
+integrated. Paths resolve from the entry file. Heartbeat scheduling and gameplay
+dispatch remain pending.
 
-**Reason/impact:** The configuration defines the local startup boundary that
-future admission/protocol code attaches to. The root
-[README commands](../../README.md#run-the-frontend-shell) describe the current
-backend. Hosting, TLS termination, deploy configuration, schema/admission
-integration, and four-player/performance qualification remain open. S1 is not
-fully Done.
+**Reason/impact:** Preserve both main's Approved runtime behavior and the PR's
+user-authorized lobby work. No schema, gameplay or tuning decision changes.
+The root [README commands](../../README.md#run-the-frontend-shell) describe the
+integrated startup. Hosting, TLS/deploy configuration, remaining protocol work,
+four-player gameplay and performance qualification remain open. S1 is not fully Done.
 
-**Historical verification on 2026-10-11 (origin/main's startup implementation,
-not the current backend):** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0.
-The root and a separate locked-install checkout passed all 59 Node tests and
-the Vite production build. Clean `npm ci` completed with zero reported vulnerabilities.
-Its application checks (`tests/server/application.test.ts` on `origin/main`) covered
-GET/HEAD/MIME delivery, missing builds, source/traversal/symlink protection,
-occupied ports, connection-local oversize failure, repeated shutdown, and two
-independent clients exchanging Unicode text through the real Vite proxy with a
-test-only echo handler. No echo handler was installed by application startup.
-None of this verifies the current backend's startup.
+**Integration verification on 2026-10-17:** macOS arm64, Node 24.21.0, npm
+11.16.0. A fresh `npm ci` using the unchanged lockfile, all three strict checker
+projects, **364 tests**, and the Vite production build passed.
+The new [real-entry-point test](../../tests/server/startup.test.ts) starts
+`src/server/main.ts --dev` on a configured port, checks health/source isolation,
+assigns distinct connection UUIDs, creates/joins a code lobby with two independent
+clients, exchanges authoritative Unicode chat, then checks SIGTERM closes sockets
+and releases the port. Existing application tests retain built GET/HEAD/MIME,
+missing-build, traversal/symlink isolation, occupied-port, oversize/shutdown and
+real Vite-proxy checks. Test logs remain in
+`/private/tmp/bombing-bad-pr4-tests.log` for this run. These are automated Node
+integration checks; no new browser, cross-machine or gameplay performance claim.
+
+**Historical verification on 2026-10-11:** main's original startup implementation
+passed 59 Node tests and the production build in the root and a separate locked
+checkout; its clean installation reported zero vulnerabilities. The following
+browser observations belong to that earlier minimal startup, rather than the
+newly integrated lobby/chat flow.
 
 A temporary browser harness checked headless Chrome 154.0.8037.98 and Playwright
 Firefox 157.0 against development (5173), built preview (4173), and Node built

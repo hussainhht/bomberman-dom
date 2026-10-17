@@ -3,10 +3,11 @@
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
 **Implementation status:** Common helpers and fixtures implemented; a separate
 WebSocket configuration factory has isolated transport checks. Application server
-startup and the local proxy at a fixed port (built serving is not implemented; see [the runtime configuration status](ARCHITECTURE.md#local-runtime-configuration)),
+startup, configured local proxy and built serving are integrated with
 connection UUID assignment, outbound nickname-entry sending, server nickname
-admission, and room updates exist; event schemas, authorization, full lobby, and
-game integration are not complete.
+admission, and room updates; event schemas, authorization, full lobby, and
+game integration are not complete. See the
+[runtime integration checks](ARCHITECTURE.md#local-runtime-configuration).
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
 

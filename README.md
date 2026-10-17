@@ -56,7 +56,7 @@ In one terminal run `npm run dev:server`; in another run `npm run dev`.
 Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show
 controlled nickname/code inputs, Quick play, Create lobby, Join by code, and
 feedback. Source edits reload through Vite; replaced app instances are disposed
-before remounting. Vite proxies `/ws` to the Node backend on port 8080. The
+before remounting. Vite proxies `/ws` to the Node backend on port 3000. The
 backend exposes `GET /health`. Stop both processes with Ctrl+C. Only lobby
 admission, host map/visibility controls, room chat and Leave are dispatched; gameplay events are not.
 
@@ -64,21 +64,29 @@ admission, host map/visibility controls, room chat and Leave are dispatched; gam
 npm run check
 npm test
 npm run build
-npm run preview
+npm start
 ```
 
-`npm run preview` checks the build on **http://127.0.0.1:4173/**; its `/ws` proxy
-needs a running backend on port 8080. The current backend does not serve the built
-frontend: the production Node server that serves it is not implemented yet. Tests
-include local socket checks and require permission to bind loopback ports.
-Hosting/deployment remain undecided. Both Vite ports fail if occupied; override
-with `npm run dev -- --port 5174` or `npm run preview -- --port 4174`. No
-environment file is loaded or needed.
+After stopping the development backend, open **http://127.0.0.1:3000/** for the
+built frontend and `/ws` served by Node from one origin. `npm start` requires a
+build and closes HTTP/WebSocket resources on Ctrl+C or SIGTERM. Tests include
+local socket checks and require permission to bind loopback ports.
 
-The backend port is fixed at 8080 in [config.ts](src/server/config.ts). The
-Approved [runtime configuration](docs/technical/ARCHITECTURE.md#local-runtime-configuration)
-(`SERVER_HOST`/`SERVER_PORT`, default port 3000, Node serving the built frontend)
-is not implemented by the current backend.
+`npm run preview` optionally checks the build on **http://127.0.0.1:4173/**;
+its `/ws` proxy needs a running backend. Hosting/deployment remain undecided.
+All three ports fail if occupied. Vite accepts `--port` overrides. No environment
+file is loaded or needed. To change the backend port, set `SERVER_PORT` on both
+development commands, for example:
+
+```sh
+SERVER_PORT=3001 npm run dev:server
+SERVER_PORT=3001 npm run dev
+```
+
+`SERVER_HOST` controls the backend bind address (default `127.0.0.1`); `SERVER_PORT`
+also applies to `npm start` and the preview proxy. See the
+[runtime configuration record](docs/technical/ARCHITECTURE.md#local-runtime-configuration)
+for selected settings, scope, and verification.
 
 Rel3c is installed from its Git repository at a full commit SHA through its
 supported `Rel3c` entry. Exact pins, public API references, and setup
@@ -86,13 +94,13 @@ check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend
 
 ## Run the backend server
 
-After `npm ci`, run `npm start` to start the HTTP server on port 8080, or
-`npm run dev:server` to restart it when source files change. `GET /health`
-returns the server health; room operations currently use the module API
-([rooms.ts](src/server/rooms.ts)) rather than HTTP endpoints. All source, test,
-and configuration files are TypeScript: `tsx` runs the server and tests, Vite
-compiles the browser code, and `npm run check` runs the browser and server
-TypeScript type checks.
+The startup commands above compose HTTP serving and the existing lobby/session
+handlers on one transport. `npm run dev:server` watches the backend without
+requiring a build; `npm start` serves the built frontend. Both provide `GET /health`
+and `/ws`. The [room module](src/server/rooms.ts) handles room operations behind
+the validated WebSocket boundary; there are no room HTTP endpoints. `tsx` runs
+server/tests, Vite builds the browser code, and `npm run check` checks browser,
+DOM-using client tests, and server projects separately.
 
 To see a WebSocket connection, run `npm run dev:server` and `npm run dev` in separate
 terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node server,
