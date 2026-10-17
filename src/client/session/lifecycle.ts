@@ -104,6 +104,34 @@ export class ClientSessionController {
     error: null,
   };
 
+  private countdownTimer: any = null;
+
+  private startCountdownTimer(remainingMs: number): void {
+    this.clearCountdownTimer();
+    const endsAt = Date.now() + remainingMs;
+    this.countdownTimer = setInterval(() => {
+      if (this.disposed) {
+        this.clearCountdownTimer();
+        return;
+      }
+      const remaining = Math.max(0, endsAt - Date.now());
+      this.updateState({ countdownRemainingMs: remaining });
+      if (remaining <= 0) {
+        this.clearCountdownTimer();
+      }
+    }, 250);
+    if (typeof this.countdownTimer?.unref === "function") {
+      this.countdownTimer.unref();
+    }
+  }
+
+  private clearCountdownTimer(): void {
+    if (this.countdownTimer !== null) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
+  }
+
   constructor(options: ClientSessionControllerOptions) {
     this.connection = options.connection;
     this.inputController = options.inputController;
@@ -238,6 +266,12 @@ export class ClientSessionController {
           error: null,
         });
 
+        if (phase === "countdown" && countdownRemainingMs !== null && countdownRemainingMs > 0) {
+          this.startCountdownTimer(countdownRemainingMs);
+        } else if (phase !== "countdown") {
+          this.clearCountdownTimer();
+        }
+
         if (phase === "waiting" && (this.state.screen === "entry" || this.state.screen === "countdown")) {
           this.transitionScreen("waiting", { roomId: roomId ?? undefined, isHost: isLocalHost });
         } else if (phase === "countdown" && this.state.screen === "waiting") {
@@ -326,6 +360,9 @@ export class ClientSessionController {
     this.activeContextId = newContextId;
 
     // 2. Clear movement prediction, interpolation, and match state on screen change
+    if (screen !== "countdown") {
+      this.clearCountdownTimer();
+    }
     if (screen !== "arena") {
       this.movementPredictor?.clear();
       this.remoteInterpolator?.clear();
@@ -384,6 +421,7 @@ export class ClientSessionController {
   leaveMatch(): void {
     if (this.disposed) return;
     this.pendingJoinRequestId = null;
+    this.clearCountdownTimer();
 
     if (this.activeContextId) {
       this.inputController?.retireContext(this.activeContextId);
@@ -554,6 +592,7 @@ export class ClientSessionController {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.clearCountdownTimer();
 
     if (this.unsubscribeConnection) {
       this.unsubscribeConnection();

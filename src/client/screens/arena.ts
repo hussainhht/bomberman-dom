@@ -73,10 +73,14 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   });
 
   const handleSendChat = () => {
-    const draft = context.state.chatDraft.trim();
-    if (draft.length > 0) {
-      commands.sendChat(draft);
+    const input = typeof document !== "undefined"
+      ? ((document.getElementById("match-chat-input") || document.getElementById("arena-chat-input")) as HTMLInputElement | null)
+      : null;
+    const text = (input?.value?.trim() || context.state.chatDraft.trim());
+    if (text.length > 0) {
+      commands.sendChat(text);
       commands.setChatDraft("");
+      if (input) input.value = "";
     }
   };
 
@@ -274,10 +278,10 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         div({ class: "chat-reservation match-chat-box" },
           label({ htmlFor: "match-chat-input" }, "Match Chat"),
           div({ class: "match-chat-stream" },
-            keyed(derive(s => s.chatMessages), msg => msg.id, msg =>
-              div({ class: "match-chat-row", "data-msg-id": msg.item.id },
-                span({ class: "chat-sender", dir: "auto" }, `${msg.item.senderNickname}: `),
-                span({ class: "chat-text", dir: "auto" }, msg.item.text),
+            keyed(context.bind.chatMessages, msg => msg.id, msg =>
+              div({ class: "match-chat-row", "data-msg-id": msg.key },
+                span({ class: "chat-sender", dir: "auto" }, msg.derive(() => `${msg.value.senderNickname}: `)),
+                span({ class: "chat-text", dir: "auto" }, msg.derive(() => msg.value.text)),
               ),
             ),
           ),

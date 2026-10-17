@@ -100,8 +100,8 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.roomId = session.roomId;
     draft.roomCode = session.roomCode;
     draft.isHost = session.isHost;
-    draft.players = session.players ?? [];
-    draft.chatMessages = session.chatMessages ?? [];
+    draft.players = (session.players ?? []).map((p: any) => ({ ...p }));
+    draft.chatMessages = (session.chatMessages ?? []).map((m: any) => ({ ...m }));
     if (session.error !== undefined) draft.error = session.error;
 
     if (session.countdownRemainingMs != null) {

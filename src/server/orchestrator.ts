@@ -80,7 +80,7 @@ export class GameOrchestrator {
 
   constructor(wss: WebSocketServer, options: OrchestratorOptions = {}) {
     this.wss = wss;
-    this.countdownDurationMs = options.countdownDurationMs ?? 5000;
+    this.countdownDurationMs = options.countdownDurationMs ?? 10_000;
     this.stepIntervalMs = options.stepIntervalMs ?? (1000 / 60);
     this.publishIntervalTicks = options.publishIntervalTicks ?? 3;
     this.finishedRoomExpiryMs = options.finishedRoomExpiryMs ?? 60_000;

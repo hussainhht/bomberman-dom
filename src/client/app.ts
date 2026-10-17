@@ -78,9 +78,39 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       context.onDispose(() => observer.disconnect());
       context.schedule("frame", () => observer.observe(host));
 
-      // 2. Setup Session Controller
+      // 2. Setup Keyboard Input Controller for Arena
+      const requestAllocator = createRequestIdAllocator();
+      let currentMatchId: string | null = null;
+      const initialDest = {
+        contextId: undefined,
+        commands: { move: () => {}, bomb: () => {} },
+        usable: () => false,
+        combat: false,
+      };
+      const inputController = createInputController({
+        destination: initialDest,
+        scheduler: timeoutScheduler,
+        onStatus: status => {
+          movementPredictor.recordInput(status.inputSeq, status.direction);
+        },
+      });
+
+      const setupInputDestination = (matchId: string) => {
+        if (currentMatchId === matchId) return;
+        currentMatchId = matchId;
+        const dest = createIntentionCommandDestination({
+          context: { kind: "match", matchId },
+          connection,
+          requestAllocator,
+          onLocalError: err => console.warn("Movement intention local warning:", err),
+        });
+        inputController.replaceDestination(dest);
+      };
+
+      // 3. Setup Session Controller
       sessionController = new ClientSessionController({
         connection,
+        inputController,
         movementPredictor,
         remoteInterpolator,
         matchConsumer,
@@ -89,34 +119,21 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           if (state.screen === "results" && matchConsumer.getOutcome()) {
             context.actions.setOutcome(matchConsumer.getOutcome());
           }
+          if (state.screen === "arena" && state.matchId) {
+            setupInputDestination(state.matchId);
+          } else if (state.screen !== "arena") {
+            if (currentMatchId !== null) {
+              currentMatchId = null;
+              inputController.replaceDestination(initialDest);
+            }
+          }
         },
       });
 
-      // 3. Setup Keyboard Input Controller for Arena
-      const requestAllocator = createRequestIdAllocator();
-      let inputController: InputController | null = null;
-
-      const setupInputDestination = (matchId: string) => {
-        const dest = createIntentionCommandDestination({
-          context: { kind: "match", matchId },
-          connection,
-          requestAllocator,
-          onLocalError: err => console.warn("Movement intention local warning:", err),
-        });
-
-        if (!inputController) {
-          inputController = createInputController({
-            destination: dest,
-            scheduler: timeoutScheduler,
-            onStatus: status => {
-              movementPredictor.recordInput(status.inputSeq, status.direction);
-            },
-          });
-        }
-      };
-
-      // 4. Connect session on startup
-      connection.connect();
+      // 4. Connect session on startup (queued outside view mounting/frame lane to avoid ACTION_REENTRANT)
+      queueMicrotask(() => {
+        connection.connect();
+      });
 
       // 5. Authoritative match sync frame loop
       let live = true;
@@ -144,7 +161,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             (matchConsumer as any).localPlayerId = myId;
           }
           const curMatchId = sessionController.getState().matchId;
-          if (curMatchId && (!inputController || (inputController as any).destination?.contextId !== curMatchId)) {
+          if (curMatchId && currentMatchId !== curMatchId) {
             setupInputDestination(curMatchId);
           }
         }
@@ -155,7 +172,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       context.onDispose(() => {
         live = false;
         cancelAnimationFrame(frameHandle);
-        inputController?.dispose();
+        inputController.dispose();
         sessionController.dispose();
       });
 
