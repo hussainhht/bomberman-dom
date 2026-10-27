@@ -8,7 +8,7 @@ import {
   DEFAULT_MAX_PROJECTION_HORIZON_MS,
   DEFAULT_REMOTE_BUFFER_MS,
 } from "../../src/client/arena/movement-sync.js";
-import type { MovementCollision } from "../../src/game/movement.js";
+import type { MovementCollision } from "../../src/game/movement-compat.js";
 
 function createEmptyMap(): MovementCollision {
   return {

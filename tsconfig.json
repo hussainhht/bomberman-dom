@@ -17,6 +17,9 @@
       "path": "./config/tsconfig.client.json"
     },
     {
+      "path": "./config/tsconfig.client-tests.json"
+    },
+    {
       "path": "./config/tsconfig.server.json"
     }
   ]

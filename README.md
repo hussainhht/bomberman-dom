@@ -9,6 +9,16 @@ match loop and replay components also exist, alongside the local arena/art
 fixtures. Complete multiplayer, rules, browser and performance qualification and
 final artwork remain pending. Decision approval does not mean verification.
 
+Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
+room revisions, host controls, server-owned lobby walking and Los Pollos/RV art
+samples. Open **http://127.0.0.1:5173/?client=lobby** to review that UI. It uses
+`/ws/lobby`; the default arena client uses `/ws`. Each socket has one protocol
+handler and simulation owner. Both run with the normal startup commands. Rooms
+are separate between these development clients; combining their wire formats
+and completing gameplay/browser qualification remain pending. See the
+[networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
+[UI checks](docs/technical/UI_CHECKS.md) for the preview's earlier evidence.
+
 TypeScript with strict checking is now the Approved language for application
 code, shared contracts, and tests. Existing source and startup have been migrated;
 `npm run check` checks browser and server code separately. See the [adoption decision and migration task](docs/technical/ARCHITECTURE.md#approved-typescript-adoption).
@@ -33,12 +43,11 @@ Read [AGENTS.md](AGENTS.md) for development instructions and the
 ## Run the frontend shell
 
 Use Git, Node.js from [.nvmrc](.nvmrc), and the npm version recorded in
-[package.json](package.json). With nvm installed:
+[package.json](package.json). With Node 24.21.0 and npm 11.16.0 active, use PowerShell:
 
-```sh
-nvm install
-nvm use
-npm install --global npm@11.16.0
+```powershell
+node --version
+npm --version
 npm ci
 ```
 
@@ -110,9 +119,12 @@ All three ports fail if occupied. Vite accepts `--port` overrides. No environmen
 file is loaded or needed. To change the backend port, set `SERVER_PORT` on both
 development commands, for example:
 
-```sh
-SERVER_PORT=3001 npm run dev:server
-SERVER_PORT=3001 npm run dev
+```powershell
+$env:SERVER_PORT = "3001"
+npm run dev:server
+# Set the same SERVER_PORT in the frontend terminal, then:
+$env:SERVER_PORT = "3001"
+npm run dev
 ```
 
 `SERVER_HOST` controls the backend bind address (default `127.0.0.1`); `SERVER_PORT`
@@ -123,6 +135,61 @@ for selected settings, scope, and verification.
 Rel3c is installed from its Git repository at a full commit SHA through its
 supported `Rel3c` entry. Exact pins, public API references, and setup
 check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend-framework-initialization).
+
+## Run the backend server
+
+The startup commands above compose HTTP serving and the existing lobby/session
+handlers on one transport. `npm run dev:server` watches the backend without
+requiring a build; `npm start` serves the built frontend. Both provide `GET /health`
+and `/ws`. The [room module](src/server/rooms.ts) handles room operations behind
+the validated WebSocket boundary; there are no room HTTP endpoints. `tsx` runs
+server/tests, Vite builds the browser code, and `npm run check` checks browser,
+DOM-using client tests, and server projects separately.
+
+To see a WebSocket connection, run `npm run dev:server` and `npm run dev` in separate
+terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node server,
+whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...)`;
+the number only labels log lines and is not a player ID. The development browser
+console prints `[ws] connected`, `[ws] connection error`, and `[ws] disconnected`.
+After connection, the development console also prints `[ws] playerId = <uuid>`.
+The server first sends the connection assignment
+[`player:connected`](docs/technical/MESSAGES.md#connection-identity-assignment).
+Its registry contains `{ playerId, socket }` records separate from rooms/gameplay;
+close removes room membership and the record and clears the browser's retained IDs. Open two separate
+browser sessions to see different IDs. The browser does not reconnect
+automatically; recovery is manual by Approved policy.
+
+With the backend running, enter a nickname and choose **Quick play**, **Create
+lobby**, or enter a code and choose **Join by code**. Enter in the nickname form
+runs Quick play; Enter in the code form targets that code. Blank nicknames send
+nothing. Quick play keeps the existing `player:join`; private creation and code
+joining reuse the same socket/counter and the existing acknowledgement/error/update
+mechanisms. The server chooses the oldest eligible public room, or creates one.
+Private rooms stay out of Quick play. Explicit code failures keep both drafts and
+never route to another room. Nickname conflicts remain local to the selected room.
+
+Successful admission displays the waiting lobby from `room:update`: a "Waiting for
+players" heading, `Players n / 4`, every member's nickname as text with a Host badge
+on the current Host and `Waiting...` for open seats, plus code/Copy code, visibility
+and phase. Leave closes the session;
+**Connect** explicitly opens a fresh connection while preserving drafts. No
+automatic reconnect is added. Initial/transfer Host and due admission deadlines
+are server-owned. Countdown expiry closes admission and marks the room playing;
+the browser displays the existing movement integration board. The waiting view shows
+the synchronized numeric countdown and server-accepted destination/visibility;
+the current Host's controls follow the server phase. The Los Pollos/RV scene uses
+provisional walking/layout and labelled artwork samples; final sprites, scene
+review and current browser qualification remain pending.
+
+Exact [lobby messages](docs/technical/MESSAGES.md#implemented-lobby-entry-paths),
+[implementation/check evidence](docs/technical/LOBBY_ADMISSION_CHECKS.md), and
+remaining limits are recorded in the documentation. Existing Join/Leave and
+room-membership checks continue alongside the new lobby/code tests.
+
+The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
+several players, remove a player, inspect stored state, and reject a fifth player
+without changing the room. The [join integration checks](tests/server/join.test.ts)
+also exercise real sockets, room isolation, repeated joins, and departure cleanup.
 
 After `npm ci`, the common-contract checks can also run on their own:
 

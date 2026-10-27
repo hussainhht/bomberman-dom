@@ -3,9 +3,13 @@
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
 runtime/dependency pins and local configuration Approved; hosting Open.
-**Implementation status:** Rel3c/Vite placeholder arena display and WebSocket
-configuration factory, Node startup, built-frontend serving, and Vite proxy
-implemented; game protocol, gameplay, and full-stack qualification pending.
+**Implementation status:** The default Rel3c client has entry/lobby, experimental
+arena/combat, results and replay components. A separate `?client=lobby` preview
+retains the C3/C5 lobby/chat/walking/movement UI. Node startup serves both through
+separate `/ws` and `/ws/lobby` transports, each with one protocol/driver owner.
+Both use the same swept movement kernel; `movement-compat.ts` converts the
+arena/combat input and path shapes. Wire-format convergence, complete gameplay,
+browser and performance qualification remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -129,8 +133,12 @@ TypeScript **5.9.3** (matching the pinned Rel3c declaration-check baseline),
 `config/tsconfig.client.json` checks browser/shared/game code with DOM and Vite
 types; `config/tsconfig.server.json` checks
 server/shared/game code, tests, and Vite configuration with Node types and no DOM
-library. `npm run check` runs both. Negative checker probes rejected `process`
-in browser code and `document` in server code. Vite builds the frontend; `tsx`
+library. After the 2026-10-14 merge of the lobby-admission work,
+`tsconfig.client-tests.json` also checks the Node-run `tests/client` files, which
+import DOM-using browser modules, with DOM and Node types; the server project
+excludes them so browser code stays out of it. `npm run check` runs all three.
+Negative checker probes rejected `process` in browser code and `document` in
+server code. Vite builds the frontend; `tsx`
 runs Node startup and the built-in test runner. First-party `.js`/`.mjs` siblings
 were removed to prevent ambiguous module resolution; `.js` import specifiers
 follow TypeScript's NodeNext convention and resolve through `tsx`/Vite.
@@ -216,10 +224,10 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.ts` now mounts the local [placeholder arena display](ARENA_DISPLAY.md)
-through public Rel3c APIs and disposes it through Vite's hot-reload lifecycle.
-The original heading-only setup has been replaced; gameplay and integrated
-screens remain follow-up tasks. The display fixture adds no simulation loop.
+`src/client/main.ts` selects the default arena client, the `?fixture=arena`
+display/art fixture, or the separate `?client=lobby` preview. All mount through
+public Rel3c APIs and dispose through Vite's hot-reload lifecycle. The two live
+clients have separate room/protocol contexts; the fixture adds no simulation loop.
 
 Bader requested the newly pushed framework revision on 2026-10-10. Its package
 identifier changed from `mini-framework` to `Rel3c`; dependency/import guidance
@@ -228,10 +236,13 @@ the updated lockfile rather than retained as a second framework.
 
 Development uses loopback port 5173; built preview uses loopback port 4173, both
 with strict port selection. No environment variables are required for defaults.
-The later [local runtime setup](#local-runtime-configuration) adds Node startup,
-the `/ws` proxy, and same-origin built serving. Two-client game message exchange
-remains pending S1 work. The transport factory and `ws` pin are recorded in the
-compression section. No game messages are dispatched.
+The Approved [local runtime configuration](#local-runtime-configuration) now
+provides Node startup/shutdown, the configured `/ws` proxy, and same-origin built
+serving alongside the lobby handlers. Two-client game message exchange remains
+pending S1 work. The transport factory and `ws` pin are recorded in the
+compression section, and connection tracking in the
+[connection setup check](#connection-setup-check). Only the user-authorized lobby
+admission messages are dispatched; no game messages are.
 
 **Reason/impact:** This gives the team a portable frontend starting point and
 checks the experimental framework at a reproducible revision without waiting
@@ -280,8 +291,9 @@ These settings are implemented by
 public `WebSocketServer` constructor from `ws` **8.22.0**, pinned in package.json
 and package-lock.json. The factory attaches `/ws` upgrade handling to a supplied
 HTTP server. Its caller owns connection handlers, validation, admission, and
-shutdown. [Application startup](#local-runtime-configuration) now supplies those
-resource lifecycles and a Vite proxy; there is no game dispatcher.
+shutdown. [application.ts](../../src/server/application.ts) owns HTTP/transport
+resources; [main.ts](../../src/server/main.ts) attaches connection tracking and
+handles startup/signals. A Vite proxy targets it; there is no game dispatcher.
 The [Approved 8 KiB client cap](INTERFACES.md#client-request-size-recommendation)
 still applies to each complete incoming message. Server snapshots, publication
 order, gameplay timing, and replay's normalized data retain their agreed meaning.
@@ -348,6 +360,281 @@ authorization, room departure handling, replay, or four-player performance.
 integration, and representative traffic/server/browser profiling. The 60 FPS
 requirement remains unverified; no game workload was available for profiling.
 
+#### Connection setup check
+
+**Task:** Attach the transport factory to the existing Node HTTP server and confirm a
+browser connects, with development logging. **Requested:** by the user on 2026-10-12;
+coding ownership remains Proposed. **Reviewers:** team review pending. Socket.IO was
+requested first and not used, because it conflicts with the Approved native-WebSocket
+transport, message format, and heartbeat above.
+
+**Historical implementation (2026-10-12):** [main.ts](../../src/server/main.ts)
+passed its single HTTP server to `createGameWebSocketServer` on port 8080, and
+[connections.ts](../../src/server/connections.ts) logged each connection and
+disconnection, plus transport errors that would otherwise stop the process.
+The [2026-10-17 integration](#local-runtime-configuration) now creates transport
+through `application.ts`, attaches those same handlers before listening, and
+uses the Approved configurable backend port.
+[connection.ts](../../src/client/network/connection.ts) owns the page's one browser
+`WebSocket`, opened from [main.ts](../../src/client/main.ts) after mounting and closed
+when hot reload replaces the app. It stays outside Rel3c state, uses the page origin
+(`/ws`, proxied by Vite for development and preview), logs only in development, and
+does not reconnect automatically (manual recovery is Approved in
+[LOBBIES.md](../product/LOBBIES.md#approved-connection-recovery)). The `#n` in
+server logs is a log label, not a player ID. At this setup step, no message was
+sent or dispatched; the subsequent identity task is recorded below.
+[connections.test.ts](../../tests/server/connections.test.ts) checks the log lines,
+two simultaneous clients, and survival of an oversized message.
+
+**Verified on 2026-10-12:** Linux (Ubuntu 24.04), Node 24.18.0 (not the 24.21.0 in
+`.nvmrc`), npm 11.16.0, ws 8.22.0. `npm test` (60 tests), `npm run check`, and
+`npm run build` passed. Headless Chromium 151.0.7922.34 against the dev server:
+one `/ws` socket per page load; two simultaneous tabs logged `#1`/`#2` with `2 open`;
+a reload logged the old disconnect and exactly one new connection; closing a tab
+logged its disconnect; a Vite hot reload closed the old socket (code 1000) and opened
+exactly one new one; `/health` and the 404 response were unchanged. The built
+frontend also connected through `vite preview` with a silent console. Headless
+Firefox 157.0.1 (geckodriver 0.37.1) rendered the page, connected two tabs
+(`2 open`), and its tab close and quit were logged by the server; its browser console,
+reload, and hot reload were not inspected.
+
+This does not establish cross-machine play, heartbeat/ping-pong behavior, the
+production same-origin server, or any game traffic.
+
+#### Player connection check
+
+**Task:** Assign a server UUID to each accepted WebSocket, keep connection records
+separate from gameplay, and tell that browser its ID. **Authorization:** User's
+Player Connection request, 2026-10-12. **Reviewers:** Team review pending.
+**Dependencies:** Existing `ws`/native WebSocket setup and Approved common
+envelope/UUID conventions. Nickname admission and rooms are excluded from this
+task; the existing room API is unchanged.
+
+[trackConnections](../../src/server/connections.ts) owns one in-memory
+`Map<string, Connection>` per transport, keyed by player UUID. It calls
+`crypto.randomUUID()` from `node:crypto` inside the accepted-connection handler,
+retrying a candidate already in that registry before publishing it. Each frozen
+record contains only `{ playerId, socket }`. The server sends the minimal
+[player:connected message](MESSAGES.md#connection-identity-assignment) to that
+socket only. The user's allocation timing supersedes the older admission-time
+plan in [CONVENTIONS.md](CONVENTIONS.md#approved-internal-player-identity-lifecycle).
+
+The [browser network module](../../src/client/network/connection.ts) applies common
+preflight and the shared event guard, retains only the validated UUID outside
+Rel3c application/recorded state, and exposes `getPlayerId()`. Development logs
+show the assignment; production logging remains silent. On close, the server
+deletes its record and removes its error listener; the browser clears its ID and
+removes its message listener. Explicit disconnect clears the local ID immediately,
+and delayed callbacks from an old socket cannot affect a replacement. There are
+no new timers, browser requests, or automatic retries/reconnections.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node 24.18.0 (the available Node 24
+patch, different from `.nvmrc`'s 24.21.0), npm 11.16.0, ws 8.22.0.
+`npm test` passed **76 tests**: 42 existing common-contract, 12 connection-contract,
+7 connection-server, 6 room, and 9 transport checks. `npm run check` and
+`npm run build` passed. The connection checks cover UUID v4 format, distinct IDs,
+server crypto allocation before any client request, spoofed IDs in the upgrade
+URL and message data, forced UUID collision retry, transport-only records, and
+normal/oversize/abrupt cleanup while preserving a healthy peer.
+
+A temporary browser harness used the actual `npm start` and Vite development
+server with two independent profiles/sessions in each browser:
+
+| Browser | Observed IDs on simultaneous fresh connections | Result |
+| --- | --- | --- |
+| Headless Chrome 153.0.8010.52 | `7effbcc7-71aa-4367-bbcb-65d14a5205f7`, `09b77567-aa9a-4814-ad80-a6adbef33d0b` | Both valid UUID v4, distinct |
+| Headless Firefox 157.0.1 / geckodriver 0.37.1 | `15805796-73c3-4e9e-8a23-a54345998d9a`, `019f4764-1fb9-43f5-ab1e-5a86f6caf0fd` | Both valid UUID v4, distinct |
+
+Both browsers cleared the ID on explicit disconnect, received a new ID after
+fresh manual connection, and preserved the simultaneous peer's ID. Repeated
+`connect()` calls opened one replacement game socket in Chrome; no application
+exceptions were observed there. Server logs returned to zero open sockets after
+browser teardown. Browser tooling was temporary, with no added project dependency.
+These headless checks do not establish human UI review, cross-machine play,
+heartbeat, admission, production hosting, gameplay/replay, or performance.
+
+#### Nickname entry and outbound join check
+
+**Task:** Show a controlled nickname input and Join button, reject blank drafts,
+and send one `player:join` per submit through the existing connection.
+**Authorization:** User's Nickname / Join implementation request, 2026-10-12.
+**Reviewers:** Bader/Qasim; team review pending. **Dependencies:** Pinned public
+Rel3c input/action APIs, existing connection identity, common envelope, request ID
+and byte-limit conventions. Server Join Handling is a separate next task.
+
+[nickname.ts](../../src/client/screens/nickname.ts) returns configuration for the
+existing [main.ts](../../src/client/main.ts) app; it creates no app or socket.
+Public `input`/`value` bindings and `onText` keep `nicknameDraft` in serializable
+Rel3c state alongside a feedback string. Pure string actions update that state.
+A single framework `form.on.submit` handler prevents native navigation, reads
+the current draft, applies `trim().length > 0`, and invokes the injected network
+callback outside recorded actions. Both Join and native Enter use that handler.
+Validation/send failure keeps the draft; successful sending stays on the entry
+screen with “Join request sent.” feedback. Styling is a small CSS placeholder
+using the Approved STYLE_GUIDE.md palette.
+
+[connection.ts](../../src/client/network/connection.ts) exposes `sendJoin()` and
+owns one [request adapter](../../src/client/network/requests.ts) per existing
+socket. The adapter serializes the [documented request](MESSAGES.md#implemented-nickname-entry-request),
+allocates connection-scoped `req_N`, checks native OPEN state and whole-message
+UTF-8 bytes, and sends once. It neither generates player IDs nor opens sockets.
+Close/disconnect releases the adapter with the existing identity cleanup;
+there is no queue, retry, automatic reconnect, or send triggered by state changes.
+The server source, room API, identity records, and admission behavior are unchanged.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node 24.18.0 (available Node 24
+patch; `.nvmrc` selects 24.21.0), npm 11.16.0, pinned Rel3c and ws 8.22.0.
+`npm test` passed **101 tests**, including all 76 prior checks and 25 new checks:
+2 nickname-state, 8 mocked send-path, 14 outbound join-contract, and 1 live transport
+receipt check. `npm run check` and `npm run build` passed. Tests cover blank/tab
+drafts, normal/Arabic strings, unchanged drafts, serializable state, no effects
+from actions, one send per call, increasing/fresh request IDs, unusable/throwing
+transports, inclusive 8,191/8,192/8,193-byte boundaries and JSON escaping. The live
+test receives the request at the existing server socket and confirms unchanged
+player identity and transport-only records; it implements no admission handler.
+
+Actual native control interaction was checked with a temporary headless harness
+against `npm start` and the Vite development server:
+
+| Browser | Observed result |
+| --- | --- |
+| Chrome 153.0.8010.52 | One Rel3c screen, controlled typing, no sends for empty/spaces, draft retained, one Bader Join send, one Arabic Enter send, one Hussain Join send, original socket/UUID retained, and disconnected-send feedback with Hussain still visible |
+| Firefox 157.0.1 / geckodriver 0.37.1 | The same input/validation/click/Enter/send/draft/identity checks passed |
+
+Both browsers observed the exact version-1 `player:join` shape with `req_1`,
+`req_2`, and `req_3`. Chrome's native WebSocket frames confirmed the three sends
+on one game socket with no application exceptions. Firefox's test-only wrapper
+observed the same messages while calling the real native `send`; no production
+logging/instrumentation or browser dependency was added. The Chrome screen was
+visually inspected; server logs returned to zero open sockets after teardown.
+These are headless browser checks, not human interactive review or R02 sign-off.
+Full authoritative nickname normalization, format/uniqueness, admission,
+acknowledgements, room/lobby transitions, recovery UI, and gameplay remain pending.
+
+#### Server join and room updates check
+
+**Task/authorization:** User's Server Join Handling + Room Updates request,
+2026-10-12. **Reviewers:** Bader, Qasim, and Hussain; team review pending.
+**Dependencies:** Existing server/socket/identity/nickname screen, Approved
+nickname/room/UUID conventions, and the user-authorized minimal schemas in
+[MESSAGES.md](MESSAGES.md#implemented-room-membership-messages).
+
+[connections.ts](../../src/server/connections.ts) attaches the
+[WebSocket room handler](../../src/server/websocket.ts) to each existing identity.
+The shared parser and per-event guards run before authoritative nickname
+validation and synchronous room selection/`addPlayer()`. The single existing
+room registry uses creation order, skips full/closed rooms, prevents cross-room
+duplicate memberships, and checks normalized room-local names at insertion.
+Repeated joins return the existing assignment without additional updates.
+The existing `removePlayer()` commits departures; the transport departure helper
+deletes empty waiting rooms and broadcasts before connection cleanup. The direct
+room API still lets callers inspect an empty room after `removePlayer()`; session
+cleanup invokes the separate guarded `deleteEmptyRoom()`.
+
+Client networking validates/stores accepted IDs and copied public room data
+outside replay; its subscription forwards server rejection/success to existing
+Rel3c feedback actions without replacing the nickname screen. Close clears
+network data; HMR unsubscribes before disposing the app/session.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node 24.18.0 (available Node 24
+patch, not `.nvmrc`'s 24.21.0), npm 11.16.0, ws 8.22.0, and the pinned Rel3c.
+`npm test` passed **141 tests**; `npm run check` and `npm run build` passed.
+Focused contract/client/room tests and real loopback WebSocket tests cover Unicode
+normalization/invalid controls and characters, exact grapheme/UTF-8 bounds,
+malformed/binary/unknown/version/direction failures, unchanged rejected state,
+connection-only identity, room UUID collision retry, four-player capacity,
+fifth-player routing, repeated joins, normalized conflicts without rerouting,
+room isolation, snapshot copying, explicit Leave, abrupt/normal/oversized close,
+pre-join close, duplicate cleanup, listener removal, and empty-room deletion.
+
+A temporary headless harness ran the real `npm start` + Vite development app
+through its native nickname controls in Chrome **153.0.8010.52** and Firefox
+**157.0.1** (geckodriver 0.37.1). Each browser used five independent pages:
+Hussain/Bader/Qasim/Fourth shared the same four-member snapshot and unique
+connection IDs; a fifth Hussain joined another room. Blank input sent nothing;
+invalid-character/server-name-conflict feedback preserved drafts. Repeated Join
+kept the original roster/identity. Closing Bader's page removed him from all
+three remaining peers; the other room stayed unchanged. Teardown returned the
+server log to zero open sockets. Firefox's probe ran in the page module realm
+to inspect the live receiver rather than WebDriver's separate import realm.
+Browser tooling/probes were temporary and added no project dependencies.
+
+These are automated headless browser checks, not human manual review or
+cross-machine/performance/R04 qualification. Waiting UI, countdowns, codes,
+host controls, reservations, general request caches, heartbeat/resource budgets,
+production hosting, game departure rules, and gameplay remain pending. Only the
+two requested Todo sections are marked complete; later sections remain unchecked.
+
+#### Membership and rematch nickname claims check
+
+**Task/authorization:** User's “Make name claims follow membership and protect
+eligible rematch returnees” request, 2026-10-12. **Reviewers:** Bader, Qasim,
+and Hussain; team review pending. This implements the Approved policies in
+[GAME_RULES.md](../product/GAME_RULES.md#approved-nickname-uniqueness) and
+[POST_MATCH.md](../product/POST_MATCH.md#approved-shared-rematch-lobby-policy)
+without adding C2/C7 messages or changing their open schemas.
+
+The existing [room store](../../src/server/rooms.ts) derives nickname ownership
+from accepted roster entries and room-owned pending rematch reservations. There
+is no global name registry. `addPlayer()` uses the shared validator/comparison
+and copies the normalized accepted name. `finishRoom(roomId, nowMs)` snapshots
+eligible roster identities/names at authoritative match completion. The first
+`joinRematch()` creates the shared destination; later calls use that destination.
+Admission checks member names, reserved names, and reserved seats synchronously
+before moving membership. Success consumes that identity's reservation; failure
+preserves the old membership/name. Repeated returns keep one membership.
+
+The [transport admission boundary](../../src/server/websocket.ts),
+`admitRematch(connection, connections, nowMs)`, verifies the exact registered,
+open connection and derives its identity; it accepts no nickname or destination.
+Normal `player:join` also checks the same protected names. The shared departure
+path releases pending eligibility even after results membership has expired.
+Deadlines use supplied monotonic server time, expire at match end + 60,000 ms,
+and are processed before admission. Connection tracking performs idle deadline
+maintenance every 1,000 ms and disposes that interval when the transport closes;
+delayed maintenance cannot extend admission protection. Expired reservations do
+not revive through legacy room calls that omit time. Joined members retain their
+names. Late healthy return eligibility is held only by an existing destination;
+deleting it removes the reference/protections. Empty destinations can be recreated
+for remaining eligible members only while the original results room exists.
+
+**Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node **24.18.0** (available Node 24
+patch, not `.nvmrc`'s 24.21.0), npm **11.16.0**, ws **8.22.0**.
+[rematch.test.ts](../../tests/server/rematch.test.ts) adds 20 logical-time checks;
+[join.test.ts](../../tests/server/join.test.ts) adds 10 real loopback WebSocket
+checks using its existing fixture. They cover room-local normalization, unchanged
+repeated joins/returns, releases on Leave/close/expiry/deletion, spoofed identities,
+failed transfers/allocation, late returns, racing names/shared first returns,
+four-player reservations, one membership per connection, idle maintenance, and
+repeated match cleanup. The focused nickname/room/join/rematch command passed
+**51 tests**, all server tests passed **65**, and `npm test` passed **171**;
+`npm run check` passed. All 184 local documentation links/anchors in the five
+edited documentation/checklist files passed a content check. Task-file whitespace
+checks passed; full `git diff --check` reports only the two pre-existing trailing
+spaces at MESSAGES.md lines 19–20, preserved with the user's edits. No lint/format
+script is configured. The requested checkbox is checked in the existing local
+`Todo projet.md`, which remains Git-ignored under the existing user change.
+
+This completes the C1 nickname-ownership task at the server/API boundary. Gameplay
+still needs to call `finishRoom()` at authoritative outcome, and C7 still needs
+its agreed Play again request/confirmation and expiry notification, UI, and
+client cleanup. Countdown admission/deadlines, visibility/codes/host/map settings,
+gameplay reset, heartbeat, and browser/cross-machine qualification remain their
+existing tasks. No full rematch experience, R04 sign-off, or browser performance
+qualification is claimed by these checks.
+
+#### Lobby admission check
+
+**Authorization/date:** User's Public Quick play assignment, Private lobby
+creation, and Admission by room code implementation request, 2026-10-12.
+**Implementation:** Real synchronous server admission and secure live code
+allocation, reservation/name protection, initial/transfer Host, due provisional
+lobby deadlines, Approved completed-result request retention (aligned 2026-10-14), and
+Rel3c entry/waiting integration. The prior Join/Leave flow and envelope are reused.
+**Evidence and limits:** [LOBBY_ADMISSION_CHECKS.md](LOBBY_ADMISSION_CHECKS.md)
+records focused/full checks, browser scenarios, environment and remaining work.
+This does not qualify gameplay, R04, the full Los Pollos scene, or post-match UI.
+
 ### Local runtime configuration
 
 **Selected:** 2026-10-11, during Bader's delegated decision/setup task.
@@ -370,28 +657,42 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
 | Startup/shutdown | Development watches the backend; built startup fails if `dist/index.html` is missing. Occupied ports fail. SIGINT/SIGTERM close HTTP connections and terminate transport sockets |
 
-[config.ts](../../src/server/config.ts) shares backend settings with
-[vite.config.ts](../../vite.config.ts). [application.ts](../../src/server/application.ts)
-owns HTTP/transport resources; [main.ts](../../src/server/main.ts) handles startup
-and signals. Paths resolve from the entry file, independently of the shell's
-working directory. There are no sessions, heartbeat scheduling, event dispatch,
-or application messages yet. Receiver errors remain local to their connection.
-Transport shutdown is separate from the eventual healthy-session departure rules.
+**Implementation status after PR #4 conflict resolution (2026-10-17):**
+[config.ts](../../src/server/config.ts) validates `SERVER_HOST`/`SERVER_PORT` and
+shares settings with [vite.config.ts](../../vite.config.ts).
+[application.ts](../../src/server/application.ts) owns HTTP/transport resources
+and built serving; [main.ts](../../src/server/main.ts) attaches the PR's
+[connection tracking](../../src/server/connections.ts) before listening, then
+owns signal shutdown. This preserves nickname/lobby admission, room updates,
+chat and supplied-time countdown handling on the same `/ws` transport.
+The former fixed-port backend and the separate startup implementation are now
+integrated. Paths resolve from the entry file. Heartbeat scheduling and gameplay
+dispatch remain pending.
 
-**Reason/impact:** This completes the missing local startup boundary and gives
-future admission/protocol code a real server to attach to. The root
-[README commands](../../README.md#run-the-frontend-shell) are executable.
-Hosting, TLS termination, deploy configuration, schema/admission integration,
-and four-player/performance qualification remain open. S1 is not fully Done.
+**Reason/impact:** Preserve both main's Approved runtime behavior and the PR's
+user-authorized lobby work. No schema, gameplay or tuning decision changes.
+The root [README commands](../../README.md#run-the-frontend-shell) describe the
+integrated startup. Hosting, TLS/deploy configuration, remaining protocol work,
+four-player gameplay and performance qualification remain open. S1 is not fully Done.
 
-**Verification on 2026-10-11:** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0.
-The root and a separate locked-install checkout passed all 59 Node tests and
-the Vite production build. Clean `npm ci` completed with zero reported vulnerabilities.
-[Application checks](../../tests/server/application.test.ts) cover GET/HEAD/MIME
-delivery, missing builds, source/traversal/symlink protection, occupied ports,
-connection-local oversize failure, repeated shutdown, and two independent clients
-exchanging Unicode text through the real Vite proxy with a test-only echo handler.
-No echo handler is installed by application startup.
+**Integration verification on 2026-10-17:** macOS arm64, Node 24.21.0, npm
+11.16.0. A fresh `npm ci` using the unchanged lockfile, all three strict checker
+projects, **364 tests**, and the Vite production build passed.
+The new [real-entry-point test](../../tests/server/startup.test.ts) starts
+`src/server/main.ts --dev` on a configured port, checks health/source isolation,
+assigns distinct connection UUIDs, creates/joins a code lobby with two independent
+clients, exchanges authoritative Unicode chat, then checks SIGTERM closes sockets
+and releases the port. Existing application tests retain built GET/HEAD/MIME,
+missing-build, traversal/symlink isolation, occupied-port, oversize/shutdown and
+real Vite-proxy checks. Test logs remain in
+`/private/tmp/bombing-bad-pr4-tests.log` for this run. These are automated Node
+integration checks; no new browser, cross-machine or gameplay performance claim.
+
+**Historical verification on 2026-10-11:** main's original startup implementation
+passed 59 Node tests and the production build in the root and a separate locked
+checkout; its clean installation reported zero vulnerabilities. The following
+browser observations belong to that earlier minimal startup, rather than the
+newly integrated lobby/chat flow.
 
 A temporary browser harness checked headless Chrome 154.0.8037.98 and Playwright
 Firefox 157.0 against development (5173), built preview (4173), and Node built

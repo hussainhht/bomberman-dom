@@ -1,11 +1,26 @@
 # Post-match flow
 
 **Updated:** 2026-10-10.
+
+**2026-10-27 implementation update:** The existing rematch API now has a validated,
+deduplicated WebSocket request/result path, correlated client transfer, expiry
+notification and lifecycle tests using supplied authoritative final-state
+fixtures. Heartbeat and session cleanup are implemented. The full production
+rules engine and Bader's results/replay UI remain dependencies. The scoped wire
+fields are not newly Approved schemas. See [the handoff](../technical/HUSSAIN_NETWORKING.md)
+and final report (removed; see HUSSAIN_NETWORKING.md); original “Not started”
+labels below belong to the decision records, not current network implementation.
 **Decision status:** Mixed — Approved post-match policies, including shared rematch,
 replay, Leave, transition/reset, and finished-room cleanup/integration;
 Provisional lobby timing; Approved manual recovery/automatic-resume deferral;
 Approved heartbeat/disconnect detection; Open remaining protocol schemas.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Server/API membership, reserved-seat/nickname transfer,
+and claim cleanup implemented/checked for the user-authorized C1 task on
+2026-10-12; see [the check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+Rematch API creation now also inherits visibility and allocates a live-unique code
+distinct from the source, with Host/timing admission semantics; see
+[lobby admission checks](../technical/LOBBY_ADMISSION_CHECKS.md). Full post-match
+protocol/UI, gameplay integration, and rematch browser verification remain pending. The implementation record does not approve additional schemas.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 Approved outcome, room-assignment, and
 basic replay rules remain in [GAME_RULES.md](GAME_RULES.md) and

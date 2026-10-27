@@ -9,7 +9,7 @@
 // - Immediate application of confirmed lives, protection, elimination, and outcome.
 // - Frozen presentation flush on match end.
 
-import type { Point, MovementCollision } from "../../game/movement.js";
+import type { Point, MovementCollision } from "../../game/movement-compat.js";
 import { cellCenter } from "./geometry.js";
 import {
   LocalMovementPredictor,

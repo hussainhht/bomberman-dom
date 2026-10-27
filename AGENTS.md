@@ -6,8 +6,9 @@ Build a 2D multiplayer Bomberman-style browser game for Bader, Qasim, and Hussai
 Bader is the project lead and sets scope, priorities, and team decisions.
 The repository has planning documents, standalone common-contract helpers, and a
 minimal Git-pinned Rel3c/Vite browser shell with startup/build/test scripts.
-It has Node HTTP/WebSocket startup and a Vite proxy, but no playable game or
-complete protocol implementation.
+It has a Node application server with HTTP/WebSocket startup and a Vite proxy,
+connection identity, nickname admission, lobby entry, and room membership updates;
+no playable game or complete protocol implementation.
 TypeScript with strict checking is Approved; existing source, tests, and startup
 have been migrated, with separate browser/server checker configurations.
 Inspect the current tree before assuming this description is still accurate.

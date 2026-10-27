@@ -12,12 +12,12 @@ import type {
   Point,
   MovementCollision,
   PlayerMovementState,
-} from "../../game/movement.js";
+} from "../../game/movement-compat.js";
 import {
   movePlayer,
   checkCollision,
   BASE_SPEED_TILES_PER_SEC,
-} from "../../game/movement.js";
+} from "../../game/movement-compat.js";
 
 export interface PendingMovementInput {
   inputSeq: number;

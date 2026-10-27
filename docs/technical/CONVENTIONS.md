@@ -1,7 +1,10 @@
 # Multiplayer conventions and common formats
 
 **Decision status:** Approved conventions, shared character/map/power-up IDs, completed-request count/lifetime, and pending-request capacity below; completed-cache byte budget is Proposed. Event registry, payload fields, and other resource limits remain Open/Proposed.
-**Implementation status:** Common-envelope/value helpers implemented; session/game behavior not implemented.
+**Implementation status:** Common-envelope helpers and experimental session/game
+paths exist. The separate lobby preview implements connection UUID assignment,
+nickname admission, room membership and C3/C5 transport. Approved-contract
+alignment and complete integration remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). The executable subset and its limits
@@ -47,7 +50,9 @@ The agreed message-name examples are `player:join`, `player:leave`, `player:move
 approved `request:result` and `system:error` on 2026-10-11 in the
 [common response contract](MESSAGES.md#request-outcome-response-recommendation).
 `player:joined` remains an older unapproved candidate superseded by that response
-wrapper once event-specific admission data is agreed.
+wrapper once event-specific admission data is agreed; it and the lobby-entry
+`room:create`/`room:join` names are currently implemented only as stand-ins for the
+[user-authorized membership slice](MESSAGES.md#implemented-room-membership-messages).
 
 The table below includes the approved encoding/version choice and remaining
 conventions to agree; each linked section records its decision status.
@@ -76,7 +81,8 @@ Rendering never advances the authoritative simulation.
 ### Approved message encoding and protocol version
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Common preflight implemented; event/server/browser integration checks pending.
+**Implementation status:** Common preflight and connection-assignment integration
+implemented; other event/server/browser checks pending.
 
 **Approved decision:** Send one JSON object per WebSocket text message in both
 directions. Require the same three common fields on every application message:
@@ -97,8 +103,11 @@ No binary-compression performance benefit or JSON workload has been measured.
 normalized gameplay inputs; Bader reviews client validation and replay capture.
 **Reviewers:** All three. **Dependencies:** Exact per-event schemas and allowed
 message directions, setup, and acknowledgement/error definitions. Coding ownership is Approved. Common-envelope preflight and primitive format helpers are
-implemented in src/shared/protocol/common.ts; event schemas and live transport
-validation have not been implemented. See [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
+implemented in src/shared/protocol/common.ts. User requests implement
+[connection identity](MESSAGES.md#connection-identity-assignment) and
+[outbound nickname entry](MESSAGES.md#implemented-nickname-entry-request);
+other event schemas and authoritative request validation remain pending. See
+[CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) for limits and tests.
 
 | Choice                  | Approved behavior                                                                                                                                                                                                                                                                                                                 |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -151,23 +160,33 @@ resource/connection decisions; ordinary rejection alone adds no new forfeit rule
 ### Approved internal player identity lifecycle
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Connection UUID assignment/cleanup implemented;
+admission, rematch, and historical-state integration pending.
 This extends the confirmed server-generated player/room UUID conventions and
 approved same-connection rematch retention. Visible P1–P4 labels have separately
 been removed under GAME_RULES.md section 8; UUIDs remain internal identity keys.
 
-| Stage or concept                                | Approved behavior                                                                                                                                                                                                                             |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First successful admission                      | After validation, the server assigns a player UUID and associates it with the admitted connection. Rejected joins create no player/membership; no UUID is required just to view nickname entry                                                |
-| Request identity                                | Determine the sender from the connection and validate current membership/match. A client cannot control another player by supplying that player's ID                                                                                          |
-| Nickname and appearance                         | Nickname is display text and character ID identifies artwork. Changing the permitted character choice does not change the player UUID; accepted nickname editing follows the approved fixed-name policy                                       |
-| Repeated join on an admitted connection         | Return the existing assignment; create no second player ID/membership and restart no timers                                                                                                                                                   |
-| Same healthy connection across results/rematch  | Retain the player UUID and nickname through the approved transfer; use the new room/match identities and reset gameplay data                                                                                                                  |
-| Finished-room expiry                            | Release membership and room resources under POST_MATCH.md; preserve the identity on a healthy continuing connection for a later admission                                                                                                     |
-| Leave and a fresh manual join                   | The approved Leave flow closes the connection. A later successful join on a fresh connection receives a new UUID even if it uses the same nickname or browser. No account or permanent cross-visit player identity is introduced              |
-| Connection loss followed by a fresh manual join | Treat it as a new identity; it does not restore active-match membership. Automatic waiting/results recovery and resume mechanisms are deferred under LOBBIES.md's Approved manual recovery policy                                             |
-| Other identifiers                               | Room UUID identifies membership, its shareable code finds that room, and match ID identifies one game. New matches have distinct identities so previous-match updates cannot affect a rematch; the UUID v4`match_` format is Approved below |
-| Historical data                                 | Attribute movement, lives, bombs, chat senders, results, and replay participants to player identity within their room/match context. Preserve completed-match identity/labels when live membership is released                                |
+**User-directed change, 2026-10-12:** The Player Connection request moves UUID
+allocation from first successful admission to successful WebSocket acceptance.
+The ID initially belongs only to the connection/session; it creates no room
+membership or gameplay player. This supersedes the earlier admission-time
+allocation requirement. Reason/impact: the browser can receive its ID now while
+nickname/join work remains separate. The minimal connection message and its
+authorization are recorded in [MESSAGES.md](MESSAGES.md#connection-identity-assignment);
+check evidence is in [ARCHITECTURE.md](ARCHITECTURE.md#player-connection-check).
+
+| Stage or concept | Approved behavior |
+| --- | --- |
+| Successful WebSocket acceptance | Server assigns a UUID to the connection before any admission request and sends it to that browser. Allocation creates no room/gameplay player; later accepted admission uses this identity, while rejected joins create no membership |
+| Request identity | Determine the sender from the connection and validate current membership/match. A client cannot control another player by supplying that player's ID |
+| Nickname and appearance | Nickname is display text and character ID identifies artwork. Changing the permitted character choice does not change the player UUID; accepted nickname editing follows the approved fixed-name policy |
+| Repeated join on an admitted connection | Return the existing assignment; create no second player ID/membership and restart no timers |
+| Same healthy connection across results/rematch | Retain the player UUID and nickname through the approved transfer; use the new room/match identities and reset gameplay data |
+| Finished-room expiry | Release membership and room resources under POST_MATCH.md; preserve the identity on a healthy continuing connection for a later admission |
+| Leave and a fresh manual join | The approved Leave flow closes the connection. A later successful join on a fresh connection receives a new UUID even if it uses the same nickname or browser. No account or permanent cross-visit player identity is introduced |
+| Connection loss followed by a fresh manual join | Treat it as a new identity; it does not restore active-match membership. Automatic waiting/results recovery and resume mechanisms are deferred under LOBBIES.md's Approved manual recovery policy |
+| Other identifiers | Room UUID identifies membership, its shareable code finds that room, and match ID identifies one game. New matches have distinct identities so previous-match updates cannot affect a rematch; the UUID v4 `match_` format is Approved below |
+| Historical data | Attribute movement, lives, bombs, chat senders, results, and replay participants to player identity within their room/match context. Preserve completed-match identity/labels when live membership is released |
 
 Player IDs may travel in authoritative data but are not passwords or proof of
 ownership. Socket objects remain outside serializable gameplay/replay state;
@@ -187,7 +206,8 @@ normalized IDs in game rules; Bader uses keyed identities in display/replay.
 
 **Acceptance when implemented; checks pending:**
 
-- Failed joins create no player. Accepted duplicate requests return the same
+- Failed joins create no room/gameplay player; their socket identity already
+  exists. Accepted duplicate requests return the same
   identity/membership; two admitted fresh connections have distinct player IDs.
 - A forged sender UUID cannot move, place bombs for, or send chat as another
   player. Requests with stale/wrong room/match context do not affect live state.
@@ -203,7 +223,8 @@ normalized IDs in game rules; Bader uses keyed identities in display/replay.
 ### Approved player, room, match, and entity ID formats
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; allocation/server/client/replay checks pending.
+**Implementation status:** Player UUID allocation and connection/browser checks
+implemented; room/match/entity allocation and replay checks pending.
 
 **Approved decision:** Use server-generated UUID v4 strings for players, rooms, and
 matches. Keep player UUIDs unprefixed; standardize rooms as `room_<uuid>` and
@@ -289,9 +310,9 @@ shareable lobby code continues to be a separate approved lookup mechanism.
 
 **Acceptance when implemented; checks pending:**
 
-- Successful fresh admissions and new rooms/matches emit the stated formats;
-  rejected joins emit no assignment. Existing connection identity and duplicate
-  admission follow the approved lifecycle.
+- Accepted fresh connections and new rooms/matches emit the stated formats;
+  rejected joins create no membership or replacement identity. Existing connection
+  identity and duplicate admission follow the approved lifecycle.
 - Force an allocation collision through supplied test inputs: existing records
   remain intact and no conflicting identity is published.
 - Create/remove/create each entity type: IDs remain stable across updates and
@@ -305,7 +326,9 @@ shareable lobby code continues to be a separate approved lookup mechanism.
 ### Approved shared character, map, and power-up IDs
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; shared catalog, validators, assets, and integration checks pending.
+**Implementation status:** Shared map IDs/labels and visibility values with validators
+are implemented for the lobby controls; character/power-up catalogs and asset/
+gameplay integration remain pending. See [control evidence](LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
 
 Use these exact, case-sensitive lowercase values in server state, agreed message
 schemas, frontend asset lookup, fixtures, and replay. They identify a character
@@ -319,7 +342,8 @@ pickup entity IDs still identify individual participants and spawned items.
 | Power-up types | `bomb_capacity`, `flame_range`, `speed`                     |
 
 Keep one browser/Node-compatible shared catalog for these values and reuse it in
-validation and asset mapping. The catalog is planned, not implemented. The server
+validation and asset mapping. The map portion is in `src/shared/constants.ts`;
+the other catalog entries remain planned. The server
 rejects unknown selection/type values before changing authoritative state; known
 values still need membership, phase, availability, and gameplay validation.
 Exact selection fields, event names, error responses, and entity schemas remain
@@ -441,7 +465,9 @@ standard. Do not copy the guide's direct DOM/event wiring into the Rel3c app.
 ### Approved request and chat identifiers
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; transport/chat/deduplication checks pending.
+**Implementation status:** Browser request allocation and server duplicate handling
+are implemented for admission, lobby controls and C3 chat; gameplay requests remain
+pending. See [chat checks](CHAT_CHECKS.md).
 
 **Approved decision:** Use `req_1`, `req_2`, … for browser requests on one connection,
 and `chat_1`, `chat_2`, … for server-accepted messages in one room. Keep these
@@ -488,12 +514,40 @@ held-direction refresh gets a new request ID; replaying an old request cannot
 keep a character moving. Different connections may both use `req_8` safely,
 because identity comes from the connection rather than the request string.
 
+### Implemented admission result retention
+
+**Implementation, aligned on 2026-10-14 with Bader's 2026-10-11 approval:** the
+existing WebSocket handler for `player:join`, `room:create`, `room:join`, and the
+Leave dispatch follows the [Approved completed request-result retention](#approved-completed-request-result-retention).
+The user-authorized 2026-10-15 map/visibility controls and 2026-10-16 C3 chat
+reuse this same registry ([chat checks](CHAT_CHECKS.md)):
+at most 256 completed records per connection, each expired at exactly 30,000 ms of
+the supplied monotonic clock, oldest completion evicted first, and duplicate access
+never renewing a record or changing its eviction order. The greatest-seen counter
+survives eviction, so an old ID is never executed again and reports
+`RESULT_UNAVAILABLE`; reusing a retained ID with changed meaning reports
+`REQUEST_ID_CONFLICT`. New supported canonical IDs register before event validation,
+unknown additive fields do not affect validated intention meaning, and closing the
+connection releases the records. There is no automatic retry. The earlier
+2026-10-12 user-selected latest-result-only retention was a stand-in for the then
+Proposed values and no longer applies.
+
+**Limits:** Admission is synchronous, so no admission request is ever pending and
+the Approved 32-request pending cap is never reached there. Expiry runs before each
+counted request, not on a timer. Focused checks of the 256-record and exact
+30,000 ms bounds, movement/gameplay dispatch, the pending-capacity rejection
+path, and periodic expiry maintenance remain pending; see
+[verification](LOBBY_ADMISSION_CHECKS.md).
+
 <a id="completed-request-result-retention-recommendation"></a>
 
 ### Approved completed request-result retention
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Not started; expiry/eviction/transport checks pending.
+**Implementation status:** Implemented for lobby admission and Leave dispatch
+(aligned 2026-10-14; see [the implemented note](#implemented-admission-result-retention));
+movement/gameplay dispatch and periodic expiry maintenance pending; C3 chat uses
+the same completed-result registry ([checks](CHAT_CHECKS.md)).
 
 **Approved decision:** Keep at most 256 completed request records per connection,
 each for less than 30,000 ms after completion. Discard a completed record when

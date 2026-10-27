@@ -16,5 +16,8 @@
     "../src/game/**/*.ts",
     "../tests/**/*.ts",
     "../vite.config.ts"
+  ],
+  "exclude": [
+    "../tests/client/**"
   ]
 }

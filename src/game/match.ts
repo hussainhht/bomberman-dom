@@ -10,7 +10,7 @@
 // - In-place recovery with 1,500ms protection, 3 lives, elimination.
 // - Seeded destructible blocks and 30% pickup drops with caps and nearest-center tie breaking.
 
-import { movePlayer, type Point, type MovementCollision } from "./movement.js";
+import { movePlayer, type Point, type MovementCollision } from "./movement-compat.js";
 import type {
   AuthoritativePlayerRecord,
   AuthoritativeBombRecord,

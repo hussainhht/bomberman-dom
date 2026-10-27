@@ -1,6 +1,14 @@
 # Lobby discovery and codes
 
-**Updated:** 2026-10-10.
+**Updated:** 2026-10-16.
+
+**2026-10-27 implementation update:** Server-owned provisional walking,
+Rel3c DOM Los Pollos/RV presentation, manual-loss handling, room revisions and
+deadline wakeups are now implemented with automated/real-socket checks.
+The user authorized configurable provisional geometry/layout, not new team
+approvals. See [the current handoff](../technical/HUSSAIN_NETWORKING.md).
+Final character/art integration and real-browser qualification remain pending;
+older “Not started” labels below describe the original decision records.
 **Decision status:** Mixed — Approved entry/visibility direction by Bader on
 2026-10-10, including codes-only joining, six-letter format, and new rematch codes;
 Approved host/visibility controls, host map-choice authority, Los Pollos Hermanos
@@ -8,7 +16,12 @@ lobby, free walking/automatic RV boarding, RV departure, and map defaults/lock
 timing, deferral of public lobby lists, and manual connection recovery;
 Approved departure timing and code allocation tuning; Open lobby geometry,
 movement tuning, asset dimensions, and protocol details.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** The three admission paths, live codes, basic waiting
+view (roster, count out of four, code with Copy code, and the numeric countdown),
+initial/transfer Host, and supplied-time admission deadlines are implemented;
+[check record](../technical/LOBBY_ADMISSION_CHECKS.md). Host-only map/visibility
+controls are also implemented and checked; the full lobby scene, chat, and
+gameplay integration remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 ## Approved player experience
@@ -180,11 +193,14 @@ six-letter code format, and a new code for each rematch room.
 Invite links, URL-based prefill, and Copy invite link are outside initial scope.
 This supersedes the earlier code/link entry direction and invite-link proposal.
 
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Implemented and checked for live admission and the
+server rematch API; [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Full rematch
+UI/protocol and remaining resource budgets are pending.
 **Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Server-issued room identity, nickname rules, atomic admission,
-and agreed lookup/join responses and resource limits. No application code is added
-by this recommendation.
+and lookup/join responses. The user-authorized admission schema is now
+[implemented](../technical/MESSAGES.md#implemented-lobby-entry-paths); remaining
+resource limits are Open.
 
 | Choice | Policy |
 | --- | --- |
@@ -222,7 +238,8 @@ do not retain an unbounded archive of issued codes. Server restart clears these
 in-memory rooms and their mappings. Lookup/request rate limits and payload size bounds remain separate
 resource/protocol decisions to agree before integration.
 
-Planned checks, not tests already run:
+Policy acceptance cases; implemented admission checks and remaining limits
+are recorded in [the check record](../technical/LOBBY_ADMISSION_CHECKS.md):
 
 - Public/private creation produces the same format, and every room's participants
   see the same copyable code. Lowercase/outer whitespace normalize alike.
@@ -245,7 +262,9 @@ Planned checks, not tests already run:
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Not started; allocation/race/failure checks pending.
+**Implementation status:** Implemented and checked for admission and the server
+rematch API; see the [check record](../technical/LOBBY_ADMISSION_CHECKS.md#c2-acceptance-audit).
+Full post-match protocol/UI integration remains pending.
 
 **Approved decision:** Try at most 16 random code candidates per room creation:
 one initial candidate and up to 15 additional candidates. Use the Approved
@@ -274,7 +293,7 @@ allocation attempts and clean failure.
 **Owner:** Hussain for allocation/room creation. **Reviewers:** Bader and
 Qasim; coding assignments are Approved. **Dependencies:** Approved code format,
 rematch/transfer policy, request duplicate handling, agreed failure schemas, and
-server setup. **Acceptance when implemented; checks pending:** Force 15 rejected
+server setup. **Acceptance cases (server admission/allocation checks passed; full post-match integration pending):** Force 15 rejected
 candidates followed by a valid 16th and verify success; force 16 rejections and
 verify failure with no 17th attempt or leaked room/member/timer. Race identical
 candidates, reject an excluded rematch code, repeat the same request, and verify
@@ -283,7 +302,9 @@ the registry and old membership/results remain correct.
 ## Approved host controls
 
 **Decision status:** Approved by Bader on 2026-10-10, including host map-choice authority.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Initial/transfer Host and host-only visibility/map
+controls are implemented and checked in the waiting view. Full lobby/gameplay
+integration remains pending. See [control evidence](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
 **Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Identified room membership, serialized join/leave/deadline
 operations, agreed room-update/control responses, and map-selection details in
@@ -311,9 +332,12 @@ when that person leaves. Bader displays role changes and Hussain validates them;
 Qasim reviews phase/outcome boundaries so host changes never affect simulation.
 Map/visibility control requests, setting fields, and responses were Approved by
 Bader on 2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#host-setting-request-recommendation).
-Host identity/full-room fields remain Open; controls/dispatch/integration checks pending.
+The scoped preview implementation records role/control fields and responses in
+[MESSAGES.md](../technical/MESSAGES.md#implemented-lobby-host-controls).
+Host identity/full-room schema review and integrated checks remain pending.
 
-Planned acceptance checks, not tests already run:
+Host acceptance cases; initial/transfer Host and waiting-page controls are checked
+in the admission slice; gameplay checks remain pending:
 
 - Creator/first automatic arrival becomes host; all clients agree on the role.
   Non-host, departed, and malformed requests cannot change visibility, map, or timers.
@@ -332,8 +356,9 @@ Planned acceptance checks, not tests already run:
 
 ## Remaining discovery and protocol choices
 
-Public lobby-list deferral is Approved below. Lookup/join/host message schemas,
-acknowledgements, and request limits remain Open in INTERFACES.md. The initial
+Public lobby-list deferral is Approved below. Scoped user-authorized admission/host
+messages are recorded in MESSAGES.md; remaining schemas, acknowledgements and
+request limits remain Open in INTERFACES.md. The initial
 release uses Quick play, Create lobby, Join by code, and Copy code; invite links
 are deferred. The [approved rematch policy](POST_MATCH.md#approved-shared-rematch-lobby-policy)
 creates a new room, inherits visibility, and uses the approved new-code rule.
@@ -429,7 +454,9 @@ Re-estimate connection/UI work once those details are agreed.
 **Owner:** Hussain for server lookup/admission and entry/lobby screens.
 **Reviewers:** Bader and Qasim. **Dependencies:** Setup, nickname validation,
 agreed request/room data, code lifecycle, and rematch reservation rules.
-Keep placeholders for presentation. No tests below have been run yet.
+Keep placeholders for presentation. Admission checks, including separate-client
+coverage, are recorded in the [C2 audit](../technical/LOBBY_ADMISSION_CHECKS.md#c2-acceptance-audit);
+full gameplay and cross-machine checks remain pending.
 
 Completion requires separate-client checks showing that a Quick play participant
 can share the visible code and a friend reaches that exact room. Verify

@@ -17,8 +17,10 @@ async function fixture(t: TestContext, built = true) {
   await mkdir(join(frontendDir, "assets"), { recursive: true });
   await writeFile(join(frontendDir, "index.html"), "<h1>Bombing Bad</h1>");
   await writeFile(join(frontendDir, "assets", "app.js"), "export const ready = true;");
-  await writeFile(join(directory, "private.txt"), "private source");
-  await symlink(join(directory, "private.txt"), join(frontendDir, "leak.txt"));
+  await mkdir(join(directory, "private"));
+  await writeFile(join(directory, "private", "secret.txt"), "private source");
+  // Directory junctions exercise realpath containment without Windows symlink privileges.
+  await symlink(join(directory, "private"), join(frontendDir, "leak"), process.platform === "win32" ? "junction" : "dir");
   const application = await createApplication({ frontendDir: built ? frontendDir : null });
   const clients: WebSocket[] = [];
   t.after(async () => {
@@ -98,7 +100,7 @@ test("built frontend serves the entry and assets with GET and HEAD", async t => 
 
 test("unknown paths, traversal, directories, and escaping symlinks expose no source", async t => {
   const app = await fixture(t);
-  for (const path of ["/missing", "/package.json", "/assets/", "/../private.txt", "/%2e%2e/private.txt", "/assets/%2e%2e/%2e%2e/private.txt", "/leak.txt"]) {
+  for (const path of ["/missing", "/package.json", "/assets/", "/../private/secret.txt", "/%2e%2e/private/secret.txt", "/assets/%2e%2e/%2e%2e/private/secret.txt", "/leak/secret.txt"]) {
     const response = await get(app.origin, path);
     assert.equal(response.status, 404, path);
     assert.equal(response.body, "");

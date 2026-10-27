@@ -26,7 +26,17 @@ See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and 
 
 **Decision status:** Provisional — selected by Bader on 2026-10-09; evaluator
 clarification required before R04 sign-off.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Supplied-time wait/countdown phase/deadline transitions
+are implemented for admission and checked independently and through sockets;
+[evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Countdown expiry closes admission
+and marks the room playing. The waiting page displays the numeric countdown from the
+server deadline and the Approved clock estimate, checked with separate Chrome and
+Firefox sessions ([record](../technical/LOBBY_ADMISSION_CHECKS.md#waiting-page-player-count-room-code-and-countdown)). The C4 audit on 2026-10-16
+added the full supplied-time transition matrix, forged-client-message, stale-maintenance
+and late-joiner checks, and re-ran separate Chrome and Firefox sessions against the real
+server ([record](../technical/LOBBY_ADMISSION_CHECKS.md#c4-shared-countdown-audit)).
+Gameplay initialization and full lobby integration remain pending; **the evaluator's
+answer has not been received**, so R04 is not signed off and the policy stays Provisional.
 
 The server owns room membership, phase, timer deadlines, and match start.
 Browser timers only display remaining time; they cannot start a match.
@@ -86,7 +96,9 @@ agreed room message fields and clock
 synchronization. Tests can use supplied logical time and membership changes;
 they do not require finished game rules or artwork.
 
-These are planned checks, not verification results:
+These were planned checks. The C4 results for all but the last bullet are in the
+[C4 audit record](../technical/LOBBY_ADMISSION_CHECKS.md#c4-shared-countdown-audit); the
+comparison with the evaluator's clarification cannot happen until it is received:
 
 - Zero/one player produces no active deadline; the second arrival starts one
   20,000 ms waiting period.
@@ -448,8 +460,14 @@ Planned acceptance checks for the approved rules; none has run yet:
 ## 6. Approved room assignment and full-room behavior
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; verification pending.
-No room-selection code or multiplayer test exists. The provisional lobby policy
+**Implementation status:** Waiting-room selection, synchronous admission,
+four-player capacity, repeated-join safety, and empty-waiting-room cleanup
+implemented/checked in the user-authorized 2026-10-12 slice; see
+[the check record](../technical/ARCHITECTURE.md#server-join-and-room-updates-check).
+The later user-authorized lobby slice implements/checks public/private selection,
+codes, reserved capacity/names and due wait/countdown admission deadlines;
+[evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Full lobby/gameplay integration
+remains pending. The provisional lobby policy
 in section 1 and approved active-match departure policy in section 5 remain the
 sources for timing and forfeiture; this decision does not change either.
 
@@ -652,13 +670,24 @@ and the RV role before incorporating it into the desert layout.
 **Decision status:** Mixed — Approved unique names, room-local comparison/conflict
 handling/name claims, nickname format/editing, room chat rules, and visible
 identity without P1–P4 badges on 2026-10-10; Open remaining protocol details.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Nickname entry and the local blank check implemented;
+full nickname normalization/format/room-local uniqueness and waiting-room admission
+are now implemented in the user-authorized membership slice. Membership/rematch
+name ownership is implemented and checked at the server/API boundary; see
+[the claim check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+C3 room chat is implemented under the [user-authorized contract](../technical/MESSAGES.md#c3-room-chat-contract);
+full lobby/game/rematch protocol/UI integration remains pending.
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
 This replaces the earlier badge-display decision. Room-local uniqueness, normalized comparison,
 conflict feedback, name-claim/rematch protection, and nickname format/editing are
 Approved. Room chat rules and visible player identification are Approved below;
 protocol details await decisions.
-No nickname validation, chat delivery, or browser checks have been implemented.
+The user-authorized 2026-10-12 Nickname / Join slice checks only
+`nickname.trim().length > 0` locally and sends the unchanged draft. This does not
+complete or replace the Approved format/uniqueness rules below; authoritative
+validation is now implemented by Server Join Handling. Chat checks are recorded
+in [CHAT_CHECKS.md](../technical/CHAT_CHECKS.md).
+See the [entry/send check record](../technical/ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
 This proposal keeps the approved UUID identity and automatic room assignment;
 it does not settle reconnect identity, transport limits, or results-room lifetime.
 
@@ -705,8 +734,10 @@ languages, and keeps participant identity consistent during shared play.
 Hussain implements validation; Bader reviews the entry UI and Qasim checks
 identity consistency. Dependencies remain agreed join data and Rel3c setup.
 Acceptance includes exact length/byte boundaries, Arabic/Latin examples, readable
-rejections with the draft retained, and fixed names across a rematch; checks are
-pending and no validator or rename controls exist yet.
+rejections with the draft retained, and fixed names across a rematch. The format
+validator, ordinary waiting-room checks, and accepted-name retention through the
+server rematch operation now exist; full rematch protocol/UI integration remains
+pending and no rename controls exist.
 
 For example, `  Bader   A  ` becomes `Bader A`; Arabic names such as `بدر`
 are supported. Distinct players appear by their accepted names, such as `Bader`
@@ -724,7 +755,8 @@ player names; distinct characters complement names without extra numeric labels.
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
 This settles the scope, comparison, conflict response, and reservation lifetime
 for the approved unique-name requirement. Nickname format/editing is also
-Approved above; room chat rules are Approved below. Chat schemas remain pending;
+Approved above; room chat rules are Approved below. C3 chat uses the
+[user-authorized contract](../technical/MESSAGES.md#c3-room-chat-contract); formal team schema review remains pending;
 automatic recovery/session restoration is deferred under Approved manual recovery.
 
 Enforce uniqueness within each room,
@@ -763,7 +795,9 @@ automatic reconnect/session restoration is deferred. Hussain implements
 room-local claim checks; Bader and Qasim review admission and rematch behavior
 under the section's Approved ownership.
 
-**Acceptance when implemented; checks pending:**
+**Server/API acceptance verified on 2026-10-12:** The cases below are covered by
+[logical-time and real-socket checks](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+Code-join and browser Play again integration remain C2/C7 work.
 
 - `Bader`, `bader`, and ` Bader ` conflict in one room; `Bader` may join another
   independent room. Extra spaces in a multiword name compare consistently.
@@ -813,7 +847,9 @@ participant references. Check actual screens in Chrome/Firefox. Checks are Pendi
 ### Approved room chat rules
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; server/UI/multiplayer checks pending.
+**Implementation status:** C3 server/Rel3c chat implemented and checked; see
+[CHAT_CHECKS.md](../technical/CHAT_CHECKS.md). Gameplay/rematch UI and actual
+movement-input integration remain pending.
 
 **Approved decision:** Keep one shared room channel available from the waiting
 lobby through results, including eliminated players. Limit each message to 200
@@ -858,8 +894,9 @@ and display only accepted messages; clear the draft after acceptance, retain it
 on failure, and do not automatically resend after an uncertain delivery.
 History delivery, acknowledgements, and error fields were Approved by Bader on
 2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#chat-delivery-and-history-recommendation),
-including `chat:history`; identifiers are Approved in CONVENTIONS.md. Validators,
-delivery, UI, and integration checks remain pending.
+including `chat:history`; identifiers are Approved in CONVENTIONS.md. The C3 preview implements a different joining-history shape described in
+[its scoped contract](../technical/MESSAGES.md#c3-room-chat-contract); alignment
+with the Approved contract and integrated checks remain pending.
 
 **Reason and impact:** A shared channel is simple for a 2–4-player game and lets
 eliminated friends keep participating. The approved sizes/rate/history are
@@ -914,7 +951,10 @@ These are expected results, not tests already run:
 
 **Updated:** 2026-10-10. **Decision status:** Mixed — Approved host map-choice
 authority, map defaults/lock timing, and RV scenery role; Open export/schema details.
-**Implementation status:** Not started; gameplay/browser/replay checks pending.
+**Implementation status:** Lobby selection, defaults (including the existing rematch
+API) and countdown-start lock implemented and checked on 2026-10-15; see
+[control evidence](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
+Map generation, gameplay, RV scenery and replay integration remain pending.
 
 **Approved — Bader, 2026-10-10:** The host chooses super meth lab or desert with
 the cooking RV. This replaces the earlier random-only new-room choice,
@@ -1030,8 +1070,10 @@ lists, viewport support, protocol fields, or RV export dimensions.
   and never masks playable cells or controls. Check the full composition in
   Chrome/Firefox at the eventual supported viewport/device conditions.
 
-No checks above have run. Host choice, defaults/lock timing, and section 7's shared
-map rules and the RV's scenery role are Approved; implementation and checks remain pending.
+Lobby authority/default/lock/cancellation checks and synchronized browser selection
+have run as recorded above; the shared rematch API retains the completed map.
+Gameplay maps, generated blocks, replay and RV checks remain pending. Their
+Approved decisions are unchanged.
 
 ## 10. Approved starting-corner assignment
 

@@ -1,5 +1,11 @@
 # Project documentation
 
+For Hussain's 2026-10-27 implementation and actual verification, read the
+[networking/lobby handoff](technical/HUSSAIN_NETWORKING.md) and
+[UI checks](technical/UI_CHECKS.md). They distinguish
+shipped session/lobby code, opt-in full-rule adapters, provisional scene settings,
+art samples and the remaining teammate/browser dependencies.
+
 Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
@@ -7,6 +13,11 @@ Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
 client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
 Vite proxy and common-contract helpers exist, with experimental match/replay
 integration. Complete gameplay/protocol and browser qualification remain pending. See the root [startup instructions](../README.md#run-the-frontend-shell).
+
+The separate `?client=lobby` preview retains main's lobby/walking UI and uses
+`/ws/lobby`; the default arena client uses `/ws`. Their rooms are independent.
+See the [networking handoff](technical/HUSSAIN_NETWORKING.md) and
+[lobby admission checks](technical/LOBBY_ADMISSION_CHECKS.md).
 
 ## Document authority
 
@@ -28,6 +39,8 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Daily coordination and review | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md#daily-coordination-and-review-recommendation) — Proposed GitHub board, reviewed changes, and written daily updates |
 | Game-rule function contract and module integration | [INTERFACES.md](technical/INTERFACES.md#game-rule-function-contract-recommendation) — Approved functions and separately Approved browser network/screen interfaces |
 | Browser connection and screen interfaces | [INTERFACES.md](technical/INTERFACES.md#browser-connection-and-screen-interfaces-recommendation) — Approved session-owned connection, application subscriber, and Rel3c screen builders |
+| Room chat contract and verification | [MESSAGES.md](technical/MESSAGES.md#c3-room-chat-contract), [CHAT_CHECKS.md](technical/CHAT_CHECKS.md) — user-authorized C3 schemas and scoped checks; team review pending |
+| Movement slice contract and verification | [MESSAGES.md](technical/MESSAGES.md#implemented-movement-slice-c5), [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) — user-authorized C5 schemas, server hookup and two-browser checks; team review pending |
 | Request outcome responses | [MESSAGES.md](technical/MESSAGES.md#request-outcome-response-recommendation) — Approved correlated final outcomes and separate protocol errors |
 | Movement and bomb requests | [MESSAGES.md](technical/MESSAGES.md#movement-and-bomb-request-recommendation) — Approved contexts, input fields, snapshot confirmation, and placement outcomes; implementation/checks pending |
 | Chat delivery and joining history | [MESSAGES.md](technical/MESSAGES.md#chat-delivery-and-history-recommendation) — Approved room-scoped sends, canonical live messages, correlated outcomes, and a separate initial history batch; implementation/checks pending |
@@ -93,6 +106,9 @@ contract into the same context for an unrelated change.
 | Technical | [COMBAT_DISPLAY.md](technical/COMBAT_DISPLAY.md) | Supplied A6 combat display, original isolated evidence and combined font/Walter checks with integration limits |
 | Technical | [KEYBOARD_INPUT.md](technical/KEYBOARD_INPUT.md) | Mock keyboard intentions, public input lifecycle, framework fix, checks, and session/rule handoffs |
 | Technical | [CLIENT_FOUNDATION.md](technical/CLIENT_FOUNDATION.md) | Independent client prerequisites, section 2 evidence/dependencies, and session/capture handoff |
+| Technical | [LOBBY_ADMISSION_CHECKS.md](technical/LOBBY_ADMISSION_CHECKS.md) | Implemented entry paths, protocol/client/server coverage, verification evidence, and limits |
+| Technical | [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) | C5 browser connection, movement hookup to Qasim's rules, evidence, and limits |
+| Technical | [UI_CHECKS.md](technical/UI_CHECKS.md) | Entry/lobby/movement preview layout, browser interaction evidence and qualification limits |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Technical | [FONT_INTEGRATION.md](technical/FONT_INTEGRATION.md) | Dated isolated font evidence and combined Walter/font validation with loading/fallback limits |

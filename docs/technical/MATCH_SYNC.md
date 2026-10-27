@@ -1,7 +1,21 @@
 # Match publication, ordering, and state recovery
 
+**2026-10-27 implementation update:** Room revisions are now published/applied;
+typed opt-in full-rule delivery/receiver adapters cover important transitions,
+gap completeness and final-state freeze with fixtures. Production remains the
+movement slice until the real rule port is connected. See [the handoff](HUSSAIN_NETWORKING.md)
+and report (removed; see HUSSAIN_NETWORKING.md). No snapshot retry-budget,
+prediction, backpressure or full gameplay qualification is approved by this work.
+
 **Decision status:** Approved room-update revisions, match ordering/full-snapshot recovery, network publication, and movement display; snapshot-recovery timeout/retry budget is Proposed; exact schemas and other resource budgets remain Open.
-**Implementation status:** Not started; multi-client/replay/load checks pending.
+**Implementation status:** Movement-only start (seq 0) and routine every-third-step
+`game:update` publication are implemented for C5, with room-isolated delivery and
+client-side context/sequence checks; two-browser movement checks passed
+([record](MOVEMENT_CHECKS.md)). The 300,000 ms match limit is published in `game:start`
+and shared by four Chrome contexts and a Chrome + Firefox pair (C6, partial). Recovery,
+important-change publication, transitions, `game:end` and final-state freeze, replay
+capture, prediction/interpolation and load checks remain pending; bombs, flames, lives,
+pickups and outcomes wait for Qasim's rules.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). This document owns publication,

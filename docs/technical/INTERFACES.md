@@ -1,8 +1,16 @@
 # Interfaces between the browser, server, and game rules
 
 **Decision status:** Mixed; each topic marks its Approved, Proposed, or Open choices.
-**Implementation status:** Common-contract helpers and local server/transport startup
-implemented; browser protocol, game, and Rel3c network integration not started.
+**Implementation status:** Common-contract helpers, local server/transport startup,
+connection identity, Rel3c nickname entry/sending, server nickname admission, room
+membership updates, public/private/code admission, and a basic waiting view with
+countdown and host-only map/visibility controls
+implemented; the C5 movement slice (browser movement requests, a fixed-step server
+adapter over Qasim's movement rules, and room-wide position updates) is implemented and
+[checked](MOVEMENT_CHECKS.md); full lobby, remaining gameplay, and the remaining browser
+protocol pending. See [admission evidence](LOBBY_ADMISSION_CHECKS.md).
+The scoped [host-control messages](MESSAGES.md#implemented-lobby-host-controls)
+use the Approved outcome wrapper; unrelated event/schema decisions remain Open.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership is Approved.
 
 This is the contract entry point and module-boundary document. Read the topic
@@ -209,7 +217,8 @@ profile state allocation and step work rather than assuming this boundary meets 
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Not started; receiver/boundary/client checks pending.
+**Implementation status:** Receiver cap and outbound join send guard implemented;
+isolated transport/send boundaries checked. Other requests/admission/game checks pending.
 
 **Approved decision:** Limit each complete client-to-server application message to
 8 KiB (8,192 bytes), inclusive, before JSON parsing or request registration.
@@ -583,7 +592,10 @@ for protocol failures. Preserve original pending/cached outcomes when reporting
 conflicting ID reuse or an unavailable old result. Bader approved the common
 response fields/codes and event names on 2026-10-11; feature-specific data/codes remain
 separate event decisions. These private responses consume no shared match sequence
-and do not mutate recorded match state.
+and do not mutate recorded match state. The user-authorized lobby/membership slice
+still answers with its own `player:joined` and `system:error` stand-ins
+([implemented shapes](MESSAGES.md#implemented-room-membership-messages)); that is not
+the Approved `request:result` path and awaits the Proposed admission schema.
 Do not silently retry a bomb request as a new input. Follow
 [Approved manual recovery](../product/LOBBIES.md#approved-connection-recovery):
 preserve nickname/code drafts, require explicit fresh admission, and defer
@@ -712,7 +724,10 @@ as part of the existing browser/server performance checks.
 **Prepared:** 2026-10-11, as the next decision after Bader approved the setup pins
 and local configuration. **Approved by Bader:** 2026-10-11.
 **Decision status:** Approved.
-**Implementation status:** Not started; no browser socket or screen adapter added.
+**Implementation status:** The session's one browser socket lives in
+`src/client/network/connection.ts` as a module-level owner with connect, send, receive,
+subscribe and handler-detaching disposal (including the C5 match context); it is not yet
+the injectable `createConnection` factory below, and no `createScreen` builders exist.
 
 **Approved decision:** One connection adapter belongs to a live browser session.
 One application controller consumes its validated updates and dispatches the
@@ -797,7 +812,7 @@ examples for each. Proposed payloads/conventions above are not approvals.
 | Evaluator confirmation of the selected provisional lobby policy in GAME_RULES.md | Bader obtains evaluator clarification | Final lobby policy/R04 sign-off |
 | Map layouts, RV display/export, and selection schemas; shared catalog IDs and visible identity are Approved; host map choice/defaults/lock and RV scenery role are Approved in GAME_RULES.md section 9 and character selection behavior in ASSETS.md section 8 | Bader + Qasim + Hussain | Final initial-match data and artwork mapping |
 | Map layouts and exact input schemas; movement delivery and input sequence/confirmation policy are Approved in TIMING.md and movement/bomb/damage/upgrade/outcome rules in GAME_RULES.md | Qasim + team | Rule integration and representative fixtures |
-| Chat delivery/history and admission message contracts are Approved in MESSAGES.md; remaining post-match schemas are Proposed/Open. Manual recovery and heartbeat/disconnect detection are Approved; automatic reconnect/session restoration is deferred. Room chat rules, nickname uniqueness/format/editing, POST_MATCH.md's rematch/transfer/reset/cleanup/manual results fallback, and active-match forfeiture/no reconnect are Approved; countdown joins/leaves are Provisional | Hussain + team | Session transitions and connection handling |
+| Chat delivery/history and admission message contracts are Approved in MESSAGES.md; the C3 preview currently uses different stand-in shapes recorded in [its scoped contract](MESSAGES.md#c3-room-chat-contract); remaining post-match schemas are Proposed/Open. Manual recovery and heartbeat/disconnect detection are Approved; automatic reconnect/session restoration is deferred. Room chat rules, nickname uniqueness/format/editing, POST_MATCH.md's rematch/transfer/reset/cleanup/manual results fallback, and active-match forfeiture/no reconnect are Approved; countdown joins/leaves are Provisional | Hussain + team | Session transitions and connection handling |
 
 Document review passes when all three can explain one join → movement request →
 rule result → update example using the same IDs, coordinates, and time units,

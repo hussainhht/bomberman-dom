@@ -1,3 +1,4 @@
+import { createLobbyPreviewApp } from "./lobby-preview.js";
 import { createClientApp } from "./app.js";
 import { createArenaFixtureApp } from "./arena/app.js";
 import "./arena/arena.css";
@@ -13,12 +14,16 @@ const isFixtureMode = params.get("fixture") === "arena"
   || readArtReview(search) !== null
   || params.get("typography") === "sample";
 
+if (!isFixtureMode && params.get("client") === "lobby") await import("./styles.css");
+
 export const app = isFixtureMode
   ? createArenaFixtureApp(host, {
       artReview: readArtReview(search),
       typographySample: params.get("typography") === "sample",
     })
-  : createClientApp(host);
+  : params.get("client") === "lobby"
+    ? createLobbyPreviewApp()
+    : createClientApp(host);
 
 app.mount(host);
 
