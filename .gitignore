@@ -61,7 +61,7 @@ Desktop.ini
 # Local AI task prompts
 /docs/planning/local-prompts/
 
+# Local personal checklist removed from the repo
+/Todo.md
+
 # Keep lockfiles, shared documentation, sprites, and editable artwork tracked.
-
-
-Todo projet.md
