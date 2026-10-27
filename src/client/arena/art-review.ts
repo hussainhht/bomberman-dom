@@ -1,14 +1,18 @@
-// Development-only artwork preview. Retired Walter metadata remains for historical checks.
-import metadata from "../../../assets/source/players/walter-sample-v4/preview-metadata.json" with { type: "json" };
+// Development-only artwork preview. Walter metadata is retained for archived contract checks;
+// retired Walter candidates cannot be selected by a URL. These values are not match/replay data.
+import walterMetadata from "../../../assets/source/players/walter-sample-v4/preview-metadata.json" with { type: "json" };
+import jesseMetadata from "../../../assets/source/players/jesse-generated-v1/preview-metadata.json" with { type: "json" };
+
+const metadata = { ...walterMetadata, "jesse-v1": jesseMetadata };
 
 export const ART_DIRECTIONS = ["up", "right", "down", "left"] as const;
 export type ArtDirection = typeof ART_DIRECTIONS[number];
-export type ArtVersion = "v1" | "v2" | "v3" | "v4";
+export type ArtVersion = keyof typeof metadata;
 export type ArtFrame = 0 | 1 | 2 | 3 | 4 | 5;
 
-// Generated from the actual per-version public metadata, outside app actions.
-// Tests/checker reject a stale catalog. Public JSON remains a served asset, not
-// an unsupported Vite source import or an asynchronous application-state value.
+// Prepared metadata stays outside app actions. Tests compare each catalog entry
+// with its served Jesse export or retired Walter export record. No asynchronous
+// asset loads or browser objects enter application state.
 for (const sprite of Object.values(metadata)) {
   Object.freeze(sprite.anchorPx);
   Object.freeze(sprite.directionRows);
@@ -18,6 +22,7 @@ for (const sprite of Object.values(metadata)) {
   Object.freeze(sprite);
 }
 export function artMetadata(version: ArtVersion) { return metadata[version]; }
+export function artAppearance(version: ArtVersion) { return version === "jesse-v1" ? "jesse" : "walter"; }
 
 export interface ArtReview {
   version: ArtVersion;
@@ -25,8 +30,16 @@ export interface ArtReview {
   facing: ArtDirection;
 }
 
-export function readArtReview(_search: string): ArtReview | null {
-  return null; // Walter candidates are retired while their replacements are reviewed.
+export function readArtReview(search: string): ArtReview | null {
+  const params = new URLSearchParams(search);
+  const art = params.get("art");
+  if (art !== "jesse-v1") return null;
+  const facing = params.get("facing");
+  return {
+    version: "jesse-v1",
+    pose: params.get("pose") === "walk" ? "walk" : "idle",
+    facing: ART_DIRECTIONS.find(direction => direction === facing) ?? "down",
+  };
 }
 
 export function artFrame(elapsedMs: number, version: ArtVersion): ArtFrame {

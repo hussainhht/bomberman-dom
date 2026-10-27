@@ -2,21 +2,40 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { createApp } from "Rel3c";
-import { ART_DIRECTIONS, artBackground, artBackgroundSize, artFrame, artMetadata, readArtReview } from "../../src/client/arena/art-review.js";
+import { ART_DIRECTIONS, artAppearance, artBackground, artBackgroundSize, artFrame, artMetadata, readArtReview } from "../../src/client/arena/art-review.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
 
-test("retired Walter previews cannot be selected by a URL", () => {
+test("art preview is opt-in, bounded and independent of keyboard commands", () => {
   assert.equal(readArtReview(""), null);
   assert.equal(readArtReview("?art=unknown&pose=walk"), null);
   for (const version of ["v1", "v2", "v3", "v4"] as const) {
     assert.equal(readArtReview(`?art=walter-${version}&pose=walk&facing=down`), null);
   }
+  assert.deepEqual(readArtReview("?art=jesse-v1&pose=invalid&facing=invalid"), { version: "jesse-v1", pose: "idle", facing: "down" });
 });
 
 test("legacy sprite selection retains two frames and 120-ms timing", () => {
   for (const [elapsed, expected] of [[0, 0], [119.99, 0], [120, 1], [239.99, 1], [240, 0], [1560, 1], [NaN, 0], [-1, 0]] as const) {
     for (const version of ["v1", "v2"] as const) assert.equal(artFrame(elapsed, version), expected);
   }
+});
+
+test("Jesse review selects only Jesse with its own exported metadata and six-frame timing", () => {
+  assert.equal(readArtReview("?art=jesse-v1/../bad"), null);
+  assert.equal(artAppearance("jesse-v1"), "jesse");
+  assert.equal(artAppearance("v4"), "walter");
+  const metadata = JSON.parse(readFileSync(new URL("../../public/assets/review/jesse-generated-v1/sprite.json", import.meta.url), "utf8"));
+  assert.deepEqual(artMetadata("jesse-v1"), metadata);
+  for (const [row, facing] of ART_DIRECTIONS.entries()) {
+    assert.deepEqual(readArtReview(`?art=jesse-v1&pose=walk&facing=${facing}`), { version: "jesse-v1", pose: "walk", facing });
+    for (let column = 0; column < 6; column++) {
+      const frame = artFrame(column * 120, "jesse-v1");
+      assert.equal(frame, column);
+      assert.equal(artBackground({ version: "jesse-v1", pose: "walk", facing, frame }), `${-column * 48}px ${-row * 64}px`);
+    }
+  }
+  assert.equal(artFrame(720, "jesse-v1"), 0);
+  assert.equal(artBackgroundSize({ version: "jesse-v1", pose: "walk", facing: "down" }), "288px 256px");
 });
 
 for (const version of ["v3", "v4"] as const) test(`${version} visits all six frame boundaries, wraps at 720 ms and skips missed intervals directly`, () => {

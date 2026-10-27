@@ -84,7 +84,7 @@ contract into the same context for an unrelated change.
 | Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources |
 | Decision/document change | Checklist row and its subject source | Approver/date/reason/impact, unchanged unrelated decisions, current links/examples |
 
-Walter artwork is being rebuilt: review the [four-facing static sample](../assets/source/players/walter-turnaround-v1/SOURCE.md) before animation production. Old Walter review URLs are retired.
+Walter artwork is being rebuilt: recover and review the [missing four-facing sample/source](../assets/source/players/walter-turnaround-v1/SOURCE.md) before animation production. Old Walter review URLs are retired.
 
 ## Document index
 
@@ -116,6 +116,7 @@ Walter artwork is being rebuilt: review the [four-facing static sample](../asset
 | Technical | [FONT_INTEGRATION.md](technical/FONT_INTEGRATION.md) | Dated isolated font evidence and combined Walter/font validation with loading/fallback limits |
 | Art | [FONT_ASSETS.md](art/FONT_ASSETS.md) | Preserved font originals, notices, manifests and preparation handoff |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
+| Art | [CHARACTER_REBUILD_REVIEW.md](art/CHARACTER_REBUILD_REVIEW.md) | Generated Jesse replacement candidate, opt-in arena preview, known gait issues, checks and pending style review |
 | Art | [WALTER_SAMPLE_REVIEW.md](art/WALTER_SAMPLE_REVIEW.md) | Candidate reference, Walter preview links, provenance, checks and team review gate |
 | Art | [WALTER_V2_REVIEW.md](art/WALTER_V2_REVIEW.md) | Separate opposing-gait candidate, preserved v1, runtime comparisons and re-review limits |
 | Art | [WALTER_V3_REVIEW.md](art/WALTER_V3_REVIEW.md) | Six-frame candidate, metadata-based preview, legacy preservation, pose/cadence findings and production estimate |

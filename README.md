@@ -80,16 +80,22 @@ previews; Space remains a mock intention. See the [combat component and combined
 examples. **Next time** reaches zero and waits; result buttons select independent
 final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
 Walter's old runtime and v1–v4 review sheets were removed from active use at
-Bader's request on 2026-10-27. Review the new
-[four-facing Walter sample](assets/source/players/walter-turnaround-v1/turnaround.png)
-and its [source/prompt record](assets/source/players/walter-turnaround-v1/SOURCE.md)
-before animation production. Walter uses the colored placeholder in live,
+Bader's request on 2026-10-27. The replacement calls for four-facing static samples; the referenced image
+and original generation record are missing from this checkout. See the
+[rebuild handoff](assets/source/players/walter-turnaround-v1/SOURCE.md) before
+animation production. Walter uses the colored placeholder in live,
 fixture and replay views. Recoverable old exports remain under
 `assets/source/players/walter-retired-2026-10-27/`; old Walter review URLs are disabled.
 
 The approved fonts are used by the fixture. Add **`typography=sample`** to
 **http://127.0.0.1:5173/?fixture=arena&typography=sample** for static development
 timer samples. See [font integration checks](docs/technical/FONT_INTEGRATION.md).
+
+A [generated Jesse replacement candidate](docs/art/CHARACTER_REBUILD_REVIEW.md)
+is available at **http://127.0.0.1:5173/?art=jesse-v1&pose=walk&facing=down**.
+Its exported boxes/timing are checked; the walking source still repeats
+anatomical phases and is not accepted final artwork. Normal roster assets are
+preserved while sample-style feedback and gait correction remain pending.
 
 Source edits reload through Vite; replaced app instances
 are disposed before remounting. Vite proxies `/ws` to the Node backend on port

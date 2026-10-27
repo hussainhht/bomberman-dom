@@ -197,6 +197,10 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .walter .walter-review-sprite::before { display: none; }
 .art-review-notice { position: absolute; left: 32px; right: 32px; bottom: 20px; color: var(--muted); font-size: 18px; pointer-events: none; }
 
+.jesse .player-body.jesse-review-sprite { left: 0; top: 0; width: 48px; height: 64px; border: 0; box-shadow: none; background-color: transparent; background-repeat: no-repeat; image-rendering: pixelated; }
+.jesse .jesse-review-sprite::before { display: none; }
+.jesse-review-sprite.review-jesse-v1.review-idle { background-image: url("/assets/review/jesse-generated-v1/idle.png"); }
+.jesse-review-sprite.review-jesse-v1.review-walk { background-image: url("/assets/review/jesse-generated-v1/walk.png"); }
 
 /* Optional fixture-only sample: stage units stay constant through font swap.
    Its reserved strip is above the map and outside the keyboard scope. */

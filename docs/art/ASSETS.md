@@ -7,8 +7,9 @@ typography, and shared art-sourcing/sample workflow;
 Proposed exact wall layouts; Open source-art reference and remaining display details.
 **Implementation status:** Bader requested a Walter rebuild on 2026-10-27:
 remove the current sheets and review static samples from each side before
-animation generation. The [new four-facing candidate and source record](../../assets/source/players/walter-turnaround-v1/SOURCE.md)
-are prepared; acceptance and runtime export remain pending. Walter's old served
+animation generation. The referenced four-facing candidate image and original source record are
+[missing from this checkout](../../assets/source/players/walter-turnaround-v1/SOURCE.md);
+source recovery, review and runtime export remain pending. Walter's old served
 runtime/portrait and v1–v4 review exports are retired into
 `assets/source/players/walter-retired-2026-10-27/`; earlier source/prompt/evidence
 records remain. Old review URLs are disabled and Walter uses the existing colored
@@ -21,8 +22,8 @@ Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-gu
 them with AI; manual drawing is not planned. All three teammates prepare artwork.
 Character designs, map settings, lobby setting/departure, and power-up appearances
 below are confirmed.
-Candidate reference imagery, earlier Walter samples and the new Walter turnaround
-have been generated; final asset delivery remains pending. Bonus designs
+Candidate reference imagery, earlier Walter samples and a Jesse sample are
+retained; the referenced Walter turnaround is missing from this checkout; final asset delivery remains pending. Bonus designs
 will be decided later.
 
 Use [STYLE_GUIDE.md](STYLE_GUIDE.md) as the visual reference for **Bombing Bad**:
@@ -56,7 +57,7 @@ and collision rules; Hussain's map work here is artwork for the playable arena.
 | --- | --- |
 | Walter White | The cook |
 | Jesse | Season 1 edition |
-| Mike | Character confirmed; outfit details still to agree |
+| Mike | Familiar yellow button-front shirt; selected by Bader on 2026-10-17 |
 | Hank | Short-sleeve shirt |
 | Gus Fring | Yellow suit, no jacket |
 
@@ -70,6 +71,17 @@ Use Bader's confirmed appearances above when preparing character samples and
 prompts. Do not substitute new clothing/color defaults or reopen these choices
 as a separate outfit proposal. Source images still need to be recorded; obtain
 any missing description from Bader's existing notes before generating that asset.
+
+**Mike outfit clarified by Bader on 2026-10-17:** Use his familiar yellow shirt
+with buttons. **Reason:** Bader selected the recognizable appearance directly.
+**Impact:** Future generated Mike sources use a yellow button-front shirt;
+the navy jacket in the existing procedural placeholder is not an approved
+outfit decision. Artwork production and visual review remain pending.
+
+A [generated Jesse replacement sample](CHARACTER_REBUILD_REVIEW.md) now has
+versioned originals, prompts, prepared exports and an opt-in arena preview.
+The sample look is awaiting Bader's feedback, and repeated anatomical walk
+phases remain unresolved. It is not accepted production artwork.
 
 ### Maps — Hussain
 
@@ -160,7 +172,7 @@ Map decoration must preserve clear walls, blocks, escape paths, and hazards.
 ### Approved shared art sourcing and sample review
 
 **Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Historical candidate v1/Walter samples and the new turnaround exist; see the
+**Implementation status:** Historical candidate v1/Walter samples exist; the replacement turnaround/source must be recovered; see the
 [review package](WALTER_SAMPLE_REVIEW.md). No shared reference has been accepted;
 Qasim/Hussain samples and three-owner review remain pending.
 
@@ -231,7 +243,7 @@ until the team records kickoff and available hours. Use placeholders for coding.
 
 | Required group | Owner | Completion check | Status |
 | --- | --- | --- | --- |
-| Walter White (the cook), Jesse (Season 1), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket) | Bader | All five match the brief; active players are distinguishable; agreed directions/states align at a consistent scale | Walter v1–v4 exports retired; four-facing rebuild candidate awaiting review; procedural runtime placeholders exist for the other four. |
+| Walter White (the cook), Jesse (Season 1), Mike (yellow button-front shirt), Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket) | Bader | All five match the brief; active players are distinguishable; agreed directions/states align at a consistent scale | Walter v1–v4 exports retired; four-facing rebuild source missing; recovery/review pending; procedural runtime placeholders exist for the other four. [Jesse generated replacement sample](CHARACTER_REBUILD_REVIEW.md) has exports/preview, with style acceptance and gait correction pending; no replacement roster is accepted |
 | Super meth lab tiles | Hussain | Floor, walls, and blocks align without gaps and remain distinguishable | Not started |
 | Desert tiles and cooking RV | Hussain | Floor, walls, blocks, and RV fit the agreed layout; decoration and collision behavior are consistent | Not started |
 | Los Pollos Hermanos lobby environment | Hussain | Matching sourced/AI-generated restaurant/gathering scenery; exact dimensions/format record and layout agreed before export; all four avatars, controls, and boarding routes readable | Not started |
@@ -276,7 +288,7 @@ file or sprite sheet; do not mark it ready until checks and source records pass.
 | --- | --- | --- | --- | --- |
 | [Reference candidate v1](../../assets/source/reference/industrial-neopixel-candidate-v1/reference.png) | Bader | 1536 × 1024 PNG reference board | [Prompt/source](../../assets/source/reference/industrial-neopixel-candidate-v1/SOURCE.md), built-in image generation, metadata/seed unavailable | Candidate only; shared acceptance pending |
 | Walter source atlas, original + gait revision | Bader | 941 × 1672 RGBA source images; originals retained | [Provenance, exact prompts, hashes](../../assets/source/players/walter-sample-v1/provenance.json) | Source defects and export preparation recorded; not runtime sheets |
-| [Walter four-facing static sample](../../assets/source/players/walter-turnaround-v1/turnaround.png) | Bader | 1536 × 1024 RGBA source; four static isometric views, no animation exports | [Prompts, tool record and source checks](../../assets/source/players/walter-turnaround-v1/SOURCE.md) | Candidate awaiting Bader review; replaces active Walter sample selection on 2026-10-27 |
+| Walter four-facing replacement | Bader | Image absent; dimensions/format unverified; no animation exports | [Missing source handoff](../../assets/source/players/walter-turnaround-v1/SOURCE.md); original image/prompt/tool record unavailable | Source recovery and review pending; old active sheets remain retired |
 | [Walter idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v1/sprite.json) | Bader | 48 × 256 idle, 96 × 256 walk, 48 × 64 frames, 24/56 anchor, four rows, 120 ms walk | [Export record](../../assets/source/players/walter-sample-v1/export-record.json), [pixel checks](../../assets/source/players/walter-sample-v1/export-checks.json), [review](WALTER_SAMPLE_REVIEW.md) | Retired export; historical evidence only, no production approval |
 | [Walter v2 idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v2/sprite.json) | Bader | Historical two-frame walk: 96 × 256 sheet, original boxes/anchors/120-ms timing; static idle preserved, opposing walk poses | [Originals/prompts/provenance](../../assets/source/players/walter-sample-v2/SOURCE.md), [export record](../../assets/source/players/walter-sample-v2/export-record.json), [review/comparisons](WALTER_V2_REVIEW.md) | Retired comparison candidate; superseded by the six-frame production contract; mixed-asset and team acceptance pending |
 | [Walter v3 idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v3/sprite.json) | Bader | 288 × 256 six-frame walk, 48 × 256 static idle, 48 × 64 frames, 24/56 anchor, four rows, 120 ms / 720-ms loop | [Sources/prompts](../../assets/source/players/walter-sample-v3/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v3/export-checks.json), [review/comparisons](WALTER_V3_REVIEW.md) | Technical subset checked; natural-walk polish, independent/team/mixed-asset acceptance pending |

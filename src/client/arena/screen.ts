@@ -5,7 +5,7 @@ import { createCombatTools } from "./combat-tools.js";
 import { PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
 import type { FixturePlayer } from "./fixture.js";
 import { fixtureSchema, type FixtureContext } from "./state.js";
-import { artBackground, artBackgroundSize } from "./art-review.js";
+import { artAppearance, artBackground, artBackgroundSize } from "./art-review.js";
 import type { InputFixture } from "./input-fixture.js";
 import { replayStore } from "../replay/store.js";
 import { ReplayPlayer } from "../replay/player.js";
@@ -173,7 +173,8 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
       div({ class: "entity-layer" },
         keyed(derive(state => [...state.scene.entities].sort(compareDepth)), entity => entity.id, entity => {
           const isPlayer = entity.value.kind === "player";
-          const review = () => entity.value.kind === "player" && entity.value.appearance === "walter"
+          const review = () => context.state.artReview && entity.value.kind === "player"
+            && entity.value.appearance === artAppearance(context.state.artReview.version)
             ? context.state.artReview : null;
           return div({
             class: entity.derive(() => entity.value.kind === "player"
@@ -193,7 +194,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
             div({
               class: entity.derive(() => {
                 if (review()) {
-                  return `player-body walter-review-sprite review-${review()!.version} review-${review()!.pose}`;
+                  return `player-body ${artAppearance(review()!.version)}-review-sprite review-${review()!.version} review-${review()!.pose}`;
                 }
                 const p = entity.value as FixturePlayer;
                 if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
@@ -233,7 +234,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
       ),
       context.when(derive(state => state.artReview !== null), () =>
         p({ class: "art-review-notice" }, derive(state =>
-          `Walter sample ${state.artReview!.version} · ${state.artReview!.pose}/${state.artReview!.facing} · review candidate, not final art`))),
+          `${artAppearance(state.artReview!.version) === "jesse" ? "Jesse" : "Walter"} sample ${state.artReview!.version} · ${state.artReview!.pose}/${state.artReview!.facing} · review candidate, not final art`))),
     ),
     element("section", { class: "side-panel", role: "complementary", "aria-label": "Reserved chat space and fixture tools" },
       div({ class: "chat-reservation" },

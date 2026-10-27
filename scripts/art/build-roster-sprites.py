@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Legacy procedural placeholder builder, not approved production artwork.
 
-Characters produced according to docs/art/ASSETS.md and docs/art/STYLE_GUIDE.md:
-- Walter White: exports retired during the artwork rebuild
+The four non-Walter figures below are drawn rectangles, not generated sources.
+Do not use this script to overwrite future accepted artwork. The old Mike
+jacket is a placeholder; Bader selected a yellow button-front shirt on
+2026-10-17. See docs/art/CHARACTER_REBUILD_REVIEW.md for the replacement work.
+
+Historical placeholder choices (not evidence of art approval):
+- Walter White: 'The cook' (from unaccepted v4 candidate)
 - Jesse Pinkman: 'Season 1 edition' (oversized red hoodie, beanie, baggy jeans)
 - Hank Schrader: 'Short-sleeve shirt' (khaki polo, DEA belt, dark slacks)
 - Gus Fring: 'Yellow suit, no jacket' (yellow dress shirt, navy tie, charcoal slacks)
-- Mike Ehrmantraut: 'Agreed appearance' (dark navy zip jacket, weathered bald head)
+- Mike Ehrmantraut: placeholder dark navy zip jacket (superseded outfit choice)
 
 Specifications:
 - 48 x 64 character boxes
