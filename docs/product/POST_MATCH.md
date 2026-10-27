@@ -1,6 +1,15 @@
 # Post-match flow
 
 **Updated:** 2026-10-10.
+
+**2026-10-27 implementation update:** The existing rematch API now has a validated,
+deduplicated WebSocket request/result path, correlated client transfer, expiry
+notification and lifecycle tests using supplied authoritative final-state
+fixtures. Heartbeat and session cleanup are implemented. The full production
+rules engine and Bader's results/replay UI remain dependencies. The scoped wire
+fields are not newly Approved schemas. See [the handoff](../technical/HUSSAIN_NETWORKING.md)
+and [final report](../../HUSSAIN_IMPLEMENTATION_REPORT.md); original “Not started”
+labels below belong to the decision records, not current network implementation.
 **Decision status:** Mixed — Approved post-match policies, including shared rematch,
 replay, Leave, transition/reset, and finished-room cleanup/integration;
 Provisional lobby timing; Approved manual recovery/automatic-resume deferral;

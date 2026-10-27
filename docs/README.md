@@ -1,5 +1,11 @@
 # Project documentation
 
+For Hussain's 2026-10-27 implementation and actual verification, read the
+[completion report](../HUSSAIN_IMPLEMENTATION_REPORT.md) and
+[networking/lobby handoff](technical/HUSSAIN_NETWORKING.md). They distinguish
+shipped session/lobby code, opt-in full-rule adapters, provisional scene settings,
+art samples and the remaining teammate/browser dependencies.
+
 Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
@@ -7,8 +13,8 @@ Approved coding owners, dependencies, and completion checks. A minimal Rel3c/Vit
 shell, Node HTTP/WebSocket startup, Vite proxy, common-contract helpers, connection UUID
 assignment, nickname entry, and user-authorized public/private/code lobby admission with
 room membership updates and a basic waiting view with countdown, Host label/transfer
-and host-only map/visibility controls plus room chat exist; the full lobby scene and game protocol
-are not implemented yet. See the
+and host-only map/visibility controls plus room chat exist. A provisional lobby
+scene/walking path now exists; complete gameplay integration remains pending. See the
 [lobby admission check record](technical/LOBBY_ADMISSION_CHECKS.md) and the root
 [startup instructions](../README.md#run-the-frontend-shell).
 

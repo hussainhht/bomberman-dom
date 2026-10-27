@@ -5,6 +5,7 @@ import type { Room } from "../shared/types.js";
 import type { Connection } from "./connections.js";
 import { createMovementMatch, type MovementDisposition, type MovementMatch } from "./movement-match.js";
 import { send } from "./websocket.js";
+import { deleteRoom } from "./rooms.js";
 
 // Approved TIMING.md catch-up limits: one driver, at most five fixed steps per room per
 // pass (one step per due room per round), and a 5 ms simulation-work budget per pass.
@@ -14,6 +15,7 @@ export const PASS_WORK_BUDGET_MS = 5;
 export type MovementSubmission =
   | MovementDisposition
   | { status: "ignored"; reason: "no_match" | "wrong_match" };
+export type MatchDeparture = { playerId: string; roomId: string; matchId: string; serverTimeMs: number };
 
 export type MatchManagerOptions = {
   connections: ReadonlyMap<string, Connection>;
@@ -26,6 +28,7 @@ export type MatchManagerOptions = {
   log?: (line: string) => void;
   // Tests drive passes by hand with supplied time instead of the timer.
   autoSchedule?: boolean;
+  onDeparture?: (departure: MatchDeparture) => void;
 };
 
 // Owns the room -> match registry, the single fixed-step driver, and publication.
@@ -106,7 +109,11 @@ export function createMatchManager(options: MatchManagerOptions) {
     if (!match) return;
     match.depart(playerId);
     byPlayer.delete(playerId);
-    if (match.activeCount() === 0) retire(match, "all players departed");
+    options.onDeparture?.({ playerId, roomId: match.roomId, matchId: match.matchId, serverTimeMs: nowMs() });
+    if (match.activeCount() === 0) {
+      retire(match, "all players departed");
+      deleteRoom(match.roomId);
+    }
   }
 
   // One scheduler pass: cap each backlog and expire stale input once, then run due
@@ -150,6 +157,9 @@ export function createMatchManager(options: MatchManagerOptions) {
     ensureStarted,
     submitMovement,
     handleDeparture,
+    // Full-rule delivery uses this after the authoritative engine ends combat.
+    // The caller supplies the final result; retiring never calculates one.
+    stopRoom(roomId: string): void { const match = byRoom.get(roomId); if (match) retire(match, "authoritative completion"); },
     runPass,
     matchForRoom: (roomId: string) => byRoom.get(roomId),
     matchForPlayer: (playerId: string) => byPlayer.get(playerId),

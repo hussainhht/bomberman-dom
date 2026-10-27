@@ -1,3 +1,4 @@
+import { roomPublication } from "../../src/server/websocket.js";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
@@ -10,7 +11,7 @@ import { createMapChoiceMessage, createVisibilityMessage, isLobbyControlResult }
 import { createPlayerJoinMessage, createPrivateLobbyMessage, createJoinByCodeMessage } from "../../src/shared/protocol/join.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
-import { createRoomUpdateMessage, isLobbyRoomUpdateMessage, isPlayerJoinedMessage, isSystemErrorMessage } from "../../src/shared/protocol/room.js";
+import { isLobbyRoomUpdateMessage, isPlayerJoinedMessage, isSystemErrorMessage } from "../../src/shared/protocol/room.js";
 import type { MapId, RoomVisibility } from "../../src/shared/constants.js";
 
 async function fixture(t: TestContext) {
@@ -80,12 +81,12 @@ test("independent clients agree on the complete room after joins, settings, coun
   const before = structuredClone(room);
   for (const mapId of ["desert_rv", "super_meth_lab"] as const) {
     result(await host.request(createMapChoiceMessage(room.id, mapId, host.id())), "accepted");
-    for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+    for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
     assert.deepEqual(room, { ...before, mapId });
   }
   for (const visibility of ["public", "private"] as const) {
     result(await host.request(createVisibilityMessage(room.id, visibility, host.id())), "accepted");
-    for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+    for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
     assert.deepEqual(room, { ...before, visibility });
   }
   await add("Fourth");
@@ -94,12 +95,12 @@ test("independent clients agree on the complete room after joins, settings, coun
   await host.close(); members.shift();
   assert.equal(room.hostPlayerId, members[0]!.playerId);
   assert.equal(room.deadlineMs, deadline);
-  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+  for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
   const newHost = members[0]!;
   result(await newHost.request(createVisibilityMessage(room.id, "public", newHost.id())), "accepted");
-  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+  for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
   await members[1]!.close(); members.splice(1, 1);
-  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(room));
+  for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
   assert.equal(room.players.length, 2);
   assert.equal(room.deadlineMs, deadline);
 });
@@ -167,7 +168,7 @@ test("countdown locks maps at the exact wait deadline; visibility preserves coun
   // Due phase publication precedes rejection, even with no maintenance callback.
   host.socket.send(JSON.stringify(createMapChoiceMessage(room.id, "super_meth_lab", host.id())));
   const locked = { ...beforeCountdown, phase: "countdown" as const, deadlineMs: wait + 10_000 };
-  for (const member of members) assert.deepEqual(update(await member.next()), createRoomUpdateMessage(locked));
+  for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
   result(await host.next(), "rejected", "INVALID_REQUEST");
   assert.deepEqual(room, locked);
   result(await host.request(createMapChoiceMessage(room.id, "super_meth_lab", host.id())), "rejected", "INVALID_REQUEST");
@@ -204,11 +205,11 @@ test("fourth admission starts countdown without changing the chosen map or exist
   for (const member of members) await member.next();
   const before = structuredClone(room);
   at(1500); const fourth = await add("Fourth");
-  const expected = { ...before, phase: "countdown" as const, deadlineMs: 11_500,
+  const expected = { ...before, lobby: structuredClone(room.lobby!), phase: "countdown" as const, deadlineMs: 11_500,
     players: [...before.players, { id: fourth.member.playerId, nickname: "Fourth" }] };
   assert.equal(fourth.roomId, before.id);
   assert.deepEqual(room, expected);
-  assert.deepEqual(fourth.snapshot, createRoomUpdateMessage(expected));
+  assert.deepEqual(fourth.snapshot, roomPublication(room));
   assert.equal(getRoomByCode(before.code), room);
   result(await host.request(createMapChoiceMessage(room.id, "super_meth_lab", host.id())), "rejected", "INVALID_REQUEST");
   assert.deepEqual(room, expected);

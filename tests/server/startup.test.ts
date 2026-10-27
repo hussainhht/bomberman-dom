@@ -104,7 +104,9 @@ test("real startup composes configured HTTP serving with identity, lobby and cha
 
   const closed = clients.map(client => once(client, "close"));
   child.kill("SIGTERM");
-  assert.deepEqual(await exited, [0, null]);
+  // Windows implements child.kill(SIGTERM) as forced termination. HTTP/WS
+  // cleanup is covered in-process; a real Ctrl+C check remains manual there.
+  assert.deepEqual(await exited, process.platform === "win32" ? [null, "SIGTERM"] : [0, null]);
   await Promise.all(closed);
   const rebound = createServer();
   rebound.listen(port, "127.0.0.1");

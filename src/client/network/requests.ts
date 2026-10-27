@@ -12,6 +12,8 @@ import type { MapId, RoomVisibility } from "../../shared/constants.js";
 import { validateChatText, type ChatTextCode } from "../../shared/chat.js";
 import { createChatSendMessage, type ChatSendMessage } from "../../shared/protocol/chat.js";
 import { createPlayerMoveMessage, isMoveDirection, type MoveDirection, type PlayerMoveMessage } from "../../shared/protocol/game.js";
+import { createPlayAgainRequest, type PlayAgainRequest } from "../../shared/protocol/lifecycle.js";
+import { createLobbyMove, type LobbyMoveRequest } from "../../shared/protocol/lobby-movement.js";
 
 export type JoinSendFailure =
   | "empty_nickname"
@@ -41,7 +43,7 @@ export type ChatSendResult =
 // sequence for the current match (TIMING.md); the number is consumed only when sent.
 export type MoveSendResult =
   | { ok: true; inputSeq: number }
-  | { ok: false; reason: JoinSendFailure | "invalid_direction" | "input_sequence_exhausted" | "not_in_match" };
+  | { ok: false; reason: JoinSendFailure | "invalid_direction" | "input_sequence_exhausted" | "not_in_match" | "not_in_lobby" };
 
 type RequestTransport = {
   readonly readyState: number;
@@ -54,10 +56,12 @@ export function createRequestSender(transport: RequestTransport) {
   let nextRequest = 1;
   const pendingControls = new Map<string, string>();
   let pendingChat: { requestId: string; roomId: string } | undefined;
+  let pendingRematch: { requestId: string; roomId: string } | undefined;
   // Movement numbering restarts for every match ID and never wraps or repeats.
   let movement: { matchId: string; nextInputSeq: number } | undefined;
+  let lobbyMovement: { roomId: string; nextInputSeq: number } | undefined;
   const send = (
-    make: (id: string) => LobbyAdmissionMessage | LobbyControlMessage | ChatSendMessage | PlayerMoveMessage,
+    make: (id: string) => LobbyAdmissionMessage | LobbyControlMessage | ChatSendMessage | PlayerMoveMessage | PlayAgainRequest | LobbyMoveRequest,
     controlRoomId?: string,
   ): JoinSendResult => {
     if (transport.readyState !== WebSocket.OPEN)
@@ -91,6 +95,36 @@ export function createRequestSender(transport: RequestTransport) {
   const admission = (nickname: string, make: (id: string) => LobbyAdmissionMessage): JoinSendResult =>
     hasNicknameText(nickname) ? send(make) : { ok: false, reason: "empty_nickname" };
   return {
+    playAgain(roomId: string): ProbeSendResult {
+      if (pendingRematch) return { ok: false, reason: "request_limit_reached" };
+      let requestId = "";
+      const result = send(id => { requestId = id; return createPlayAgainRequest(roomId, id); });
+      if (!result.ok) return result;
+      pendingRematch = { requestId, roomId };
+      return { ok: true, requestId };
+    },
+    settleRematch(requestId: string): string | undefined {
+      if (pendingRematch?.requestId !== requestId) return undefined;
+      const source = pendingRematch.roomId;
+      pendingRematch = undefined;
+      return source;
+    },
+    resetRoom(): void {
+      pendingControls.clear();
+      pendingChat = undefined;
+      movement = undefined;
+      lobbyMovement = undefined;
+    },
+    lobbyMove(roomId: string, direction: MoveDirection): MoveSendResult {
+      if (!isMoveDirection(direction)) return { ok: false, reason: "invalid_direction" };
+      const context = lobbyMovement?.roomId === roomId ? lobbyMovement : { roomId, nextInputSeq: 1 };
+      if (!Number.isSafeInteger(context.nextInputSeq)) return { ok: false, reason: "input_sequence_exhausted" };
+      const result = send(id => createLobbyMove(roomId, context.nextInputSeq, direction, id));
+      if (!result.ok) return result;
+      const inputSeq = context.nextInputSeq++;
+      lobbyMovement = context;
+      return { ok: true, inputSeq };
+    },
     chat(text: string, roomId: string): ChatSendResult {
       if (pendingChat) return { ok: false, reason: "chat_pending" };
       const validated = validateChatText(text);

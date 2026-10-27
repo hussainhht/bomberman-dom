@@ -1,5 +1,12 @@
 # Match publication, ordering, and state recovery
 
+**2026-10-27 implementation update:** Room revisions are now published/applied;
+typed opt-in full-rule delivery/receiver adapters cover important transitions,
+gap completeness and final-state freeze with fixtures. Production remains the
+movement slice until the real rule port is connected. See [the handoff](HUSSAIN_NETWORKING.md)
+and [report](../../HUSSAIN_IMPLEMENTATION_REPORT.md). No snapshot retry-budget,
+prediction, backpressure or full gameplay qualification is approved by this work.
+
 **Decision status:** Approved room-update revisions, match ordering/full-snapshot recovery, network publication, and movement display; snapshot-recovery timeout/retry budget is Proposed; exact schemas and other resource budgets remain Open.
 **Implementation status:** Movement-only start (seq 0) and routine every-third-step
 `game:update` publication are implemented for C5, with room-isolated delivery and

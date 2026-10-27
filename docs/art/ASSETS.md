@@ -263,7 +263,16 @@ file or sprite sheet; do not mark it ready until checks and source records pass.
 
 | File/path | Owner | Dimensions, format, frames/states | Source URL + license/credits, or AI tool + prompt/reference + original path | Status |
 | --- | --- | --- | --- | --- |
-| To fill when a file is selected | Assigned group owner | To fill | To fill | Not selected |
+| `assets/source/hussain/map_samples.png` | Hussain | 1536 × 1024 RGB8 PNG; six lab/desert tile candidates | Built-in image generation; original/prompts/hashes in [source record](../../assets/source/hussain/SOURCE_RECORD.md) | Review sample only; six approved-box RGBA exports remain missing |
+| `public/assets/lobby/los_pollos_sample.png` | Hussain | 1672 × 940 RGB8 PNG; static restaurant/forecourt | Byte-identical original and prompt in [source record](../../assets/source/hussain/SOURCE_RECORD.md) | Labelled lobby sample; browser fit and team acceptance pending |
+| `public/assets/lobby/cooking_rv_sample.png` | Hussain | 1774 × 887 RGBA8 PNG; static open-door RV | Built-in image generation; decoded alpha 0–255; [source record](../../assets/source/hussain/SOURCE_RECORD.md) | Labelled sample; final box/anchors/body-door layers pending |
+| `public/assets/arena/{super_meth_lab,desert_rv}/sprite.json` | Hussain | Floor 64 × 32, anchor 32/16; wall/block 64 × 64, anchor 32/48 | Approved boxes; own DOM/CSS fallback classes, no final PNG file claimed | Placeholder manifests with `file: null`; Bader chooses arena integration |
+
+**2026-10-27:** The user authorized clearly labelled samples and configurable
+provisional lobby layout. This does not accept the shared visual reference or
+complete C10. No other owner's art was modified. Source inspection/header/alpha
+checks are recorded; actual character/hazard alignment and browser/performance
+review are still required before final exports.
 
 Record downloaded assets' original source, usage terms, and required attribution.
 For AI assets, keep the tool, prompt/reference, and original outputs. Before

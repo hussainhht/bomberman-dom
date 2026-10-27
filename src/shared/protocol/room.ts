@@ -5,6 +5,8 @@ import type { Room } from "../types.js";
 import type { LobbyControlResult } from "./lobby-controls.js";
 import { isRoomCode } from "../room-code.js";
 import type { GameServerMessage } from "./game.js";
+import type { PlayAgainResult, RoomExpiredMessage } from "./lifecycle.js";
+import { readLobbyPositions } from "./lobby-movement.js";
 import {
   isCounterId,
   isPlayerId,
@@ -25,6 +27,7 @@ export type RoomUpdateMessage = {
   protocolVersion: typeof PROTOCOL_VERSION;
   type: "room:update";
   roomId: string;
+  revision?: number;
   // Additive version-1 lobby metadata. Legacy membership snapshots remain valid.
   payload: Pick<Room, "phase" | "players"> &
     Partial<Omit<Room, "id" | "phase" | "players">>;
@@ -59,6 +62,8 @@ export type SystemErrorMessage = {
   payload: { code: ErrorCode; message: string };
 };
 export type RoomServerMessage =
+  | PlayAgainResult
+  | RoomExpiredMessage
   | GameServerMessage
   | ChatMessage
   | ChatResult
@@ -81,11 +86,12 @@ export function createPlayerJoinedMessage(
     payload: { playerId, ...(chatHistory?.length ? { chatHistory: chatHistory.map(copyChatEntry) } : {}) },
   };
 }
-export function createRoomUpdateMessage(room: Room): LobbyRoomUpdateMessage {
+export function createRoomUpdateMessage(room: Room, revision?: number): LobbyRoomUpdateMessage {
   return {
     protocolVersion: PROTOCOL_VERSION,
     type: "room:update",
     roomId: room.id,
+    ...(revision !== undefined ? { revision } : {}),
     payload: {
       phase: room.phase,
       code: room.code,
@@ -93,6 +99,7 @@ export function createRoomUpdateMessage(room: Room): LobbyRoomUpdateMessage {
       mapId: room.mapId,
       hostPlayerId: room.hostPlayerId,
       deadlineMs: room.deadlineMs,
+      ...(room.lobby ? { lobby: structuredClone(room.lobby) } : {}),
       players: room.players.map((player) => ({
         id: player.id,
         nickname: player.nickname,
@@ -137,6 +144,7 @@ export function isRoomUpdateMessage(
     message.payload;
   if (
     message.type !== "room:update" ||
+    (message.revision !== undefined && !(Number.isSafeInteger(message.revision) && (message.revision as number) >= 0)) ||
     !isRoomId(message.roomId) ||
     (code !== undefined && !isRoomCode(code)) ||
     (visibility !== undefined && !isRoomVisibility(visibility)) ||
@@ -176,6 +184,7 @@ export function isRoomUpdateMessage(
     ids.add(player.id);
     names.add(nicknameKey(player.nickname));
   }
+  if (message.payload.lobby !== undefined && readLobbyPositions(message.payload.lobby, [...ids]) === undefined) return false;
   return (
     hostPlayerId === undefined ||
     (players.length === 0

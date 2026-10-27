@@ -14,6 +14,7 @@ import {
   joinRematch,
   updateLobbyControl,
   LobbyControlError,
+  rematchSourceForPlayer,
 } from "./rooms.js";
 import { validateNickname } from "../shared/nickname.js";
 import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
@@ -39,6 +40,9 @@ import { createChatAllowance } from "./chat.js";
 import type { MatchManager } from "./matches.js";
 import { hasMovementAuthorityClaims, isPlayerMoveMessage } from "../shared/protocol/game.js";
 import { createLobbyControlResult, isLobbyControlMessage, type LobbyControlResult } from "../shared/protocol/lobby-controls.js";
+import { isPlayAgainRequest, type PlayAgainResult } from "../shared/protocol/lifecycle.js";
+import { isLobbyMove } from "../shared/protocol/lobby-movement.js";
+import type { LobbyMovement } from "./lobby-movement.js";
 
 // Approved completed-result retention (CONVENTIONS.md): at most 256 completed
 // records per connection, each expired at exactly 30,000 ms after completion.
@@ -90,12 +94,22 @@ export function send(socket: WebSocket, message: object | string): void {
   }
 }
 
+const publishedRooms = new WeakMap<Room, { content: string; revision: number }>();
+export function roomPublication(room: Room) {
+  const content = JSON.stringify(createRoomUpdateMessage(room));
+  const previous = publishedRooms.get(room);
+  const revision = previous ? previous.revision + (previous.content === content ? 0 : 1) : 0;
+  if (!Number.isSafeInteger(revision)) throw new Error("Room publication revision exhausted");
+  publishedRooms.set(room, { content, revision });
+  return createRoomUpdateMessage(room, revision);
+}
+
 export function broadcastRoom(
   room: Room,
   connections: ReadonlyMap<string, Connection>,
   matches?: MatchManager,
 ): void {
-  const snapshot = createRoomUpdateMessage(room);
+  const snapshot = roomPublication(room);
   for (const player of room.players) {
     const member = connections.get(player.id);
     if (member) send(member.socket, snapshot);
@@ -116,6 +130,10 @@ function requestMeaning(
   if (message.type === "player:move")
     return JSON.stringify([message.type, message.matchId ?? null, message.payload.inputSeq ?? null,
       message.payload.direction ?? null, hasMovementAuthorityClaims(message)]);
+  if (message.type === "lobby:move")
+    return JSON.stringify([message.type, message.roomId ?? null, message.payload.inputSeq ?? null, message.payload.direction ?? null, isLobbyMove(message)]);
+  if (message.type === "room:play-again")
+    return JSON.stringify([message.type, message.roomId ?? null, isPlayAgainRequest(message)]);
   if (message.type === "room:set-map" || message.type === "room:set-visibility")
     return JSON.stringify([message.type, message.roomId ?? null,
       message.type === "room:set-map" ? message.payload.mapId ?? null : message.payload.visibility ?? null,
@@ -139,9 +157,22 @@ export function handleRoomRequests(
   connections: ReadonlyMap<string, Connection>,
   nowMs: () => number = () => performance.now(),
   matches?: MatchManager,
+  lifecycle: {
+    beforeInput?: () => boolean;
+    changed?: () => void;
+    applyDeadlines?: (atMs: number) => void;
+    disconnect?: () => void;
+    lobbyMovement?: LobbyMovement;
+    syncLobby?: (room: Room) => void;
+  } = {},
 ): () => void {
   const { socket, playerId } = connection;
-  const broadcast = (room: Room) => broadcastRoom(room, connections, matches);
+  const broadcast = (room: Room) => { lifecycle.syncLobby?.(room); broadcastRoom(room, connections, matches); };
+  const deadlines = (at: number) => {
+    if (lifecycle.applyDeadlines) lifecycle.applyDeadlines(at);
+    else for (const room of applyRoomDeadlines(at)) broadcast(room);
+  };
+  let disposed = false;
   let greatestRequest = 0;
   const chatAllowance = createChatAllowance();
   // Map order is completion order, so expired and over-limit records are the
@@ -152,7 +183,7 @@ export function handleRoomRequests(
     string,
     {
       meaning: string;
-      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | null;
+      outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | PlayAgainResult | null;
       completedAtMs: number;
     }
   >();
@@ -164,7 +195,7 @@ export function handleRoomRequests(
   };
   const depart = () => {
     const at = nowMs();
-    for (const room of applyRoomDeadlines(at)) broadcast(room);
+    deadlines(at);
     const updated = departPlayer(playerId, at);
     if (updated) broadcast(updated);
     // Input stops at once; the room's remaining members keep playing.
@@ -178,6 +209,7 @@ export function handleRoomRequests(
     // t1 for a clock probe: captured before any parsing work.
     const receivedAtMs = nowMs();
     if (
+      disposed || lifecycle.beforeInput?.() === false ||
       socket.readyState !== WebSocket.OPEN ||
       connections.get(playerId) !== connection
     )
@@ -217,6 +249,8 @@ export function handleRoomRequests(
       "room:set-visibility",
       "chat:send",
       "player:move",
+      "room:play-again",
+      "lobby:move",
     ].includes(message.type);
     const meaning = requestMeaning(message);
     const registeredAt = nowMs();
@@ -237,7 +271,7 @@ export function handleRoomRequests(
               "That request ID was already used for different input. Try again with a new request.",
               requestId,
             );
-        } else if (message.type === "player:move") {
+        } else if (message.type === "player:move" || message.type === "lobby:move") {
           // No response exists for movement, so an unavailable old result is discarded.
         } else
           fail(
@@ -249,7 +283,7 @@ export function handleRoomRequests(
       }
       greatestRequest = counter;
     }
-    const settle = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | null) => {
+    const settle = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | PlayAgainResult | null) => {
       if (!requestId || !supported) return;
       // These requests settle synchronously, so completion time is receipt time.
       completed.set(requestId, { meaning, outcome, completedAtMs: registeredAt });
@@ -259,12 +293,46 @@ export function handleRoomRequests(
         completed.delete(oldest.value);
       }
     };
-    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult) => {
+    const reply = (outcome: PlayerJoinedMessage | SystemErrorMessage | LobbyControlResult | ChatResult | PlayAgainResult) => {
       settle(outcome);
       send(socket, outcome);
     };
     const reject = (code: ErrorCode, detail: string) =>
       reply(createSystemErrorMessage(code, detail, requestId));
+    if (message.type === "lobby:move") {
+      if (!isLobbyMove(message)) { reject("INVALID_MESSAGE", "Send a lobby room, movement sequence and direction without position or identity claims."); return; }
+      deadlines(receivedAtMs);
+      lifecycle.lobbyMovement?.submit(playerId, message, receivedAtMs);
+      settle(null);
+      return;
+    }
+    if (message.type === "room:play-again") {
+      if (!requestId || !isPlayAgainRequest(message)) {
+        reject("INVALID_MESSAGE", "Play again requires the completed room and a request ID, without identity or destination claims.");
+        return;
+      }
+      const at = nowMs();
+      deadlines(at);
+      const oldRoom = getRoomByPlayer(playerId);
+      try {
+        if (rematchSourceForPlayer(playerId) !== message.roomId) throw new Error("Unavailable source");
+        const destination = admitRematch(connection, connections, at);
+        reply({ protocolVersion: 1, type: "request:result", requestId, payload: {
+          status: "accepted", data: { roomId: destination.id, sourceRoomId: message.roomId },
+        } });
+        // Admission acknowledgement carries only the new room's history. Delivery
+        // order lets the client authorize this transfer before accepting its state.
+        send(socket, createPlayerJoinedMessage(playerId, destination.id, requestId, getChatHistory(destination.id)));
+        if (oldRoom && oldRoom.id !== destination.id && getRoom(oldRoom.id)) broadcast(oldRoom);
+        broadcast(destination);
+      } catch (error) {
+        reply({ protocolVersion: 1, type: "request:result", requestId, payload: {
+          status: "rejected", code: "REMATCH_UNAVAILABLE",
+          message: error instanceof AdmissionError ? error.message : "That shared rematch is unavailable. Choose Find a new game to join deliberately.",
+        } });
+      }
+      return;
+    }
     if (message.type === "player:move") {
       if (!requestId) {
         reject("INVALID_MESSAGE", "Movement requires a valid request ID.");
@@ -294,7 +362,7 @@ export function handleRoomRequests(
         rejectChat("INVALID_REQUEST", "Send message text without sender, room, or ordering claims.");
         return;
       }
-      for (const room of applyRoomDeadlines(receivedAtMs)) broadcast(room);
+      deadlines(receivedAtMs);
       const room = getRoomByPlayer(playerId);
       const player = room?.players.find(member => member.id === playerId);
       if (!room || !player) {
@@ -333,7 +401,7 @@ export function handleRoomRequests(
         return;
       }
       const at = nowMs();
-      for (const room of applyRoomDeadlines(at)) broadcast(room);
+      deadlines(at);
       try {
         const room = updateLobbyControl(playerId, message, at);
         reply(createLobbyControlResult(requestId));
@@ -345,7 +413,8 @@ export function handleRoomRequests(
       return;
     }
     if (isPlayerLeaveMessage(message)) {
-      depart();
+      if (lifecycle.disconnect) lifecycle.disconnect();
+      else depart();
       socket.close(1000);
       return;
     }
@@ -372,7 +441,7 @@ export function handleRoomRequests(
       return;
     }
     const receivedAt = nowMs();
-    for (const room of applyRoomDeadlines(receivedAt)) broadcast(room);
+    deadlines(receivedAt);
     try {
       const entry =
         message.type === "room:join"
@@ -401,10 +470,17 @@ export function handleRoomRequests(
       return;
     }
   };
-  socket.on("message", receive);
+  const listener = (data: import("ws").RawData, binary: boolean) => {
+    try { receive(data, binary); }
+    finally { lifecycle.changed?.(); }
+  };
+  socket.on("message", listener);
   return () => {
-    socket.off("message", receive);
+    if (disposed) return;
+    disposed = true;
+    socket.off("message", listener);
     depart();
     completed.clear();
+    lifecycle.changed?.();
   };
 }

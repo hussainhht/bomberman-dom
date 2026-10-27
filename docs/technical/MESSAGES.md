@@ -1,5 +1,12 @@
 # Message contracts and state examples
 
+**2026-10-27 scoped implementation additions:** Additive room revisions/lobby
+positions, `lobby:move`, `room:play-again`, its correlated transfer result and
+`room:expired` are recorded in [the networking handoff](HUSSAIN_NETWORKING.md#scoped-wire-contracts).
+Opt-in full-rule frame/codec contracts and their test-only fixtures are recorded
+there separately. These are user-authorized implementation choices awaiting team
+schema review, not new approvals of this document's Proposed examples.
+
 **Decision status:** Mixed — request outcome responses Approved; connection identity
 assignment, outbound nickname entry, and the lobby-entry/membership and C3 chat messages are
 user-authorized contracts implemented below, not approved schemas; other

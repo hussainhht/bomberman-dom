@@ -58,6 +58,11 @@ type RoomState = {
 // Lifecycle metadata stays server-only and never changes the wire Room shape.
 const rooms = new Map<string, RoomState>();
 const roomCodes = new Map<string, string>();
+const expiryListeners = new Set<(room: Room) => void>();
+export function subscribeRoomExpiry(listener: (room: Room) => void): () => void {
+  expiryListeners.add(listener);
+  return () => { expiryListeners.delete(listener); };
+}
 
 export function createRoom(id: string, options: CreationOptions = {}): Room {
   if (rooms.has(id)) {
@@ -337,6 +342,7 @@ function dropRoom(roomId: string): void {
   state.room.players = [];
   state.room.hostPlayerId = null;
   state.room.deadlineMs = null;
+  delete state.room.lobby;
   roomCodes.delete(state.room.code);
   rooms.delete(roomId);
 }
@@ -350,7 +356,28 @@ export function deleteRoom(roomId: string): void {
   dropRoom(roomId);
 }
 
-export function applyRoomDeadlines(nowMs: number): Room[] {
+export function nextRoomDeadlineMs(): number {
+  let next = Infinity;
+  for (const state of rooms.values()) {
+    if (state.room.deadlineMs !== null) next = Math.min(next, state.room.deadlineMs);
+    if (state.finished) next = Math.min(next, state.finished.deadlineMs);
+    if (state.rematch && !state.rematch.reservationsExpired) next = Math.min(next, state.rematch.deadlineMs);
+  }
+  return next;
+}
+
+export function rematchSourceForPlayer(playerId: string): string | undefined {
+  const current = getRoomByPlayer(playerId);
+  const currentState = current ? rooms.get(current.id) : undefined;
+  if (currentState?.rematch && current?.phase !== "finished") return currentState.rematch.sourceRoomId;
+  for (const state of rooms.values()) {
+    const rematch = state.finished ?? state.rematch;
+    if (rematch?.pendingPlayers.has(playerId)) return rematch.sourceRoomId;
+  }
+  return undefined;
+}
+
+export function applyRoomDeadlines(nowMs: number, onExpired?: (room: Room) => void): Room[] {
   const changed: Room[] = [];
   for (const [roomId, state] of rooms) {
     const { room } = state;
@@ -370,6 +397,7 @@ export function applyRoomDeadlines(nowMs: number): Room[] {
         if (nowMs >= room.deadlineMs!) {
           room.phase = "playing";
           room.deadlineMs = null;
+          delete room.lobby;
         }
       }
     }
@@ -378,7 +406,12 @@ export function applyRoomDeadlines(nowMs: number): Room[] {
       if (rematch && nowMs >= rematch.deadlineMs)
         rematch.reservationsExpired = true;
     }
-    if (state.finished && nowMs >= state.finished.deadlineMs) dropRoom(roomId);
+    if (state.finished && nowMs >= state.finished.deadlineMs) {
+      const expired = structuredClone(room);
+      dropRoom(roomId);
+      onExpired?.(expired);
+      for (const listener of expiryListeners) listener(expired);
+    }
   }
   return changed;
 }
@@ -393,6 +426,7 @@ export function finishRoom(roomId: string, nowMs: number): Room {
   if (state.room.phase !== "playing") throw new Error("Room is not playing");
   state.room.phase = "finished";
   state.room.deadlineMs = null;
+  delete state.room.lobby;
   state.finished = {
     sourceRoomId: roomId,
     sourceCode: state.room.code,

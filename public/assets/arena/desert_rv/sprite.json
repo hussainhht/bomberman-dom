@@ -1,0 +1,44 @@
+{
+  "assetFormatVersion": 1,
+  "mapId": "desert_rv",
+  "status": "placeholder; source sample awaiting shared review",
+  "sourceSample": "assets/source/hussain/map_samples.png",
+  "tiles": {
+    "floor": {
+      "file": null,
+      "expectedFile": "floor.png",
+      "frameWidthPx": 64,
+      "frameHeightPx": 32,
+      "anchorPx": {
+        "x": 32,
+        "y": 16
+      },
+      "placeholderCssClass": "environment-tile desert_rv floor",
+      "status": "placeholder"
+    },
+    "wall": {
+      "file": null,
+      "expectedFile": "wall.png",
+      "frameWidthPx": 64,
+      "frameHeightPx": 64,
+      "anchorPx": {
+        "x": 32,
+        "y": 48
+      },
+      "placeholderCssClass": "environment-tile desert_rv wall",
+      "status": "placeholder"
+    },
+    "block": {
+      "file": null,
+      "expectedFile": "block.png",
+      "frameWidthPx": 64,
+      "frameHeightPx": 64,
+      "anchorPx": {
+        "x": 32,
+        "y": 48
+      },
+      "placeholderCssClass": "environment-tile desert_rv block",
+      "status": "placeholder"
+    }
+  }
+}

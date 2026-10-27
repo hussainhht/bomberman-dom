@@ -7,6 +7,9 @@ import { playersInsideMap, readGameStart, readGameUpdate, type GameCell, type Mo
 import { copyChatEntry, createChatMessage, createChatResult, isChatMessage, isChatResult } from "../../shared/protocol/chat.js";
 import { createLobbyControlResult, isLobbyControlResult } from "../../shared/protocol/lobby-controls.js";
 import type { MapId, RoomVisibility } from "../../shared/constants.js";
+import { isPlayAgainResult, isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
+import { resetAuthoritative, routeAuthoritative } from "./authoritative.js";
+import { readLobbyPositions } from "../../shared/protocol/lobby-movement.js";
 import {
   isPlayerJoinedMessage,
   isRoomUpdateMessage,
@@ -22,6 +25,9 @@ let socket: WebSocket | undefined;
 let playerId: string | undefined;
 let roomId: string | undefined;
 let room: RoomUpdateMessage["payload"] | undefined;
+let revision: number | undefined;
+let expectedTransfer: { roomId: string; requestId: string } | undefined;
+let lastAdmissionCounter = 0;
 let requests: ReturnType<typeof createRequestSender> | undefined;
 // Current match context for this socket: the only match whose updates are applied.
 // Plain data kept outside Rel3c state; replaced or dropped with the room/socket.
@@ -120,6 +126,10 @@ export function sendMovement(direction: MoveDirection): MoveSendResult {
   if (!match) return { ok: false, reason: "not_in_match" };
   return requests?.move(match.id, direction) ?? { ok: false, reason: "not_connected" };
 }
+export function sendLobbyMovement(direction: MoveDirection): MoveSendResult {
+  if (!roomId || !room || (room.phase !== "waiting" && room.phase !== "countdown")) return { ok: false, reason: "not_in_lobby" };
+  return requests?.lobbyMove(roomId, direction) ?? { ok: false, reason: "not_connected" };
+}
 export function getMatchId(): string | undefined {
   return match?.id;
 }
@@ -127,6 +137,12 @@ export function getMatchId(): string | undefined {
 export function sendChat(text: string): ChatSendResult {
   if (!roomId) return { ok: false, reason: "not_in_room" };
   return requests?.chat(text, roomId) ?? { ok: false, reason: "not_connected" };
+}
+
+// Results/replay UI supplies its retained completed room. One pending request,
+// one shared socket, no automatic retries or speculative screen transition.
+export function sendPlayAgain(sourceRoomId: string) {
+  return requests?.playAgain(sourceRoomId) ?? { ok: false as const, reason: "not_connected" as const };
 }
 
 const log = import.meta.env?.DEV
@@ -172,6 +188,7 @@ export function connect(): void {
       return;
     }
     const message = parsed.message;
+    if (message.type.startsWith("game:")) routeAuthoritative(message, { roomId, playerId });
     if (isClockPongMessage(message)) {
       sync.receive(
         message.requestId,
@@ -189,15 +206,46 @@ export function connect(): void {
       return;
     }
     let accepted: RoomServerMessage;
-    if (isPlayerJoinedMessage(message)) {
+    if (isPlayAgainResult(message)) {
+      const source = sender.settleRematch(message.requestId);
+      if (source === undefined) return;
+      const p = message.payload;
+      if (p.status === "accepted") {
+        if (source !== p.data.sourceRoomId || (roomId !== undefined && roomId !== source)) return;
+        expectedTransfer = { roomId: p.data.roomId, requestId: message.requestId };
+      }
+      accepted = { protocolVersion: 1, type: "request:result", requestId: message.requestId,
+        payload: p.status === "accepted" ? { status: "accepted", data: { roomId: p.data.roomId, sourceRoomId: p.data.sourceRoomId } }
+          : { status: "rejected", code: "REMATCH_UNAVAILABLE", message: p.message } };
+    } else if (isRoomExpiredMessage(message)) {
+      if (message.roomId !== roomId) return;
+      roomId = undefined;
+      room = undefined;
+      revision = undefined;
+      match = undefined;
+      sender.resetRoom();
+      accepted = { protocolVersion: 1, type: "room:expired", roomId: message.roomId, payload: { reason: "finished_timeout" } };
+    } else if (isPlayerJoinedMessage(message)) {
+      const admissionCounter = Number(message.requestId.slice(4));
+      if (admissionCounter <= lastAdmissionCounter) return;
+      const transfer = expectedTransfer?.roomId === message.roomId && expectedTransfer.requestId === message.requestId;
       if (
         message.payload.playerId !== playerId ||
-        (roomId !== undefined && message.roomId !== roomId)
+        (roomId !== undefined && message.roomId !== roomId && !transfer)
       )
         return;
       // A repeated admission acknowledgement must never replay stale history.
       if (roomId === message.roomId) return;
+      if (transfer) {
+        sender.resetRoom();
+        expectedTransfer = undefined;
+        match = undefined;
+        room = undefined;
+        resetAuthoritative();
+      }
       roomId = message.roomId;
+      lastAdmissionCounter = admissionCounter;
+      revision = undefined;
       log(`roomId = ${roomId}`);
       accepted = {
         protocolVersion: 1, type: "player:joined", requestId: message.requestId, roomId,
@@ -209,7 +257,10 @@ export function connect(): void {
         !message.payload.players.some((player) => player.id === playerId)
       )
         return;
+      if (revision !== undefined && (message.revision === undefined || message.revision <= revision)) return;
+      revision = message.revision;
       const payload = message.payload;
+      if (payload.phase === "finished") match = undefined;
       room = {
         phase: payload.phase,
         players: payload.players.map(player => ({ id: player.id, nickname: player.nickname })),
@@ -218,9 +269,11 @@ export function connect(): void {
         ...(payload.mapId !== undefined ? { mapId: payload.mapId } : {}),
         ...(payload.hostPlayerId !== undefined ? { hostPlayerId: payload.hostPlayerId } : {}),
         ...(payload.deadlineMs !== undefined ? { deadlineMs: payload.deadlineMs } : {}),
+        ...(payload.lobby !== undefined ? { lobby: readLobbyPositions(payload.lobby, payload.players.map(player => player.id))! } : {}),
       };
       log(`room:update = ${JSON.stringify(room)}`);
-      accepted = { protocolVersion: 1, type: "room:update", roomId: message.roomId, payload: structuredClone(room) };
+      accepted = { protocolVersion: 1, type: "room:update", roomId: message.roomId,
+        ...(revision !== undefined ? { revision } : {}), payload: structuredClone(room) };
     } else if (message.type === "game:start") {
       // One start per room on this socket; a repeat or foreign room is stale context.
       const start = readGameStart(message);
@@ -265,6 +318,7 @@ export function connect(): void {
       if (message.requestId !== null) {
         sender.settleControl(message.requestId, roomId);
         sender.settleChat(message.requestId, roomId);
+        sender.settleRematch(message.requestId);
       }
       log(message.payload.message);
       accepted = message;
@@ -285,6 +339,10 @@ export function connect(): void {
       roomId = undefined;
       match = undefined;
       room = undefined;
+      revision = undefined;
+      expectedTransfer = undefined;
+      lastAdmissionCounter = 0;
+      resetAuthoritative();
       requests = undefined;
       for (const listener of closeListeners) listener();
     }
@@ -312,6 +370,10 @@ export function disconnect(): void {
   roomId = undefined;
   match = undefined;
   room = undefined;
+  revision = undefined;
+  expectedTransfer = undefined;
+  lastAdmissionCounter = 0;
+  resetAuthoritative();
   requests = undefined;
   // The owner is retiring this session: no handler may run for it after this point.
   detachSocket?.();

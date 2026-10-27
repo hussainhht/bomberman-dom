@@ -1,6 +1,14 @@
 # Lobby discovery and codes
 
 **Updated:** 2026-10-16.
+
+**2026-10-27 implementation update:** Server-owned provisional walking,
+Rel3c DOM Los Pollos/RV presentation, manual-loss handling, room revisions and
+deadline wakeups are now implemented with automated/real-socket checks.
+The user authorized configurable provisional geometry/layout, not new team
+approvals. See [the current handoff](../technical/HUSSAIN_NETWORKING.md).
+Final character/art integration and real-browser qualification remain pending;
+older “Not started” labels below describe the original decision records.
 **Decision status:** Mixed — Approved entry/visibility direction by Bader on
 2026-10-10, including codes-only joining, six-letter format, and new rematch codes;
 Approved host/visibility controls, host map-choice authority, Los Pollos Hermanos

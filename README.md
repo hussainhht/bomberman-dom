@@ -3,7 +3,7 @@
 A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
-The game is not implemented yet. A minimal Rel3c browser shell, standalone
+The full game is not implemented yet. A Rel3c browser shell, standalone
 common-contract helpers, and a Node HTTP/WebSocket server with a Vite proxy and
 in-memory room management exist. The running server attaches the WebSocket
 factory at `/ws` and the browser opens one connection, receives its
@@ -12,12 +12,20 @@ joining a public/private lobby by its six-letter code. The basic waiting view sh
 the authoritative code, visibility, Host, roster/count and phase. Server admission
 processes provisional wait/countdown deadlines. Room chat now has an authoritative
 message list, Send/Enter input, bounded joining history, validation and rate limits;
-see the [C3 checks](docs/technical/CHAT_CHECKS.md). Gameplay, the full lobby scene,
-and artwork remain pending. The waiting page includes the numeric countdown,
+see the [C3 checks](docs/technical/CHAT_CHECKS.md). Full gameplay and final
+artwork remain pending. The waiting page includes the numeric countdown,
 Host label/transfer, and host-only map/visibility controls. The lobby message
 shapes are user-authorized stand-ins, not Approved schemas (see the
 [message record](docs/technical/MESSAGES.md)). Decision approval does not mean
 implementation or verification.
+
+Hussain's 2026-10-27 work adds heartbeat detection, deadline-based room wakeups,
+room revisions, wire rematch/expiry handling, manual recovery and a DOM Los
+Pollos/RV scene with provisional server-owned walking and labelled AI art samples.
+The shipped match remains movement-only: bombs/lives/outcomes await Qasim's
+engine, while Bader owns final arena/results/replay integration. See the
+[networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
+[implementation report](HUSSAIN_IMPLEMENTATION_REPORT.md) for exact status/checks.
 
 TypeScript with strict checking is now the Approved language for application
 code, shared contracts, and tests. Existing source and startup have been migrated;
@@ -43,12 +51,11 @@ Read [AGENTS.md](AGENTS.md) for development instructions and the
 ## Run the frontend shell
 
 Use Git, Node.js from [.nvmrc](.nvmrc), and the npm version recorded in
-[package.json](package.json). With nvm installed:
+[package.json](package.json). With Node 24.21.0 and npm 11.16.0 active, use PowerShell:
 
-```sh
-nvm install
-nvm use
-npm install --global npm@11.16.0
+```powershell
+node --version
+npm --version
 npm ci
 ```
 
@@ -57,8 +64,9 @@ Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show
 controlled nickname/code inputs, Quick play, Create lobby, Join by code, and
 feedback. Source edits reload through Vite; replaced app instances are disposed
 before remounting. Vite proxies `/ws` to the Node backend on port 3000. The
-backend exposes `GET /health`. Stop both processes with Ctrl+C. Only lobby
-admission, host map/visibility controls, room chat and Leave are dispatched; gameplay events are not.
+backend exposes `GET /health`. Stop both processes with Ctrl+C. The dispatcher
+handles lobby admission/walking, host controls, chat, movement, rematch and Leave;
+full gameplay requests still need Qasim's engine.
 
 ```sh
 npm run check
@@ -78,9 +86,12 @@ All three ports fail if occupied. Vite accepts `--port` overrides. No environmen
 file is loaded or needed. To change the backend port, set `SERVER_PORT` on both
 development commands, for example:
 
-```sh
-SERVER_PORT=3001 npm run dev:server
-SERVER_PORT=3001 npm run dev
+```powershell
+$env:SERVER_PORT = "3001"
+npm run dev:server
+# Set the same SERVER_PORT in the frontend terminal, then:
+$env:SERVER_PORT = "3001"
+npm run dev
 ```
 
 `SERVER_HOST` controls the backend bind address (default `127.0.0.1`); `SERVER_PORT`
@@ -131,10 +142,11 @@ and phase. Leave closes the session;
 **Connect** explicitly opens a fresh connection while preserving drafts. No
 automatic reconnect is added. Initial/transfer Host and due admission deadlines
 are server-owned. Countdown expiry closes admission and marks the room playing;
-the browser explains that gameplay is still pending. The basic waiting view shows
+the browser displays the existing movement integration board. The waiting view shows
 the synchronized numeric countdown and server-accepted destination/visibility;
-the current Host's controls follow the server phase. The full Los Pollos scene
-remains pending.
+the current Host's controls follow the server phase. The Los Pollos/RV scene uses
+provisional walking/layout and labelled artwork samples; final sprites, scene
+review and current browser qualification remain pending.
 
 Exact [lobby messages](docs/technical/MESSAGES.md#implemented-lobby-entry-paths),
 [implementation/check evidence](docs/technical/LOBBY_ADMISSION_CHECKS.md), and

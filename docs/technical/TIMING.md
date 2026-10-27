@@ -1,5 +1,13 @@
 # Clocks, input delivery, and server scheduling
 
+**2026-10-27 implementation update:** Approved heartbeat/detection and precise
+session-deadline wakeups are implemented and exercised with supplied-time and
+real-socket fixtures. See [the current networking handoff](HUSSAIN_NETWORKING.md)
+and [report](../../HUSSAIN_IMPLEMENTATION_REPORT.md). This does not qualify
+cross-machine timing or change the Provisional lobby policy. Older pending
+labels in the decision sections are historical; full-rule/browser/load checks
+still remain.
+
 **Decision status:** Approved timing/input-ordering and browser clock-alignment policies below. Exact schemas, transport budgets, and capacity limits remain Open.
 **Implementation status:** Movement-only delivery, ordering, stepping and catch-up are
 implemented for C5 and checked with supplied time and two real browsers (see

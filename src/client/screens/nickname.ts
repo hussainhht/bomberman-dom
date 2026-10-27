@@ -20,6 +20,8 @@ import { hasNicknameText } from "../../shared/protocol/join.js";
 import { isLobbyRoomUpdateMessage } from "../../shared/protocol/room.js";
 import type { Room } from "../../shared/types.js";
 import { createCountdownTicker } from "../countdown.js";
+import { createLobbyScene } from "./lobby-scene.js";
+import { normalizeRoomCode } from "../../shared/room-code.js";
 import type { ChatSendResult, JoinSendFailure, JoinSendResult } from "../network/requests.js";
 import type { MoveDirection } from "../../shared/protocol/game.js";
 import {
@@ -51,6 +53,8 @@ export type NicknameState = {
   // Display-only whole seconds, derived from the server's countdown deadline and the
   // estimated server clock; null while synchronizing. Never an authority.
   countdownSeconds: number | null;
+  sceneTimeMs: number | null;
+  roomAvailable: boolean;
   // Transient label for the Copy code button; the clipboard itself stays outside state.
   copyStatus: "idle" | "copied";
   // Local chat/UI state, separate from future recorded match state.
@@ -156,10 +160,31 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
   showCountdown: action(isCountdownSeconds, (draft, seconds) => {
     if (draft.countdownSeconds !== seconds) draft.countdownSeconds = seconds;
   }),
+  showSceneTime: action((value: unknown): value is number | null => value === null ||
+    (typeof value === "number" && Number.isFinite(value) && value >= 0), (draft, time) => {
+    draft.sceneTimeMs = time === null ? null : Math.max(time, draft.sceneTimeMs ?? 0);
+  }),
+  expireRoom: action(isString, (draft, roomId) => {
+    if (draft.room?.id !== roomId) return;
+    draft.roomAvailable = false;
+    draft.match = null;
+    draft.chat.pending = null;
+    draft.chat.focused = false;
+    draft.feedback = "This finished room expired. Your connection is available for a new game.";
+  }),
+  loseConnection: action(isString, (draft, feedback) => {
+    draft.roomAvailable = false;
+    draft.match = null;
+    draft.chat.pending = null;
+    draft.chat.focused = false;
+    draft.feedback = feedback;
+  }),
   setCopyStatus: action(isCopyStatus, (draft, status) => {
     if (draft.copyStatus !== status) draft.copyStatus = status;
   }),
   showRoom: action(isRoom, (draft, room) => {
+    if (draft.room?.id !== room.id) draft.match = null;
+    if (room.phase === "finished") draft.match = null;
     if (draft.chat.roomId !== room.id) {
       draft.chat = { ...createChatState(draft.chat.draft), roomId: room.id };
       draft.match = null;
@@ -170,6 +195,8 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
       draft.room?.deadlineMs !== room.deadlineMs
     )
       draft.countdownSeconds = null;
+    if (draft.room?.deadlineMs !== room.deadlineMs || room.phase !== "countdown") draft.sceneTimeMs = null;
+    draft.roomAvailable = true;
     draft.room = {
       id: room.id,
       code: room.code,
@@ -182,6 +209,7 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
         id: player.id,
         nickname: player.nickname,
       })),
+      ...(room.lobby ? { lobby: structuredClone(room.lobby) } : {}),
     };
     draft.feedback = "";
   }),
@@ -195,16 +223,19 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
     applyMatchUpdate(draft.match, update);
   }),
   exitRoom: action(isString, (draft, feedback) => {
+    if (draft.room && normalizeRoomCode(draft.codeDraft) !== draft.room.code) draft.codeDraft = draft.room.code;
     draft.chat = createChatState(draft.chat.draft);
     draft.match = null;
     draft.room = null;
     draft.localPlayerId = null;
     draft.countdownSeconds = null;
+    draft.sceneTimeMs = null;
+    draft.roomAvailable = false;
     draft.copyStatus = "idle";
     draft.feedback = feedback;
   }),
 });
-const schema = createActionSchema<NicknameState>({ version: "nickname/5" })(
+const schema = createActionSchema<NicknameState>({ version: "nickname/6" })(
   defineActions,
 );
 
@@ -238,6 +269,7 @@ type EntryEffects = {
   clearGameplayInput?: () => void;
   // Sends one movement intention (direction only) for the current match.
   sendMovement?: (direction: MoveDirection) => unknown;
+  sendLobbyMovement?: (direction: MoveDirection) => unknown;
   // Lets the movement panel register itself as the owner clearGameplayInput resets.
   registerGameplayInput?: (owner: { reset(): void }) => () => void;
 };
@@ -258,6 +290,8 @@ export function createNicknameScreen(
       room: null,
       localPlayerId: null,
       countdownSeconds: null,
+      sceneTimeMs: null,
+      roomAvailable: false,
       copyStatus: "idle",
       chat: createChatState(),
       match: null,
@@ -266,7 +300,7 @@ export function createNicknameScreen(
     view: (context) =>
       element(
         "main",
-        { class: "nickname-screen" },
+        { class: { "nickname-screen": true, "has-room": context.derive(state => state.room !== null) } },
         element("h1", "Bombing Bad"),
         context.when(
           context.derive((state) => state.room === null),
@@ -365,7 +399,7 @@ export function createNicknameScreen(
             let composing = false;
             let cancelReturnFocus: (() => void) | undefined;
             const sendChat = () => {
-              if (composing || lobby.state.chat.pending || !effects?.sendChat) return;
+              if (composing || !lobby.state.roomAvailable || lobby.state.chat.pending || !effects?.sendChat) return;
               const text = lobby.state.chat.draft;
               const validated = validateChatText(text);
               if (!validated.ok) {
@@ -381,7 +415,7 @@ export function createNicknameScreen(
                   : failures[result.reason as JoinSendFailure],
               );
             };
-            const isHost = (state: DeepReadonly<NicknameState>) => state.localPlayerId !== null &&
+            const isHost = (state: DeepReadonly<NicknameState>) => state.roomAvailable && state.localPlayerId !== null &&
               state.room?.hostPlayerId === state.localPlayerId;
             const canChooseMap = (state: DeepReadonly<NicknameState>) => isHost(state) && state.room?.phase === "waiting";
             const canChangeVisibility = (state: DeepReadonly<NicknameState>) => isHost(state) &&
@@ -427,6 +461,14 @@ export function createNicknameScreen(
               "section",
               { class: "waiting-lobby", "aria-label": "Waiting lobby", tabindex: -1 },
               element("h2", "Waiting for players"),
+              lobby.when(lobby.derive(state => state.roomAvailable && (state.room!.phase === "waiting" || state.room!.phase === "countdown")), scene =>
+                createLobbyScene(scene, {
+                  serverTimeMs: () => effects?.serverTimeMs?.() ?? null,
+                  publishTime: time => scene.actions.showSceneTime(time),
+                  clearInput: () => effects?.clearGameplayInput?.(),
+                  ...(effects?.sendLobbyMovement ? { sendMovement: effects.sendLobbyMovement } : {}),
+                  ...(effects?.registerGameplayInput ? { registerInput: effects.registerGameplayInput } : {}),
+                })),
               element(
                 "div",
                 { class: "lobby-code-panel" },
@@ -510,7 +552,7 @@ export function createNicknameScreen(
               // playing, leaving the page, and disposal, so ticks never overlap.
               lobby.keyed(
                 lobby.derive((state) =>
-                  state.room!.phase === "countdown" &&
+                  state.roomAvailable && state.room!.phase === "countdown" &&
                   state.room!.deadlineMs !== null
                     ? [state.room!.deadlineMs]
                     : [],
@@ -652,7 +694,7 @@ export function createNicknameScreen(
                     "aria-describedby": "chat-feedback",
                     onText: text => { composing = text.isComposing; lobby.actions.editChat(text.value); },
                   }),
-                  button({ id: "chat-send", type: "submit", disabled: lobby.derive(state => !effects?.sendChat || state.chat.pending !== null || !validateChatText(state.chat.draft).ok) }, "Send"),
+                  button({ id: "chat-send", type: "submit", disabled: lobby.derive(state => !state.roomAvailable || !effects?.sendChat || state.chat.pending !== null || !validateChatText(state.chat.draft).ok) }, "Send"),
                 ),
                 p({ id: "chat-feedback", role: "status" }, lobby.bind.chat.feedback),
               ),
@@ -670,6 +712,10 @@ export function createNicknameScreen(
                     "Leave lobby",
                   )
                 : null,
+              effects ? lobby.when(lobby.derive(state => !state.roomAvailable), recovery => button({ type: "button", onClick: () => {
+                effects.leave();
+                recovery.actions.exitRoom("Your nickname and last room code have been kept. Use Connect, then join explicitly.");
+              } }, "Back to join")) : null,
             );
           },
         ),

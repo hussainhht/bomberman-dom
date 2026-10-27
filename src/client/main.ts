@@ -10,6 +10,7 @@ import {
   sendVisibility,
   sendChat,
   sendMovement,
+  sendLobbyMovement,
   subscribeConnectionClose,
   subscribeRoomMessages,
 } from "./network/connection.js";
@@ -27,6 +28,7 @@ export const app = createApp(createNicknameScreen(sendJoin, {
   // Movement is owned by the match panel's scope; the socket stays in the session
   // module and these callbacks carry only a direction (or a reset request).
   sendMovement, registerGameplayInput, clearGameplayInput,
+  sendLobbyMovement,
 }));
 app.mount();
 const unsubscribe = subscribeRoomMessages((message) => {
@@ -39,6 +41,7 @@ const unsubscribe = subscribeRoomMessages((message) => {
     else app.actions.showFeedback(message.payload.status === "rejected" ? message.payload.message : "Lobby option accepted.");
   }
   if (message.type === "chat:message") app.actions.receiveChat(message);
+  if (message.type === "room:expired") { clearGameplayInput(); app.actions.expireRoom(message.roomId); }
   if (message.type === "game:start") app.actions.startMatch(message);
   if (message.type === "game:update") app.actions.updateMatch(message);
   if (message.type === "player:joined") {
@@ -50,7 +53,10 @@ const unsubscribe = subscribeRoomMessages((message) => {
     app.actions.showRoom({ id: message.roomId, ...message.payload });
 });
 const unsubscribeClose = subscribeConnectionClose(() => {
-  app.actions.exitRoom("Connection closed. Your inputs have been kept. Use Connect to join again.");
+  clearGameplayInput();
+  app.actions.loseConnection(app.state.room
+    ? "Connection lost. Your inputs have been kept. Use Back to join, then Connect to join again."
+    : "Connection failed. Your inputs have been kept. Use Connect to try again.");
 });
 connect();
 

@@ -1,5 +1,13 @@
 # Two-week task plan
 
+**2026-10-27 Hussain implementation update:** C1–C11 have a current per-task
+implementation/verification record in the [completion report](../../HUSSAIN_IMPLEMENTATION_REPORT.md).
+Independent heartbeat, room timing/order, recovery, rematch networking and
+provisional lobby walking/scene work are implemented; full-rule adapters use
+labelled fixtures and art remains samples/placeholders. Production gameplay,
+team review, evaluator clarification and browser/cross-machine/performance gates
+remain open. This records no new delivery date, approval or Done milestone.
+
 **Decision status:** Mixed — Approved product/asset choices and coding ownership,
 Provisional lobby timing, and Proposed/Open dates and remaining details.
 **Implementation status:** Common helpers, minimal frontend, Node startup, built

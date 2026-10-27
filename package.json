@@ -16,7 +16,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "tsc -p tsconfig.client.json && tsc -p tsconfig.client-tests.json && tsc -p tsconfig.server.json",
-    "test": "tsx --test \"tests/**/*.test.ts\""
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "test:browser": "tsx tests/browser/multiplayer.ts"
   },
   "repository": {
     "type": "git",
