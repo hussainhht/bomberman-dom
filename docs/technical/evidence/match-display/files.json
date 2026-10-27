@@ -1,0 +1,236 @@
+[
+  {
+    "path": "README.md",
+    "kind": "modified",
+    "bytes": 6934,
+    "sha256": "85545a95e91aaa8422e13784c297a4e99095d4b7c5ffdec40a8fa1451372c1ae"
+  },
+  {
+    "path": "docs/README.md",
+    "kind": "modified",
+    "bytes": 14437,
+    "sha256": "2f188f4186b9c153115b8926d234c6ca9be27ac70dca9977ac3a0a49c63a7c58"
+  },
+  {
+    "path": "src/client/arena/state.ts",
+    "kind": "modified",
+    "bytes": 7605,
+    "sha256": "3472610832022035017c590a0caebeacbf574154c064320b5d8d6bf580fc414e"
+  },
+  {
+    "path": "src/client/arena/screen.ts",
+    "kind": "modified",
+    "bytes": 13494,
+    "sha256": "c39cfd8879e8728f1d21842e7c4c310f4b6e7887cefeccb9d28e11f91608f615"
+  },
+  {
+    "path": "src/client/arena/arena.css",
+    "kind": "modified",
+    "bytes": 15583,
+    "sha256": "7577bf14c0930a2e927508c684da9335ddefc98cb5d3fc74c828c9496c40f279"
+  },
+  {
+    "path": "src/client/arena/match-fixture.ts",
+    "kind": "new",
+    "bytes": 4116,
+    "sha256": "87061246049ba161ec15794c170f20f13cf48abbb0120bdf60e857f2a8823c02"
+  },
+  {
+    "path": "src/client/arena/match-tools.ts",
+    "kind": "new",
+    "bytes": 2602,
+    "sha256": "6f3a3cc14394a2d592a3e6f9a3760c7e2ab2fcb42ecaabdda85276f78296b87f"
+  },
+  {
+    "path": "tests/client/match-display.test.ts",
+    "kind": "new",
+    "bytes": 7792,
+    "sha256": "5fc4d14e8f52752ac76000ab75de4d4fd6ff2811367b69127099258c11484e3e"
+  },
+  {
+    "path": "docs/technical/MATCH_DISPLAY.md",
+    "kind": "new",
+    "bytes": 13011,
+    "sha256": "f6fac2c862cc6ca4eeeb6e8c04f0380e324befa3aee3aca1e5d5ef03fef78fcd"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/browser.mjs",
+    "kind": "new evidence",
+    "bytes": 11709,
+    "sha256": "b9b4234b2f2437c7edfb4b92a047ed333af02ce60412ff5c94f0199c4470df42"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/build.txt",
+    "kind": "new evidence",
+    "bytes": 799,
+    "sha256": "6a85168c1073ccbaf5a7f4db52b10f1f98843001347f1483b1326dbbbbbc20d1"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/check-page.js",
+    "kind": "new evidence",
+    "bytes": 4068,
+    "sha256": "0630e8b003374cc8d0b9e5cca62462db4ef54957054c2ed756255d5579025660"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-1024-four-crowd-winner.png",
+    "kind": "new evidence",
+    "bytes": 125040,
+    "sha256": "b9c70e1c588eb0410ce8fc3aab80b6d1bc80eda0a1b375088bdc54157e3ab04b"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-1280-two-corners-zero.png",
+    "kind": "new evidence",
+    "bytes": 128642,
+    "sha256": "0d498c129aa5fbac152e83b48800af026c9f665c3995a6915686267aee9a98ce"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-1920-four-crowd-time-draw.png",
+    "kind": "new evidence",
+    "bytes": 231971,
+    "sha256": "04f707cf2ad09a38e7d44b229a6959de80b87aa7977414b4d471faa1e206a44e"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-fallback-minimum.png",
+    "kind": "new evidence",
+    "bytes": 125072,
+    "sha256": "d4387877a83e77ca911dc183635b8c408579c53e7d9084534e79ec9672ae8110"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-fallback.json",
+    "kind": "new evidence",
+    "bytes": 20609,
+    "sha256": "8e98f1023debd4a695271c3223fba6590837525cdb99074a57a0212495b1746f"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-fallback.txt",
+    "kind": "new evidence",
+    "bytes": 62,
+    "sha256": "3628dc96b22258194ca8590b57d77e33e63457ff5dcadfaf7470bb8442299c74"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-lifecycle.txt",
+    "kind": "new evidence",
+    "bytes": 768,
+    "sha256": "29d291bd8e7999783a59e233d98dfe88a7bf5b921e192ebd3d932ebc7bc83b84"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome-results.json",
+    "kind": "new evidence",
+    "bytes": 108081,
+    "sha256": "7a08467bfeb7a32a5dd5afbc003f9843115e462b47606941e8eefdf32104e3d3"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/chrome.txt",
+    "kind": "new evidence",
+    "bytes": 662,
+    "sha256": "58d1cfb9f169e81d247059e9cffb285793fd120959917d60c2b2b1c46bb6b433"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/fallback-server.py",
+    "kind": "new evidence",
+    "bytes": 571,
+    "sha256": "14b383fadbe958c4bee3375cdd21a07ec89c38ee7e6c1ed8fc13c63c80eb8112"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/fallback.mjs",
+    "kind": "new evidence",
+    "bytes": 4570,
+    "sha256": "b81fa7f1ce226e2c880cca6808f39fb4746120ea8829024d1c1693e129ec09d3"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-1024-four-crowd-winner.png",
+    "kind": "new evidence",
+    "bytes": 166199,
+    "sha256": "fbfedf9566e67447215f48c6eed30420c401896de6d6b45a6674f59322d38ac9"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-1024-four-crowd-zero.png",
+    "kind": "new evidence",
+    "bytes": 156350,
+    "sha256": "b01b0d5a8904c2d1bcae13147b1018442fb427fa2c2eb0fe74d34b4a79d92fea"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-fallback-minimum.png",
+    "kind": "new evidence",
+    "bytes": 166176,
+    "sha256": "3d7dc74f0fa5caa1799c27b3999c6f1b6bad701a903af9559c3841f1f8869182"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-fallback.json",
+    "kind": "new evidence",
+    "bytes": 20601,
+    "sha256": "d316f76310476ae9c774f0ebeef6d3fbf287b7848e8b79ca88d4ccfe0a2421c8"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-fallback.py",
+    "kind": "new evidence",
+    "bytes": 4461,
+    "sha256": "194d767d156c1bc89bf8f8a0e28cbfe5693b1c1772ca42ab4dfeb7a539027bbe"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-fallback.txt",
+    "kind": "new evidence",
+    "bytes": 46,
+    "sha256": "5c89476914be3c430166e936aeedca6c232d23bd1107d85383e66be9ef407156"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-lifecycle.py",
+    "kind": "new evidence",
+    "bytes": 3454,
+    "sha256": "d8eae96b803e775b8d19fe7809f9926d63cdc223e35cef33d391aedc22fd6f85"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-lifecycle.txt",
+    "kind": "new evidence",
+    "bytes": 656,
+    "sha256": "82bd825860c2ddf68e9cad3cb2bfb7f7ba86bf708a9fe55855be04fe8836c702"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox-results.json",
+    "kind": "new evidence",
+    "bytes": 86064,
+    "sha256": "53b756c6678c0ad8265d2714fd627a7e6fba6b8e22080d3d2b779bb9cc0ee0ee"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox.py",
+    "kind": "new evidence",
+    "bytes": 11051,
+    "sha256": "f5a7e6961cc746d921af6c7b3a292a2f476a318d4b2fef122588dec6fc7a3d94"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/firefox.txt",
+    "kind": "new evidence",
+    "bytes": 661,
+    "sha256": "836882abf788a0867fe06c7d00b48b258fbf0dcf266e378de0cabf84f6744c78"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/focused.txt",
+    "kind": "new evidence",
+    "bytes": 6573,
+    "sha256": "37930178643ddfb27c1ab64fa41affb19343984a2cb69139d57f73e27b294162"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/full.txt",
+    "kind": "new evidence",
+    "bytes": 10606,
+    "sha256": "3401bdd1222cc01b8c85a6c383c45339751e81d64b271e5951ebfc685106726f"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/lifecycle.mjs",
+    "kind": "new evidence",
+    "bytes": 3414,
+    "sha256": "8831b63d4a1c37ecbd84db77bb46477625e17061510a29fed47b504f6067d2ef"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/preservation.json",
+    "kind": "new evidence",
+    "bytes": 151862,
+    "sha256": "d1974d80f1679f37af4ab71b1c36e047b6cad77975371be33c53657ce2cbd5ea"
+  },
+  {
+    "path": "docs/technical/evidence/match-display/types.txt",
+    "kind": "new evidence",
+    "bytes": 103,
+    "sha256": "04eb6fddda86dde0c90c84d634f425947ee5c452cdec4f31c25095e2ee2ab4ed"
+  }
+]

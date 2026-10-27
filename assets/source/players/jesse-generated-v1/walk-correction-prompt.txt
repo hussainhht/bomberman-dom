@@ -1,0 +1,13 @@
+Use case: precise-object-edit
+Edit target: the attached transparent 7-column by 4-row Jesse Pinkman sprite atlas. Keep the same exact character identity, clothing, red hoodie, charcoal beanie, blue jeans, face, shading, drawing style, 4 diagonal directions, 28-figure grid and transparent background. Keep column 1 as standing idle. No new accessories.
+Fix only the six WALKING POSES in columns 2-7 of every row. The current sheet repeats a leading leg/arm posture and reads as scuffing. Replace those with SIX anatomically distinct sequential phases with OPPOSITE lead legs halfway around the cycle.
+For EACH of the four direction rows:
+Column 2 = LEFT leg forward, RIGHT leg behind, RIGHT arm forward, LEFT arm behind; long but restrained contact stride.
+Column 3 = LEFT foot planted below/front of hips, LEFT knee slightly bends, RIGHT foot trails off ground behind with heel raised, RIGHT arm begins returning to side.
+Column 4 = LEFT leg now under/behind hips, RIGHT knee/foot passing forward immediately under pelvis, narrow silhouette, both arms near torso.
+Column 5 = RIGHT leg forward, LEFT leg behind, LEFT arm forward, RIGHT arm behind. This MUST visibly reverse column 2's leg and arm positions, keeping the head and body unchanged.
+Column 6 = RIGHT foot planted below/front of hips, RIGHT knee slightly bends, LEFT foot trailing with heel raised, LEFT arm begins returning.
+Column 7 = RIGHT leg now under/behind hips, LEFT knee/foot passing forward under pelvis, narrow silhouette, both arms near torso.
+Six frames must clearly alternate LEFT and RIGHT leading legs and have contact, compression and passing phases for both legs; not six variations of the same stride. All walk poses should have mild relaxed natural adult walk, no run or high-knee march, no hopping.
+Do not mirror poses to fabricate the opposite facing. Row 1 northeast back-right, row 2 southeast front-right, row 3 southwest front-left, row 4 northwest back-left. Elevated orthographic 2:1 isometric camera unchanged. Maintain consistent crown and head center; slight natural hip bob only. Feet ground point consistent, generous transparent gutters, every full body visible.
+Genuine transparent alpha; no fake checkerboard, no shadows, no labels.

@@ -1,7 +1,7 @@
 # Two-week task plan
 
 **2026-10-27 Hussain implementation update:** C1–C11 have a current per-task
-implementation/verification record in the [completion report](../../HUSSAIN_IMPLEMENTATION_REPORT.md).
+implementation/verification record in the completion report (removed; see HUSSAIN_NETWORKING.md).
 Independent heartbeat, room timing/order, recovery, rematch networking and
 provisional lobby walking/scene work are implemented; full-rule adapters use
 labelled fixtures and art remains samples/placeholders. Production gameplay,
@@ -172,8 +172,9 @@ coordinated ownership of root setup files. Final game rules/artwork are not need
   consumers/tests/configuration. Lock the checker/declaration dependencies, enable
   strict checking, and add a verified type-check command alongside startup/tests/build.
   Each area's existing reviewers check its conversion; use the source decision's
-  clean-checkout, Node 24, and Chrome/Firefox acceptance conditions. Migration is
-  Not started and does not approve remaining Proposed message fields.
+  clean-checkout, Node 24, and Chrome/Firefox acceptance conditions. Existing
+  source/tests/configuration are migrated as recorded in ARCHITECTURE.md; new
+  game modules and remaining Proposed message fields retain their separate work.
 
 **Planned acceptance:** A teammate can install from a clean checkout, open a
 Rel3c page, connect two separate browser sessions and exchange a WebSocket
@@ -213,10 +214,49 @@ remain pending; this task is not Done.
 | A4 | Days 8–10 | Add Watch replay, Play/Pause, Restart, and Back to results; play updates at the recorded pace under [POST_MATCH.md](../product/POST_MATCH.md) | A completed match can be watched, paused, resumed, and restarted, including after the server room expires or the connection ends; local results/replay survive cleanup and playback sends no game requests |
 | A5 | Days 3–4 | Draw the whole map and players; handle approved WASD/arrows, key priority, Space, and focus resets through Rel3c; send intentions through Hussain's connection code | Two real browsers show each other's movement on Day 4; chat/focus do not leave held input active; one bomb request per fresh Space press |
 | A6 | Days 5–7 | Draw bombs, explosions, power-ups, life counters, the Approved five-minute remaining-time HUD, and winner/draw results | Given authoritative game information displays correctly: bomb/flame/life changes, a 5:00 timer derived from match time, and early winner or time-expired draw with actual final lives; local zero never finalizes gameplay |
-| A7 | Days 2–7 | Find or AI-generate all five confirmed Breaking Bad characters from docs/art/ASSETS.md and agreed animation states | Shared style and confirmed appearances followed; sample reviewed by Day 4; all five character sets, size/background checks, and source records ready by Day 7 |
+| A7 | Days 2–7 target; re-estimate after the 2026-10-15 frame-count revision | Find or AI-generate all five confirmed Breaking Bad characters from docs/art/ASSETS.md with static idle and six walk frames per direction | Review a six-frame Walter sample before full production; then check all five character sets, sizes/anchors, source records, and actual delivery dates against the revised capacity estimate |
 | A8 | Days 8–10 | Replace temporary images with final sprites and improve movement/display speed | Four players can play with readable artwork; performance measurements check the 60 FPS/no-frame-drop requirement |
 | A9 | Days 11–12 | Check the game/replay in Chrome/Firefox; measure recording cost and document client setup | Game controls, results, and replay work; recording preserves the performance target; setup instructions work from a clean checkout |
 | A10 | Day 4 placeholder review; Days 8–10 artwork integration, subject to re-estimation | Coordinate the Los Pollos character-boarding/RV departure and transition to the selected arena with Hussain | After movement tuning/schema agreement and implementation of Approved final-3,000-ms departure timing, avatars automatically enter the RV, it drives off, and server start displays the correct map/corners. Late joins, countdown cancellation, and focus/held-key cleanup pass in Chrome/Firefox; artwork/animation never gate server start |
+
+**Component progress, 2026-10-15:** The [keyboard mock fixture](../technical/KEYBOARD_INPUT.md)
+implements independent priority, fresh-press, focus/reset, refresh and disposal
+behavior on the existing arena. Chrome checks passed; fresh Firefox and real
+session/command/server integration remain open. This does not complete A5 or M1.
+
+**Art scope revision, approved by Bader on 2026-10-15:** The
+[six-frame walk contract](../art/ASSETS.md#approved-six-frame-walk-revision)
+supersedes two-frame character walking. Produce and review Walter first; retain
+v1/v2 for comparison. Re-estimate A7 production and A8 animation integration,
+including Hussain's lobby/boarding use, before committing calendar dates. The
+increased frame count is Approved, while source artwork, shared-reference
+acceptance, visual cadence, browser checks and performance remain pending.
+
+### Six-frame production capacity estimate
+
+**Prepared 2026-10-16; working estimate by Bader's implementation task, not an
+Approved team capacity/date commitment.** [Walter v3](../art/WALTER_V3_REVIEW.md)
+has 24 generated walk cells plus four retained idle cells, with visible source
+gait issues still requiring review. Ten generation outputs/iterations for that
+sample demonstrate that counting distinct cells alone understates preparation.
+
+The Approved total is 140 character cells plus five portraits. After this
+unaccepted Walter candidate, four characters still require **112 cells**, and
+all **five portraits** remain. Walk-cell work is three times the old two-frame
+scope (120 versus 40); overall character-cell count rises from 60 to 140.
+Keep the shared sample gate before producing those other characters.
+
+| Remaining work | Planning allowance and dependencies |
+| --- | --- |
+| A7 character art | **20–40 focused Bader hours**: roughly 4–8 per remaining character for generation/export/revisions, plus 4–8 for Walter polish and five portraits. Assumes the reference gate closes without a style redesign; repeated failed directional poses require re-estimation |
+| A8 client integration | **4–8 focused Bader hours** for production asset lookup, metadata/facing/idle-to-walk application and lifecycle review after authoritative movement/context boundaries arrive; the local preview alone does not finish this |
+| Lobby/boarding character handoff | **4–8 joint Bader/Hussain hours** for anchors, movement-to-idle, departure/cancellation and screen cleanup once Hussain's scene/session flow exists. Server deadlines remain authoritative; a 720-ms cycle never gates start |
+| Integrated qualification | Reserve **4–8 focused hours** for browser/mixed-asset/profile investigation after real four-player movement, hazards/chat and replay exist. Firefox availability, integration defects and optimization rework are outside this allowance |
+
+These are effort ranges, not calendar dates, measured performance, or authorization
+to skip approval/review. They exclude implementing transport, collision/combat,
+maps or replay. Revisit after Walter re-review and teammate capacity/dependency
+updates; existing Day 7/8–10 targets are not evidence of completion.
 
 Bader also runs the short daily progress check, records decisions, and asks the evaluator
 about the unclear start rule. Allow time for these duties; each teammate fixes
@@ -529,6 +569,8 @@ destructibility later. Neither has a production task, assigned owner, or deadlin
 ## 10. Proposed daily coordination and review
 
 **Prepared:** 2026-10-11. **Decision status:** Proposed; Bader's approval pending.
+**Review note:** Bader postponed this decision on 2026-10-11 and asked to work
+on another open decision. Keep it unapproved; no board or review workflow adopted.
 **Implementation status:** Workflow recommendation only; no task board, issues,
 review requests, branch protection, or automation created/configured here.
 

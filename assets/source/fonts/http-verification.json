@@ -1,0 +1,76 @@
+{
+  "base_url": "http://127.0.0.1:5189",
+  "results": [
+    {
+      "path": "assets/source/fonts/specimen.html",
+      "status": 200,
+      "bytes": 5936,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: text/html"
+    },
+    {
+      "path": "public/assets/fonts/fonts.css",
+      "status": 200,
+      "bytes": 1349,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: text/css"
+    },
+    {
+      "path": "public/assets/fonts/dseg7-classic-OFL.txt",
+      "status": 200,
+      "bytes": 4487,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: text/plain"
+    },
+    {
+      "path": "public/assets/fonts/noto-sans-400-600.woff2",
+      "status": 200,
+      "bytes": 331720,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: font/woff2"
+    },
+    {
+      "path": "public/assets/fonts/noto-sans-arabic-400-600.woff2",
+      "status": 200,
+      "bytes": 112540,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: font/woff2"
+    },
+    {
+      "path": "public/assets/fonts/noto-sans-arabic-OFL.txt",
+      "status": 200,
+      "bytes": 4382,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: text/plain"
+    },
+    {
+      "path": "public/assets/fonts/dseg7-classic-400.woff2",
+      "status": 200,
+      "bytes": 5188,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: font/woff2"
+    },
+    {
+      "path": "public/assets/fonts/black-ops-one-OFL.txt",
+      "status": 200,
+      "bytes": 4411,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: text/plain"
+    },
+    {
+      "path": "public/assets/fonts/black-ops-one-400.woff2",
+      "status": 200,
+      "bytes": 56020,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: font/woff2"
+    },
+    {
+      "path": "public/assets/fonts/noto-sans-OFL.txt",
+      "status": 200,
+      "bytes": 4396,
+      "payload_equals_disk": true,
+      "content_type": "Content-type: text/plain"
+    }
+  ],
+  "note": "HTTP delivery only; no browser resource or rendering assertions."
+}

@@ -1,0 +1,368 @@
+{
+  "metadata": {
+    "assetFormatVersion": 1,
+    "frameWidthPx": 48,
+    "frameHeightPx": 64,
+    "anchorPx": {
+      "x": 24,
+      "y": 56
+    },
+    "directionRows": [
+      "up",
+      "right",
+      "down",
+      "left"
+    ],
+    "sheets": {
+      "idle": {
+        "file": "idle.png",
+        "columns": 1,
+        "rows": 4,
+        "frameDurationMs": null
+      },
+      "walk": {
+        "file": "walk.png",
+        "columns": 6,
+        "rows": 4,
+        "frameDurationMs": 120
+      }
+    }
+  },
+  "loopDurationMs": 720,
+  "legacyHashesPreserved": 111,
+  "sheets": {
+    "idle.png": {
+      "size": [
+        48,
+        256
+      ],
+      "colors": 31,
+      "sRGB": true,
+      "alpha": "binary transparent/opaque",
+      "frames": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            12,
+            9,
+            36,
+            56
+          ],
+          "pixelSha256": "a43cf208a7cfd47523e176747cc2348de401097b61424c5764d202aa1c59cb76"
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "bounds": [
+            12,
+            11,
+            36,
+            56
+          ],
+          "pixelSha256": "d73de5c346a316704246334f9771777bd8a0e45c2982c7e6c74b7d0beab82433"
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "bounds": [
+            12,
+            9,
+            37,
+            56
+          ],
+          "pixelSha256": "6442480645031e4d51df450e1e38bb22d66a303e28bb390f45f51eddc0dad9c4"
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "bounds": [
+            12,
+            9,
+            37,
+            56
+          ],
+          "pixelSha256": "cd82d49d0509efd367e467f856c96c1769b6315715e9851d777a36ae7ec4fc71"
+        }
+      ],
+      "sha256": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f"
+    },
+    "walk.png": {
+      "size": [
+        288,
+        256
+      ],
+      "colors": 32,
+      "sRGB": true,
+      "alpha": "binary transparent/opaque",
+      "frames": [
+        {
+          "row": 0,
+          "column": 0,
+          "bounds": [
+            6,
+            9,
+            38,
+            56
+          ],
+          "pixelSha256": "a2cd20338a2e29352ab446b0189fcf3c4a67df6e11d9dd84a78e04b23bd8559b"
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "bounds": [
+            11,
+            9,
+            37,
+            55
+          ],
+          "pixelSha256": "e512c28a7b1ee5d17710445a07cb4735b69f3566b82fda509b54ff01f7f6c6cf"
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "bounds": [
+            11,
+            9,
+            37,
+            55
+          ],
+          "pixelSha256": "efac6cd7f933ecdc6d71aaaf31755d894a2e7c71fc82a9319198ca8d886455b0"
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "bounds": [
+            8,
+            9,
+            41,
+            55
+          ],
+          "pixelSha256": "d11045e95b466299b146b5da84d0c157d42be5ae15e7af41f367203e27d10183"
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "bounds": [
+            9,
+            9,
+            37,
+            55
+          ],
+          "pixelSha256": "326eaba941691eccaaf5e816e1e2d025d8809dad8d7de4448c890264f1f75b70"
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "bounds": [
+            10,
+            9,
+            38,
+            55
+          ],
+          "pixelSha256": "fcea6ba92916d5c33820688eaa3aa188de3270f95432dc02cd34f646da800e4b"
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "bounds": [
+            5,
+            9,
+            37,
+            54
+          ],
+          "pixelSha256": "dc7f195cbed4dba98d946bce093eff4754f537571f25fa39f5f48411d583910d"
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "bounds": [
+            8,
+            9,
+            36,
+            54
+          ],
+          "pixelSha256": "ddf5f206c1a1ed9c6704ae75a91546224b4f6be8e9006575493605583402ae30"
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "bounds": [
+            7,
+            9,
+            34,
+            55
+          ],
+          "pixelSha256": "44f1e11ded8e1404a5a1eb80b2d428b89b47e711cb3449a8dae65d3fae5fb9b4"
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "bounds": [
+            7,
+            9,
+            45,
+            54
+          ],
+          "pixelSha256": "d1d15435428b1dfca051a34b556f10ca8f0cab5f4f4ca3bdb50aed744e332ddb"
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "bounds": [
+            8,
+            9,
+            37,
+            53
+          ],
+          "pixelSha256": "dc8b15abceff5c3a14296073703d07ab2779a93de3846ddc5a53571bdba24af2"
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "bounds": [
+            9,
+            9,
+            39,
+            54
+          ],
+          "pixelSha256": "9883b74a9d5b994c5b9a531185afd895da64d45be55bb5ceec710fc4d020218f"
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "bounds": [
+            11,
+            9,
+            41,
+            55
+          ],
+          "pixelSha256": "a8d790db642a07d1330bc7c638212977fc810fc9806eaf9f2187b0087a7c4e96"
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "bounds": [
+            12,
+            9,
+            37,
+            54
+          ],
+          "pixelSha256": "48732670ee0dcfb06518ab237f9e6b1cb8eeec51498ea473cfb9adc5c4acc6ea"
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "bounds": [
+            13,
+            9,
+            38,
+            55
+          ],
+          "pixelSha256": "f9ea16526efd73cd039931563c7cc04cf2f1d9015c5c53dc83d38ce19c3592f4"
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "bounds": [
+            9,
+            9,
+            42,
+            55
+          ],
+          "pixelSha256": "8e92034e304182b17f0bf6e11f6c7b32eda075b50280a6bc4b8a2146e78001db"
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "bounds": [
+            12,
+            9,
+            41,
+            54
+          ],
+          "pixelSha256": "231ac618f5814194ae1b7dc70d5ac171e7323bc56fe270a092609dede3f1a1f3"
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "bounds": [
+            11,
+            9,
+            42,
+            54
+          ],
+          "pixelSha256": "9dcc76f2bf261933e08a48dde7b961ad48cfd6f49b307caddc82b968b8e76e87"
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "bounds": [
+            12,
+            9,
+            41,
+            55
+          ],
+          "pixelSha256": "c22c0fe64e261599da052807e019b10c7a0419703a5cc66c857abd31e1ce21d3"
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "bounds": [
+            12,
+            9,
+            40,
+            54
+          ],
+          "pixelSha256": "1e654ab9798a4763e7d21ecadf820e1b40bacee995b3d12d341e0a5782d5e4ed"
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "bounds": [
+            12,
+            9,
+            40,
+            54
+          ],
+          "pixelSha256": "4bf3ef61a4dafb7b123fbc68290221fd61052df23eef27574958d5d11291afba"
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "bounds": [
+            10,
+            9,
+            40,
+            53
+          ],
+          "pixelSha256": "5fdf5bbe590574f1aadcf4ff756176de07efb3c6471252dac9e2cebe4968eeac"
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "bounds": [
+            12,
+            9,
+            40,
+            53
+          ],
+          "pixelSha256": "31d24d7837511ec21ceeb7232403bf1616b83d68784ec8d48e6df748e9d19378"
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "bounds": [
+            14,
+            9,
+            41,
+            53
+          ],
+          "pixelSha256": "ab95f9141fa2024eb0ea1b9d6228eee2995349c9576a7f721f748b08ea1067a4"
+        }
+      ],
+      "sha256": "5d8ddf099ffe50dec0795561877369c905efba7e66dcea1c43657f6344250aba"
+    }
+  },
+  "status": "Pixel/metadata/lineage checks passed. Visual cadence, anatomy, arm phase and wrap are judged in the actual arena."
+}

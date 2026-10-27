@@ -1,0 +1,114 @@
+import { cellCenter } from "./geometry.js";
+import { createFixture, samplePlayers, type FixtureEntity, type FixtureMode, type FixturePlayer, type FixtureUpgrades, DEFAULT_FIXTURE_UPGRADES } from "./fixture.js";
+import type { Point } from "./geometry.js";
+
+// Local display examples, NOT wire/entity schemas or authoritative rule state.
+// Positions below are already-normalized cell centers; the renderer adds no .5.
+export interface FixtureBomb extends Point { id: string; kind: "bomb" }
+export interface FixtureFlame extends Point { id: string; kind: "flame" }
+export type FixturePickupType = "bomb_capacity" | "flame_range" | "speed";
+export interface FixturePickup extends Point { id: string; kind: "pickup"; pickup: FixturePickupType }
+export type FixtureCombatEntity = FixtureBomb | FixtureFlame | FixturePickup;
+export interface FixtureLifeSample { id: string; lives: number; protected: boolean; eliminated: boolean; upgrades?: FixtureUpgrades | undefined }
+export interface FixtureCombatSample {
+  entities: FixtureCombatEntity[];
+  removedBlockIds: string[];
+  players: FixtureLifeSample[];
+}
+export const COMBAT_STAGES = [
+  { title: "Ready", detail: "Three lives. Initial upgrades: 0/1 bombs, range 1, speed 0." },
+  { title: "Placed bombs", detail: "Two supplied bombs. Space sends mock intentions only. Placed bombs: 1/1." },
+  { title: "Hazard cells + hit", detail: "Supplied flames; block 7,3 removed. Walter: 2 lives + protection. Bombs detonated: 0/1." },
+  { title: "Pickups", detail: "Flames absent. Three supplied pickups. Walter: protection off." },
+  { title: "Eliminated + upgrades", detail: "Jesse: 0 lives + eliminated. Walter collected all 3 upgrades: 0/2 bombs, range 2, speed +15%." },
+] as const;
+export type CombatStage = 0 | 1 | 2 | 3 | 4;
+
+export const PICKUP_LABELS: Record<FixturePickupType, string> = {
+  bomb_capacity: "B+ · Bomb capacity", flame_range: "R+ · Flame range", speed: "S↑ · Speed",
+};
+export const PICKUP_GLYPHS: Record<FixturePickupType, string> = {
+  bomb_capacity: "B+", flame_range: "R+", speed: "S↑",
+};
+
+export function combatSample(stage: CombatStage, mode: FixtureMode, crowded: boolean): FixtureCombatSample {
+  // Every list/status is hand supplied. No blast, collision, drop, damage,
+  // collection or expiration calculation. Advancing a stage is never a tick.
+  const firstBomb = mode === "four" && crowded ? [5, 5] as const : [2, 1] as const;
+  const flameCells = mode === "four" && crowded
+    ? [[5, 5], [4, 5], [5, 4], [5, 6], [7, 4], [6, 4], [8, 4], [7, 3], [7, 5]] as const
+    : [[2, 1], [1, 1], [3, 1], [2, 2], [7, 4], [6, 4], [8, 4], [7, 3], [7, 5]] as const;
+  let entities: FixtureCombatEntity[] = [];
+  if (stage === 1) entities = [
+    { id: "sample-bomb-corner", kind: "bomb", ...cellCenter(firstBomb[0], firstBomb[1]) },
+    { id: "sample-bomb-block", kind: "bomb", ...cellCenter(7, 4) },
+  ];
+  if (stage === 2) entities = flameCells.map(([column, row]) => ({
+    id: `sample-flame-${column}-${row}`, kind: "flame", ...cellCenter(column, row),
+  }));
+  if (stage === 3) entities = [
+    { id: "sample-pickup-capacity", kind: "pickup", pickup: "bomb_capacity", ...cellCenter(7, 3) },
+    { id: "sample-pickup-range", kind: "pickup", pickup: "flame_range", ...cellCenter(2, 2) },
+    { id: "sample-pickup-speed", kind: "pickup", pickup: "speed", ...cellCenter(9, 7) },
+  ];
+  const walter = [3, 3, 2, 2, 2][stage]!;
+  const jesse = [3, 3, 3, 3, 0][stage]!;
+  return {
+    entities, removedBlockIds: stage >= 2 ? ["block-7-3"] : [],
+    players: samplePlayers(false, mode).map(player => {
+      const isWalter = player.appearance === "walter";
+      const isJesse = player.appearance === "jesse";
+      let upgrades: FixtureUpgrades = { ...DEFAULT_FIXTURE_UPGRADES };
+      if (stage === 1 && (isWalter || isJesse)) {
+        upgrades = { ...DEFAULT_FIXTURE_UPGRADES, placedBombs: 1 };
+      } else if (stage === 4 && isWalter) {
+        upgrades = { bombCapacity: 2, placedBombs: 0, flameRange: 2, speedLevel: 1 };
+      }
+      return {
+        id: player.id,
+        lives: isWalter ? walter : isJesse ? jesse : 3,
+        protected: stage === 2 && isWalter,
+        eliminated: stage === 4 && isJesse,
+        upgrades,
+      };
+    }),
+  };
+}
+
+export function applyCombatSample(base: readonly FixtureEntity[], sample: Readonly<FixtureCombatSample>): FixtureEntity[] {
+  const statuses = new Map(sample.players.map(player => [player.id, player]));
+  // Own all nested values, including caller-owned label offsets. Expired sample
+  // hazards/pickups are removed, never appended to a retained effect history.
+  const entities = base.filter(entity => entity.kind === "player" || entity.kind === "wall"
+    || (entity.kind === "block" && !sample.removedBlockIds.includes(entity.id)))
+    .map(entity => {
+      if (entity.kind === "player") {
+        const cloned = structuredClone(entity);
+        const status = statuses.get(entity.id);
+        const rawUpgrades = status?.upgrades ?? cloned.upgrades;
+        const upgrades = rawUpgrades ? {
+          bombCapacity: rawUpgrades.bombCapacity,
+          placedBombs: rawUpgrades.placedBombs,
+          flameRange: rawUpgrades.flameRange,
+          speedLevel: rawUpgrades.speedLevel,
+        } : undefined;
+        const result: FixturePlayer = {
+          ...cloned,
+          ...(status ?? {}),
+        };
+        if (upgrades) result.upgrades = upgrades;
+        else delete result.upgrades;
+        return result;
+      }
+      return { ...entity };
+    });
+  return [...entities, ...sample.entities.map(entity => ({ ...entity }))];
+}
+
+export function fixtureEntities(mode: FixtureMode, updated: boolean, stage: CombatStage | null): FixtureEntity[] {
+  const base: FixtureEntity[] = [
+    ...createFixture(mode).entities.filter(entity => entity.kind !== "player"),
+    ...samplePlayers(updated, mode),
+  ];
+  return stage === null ? base : applyCombatSample(base, combatSample(stage, mode, updated));
+}

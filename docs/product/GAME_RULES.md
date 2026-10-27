@@ -207,10 +207,11 @@ and [automatic key repeat](https://developer.mozilla.org/en-US/docs/Web/API/Keyb
 ## 5. Approved bombs, lives, upgrades, and outcomes
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Experimental authoritative rules exist; full integration
+and gameplay qualification remain pending.
 This adopts the recommendation prepared on
 2026-10-09 for the section 2 gameplay decisions in OPEN_DECISIONS.md.
-No gameplay code or playtest exists. The numbers below are approved initial
+The numbers below are approved initial
 settings; balance and escape safety still require testing. This approval covers
 the rules and processing order below; movement is approved separately in section
 4. Exact map wall layouts, message schemas, and network rates remain pending;
@@ -291,6 +292,9 @@ and keeps movement continuous.
 - A living, unprotected player touching flames takes one hit, loses exactly one
   life, and receives protection until `hitTimeMs + 1500`. Damage includes crossing
   already-active flames during movement, not only ending the step inside them.
+- Flames damage every exposed player, including the player who dropped the bomb.
+  Bomb ownership and the placement exit allowance grant no damage immunity;
+  normal timed protection still applies.
 - Protection prevents flame damage; it does not let players cross walls, blocks,
   or bombs. Show blinking/a clear marker; protected players can move, place bombs,
   and collect available upgrades under the normal rules.
@@ -301,6 +305,14 @@ and keeps movement continuous.
   Elimination disables movement, bomb placement, and pickups. Retain identity
   and final stats for results/replay. Do not drop upgrades on death; that is
   deferred bonus scope.
+
+**Clarification approved by Bader on 2026-10-17:** Bombs can damage their dropper
+as well as other players. **Reason:** Every exposed player faces the same blast
+hazard. **Impact:** The existing owner-independent server damage loop follows
+this rule. Focused regression coverage is in
+[match.test.ts](../../tests/game/match.test.ts): a placed bomb hits four exposed
+players including its dropper, respects post-hit protection, and draws when all
+four lose their final life. Browser/multiplayer and replay checks remain pending.
 
 ### Upgrade spawning and effects
 
@@ -352,7 +364,9 @@ a quiet connection alone must not instantly count as a detected departure.
 ### Approved five-minute match limit
 
 **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; rule/server/browser/replay checks pending.
+**Implementation status:** Pure supplied-time display helpers implemented and
+Node-checked; rule/server/HUD/replay integration and browser checks pending. See
+[the timer component record](../technical/MATCH_TIMER_DISPLAY.md).
 
 Each combat match lasts at most **300,000 ms (five minutes) of authoritative
 logical match time**. Start the limit at initial arena state/time 0, after the
@@ -377,12 +391,21 @@ hazards are outside the selected initial-release rule.
 - Show a **5:00** remaining-time display in the HUD, reaching zero from the
   authoritative logical match time. Round only display values and clamp at zero;
   a browser reaching displayed zero waits for the server's final result. Clients
-  cannot pause or extend the match. Exact timer presentation and wire fields
-  still need agreement; the rule does not select an additional warning mechanic.
+  cannot pause or extend the match. Round positive remaining milliseconds up to
+  whole seconds for `MM:SS`, as approved below. Wire fields and remaining visual
+  details still need agreement; the rule selects no additional warning mechanic.
 - Include the limit in initial match configuration and capture the actual final
   time, state, and outcome/reason for replay. Early wins have shorter recordings;
   playback does not wait until five minutes or use a live deadline. A gameplay
   duration bound does not prove that a recording fits its data/action budget.
+
+**Display rounding approved by Bader on 2026-10-16:** Calculate exact remaining
+milliseconds first, then round up to whole seconds only for display. Reason:
+retain `00:01` while any time remains; show `00:00` at/after the supplied limit.
+This applies to supplied live, frozen-final and captured replay times without
+changing authoritative timing or outcome rules. Impact: the client adapter is
+Node-checked; validated time/config delivery, HUD/replay integration and browser
+checks remain pending. See [examples and checks](../technical/MATCH_TIMER_DISPLAY.md).
 
 **Reason/impact:** Prevent stalled matches from continuing indefinitely while
 keeping the selected bomb, movement, fixed-map, and three-life rules. Five minutes
@@ -394,7 +417,9 @@ server wall elapsed can exceed five minutes without advancing unexecuted gamepla
 Hussain schedules/delivers the final authoritative state; Bader displays the timer,
 time-expired result, and replay. **Reviewers:** All three. **Dependencies:** Agreed
 initial-config/outcome schemas, fixed-step scheduling/publication, HUD integration,
-and capture completeness. **Acceptance when implemented:** Check the step before,
+and capture completeness. The [final outcome record recommendation](../technical/MESSAGES.md#final-match-outcome-recommendation)
+is Proposed; its exact fields/reasons/end-time encoding still await approval.
+**Acceptance when implemented:** Check the step before,
 exactly at, and after the deadline; last-step winner/draw precedence; two/three/four
 survivors drawing with lives intact; early finishes; frozen leftover bombs and
 late inputs; fresh rematches; four clients including hidden tabs; and offline
@@ -417,7 +442,8 @@ emergency backlog cap is separately Approved in
 Separating fixed simulation steps from rendering supports repeatable behavior:
 [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/).
 
-Planned acceptance checks for the approved rules; none has run yet:
+Remaining acceptance checks for the approved rules, beyond the focused damage
+coverage above:
 
 - Every agreed map/corner permits escaping an initial bomb using the base speed
   and real collision body; check other players and placer-exit behavior.
@@ -847,8 +873,8 @@ and chat history separate from gameplay controls and replay.
 **Owner:** Hussain for validation, delivery, and chat UI. Bader reviews
 input focus and the replay boundary; Qasim reviews room/match isolation and the
 absence of gameplay side effects. **Reviewers:** All three.
-**Dependencies:** Agreed acknowledgement/history/error schemas and message
-identifiers, the public Rel3c text/input API, and implemented room membership.
+**Dependencies:** The [Approved chat acknowledgement/history/error contract](../technical/MESSAGES.md#chat-delivery-and-history-recommendation)
+and Approved message identifiers, the public Rel3c text/input API, and implemented room membership.
 Numeric limits are approved initial settings; performance remains unmeasured.
 
 | Choice | Approved decision |
@@ -879,9 +905,11 @@ Server acceptance supplies sender UUID, canonical nickname, message ID,
 and ordering. Do not trust client-supplied sender details or timestamps. Store
 and display only accepted messages; clear the draft after acceptance, retain it
 on failure, and do not automatically resend after an uncertain delivery.
-History delivery, acknowledgement and error fields are finalized for this
-user-authorized slice in [MESSAGES.md](../technical/MESSAGES.md#c3-room-chat-contract).
-Formal team schema review remains pending; this product decision adds no extra events.
+History delivery, acknowledgements, and error fields were Approved by Bader on
+2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#chat-delivery-and-history-recommendation),
+including `chat:history`; identifiers are Approved in CONVENTIONS.md. The C3 preview implements a different joining-history shape described in
+[its scoped contract](../technical/MESSAGES.md#c3-room-chat-contract); alignment
+with the Approved contract and integrated checks remain pending.
 
 **Reason and impact:** A shared channel is simple for a 2–4-player game and lets
 eliminated friends keep participating. The approved sizes/rate/history are
@@ -998,8 +1026,10 @@ The server owns the accepted setting; clients submit host intentions, not map
 geometry or random block outcomes. Keep selection separate from fresh seeded
 block generation so rejected/duplicate setting requests cannot shift block
 placement. Setting IDs are [Approved shared catalog values](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids);
-request/response fields, generator/seed format, and module signatures remain
-interface/setup decisions.
+The map-setting request/response fields were Approved by Bader on 2026-10-12 in
+[MESSAGES.md](../technical/MESSAGES.md#host-setting-request-recommendation).
+Generator/seed data formats and remaining state schemas are separate decisions;
+rule function signatures are Approved in INTERFACES.md. Implementation/checks remain pending.
 
 At match creation, generate new blocks for the selected fixed layout using the
 approved eligibility/density/escape rules. Include the chosen setting/layout,

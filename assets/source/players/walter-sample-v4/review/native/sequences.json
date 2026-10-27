@@ -1,0 +1,2594 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 171,
+        "file": "1920-v3-corners-up-0-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 210,
+        "file": "1920-v3-corners-up-1-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 326,
+        "file": "1920-v3-corners-up-2-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 444,
+        "file": "1920-v3-corners-up-3-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 577,
+        "file": "1920-v3-corners-up-4-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 695,
+        "file": "1920-v3-corners-up-5-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 813,
+        "file": "1920-v3-corners-up-6-1.png"
+      }
+    ],
+    "gif": "1920-v3-corners-up.gif",
+    "durationMs": [
+      39,
+      116,
+      118,
+      133,
+      118,
+      118
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1920-v3-crowd-up-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 298,
+        "file": "1920-v3-crowd-up-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 414,
+        "file": "1920-v3-crowd-up-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 532,
+        "file": "1920-v3-crowd-up-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 665,
+        "file": "1920-v3-crowd-up-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1920-v3-crowd-up-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 898,
+        "file": "1920-v3-crowd-up-7-1.png"
+      }
+    ],
+    "gif": "1920-v3-crowd-up.gif",
+    "durationMs": [
+      115,
+      116,
+      118,
+      133,
+      118,
+      115
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 213,
+        "file": "1920-v4-corners-up-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 329,
+        "file": "1920-v4-corners-up-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 449,
+        "file": "1920-v4-corners-up-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 563,
+        "file": "1920-v4-corners-up-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 695,
+        "file": "1920-v4-corners-up-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 813,
+        "file": "1920-v4-corners-up-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 930,
+        "file": "1920-v4-corners-up-8-1.png"
+      }
+    ],
+    "gif": "1920-v4-corners-up.gif",
+    "durationMs": [
+      116,
+      120,
+      114,
+      132,
+      118,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 181,
+        "file": "1920-v4-crowd-up-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 297,
+        "file": "1920-v4-crowd-up-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 417,
+        "file": "1920-v4-crowd-up-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 531,
+        "file": "1920-v4-crowd-up-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 649,
+        "file": "1920-v4-crowd-up-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 781,
+        "file": "1920-v4-crowd-up-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 898,
+        "file": "1920-v4-crowd-up-7-1.png"
+      }
+    ],
+    "gif": "1920-v4-crowd-up.gif",
+    "durationMs": [
+      116,
+      120,
+      114,
+      118,
+      132,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 217,
+        "file": "1920-v3-corners-right-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 336,
+        "file": "1920-v3-corners-right-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 453,
+        "file": "1920-v3-corners-right-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 569,
+        "file": "1920-v3-corners-right-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 684,
+        "file": "1920-v3-corners-right-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 818,
+        "file": "1920-v3-corners-right-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 934,
+        "file": "1920-v3-corners-right-8-1.png"
+      }
+    ],
+    "gif": "1920-v3-corners-right.gif",
+    "durationMs": [
+      119,
+      117,
+      116,
+      115,
+      134,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1920-v3-crowd-right-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 300,
+        "file": "1920-v3-crowd-right-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 416,
+        "file": "1920-v3-crowd-right-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1920-v3-crowd-right-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 666,
+        "file": "1920-v3-crowd-right-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 798,
+        "file": "1920-v3-crowd-right-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 898,
+        "file": "1920-v3-crowd-right-7-1.png"
+      }
+    ],
+    "gif": "1920-v3-crowd-right.gif",
+    "durationMs": [
+      117,
+      116,
+      117,
+      133,
+      132,
+      100
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 231,
+        "file": "1920-v4-corners-right-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 342,
+        "file": "1920-v4-corners-right-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 459,
+        "file": "1920-v4-corners-right-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 575,
+        "file": "1920-v4-corners-right-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 692,
+        "file": "1920-v4-corners-right-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 825,
+        "file": "1920-v4-corners-right-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 942,
+        "file": "1920-v4-corners-right-8-1.png"
+      }
+    ],
+    "gif": "1920-v4-corners-right.gif",
+    "durationMs": [
+      111,
+      117,
+      116,
+      117,
+      133,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 184,
+        "file": "1920-v4-crowd-right-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 301,
+        "file": "1920-v4-crowd-right-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 435,
+        "file": "1920-v4-crowd-right-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 551,
+        "file": "1920-v4-crowd-right-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 667,
+        "file": "1920-v4-crowd-right-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 787,
+        "file": "1920-v4-crowd-right-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 900,
+        "file": "1920-v4-crowd-right-7-1.png"
+      }
+    ],
+    "gif": "1920-v4-crowd-right.gif",
+    "durationMs": [
+      117,
+      134,
+      116,
+      116,
+      120,
+      113
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 226,
+        "file": "1920-v3-corners-down-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 360,
+        "file": "1920-v3-corners-down-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 476,
+        "file": "1920-v3-corners-down-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 593,
+        "file": "1920-v3-corners-down-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 714,
+        "file": "1920-v3-corners-down-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 829,
+        "file": "1920-v3-corners-down-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 959,
+        "file": "1920-v3-corners-down-8-1.png"
+      }
+    ],
+    "gif": "1920-v3-corners-down.gif",
+    "durationMs": [
+      134,
+      116,
+      117,
+      121,
+      115,
+      130
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 200,
+        "file": "1920-v3-crowd-down-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 334,
+        "file": "1920-v3-crowd-down-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 434,
+        "file": "1920-v3-crowd-down-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 551,
+        "file": "1920-v3-crowd-down-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 667,
+        "file": "1920-v3-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 784,
+        "file": "1920-v3-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 918,
+        "file": "1920-v3-crowd-down-7-1.png"
+      }
+    ],
+    "gif": "1920-v3-crowd-down.gif",
+    "durationMs": [
+      134,
+      100,
+      117,
+      116,
+      117,
+      134
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 215,
+        "file": "1920-v4-corners-down-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 331,
+        "file": "1920-v4-corners-down-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 448,
+        "file": "1920-v4-corners-down-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 565,
+        "file": "1920-v4-corners-down-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 699,
+        "file": "1920-v4-corners-down-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 814,
+        "file": "1920-v4-corners-down-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 931,
+        "file": "1920-v4-corners-down-8-1.png"
+      }
+    ],
+    "gif": "1920-v4-corners-down.gif",
+    "durationMs": [
+      116,
+      117,
+      117,
+      134,
+      115,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1920-v4-crowd-down-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 301,
+        "file": "1920-v4-crowd-down-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 417,
+        "file": "1920-v4-crowd-down-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 534,
+        "file": "1920-v4-crowd-down-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 650,
+        "file": "1920-v4-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1920-v4-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 899,
+        "file": "1920-v4-crowd-down-7-1.png"
+      }
+    ],
+    "gif": "1920-v4-crowd-down.gif",
+    "durationMs": [
+      118,
+      116,
+      117,
+      116,
+      133,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 223,
+        "file": "1920-v3-corners-left-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 339,
+        "file": "1920-v3-corners-left-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 458,
+        "file": "1920-v3-corners-left-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 589,
+        "file": "1920-v3-corners-left-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 706,
+        "file": "1920-v3-corners-left-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 823,
+        "file": "1920-v3-corners-left-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 941,
+        "file": "1920-v3-corners-left-8-1.png"
+      }
+    ],
+    "gif": "1920-v3-corners-left.gif",
+    "durationMs": [
+      116,
+      119,
+      131,
+      117,
+      117,
+      118
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1920-v3-crowd-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 300,
+        "file": "1920-v3-crowd-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 435,
+        "file": "1920-v3-crowd-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 554,
+        "file": "1920-v3-crowd-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 667,
+        "file": "1920-v3-crowd-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1920-v3-crowd-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 899,
+        "file": "1920-v3-crowd-left-7-1.png"
+      }
+    ],
+    "gif": "1920-v3-crowd-left.gif",
+    "durationMs": [
+      117,
+      135,
+      119,
+      113,
+      116,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 218,
+        "file": "1920-v4-corners-left-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 334,
+        "file": "1920-v4-corners-left-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 451,
+        "file": "1920-v4-corners-left-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 567,
+        "file": "1920-v4-corners-left-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 684,
+        "file": "1920-v4-corners-left-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 817,
+        "file": "1920-v4-corners-left-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 936,
+        "file": "1920-v4-corners-left-8-1.png"
+      }
+    ],
+    "gif": "1920-v4-corners-left.gif",
+    "durationMs": [
+      116,
+      117,
+      116,
+      117,
+      133,
+      119
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1920-v4-crowd-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 301,
+        "file": "1920-v4-crowd-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 419,
+        "file": "1920-v4-crowd-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1920-v4-crowd-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 652,
+        "file": "1920-v4-crowd-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1920-v4-crowd-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 905,
+        "file": "1920-v4-crowd-left-7-1.png"
+      }
+    ],
+    "gif": "1920-v4-crowd-left.gif",
+    "durationMs": [
+      118,
+      118,
+      114,
+      119,
+      131,
+      122
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 215,
+        "file": "1280-v3-corners-up-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 331,
+        "file": "1280-v3-corners-up-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 465,
+        "file": "1280-v3-corners-up-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 581,
+        "file": "1280-v3-corners-up-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 697,
+        "file": "1280-v3-corners-up-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 815,
+        "file": "1280-v3-corners-up-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 930,
+        "file": "1280-v3-corners-up-8-1.png"
+      }
+    ],
+    "gif": "1280-v3-corners-up.gif",
+    "durationMs": [
+      116,
+      134,
+      116,
+      116,
+      118,
+      115
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 203,
+        "file": "1280-v3-crowd-up-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 316,
+        "file": "1280-v3-crowd-up-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 433,
+        "file": "1280-v3-crowd-up-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 550,
+        "file": "1280-v3-crowd-up-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 669,
+        "file": "1280-v3-crowd-up-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 785,
+        "file": "1280-v3-crowd-up-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 917,
+        "file": "1280-v3-crowd-up-7-1.png"
+      }
+    ],
+    "gif": "1280-v3-crowd-up.gif",
+    "durationMs": [
+      113,
+      117,
+      117,
+      119,
+      116,
+      132
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 225,
+        "file": "1280-v4-corners-up-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 342,
+        "file": "1280-v4-corners-up-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 458,
+        "file": "1280-v4-corners-up-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 574,
+        "file": "1280-v4-corners-up-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 691,
+        "file": "1280-v4-corners-up-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 824,
+        "file": "1280-v4-corners-up-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 941,
+        "file": "1280-v4-corners-up-8-1.png"
+      }
+    ],
+    "gif": "1280-v4-corners-up.gif",
+    "durationMs": [
+      117,
+      116,
+      116,
+      117,
+      133,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 182,
+        "file": "1280-v4-crowd-up-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 300,
+        "file": "1280-v4-crowd-up-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 416,
+        "file": "1280-v4-crowd-up-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 549,
+        "file": "1280-v4-crowd-up-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 666,
+        "file": "1280-v4-crowd-up-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1280-v4-crowd-up-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 899,
+        "file": "1280-v4-crowd-up-7-1.png"
+      }
+    ],
+    "gif": "1280-v4-crowd-up.gif",
+    "durationMs": [
+      118,
+      116,
+      133,
+      117,
+      117,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 205,
+        "file": "1280-v3-corners-right-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 323,
+        "file": "1280-v3-corners-right-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 440,
+        "file": "1280-v3-corners-right-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 556,
+        "file": "1280-v3-corners-right-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 690,
+        "file": "1280-v3-corners-right-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 806,
+        "file": "1280-v3-corners-right-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 922,
+        "file": "1280-v3-corners-right-8-1.png"
+      }
+    ],
+    "gif": "1280-v3-corners-right.gif",
+    "durationMs": [
+      118,
+      117,
+      116,
+      134,
+      116,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 182,
+        "file": "1280-v3-crowd-right-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 298,
+        "file": "1280-v3-crowd-right-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 415,
+        "file": "1280-v3-crowd-right-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 531,
+        "file": "1280-v3-crowd-right-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 648,
+        "file": "1280-v3-crowd-right-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 782,
+        "file": "1280-v3-crowd-right-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 898,
+        "file": "1280-v3-crowd-right-7-1.png"
+      }
+    ],
+    "gif": "1280-v3-crowd-right.gif",
+    "durationMs": [
+      116,
+      117,
+      116,
+      117,
+      134,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 208,
+        "file": "1280-v4-corners-right-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 358,
+        "file": "1280-v4-corners-right-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 458,
+        "file": "1280-v4-corners-right-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 574,
+        "file": "1280-v4-corners-right-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 692,
+        "file": "1280-v4-corners-right-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 809,
+        "file": "1280-v4-corners-right-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 958,
+        "file": "1280-v4-corners-right-8-1.png"
+      }
+    ],
+    "gif": "1280-v4-corners-right.gif",
+    "durationMs": [
+      150,
+      100,
+      116,
+      118,
+      117,
+      149
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 181,
+        "file": "1280-v4-crowd-right-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 297,
+        "file": "1280-v4-crowd-right-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 414,
+        "file": "1280-v4-crowd-right-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 547,
+        "file": "1280-v4-crowd-right-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 664,
+        "file": "1280-v4-crowd-right-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 781,
+        "file": "1280-v4-crowd-right-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 897,
+        "file": "1280-v4-crowd-right-7-1.png"
+      }
+    ],
+    "gif": "1280-v4-crowd-right.gif",
+    "durationMs": [
+      116,
+      117,
+      133,
+      117,
+      117,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 224,
+        "file": "1280-v3-corners-down-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 341,
+        "file": "1280-v3-corners-down-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 460,
+        "file": "1280-v3-corners-down-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 574,
+        "file": "1280-v3-corners-down-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 709,
+        "file": "1280-v3-corners-down-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 825,
+        "file": "1280-v3-corners-down-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 942,
+        "file": "1280-v3-corners-down-8-1.png"
+      }
+    ],
+    "gif": "1280-v3-corners-down.gif",
+    "durationMs": [
+      117,
+      119,
+      114,
+      135,
+      116,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1280-v3-crowd-down-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 299,
+        "file": "1280-v3-crowd-down-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 415,
+        "file": "1280-v3-crowd-down-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1280-v3-crowd-down-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 648,
+        "file": "1280-v3-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 782,
+        "file": "1280-v3-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 899,
+        "file": "1280-v3-crowd-down-7-1.png"
+      }
+    ],
+    "gif": "1280-v3-crowd-down.gif",
+    "durationMs": [
+      116,
+      116,
+      118,
+      115,
+      134,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 220,
+        "file": "1280-v4-corners-down-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 336,
+        "file": "1280-v4-corners-down-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 453,
+        "file": "1280-v4-corners-down-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 570,
+        "file": "1280-v4-corners-down-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 703,
+        "file": "1280-v4-corners-down-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 819,
+        "file": "1280-v4-corners-down-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 936,
+        "file": "1280-v4-corners-down-8-1.png"
+      }
+    ],
+    "gif": "1280-v4-corners-down.gif",
+    "durationMs": [
+      116,
+      117,
+      117,
+      133,
+      116,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1280-v4-crowd-down-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 301,
+        "file": "1280-v4-crowd-down-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 416,
+        "file": "1280-v4-crowd-down-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 534,
+        "file": "1280-v4-crowd-down-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 684,
+        "file": "1280-v4-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1280-v4-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 900,
+        "file": "1280-v4-crowd-down-7-1.png"
+      }
+    ],
+    "gif": "1280-v4-crowd-down.gif",
+    "durationMs": [
+      118,
+      115,
+      118,
+      150,
+      99,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 223,
+        "file": "1280-v3-corners-left-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 340,
+        "file": "1280-v3-corners-left-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 457,
+        "file": "1280-v3-corners-left-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 591,
+        "file": "1280-v3-corners-left-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 708,
+        "file": "1280-v3-corners-left-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 824,
+        "file": "1280-v3-corners-left-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 941,
+        "file": "1280-v3-corners-left-8-1.png"
+      }
+    ],
+    "gif": "1280-v3-corners-left.gif",
+    "durationMs": [
+      117,
+      117,
+      134,
+      117,
+      116,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 165,
+        "file": "1280-v3-crowd-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 281,
+        "file": "1280-v3-crowd-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 415,
+        "file": "1280-v3-crowd-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 531,
+        "file": "1280-v3-crowd-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 648,
+        "file": "1280-v3-crowd-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 764,
+        "file": "1280-v3-crowd-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 883,
+        "file": "1280-v3-crowd-left-7-1.png"
+      }
+    ],
+    "gif": "1280-v3-crowd-left.gif",
+    "durationMs": [
+      116,
+      134,
+      116,
+      117,
+      116,
+      119
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 227,
+        "file": "1280-v4-corners-left-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 343,
+        "file": "1280-v4-corners-left-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 460,
+        "file": "1280-v4-corners-left-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 576,
+        "file": "1280-v4-corners-left-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 696,
+        "file": "1280-v4-corners-left-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 826,
+        "file": "1280-v4-corners-left-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 942,
+        "file": "1280-v4-corners-left-8-1.png"
+      }
+    ],
+    "gif": "1280-v4-corners-left.gif",
+    "durationMs": [
+      116,
+      117,
+      116,
+      120,
+      130,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 182,
+        "file": "1280-v4-crowd-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 299,
+        "file": "1280-v4-crowd-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 418,
+        "file": "1280-v4-crowd-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 550,
+        "file": "1280-v4-crowd-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 667,
+        "file": "1280-v4-crowd-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 790,
+        "file": "1280-v4-crowd-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 899,
+        "file": "1280-v4-crowd-left-7-1.png"
+      }
+    ],
+    "gif": "1280-v4-crowd-left.gif",
+    "durationMs": [
+      117,
+      119,
+      132,
+      117,
+      123,
+      109
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 224,
+        "file": "1024-v3-corners-up-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 342,
+        "file": "1024-v3-corners-up-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 458,
+        "file": "1024-v3-corners-up-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 574,
+        "file": "1024-v3-corners-up-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 691,
+        "file": "1024-v3-corners-up-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 826,
+        "file": "1024-v3-corners-up-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 941,
+        "file": "1024-v3-corners-up-8-1.png"
+      }
+    ],
+    "gif": "1024-v3-corners-up.gif",
+    "durationMs": [
+      118,
+      116,
+      116,
+      117,
+      135,
+      115
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1024-v3-crowd-up-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 317,
+        "file": "1024-v3-crowd-up-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 433,
+        "file": "1024-v3-crowd-up-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 550,
+        "file": "1024-v3-crowd-up-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 666,
+        "file": "1024-v3-crowd-up-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1024-v3-crowd-up-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 902,
+        "file": "1024-v3-crowd-up-7-1.png"
+      }
+    ],
+    "gif": "1024-v3-crowd-up.gif",
+    "durationMs": [
+      134,
+      116,
+      117,
+      116,
+      117,
+      119
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 215,
+        "file": "1024-v4-corners-up-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 334,
+        "file": "1024-v4-corners-up-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 451,
+        "file": "1024-v4-corners-up-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 584,
+        "file": "1024-v4-corners-up-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 701,
+        "file": "1024-v4-corners-up-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 816,
+        "file": "1024-v4-corners-up-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 934,
+        "file": "1024-v4-corners-up-8-1.png"
+      }
+    ],
+    "gif": "1024-v4-corners-up.gif",
+    "durationMs": [
+      119,
+      117,
+      133,
+      117,
+      115,
+      118
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 181,
+        "file": "1024-v4-crowd-up-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 298,
+        "file": "1024-v4-crowd-up-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 414,
+        "file": "1024-v4-crowd-up-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 531,
+        "file": "1024-v4-crowd-up-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 665,
+        "file": "1024-v4-crowd-up-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 781,
+        "file": "1024-v4-crowd-up-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 898,
+        "file": "1024-v4-crowd-up-7-1.png"
+      }
+    ],
+    "gif": "1024-v4-crowd-up.gif",
+    "durationMs": [
+      117,
+      116,
+      117,
+      134,
+      116,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 207,
+        "file": "1024-v3-corners-right-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 325,
+        "file": "1024-v3-corners-right-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 441,
+        "file": "1024-v3-corners-right-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 558,
+        "file": "1024-v3-corners-right-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 708,
+        "file": "1024-v3-corners-right-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 808,
+        "file": "1024-v3-corners-right-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 925,
+        "file": "1024-v3-corners-right-8-1.png"
+      }
+    ],
+    "gif": "1024-v3-corners-right.gif",
+    "durationMs": [
+      118,
+      116,
+      117,
+      150,
+      100,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 177,
+        "file": "1024-v3-crowd-right-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 293,
+        "file": "1024-v3-crowd-right-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 428,
+        "file": "1024-v3-crowd-right-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 544,
+        "file": "1024-v3-crowd-right-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 661,
+        "file": "1024-v3-crowd-right-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 778,
+        "file": "1024-v3-crowd-right-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 894,
+        "file": "1024-v3-crowd-right-7-1.png"
+      }
+    ],
+    "gif": "1024-v3-crowd-right.gif",
+    "durationMs": [
+      116,
+      135,
+      116,
+      117,
+      117,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 223,
+        "file": "1024-v4-corners-right-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 339,
+        "file": "1024-v4-corners-right-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 474,
+        "file": "1024-v4-corners-right-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 591,
+        "file": "1024-v4-corners-right-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 707,
+        "file": "1024-v4-corners-right-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 824,
+        "file": "1024-v4-corners-right-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 940,
+        "file": "1024-v4-corners-right-8-1.png"
+      }
+    ],
+    "gif": "1024-v4-corners-right.gif",
+    "durationMs": [
+      116,
+      135,
+      117,
+      116,
+      117,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 182,
+        "file": "1024-v4-crowd-right-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 298,
+        "file": "1024-v4-crowd-right-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 417,
+        "file": "1024-v4-crowd-right-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1024-v4-crowd-right-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 649,
+        "file": "1024-v4-crowd-right-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 800,
+        "file": "1024-v4-crowd-right-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 899,
+        "file": "1024-v4-crowd-right-7-1.png"
+      }
+    ],
+    "gif": "1024-v4-crowd-right.gif",
+    "durationMs": [
+      116,
+      119,
+      116,
+      116,
+      151,
+      99
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 220,
+        "file": "1024-v3-corners-down-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 336,
+        "file": "1024-v3-corners-down-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 454,
+        "file": "1024-v3-corners-down-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 570,
+        "file": "1024-v3-corners-down-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 703,
+        "file": "1024-v3-corners-down-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 820,
+        "file": "1024-v3-corners-down-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 936,
+        "file": "1024-v3-corners-down-8-1.png"
+      }
+    ],
+    "gif": "1024-v3-corners-down.gif",
+    "durationMs": [
+      116,
+      118,
+      116,
+      133,
+      117,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 166,
+        "file": "1024-v3-crowd-down-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 282,
+        "file": "1024-v3-crowd-down-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 432,
+        "file": "1024-v3-crowd-down-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1024-v3-crowd-down-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 650,
+        "file": "1024-v3-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 767,
+        "file": "1024-v3-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 900,
+        "file": "1024-v3-crowd-down-7-1.png"
+      }
+    ],
+    "gif": "1024-v3-crowd-down.gif",
+    "durationMs": [
+      116,
+      150,
+      101,
+      117,
+      117,
+      133
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 225,
+        "file": "1024-v4-corners-down-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 341,
+        "file": "1024-v4-corners-down-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 459,
+        "file": "1024-v4-corners-down-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 576,
+        "file": "1024-v4-corners-down-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 693,
+        "file": "1024-v4-corners-down-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 825,
+        "file": "1024-v4-corners-down-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 941,
+        "file": "1024-v4-corners-down-8-1.png"
+      }
+    ],
+    "gif": "1024-v4-corners-down.gif",
+    "durationMs": [
+      116,
+      118,
+      117,
+      117,
+      132,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 166,
+        "file": "1024-v4-crowd-down-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 284,
+        "file": "1024-v4-crowd-down-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 416,
+        "file": "1024-v4-crowd-down-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1024-v4-crowd-down-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 651,
+        "file": "1024-v4-crowd-down-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 768,
+        "file": "1024-v4-crowd-down-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 884,
+        "file": "1024-v4-crowd-down-7-1.png"
+      }
+    ],
+    "gif": "1024-v4-crowd-down.gif",
+    "durationMs": [
+      118,
+      132,
+      117,
+      118,
+      117,
+      116
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v3",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 201,
+        "file": "1024-v3-corners-left-2-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 321,
+        "file": "1024-v3-corners-left-3-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 436,
+        "file": "1024-v3-corners-left-4-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 570,
+        "file": "1024-v3-corners-left-5-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 687,
+        "file": "1024-v3-corners-left-6-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 802,
+        "file": "1024-v3-corners-left-7-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 920,
+        "file": "1024-v3-corners-left-8-1.png"
+      }
+    ],
+    "gif": "1024-v3-corners-left.gif",
+    "durationMs": [
+      120,
+      115,
+      134,
+      117,
+      115,
+      118
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v3",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 165,
+        "file": "1024-v3-crowd-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 282,
+        "file": "1024-v3-crowd-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 416,
+        "file": "1024-v3-crowd-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 532,
+        "file": "1024-v3-crowd-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 650,
+        "file": "1024-v3-crowd-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 775,
+        "file": "1024-v3-crowd-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 882,
+        "file": "1024-v3-crowd-left-7-1.png"
+      }
+    ],
+    "gif": "1024-v3-crowd-left.gif",
+    "durationMs": [
+      117,
+      134,
+      116,
+      118,
+      125,
+      107
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v4",
+    "scene": "corners",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 191,
+        "file": "1024-v4-corners-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 309,
+        "file": "1024-v4-corners-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 441,
+        "file": "1024-v4-corners-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 559,
+        "file": "1024-v4-corners-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 675,
+        "file": "1024-v4-corners-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 793,
+        "file": "1024-v4-corners-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 908,
+        "file": "1024-v4-corners-left-7-1.png"
+      }
+    ],
+    "gif": "1024-v4-corners-left.gif",
+    "durationMs": [
+      118,
+      132,
+      118,
+      116,
+      118,
+      115
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v4",
+    "scene": "crowd",
+    "frames": [
+      {
+        "frame": 1,
+        "at": 183,
+        "file": "1024-v4-crowd-left-1-1.png"
+      },
+      {
+        "frame": 2,
+        "at": 300,
+        "file": "1024-v4-crowd-left-2-2.png"
+      },
+      {
+        "frame": 3,
+        "at": 417,
+        "file": "1024-v4-crowd-left-3-3.png"
+      },
+      {
+        "frame": 4,
+        "at": 533,
+        "file": "1024-v4-crowd-left-4-4.png"
+      },
+      {
+        "frame": 5,
+        "at": 667,
+        "file": "1024-v4-crowd-left-5-5.png"
+      },
+      {
+        "frame": 6,
+        "at": 783,
+        "file": "1024-v4-crowd-left-6-6.png"
+      },
+      {
+        "frame": 1,
+        "at": 900,
+        "file": "1024-v4-crowd-left-7-1.png"
+      }
+    ],
+    "gif": "1024-v4-crowd-left.gif",
+    "durationMs": [
+      117,
+      117,
+      116,
+      134,
+      116,
+      117
+    ],
+    "note": "Native running app, no frame actions or paused clock. GIF uses measured accepted screenshot intervals (GIF quantizes to 10ms); runtime remains 120ms."
+  }
+]

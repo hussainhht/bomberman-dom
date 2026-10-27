@@ -15,7 +15,7 @@
     "start": "tsx src/server/main.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "tsc -p tsconfig.client.json && tsc -p tsconfig.client-tests.json && tsc -p tsconfig.server.json",
+    "check": "tsc -p config/tsconfig.client.json && tsc -p config/tsconfig.client-tests.json && tsc -p config/tsconfig.server.json",
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "test:browser": "tsx tests/browser/multiplayer.ts"
   },
@@ -24,7 +24,7 @@
     "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
   },
   "dependencies": {
-    "Rel3c": "git+https://github.com/l3acler/Rel3c.git#c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be",
+    "Rel3c": "github:l3acler/Rel3c#d8ae13c89a26c182040cc98d7f7a43543b5d3be4",
     "ws": "8.22.0"
   },
   "devDependencies": {

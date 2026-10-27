@@ -1,0 +1,37 @@
+/* Prepared font assets only; no global application styles or automatic imports.
+ * Full copyright/license notices accompany each face in *-OFL.txt.
+ * Noto variants retain full upstream glyph/layout coverage, normal width, wght 400..600.
+ * Example body stack: "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif.
+ * Keep user text direction isolated/automatic and use explicit LTR for codes/timers.
+ * Black Ops One: fixed large Latin headings only. DSEG7-Classic: ASCII MM:SS only.
+ * swap permits usable fallback throughout download/failure; integration must reserve
+ * geometry and verify fallback metrics, Arabic shaping and readability in the game.
+ */
+@font-face {
+  font-family: "Noto Sans";
+  src: url("./noto-sans-400-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("./noto-sans-arabic-400-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Black Ops One";
+  src: url("./black-ops-one-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DSEG7-Classic";
+  src: url("./dseg7-classic-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

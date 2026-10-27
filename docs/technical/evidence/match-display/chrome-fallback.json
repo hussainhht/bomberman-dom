@@ -1,0 +1,1316 @@
+{
+  "browser": "155.0.8059.82",
+  "genuine503": true,
+  "cases": [
+    {
+      "width": 1024,
+      "height": 576,
+      "four": false,
+      "crowd": false,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": false,
+      "crowd": false,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": false,
+      "crowd": false,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": false,
+      "crowd": true,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": false,
+      "crowd": true,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": false,
+      "crowd": true,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": true,
+      "crowd": false,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": true,
+      "crowd": false,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": true,
+      "crowd": false,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": true,
+      "crowd": true,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": true,
+      "crowd": true,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 576,
+      "four": true,
+      "crowd": true,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": false,
+      "crowd": false,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": false,
+      "crowd": false,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": false,
+      "crowd": false,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": false,
+      "crowd": true,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": false,
+      "crowd": true,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": false,
+      "crowd": true,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": true,
+      "crowd": false,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": true,
+      "crowd": false,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": true,
+      "crowd": false,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": true,
+      "crowd": true,
+      "example": "Winner sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "02:38"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": true,
+      "crowd": true,
+      "example": "Time draw sample",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "00:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "four": true,
+      "crowd": true,
+      "example": "Reset match samples",
+      "fonts": [
+        [
+          "Noto Sans",
+          "error"
+        ],
+        [
+          "Noto Sans Arabic",
+          "error"
+        ],
+        [
+          "Black Ops One",
+          "error"
+        ],
+        [
+          "DSEG7-Classic",
+          "error"
+        ]
+      ],
+      "clock": [
+        126,
+        36,
+        "05:00"
+      ],
+      "timers": [
+        [
+          144,
+          42,
+          "05:00"
+        ],
+        [
+          144,
+          42,
+          "00:00"
+        ]
+      ],
+      "panel": true,
+      "buttons": [
+        44,
+        44
+      ]
+    }
+  ],
+  "combat": [
+    {
+      "four": false,
+      "crowd": false,
+      "stage": 0,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": false,
+      "stage": 1,
+      "entities": 2,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": false,
+      "stage": 2,
+      "entities": 9,
+      "panel": true,
+      "protected": true,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": false,
+      "stage": 3,
+      "entities": 3,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": false,
+      "stage": 4,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": true
+    },
+    {
+      "four": false,
+      "crowd": true,
+      "stage": 0,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": true,
+      "stage": 1,
+      "entities": 2,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": true,
+      "stage": 2,
+      "entities": 9,
+      "panel": true,
+      "protected": true,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": true,
+      "stage": 3,
+      "entities": 3,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": false,
+      "crowd": true,
+      "stage": 4,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": true
+    },
+    {
+      "four": true,
+      "crowd": false,
+      "stage": 0,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": false,
+      "stage": 1,
+      "entities": 2,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": false,
+      "stage": 2,
+      "entities": 9,
+      "panel": true,
+      "protected": true,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": false,
+      "stage": 3,
+      "entities": 3,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": false,
+      "stage": 4,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": true
+    },
+    {
+      "four": true,
+      "crowd": true,
+      "stage": 0,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": true,
+      "stage": 1,
+      "entities": 2,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": true,
+      "stage": 2,
+      "entities": 9,
+      "panel": true,
+      "protected": true,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": true,
+      "stage": 3,
+      "entities": 3,
+      "panel": true,
+      "protected": false,
+      "out": false
+    },
+    {
+      "four": true,
+      "crowd": true,
+      "stage": 4,
+      "entities": 0,
+      "panel": true,
+      "protected": false,
+      "out": true
+    }
+  ]
+}

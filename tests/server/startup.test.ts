@@ -49,7 +49,7 @@ test("real startup composes configured HTTP serving with identity, lobby and cha
   assert.equal((await fetch(`${origin}/`)).status, 404);
 
   async function connect() {
-    const socket = new WebSocket(`${origin.replace("http:", "ws:")}/ws`);
+    const socket = new WebSocket(`${origin.replace("http:", "ws:")}/ws/lobby`);
     clients.push(socket);
     const queue: CommonMessage[] = [];
     let waiter: { type: string; resolve: (message: CommonMessage) => void } | undefined;

@@ -1,0 +1,163 @@
+import { createActionSchema } from "Rel3c";
+import type { ConnectionStatus } from "./network/connection.js";
+import type {
+  ScreenId,
+  RoomPlayerSummary,
+  ChatMessageSummary,
+} from "./session/lifecycle.js";
+import type { AuthoritativeOutcomeRecord } from "./arena/match-consumer.js";
+import type { FixtureEntity } from "./arena/fixture.js";
+
+export interface ClientAppState {
+  screen: ScreenId;
+  connectionStatus: ConnectionStatus;
+  nickname: string;
+  roomCodeInput: string;
+  error: string | null;
+
+  // Room & Lobby
+  roomId: string | null;
+  roomCode: string | null;
+  isHost: boolean;
+  phase: "waiting" | "countdown";
+  countdownSeconds: number;
+  players: RoomPlayerSummary[];
+
+  // Chat
+  chatMessages: ChatMessageSummary[];
+  chatDraft: string;
+
+  // Arena & Stage
+  layout: { width: number; height: number };
+  sceneEntities: FixtureEntity[];
+  matchTime: string;
+  outcome: AuthoritativeOutcomeRecord | null;
+
+  // Post match
+  postMatch: {
+    rematchStatus: "idle" | "pending" | "failed";
+    rematchError: string | null;
+    replayActive: boolean;
+  };
+}
+
+export function initialClientAppState(): ClientAppState {
+  return {
+    screen: "entry",
+    connectionStatus: "idle",
+    nickname: "",
+    roomCodeInput: "",
+    error: null,
+    roomId: null,
+    roomCode: null,
+    isHost: false,
+    phase: "waiting",
+    countdownSeconds: 10,
+    players: [],
+    chatMessages: [],
+    chatDraft: "",
+    layout: { width: 1280, height: 720 },
+    sceneEntities: [],
+    matchTime: "05:00",
+    outcome: null,
+    postMatch: {
+      rematchStatus: "idle",
+      rematchError: null,
+      replayActive: false,
+    },
+  };
+}
+
+export const clientAppSchema = createActionSchema<ClientAppState>()(({ action }) => ({
+  resize: action((val: unknown): val is ClientAppState["layout"] => {
+    return typeof val === "object" && val !== null
+      && "width" in val && typeof val.width === "number" && Number.isFinite(val.width)
+      && "height" in val && typeof val.height === "number" && Number.isFinite(val.height);
+  }, (draft, size) => {
+    draft.layout = { width: size.width, height: size.height };
+  }),
+
+  setNickname: action((val: unknown): val is string => typeof val === "string", (draft, name) => {
+    draft.nickname = name;
+  }),
+
+  setRoomCodeInput: action((val: unknown): val is string => typeof val === "string", (draft, code) => {
+    draft.roomCodeInput = code;
+  }),
+
+  setChatDraft: action((val: unknown): val is string => typeof val === "string", (draft, text) => {
+    draft.chatDraft = text;
+  }),
+
+  setError: action((val: unknown): val is string | null => typeof val === "string" || val === null, (draft, err) => {
+    draft.error = err;
+  }),
+
+  updateFromSession: action((val: unknown): val is any => typeof val === "object" && val !== null, (draft, session) => {
+    draft.screen = session.screen;
+    draft.connectionStatus = session.connectionStatus;
+    if (session.nickname && !draft.nickname) draft.nickname = session.nickname;
+    draft.roomId = session.roomId;
+    draft.roomCode = session.roomCode;
+    draft.isHost = session.isHost;
+    draft.players = (session.players ?? []).map((p: any) => ({ ...p }));
+    draft.chatMessages = (session.chatMessages ?? []).map((m: any) => ({ ...m }));
+    if (session.error !== undefined) {
+      draft.error = session.error;
+      if (session.error && draft.postMatch.rematchStatus === "pending") {
+        draft.postMatch.rematchStatus = "failed";
+        draft.postMatch.rematchError = session.error;
+      }
+    }
+    if (session.screen !== "results") {
+      draft.postMatch.rematchStatus = "idle";
+      draft.postMatch.rematchError = null;
+      draft.postMatch.replayActive = false;
+    }
+
+    if (session.countdownRemainingMs != null) {
+      draft.phase = "countdown";
+      draft.countdownSeconds = Math.max(0, Math.ceil(session.countdownRemainingMs / 1000));
+    } else {
+      draft.phase = session.screen === "countdown" ? "countdown" : "waiting";
+    }
+  }),
+
+  syncSceneEntities: action(
+    (val: unknown): val is FixtureEntity[] => Array.isArray(val),
+    (draft, entities) => {
+      draft.sceneEntities = entities.map(e => ({ ...e }));
+    },
+  ),
+
+  updateMatchTime: action((val: unknown): val is string => typeof val === "string", (draft, time) => {
+    draft.matchTime = time;
+  }),
+
+  setOutcome: action(
+    (val: unknown): val is AuthoritativeOutcomeRecord | null => typeof val === "object",
+    (draft, outcome) => {
+      draft.outcome = outcome;
+      if (outcome) {
+        draft.screen = "results";
+      }
+    },
+  ),
+
+  openReplay: action(draft => {
+    draft.postMatch.replayActive = true;
+  }),
+
+  closeReplay: action(draft => {
+    draft.postMatch.replayActive = false;
+  }),
+
+  setRematchStatus: action(
+    (val: unknown): val is { status: "idle" | "pending" | "failed"; error?: string | null } =>
+      typeof val === "object" && val !== null && "status" in val,
+    (draft, rem) => {
+      draft.postMatch.rematchStatus = rem.status;
+      draft.postMatch.rematchError = rem.error ?? null;
+    },
+  ),
+}));

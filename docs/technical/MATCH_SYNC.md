@@ -4,7 +4,7 @@
 typed opt-in full-rule delivery/receiver adapters cover important transitions,
 gap completeness and final-state freeze with fixtures. Production remains the
 movement slice until the real rule port is connected. See [the handoff](HUSSAIN_NETWORKING.md)
-and [report](../../HUSSAIN_IMPLEMENTATION_REPORT.md). No snapshot retry-budget,
+and report (removed; see HUSSAIN_NETWORKING.md). No snapshot retry-budget,
 prediction, backpressure or full gameplay qualification is approved by this work.
 
 **Decision status:** Approved room-update revisions, match ordering/full-snapshot recovery, network publication, and movement display; snapshot-recovery timeout/retry budget is Proposed; exact schemas and other resource budgets remain Open.
@@ -345,8 +345,9 @@ serialization, delivery queues, recording size, and browser application cost.
 The author of [Snapshot Interpolation](https://gafferongames.com/post/snapshot_interpolation/)
 discusses independent snapshot/display schedules and their bandwidth/smoothing
 tradeoff; its UDP examples do not prescribe our WebSocket rate or transport.
-Slow-client/backpressure limits, transition buffer budgets, and overload feedback
-remain Open. Never silently coalesce away required history while labeling replay
+Server slow-client/backpressure handling has a [separately Approved policy](INTERFACES.md#slow-client-outgoing-buffer-recommendation);
+transition buffer budgets and other overload feedback remain Open.
+Never silently coalesce away required history while labeling replay
 complete; resolve those bounds before signing off publication.
 
 **Owners:** Hussain for publication/transport; Qasim for normalized rule

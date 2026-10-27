@@ -1,0 +1,5294 @@
+{
+  "browser": "155.0.8059.82",
+  "headless": true,
+  "contentSizes": [
+    [
+      1280,
+      720
+    ],
+    [
+      1024,
+      576
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "reports": [
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": false,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "two",
+      "crowd": true,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": false,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "dev",
+      "mode": "four",
+      "crowd": true,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": false,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "two",
+      "crowd": true,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-1-1",
+        "sample-flame-2-1",
+        "sample-flame-2-2",
+        "sample-flame-3-1",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": false,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 0,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 1,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 2,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 3,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 4,
+      "width": 1280,
+      "height": 720,
+      "scale": 1,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 0,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 1,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 2,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 3,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 4,
+      "width": 1024,
+      "height": 576,
+      "scale": 0.8,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 0,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 1,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-bomb-corner",
+        "sample-bomb-block"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 2,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-flame-4-5",
+        "sample-flame-5-4",
+        "sample-flame-5-5",
+        "sample-flame-6-4",
+        "sample-flame-7-3",
+        "sample-flame-5-6",
+        "sample-flame-7-4",
+        "sample-flame-7-5",
+        "sample-flame-8-4"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": true,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 3,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [
+        "sample-pickup-range",
+        "sample-pickup-capacity",
+        "sample-pickup-speed"
+      ],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": false
+    },
+    {
+      "serving": "build",
+      "mode": "four",
+      "crowd": true,
+      "stage": 4,
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "combat": [],
+      "sideHeight": 624,
+      "reused": true,
+      "anchors": true,
+      "protected": false,
+      "eliminated": true
+    }
+  ],
+  "compatibility": [
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "mode": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "mode": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "mode": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "mode": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1280,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1280,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1280,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1280,
+      "four": true,
+      "crowd": true
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "mode": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": true
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "mode": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v1/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "mode": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "96px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v2/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "mode": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v3/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "sheet": "48px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/idle.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 0,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "y": 0,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "y": -64,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "y": -128,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "mode": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "sheet": "288px 256px",
+        "bg": "url(\"http://127.0.0.1:5206/assets/review/walter-sample-v4/walk.png\")",
+        "y": -192,
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "pending": 1,
+        "fonts": [
+          [
+            "Noto Sans",
+            "loaded"
+          ],
+          [
+            "Noto Sans Arabic",
+            "loaded"
+          ],
+          [
+            "Black Ops One",
+            "loaded"
+          ],
+          [
+            "DSEG7-Classic",
+            "loaded"
+          ]
+        ],
+        "panelFits": true
+      },
+      "frames": []
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1280,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1280,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1280,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1280,
+      "four": true,
+      "crowd": true
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "mode": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": true
+    }
+  ],
+  "trustedInput": true,
+  "spaceIsolated": true,
+  "repeatedModes": 6,
+  "lifecycle": [
+    {
+      "before": 0,
+      "after": 0,
+      "final": 0,
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "tasks": 0,
+      "resources": {},
+      "removed": true
+    },
+    {
+      "before": 0,
+      "after": 0,
+      "final": 0,
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "tasks": 0,
+      "resources": {},
+      "removed": true
+    },
+    {
+      "before": 0,
+      "after": 0,
+      "final": 0,
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "tasks": 0,
+      "resources": {},
+      "removed": true
+    },
+    {
+      "before": 0,
+      "after": 0,
+      "final": 0,
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "tasks": 0,
+      "resources": {},
+      "removed": true
+    },
+    {
+      "before": 0,
+      "after": 0,
+      "final": 0,
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "tasks": 0,
+      "resources": {},
+      "removed": true
+    }
+  ],
+  "errors": []
+}

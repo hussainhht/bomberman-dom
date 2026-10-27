@@ -1,0 +1,21 @@
+{
+  "firefox-native.json": "dd62cc2e7236dbf2836798034decb1af263785cdf6326a329a52f6f3733a12ae",
+  "firefox-input-clock.json": "f3cb7343b89acf5587a32f6869606780fd4d964eaed4d9d0d834c58dce5494f1",
+  "REVIEW.md": "3a7e5c722636f93c1433fd72bf7d7c6396732436fb43b24a351adcf8b146e1de",
+  "motion/native-1024-up.gif": "43de574bc4a71710a04af6f48605c7e8704a72f4d312c07e0dc4b2f3b5b180be",
+  "motion/live-poses-1280.png": "7d4a10dac50b4c8294f6d862127053a30610c2a4e41e077f36c9490517dab041",
+  "motion/native-1920-down.gif": "ab0fb59b856a4b5e721fc03c82112f97f08c35859a9bff9706c3ef1d46308ba4",
+  "motion/sequences-reviewed.json": "1ee1d95cb4d5f24f0d79874a6bc1b521e35069b17d027f0e32bcdb8e78005d3c",
+  "motion/native-1920-right.gif": "e3f68df1b0e38b954f9cd7e4cad638bcb82462097c1480bffdc6f6adfd4496fe",
+  "motion/native-1280-left.gif": "740af381fcbe573245d19efdfdf9deaa6a5ad7f2590f8c9359f798bc27b34037",
+  "motion/native-1024-down.gif": "2032354ea974332d31bce7d5dc79d82ef444134bad39bfa3c53490e4df0ef652",
+  "motion/live-poses-1024.png": "5e4dcea2f00fb17eee6f65a3a179338b93d72c2ea6b728237a4668e80baf643c",
+  "motion/native-1280-down.gif": "6aa9d4d3e96dc4466c4806491bef5f5d549dca16caba91abba79785beab00095",
+  "motion/native-1280-up.gif": "02a335a2d4152a54e8cbd97e2d2fd8eb0840f837720732513eb6dcc5328d473f",
+  "motion/native-1024-left.gif": "144d86a1178f3e2916a537baddf31190cc432a0d96a574678b14ce5d4b10460d",
+  "motion/live-poses-1920.png": "354cc2e30a9834a5cc8ff85db31fad71beb016c9ef408c964cb1e99cabbee8a2",
+  "motion/native-1920-up.gif": "be5a2fbc553cf5dda665155ffc345603c750e73f4e1b3db14c9f43f809ac93fb",
+  "motion/native-1920-left.gif": "e2f061352d4cd9dd7034b11ac03e20ed13ec629277e57d5eca05c0120f1830ff",
+  "motion/native-1280-right.gif": "99eb00887e3fc02648eb7e9fff348027f12618001f337fe684b4f963a9ce91b7",
+  "motion/native-1024-right.gif": "65c54101079e2031fa4ad0e4315bc8cd05499584932b382c52c1590b11300756"
+}

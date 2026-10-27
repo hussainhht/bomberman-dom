@@ -36,4 +36,3 @@ export const createRoomExpiredMessage = (roomId: string): RoomExpiredMessage =>
   ({ protocolVersion: PROTOCOL_VERSION, type: "room:expired", roomId, payload: { reason: "finished_timeout" } });
 export const isRoomExpiredMessage = (message: CommonMessage): message is RoomExpiredMessage =>
   message.type === "room:expired" && isRoomId(message.roomId) && message.payload.reason === "finished_timeout";
-

@@ -27,6 +27,10 @@ Contents:
 - [Approved game-rule function contract](#game-rule-function-contract-recommendation)
 - [7. Validation, failures, and lifecycle](#7-validation-failures-and-lifecycle)
 - [Approved client request size](#client-request-size-recommendation)
+- [WebSocket message-fragment limit recommendation](#websocket-message-fragment-limit-recommendation)
+- [Approved incoming message rate](#approved-incoming-message-rate)
+- [Approved server connection and room capacity](#server-connection-and-room-capacity-recommendation)
+- [Approved slow-client outgoing buffer](#slow-client-outgoing-buffer-recommendation)
 - [Message validation and failures](#message-validation-and-failures)
 - [Approved shared message-validation strategy](#message-validation-strategy-recommendation)
 - [Approved browser connection and screen interfaces](#browser-connection-and-screen-interfaces-recommendation)
@@ -39,7 +43,7 @@ Contents:
 | [CONVENTIONS.md](CONVENTIONS.md) | Envelope/version, authority, entity/catalog IDs, coordinate units, request duplication, and chat identity |
 | [TIMING.md](TIMING.md) | Clock domains, input expiry, simulation, catch-up, and heartbeat |
 | [MATCH_SYNC.md](MATCH_SYNC.md) | Approved publication/order/recovery and movement display |
-| [MESSAGES.md](MESSAGES.md) | Approved common responses, Proposed/Open requests and illustrative room/match/entity data |
+| [MESSAGES.md](MESSAGES.md) | Approved common responses, movement/bomb requests, and chat delivery/history; other Proposed/Open requests/entities |
 | [REPLAY.md](REPLAY.md) | Rel3c state boundary, capture, and playback |
 | [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md) | Implemented common helpers, fixtures, real check commands, and event-schema handoff |
 
@@ -153,6 +157,9 @@ rejections are `inputResults`, not exceptions; malformed internal calls, skipped
 ticks, and attempts to advance finished state are contract errors handled by
 server orchestration. A rejected/duplicate network request never executes twice.
 Exact normalized-input/result/error schemas remain Open.
+The [Approved movement/bomb request contract](MESSAGES.md#movement-and-bomb-request-recommendation)
+supplies wire fields, contexts, and feedback, approved by Bader on 2026-10-12; it does not approve
+internal rule-input records or the remaining snapshot/entity schemas.
 
 **Publication and replay:** After a successful step, replace the server's match
 state once, settle request results once, and pass `transitions` to the publisher.
@@ -270,6 +277,300 @@ The [transport factory tests](../../tests/server/websocket.test.ts) now verify
 these whole/fragmented receiver boundaries and isolation of a healthy connection.
 Browser send-guard, event admission, and gameplay departure checks remain pending.
 
+### WebSocket message-fragment limit recommendation
+
+**Prepared:** 2026-10-12. **Decision status:** Proposed — review deferred by Bader on 2026-10-12.
+**Implementation status:** Not started; configuration/socket/browser checks pending.
+
+**Review decision:** Bader approved deferring the custom fragment limit so work
+can focus on multiplayer message contracts and gameplay integration. Retain the
+pinned `ws` default of 16,384 fragments for now. The 32-frame setting below remains
+unapproved; revisit it if transport testing or deployment needs justify a change.
+The Approved client-message byte cap and incoming token bucket still apply.
+
+**Recommendation:** Allow at most **32 WebSocket data frames per incoming
+application message**, inclusive, by configuring the pinned `ws` 8.22.0 public
+server option `maxFragments: 32`. Keep `maxPayload: 8192` and
+`perMessageDeflate: false`. This is a subdecision of the existing Remaining
+resource limits checklist row; it adds no separate counted decision.
+
+| Boundary | Proposed behavior |
+| --- | --- |
+| Count | Count the initial data frame and every continuation frame, including the final frame and zero-length frames. A normal unfragmented message counts as one. Reset the count for the next complete message; do not accumulate it across the connection or rematch |
+| Distinguish layers | Count WebSocket frames, not TCP packets, socket read chunks, JSON fields, or application messages. An ordinary frame arriving over many TCP packets still counts as one; network packet splitting alone cannot exhaust this limit |
+| Enforcement | Use the public `WebSocketServer` option rather than a custom frame parser or dependency-internal imports. Its receiver enforces the count during message assembly, before it emits the complete application message or the application parses/registers a request |
+| Boundary failure | A 32-frame message within 8 KiB can reach normal application validation. On the 33rd data frame, the pinned receiver rejects with close status 1008, even if total payload is small or empty. Feed receiver error/close into the existing idempotent departure/cleanup path once; do not parse partial JSON, register a partial request, or send correlated feedback from incomplete data |
+| Size and rate | Every message must also fit the Approved inclusive 8 KiB cap. Preserve whichever receiver failure occurs first; oversize remains 1009. A completed message within both receiver limits spends one application token under the Approved rate policy, regardless of its frame count |
+| Control frames | Ping/pong/close frames do not count toward the message's 32 data frames and retain protocol/heartbeat handling, including valid control frames between fragments. Control-frame rates and the receiver's separate `maxBufferedChunks` limit remain Open |
+| Player consequences | Receiver closure removes lobby membership or forfeits an active player under the existing disconnect policy. Preserve already executed effects/bombs, retained local results/replay, and nickname/code drafts according to their existing rules. Add no automatic reconnect or new grace period |
+
+**Reason/impact:** The completed-message token bucket cannot limit a long stream
+of tiny fragments while its first message is still incomplete. The byte cap
+limits assembled payload, but tiny or empty data frames still incur receiver
+work. A finite frame count complements both bounds. Thirty-two is an initial
+project recommendation for our small requests, not a proven browser/proxy
+compatibility threshold or a total transport-work bound. This does not settle
+incomplete-message timeouts, socket-buffer/connection-attempt budgets, or control
+frame flooding; those remain separate unresolved parts of the parent decision.
+
+**Source evidence:** The pinned
+[ws 8.22.0 public API](https://github.com/websockets/ws/blob/8.22.0/doc/ws.md#new-websocketserveroptions-callback)
+documents `maxFragments`; its default is 16,384, not this proposed game setting.
+The [pinned receiver implementation](https://github.com/websockets/ws/blob/8.22.0/lib/receiver.js)
+counts empty data frames, excludes control frames, resets at message completion,
+and reports excessive fragments with 1008. This inspection does not require
+application imports from that internal module. Fragmentation/control-frame rules
+and implementation resource limits are discussed in
+[RFC 6455 section 5.4](https://www.rfc-editor.org/rfc/rfc6455.html#section-5.4)
+and [section 10.4](https://www.rfc-editor.org/rfc/rfc6455.html#section-10.4).
+The 32-frame limit remains a project proposal, not a WebSocket standard requirement.
+
+**Owner:** Hussain for transport configuration/error cleanup.
+**Reviewers:** Bader for browser/manual-recovery behavior and Qasim for unchanged
+gameplay/departure effects. **Dependencies:** Bader's approval, the pinned public
+`ws` API, Approved size/rate/heartbeat/departure policies, and actual application
+admission integration. The current factory does not set `maxFragments: 32`.
+**Acceptance after approval; checks pending:** With real sockets, verify 31/32
+valid data frames pass the receiver and the 33rd fails before message delivery,
+including tiny and empty frames and an unfinished stream. Verify control frames
+between fragments do not spend the count, subsequent messages reset it, and TCP
+chunking within a frame does not consume extra fragments. Cross-check 8,192/8,193
+payload-byte boundaries, one completed-message token, no request registration on
+receiver failure, one cleanup, and an unaffected second client. Check native
+Chrome/Firefox traffic and the intended proxy path with maximum valid requests;
+retune through review if legitimate traffic exceeds the proposal.
+
+<a id="server-connection-and-room-capacity-recommendation"></a>
+
+### Approved server connection and room capacity
+
+**Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
+**Implementation status:** Not started; no limits, admission dispatcher, or
+capacity integration checks are added by this document.
+
+**Approved decision:** Start the single authoritative Node process with at most
+**32 WebSocket sessions**, **8 active rooms**, and **16 retained rooms in total**.
+Active means waiting, countdown, or playing; the total also includes results rooms.
+Keep these initial values in one server configuration when implemented.
+These are development safety limits,
+not a claim that eight simultaneous matches meet the performance requirement.
+Four remains the separately Approved maximum players per room.
+
+| Boundary | Approved behavior |
+| --- | --- |
+| Connection count | Count all accepted WebSocket sessions, including unjoined, lobby, playing, results, and replay-screen sessions retaining a live connection. Count synchronously reserved upgrade slots too; a closing session retains its slot until the single close/cleanup path releases it |
+| Connection ceiling | Atomically reserve a slot before completing an upgrade. At 32 occupied/reserved slots, reject an additional upgrade with HTTP 503 before WebSocket acceptance or application identity allocation; create no session/player/room. Release reservations on aborted/failed upgrades and sessions on closure, exactly once |
+| Browser connection failure | The browser WebSocket API does not supply the HTTP response body/status to application code. Use the Approved generic connection-failure/manual-retry flow with nickname/code drafts retained; do not claim the UI can distinguish capacity from other handshake failures. No automatic reconnect or admission queue |
+| Room counts | Count every retained public/private waiting, countdown, playing, and results room toward the total of 16. Count waiting/countdown/playing rooms, including shared rematch destinations, toward the active ceiling of eight too. A reservation inside a room takes a player seat under existing policy; it does not count as another room |
+| Room ceilings | Apply due lobby/cleanup transitions first, then validate capacity and commit selection/admission atomically. Check the final committed counts, including creation and any room becoming empty through the successful transfer. An eligible existing room can still accept a player at either ceiling. An operation requiring a ninth active room or seventeenth retained room fails without creating a room, code mapping, member, reservation, or timer; never evict another room to make space or remove old membership before validation succeeds |
+| Match completion | Changing a playing room to results releases its active slot and keeps its existing retained slot. Finishing a match never needs another room slot and cannot be refused by either ceiling. Preserve the Approved 60-second/empty results cleanup policy |
+| Entry behavior | Quick play still selects the oldest eligible public room. If none is eligible and creation is blocked, keep the player unjoined and show a retryable capacity failure. Create lobby likewise fails cleanly; Join by code keeps its explicit destination and reports that target's existing eligibility/capacity errors |
+| Rematch and transfer | Creating a shared rematch destination consumes an active slot and a retained slot while its results room still exists. For example, eight results rooms can coexist with eight new rematch lobbies within the 16-room total. This is headroom, not guaranteed rematch capacity: other active rooms or retained results can fill either ceiling. If creation would exceed either limit, fail while preserving the old membership/results/replay under the Approved transfer-failure policy. Returning to an already-created eligible destination consumes no extra room slot; no special over-cap allocation |
+| Release and retry | Delete empty lobbies and expired/empty results rooms using existing policies, release their room slots and code/rematch references, and keep any healthy continuing connections counted until closed. Existing members are not disconnected when another join fails. A retry is a fresh explicit operation with a new request ID; duplicated old requests retain their original outcomes |
+
+**Response boundary:** For an already connected operation that cannot allocate
+a room during admission, use `SERVER_CAPACITY_REACHED` through the Approved rejected
+`request:result` wrapper. That feature code is already part of the separate
+[Approved admission schema](MESSAGES.md#lobby-admission-request-recommendation),
+rather than the common response contract alone. Rematch success/error schemas
+and allowed phases still need their own approval; remaining room snapshots and
+integration checks remain dependencies before complete admission dispatch.
+A rejected WebSocket handshake cannot receive an application response.
+
+Protocol reference: the [WebSockets Standard](https://websockets.spec.whatwg.org/#feedback-from-the-protocol)
+restricts opening-handshake failure details visible to browser scripts; the
+capacity refusal cannot rely on exposing its HTTP status through WebSocket.
+
+**Scope and limits:** These bounds cover admitted WebSocket sessions and retained
+room objects in one process. They do not bound incomplete HTTP connections,
+connection attempts per second, send buffers, individual snapshot sizes, cached
+bytes, CPU cost, or total heap. The [incoming-message rate](#incoming-message-rate-recommendation)
+is separately Approved. Additional per-event rates, timeouts, per-address abuse
+controls and HTTP/proxy budgets remain Open. A separately Approved outgoing-buffer policy
+below covers server slow-client handling. Raising any ceiling
+requires reviewing those remaining limits and profiling the representative load;
+no browser-only/server-only timing substitutes for integrated qualification.
+
+**Reason/impact:** Approved by Bader on 2026-10-12 after reviewing the revised
+policy. Avoid unbounded room/session allocation during early joining
+work while leaving space for several groups and the Approved fifth-player/new-room
+case. Revised on 2026-10-11 after Bader asked whether the approach was best: a
+single eight-room ceiling would let finished rooms block rematches even when no
+matches were running. Separate active/total ceilings leave bounded results
+headroom without changing their Approved retention or claiming measured capacity.
+The extra retained slots increase the possible results-state memory footprint;
+repeated quick matches or other groups can still fill the limits. Valid admissions
+can then fail until existing cleanup frees space. No eviction or early expiry is added.
+**Owner:** Hussain; **Reviewers:** Bader for entry/rematch feedback and Qasim for
+simulation load and atomic state transitions. **Dependencies:** Approved
+[room assignment](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior),
+[manual recovery](../product/LOBBIES.md#approved-connection-recovery),
+[transfer failure/reset](../product/POST_MATCH.md#approved-room-transition-and-reset),
+[finished-room cleanup](../product/POST_MATCH.md#approved-finished-room-lifetime-and-replay-integration),
+request duplication/outcomes, and the remaining event/resource contracts.
+
+**Acceptance when implemented; checks pending:** Use supplied clocks and isolated
+stores to verify the 32nd/33rd connection, eighth/ninth active room, and
+sixteenth/seventeenth retained room boundaries,
+concurrent admissions/upgrades, aborted upgrades, repeated closure/deletion,
+eligible-room joining at the room ceiling, and released-slot reuse. Check failed
+creation leaves no empty room/code/member/timer, cached duplicates remain rejected
+after capacity frees, rematch failure retains old membership, and existing shared
+rematches still admit their entitled members. Check that eight results rooms
+permit eight rematch destinations when no other active rooms exist; repeated
+matches remain within both ceilings, and a match can finish at the total ceiling.
+Verify an atomic transfer that empties its old room uses the net retained count
+without temporarily publishing an over-cap state or losing membership on failure.
+Verify results expiry frees a room
+without freeing its still-live connections or deleting local results/replay.
+In real Chrome/Firefox clients, check full-server connection failure retains drafts,
+explicit retry works after release, and another group's connections remain usable.
+Profile the intended supported workload before raising or claiming these limits.
+
+<a id="incoming-message-rate-recommendation"></a>
+
+### Approved incoming message rate
+
+**Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
+**Implementation status:** Not started; limits and disconnect behavior are unverified.
+
+**Approved decision:** Give each WebSocket connection one incoming application-message
+allowance, replenished at **60 messages per 1,000 ms**, with a maximum stored
+allowance of **120 messages**. This is a token bucket: every complete incoming
+application message spends one allowance; unused allowances accumulate only up
+to 120. It permits short delivery bursts while bounding sustained processing.
+It is not a hard maximum of 60 messages in every one-second window.
+
+| Boundary | Approved behavior |
+| --- | --- |
+| Scope | One bucket per connection from connection acceptance, including unjoined, lobby, countdown, playing, eliminated, and results states. All application events share it, including timing/recovery requests, duplicates, malformed JSON, and rejected requests. No event-name or request-ID exemption |
+| Refill | Start with 120; use supplied server monotonic receipt time. Before each message, compute `min(120, previousAllowance + max(0, nowMs - previousCheckMs) * 60 / 1000)`. Update the checked time without moving it backward; admit only if at least one allowance remains, then subtract one. No refill timer or client timestamp is needed |
+| Order | The Approved fragment-aware 8 KiB receiver cap remains first. For complete messages delivered by the transport, check this allowance before application text conversion/JSON parsing, common-envelope checks, request registration, and dispatch. Count text and binary application messages; binary requests still fail their existing validation policy |
+| Framing and heartbeat | Count each complete message once, regardless of its fragments. WebSocket ping/pong/close control frames do not spend application allowances; retain their existing handling. This does not settle fragment/control-frame abuse limits |
+| Exhaustion | When fewer than one allowance remains, reject the offending message without parsing, registering its request ID, applying input, or queuing it. Immediately stop admitting further application messages on that connection and initiate closure with status 1008 and a short constant reason such as `Message rate exceeded`. Use the existing idempotent departure/cleanup path once; do not emit a correlated JSON response from unparsed data |
+| Player consequences | Closure follows existing disconnect rules: remove lobby membership or forfeit an active player, with no grace period or automatic reconnect. Preserve already executed outcomes/bombs according to the Approved rules. Browser feedback explains excessive requests and follows manual rejoining with retained drafts; results/replay follow their existing local fallback |
+| Lifetime | A healthy screen change, room transfer, or rematch keeps the allowance. Only a fresh connection starts a new bucket; close releases its bucket. This per-connection decision does not solve repeated fresh connections or overall server capacity |
+| Other checks | Passing this limit still requires byte/envelope/event/context/order validation. Keep the separate Approved chat allowance: ordinary chat-rate rejection preserves the draft and connection. Keep the separate 32-pending-request cap and completed-result retention; none substitutes for this incoming-rate check |
+
+**Normal client behavior:** Preserve immediate direction changes and the Approved
+100 ms held-direction refresh; send no movement request for every animation
+frame or operating-system key repeat. A delayed refresh callback sends current
+intent once, rather than replaying every missed refresh. Do not queue or
+automatically retry rejected bombs, chat, or admissions. Existing focus/reset and
+manual-recovery rules still apply. The normal browser must fit this allowance;
+server enforcement remains necessary when a client bypasses browser behavior.
+
+**Example:** With a full bucket, 120 messages received at the same server timestamp
+fit the rate check; the 121st triggers closure. After spending all 120, waiting
+1,000 ms restores 60, and waiting 2,000 ms restores 120. Passing the rate check
+does not make any of those messages valid gameplay. Rendering and server
+simulation retain their separate schedules; this is not an FPS limit.
+
+**Reason/impact:** Small-message floods can repeatedly invoke parsing/validation
+even when each message fits 8 KiB and no request stays pending. One early shared
+bucket also covers invalid messages and duplicate-response work. The 60/120
+values are Approved initial project settings compared with ten held-input
+refreshes per second plus direction changes and other requests; they are not
+measured safe capacity or a complete denial-of-service defense. Network batching
+and server stalls require testing, since a larger delivery burst can exhaust it.
+Server-message sizes, aggregate byte budgets, slow-client queues, fragment limits,
+and pending-operation timeouts remain separate decisions. Connection/room
+capacity limits are separately Approved above; outgoing-buffer limits are Approved below.
+
+The rate-plus-burst mechanism follows the model discussed in
+[RFC 3290 appendix A.2](https://www.rfc-editor.org/rfc/rfc3290.html#appendix-A.2),
+applied here to message counts rather than router byte counts. WebSocket status
+1008 denotes a policy violation in
+[RFC 6455 section 7.4.1](https://www.rfc-editor.org/rfc/rfc6455.html#section-7.4.1).
+The values, counting boundary, and exhaustion behavior above are project decisions,
+not requirements imposed by those standards.
+
+**Owner:** Hussain for server admission and session feedback; Bader for gameplay
+input/Rel3c lifecycle behavior. **Reviewers:** Qasim and the other affected owner.
+**Dependencies:** Server monotonic timing, Approved size/input/
+request/lifecycle policies, and the actual transport/session/input integration.
+**Acceptance when implemented; checks pending:** Supplied-clock tests cover exact
+120/121 boundaries, fractional refill, idle saturation, backward-clock safety,
+malformed/binary/duplicate counting, rematch retention, and independent clients.
+Verify rejection happens before parsing/registration, continued arrivals after
+closure cause no dispatch, and cleanup runs once. Test four clients with held
+movement, rapid turns, bombs/chat/timing requests, delayed callbacks, and batched
+delivery in Chrome/Firefox; record legitimate peak rates and any false closures.
+An over-limit client must not disrupt other rooms' input/simulation. Retune and
+obtain approval for revised settings if representative valid traffic cannot fit it.
+
+<a id="slow-client-outgoing-buffer-recommendation"></a>
+
+### Approved slow-client outgoing buffer
+
+**Prepared:** 2026-10-12. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
+**Implementation status:** Not started; send guards, lifecycle, and transport checks pending.
+
+**Approved decision:** Give each server-side WebSocket connection an inclusive
+**256 KiB (262,144-byte) outgoing application-buffer budget**. Check it before
+every application send. When an otherwise fitting message would exceed that
+budget because earlier data remains buffered, stop delivery and disconnect only
+that connection. Do not wait for it while updating other players. This is a
+subdecision of Remaining resource limits, not another counted checklist item.
+
+**Review conclusion:** Bader approved a simple shared send guard after reviewing
+its necessity and tradeoff. Keep the byte ceiling and close deadline configurable
+as Approved initial tuning, with representative traffic checks before qualification.
+The 1,000-ms deadline starts only after the disconnect decision; it is cleanup time,
+not a threshold for ordinary network lag. Implement alongside the real C5–C7 send
+path; this policy does not require a separate catch-up queue or block the shell.
+
+| Boundary | Approved behavior |
+| --- | --- |
+| Accounting | Serialize the complete validated JSON envelope once, count its UTF-8 bytes, and reserve ten more bytes for the maximum unmasked server-frame header. For an open connection, admit the send only when `socket.bufferedAmount + messageBytes + 10 <= 262144`. Use the public ws property; compression remains disabled and application messages use one final text frame |
+| Scope | Use one guard for room/match snapshots, effects, chat/history, results, errors, timing replies, recovery baselines, and duplicate request responses, in every connection phase. A healthy screen change or rematch keeps the same connection/budget; bytes draining naturally restores space |
+| Queue ownership | Add no application retry queue, drain-wait Promise, or per-player snapshot backlog. Send admitted publications in their original order through ws. Do not silently drop/coalesce required transitions and keep calling the stream or replay complete. Server rule/replay state does not contain sockets or byte counters |
+| Congestion failure | If a message fits by itself but the combined amount exceeds the budget, mark the connection unavailable for further application sends/input and invoke its existing departure path once. Attempt close status 1013 with a constant reason such as `Outgoing buffer limit`. Start one close deadline of 1,000 ms; terminate if still open/closing when due, clearing the deadline on actual close. This bounded close attempt adds no gameplay grace period |
+| Oversized server output | If `messageBytes + 10` alone exceeds the budget, treat it as a server output/configuration failure, not evidence that the player has a slow network. Do not send/split/truncate it ad hoc. Retire affected delivery with the same cleanup/deadline but status 1011; record event type/byte count for diagnosis. A separate server-message maximum and schemas still need approval, with valid initial/history/recovery/final messages demonstrated to fit |
+| Isolation and outcomes | Continue sends to other recipients without awaiting this connection, preserving the shared publication sequence. Use the Approved room-removal/active-forfeit processing, retained bomb effects, and one cleanup path. Keep its connection slot occupied until actual close/termination cleanup. A committed operation remains committed even if its response is not delivered; never manufacture a rejection or automatically resend it |
+| Browser feedback | If the close reason arrives, explain that updates could not be delivered fast enough and offer the existing manual joining flow. Otherwise use generic connection-loss feedback; a congested connection cannot promise delivery of a reason. Retain nickname/code drafts and completed local results/replay. Never invent a final outcome or mark missing replay history complete |
+| Control frames | Heartbeat and protocol ping/pong/close handling retain their existing policies. The application guard does not introduce a control-frame queue or assert that control traffic fits its application ceiling; control-frame flood limits remain separate work |
+
+**Reason/impact:** A connection-count cap and incoming-message rate do not bound
+data waiting to be sent to a slow recipient. A guard at the shared send boundary
+stops that application's backlog from growing through continued publications.
+The Approved initial 256 KiB value leaves room for delivery bursts; it is not
+measured safe capacity or a delay guarantee. With 32 admitted sessions the
+application budget totals at most 8 MiB of accounted pending data, excluding
+temporary serialization, control traffic, OS/network buffers, and other state.
+A legitimate slow connection can be disconnected and an active player forfeits;
+representative valid four-player traffic and initial chat history must fit before
+qualification. This does not bound receiver-side browser backlog or prove that
+the recipient has rendered an update.
+
+**Source evidence:** The pinned [ws public API](https://github.com/websockets/ws/blob/8.22.0/doc/ws.md#websocketbufferedamount)
+defines `bufferedAmount` as queued network data including framing bytes; it is
+not an application acknowledgement. The [WebSocket framing format](https://www.rfc-editor.org/rfc/rfc6455.html#section-5.2)
+provides the server-header accounting basis. The [IANA close-code registry](https://www.iana.org/assignments/websocket/websocket.xhtml#close-code-number)
+assigns 1013 to Try Again Later and 1011 to Internal Error. The budget, deadline,
+and disconnect choices here are Approved project settings, not transport defaults.
+
+**Owner:** Hussain for the common server send boundary and lifecycle.
+**Reviewers:** Qasim for departure/publication ordering and Bader for browser
+feedback/replay. **Dependencies:** Approved publication/transition preservation,
+request outcomes, heartbeat/departure/manual recovery, connection capacity,
+and forthcoming room/match/entity/message schemas. Integrate with C5–C7 in
+[PROJECT_PLAN.md](../planning/PROJECT_PLAN.md#6-hussains-tasks-joining-waiting-chat-connections-and-map-artwork).
+
+**Acceptance when implemented; checks pending:** Test exact-budget and one-byte
+overflow boundaries, multibyte/escaped JSON, framing allowance, drained-space
+reuse, every send path, and single-message oversize classification. Verify no
+guard/send interleaving creates an extra application queue; duplicate replies
+also spend transport space. With supplied close deadlines, test close-before-
+deadline, forced termination, delayed callbacks, and error/close/departure races
+for one cleanup and eventual connection-slot release. A stopped-reading client
+must not delay healthy clients, corrupt publication order, reexecute a committed
+request, or lose already placed bombs. Exercise actual maximum initial chat,
+recovery, and busy four-player snapshots in Chrome/Firefox and the pinned ws/Node
+runtime; measure pending bytes, false closures, resource growth, and cleanup.
+Verify manual feedback and incomplete replay after interrupted delivery. Approval
+does not establish those checks or permit dispatch before schemas are agreed.
+
 ### Message validation and failures
 
 Validate JSON shape/version, required fields, finite numeric values, enums,
@@ -280,7 +581,8 @@ in [CONVENTIONS.md](CONVENTIONS.md#approved-message-encoding-and-protocol-versio
 The [Approved shared-validator strategy below](#message-validation-strategy-recommendation)
 records the Approved implementation approach and per-event forbidden-field checks.
 The [client request cap](#client-request-size-recommendation) is Approved.
-Server-message bounds, rate limits, and other disconnection thresholds for
+The [incoming message-rate limit above](#approved-incoming-message-rate)
+is Approved; server-message bounds and other disconnection thresholds for
 invalid/abusive requests remain Open. Lost-connection detection follows the
 Approved heartbeat policy in TIMING.md.
 
@@ -351,8 +653,10 @@ runtime checks and server authorization before use.
 | Authorization | After shape validation, the server independently checks actual connection identity, membership, room/match, phase, host authority, sequence admission, and gameplay legality. Browser validation improves feedback; server checks always run even if a custom client bypasses the browser |
 | State application | Validate a complete server update before applying it atomically through Rel3c. Never apply some players and then fail on a later invalid bomb. Snapshot sequence/revision and capture advancement occur only after validation and acceptance under their Approved ordering policies |
 
-**Request processing order:** Enforce the Approved 8 KiB transport cap and JSON
-text/common envelope/version/request-ID checks first. Follow Approved atomic
+**Request processing order:** Enforce the Approved 8 KiB receiver cap, then the
+[Approved incoming application-message allowance](#approved-incoming-message-rate)
+before application text conversion/JSON parsing and common envelope/version/
+request-ID checks. Follow Approved atomic
 request registration, duplicate handling, and the 32-pending-request limit before
 event validation/dispatch. A supported, well-formed envelope/ID whose event or
 payload is rejected still consumes its ID and settles once; it cannot become
@@ -369,15 +673,16 @@ Snapshot recovery and replay capture use the same validated data boundary.
 **Failure behavior:** Invalid client requests cause no room/gameplay/chat mutation
 and use readable correlated feedback where the agreed response contract permits.
 Ordinary invalid input adds no automatic disconnect/forfeit policy; oversize
-requests retain their separately Approved 1009 closure rule. Invalid server match
+requests retain their separately Approved 1009 closure rule, and exhausting the
+Approved incoming allowance closes with 1008. Invalid server match
 data must not advance confirmed state, publication sequence, or capture; follow
 the Approved incomplete-capture/snapshot-recovery policy rather than accepting
 partial data. Unsupported protocol versions retain the Approved refresh notice.
-Recovery retry/deadline choices, error-event schemas, rate limits, and abuse/queue
+Recovery retry/deadline choices, error-event schemas, additional rate limits, and abuse/queue
 budgets remain separate decisions; this approval does not settle them.
 
-**Illustrative movement cases; field schemas remain Proposed:** A request with
-`inputSeq: 1` and `direction: "right"` can pass the candidate shape check, then
+**Movement validation cases; request fields are Approved in [MESSAGES.md](MESSAGES.md#movement-and-bomb-request-recommendation):** A request with
+`inputSeq: 1` and `direction: "right"` can pass the supported shape check, then
 still fail membership or gameplay checks. `inputSeq: "1"`, `direction: "diagonal"`,
 or a missing direction fails; a `lives: 99` or sender `playerId` claim is forbidden.
 A harmless additive field such as `clientLabel` is discarded and never enters
@@ -507,7 +812,7 @@ examples for each. Proposed payloads/conventions above are not approvals.
 | Evaluator confirmation of the selected provisional lobby policy in GAME_RULES.md | Bader obtains evaluator clarification | Final lobby policy/R04 sign-off |
 | Map layouts, RV display/export, and selection schemas; shared catalog IDs and visible identity are Approved; host map choice/defaults/lock and RV scenery role are Approved in GAME_RULES.md section 9 and character selection behavior in ASSETS.md section 8 | Bader + Qasim + Hussain | Final initial-match data and artwork mapping |
 | Map layouts and exact input schemas; movement delivery and input sequence/confirmation policy are Approved in TIMING.md and movement/bomb/damage/upgrade/outcome rules in GAME_RULES.md | Qasim + team | Rule integration and representative fixtures |
-| C3 chat schemas are [finalized for the user-authorized implementation](MESSAGES.md#c3-room-chat-contract), with team review pending; post-match schemas remain Open. Manual recovery and heartbeat/disconnect detection are Approved; automatic reconnect/session restoration is deferred. Room chat rules, nickname uniqueness/format/editing, POST_MATCH.md's rematch/transfer/reset/cleanup/manual results fallback, and active-match forfeiture/no reconnect are Approved; countdown joins/leaves are Provisional | Hussain + team | Session transitions and connection handling |
+| Chat delivery/history and admission message contracts are Approved in MESSAGES.md; the C3 preview currently uses different stand-in shapes recorded in [its scoped contract](MESSAGES.md#c3-room-chat-contract); remaining post-match schemas are Proposed/Open. Manual recovery and heartbeat/disconnect detection are Approved; automatic reconnect/session restoration is deferred. Room chat rules, nickname uniqueness/format/editing, POST_MATCH.md's rematch/transfer/reset/cleanup/manual results fallback, and active-match forfeiture/no reconnect are Approved; countdown joins/leaves are Provisional | Hussain + team | Session transitions and connection handling |
 
 Document review passes when all three can explain one join → movement request →
 rule result → update example using the same IDs, coordinates, and time units,

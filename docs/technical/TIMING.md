@@ -3,7 +3,7 @@
 **2026-10-27 implementation update:** Approved heartbeat/detection and precise
 session-deadline wakeups are implemented and exercised with supplied-time and
 real-socket fixtures. See [the current networking handoff](HUSSAIN_NETWORKING.md)
-and [report](../../HUSSAIN_IMPLEMENTATION_REPORT.md). This does not qualify
+and report (removed; see HUSSAIN_NETWORKING.md). This does not qualify
 cross-machine timing or change the Provisional lobby policy. Older pending
 labels in the decision sections are historical; full-rule/browser/load checks
 still remain.

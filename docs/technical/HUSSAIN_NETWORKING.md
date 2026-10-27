@@ -10,10 +10,16 @@ requires evaluator clarification. Check records are linked below; the
 
 ## Shipped session/lobby path
 
-`main.ts` creates the HTTP/WebSocket application and calls `trackConnections`.
+After the main/arena merge, `main.ts` creates the HTTP/WebSocket application.
+The application attaches `trackConnections` to `/ws/lobby`, used by the separate
+`?client=lobby` preview. The default arena client retains `/ws` and its own
+orchestrator. Upgrade routing gives each socket exactly one handler; the two
+development clients have independent rooms and wire shapes. Converging those
+protocols remains follow-up work, not a completed integration gate.
+
 One session socket has a server-issued UUID, request counter, clock estimate,
 room context and optional match context. Nickname, Quick play, private creation,
-code admission, host controls and chat reuse that connection. The default game
+code admission, host controls and chat reuse that connection. This preview's game
 path remains the previously delivered movement slice; it is not a full match.
 
 `trackConnections(transport, log?, nowMs?, options?)` owns the registry, heartbeat,

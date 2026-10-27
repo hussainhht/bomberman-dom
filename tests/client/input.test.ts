@@ -39,8 +39,12 @@ function fixture() {
     const availability = { usable: true };
     destinations.set(name, availability);
     return {
+      contextId: name,
       combat, usable: () => availability.usable,
-      commands: { move: direction => { sent.push(`${name}:${direction}`); }, bomb: () => { sent.push(`${name}:bomb`); } },
+      commands: {
+        move: (direction, seq) => { sent.push(`${name}:${direction}:${seq}`); },
+        bomb: () => { sent.push(`${name}:bomb`); },
+      },
     };
   }
   const input = createInputController({ destination: destination(), scheduler: clock, onStatus: status => { statuses.push(status); } });
@@ -78,7 +82,7 @@ test("newest fresh direction wins; opposing keys and release fallback never emit
   input.handle(key("KeyD", { type: "keyup" }));
   input.handle(key("KeyS", { type: "keyup" }));
   input.handle(key("KeyW", { type: "keyup" }));
-  assert.deepEqual(sent, ["A:up", "A:down", "A:right", "A:down", "A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:down:2", "A:right:3", "A:down:4", "A:up:5", "A:none:6"]);
   assert.equal(clock.tasks.size, 0);
   input.dispose();
 });
@@ -91,14 +95,14 @@ test("separate aliases of one direction retain physical priority and release ind
   input.handle(key("ArrowUp", { type: "keyup" }));
   input.handle(key("KeyA", { type: "keyup" }));
   input.handle(key("KeyW", { type: "keyup" }));
-  assert.deepEqual(sent, ["A:up", "A:left", "A:up", "A:left", "A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:left:2", "A:up:3", "A:left:4", "A:up:5", "A:none:6"]);
   sent.length = 0;
   input.handle(key("KeyW"));
   input.handle(key("ArrowUp"));
   input.handle(key("KeyW", { type: "keyup" }));
-  assert.deepEqual(sent, ["A:up"]);
+  assert.deepEqual(sent, ["A:up:7"]);
   input.handle(key("ArrowUp", { type: "keyup" }));
-  assert.deepEqual(sent, ["A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:7", "A:none:8"]);
   input.dispose();
 });
 
@@ -108,7 +112,7 @@ test("fallback identities distinguish aliases and normalize WASD case across rel
   input.handle(key("Unidentified", { key: "ArrowRight" }));
   input.handle(key("Unidentified", { key: "ArrowRight", type: "keyup" }));
   input.handle(key("Unidentified", { key: "w", type: "keyup" }));
-  assert.deepEqual(sent, ["A:up", "A:right", "A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:right:2", "A:up:3", "A:none:4"]);
   input.dispose();
 });
 
@@ -119,12 +123,12 @@ test("one bomb per fresh Space press, without periodic refresh or movement prior
   for (let i = 0; i < 5; i++) input.handle(key("Space", { repeat: true }));
   input.handle(key("Space"));
   clock.advance(100);
-  assert.deepEqual(sent, ["A:up", "A:bomb", "A:up"]);
+  assert.deepEqual(sent, ["A:up:1", "A:bomb", "A:up:2"]);
   input.handle(key("Space", { type: "keyup" }));
   input.handle(key("Space"));
   input.handle(key("KeyW", { type: "keyup" }));
   clock.advance(1000);
-  assert.deepEqual(sent, ["A:up", "A:bomb", "A:up", "A:bomb", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:bomb", "A:up:2", "A:bomb", "A:none:3"]);
   input.dispose();
 });
 
@@ -133,26 +137,29 @@ test("100-ms refresh uses one timer; late delivery sends once and starts a new i
   clock.advance(1000);
   assert.deepEqual(sent, []);
   input.handle(key("KeyW"));
-  assert.deepEqual(sent, ["A:up"]);
+  assert.deepEqual(sent, ["A:up:1"]);
   assert.equal(clock.tasks.size, 1);
   clock.advance(99);
   assert.equal(sent.length, 1);
   clock.advance(1);
   assert.equal(sent.length, 2);
+  assert.equal(sent.at(-1), "A:up:2");
   input.handle(key("ArrowUp"));
   assert.equal(clock.tasks.size, 1);
   clock.advance(1000);
   assert.equal(sent.length, 3);
+  assert.equal(sent.at(-1), "A:up:3");
   assert.equal(clock.tasks.size, 1);
   clock.advance(99);
   assert.equal(sent.length, 3);
   clock.advance(1);
   assert.equal(sent.length, 4);
+  assert.equal(sent.at(-1), "A:up:4");
   input.handle(key("KeyD"));
-  assert.equal(sent.at(-1), "A:right");
+  assert.equal(sent.at(-1), "A:right:5");
   assert.equal(clock.tasks.size, 1);
   input.setFocused(false);
-  assert.equal(sent.at(-1), "A:none");
+  assert.equal(sent.at(-1), "A:none:6");
   assert.equal(clock.tasks.size, 0);
   clock.advance(5000);
   assert.equal(sent.length, 6);
@@ -166,14 +173,14 @@ test("text, composition, and browser shortcuts stop input without consuming nati
     const event = key("KeyD", suppression === "composing" ? { isComposing: true }
       : suppression === "text" ? {} : { [suppression]: true });
     assert.equal(input.handle(event, suppression === "text"), false);
-    assert.deepEqual(sent, ["A:up", "A:none"]);
+    assert.deepEqual(sent, ["A:up:1", "A:none:2"]);
     assert.equal(clock.tasks.size, 0);
     assert.equal(input.handle(key("Space", { ctrlKey: true })), false);
     assert.equal(input.handle(key("KeyW", { repeat: true })), true);
-    assert.deepEqual(sent, ["A:up", "A:none"]);
+    assert.deepEqual(sent, ["A:up:1", "A:none:2"]);
     input.handle(key("KeyW", { type: "keyup", ctrlKey: true }), true);
     input.handle(key("KeyW"));
-    assert.equal(sent.at(-1), "A:up");
+    assert.equal(sent.at(-1), "A:up:3");
     input.dispose();
   }
 });
@@ -190,7 +197,7 @@ test("composition lifetime and release bookkeeping cannot revive old movement or
   assert.equal(clock.tasks.size, 0);
   input.handle(key("KeyW", { repeat: true }));
   input.handle(key("Space", { repeat: true }));
-  assert.deepEqual(sent, ["A:up", "A:bomb", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:bomb", "A:none:2"]);
   input.handle(key("Space", { type: "keyup" }));
   input.handle(key("Space"));
   assert.equal(sent.at(-1), "A:bomb");
@@ -207,10 +214,10 @@ test("reset/focus return is neutral; fresh presses work even when a keyup was lo
   input.handle(key("KeyA", { repeat: true }));
   input.handle(key("Space", { repeat: true }));
   clock.advance(1000);
-  assert.deepEqual(sent, ["A:left", "A:bomb", "A:none"]);
+  assert.deepEqual(sent, ["A:left:1", "A:bomb", "A:none:2"]);
   input.handle(key("KeyA"));
   input.handle(key("Space"));
-  assert.deepEqual(sent.slice(-2), ["A:left", "A:bomb"]);
+  assert.deepEqual(sent.slice(-2), ["A:left:3", "A:bomb"]);
   input.dispose();
 });
 
@@ -224,9 +231,9 @@ test("disabling and re-enabling controls never restores keys or queues intention
   input.setEnabled(true);
   input.handle(key("KeyW", { repeat: true }));
   input.handle(key("Space", { repeat: true }));
-  assert.deepEqual(sent, ["A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:none:2"]);
   input.handle(key("KeyD"));
-  assert.equal(sent.at(-1), "A:right");
+  assert.equal(sent.at(-1), "A:right:3");
   input.dispose();
 });
 
@@ -238,13 +245,13 @@ test("context replacement stops the old usable destination and invalidates a que
   stale();
   input.handle(key("KeyW", { repeat: true }));
   input.handle(key("Space", { repeat: true }));
-  assert.deepEqual(sent, ["A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:none:2"]);
   assert.equal(clock.tasks.size, 0);
   input.handle(key("KeyD"));
   clock.advance(100);
-  assert.deepEqual(sent.slice(-2), ["B:right", "B:right"]);
+  assert.deepEqual(sent.slice(-2), ["B:right:1", "B:right:2"]);
   input.dispose();
-  assert.equal(sent.at(-1), "B:none");
+  assert.equal(sent.at(-1), "B:none:3");
 });
 
 test("unusable old destinations receive no queued stop or later replay", () => {
@@ -253,16 +260,16 @@ test("unusable old destinations receive no queued stop or later replay", () => {
   const old = destinations.get("A")!;
   old.usable = false;
   clock.advance(100);
-  assert.deepEqual(sent, ["A:up"]);
+  assert.deepEqual(sent, ["A:up:1"]);
   assert.equal(clock.tasks.size, 0);
   input.handle(key("Space"));
   old.usable = true;
   input.reset();
-  assert.deepEqual(sent, ["A:up"]);
+  assert.deepEqual(sent, ["A:up:1"]);
   old.usable = false;
   input.replaceDestination(destination("B"));
   input.handle(key("KeyD"));
-  assert.deepEqual(sent, ["A:up", "B:right"]);
+  assert.deepEqual(sent, ["A:up:1", "B:right:1"]);
   input.dispose();
 });
 
@@ -273,7 +280,7 @@ test("combat gating permits movement while suppressing bombs and stale held pres
   input.handle(key("KeyD"));
   input.replaceDestination(destination("combat", true));
   input.handle(key("Space", { repeat: true }));
-  assert.deepEqual(sent, ["walking:right", "walking:none"]);
+  assert.deepEqual(sent, ["walking:right:1", "walking:none:2"]);
   input.handle(key("Space", { type: "keyup" }));
   input.handle(key("Space"));
   assert.equal(sent.at(-1), "combat:bomb");
@@ -294,7 +301,71 @@ test("disposal is idempotent, cancels refreshes, sends one old stop, and ignores
   input.replaceDestination(destination("B"));
   input.reset();
   clock.advance(1000);
-  assert.deepEqual(sent, ["A:up", "A:none"]);
+  assert.deepEqual(sent, ["A:up:1", "A:none:2"]);
   assert.equal(statuses.length, observations);
   assert.equal(clock.tasks.size, 0);
+});
+
+test("movement sequence counters are scoped to context; switching contexts does not leak counters", () => {
+  const { input, sent, clock, destination } = fixture();
+  // Context A
+  input.handle(key("KeyW"));
+  clock.advance(100);
+  assert.deepEqual(sent, ["A:up:1", "A:up:2"]);
+
+  // Switch to Context B: stops A with A's sequence (3), starts B fresh
+  input.replaceDestination(destination("B"));
+  assert.equal(sent.at(-1), "A:none:3");
+
+  input.handle(key("KeyD"));
+  clock.advance(100);
+  assert.deepEqual(sent.slice(-2), ["B:right:1", "B:right:2"]);
+
+  // Switch back to Context A: stops B with B's sequence (3), A continues from 3 -> 4
+  input.replaceDestination(destination("A"));
+  assert.equal(sent.at(-1), "B:none:3");
+
+  input.handle(key("KeyS"));
+  assert.equal(sent.at(-1), "A:down:4");
+
+  input.dispose();
+  assert.equal(sent.at(-1), "A:none:5");
+});
+
+test("focus loss increments sequence on stop; regaining focus continues without resetting counter", () => {
+  const { input, sent } = fixture();
+  input.handle(key("KeyA"));
+  assert.deepEqual(sent, ["A:left:1"]);
+
+  // Blur / lost focus
+  input.setFocused(false);
+  assert.deepEqual(sent, ["A:left:1", "A:none:2"]);
+
+  // Focus return: neutral
+  input.setFocused(true);
+  assert.equal(sent.length, 2);
+
+  // New press in the same context uses next sequence (3)
+  input.handle(key("KeyD"));
+  assert.deepEqual(sent, ["A:left:1", "A:none:2", "A:right:3"]);
+
+  input.dispose();
+  assert.equal(sent.at(-1), "A:none:4");
+});
+
+test("retireContext cleans up context counter", () => {
+  const { input, sent, destination } = fixture();
+  input.handle(key("KeyW"));
+  assert.deepEqual(sent, ["A:up:1"]);
+  input.reset();
+  assert.deepEqual(sent, ["A:up:1", "A:none:2"]);
+
+  // Retire context A
+  input.retireContext("A");
+
+  // Subsequent move in fresh A starts from 1
+  input.handle(key("KeyW"));
+  assert.deepEqual(sent, ["A:up:1", "A:none:2", "A:up:1"]);
+
+  input.dispose();
 });

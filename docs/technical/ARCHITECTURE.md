@@ -3,11 +3,13 @@
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
 runtime/dependency pins and local configuration Approved; hosting Open.
-**Implementation status:** Minimal Rel3c/Vite browser shell, WebSocket
-configuration factory, Node startup, built-frontend serving, Vite proxy,
-connection UUID assignment, nickname entry/sending, and public/private/code lobby
-admission/updates implemented; full lobby, game protocol, gameplay, and
-full-stack qualification pending.
+**Implementation status:** The default Rel3c client has entry/lobby, experimental
+arena/combat, results and replay components. A separate `?client=lobby` preview
+retains the C3/C5 lobby/chat/walking/movement UI. Node startup serves both through
+separate `/ws` and `/ws/lobby` transports, each with one protocol/driver owner.
+Both use the same swept movement kernel; `movement-compat.ts` converts the
+arena/combat input and path shapes. Wire-format convergence, complete gameplay,
+browser and performance qualification remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -127,8 +129,9 @@ TypeScript **5.9.3** (matching the pinned Rel3c declaration-check baseline),
 `tsx` **4.23.15**, `@types/node` **24.10.1** for Node 24, and `@types/ws`
 **8.18.2**, with exact package versions and a regenerated lockfile.
 
-`tsconfig.json` supplies strict/no-emit defaults; `tsconfig.client.json` checks
-browser/shared/game code with DOM and Vite types; `tsconfig.server.json` checks
+`tsconfig.json` supplies strict/no-emit defaults and project references;
+`config/tsconfig.client.json` checks browser/shared/game code with DOM and Vite
+types; `config/tsconfig.server.json` checks
 server/shared/game code, tests, and Vite configuration with Node types and no DOM
 library. After the 2026-10-14 merge of the lobby-admission work,
 `tsconfig.client-tests.json` also checks the Node-run `tests/client` files, which
@@ -177,7 +180,8 @@ and the installed pinned Rel3c package's public guide/declarations.
 including the later transport dependency. Bader accepted the implemented setup
 after reviewing the local configuration and exact versions.
 The later TypeScript migration selects checker/declaration versions in its
-separate setup record below; the original runtime/framework/transport pins remain.
+separate setup record above. Runtime/transport pins remain; the later framework
+reset fix is recorded below.
 **Reason/impact:** Use one reproducible baseline across clean installations;
 framework/dependency updates deliberately change the pins and rerun affected checks.
 Full game/browser/performance qualification and teammate review remain pending;
@@ -195,10 +199,23 @@ These setup selections implement that request; they do not approve game schemas.
 | Node.js | 24.21.0 | `.nvmrc`; `package.json` supports 24.x |
 | npm | 11.16.0 | `package.json` engines/packageManager |
 | Vite | 8.3.4 | `package.json` and `package-lock.json` |
-| Rel3c 0.1.0 | `c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be` | Full Git SHA in `package.json` and `package-lock.json` |
+| Rel3c 0.1.0 | `d8ae13c89a26c182040cc98d7f7a43543b5d3be4` | Full Git SHA in `package.json` and `package-lock.json`; keyboard reset fix adopted 2026-10-15 below |
 | ws | 8.22.0 | `package.json` and `package-lock.json`; checks in the compression section |
 
-Before integration, the selected revision's
+**Keyboard reset fix, 2026-10-15:** Bader explicitly approved applying,
+publishing, and adopting a localized framework fix after the input fixture exposed
+an `Unidentified`-code collision. Two fallback keys shared one framework held-key
+identity; releasing one could suppress a later blur/hidden reset. The
+[published four-file fix](https://github.com/l3acler/Rel3c/commit/d8ae13c89a26c182040cc98d7f7a43543b5d3be4)
+on `fix/unidentified-key-resets` uses key/location when code is empty or
+`Unidentified`, adds two regression tests, and updates both public guides. It
+changes no API or declaration. All 675 framework tests and `npm run smoke` passed
+under Node 24.21.0. The game installs that exact reachable commit through npm;
+no installed-package patch or sibling dependency is used. See the
+[keyboard implementation/evidence](KEYBOARD_INPUT.md) for game checks and remaining
+Firefox/session qualification. This approval does not settle protocol schemas.
+
+Before the original integration, revision `c7ad9e2`'s
 [quick start](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/quickstart.md),
 [application guide](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/api/application.md),
 [DOM guide](https://github.com/l3acler/Rel3c/blob/c7ad9e2b90a2a9b727673e2cab2f8cdb0885e5be/docs/api/dom.md),
@@ -207,10 +224,10 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-The initial `src/client/main.ts` shell imported `createApp`, `element`, and `p`
-from `Rel3c`, mounted one declarative DOM view, and disposed it through Vite's
-hot-reload lifecycle. The nickname-entry task below now supplies the view to
-that same app; gameplay/other screens remain follow-ups, with no simulation loop.
+`src/client/main.ts` selects the default arena client, the `?fixture=arena`
+display/art fixture, or the separate `?client=lobby` preview. All mount through
+public Rel3c APIs and dispose through Vite's hot-reload lifecycle. The two live
+clients have separate room/protocol contexts; the fixture adds no simulation loop.
 
 Bader requested the newly pushed framework revision on 2026-10-10. Its package
 identifier changed from `mini-framework` to `Rel3c`; dependency/import guidance
@@ -719,6 +736,11 @@ bomberman-dom/
 ├── .nvmrc                     Exact Node 24 patch version at setup
 ├── vite.config.ts             Browser build and /ws development proxy at setup
 ├── index.html                 Vite HTML entry loading src/client/main.ts
+├── tsconfig.json              Shared strict defaults and environment references
+│
+├── config/                    Environment-specific TypeScript checking
+│   ├── tsconfig.client.json   Browser/shared/game code with DOM types
+│   └── tsconfig.server.json   Server/shared/game/tests and Vite config with Node types
 │
 ├── docs/
 │   ├── README.md              Documentation index and reading guide
@@ -884,8 +906,10 @@ authorized by the user.
 
 Continue with mock inputs, replacement rule functions, and sample snapshots while
 another owner's implementation is unfinished. Use the Approved game-rule
-signatures and validation strategy; browser/screen interfaces are separately
-Proposed and exact schemas remain Open. Replace mocks with real integrations at M1–M4.
+signatures, validation strategy, and separately Approved browser/screen interfaces;
+remaining exact schemas retain their Proposed/Open status. Replace mocks with real
+integrations at M1–M4. The [client-foundation review](CLIENT_FOUNDATION.md) records
+current independent checks and the remaining controller/session handoff.
 Keep sprite work with the Approved owners: Bader characters, Qasim equipment/UI
 images, Hussain map/lobby artwork. Artwork ownership never transfers map-generation
 or collision rules away from Qasim.

@@ -1,0 +1,18 @@
+
+> bombing-bad@0.1.0 build
+> vite build --outDir /private/tmp/bombing-bad-match-display-20261016/build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 59 modules transformed.
+
+(!) outDir /private/tmp/bombing-bad-match-display-20261016/build is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+../../../../../../private/tmp/bombing-bad-match-display-20261016/build/index.html                   0.60 kB │ gzip:  0.34 kB
+../../../../../../private/tmp/bombing-bad-match-display-20261016/build/assets/index-Cpx2w2wQ.css   12.79 kB │ gzip:  3.26 kB
+../../../../../../private/tmp/bombing-bad-match-display-20261016/build/assets/index-46AEUIdQ.js   143.34 kB │ gzip: 48.07 kB
+
+✓ built in 67ms

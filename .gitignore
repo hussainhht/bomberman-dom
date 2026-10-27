@@ -20,6 +20,8 @@ node_modules/
 .parcel-cache/
 .eslintcache
 *.tsbuildinfo
+__pycache__/
+*.py[cod]
 
 # Generated coverage and browser-test output
 /coverage/
@@ -52,6 +54,12 @@ Desktop.ini
 
 # Local meeting preparation
 /docs/planning/MEETING_PREP.md
+
+# Bader's local work checklist
+/docs/planning/BADER_TODO.md
+
+# Local AI task prompts
+/docs/planning/local-prompts/
 
 # Keep lockfiles, shared documentation, sprites, and editable artwork tracked.
 

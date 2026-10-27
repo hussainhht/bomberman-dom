@@ -1,0 +1,52 @@
+Chrome active input disposals PASS [
+  {
+    before: 1,
+    after: 2,
+    final: 2,
+    pendingBefore: 1,
+    pendingAfter: 0,
+    tasks: 0,
+    resources: {},
+    removed: true
+  },
+  {
+    before: 1,
+    after: 2,
+    final: 2,
+    pendingBefore: 1,
+    pendingAfter: 0,
+    tasks: 0,
+    resources: {},
+    removed: true
+  },
+  {
+    before: 1,
+    after: 2,
+    final: 2,
+    pendingBefore: 1,
+    pendingAfter: 0,
+    tasks: 0,
+    resources: {},
+    removed: true
+  },
+  {
+    before: 1,
+    after: 2,
+    final: 2,
+    pendingBefore: 1,
+    pendingAfter: 0,
+    tasks: 0,
+    resources: {},
+    removed: true
+  },
+  {
+    before: 1,
+    after: 2,
+    final: 2,
+    pendingBefore: 1,
+    pendingAfter: 0,
+    tasks: 0,
+    resources: {},
+    removed: true
+  }
+]

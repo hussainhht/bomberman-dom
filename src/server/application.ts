@@ -4,7 +4,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo, ListenOptions } from "node:net";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { trackConnections } from "./connections.js";
 import { createGameWebSocketServer } from "./websocket.js";
+import { createGameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -76,8 +78,15 @@ async function serveFrontend(root: string | null, request: IncomingMessage, resp
   else await pipeline(createReadStream(file), response);
 }
 
-// This owns HTTP/transport resources only. There is no game-event dispatcher yet.
-export async function createApplication({ frontendDir = null }: { frontendDir?: string | null } = {}) {
+export async function createApplication({
+  frontendDir = null,
+  enableOrchestrator = false,
+  orchestratorOptions,
+}: {
+  frontendDir?: string | null;
+  enableOrchestrator?: boolean;
+  orchestratorOptions?: OrchestratorOptions;
+} = {}) {
   let root: string | null = null;
   if (frontendDir !== null) {
     try {
@@ -100,14 +109,35 @@ export async function createApplication({ frontendDir = null }: { frontendDir?: 
       else finish(response, 500);
     });
   });
-  const transport = createGameWebSocketServer(server);
+  const transport = createGameWebSocketServer();
+  // The arena and lobby preview currently have distinct wire shapes. Route each
+  // socket to one transport so identity, admission and simulation run once.
+  const lobbyTransport = enableOrchestrator ? createGameWebSocketServer() : undefined;
+  server.on("upgrade", (request, socket, head) => {
+    const path = (request.url ?? "").split("?")[0];
+    const target = path === "/ws" ? transport : path === "/ws/lobby" ? lobbyTransport : undefined;
+    if (!target) {
+      socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+      return;
+    }
+    target.handleUpgrade(request, socket, head, client => target.emit("connection", client, request));
+  });
+  if (lobbyTransport) {
+    lobbyTransport.on("error", error => console.error("Lobby transport failed:", error.message));
+    trackConnections(lobbyTransport);
+  }
   transport.on("error", error => console.error("WebSocket transport failed:", error.message));
   // Receiver errors (including the byte cap) must stay local to that connection.
   transport.on("connection", socket => socket.on("error", () => {}));
+  const orchestrator = enableOrchestrator
+    ? createGameOrchestrator(transport, orchestratorOptions)
+    : undefined;
   let closing: Promise<void> | undefined;
   return {
     server,
     transport,
+    lobbyTransport,
+    orchestrator,
     listen(options: ListenOptions): Promise<AddressInfo> {
       return new Promise((resolveListen, reject) => {
         const onError = (error: Error) => reject(error);
@@ -122,14 +152,15 @@ export async function createApplication({ frontendDir = null }: { frontendDir?: 
     },
     close() {
       if (closing) return closing;
-      closing = new Promise<void>(resolveClose => {
-        // Teardown is immediate; healthy-session departure policy is separate.
-        for (const socket of transport.clients) socket.terminate();
-        transport.close(() => {
-          server.close(() => resolveClose());
-          server.closeAllConnections();
-        });
-      });
+      orchestrator?.dispose();
+      const transports = lobbyTransport ? [transport, lobbyTransport] : [transport];
+      closing = Promise.all(transports.map(current => new Promise<void>(resolveTransport => {
+        for (const socket of current.clients) socket.terminate();
+        current.close(() => resolveTransport());
+      }))).then(() => new Promise<void>(resolveClose => {
+        server.close(() => resolveClose());
+        server.closeAllConnections();
+      }));
       return closing;
     },
   };

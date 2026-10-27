@@ -1,0 +1,95 @@
+{
+  "status": "Historical raw preparation evidence copied locally; existing *.log ignore rule remains. Portable results are regression-results.json, hardened-positive-verification.json and preservation-summary.json. No force-add or broad ignore change is needed.",
+  "logs": [
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-bad-archive-before-open.log",
+      "bytes": 1050,
+      "sha256": "d91a923df48ea4a4cab5156886fafcc792587cbab8b6b42d275a34f3041c3e8a"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-incomplete-manifest.log",
+      "bytes": 1302,
+      "sha256": "6946ecf7f8d2f0cd785f5da47c60e7687d4e151ce81d4d7a334b478ab47a9247"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-late-corrupt-input.log",
+      "bytes": 1231,
+      "sha256": "ac01f053e01a45e02a30ce5eb20828fe614d0ed341afa319f847af0ff62aa88c"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-late-download-failure.log",
+      "bytes": 880,
+      "sha256": "08977d8299325648d0061425e938c2c8b02115cde5b07235cab069f5559ae2ea"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-missing-archive-member.log",
+      "bytes": 992,
+      "sha256": "6d7c4b4d8da852ecb3a51e8aac297257fb6c818d9280c0afd5835f6aa6527a29"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-missing-manifest.log",
+      "bytes": 1335,
+      "sha256": "47822be7b7b449d498a2e627e9b73e7dfa8d8981bd002116760c55894214ebd3"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/fetch-valid-staged-export.log",
+      "bytes": 184,
+      "sha256": "ef52e6181cc9f53930b663e4017ea76303732fd532e71c814e63a266e78920bf"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/prepare-changed-expectation.log",
+      "bytes": 1283,
+      "sha256": "af2015063430b5fd404ab4b623e36ba34b4317a73af6d8c759ba8004402d878b"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/prepare-real-positive.log",
+      "bytes": 911,
+      "sha256": "cdc7d8e3c7b378fd636841ebc35a5175ecced8219d51ca4dfe84187912c4b02f"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/prepare-regenerated-drift.log",
+      "bytes": 1214,
+      "sha256": "4120ef5970d741e2c05a4bfa19e2bc76d33ab882f4f86b9311a494c5418e3e9f"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/prepare-wrong-brotli.log",
+      "bytes": 1491,
+      "sha256": "b45dd61b8bc752e42349cda929af878cd7c3d329a799f026a3e979adebc301a5"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/prepare-wrong-fonttools.log",
+      "bytes": 1505,
+      "sha256": "7955d5f873fa3200b5720019333dd02dbff914697e2c496d92cd9d79b9c0dbd9"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/verify-400-position-delta-1.log",
+      "bytes": 1140,
+      "sha256": "ca49e630cc41232a7b1c2d2ae217aa33705d1b2dcd5a0af74ba293d19a53769a"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/verify-500-glyph-drift.log",
+      "bytes": 1159,
+      "sha256": "b1367a4c33ddfc35c61408574dd72405ba47766c557f45c6392035847a4db1bf"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/verify-500-position-delta-1.log",
+      "bytes": 67,
+      "sha256": "180ddce85fbb98817042b7ee8e0e7d650683fb8ad986fb48a41d9a16cd3d124c"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/verify-500-position-delta-2.log",
+      "bytes": 1140,
+      "sha256": "5ba6da5513a3e714e874187eade7cbd2d254b72d76fc4b664328a9686be393a3"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/verify-600-position-delta-1.log",
+      "bytes": 1140,
+      "sha256": "f04ebafb75b12a70b3099b400e27f3049ad9029c495db790389464c6e06320fc"
+    },
+    {
+      "path": "assets/source/fonts/hardening-evidence/verify-real-positive.log",
+      "bytes": 67,
+      "sha256": "180ddce85fbb98817042b7ee8e0e7d650683fb8ad986fb48a41d9a16cd3d124c"
+    }
+  ]
+}

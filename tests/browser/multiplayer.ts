@@ -69,7 +69,9 @@ try {
         socket.on(event, frame => { const parsed = parseCommonMessage(frame.payload.toString()); if (parsed.ok) { messages.push(parsed.message); if (messages.length > 3000) messages.shift(); } });
     });
     clients.push({ page, received, sent });
-    await page.goto(origin);
+    const url = new URL(origin);
+    url.searchParams.set("client", "lobby");
+    await page.goto(url.href);
     await until(() => received.find(m => m.type === "player:connected"), "connection assignment");
     await page.locator("#nickname").fill(`Browser ${i + 1}`);
   }

@@ -8,7 +8,7 @@ notification and lifecycle tests using supplied authoritative final-state
 fixtures. Heartbeat and session cleanup are implemented. The full production
 rules engine and Bader's results/replay UI remain dependencies. The scoped wire
 fields are not newly Approved schemas. See [the handoff](../technical/HUSSAIN_NETWORKING.md)
-and [final report](../../HUSSAIN_IMPLEMENTATION_REPORT.md); original “Not started”
+and final report (removed; see HUSSAIN_NETWORKING.md); original “Not started”
 labels below belong to the decision records, not current network implementation.
 **Decision status:** Mixed — Approved post-match policies, including shared rematch,
 replay, Leave, transition/reset, and finished-room cleanup/integration;

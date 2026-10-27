@@ -3,29 +3,21 @@
 A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
-The full game is not implemented yet. A Rel3c browser shell, standalone
-common-contract helpers, and a Node HTTP/WebSocket server with a Vite proxy and
-in-memory room management exist. The running server attaches the WebSocket
-factory at `/ws` and the browser opens one connection, receives its
-server-generated UUID, and logs it during development. A Rel3c entry screen supports public Quick play, private lobby creation, and
-joining a public/private lobby by its six-letter code. The basic waiting view shows
-the authoritative code, visibility, Host, roster/count and phase. Server admission
-processes provisional wait/countdown deadlines. Room chat now has an authoritative
-message list, Send/Enter input, bounded joining history, validation and rate limits;
-see the [C3 checks](docs/technical/CHAT_CHECKS.md). Full gameplay and final
-artwork remain pending. The waiting page includes the numeric countdown,
-Host label/transfer, and host-only map/visibility controls. The lobby message
-shapes are user-authorized stand-ins, not Approved schemas (see the
-[message record](docs/technical/MESSAGES.md)). Decision approval does not mean
-implementation or verification.
+The default Rel3c client now provides nickname entry, Quick play, private lobby
+creation, joining by code, a shared roster and chat. An experimental authoritative
+match loop and replay components also exist, alongside the local arena/art
+fixtures. Complete multiplayer, rules, browser and performance qualification and
+final artwork remain pending. Decision approval does not mean verification.
 
-Hussain's 2026-10-27 work adds heartbeat detection, deadline-based room wakeups,
-room revisions, wire rematch/expiry handling, manual recovery and a DOM Los
-Pollos/RV scene with provisional server-owned walking and labelled AI art samples.
-The shipped match remains movement-only: bombs/lives/outcomes await Qasim's
-engine, while Bader owns final arena/results/replay integration. See the
+Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
+room revisions, host controls, server-owned lobby walking and Los Pollos/RV art
+samples. Open **http://127.0.0.1:5173/?client=lobby** to review that UI. It uses
+`/ws/lobby`; the default arena client uses `/ws`. Each socket has one protocol
+handler and simulation owner. Both run with the normal startup commands. Rooms
+are separate between these development clients; combining their wire formats
+and completing gameplay/browser qualification remain pending. See the
 [networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
-[UI checks](docs/technical/UI_CHECKS.md) for status, check evidence and limits.
+[UI checks](docs/technical/UI_CHECKS.md) for the preview's earlier evidence.
 
 TypeScript with strict checking is now the Approved language for application
 code, shared contracts, and tests. Existing source and startup have been migrated;
@@ -60,18 +52,55 @@ npm ci
 ```
 
 In one terminal run `npm run dev:server`; in another run `npm run dev`.
-Open **http://127.0.0.1:5173/**. The page uses the existing Rel3c app to show
-controlled nickname/code inputs, Quick play, Create lobby, Join by code, and
-feedback. Source edits reload through Vite; replaced app instances are disposed
-before remounting. Vite proxies `/ws` to the Node backend on port 3000. The
-backend exposes `GET /health`. Stop both processes with Ctrl+C. The dispatcher
-handles lobby admission/walking, host controls, chat, movement, rematch and Leave;
-full gameplay requests still need Qasim's engine.
+Open **http://127.0.0.1:5173/** for the live entry screen. Enter a nickname and
+choose **Quick Play**, **Create Lobby**, or **Join Code**. Create Lobby starts a
+private room; Quick Play assigns public rooms. Share the displayed six-letter
+code to admit friends to the same room. Roster, Host and chat updates come from
+the server. The [lobby integration tests](tests/client/lobby-integration.test.ts)
+exercise the real client connection/controller against the real server, including
+private-room isolation, code admission, chat, rejection and departure. This does
+not establish complete game or browser qualification.
 
-The development UI includes a fitted entry/lobby layout, visible room controls,
-chat and a movement preview with collapsible diagnostics. Refresh the page after
-updating an already-open session. See [UI checks](docs/technical/UI_CHECKS.md)
-for browser sizes, interaction evidence and remaining limits.
+Open **http://127.0.0.1:5173/?fixture=arena** for the local 13 × 11 placeholder
+arena with two example players. **Show four players** adds a development
+corner/crowd sample with Walter, Jesse, Hank, and Gus; **Show two players** restores
+the original fixture. **Apply sample update** changes example positions/lives
+(and clusters all four players in four-player mode);
+**Reset sample** restores them. Click the arena and press **WASD/arrows** or
+**Space** to see development mock intentions in the side panel. The text input
+and mock context buttons exercise focus/reset behavior; keys do not move players
+or place bombs. See the [keyboard fixture record](docs/technical/KEYBOARD_INPUT.md).
+For this fixture alone, only `npm run dev` is needed.
+Geometry/data are development examples, not production maps or wire schemas.
+See the [arena display record](docs/technical/ARENA_DISPLAY.md) for boundaries and checks.
+**Show combat samples** opens explicit step/reset examples for bombs, flames,
+pickups, lives/protection and elimination. It works alongside the font and Walter
+previews; Space remains a mock intention. See the [combat component and combined checks](docs/technical/COMBAT_DISPLAY.md#combined-main-workspace-integration--2026-10-16).
+**Show match samples** opens supplied remaining-time, winner/draw and final-life
+examples. **Next time** reaches zero and waits; result buttons select independent
+final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
+Walter's old runtime and v1–v4 review sheets were removed from active use at
+Bader's request on 2026-10-27. The replacement calls for four-facing static samples; the referenced image
+and original generation record are missing from this checkout. See the
+[rebuild handoff](assets/source/players/walter-turnaround-v1/SOURCE.md) before
+animation production. Walter uses the colored placeholder in live,
+fixture and replay views. Recoverable old exports remain under
+`assets/source/players/walter-retired-2026-10-27/`; old Walter review URLs are disabled.
+
+The approved fonts are used by the fixture. Add **`typography=sample`** to
+**http://127.0.0.1:5173/?fixture=arena&typography=sample** for static development
+timer samples. See [font integration checks](docs/technical/FONT_INTEGRATION.md).
+
+A [generated Jesse replacement candidate](docs/art/CHARACTER_REBUILD_REVIEW.md)
+is available at **http://127.0.0.1:5173/?art=jesse-v1&pose=walk&facing=down**.
+Its exported boxes/timing are checked; the walking source still repeats
+anatomical phases and is not accepted final artwork. Normal roster assets are
+preserved while sample-style feedback and gait correction remain pending.
+
+Source edits reload through Vite; replaced app instances
+are disposed before remounting. Vite proxies `/ws` to the Node backend on port
+3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
+Lobby and experimental match dispatch are implemented; full protocol and game qualification remain pending.
 
 ```sh
 npm run check

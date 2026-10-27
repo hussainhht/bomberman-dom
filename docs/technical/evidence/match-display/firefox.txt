@@ -1,0 +1,25 @@
+dev two False 1280 PASS
+dev two False 1024 PASS
+dev two False 1920 PASS
+dev two True 1280 PASS
+dev two True 1024 PASS
+dev two True 1920 PASS
+dev four False 1280 PASS
+dev four False 1024 PASS
+dev four False 1920 PASS
+dev four True 1280 PASS
+dev four True 1024 PASS
+dev four True 1920 PASS
+build two False 1280 PASS
+build two False 1024 PASS
+build two False 1920 PASS
+build two True 1280 PASS
+build two True 1024 PASS
+build two True 1920 PASS
+build four False 1280 PASS
+build four False 1024 PASS
+build four False 1920 PASS
+build four True 1280 PASS
+build four True 1024 PASS
+build four True 1920 PASS
+PASS Firefox combat matrix 144 plus input and five disposals
