@@ -1,0 +1,621 @@
+// Authoritative match state consumer and presenter.
+// Implements the Approved snapshot and publication policies from MATCH_SYNC.md,
+// TIMING.md, and MESSAGES.md:
+// - Atomic full-snapshot application with sequence validation (duplicate/stale rejection).
+// - Live-state gap recovery marking capture incomplete.
+// - Integration with LocalMovementPredictor and RemotePlayerInterpolator.
+// - Authoritative bombs, flames, destroyed blocks, and pickups.
+// - Transient transition preservation for short-lived explosions.
+// - Immediate application of confirmed lives, protection, elimination, and outcome.
+// - Frozen presentation flush on match end.
+
+import type { Point, MovementCollision } from "../../game/movement-compat.js";
+import { cellCenter } from "./geometry.js";
+import {
+  LocalMovementPredictor,
+  RemotePlayerInterpolator,
+  DEFAULT_REMOTE_BUFFER_MS,
+} from "./movement-sync.js";
+import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js";
+import type { FixtureBomb, FixtureFlame, FixturePickup } from "./combat-fixture.js";
+import { formatRemainingMatchTime } from "../hud/match-timer.js";
+
+import type { MatchCaptureSession } from "../replay/capture.js";
+
+export const MATCH_TIME_LIMIT_MS = 300_000;
+
+
+export interface AuthoritativePlayerRecord {
+  id: string;
+  nickname: string;
+  characterId: string;
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
+  x: number;
+  y: number;
+  facing: "up" | "down" | "left" | "right";
+  lives: number;
+  eliminated: boolean;
+  protectedUntilMs: number;
+  bombCapacity: number;
+  placedBombs: number;
+  flameRange: number;
+  speedTilesPerSecond: number;
+  speedLevel: number;
+  ackSeq?: number | undefined;
+  bombExitAllowances?: string[] | undefined;
+  path?: Point[] | undefined;
+}
+
+export interface AuthoritativeBombRecord {
+  id: string;
+  ownerPlayerId: string;
+  x: number;
+  y: number;
+  placedAtMs: number;
+  explodeAtMs: number;
+  range: number;
+}
+
+export interface AuthoritativeFlameRecord {
+  id: string;
+  cells: { x: number; y: number }[];
+  startedAtMs: number;
+  endsAtMs: number;
+}
+
+export interface AuthoritativePickupRecord {
+  id: string;
+  x: number;
+  y: number;
+  kind: "bomb_capacity" | "flame_range" | "speed";
+}
+
+export interface AuthoritativeOutcomeRecord {
+  kind: "winner" | "draw";
+  winnerPlayerId: string | null;
+  reason: "last_player_standing" | "no_survivors" | "time_limit";
+  endedAtMatchTimeMs: number;
+}
+
+export interface AuthoritativeTransition {
+  kind: "detonation" | "block_destroyed" | "pickup_spawned" | "pickup_collected";
+  matchTimeMs: number;
+  bombId?: string | undefined;
+  blockId?: string | undefined;
+  pickupId?: string | undefined;
+  flameCells?: { x: number; y: number }[] | undefined;
+}
+
+export interface GameStartPayload {
+  rulesVersion?: string;
+  map: {
+    settingId: string;
+    columns: number;
+    rows: number;
+    walls: string[];
+    blocks?: Record<string, { x: number; y: number }>;
+  };
+  state: {
+    players: Record<string, AuthoritativePlayerRecord>;
+    blocks?: Record<string, { x: number; y: number }>;
+    bombs?: Record<string, AuthoritativeBombRecord>;
+    flames?: Record<string, AuthoritativeFlameRecord>;
+    powerups?: Record<string, AuthoritativePickupRecord>;
+    outcome?: AuthoritativeOutcomeRecord | null;
+  };
+}
+
+export interface GameUpdatePayload {
+  state: {
+    players: Record<string, AuthoritativePlayerRecord>;
+    blocks?: Record<string, { x: number; y: number }>;
+    bombs?: Record<string, AuthoritativeBombRecord>;
+    flames?: Record<string, AuthoritativeFlameRecord>;
+    powerups?: Record<string, AuthoritativePickupRecord>;
+    outcome?: AuthoritativeOutcomeRecord | null;
+  };
+  transitions?: AuthoritativeTransition[] | undefined;
+}
+
+export interface GameEndPayload {
+  state: {
+    players: Record<string, AuthoritativePlayerRecord>;
+    blocks?: Record<string, { x: number; y: number }>;
+    bombs?: Record<string, AuthoritativeBombRecord>;
+    flames?: Record<string, AuthoritativeFlameRecord>;
+    powerups?: Record<string, AuthoritativePickupRecord>;
+    outcome: AuthoritativeOutcomeRecord;
+  };
+  transitions?: AuthoritativeTransition[] | undefined;
+}
+
+export interface MatchConsumerOptions {
+  localPlayerId: string;
+  movementPredictor?: LocalMovementPredictor | undefined;
+  remoteInterpolator?: RemotePlayerInterpolator | undefined;
+  captureSession?: MatchCaptureSession | undefined;
+}
+
+/**
+ * Manages authoritative match state, applying updates atomically,
+ * rejecting stale/duplicate sequences, tracking gap recovery,
+ * and presenting synchronized entities for Rel3c DOM rendering.
+ */
+export class AuthoritativeMatchConsumer {
+  readonly localPlayerId: string;
+  readonly movementPredictor: LocalMovementPredictor;
+  readonly remoteInterpolator: RemotePlayerInterpolator;
+  readonly captureSession?: MatchCaptureSession | undefined;
+
+  private matchId: string | null = null;
+  private lastSeq = -1;
+  private lastTick = 0;
+  private matchTimeMs = 0;
+  private captureIncomplete = false;
+  private isFinished = false;
+
+  private mapColumns = 13;
+  private mapRows = 11;
+  private walls = new Set<string>(); // "col,row"
+  private blocks = new Map<string, { id: string; x: number; y: number }>();
+  private players = new Map<string, AuthoritativePlayerRecord>();
+  private bombs = new Map<string, AuthoritativeBombRecord>();
+  private flames = new Map<string, AuthoritativeFlameRecord>();
+  private pickups = new Map<string, AuthoritativePickupRecord>();
+  private preservedTransitions: AuthoritativeTransition[] = [];
+  private outcome: AuthoritativeOutcomeRecord | null = null;
+
+  constructor(options: MatchConsumerOptions) {
+    this.localPlayerId = options.localPlayerId;
+    this.movementPredictor = options.movementPredictor ?? new LocalMovementPredictor();
+    this.remoteInterpolator = options.remoteInterpolator ?? new RemotePlayerInterpolator();
+    this.captureSession = options.captureSession;
+  }
+
+  /**
+   * Applies the initial authoritative match data (game:start).
+   */
+  applyGameStart(
+    matchId: string,
+    seq: number,
+    tick: number,
+    matchTimeMs: number,
+    payload: GameStartPayload,
+  ): boolean {
+    this.matchId = matchId;
+    this.lastSeq = seq;
+    this.lastTick = tick;
+    this.matchTimeMs = matchTimeMs;
+    this.captureIncomplete = false;
+    this.isFinished = false;
+    this.outcome = null;
+    this.preservedTransitions = [];
+
+    // Parse map geometry
+    this.mapColumns = payload.map.columns;
+    this.mapRows = payload.map.rows;
+    this.walls.clear();
+    for (let r = 0; r < payload.map.walls.length; r++) {
+      const rowStr = payload.map.walls[r]!;
+      for (let c = 0; c < rowStr.length; c++) {
+        if (rowStr[c] === "#") {
+          this.walls.add(`${c},${r}`);
+        }
+      }
+    }
+
+    // Populate initial blocks
+    this.blocks.clear();
+    const initBlocks = payload.state.blocks ?? payload.map.blocks ?? {};
+    for (const [id, pos] of Object.entries(initBlocks)) {
+      this.blocks.set(id, { id, x: pos.x, y: pos.y });
+    }
+
+    // Populate players
+    this.players.clear();
+    for (const [id, p] of Object.entries(payload.state.players)) {
+      this.players.set(id, { ...p, id });
+      if (id === this.localPlayerId) {
+        this.movementPredictor.init({
+          x: p.x,
+          y: p.y,
+          matchTimeMs,
+          speed: p.speedTilesPerSecond,
+        });
+      } else {
+        this.remoteInterpolator.addSample(id, {
+          matchTimeMs,
+          x: p.x,
+          y: p.y,
+        });
+      }
+    }
+
+    // Clear dynamic entities
+    this.bombs.clear();
+    this.flames.clear();
+    this.pickups.clear();
+
+    if (this.captureSession) {
+      this.captureSession.startCapture(matchId, seq, tick, matchTimeMs, payload);
+    }
+
+    return true;
+  }
+
+  /**
+   * Applies an authoritative update snapshot (game:update).
+   * Validates sequence order: ignores stale/duplicate sequences,
+   * recovers atomically on gaps (marking capture incomplete).
+   */
+  applyGameUpdate(
+    matchId: string,
+    seq: number,
+    tick: number,
+    matchTimeMs: number,
+    payload: GameUpdatePayload,
+  ): boolean {
+    if (this.isFinished) return false;
+    if (this.matchId && matchId !== this.matchId) return false;
+
+    // Sequence check per MATCH_SYNC.md
+    if (seq <= this.lastSeq) {
+      // Stale or duplicate update, ignore
+      return false;
+    }
+
+    if (seq > this.lastSeq + 1) {
+      // Gap detected with full snapshot: recover live baseline, mark capture incomplete
+      this.captureIncomplete = true;
+    }
+
+    this.lastSeq = seq;
+    this.lastTick = tick;
+    this.matchTimeMs = Math.max(this.matchTimeMs, matchTimeMs);
+
+    // Atomically replace dynamic entities
+    this.applyStatePayload(payload.state, matchTimeMs);
+
+    // Preserve transient transitions
+    if (payload.transitions && payload.transitions.length > 0) {
+      this.preservedTransitions.push(...payload.transitions);
+      // Keep transitions bounded
+      if (this.preservedTransitions.length > 100) {
+        this.preservedTransitions = this.preservedTransitions.slice(-50);
+      }
+    }
+
+    if (this.captureSession) {
+      this.captureSession.recordUpdate(seq, tick, matchTimeMs, payload);
+    }
+
+    return true;
+  }
+
+  /**
+   * Applies the final authoritative game outcome (game:end).
+   * Freezes final match time, applies the outcome record, and stops local prediction.
+   */
+  applyGameEnd(
+    matchId: string,
+    seq: number,
+    tick: number,
+    matchTimeMs: number,
+    payload: GameEndPayload,
+  ): boolean {
+    if (this.matchId && matchId !== this.matchId) return false;
+    if (seq <= this.lastSeq && this.isFinished) return false;
+
+    this.lastSeq = seq;
+    this.lastTick = tick;
+    this.matchTimeMs = matchTimeMs;
+    this.isFinished = true;
+    this.outcome = payload.state.outcome;
+
+    this.applyStatePayload(payload.state, matchTimeMs);
+
+    // Stop local prediction immediately upon match end
+    this.movementPredictor.eliminate();
+
+    if (this.captureSession) {
+      this.captureSession.recordEnd(seq, tick, matchTimeMs, payload, this.captureIncomplete);
+    }
+
+    return true;
+  }
+
+  private applyStatePayload(
+    state: GameUpdatePayload["state"],
+    matchTimeMs: number,
+  ): void {
+    const collision = this.getCollisionQuery();
+
+    // 1. Update blocks
+    this.blocks.clear();
+    if (state.blocks) {
+      for (const [id, pos] of Object.entries(state.blocks)) {
+        this.blocks.set(id, { id, x: pos.x, y: pos.y });
+      }
+    }
+
+    // 2. Update players
+    for (const [id, p] of Object.entries(state.players)) {
+      this.players.set(id, { ...p, id });
+
+      if (id === this.localPlayerId) {
+        // Local player: reconcile with prediction
+        if (p.eliminated || p.lives === 0) {
+          this.movementPredictor.eliminate();
+        } else {
+          this.movementPredictor.onServerSnapshot(
+            {
+              x: p.x,
+              y: p.y,
+              speed: p.speedTilesPerSecond,
+              ackSeq: p.ackSeq ?? 0,
+              matchTimeMs,
+              bombExitAllowances: p.bombExitAllowances,
+              path: p.path,
+            },
+            collision,
+          );
+        }
+      } else {
+        // Remote player: add interpolation sample
+        this.remoteInterpolator.addSample(id, {
+          matchTimeMs,
+          x: p.x,
+          y: p.y,
+          path: p.path,
+        });
+      }
+    }
+
+    // 3. Update bombs
+    this.bombs.clear();
+    if (state.bombs) {
+      for (const [id, bomb] of Object.entries(state.bombs)) {
+        this.bombs.set(id, { ...bomb, id });
+      }
+    }
+
+    // 4. Update flames
+    this.flames.clear();
+    if (state.flames) {
+      for (const [id, flame] of Object.entries(state.flames)) {
+        this.flames.set(id, { ...flame, id });
+      }
+    }
+
+    // 5. Update pickups
+    this.pickups.clear();
+    if (state.powerups) {
+      for (const [id, pickup] of Object.entries(state.powerups)) {
+        this.pickups.set(id, { ...pickup, id });
+      }
+    }
+  }
+
+  /**
+   * Produces a MovementCollision query based on current authoritative walls, blocks, and bombs.
+   */
+  getCollisionQuery(): MovementCollision {
+    const walls = this.walls;
+    const blocks = this.blocks;
+    const bombs = this.bombs;
+
+    return {
+      mapWidth: this.mapColumns,
+      mapHeight: this.mapRows,
+      isBlocked(col, row) {
+        const key = `${col},${row}`;
+        if (walls.has(key)) return true;
+        for (const block of blocks.values()) {
+          if (Math.floor(block.x) === col && Math.floor(block.y) === row) {
+            return true;
+          }
+        }
+        return false;
+      },
+      hasBomb(col, row) {
+        for (const bomb of bombs.values()) {
+          if (Math.floor(bomb.x) === col && Math.floor(bomb.y) === row) {
+            return true;
+          }
+        }
+        return false;
+      },
+    };
+  }
+
+  /**
+   * Returns current formatted remaining match time ("05:00", "04:59" ... "00:00").
+   */
+  getFormattedRemainingTime(): string {
+    return formatRemainingMatchTime(this.matchTimeMs, MATCH_TIME_LIMIT_MS);
+  }
+
+  /**
+   * Assembles the complete list of scene entities for DOM/CSS rendering.
+   */
+  getSceneEntities(presentationTimeMs?: number): FixtureEntity[] {
+    const entities: FixtureEntity[] = [];
+    const pTime = presentationTimeMs ?? Math.max(0, this.matchTimeMs - DEFAULT_REMOTE_BUFFER_MS);
+
+    // 1. Solid Walls
+    for (const key of this.walls) {
+      const [colStr, rowStr] = key.split(",");
+      const col = Number.parseInt(colStr ?? "", 10);
+      const row = Number.parseInt(rowStr ?? "", 10);
+      entities.push({
+        id: `wall-${col}-${row}`,
+        kind: "wall",
+        ...cellCenter(col, row),
+      });
+    }
+
+    // 2. Destructible Blocks
+    for (const block of this.blocks.values()) {
+      entities.push({
+        id: block.id,
+        kind: "block",
+        ...cellCenter(Math.floor(block.x), Math.floor(block.y)),
+      });
+    }
+
+    // 3. Bombs
+    for (const bomb of this.bombs.values()) {
+      entities.push({
+        id: bomb.id,
+        kind: "bomb",
+        ...cellCenter(Math.floor(bomb.x), Math.floor(bomb.y)),
+      } as FixtureBomb);
+    }
+
+    // 4. Flames (expand multi-cell explosions)
+    for (const flame of this.flames.values()) {
+      for (const cell of flame.cells) {
+        entities.push({
+          id: `${flame.id}-${cell.x}-${cell.y}`,
+          kind: "flame",
+          ...cellCenter(cell.x, cell.y),
+        } as FixtureFlame);
+      }
+    }
+
+    // 5. Pickups
+    for (const pickup of this.pickups.values()) {
+      entities.push({
+        id: pickup.id,
+        kind: "pickup",
+        pickup: pickup.kind,
+        ...cellCenter(Math.floor(pickup.x), Math.floor(pickup.y)),
+      } as FixturePickup);
+    }
+
+    // 6. Players: local uses predicted visual position; remote uses interpolated position
+    for (const p of this.players.values()) {
+      let x = p.x;
+      let y = p.y;
+      let facing: "up" | "right" | "down" | "left" = p.facing;
+      let moving = false;
+
+      if (p.id === this.localPlayerId) {
+        if (!p.eliminated && !this.isFinished) {
+          const vis = this.movementPredictor.getVisualPosition();
+          x = vis.x;
+          y = vis.y;
+          const activeDir = this.movementPredictor.getActiveDirection();
+          if (activeDir !== "none") {
+            moving = true;
+            facing = activeDir;
+          }
+        }
+      } else {
+        if (!p.eliminated && !this.isFinished) {
+          const interp = this.remoteInterpolator.getInterpolatedPosition(p.id, pTime);
+          if (interp) {
+            x = interp.x;
+            y = interp.y;
+          }
+          const motion = this.remoteInterpolator.getInterpolatedMotion(p.id, pTime);
+          moving = motion.moving;
+          if (motion.facing && motion.facing !== "none") {
+            facing = motion.facing;
+          }
+        }
+      }
+
+      const frame = moving ? Math.floor((pTime / 120) % 6) : 0;
+      const isProtected = p.protectedUntilMs > this.matchTimeMs;
+
+      const upgrades: FixtureUpgrades = {
+        bombCapacity: p.bombCapacity,
+        placedBombs: p.placedBombs,
+        flameRange: p.flameRange,
+        speedLevel: p.speedLevel,
+      };
+
+      entities.push({
+        id: p.id,
+        kind: "player",
+        name: p.nickname,
+        character: p.characterId.includes("walter")
+          ? "Walter White"
+          : p.characterId.includes("jesse")
+            ? "Jesse"
+            : p.characterId.includes("hank")
+              ? "Hank"
+              : p.characterId.includes("mike")
+                ? "Mike"
+                : "Gus Fring",
+        appearance: p.appearance,
+        lives: p.lives,
+        eliminated: p.eliminated || p.lives === 0,
+        protected: isProtected,
+        upgrades,
+        x,
+        y,
+        facing,
+        moving,
+        frame,
+      } as FixturePlayer);
+    }
+
+    return entities;
+  }
+
+  getPlayers(): AuthoritativePlayerRecord[] {
+    return Array.from(this.players.values());
+  }
+
+  getPlayer(id: string): AuthoritativePlayerRecord | undefined {
+    return this.players.get(id);
+  }
+
+  getOutcome(): AuthoritativeOutcomeRecord | null {
+    return this.outcome;
+  }
+
+  isMatchFinished(): boolean {
+    return this.isFinished;
+  }
+
+  isCaptureIncomplete(): boolean {
+    return this.captureIncomplete;
+  }
+
+  getMatchTimeMs(): number {
+    return this.matchTimeMs;
+  }
+
+  getLastSeq(): number {
+    return this.lastSeq;
+  }
+
+  getPreservedTransitions(): readonly AuthoritativeTransition[] {
+    return this.preservedTransitions;
+  }
+
+  /**
+   * Resets consumer state, clearing entities and prediction/interpolation buffers.
+   */
+  clear(): void {
+    this.matchId = null;
+    this.lastSeq = -1;
+    this.lastTick = 0;
+    this.matchTimeMs = 0;
+    this.captureIncomplete = false;
+    this.isFinished = false;
+    this.outcome = null;
+    this.preservedTransitions = [];
+    this.walls.clear();
+    this.blocks.clear();
+    this.players.clear();
+    this.bombs.clear();
+    this.flames.clear();
+    this.pickups.clear();
+    this.movementPredictor.clear();
+    this.remoteInterpolator.clear();
+  }
+}

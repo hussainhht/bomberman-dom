@@ -1,0 +1,4600 @@
+{
+  "browser": "158.0",
+  "build": "20261007201254",
+  "headless": true,
+  "reports": [
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "dev",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1
+      ],
+      "mode": "two",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": false,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 720,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "05:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:57",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:01",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "02:38",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 720,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1,
+      "time": "00:00",
+      "width": 1280
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 576,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "05:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:57",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:01",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "02:38",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 576,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 0.8,
+      "time": "00:00",
+      "width": 1024
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "start",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "05:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "elapsed",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:57",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "last-second",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:01",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "zero",
+      "final": false,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "winner",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "02:38",
+      "width": 1920
+    },
+    {
+      "serving": "build",
+      "crowd": true,
+      "example": "time-draw",
+      "final": true,
+      "height": 1080,
+      "lives": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "mode": "four",
+      "oneArtClock": true,
+      "panelHeight": 624,
+      "reused": true,
+      "scale": 1.5,
+      "time": "00:00",
+      "width": 1920
+    }
+  ],
+  "compatibility": [
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "serving": "dev",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5196/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "serving": "dev",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": true
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v1",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v1/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -128
+      },
+      "frames": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v2",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v2/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "96px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v3",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v3/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -128
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "idle",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/idle.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 0,
+        "sheet": "48px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "up",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": 0
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "right",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -64
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "down",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -128
+      },
+      "frames": [
+        2,
+        3,
+        4,
+        5,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "serving": "build",
+      "version": "v4",
+      "pose": "walk",
+      "facing": "left",
+      "data": {
+        "bg": "url(\"http://127.0.0.1:5216/assets/review/walter-sample-v4/walk.png\")",
+        "nodes": [
+          [
+            144,
+            42,
+            "05:00"
+          ],
+          [
+            144,
+            42,
+            "00:00"
+          ]
+        ],
+        "panel": true,
+        "pending": 1,
+        "sheet": "288px 256px",
+        "y": -192
+      },
+      "frames": []
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": false
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": false,
+      "crowd": true
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": false
+    },
+    {
+      "serving": "build",
+      "ordinary": true,
+      "width": 1024,
+      "four": true,
+      "crowd": true
+    }
+  ],
+  "trustedInput": true,
+  "spaceIsolated": true,
+  "lifecycle": [
+    {
+      "after": 2,
+      "before": 1,
+      "final": 2,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "final": 2,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "final": 2,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "final": 2,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "final": 2,
+      "pendingAfter": 0,
+      "pendingBefore": 1,
+      "removed": true,
+      "resources": {},
+      "tasks": 0
+    }
+  ],
+  "activeInputDisposal": true
+}

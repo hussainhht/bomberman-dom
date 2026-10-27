@@ -1,0 +1,26 @@
+{
+  "base": "2e92372e6383d24a730b3f960333869e97454a58",
+  "worktree": "/private/tmp/bombing-bad-combat-display-2e92372",
+  "sourceAndTestSha256": {
+    "src/client/arena/combat-fixture.ts": "aafa9750e679c45fa4c60ace3ca19e1208bcec1aa0d2cd1f91e22a72970d68d8",
+    "src/client/arena/combat-tools.ts": "06705a8edbe5328de6ca4ace722b01c6a97ea62bfb686cf904d9e8c7d4c3f20d",
+    "src/client/arena/fixture.ts": "736509e8f9e30efbc43ae9230cddb78909a75e483f088cbd9e3104f7a81748d0",
+    "src/client/arena/geometry.ts": "0def49646f405f6714db099dde4c0e0ab7a20b044acba15a5a1fffb65808d8a0",
+    "src/client/arena/state.ts": "2ae40d3988c165fc5b2c7dcfe04f2c33cc4e09ad9f122a632a0d8dec5ee48002",
+    "src/client/arena/screen.ts": "92aa20440e50693631b55569fd2e288cb262d39495d9bf5cf14d6928f846c8bf",
+    "src/client/arena/arena.css": "a963b3ed4750450cc305479d79684f85ecf7477cdb4232c439e581f0e9a2e6b5",
+    "tests/client/combat-display.test.ts": "e4a2e1ca5491037fa54fe2bec03a1c82317224616c2fc5bcc3e4c19b5edd1f40"
+  },
+  "tests": {
+    "focused": 30,
+    "full": 95,
+    "typeCheck": "pass",
+    "build": "pass"
+  },
+  "browsers": {
+    "Chrome": "155.0.8059.79",
+    "Firefox": "158.0",
+    "casesEach": 120
+  },
+  "scope": "Local display component only; no authoritative A6/M2/assignment completion."
+}

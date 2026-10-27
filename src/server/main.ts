@@ -1,33 +1,25 @@
-import http from "node:http";
-import { config } from "./config.js";
+import { fileURLToPath } from "node:url";
+import { createApplication } from "./application.js";
+import { readServerConfig, serverUrl } from "./config.js";
 
-
-const server = http.createServer((req, res) => {
-  if (req.method === "GET" && req.url === "/health") {
-    res.writeHead(200, {
-      "Content-Type": "application/json",
-    });
-
-    res.end(
-      JSON.stringify({
-        status: "ok",
-      }),
-    );
-
-    return;
-  }
-
-  res.writeHead(404, {
-    "Content-Type": "application/json",
+let application: Awaited<ReturnType<typeof createApplication>> | undefined;
+try {
+  const config = readServerConfig();
+  application = await createApplication({
+    frontendDir: process.argv.includes("--dev") ? null : fileURLToPath(new URL("../../dist/", import.meta.url)),
+    enableOrchestrator: true,
   });
-
-  res.end(
-    JSON.stringify({
-      error: "Not found",
-    }),
-  );
-});
-
-server.listen(config.port, () => {
-  console.log(`Server running on http://localhost:${config.port}`);
-});
+  await application.listen(config);
+  console.log(`Bombing Bad server: ${serverUrl(config)} (${process.argv.includes("--dev") ? "development transport" : "built frontend"})`);
+  const shutdown = async () => {
+    process.off("SIGINT", shutdown);
+    process.off("SIGTERM", shutdown);
+    await application?.close();
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+} catch (error) {
+  console.error(`Server startup failed: ${error instanceof Error ? error.message : String(error)}`);
+  await application?.close();
+  process.exitCode = 1;
+}

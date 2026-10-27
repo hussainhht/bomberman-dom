@@ -1,0 +1,519 @@
+{
+  "source": "assets/source/players/jesse-generated-v1/atlas-attempt-1.png",
+  "sourceSha256": "08ec9cd11409b73cb77f7061c262b05d947591bb2b452e4074a39804571c892a",
+  "method": "alpha components >=160, shared nearest-neighbor scale, 40-color palette, crown registration; no drawn, mirrored, interpolated or duplicated poses",
+  "scale": 0.21363636363636362,
+  "frames": [
+    {
+      "direction": "up",
+      "pose": "idle",
+      "column": 0,
+      "sourceBox": [
+        140,
+        19,
+        231,
+        227
+      ],
+      "bounds": [
+        14,
+        9,
+        33,
+        53
+      ],
+      "pixelSha256": "1646fdd12e3eb361298f61a5ebac9acce552d14075ec6ee2b37645c02fe2032e"
+    },
+    {
+      "direction": "up",
+      "pose": "walk",
+      "column": 0,
+      "sourceBox": [
+        343,
+        19,
+        440,
+        224
+      ],
+      "bounds": [
+        13,
+        9,
+        34,
+        53
+      ],
+      "pixelSha256": "6fd728348d563a3279bb252f8c2e4495c3fb1cc2b0eb0c96a46333388b6ef0ab"
+    },
+    {
+      "direction": "up",
+      "pose": "walk",
+      "column": 1,
+      "sourceBox": [
+        562,
+        17,
+        663,
+        224
+      ],
+      "bounds": [
+        13,
+        9,
+        35,
+        53
+      ],
+      "pixelSha256": "e0e953cf418a05418092588530589ce8f41445adb6d685c6bce03b1dd9ca26bc"
+    },
+    {
+      "direction": "up",
+      "pose": "walk",
+      "column": 2,
+      "sourceBox": [
+        782,
+        15,
+        886,
+        227
+      ],
+      "bounds": [
+        12,
+        9,
+        34,
+        54
+      ],
+      "pixelSha256": "819c8740e8b55e17ef90cad5d079c55e9fa3121e378b069802caa30a3e139a99"
+    },
+    {
+      "direction": "up",
+      "pose": "walk",
+      "column": 3,
+      "sourceBox": [
+        998,
+        19,
+        1086,
+        227
+      ],
+      "bounds": [
+        14,
+        9,
+        33,
+        53
+      ],
+      "pixelSha256": "e9f7f98772d0a3c122cc1682cf93074a57d5ed0f70a613b3859c409c0e9ce79c"
+    },
+    {
+      "direction": "up",
+      "pose": "walk",
+      "column": 4,
+      "sourceBox": [
+        1210,
+        18,
+        1310,
+        220
+      ],
+      "bounds": [
+        12,
+        9,
+        33,
+        52
+      ],
+      "pixelSha256": "93618eaeb6c0d0cd8833c6b675426eb5107c43d061175a738432563d6c16de1f"
+    },
+    {
+      "direction": "up",
+      "pose": "walk",
+      "column": 5,
+      "sourceBox": [
+        1429,
+        16,
+        1523,
+        224
+      ],
+      "bounds": [
+        13,
+        9,
+        33,
+        53
+      ],
+      "pixelSha256": "c31a2b153b0bb754a3d11727af4cb82d91b36b8ce4867dfeae061d77557a6d3b"
+    },
+    {
+      "direction": "right",
+      "pose": "idle",
+      "column": 0,
+      "sourceBox": [
+        134,
+        239,
+        230,
+        451
+      ],
+      "bounds": [
+        13,
+        9,
+        34,
+        54
+      ],
+      "pixelSha256": "99f7309b0caf5ab2e47de68496b2523490ec7d20c4ea4b7f0b792bc6c7f2d068"
+    },
+    {
+      "direction": "right",
+      "pose": "walk",
+      "column": 0,
+      "sourceBox": [
+        346,
+        243,
+        449,
+        452
+      ],
+      "bounds": [
+        12,
+        9,
+        34,
+        54
+      ],
+      "pixelSha256": "bdc0200d436df3aa26444a7cb0b7374bc7f0629d8163d44d66e3c3453e78a18b"
+    },
+    {
+      "direction": "right",
+      "pose": "walk",
+      "column": 1,
+      "sourceBox": [
+        558,
+        240,
+        673,
+        452
+      ],
+      "bounds": [
+        11,
+        9,
+        36,
+        54
+      ],
+      "pixelSha256": "eb68cbde9b36941204d0dc6b76ddb8ee8ea0f1d81f24032dc70929361f5da5c5"
+    },
+    {
+      "direction": "right",
+      "pose": "walk",
+      "column": 2,
+      "sourceBox": [
+        773,
+        239,
+        884,
+        453
+      ],
+      "bounds": [
+        11,
+        9,
+        35,
+        55
+      ],
+      "pixelSha256": "666de7df60fea0a46684bdccb153933c9db1e80f191ec1a5044e36a608180192"
+    },
+    {
+      "direction": "right",
+      "pose": "walk",
+      "column": 3,
+      "sourceBox": [
+        990,
+        241,
+        1098,
+        454
+      ],
+      "bounds": [
+        12,
+        9,
+        35,
+        55
+      ],
+      "pixelSha256": "fe114fbafb0a4933b2e01f8d2b7ba8228797ff61f43c6bb293cf2835273087cb"
+    },
+    {
+      "direction": "right",
+      "pose": "walk",
+      "column": 4,
+      "sourceBox": [
+        1207,
+        243,
+        1313,
+        453
+      ],
+      "bounds": [
+        11,
+        9,
+        34,
+        54
+      ],
+      "pixelSha256": "8ddadfb2cf34774c915cab1fd0989d076906b1f3fe4e790763f330c8ab8d9880"
+    },
+    {
+      "direction": "right",
+      "pose": "walk",
+      "column": 5,
+      "sourceBox": [
+        1422,
+        244,
+        1533,
+        453
+      ],
+      "bounds": [
+        11,
+        9,
+        35,
+        54
+      ],
+      "pixelSha256": "0cf44285c42b3add3098e9cf91d0498f1b6c697e7da9f876d0272dfe8bd77fcc"
+    },
+    {
+      "direction": "down",
+      "pose": "idle",
+      "column": 0,
+      "sourceBox": [
+        132,
+        466,
+        234,
+        678
+      ],
+      "bounds": [
+        14,
+        9,
+        36,
+        54
+      ],
+      "pixelSha256": "2e8a29dd6c2a5efd09cbafe64943e0c2cf02979760aedec6fa771f5876692aa1"
+    },
+    {
+      "direction": "down",
+      "pose": "walk",
+      "column": 0,
+      "sourceBox": [
+        349,
+        466,
+        460,
+        677
+      ],
+      "bounds": [
+        13,
+        9,
+        37,
+        54
+      ],
+      "pixelSha256": "b3f139008aa8d8b92aebd1ca9059710c4681452d4bbfcb34d51bbff904d78fca"
+    },
+    {
+      "direction": "down",
+      "pose": "walk",
+      "column": 1,
+      "sourceBox": [
+        565,
+        466,
+        680,
+        678
+      ],
+      "bounds": [
+        13,
+        9,
+        38,
+        54
+      ],
+      "pixelSha256": "4dcd96396c5531ba63189aff7c5afb3e953455844db138b2d9bc08907665699a"
+    },
+    {
+      "direction": "down",
+      "pose": "walk",
+      "column": 2,
+      "sourceBox": [
+        786,
+        467,
+        888,
+        679
+      ],
+      "bounds": [
+        15,
+        9,
+        37,
+        54
+      ],
+      "pixelSha256": "1978170fac0b362a88ab590cc4bce785b44f511644e4680fff9b46bc9e685e75"
+    },
+    {
+      "direction": "down",
+      "pose": "walk",
+      "column": 3,
+      "sourceBox": [
+        999,
+        467,
+        1105,
+        678
+      ],
+      "bounds": [
+        14,
+        9,
+        37,
+        54
+      ],
+      "pixelSha256": "a740b85cf24014b9490061b226bb6aa77dfa2ab408f2935f88db71b92c4aefb0"
+    },
+    {
+      "direction": "down",
+      "pose": "walk",
+      "column": 4,
+      "sourceBox": [
+        1213,
+        466,
+        1319,
+        678
+      ],
+      "bounds": [
+        15,
+        9,
+        38,
+        54
+      ],
+      "pixelSha256": "c030d16b408537675bd25e74ddf4481deb0871fab4ce22cc45d66edb63c2cdf1"
+    },
+    {
+      "direction": "down",
+      "pose": "walk",
+      "column": 5,
+      "sourceBox": [
+        1424,
+        466,
+        1536,
+        677
+      ],
+      "bounds": [
+        13,
+        9,
+        37,
+        54
+      ],
+      "pixelSha256": "7818768a61a8edd0f52691aeaaac03a008b9baea0f1bc3f0940bd59aae691933"
+    },
+    {
+      "direction": "left",
+      "pose": "idle",
+      "column": 0,
+      "sourceBox": [
+        132,
+        694,
+        231,
+        908
+      ],
+      "bounds": [
+        13,
+        9,
+        34,
+        55
+      ],
+      "pixelSha256": "512e5cf9e678a0f38e3b86ffe420b3ec2912b09a74d749a5607c4f5f013b7fe4"
+    },
+    {
+      "direction": "left",
+      "pose": "walk",
+      "column": 0,
+      "sourceBox": [
+        353,
+        693,
+        457,
+        911
+      ],
+      "bounds": [
+        14,
+        9,
+        36,
+        56
+      ],
+      "pixelSha256": "1ead5a4919851172d8d91dbaf63558a6f3f5afe746c89ffa6da3795fe689fd6d"
+    },
+    {
+      "direction": "left",
+      "pose": "walk",
+      "column": 1,
+      "sourceBox": [
+        571,
+        691,
+        671,
+        911
+      ],
+      "bounds": [
+        15,
+        9,
+        36,
+        56
+      ],
+      "pixelSha256": "41ca5853a7cdef417655b1cdfe57f8669c386c5c0fb27e7681e1d562c606d9ea"
+    },
+    {
+      "direction": "left",
+      "pose": "walk",
+      "column": 2,
+      "sourceBox": [
+        784,
+        694,
+        891,
+        911
+      ],
+      "bounds": [
+        14,
+        9,
+        37,
+        55
+      ],
+      "pixelSha256": "1e9f2dc3435d8264de1ad8a471568e174c258e295f140641e04ba3725dd59ced"
+    },
+    {
+      "direction": "left",
+      "pose": "walk",
+      "column": 3,
+      "sourceBox": [
+        1000,
+        694,
+        1096,
+        911
+      ],
+      "bounds": [
+        16,
+        9,
+        37,
+        55
+      ],
+      "pixelSha256": "cd9912b907869cd540406c6467fb2be807efa3aa87535cf6a96ac7cc0e90a9ed"
+    },
+    {
+      "direction": "left",
+      "pose": "walk",
+      "column": 4,
+      "sourceBox": [
+        1213,
+        693,
+        1310,
+        911
+      ],
+      "bounds": [
+        15,
+        9,
+        36,
+        56
+      ],
+      "pixelSha256": "d61d9cb951e2fb9ea897ca37100b597cc4db5234a4e7b02d16a3e0d6cfebf07d"
+    },
+    {
+      "direction": "left",
+      "pose": "walk",
+      "column": 5,
+      "sourceBox": [
+        1429,
+        693,
+        1528,
+        911
+      ],
+      "bounds": [
+        15,
+        9,
+        36,
+        56
+      ],
+      "pixelSha256": "1d6e31b01fbfeb8e28fe9794f08a3fd3ea383615f7cbcad94215e4251888fa27"
+    }
+  ],
+  "outputs": {
+    "idle.png": "37f7a07be17a0fb9df4df3ab5d5a79ea345ed02c00526aae6ab9c7d439926571",
+    "walk.png": "2783e0647f80ca0e19333f5c89be42f2d3a894d6955feed65f3c7179179b8904",
+    "portrait.png": "6a09720efbeae37a897a8105dd410f4da473ec1baebb81b612293fa2d3a4acd7",
+    "sprite.json": "40f7171614d9ef13aab168dc5438fe73069a840c859ebd9cbf722f70ed4f9bec"
+  },
+  "acceptance": "Candidate only. Repeated anatomical phases remain; pixel uniqueness and export checks do not establish a correct six-phase walk."
+}

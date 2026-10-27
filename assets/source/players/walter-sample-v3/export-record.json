@@ -1,0 +1,559 @@
+{
+  "candidate": "walter-v3",
+  "sources": {
+    "assets/source/players/walter-sample-v3/up-cycle-arms.png": "ebb5430e8232e80a8c3e7910330c351f813b6fbd9eb25f96e5c92075c72a84e0",
+    "assets/source/players/walter-sample-v3/right-cycle-corrected.png": "afdbeb581fd232be46b6fdf69e020eace123cb8c515e74efec8caba7e99454e7",
+    "assets/source/players/walter-sample-v3/down-cycle-corrected.png": "10ff1c6bfab0c0e507de9820da7354f0c86152c9b9dc06ff3081b673cf147d3b",
+    "assets/source/players/walter-sample-v3/left-cycle-arms.png": "cee65c4ecf54598d882753fdae1d1e252ab062a5a5d6493b5375b93ff314efd9"
+  },
+  "method": "six generated silhouettes per directional sheet, alpha>=128, one common scale, nearest-neighbor, v1 palette, rigid crown/head registration; no drawing, mirroring, duplicated poses or interpolated artwork",
+  "alphaThreshold": 128,
+  "sharedScale": 0.09644670050761421,
+  "frameBox": [
+    48,
+    64
+  ],
+  "anchor": [
+    24,
+    56
+  ],
+  "sourceLayout": "3 columns x 2 rows, row-major; each figure used once",
+  "rows": [
+    {
+      "direction": "up",
+      "frames": [
+        {
+          "column": 0,
+          "sourceBox": [
+            120,
+            18,
+            447,
+            504
+          ],
+          "exportBounds": [
+            6,
+            9,
+            38,
+            56
+          ],
+          "translation": [
+            -2,
+            0
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "a2cd20338a2e29352ab446b0189fcf3c4a67df6e11d9dd84a78e04b23bd8559b"
+        },
+        {
+          "column": 1,
+          "sourceBox": [
+            643,
+            18,
+            908,
+            498
+          ],
+          "exportBounds": [
+            11,
+            9,
+            37,
+            55
+          ],
+          "translation": [
+            0,
+            -1
+          ],
+          "headCenterX": 24.5,
+          "pixelSha256": "e512c28a7b1ee5d17710445a07cb4735b69f3566b82fda509b54ff01f7f6c6cf"
+        },
+        {
+          "column": 2,
+          "sourceBox": [
+            1091,
+            18,
+            1359,
+            498
+          ],
+          "exportBounds": [
+            11,
+            9,
+            37,
+            55
+          ],
+          "translation": [
+            0,
+            -1
+          ],
+          "headCenterX": 24.5,
+          "pixelSha256": "efac6cd7f933ecdc6d71aaaf31755d894a2e7c71fc82a9319198ca8d886455b0"
+        },
+        {
+          "column": 3,
+          "sourceBox": [
+            131,
+            524,
+            475,
+            996
+          ],
+          "exportBounds": [
+            8,
+            9,
+            41,
+            55
+          ],
+          "translation": [
+            0,
+            -1
+          ],
+          "headCenterX": 24.5,
+          "pixelSha256": "d11045e95b466299b146b5da84d0c157d42be5ae15e7af41f367203e27d10183"
+        },
+        {
+          "column": 4,
+          "sourceBox": [
+            624,
+            524,
+            914,
+            999
+          ],
+          "exportBounds": [
+            9,
+            9,
+            37,
+            55
+          ],
+          "translation": [
+            -1,
+            -1
+          ],
+          "headCenterX": 24.5,
+          "pixelSha256": "326eaba941691eccaaf5e816e1e2d025d8809dad8d7de4448c890264f1f75b70"
+        },
+        {
+          "column": 5,
+          "sourceBox": [
+            1079,
+            524,
+            1373,
+            1002
+          ],
+          "exportBounds": [
+            10,
+            9,
+            38,
+            55
+          ],
+          "translation": [
+            0,
+            -1
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "fcea6ba92916d5c33820688eaa3aa188de3270f95432dc02cd34f646da800e4b"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "frames": [
+        {
+          "column": 0,
+          "sourceBox": [
+            111,
+            28,
+            440,
+            497
+          ],
+          "exportBounds": [
+            5,
+            9,
+            37,
+            54
+          ],
+          "translation": [
+            -3,
+            -2
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "dc7f195cbed4dba98d946bce093eff4754f537571f25fa39f5f48411d583910d"
+        },
+        {
+          "column": 1,
+          "sourceBox": [
+            629,
+            28,
+            924,
+            497
+          ],
+          "exportBounds": [
+            8,
+            9,
+            36,
+            54
+          ],
+          "translation": [
+            -2,
+            -2
+          ],
+          "headCenterX": 24.5,
+          "pixelSha256": "ddf5f206c1a1ed9c6704ae75a91546224b4f6be8e9006575493605583402ae30"
+        },
+        {
+          "column": 2,
+          "sourceBox": [
+            1115,
+            25,
+            1400,
+            497
+          ],
+          "exportBounds": [
+            7,
+            9,
+            34,
+            55
+          ],
+          "translation": [
+            -4,
+            -1
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "44f1e11ded8e1404a5a1eb80b2d428b89b47e711cb3449a8dae65d3fae5fb9b4"
+        },
+        {
+          "column": 3,
+          "sourceBox": [
+            96,
+            529,
+            490,
+            1000
+          ],
+          "exportBounds": [
+            7,
+            9,
+            45,
+            54
+          ],
+          "translation": [
+            2,
+            -2
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "d1d15435428b1dfca051a34b556f10ca8f0cab5f4f4ca3bdb50aed744e332ddb"
+        },
+        {
+          "column": 4,
+          "sourceBox": [
+            602,
+            531,
+            904,
+            991
+          ],
+          "exportBounds": [
+            8,
+            9,
+            37,
+            53
+          ],
+          "translation": [
+            -2,
+            -3
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "dc8b15abceff5c3a14296073703d07ab2779a93de3846ddc5a53571bdba24af2"
+        },
+        {
+          "column": 5,
+          "sourceBox": [
+            1103,
+            529,
+            1412,
+            995
+          ],
+          "exportBounds": [
+            9,
+            9,
+            39,
+            54
+          ],
+          "translation": [
+            0,
+            -2
+          ],
+          "headCenterX": 25.0,
+          "pixelSha256": "9883b74a9d5b994c5b9a531185afd895da64d45be55bb5ceec710fc4d020218f"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "frames": [
+        {
+          "column": 0,
+          "sourceBox": [
+            139,
+            25,
+            445,
+            499
+          ],
+          "exportBounds": [
+            11,
+            9,
+            41,
+            55
+          ],
+          "translation": [
+            2,
+            -1
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "a8d790db642a07d1330bc7c638212977fc810fc9806eaf9f2187b0087a7c4e96"
+        },
+        {
+          "column": 1,
+          "sourceBox": [
+            633,
+            25,
+            891,
+            496
+          ],
+          "exportBounds": [
+            12,
+            9,
+            37,
+            54
+          ],
+          "translation": [
+            0,
+            -2
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "48732670ee0dcfb06518ab237f9e6b1cb8eeec51498ea473cfb9adc5c4acc6ea"
+        },
+        {
+          "column": 2,
+          "sourceBox": [
+            1122,
+            25,
+            1377,
+            497
+          ],
+          "exportBounds": [
+            13,
+            9,
+            38,
+            55
+          ],
+          "translation": [
+            1,
+            -1
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "f9ea16526efd73cd039931563c7cc04cf2f1d9015c5c53dc83d38ce19c3592f4"
+        },
+        {
+          "column": 3,
+          "sourceBox": [
+            113,
+            536,
+            452,
+            1009
+          ],
+          "exportBounds": [
+            9,
+            9,
+            42,
+            55
+          ],
+          "translation": [
+            1,
+            -1
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "8e92034e304182b17f0bf6e11f6c7b32eda075b50280a6bc4b8a2146e78001db"
+        },
+        {
+          "column": 4,
+          "sourceBox": [
+            633,
+            536,
+            936,
+            1005
+          ],
+          "exportBounds": [
+            12,
+            9,
+            41,
+            54
+          ],
+          "translation": [
+            2,
+            -2
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "231ac618f5814194ae1b7dc70d5ac171e7323bc56fe270a092609dede3f1a1f3"
+        },
+        {
+          "column": 5,
+          "sourceBox": [
+            1106,
+            536,
+            1424,
+            1005
+          ],
+          "exportBounds": [
+            11,
+            9,
+            42,
+            54
+          ],
+          "translation": [
+            2,
+            -2
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "9dcc76f2bf261933e08a48dde7b961ad48cfd6f49b307caddc82b968b8e76e87"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "frames": [
+        {
+          "column": 0,
+          "sourceBox": [
+            144,
+            31,
+            447,
+            504
+          ],
+          "exportBounds": [
+            12,
+            9,
+            41,
+            55
+          ],
+          "translation": [
+            2,
+            -1
+          ],
+          "headCenterX": 23.5,
+          "pixelSha256": "c22c0fe64e261599da052807e019b10c7a0419703a5cc66c857abd31e1ce21d3"
+        },
+        {
+          "column": 1,
+          "sourceBox": [
+            621,
+            31,
+            913,
+            497
+          ],
+          "exportBounds": [
+            12,
+            9,
+            40,
+            54
+          ],
+          "translation": [
+            2,
+            -2
+          ],
+          "headCenterX": 24.0,
+          "pixelSha256": "1e654ab9798a4763e7d21ecadf820e1b40bacee995b3d12d341e0a5782d5e4ed"
+        },
+        {
+          "column": 2,
+          "sourceBox": [
+            1102,
+            31,
+            1392,
+            497
+          ],
+          "exportBounds": [
+            12,
+            9,
+            40,
+            54
+          ],
+          "translation": [
+            2,
+            -2
+          ],
+          "headCenterX": 24.0,
+          "pixelSha256": "4bf3ef61a4dafb7b123fbc68290221fd61052df23eef27574958d5d11291afba"
+        },
+        {
+          "column": 3,
+          "sourceBox": [
+            124,
+            538,
+            437,
+            993
+          ],
+          "exportBounds": [
+            10,
+            9,
+            40,
+            53
+          ],
+          "translation": [
+            1,
+            -3
+          ],
+          "headCenterX": 23.5,
+          "pixelSha256": "5fdf5bbe590574f1aadcf4ff756176de07efb3c6471252dac9e2cebe4968eeac"
+        },
+        {
+          "column": 4,
+          "sourceBox": [
+            630,
+            538,
+            920,
+            999
+          ],
+          "exportBounds": [
+            12,
+            9,
+            40,
+            53
+          ],
+          "translation": [
+            2,
+            -3
+          ],
+          "headCenterX": 23.0,
+          "pixelSha256": "31d24d7837511ec21ceeb7232403bf1616b83d68784ec8d48e6df748e9d19378"
+        },
+        {
+          "column": 5,
+          "sourceBox": [
+            1124,
+            538,
+            1407,
+            999
+          ],
+          "exportBounds": [
+            14,
+            9,
+            41,
+            53
+          ],
+          "translation": [
+            3,
+            -3
+          ],
+          "headCenterX": 23.5,
+          "pixelSha256": "ab95f9141fa2024eb0ea1b9d6228eee2995349c9576a7f721f748b08ea1067a4"
+        }
+      ]
+    }
+  ],
+  "idleSource": "public/assets/review/walter-sample-v1/idle.png",
+  "idleSha256": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+  "paletteSource": "public/assets/review/walter-sample-v1/walk.png",
+  "paletteSha256": "e11fadc2908840c7fe797bd428f256b0c683d9e44e8d5c8c30dd48b0a9773d2b",
+  "previewMetadataCatalog": "assets/source/players/walter-sample-v3/preview-metadata.json",
+  "previewMetadataSha256": "c4c3fc9218749b29ac2afe655fd76ce6202f543ca4e9cce54b9adedb21af0a4e",
+  "outputs": {
+    "idle.png": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+    "walk.png": "5d8ddf099ffe50dec0795561877369c905efba7e66dcea1c43657f6344250aba",
+    "sprite.json": "40f7171614d9ef13aab168dc5438fe73069a840c859ebd9cbf722f70ed4f9bec"
+  },
+  "acceptance": "Export format and distinct source cells do not establish natural walking; inspect the actual loop."
+}

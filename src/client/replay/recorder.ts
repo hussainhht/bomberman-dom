@@ -1,0 +1,93 @@
+import { RECORDING_POLICY, type StoredReplay, type ReplayCompleteness, type ReplayFailureReason } from "./types.js";
+import { replayStore } from "./store.js";
+import { readRecording, type AppInstance, type RecordingOptions, type RecordingStatus } from "Rel3c";
+
+export interface MatchRecorderOptions {
+  matchId: string;
+  protocolVersion?: string;
+  frameworkVersion?: string;
+  policy?: Partial<RecordingOptions>;
+}
+
+export interface StopMatchRecordingMetadata {
+  hasFinal: boolean;
+  durationMs: number;
+  finalHeading?: string;
+  winnerName?: string | null;
+}
+
+export class MatchRecorder {
+  private readonly app: AppInstance<any, any>;
+  private readonly options: MatchRecorderOptions;
+  private readonly policy: Required<RecordingOptions>;
+  private recordingActive = false;
+
+  constructor(app: AppInstance<any, any>, options: MatchRecorderOptions) {
+    this.app = app;
+    this.options = options;
+    this.policy = {
+      ...RECORDING_POLICY,
+      ...(options.policy ?? {}),
+    };
+  }
+
+  start(): RecordingStatus {
+    if (this.recordingActive) {
+      return this.app.recording;
+    }
+    // Clear any previous partial prefix before starting a new capture
+    replayStore.clearCurrentPartial();
+    const status = this.app.startRecording(this.policy);
+    this.recordingActive = true;
+    return status;
+  }
+
+  isRecording(): boolean {
+    return this.recordingActive;
+  }
+
+  getStatus(): RecordingStatus {
+    return this.app.recording;
+  }
+
+  stop(meta: StopMatchRecordingMetadata): StoredReplay | null {
+    if (!this.recordingActive) return null;
+    const status = this.app.stopRecording();
+    this.recordingActive = false;
+
+    let recordingText = "";
+    try {
+      recordingText = this.app.exportRecording();
+      // Preflight validate canonical recording text without executing
+      readRecording(recordingText);
+    } catch {
+      return null;
+    }
+
+    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal;
+    const completeness: ReplayCompleteness = isComplete ? "complete" : "incomplete";
+    let reason: ReplayFailureReason = null;
+    if (status.reason !== null) {
+      reason = status.reason;
+    } else if (!meta.hasFinal) {
+      reason = "missing-final";
+    }
+
+    const replay: StoredReplay = {
+      matchId: this.options.matchId,
+      completeness,
+      reason,
+      recordingText,
+      capturedDurationMs: meta.durationMs,
+      totalMatchDurationMs: meta.durationMs,
+      protocolVersion: this.options.protocolVersion ?? "1.0",
+      frameworkVersion: this.options.frameworkVersion ?? this.app.version,
+      createdAt: Date.now(),
+      finalHeading: meta.finalHeading,
+      winnerName: meta.winnerName,
+    };
+
+    replayStore.saveReplay(replay);
+    return replay;
+  }
+}

@@ -1,0 +1,4842 @@
+[
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1112.56,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": -4.1200000000000045,
+        "frame": 0
+      },
+      {
+        "at": 45.879999999999995,
+        "frame": 1
+      },
+      {
+        "at": 179.24,
+        "frame": 0
+      },
+      {
+        "at": 295.9,
+        "frame": 1
+      },
+      {
+        "at": 412.55999999999995,
+        "frame": 0
+      },
+      {
+        "at": 529.22,
+        "frame": 1
+      },
+      {
+        "at": 645.88,
+        "frame": 0
+      },
+      {
+        "at": 779.22,
+        "frame": 1
+      },
+      {
+        "at": 895.8800000000001,
+        "frame": 0
+      },
+      {
+        "at": 1012.56,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.1999999999998,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.579999999999927,
+        "frame": 0
+      },
+      {
+        "at": 127.90000000000008,
+        "frame": 1
+      },
+      {
+        "at": 261.22,
+        "frame": 0
+      },
+      {
+        "at": 377.8800000000001,
+        "frame": 1
+      },
+      {
+        "at": 494.54,
+        "frame": 0
+      },
+      {
+        "at": 611.22,
+        "frame": 1
+      },
+      {
+        "at": 727.9000000000001,
+        "frame": 0
+      },
+      {
+        "at": 861.1999999999998,
+        "frame": 1
+      },
+      {
+        "at": 977.9,
+        "frame": 0
+      },
+      {
+        "at": 1094.54,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.38,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 7.400000000000006,
+        "frame": 0
+      },
+      {
+        "at": 74.06,
+        "frame": 1
+      },
+      {
+        "at": 190.36,
+        "frame": 0
+      },
+      {
+        "at": 307.42,
+        "frame": 1
+      },
+      {
+        "at": 424.08,
+        "frame": 0
+      },
+      {
+        "at": 540.76,
+        "frame": 1
+      },
+      {
+        "at": 674.06,
+        "frame": 0
+      },
+      {
+        "at": 789.9,
+        "frame": 1
+      },
+      {
+        "at": 907.4,
+        "frame": 0
+      },
+      {
+        "at": 1024.02,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.86,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 12.059999999999944,
+        "frame": 0
+      },
+      {
+        "at": 162.05999999999997,
+        "frame": 1
+      },
+      {
+        "at": 278.72,
+        "frame": 0
+      },
+      {
+        "at": 395.4000000000001,
+        "frame": 1
+      },
+      {
+        "at": 512.06,
+        "frame": 0
+      },
+      {
+        "at": 628.74,
+        "frame": 1
+      },
+      {
+        "at": 762.0799999999999,
+        "frame": 0
+      },
+      {
+        "at": 878.7199999999998,
+        "frame": 1
+      },
+      {
+        "at": 995.38,
+        "frame": 0
+      },
+      {
+        "at": 1111.86,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.82,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.099999999999994,
+        "frame": 0
+      },
+      {
+        "at": 58.08000000000001,
+        "frame": 1
+      },
+      {
+        "at": 191.42,
+        "frame": 2
+      },
+      {
+        "at": 308.08,
+        "frame": 3
+      },
+      {
+        "at": 424.74,
+        "frame": 4
+      },
+      {
+        "at": 541.42,
+        "frame": 5
+      },
+      {
+        "at": 658.06,
+        "frame": 0
+      },
+      {
+        "at": 774.76,
+        "frame": 1
+      },
+      {
+        "at": 908.08,
+        "frame": 2
+      },
+      {
+        "at": 1024.76,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "up",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1106.4,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 6.400000000000091,
+        "frame": 5
+      },
+      {
+        "at": 139.76,
+        "frame": 0
+      },
+      {
+        "at": 273.05999999999995,
+        "frame": 1
+      },
+      {
+        "at": 389.74,
+        "frame": 2
+      },
+      {
+        "at": 506.4000000000001,
+        "frame": 3
+      },
+      {
+        "at": 623.06,
+        "frame": 4
+      },
+      {
+        "at": 739.7199999999998,
+        "frame": 5
+      },
+      {
+        "at": 873.0799999999999,
+        "frame": 0
+      },
+      {
+        "at": 989.7399999999998,
+        "frame": 1
+      },
+      {
+        "at": 1106.4,
+        "frame": 2
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1103.92,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 3.680000000000007,
+        "frame": 0
+      },
+      {
+        "at": 70.58000000000001,
+        "frame": 1
+      },
+      {
+        "at": 187.24,
+        "frame": 0
+      },
+      {
+        "at": 303.92,
+        "frame": 1
+      },
+      {
+        "at": 436.78,
+        "frame": 0
+      },
+      {
+        "at": 553.9,
+        "frame": 1
+      },
+      {
+        "at": 670.58,
+        "frame": 0
+      },
+      {
+        "at": 787.26,
+        "frame": 1
+      },
+      {
+        "at": 903.92,
+        "frame": 0
+      },
+      {
+        "at": 1037.24,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.56,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 9.579999999999927,
+        "frame": 1
+      },
+      {
+        "at": 42.90000000000009,
+        "frame": 0
+      },
+      {
+        "at": 159.55999999999997,
+        "frame": 1
+      },
+      {
+        "at": 276.24,
+        "frame": 0
+      },
+      {
+        "at": 392.9200000000001,
+        "frame": 1
+      },
+      {
+        "at": 526.26,
+        "frame": 0
+      },
+      {
+        "at": 642.9200000000001,
+        "frame": 1
+      },
+      {
+        "at": 759.0799999999999,
+        "frame": 0
+      },
+      {
+        "at": 876.2399999999998,
+        "frame": 1
+      },
+      {
+        "at": 992.9,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.86,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.86,
+        "frame": 0
+      },
+      {
+        "at": 61.860000000000014,
+        "frame": 1
+      },
+      {
+        "at": 195.18,
+        "frame": 0
+      },
+      {
+        "at": 311.84,
+        "frame": 1
+      },
+      {
+        "at": 428.54,
+        "frame": 0
+      },
+      {
+        "at": 545.18,
+        "frame": 1
+      },
+      {
+        "at": 661.84,
+        "frame": 0
+      },
+      {
+        "at": 795.18,
+        "frame": 1
+      },
+      {
+        "at": 911.46,
+        "frame": 0
+      },
+      {
+        "at": 1028.52,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.5,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.5,
+        "frame": 0
+      },
+      {
+        "at": 144.77999999999997,
+        "frame": 1
+      },
+      {
+        "at": 278.18000000000006,
+        "frame": 0
+      },
+      {
+        "at": 394.8399999999999,
+        "frame": 1
+      },
+      {
+        "at": 511.52,
+        "frame": 0
+      },
+      {
+        "at": 628.1600000000001,
+        "frame": 1
+      },
+      {
+        "at": 744,
+        "frame": 0
+      },
+      {
+        "at": 878.1599999999999,
+        "frame": 1
+      },
+      {
+        "at": 994.84,
+        "frame": 0
+      },
+      {
+        "at": 1111.5,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1104.86,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.840000000000003,
+        "frame": 0
+      },
+      {
+        "at": 71.13999999999999,
+        "frame": 1
+      },
+      {
+        "at": 188.18,
+        "frame": 2
+      },
+      {
+        "at": 304.86,
+        "frame": 3
+      },
+      {
+        "at": 438.1799999999999,
+        "frame": 4
+      },
+      {
+        "at": 554.84,
+        "frame": 5
+      },
+      {
+        "at": 671.5,
+        "frame": 0
+      },
+      {
+        "at": 788.18,
+        "frame": 1
+      },
+      {
+        "at": 904.84,
+        "frame": 2
+      },
+      {
+        "at": 1038.16,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "right",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.52,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.5,
+        "frame": 3
+      },
+      {
+        "at": 44.83999999999992,
+        "frame": 4
+      },
+      {
+        "at": 161.53999999999996,
+        "frame": 5
+      },
+      {
+        "at": 278.18000000000006,
+        "frame": 0
+      },
+      {
+        "at": 394.8399999999999,
+        "frame": 1
+      },
+      {
+        "at": 528.06,
+        "frame": 2
+      },
+      {
+        "at": 644.5,
+        "frame": 3
+      },
+      {
+        "at": 761.5,
+        "frame": 4
+      },
+      {
+        "at": 878.1799999999998,
+        "frame": 5
+      },
+      {
+        "at": 994.86,
+        "frame": 0
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1105.5,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 5.5,
+        "frame": 0
+      },
+      {
+        "at": 72.16,
+        "frame": 1
+      },
+      {
+        "at": 188.82,
+        "frame": 0
+      },
+      {
+        "at": 305.48,
+        "frame": 1
+      },
+      {
+        "at": 437.92,
+        "frame": 0
+      },
+      {
+        "at": 555.48,
+        "frame": 1
+      },
+      {
+        "at": 672.16,
+        "frame": 0
+      },
+      {
+        "at": 788.82,
+        "frame": 1
+      },
+      {
+        "at": 905.48,
+        "frame": 0
+      },
+      {
+        "at": 1038.8,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.12,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.38000000000011,
+        "frame": 1
+      },
+      {
+        "at": 44.46000000000003,
+        "frame": 0
+      },
+      {
+        "at": 160.3800000000001,
+        "frame": 1
+      },
+      {
+        "at": 277.79999999999995,
+        "frame": 0
+      },
+      {
+        "at": 394.48,
+        "frame": 1
+      },
+      {
+        "at": 527.8,
+        "frame": 0
+      },
+      {
+        "at": 644.48,
+        "frame": 1
+      },
+      {
+        "at": 761.1400000000001,
+        "frame": 0
+      },
+      {
+        "at": 877.8200000000002,
+        "frame": 1
+      },
+      {
+        "at": 994.48,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1106.72,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 7.260000000000005,
+        "frame": 0
+      },
+      {
+        "at": 73.9,
+        "frame": 1
+      },
+      {
+        "at": 190.58,
+        "frame": 0
+      },
+      {
+        "at": 323.24,
+        "frame": 1
+      },
+      {
+        "at": 440.58,
+        "frame": 0
+      },
+      {
+        "at": 557.24,
+        "frame": 1
+      },
+      {
+        "at": 673.9,
+        "frame": 0
+      },
+      {
+        "at": 790.38,
+        "frame": 1
+      },
+      {
+        "at": 923.92,
+        "frame": 0
+      },
+      {
+        "at": 1039.76,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1112.88,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 12.920000000000073,
+        "frame": 1
+      },
+      {
+        "at": 46.24000000000001,
+        "frame": 0
+      },
+      {
+        "at": 162.92000000000007,
+        "frame": 1
+      },
+      {
+        "at": 279.55999999999995,
+        "frame": 0
+      },
+      {
+        "at": 412.0999999999999,
+        "frame": 1
+      },
+      {
+        "at": 528.96,
+        "frame": 0
+      },
+      {
+        "at": 646.22,
+        "frame": 1
+      },
+      {
+        "at": 762.8800000000001,
+        "frame": 0
+      },
+      {
+        "at": 878.98,
+        "frame": 1
+      },
+      {
+        "at": 1012.14,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1112.92,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 13.340000000000003,
+        "frame": 0
+      },
+      {
+        "at": 63.31999999999999,
+        "frame": 1
+      },
+      {
+        "at": 196.7,
+        "frame": 2
+      },
+      {
+        "at": 313.36,
+        "frame": 3
+      },
+      {
+        "at": 430.02,
+        "frame": 4
+      },
+      {
+        "at": 546.7,
+        "frame": 5
+      },
+      {
+        "at": 662.98,
+        "frame": 0
+      },
+      {
+        "at": 796.02,
+        "frame": 1
+      },
+      {
+        "at": 913.34,
+        "frame": 2
+      },
+      {
+        "at": 1030,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "down",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1104.6799999999998,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.680000000000064,
+        "frame": 4
+      },
+      {
+        "at": 121.3599999999999,
+        "frame": 5
+      },
+      {
+        "at": 254.6800000000001,
+        "frame": 0
+      },
+      {
+        "at": 371.3399999999999,
+        "frame": 1
+      },
+      {
+        "at": 488.02,
+        "frame": 2
+      },
+      {
+        "at": 604.4200000000001,
+        "frame": 3
+      },
+      {
+        "at": 721.3599999999999,
+        "frame": 4
+      },
+      {
+        "at": 854.6799999999998,
+        "frame": 5
+      },
+      {
+        "at": 971.08,
+        "frame": 0
+      },
+      {
+        "at": 1088.02,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.96,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 7.380000000000003,
+        "frame": 0
+      },
+      {
+        "at": 124.3,
+        "frame": 1
+      },
+      {
+        "at": 241.3,
+        "frame": 0
+      },
+      {
+        "at": 357.96,
+        "frame": 1
+      },
+      {
+        "at": 474.64,
+        "frame": 0
+      },
+      {
+        "at": 591.3,
+        "frame": 1
+      },
+      {
+        "at": 724.62,
+        "frame": 0
+      },
+      {
+        "at": 841.3,
+        "frame": 1
+      },
+      {
+        "at": 957.96,
+        "frame": 0
+      },
+      {
+        "at": 1074.62,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.6,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.61999999999989,
+        "frame": 1
+      },
+      {
+        "at": 78.29999999999995,
+        "frame": 0
+      },
+      {
+        "at": 211.5999999999999,
+        "frame": 1
+      },
+      {
+        "at": 327.72,
+        "frame": 0
+      },
+      {
+        "at": 444.94000000000005,
+        "frame": 1
+      },
+      {
+        "at": 561.6199999999999,
+        "frame": 0
+      },
+      {
+        "at": 677.3,
+        "frame": 1
+      },
+      {
+        "at": 811.5999999999999,
+        "frame": 0
+      },
+      {
+        "at": 928.12,
+        "frame": 1
+      },
+      {
+        "at": 1044.96,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1108.36,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.36,
+        "frame": 0
+      },
+      {
+        "at": 74.6,
+        "frame": 1
+      },
+      {
+        "at": 191.7,
+        "frame": 0
+      },
+      {
+        "at": 308.36,
+        "frame": 1
+      },
+      {
+        "at": 441.52,
+        "frame": 0
+      },
+      {
+        "at": 558.36,
+        "frame": 1
+      },
+      {
+        "at": 675.02,
+        "frame": 0
+      },
+      {
+        "at": 791.38,
+        "frame": 1
+      },
+      {
+        "at": 908.34,
+        "frame": 0
+      },
+      {
+        "at": 1041.68,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.039999999999964,
+        "frame": 1
+      },
+      {
+        "at": 44.33999999999992,
+        "frame": 0
+      },
+      {
+        "at": 161.01999999999998,
+        "frame": 1
+      },
+      {
+        "at": 277.68000000000006,
+        "frame": 0
+      },
+      {
+        "at": 394.3399999999999,
+        "frame": 1
+      },
+      {
+        "at": 527.6800000000001,
+        "frame": 0
+      },
+      {
+        "at": 644.3399999999999,
+        "frame": 1
+      },
+      {
+        "at": 761,
+        "frame": 0
+      },
+      {
+        "at": 877.6599999999999,
+        "frame": 1
+      },
+      {
+        "at": 993.8200000000002,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.5,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.5,
+        "frame": 0
+      },
+      {
+        "at": 61.5,
+        "frame": 1
+      },
+      {
+        "at": 194.66000000000005,
+        "frame": 2
+      },
+      {
+        "at": 311.5,
+        "frame": 3
+      },
+      {
+        "at": 427.9,
+        "frame": 4
+      },
+      {
+        "at": 544.84,
+        "frame": 5
+      },
+      {
+        "at": 661.5,
+        "frame": 0
+      },
+      {
+        "at": 794.84,
+        "frame": 1
+      },
+      {
+        "at": 911.5,
+        "frame": 2
+      },
+      {
+        "at": 1028.18,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "facing": "left",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.14,
+    "inner": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.160000000000082,
+        "frame": 4
+      },
+      {
+        "at": 144.5,
+        "frame": 5
+      },
+      {
+        "at": 277.8399999999999,
+        "frame": 0
+      },
+      {
+        "at": 394.5,
+        "frame": 1
+      },
+      {
+        "at": 511.1400000000001,
+        "frame": 2
+      },
+      {
+        "at": 627.8199999999999,
+        "frame": 3
+      },
+      {
+        "at": 744.48,
+        "frame": 4
+      },
+      {
+        "at": 877.8200000000002,
+        "frame": 5
+      },
+      {
+        "at": 994.1,
+        "frame": 0
+      },
+      {
+        "at": 1111.14,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1106.36,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 6.3799999999999955,
+        "frame": 0
+      },
+      {
+        "at": 39.69999999999999,
+        "frame": 1
+      },
+      {
+        "at": 156.36,
+        "frame": 0
+      },
+      {
+        "at": 272.12,
+        "frame": 1
+      },
+      {
+        "at": 406.36,
+        "frame": 0
+      },
+      {
+        "at": 523.02,
+        "frame": 1
+      },
+      {
+        "at": 639.7,
+        "frame": 0
+      },
+      {
+        "at": 756.38,
+        "frame": 1
+      },
+      {
+        "at": 873.04,
+        "frame": 0
+      },
+      {
+        "at": 989.68,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.02,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.019999999999982,
+        "frame": 0
+      },
+      {
+        "at": 126.70000000000005,
+        "frame": 1
+      },
+      {
+        "at": 243.33999999999992,
+        "frame": 0
+      },
+      {
+        "at": 360.03999999999996,
+        "frame": 1
+      },
+      {
+        "at": 476.7000000000001,
+        "frame": 0
+      },
+      {
+        "at": 610.02,
+        "frame": 1
+      },
+      {
+        "at": 726.6800000000001,
+        "frame": 0
+      },
+      {
+        "at": 843.0999999999999,
+        "frame": 1
+      },
+      {
+        "at": 960.02,
+        "frame": 0
+      },
+      {
+        "at": 1076.2800000000002,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.42,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.939999999999998,
+        "frame": 0
+      },
+      {
+        "at": 59.41999999999999,
+        "frame": 1
+      },
+      {
+        "at": 176.10000000000002,
+        "frame": 0
+      },
+      {
+        "at": 309.44,
+        "frame": 1
+      },
+      {
+        "at": 426.08,
+        "frame": 0
+      },
+      {
+        "at": 542.76,
+        "frame": 1
+      },
+      {
+        "at": 659.42,
+        "frame": 0
+      },
+      {
+        "at": 776.08,
+        "frame": 1
+      },
+      {
+        "at": 909.42,
+        "frame": 0
+      },
+      {
+        "at": 1026.1,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.1,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.079999999999927,
+        "frame": 0
+      },
+      {
+        "at": 144.42000000000007,
+        "frame": 1
+      },
+      {
+        "at": 261.0799999999999,
+        "frame": 0
+      },
+      {
+        "at": 394.4200000000001,
+        "frame": 1
+      },
+      {
+        "at": 511.0799999999999,
+        "frame": 0
+      },
+      {
+        "at": 627.74,
+        "frame": 1
+      },
+      {
+        "at": 744.4200000000001,
+        "frame": 0
+      },
+      {
+        "at": 861.0799999999999,
+        "frame": 1
+      },
+      {
+        "at": 994.42,
+        "frame": 0
+      },
+      {
+        "at": 1111.1,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1101.78,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 1.0400000000000065,
+        "frame": 0
+      },
+      {
+        "at": 68.46000000000001,
+        "frame": 1
+      },
+      {
+        "at": 185.1,
+        "frame": 2
+      },
+      {
+        "at": 318.1,
+        "frame": 3
+      },
+      {
+        "at": 435.1,
+        "frame": 4
+      },
+      {
+        "at": 551.78,
+        "frame": 5
+      },
+      {
+        "at": 668.46,
+        "frame": 0
+      },
+      {
+        "at": 785.12,
+        "frame": 1
+      },
+      {
+        "at": 917.54,
+        "frame": 2
+      },
+      {
+        "at": 1035.12,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "up",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1112.1,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 12.099999999999907,
+        "frame": 3
+      },
+      {
+        "at": 28.779999999999973,
+        "frame": 4
+      },
+      {
+        "at": 145.31999999999994,
+        "frame": 5
+      },
+      {
+        "at": 262.1199999999999,
+        "frame": 0
+      },
+      {
+        "at": 395.44000000000005,
+        "frame": 1
+      },
+      {
+        "at": 512.1199999999999,
+        "frame": 2
+      },
+      {
+        "at": 628.4200000000001,
+        "frame": 3
+      },
+      {
+        "at": 745.44,
+        "frame": 4
+      },
+      {
+        "at": 862.1199999999999,
+        "frame": 5
+      },
+      {
+        "at": 994.7399999999998,
+        "frame": 0
+      },
+      {
+        "at": 1112.1,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1106.28,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 6.299999999999997,
+        "frame": 0
+      },
+      {
+        "at": 72.97999999999999,
+        "frame": 1
+      },
+      {
+        "at": 189.62,
+        "frame": 0
+      },
+      {
+        "at": 306.26,
+        "frame": 1
+      },
+      {
+        "at": 422.96,
+        "frame": 0
+      },
+      {
+        "at": 556.34,
+        "frame": 1
+      },
+      {
+        "at": 672.96,
+        "frame": 0
+      },
+      {
+        "at": 789.64,
+        "frame": 1
+      },
+      {
+        "at": 905.92,
+        "frame": 0
+      },
+      {
+        "at": 1022.96,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.96,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.960000000000036,
+        "frame": 1
+      },
+      {
+        "at": 44.299999999999955,
+        "frame": 0
+      },
+      {
+        "at": 160.96000000000004,
+        "frame": 1
+      },
+      {
+        "at": 277.6400000000001,
+        "frame": 0
+      },
+      {
+        "at": 394.28,
+        "frame": 1
+      },
+      {
+        "at": 510.94000000000005,
+        "frame": 0
+      },
+      {
+        "at": 644.28,
+        "frame": 1
+      },
+      {
+        "at": 760.96,
+        "frame": 0
+      },
+      {
+        "at": 877.6199999999999,
+        "frame": 1
+      },
+      {
+        "at": 994.2800000000002,
+        "frame": 0
+      },
+      {
+        "at": 1110.96,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1104.1,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.140000000000001,
+        "frame": 0
+      },
+      {
+        "at": 70.80000000000001,
+        "frame": 1
+      },
+      {
+        "at": 186.72000000000003,
+        "frame": 0
+      },
+      {
+        "at": 304.1,
+        "frame": 1
+      },
+      {
+        "at": 437.44000000000005,
+        "frame": 0
+      },
+      {
+        "at": 554.12,
+        "frame": 1
+      },
+      {
+        "at": 670.78,
+        "frame": 0
+      },
+      {
+        "at": 787.44,
+        "frame": 1
+      },
+      {
+        "at": 904.12,
+        "frame": 0
+      },
+      {
+        "at": 1037.44,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.7600000000002,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.779999999999973,
+        "frame": 1
+      },
+      {
+        "at": 44.1400000000001,
+        "frame": 0
+      },
+      {
+        "at": 161.77999999999997,
+        "frame": 1
+      },
+      {
+        "at": 278.44000000000005,
+        "frame": 0
+      },
+      {
+        "at": 395.0999999999999,
+        "frame": 1
+      },
+      {
+        "at": 528.4200000000001,
+        "frame": 0
+      },
+      {
+        "at": 645.1199999999999,
+        "frame": 1
+      },
+      {
+        "at": 761.78,
+        "frame": 0
+      },
+      {
+        "at": 878.4200000000001,
+        "frame": 1
+      },
+      {
+        "at": 995.1,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1105.26,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 5.280000000000001,
+        "frame": 0
+      },
+      {
+        "at": 71.94,
+        "frame": 1
+      },
+      {
+        "at": 188.6,
+        "frame": 2
+      },
+      {
+        "at": 305.08,
+        "frame": 3
+      },
+      {
+        "at": 437.6799999999999,
+        "frame": 4
+      },
+      {
+        "at": 555.28,
+        "frame": 5
+      },
+      {
+        "at": 671.92,
+        "frame": 0
+      },
+      {
+        "at": 787.96,
+        "frame": 1
+      },
+      {
+        "at": 905.3,
+        "frame": 2
+      },
+      {
+        "at": 1037.78,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "right",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.94,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.920000000000073,
+        "frame": 3
+      },
+      {
+        "at": 44.25999999999999,
+        "frame": 4
+      },
+      {
+        "at": 160.42000000000007,
+        "frame": 5
+      },
+      {
+        "at": 277.46000000000004,
+        "frame": 0
+      },
+      {
+        "at": 394.28,
+        "frame": 1
+      },
+      {
+        "at": 527.5799999999999,
+        "frame": 2
+      },
+      {
+        "at": 644.24,
+        "frame": 3
+      },
+      {
+        "at": 760.9200000000001,
+        "frame": 4
+      },
+      {
+        "at": 877.5999999999999,
+        "frame": 5
+      },
+      {
+        "at": 994.2600000000002,
+        "frame": 0
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1104.92,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.920000000000002,
+        "frame": 0
+      },
+      {
+        "at": 70.66,
+        "frame": 1
+      },
+      {
+        "at": 188.26,
+        "frame": 0
+      },
+      {
+        "at": 321.58,
+        "frame": 1
+      },
+      {
+        "at": 438.24,
+        "frame": 0
+      },
+      {
+        "at": 554.9,
+        "frame": 1
+      },
+      {
+        "at": 671.58,
+        "frame": 0
+      },
+      {
+        "at": 788.26,
+        "frame": 1
+      },
+      {
+        "at": 921.58,
+        "frame": 0
+      },
+      {
+        "at": 1038.24,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.58,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.039999999999964,
+        "frame": 1
+      },
+      {
+        "at": 44.90000000000009,
+        "frame": 0
+      },
+      {
+        "at": 161.33999999999992,
+        "frame": 1
+      },
+      {
+        "at": 278.26,
+        "frame": 0
+      },
+      {
+        "at": 411.5799999999999,
+        "frame": 1
+      },
+      {
+        "at": 528.24,
+        "frame": 0
+      },
+      {
+        "at": 644.9000000000001,
+        "frame": 1
+      },
+      {
+        "at": 760.7,
+        "frame": 0
+      },
+      {
+        "at": 878.2399999999998,
+        "frame": 1
+      },
+      {
+        "at": 1011.56,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1112.08,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 12.959999999999994,
+        "frame": 0
+      },
+      {
+        "at": 62.94,
+        "frame": 1
+      },
+      {
+        "at": 178.88,
+        "frame": 0
+      },
+      {
+        "at": 296.28,
+        "frame": 1
+      },
+      {
+        "at": 429.62,
+        "frame": 0
+      },
+      {
+        "at": 546.26,
+        "frame": 1
+      },
+      {
+        "at": 662.94,
+        "frame": 0
+      },
+      {
+        "at": 779.6,
+        "frame": 1
+      },
+      {
+        "at": 895.44,
+        "frame": 0
+      },
+      {
+        "at": 1029.6,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.6,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 9.61999999999989,
+        "frame": 0
+      },
+      {
+        "at": 142.94000000000003,
+        "frame": 1
+      },
+      {
+        "at": 259.6199999999999,
+        "frame": 0
+      },
+      {
+        "at": 375.6600000000001,
+        "frame": 1
+      },
+      {
+        "at": 509.5999999999999,
+        "frame": 0
+      },
+      {
+        "at": 626.28,
+        "frame": 1
+      },
+      {
+        "at": 742.94,
+        "frame": 0
+      },
+      {
+        "at": 859.5999999999999,
+        "frame": 1
+      },
+      {
+        "at": 976.2800000000002,
+        "frame": 0
+      },
+      {
+        "at": 1109.6,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.4,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 7.420000000000002,
+        "frame": 0
+      },
+      {
+        "at": 57.400000000000006,
+        "frame": 1
+      },
+      {
+        "at": 190.74,
+        "frame": 2
+      },
+      {
+        "at": 307.4,
+        "frame": 3
+      },
+      {
+        "at": 424.05999999999995,
+        "frame": 4
+      },
+      {
+        "at": 540.74,
+        "frame": 5
+      },
+      {
+        "at": 657.4,
+        "frame": 0
+      },
+      {
+        "at": 790.72,
+        "frame": 1
+      },
+      {
+        "at": 907.38,
+        "frame": 2
+      },
+      {
+        "at": 1024.06,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "down",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.7199999999998,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.720000000000027,
+        "frame": 4
+      },
+      {
+        "at": 126.72000000000004,
+        "frame": 5
+      },
+      {
+        "at": 260.72,
+        "frame": 0
+      },
+      {
+        "at": 377.1600000000001,
+        "frame": 1
+      },
+      {
+        "at": 493.5,
+        "frame": 2
+      },
+      {
+        "at": 610.72,
+        "frame": 3
+      },
+      {
+        "at": 727.3800000000001,
+        "frame": 4
+      },
+      {
+        "at": 860.7199999999998,
+        "frame": 5
+      },
+      {
+        "at": 977.4,
+        "frame": 0
+      },
+      {
+        "at": 1094.06,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1105.28,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 5.280000000000001,
+        "frame": 0
+      },
+      {
+        "at": 71.96000000000001,
+        "frame": 1
+      },
+      {
+        "at": 188.64,
+        "frame": 0
+      },
+      {
+        "at": 305.3,
+        "frame": 1
+      },
+      {
+        "at": 438.62,
+        "frame": 0
+      },
+      {
+        "at": 555.28,
+        "frame": 1
+      },
+      {
+        "at": 671.34,
+        "frame": 0
+      },
+      {
+        "at": 788.1,
+        "frame": 1
+      },
+      {
+        "at": 905.3,
+        "frame": 0
+      },
+      {
+        "at": 1038.6,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.94,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.400000000000093,
+        "frame": 1
+      },
+      {
+        "at": 44.27999999999997,
+        "frame": 0
+      },
+      {
+        "at": 160.46000000000004,
+        "frame": 1
+      },
+      {
+        "at": 277.6199999999999,
+        "frame": 0
+      },
+      {
+        "at": 394.28,
+        "frame": 1
+      },
+      {
+        "at": 527.5999999999999,
+        "frame": 0
+      },
+      {
+        "at": 644.26,
+        "frame": 1
+      },
+      {
+        "at": 760.94,
+        "frame": 0
+      },
+      {
+        "at": 877.1399999999999,
+        "frame": 1
+      },
+      {
+        "at": 994.2800000000002,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.4,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.680000000000007,
+        "frame": 0
+      },
+      {
+        "at": 59.400000000000006,
+        "frame": 1
+      },
+      {
+        "at": 176.06,
+        "frame": 0
+      },
+      {
+        "at": 309.4,
+        "frame": 1
+      },
+      {
+        "at": 426.05999999999995,
+        "frame": 0
+      },
+      {
+        "at": 542.74,
+        "frame": 1
+      },
+      {
+        "at": 659.4,
+        "frame": 0
+      },
+      {
+        "at": 776.06,
+        "frame": 1
+      },
+      {
+        "at": 909.4,
+        "frame": 0
+      },
+      {
+        "at": 1026.06,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1108.08,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.079999999999927,
+        "frame": 0
+      },
+      {
+        "at": 141.3800000000001,
+        "frame": 1
+      },
+      {
+        "at": 258.05999999999995,
+        "frame": 0
+      },
+      {
+        "at": 391.4000000000001,
+        "frame": 1
+      },
+      {
+        "at": 508.05999999999995,
+        "frame": 0
+      },
+      {
+        "at": 624.74,
+        "frame": 1
+      },
+      {
+        "at": 741.3800000000001,
+        "frame": 0
+      },
+      {
+        "at": 857.46,
+        "frame": 1
+      },
+      {
+        "at": 991.4,
+        "frame": 0
+      },
+      {
+        "at": 1108.08,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.34,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.340000000000003,
+        "frame": 0
+      },
+      {
+        "at": 60.34,
+        "frame": 1
+      },
+      {
+        "at": 193.68,
+        "frame": 2
+      },
+      {
+        "at": 310.34,
+        "frame": 3
+      },
+      {
+        "at": 427.02,
+        "frame": 4
+      },
+      {
+        "at": 543.66,
+        "frame": 5
+      },
+      {
+        "at": 660.34,
+        "frame": 0
+      },
+      {
+        "at": 793.66,
+        "frame": 1
+      },
+      {
+        "at": 910.32,
+        "frame": 2
+      },
+      {
+        "at": 1026.58,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "facing": "left",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.64,
+    "inner": [
+      1280,
+      720
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11,
+        "frame": 4
+      },
+      {
+        "at": 144.33999999999992,
+        "frame": 5
+      },
+      {
+        "at": 277.6400000000001,
+        "frame": 0
+      },
+      {
+        "at": 394.31999999999994,
+        "frame": 1
+      },
+      {
+        "at": 510.98,
+        "frame": 2
+      },
+      {
+        "at": 627.6600000000001,
+        "frame": 3
+      },
+      {
+        "at": 744.3199999999999,
+        "frame": 4
+      },
+      {
+        "at": 877.56,
+        "frame": 5
+      },
+      {
+        "at": 994.3200000000002,
+        "frame": 0
+      },
+      {
+        "at": 1110.64,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.96,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.980000000000004,
+        "frame": 0
+      },
+      {
+        "at": 77.63999999999999,
+        "frame": 1
+      },
+      {
+        "at": 194.3,
+        "frame": 0
+      },
+      {
+        "at": 310.96,
+        "frame": 1
+      },
+      {
+        "at": 427.64,
+        "frame": 0
+      },
+      {
+        "at": 560.96,
+        "frame": 1
+      },
+      {
+        "at": 677.62,
+        "frame": 0
+      },
+      {
+        "at": 794.3,
+        "frame": 1
+      },
+      {
+        "at": 910.94,
+        "frame": 0
+      },
+      {
+        "at": 1026.94,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.6,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 9.61999999999989,
+        "frame": 1
+      },
+      {
+        "at": 42.96000000000003,
+        "frame": 0
+      },
+      {
+        "at": 159.6199999999999,
+        "frame": 1
+      },
+      {
+        "at": 276.28,
+        "frame": 0
+      },
+      {
+        "at": 392.94000000000005,
+        "frame": 1
+      },
+      {
+        "at": 509.6199999999999,
+        "frame": 0
+      },
+      {
+        "at": 642.96,
+        "frame": 1
+      },
+      {
+        "at": 759.6199999999999,
+        "frame": 0
+      },
+      {
+        "at": 876.2800000000002,
+        "frame": 1
+      },
+      {
+        "at": 992.96,
+        "frame": 0
+      },
+      {
+        "at": 1109.6,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1101.72,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 1.019999999999996,
+        "frame": 0
+      },
+      {
+        "at": 68.4,
+        "frame": 1
+      },
+      {
+        "at": 185.06,
+        "frame": 0
+      },
+      {
+        "at": 318.38,
+        "frame": 1
+      },
+      {
+        "at": 435.04,
+        "frame": 0
+      },
+      {
+        "at": 551.22,
+        "frame": 1
+      },
+      {
+        "at": 668.38,
+        "frame": 0
+      },
+      {
+        "at": 785.04,
+        "frame": 1
+      },
+      {
+        "at": 918.38,
+        "frame": 0
+      },
+      {
+        "at": 1035.06,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.36,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.38000000000011,
+        "frame": 1
+      },
+      {
+        "at": 44.700000000000045,
+        "frame": 0
+      },
+      {
+        "at": 161.3800000000001,
+        "frame": 1
+      },
+      {
+        "at": 278.03999999999996,
+        "frame": 0
+      },
+      {
+        "at": 411.3800000000001,
+        "frame": 1
+      },
+      {
+        "at": 528.04,
+        "frame": 0
+      },
+      {
+        "at": 644.72,
+        "frame": 1
+      },
+      {
+        "at": 761.3800000000001,
+        "frame": 0
+      },
+      {
+        "at": 877.2800000000002,
+        "frame": 1
+      },
+      {
+        "at": 1010.8200000000002,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.78,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.78,
+        "frame": 0
+      },
+      {
+        "at": 60.80000000000001,
+        "frame": 1
+      },
+      {
+        "at": 194.12,
+        "frame": 2
+      },
+      {
+        "at": 310.78,
+        "frame": 3
+      },
+      {
+        "at": 427.44000000000005,
+        "frame": 4
+      },
+      {
+        "at": 544.1,
+        "frame": 5
+      },
+      {
+        "at": 660.78,
+        "frame": 0
+      },
+      {
+        "at": 794.12,
+        "frame": 1
+      },
+      {
+        "at": 910.78,
+        "frame": 2
+      },
+      {
+        "at": 1027.44,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "up",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1104.1,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.099999999999909,
+        "frame": 4
+      },
+      {
+        "at": 120.29999999999995,
+        "frame": 5
+      },
+      {
+        "at": 254.1199999999999,
+        "frame": 0
+      },
+      {
+        "at": 369.7999999999999,
+        "frame": 1
+      },
+      {
+        "at": 487.44000000000005,
+        "frame": 2
+      },
+      {
+        "at": 604.0999999999999,
+        "frame": 3
+      },
+      {
+        "at": 720.78,
+        "frame": 4
+      },
+      {
+        "at": 854.1199999999999,
+        "frame": 5
+      },
+      {
+        "at": 970.7800000000002,
+        "frame": 0
+      },
+      {
+        "at": 1087.44,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.66,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 7.719999999999999,
+        "frame": 0
+      },
+      {
+        "at": 74.38,
+        "frame": 1
+      },
+      {
+        "at": 191.04,
+        "frame": 0
+      },
+      {
+        "at": 307.7,
+        "frame": 1
+      },
+      {
+        "at": 424.38,
+        "frame": 0
+      },
+      {
+        "at": 541.04,
+        "frame": 1
+      },
+      {
+        "at": 674.38,
+        "frame": 0
+      },
+      {
+        "at": 791.04,
+        "frame": 1
+      },
+      {
+        "at": 907.7,
+        "frame": 0
+      },
+      {
+        "at": 1024.36,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.36,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 7.380000000000109,
+        "frame": 0
+      },
+      {
+        "at": 157.16000000000008,
+        "frame": 1
+      },
+      {
+        "at": 273.24,
+        "frame": 0
+      },
+      {
+        "at": 390.7000000000001,
+        "frame": 1
+      },
+      {
+        "at": 507.3599999999999,
+        "frame": 0
+      },
+      {
+        "at": 624,
+        "frame": 1
+      },
+      {
+        "at": 757.3599999999999,
+        "frame": 0
+      },
+      {
+        "at": 874.04,
+        "frame": 1
+      },
+      {
+        "at": 990.6999999999998,
+        "frame": 0
+      },
+      {
+        "at": 1107.36,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1100.84,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 0.8599999999999994,
+        "frame": 0
+      },
+      {
+        "at": 67.52000000000001,
+        "frame": 1
+      },
+      {
+        "at": 184.18,
+        "frame": 0
+      },
+      {
+        "at": 316.9,
+        "frame": 1
+      },
+      {
+        "at": 434.1799999999999,
+        "frame": 0
+      },
+      {
+        "at": 550.86,
+        "frame": 1
+      },
+      {
+        "at": 667.52,
+        "frame": 0
+      },
+      {
+        "at": 784.18,
+        "frame": 1
+      },
+      {
+        "at": 916.74,
+        "frame": 0
+      },
+      {
+        "at": 1034.2,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.5,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.5,
+        "frame": 1
+      },
+      {
+        "at": 44.83999999999992,
+        "frame": 0
+      },
+      {
+        "at": 161.5,
+        "frame": 1
+      },
+      {
+        "at": 278.1600000000001,
+        "frame": 0
+      },
+      {
+        "at": 411.5,
+        "frame": 1
+      },
+      {
+        "at": 527.7,
+        "frame": 0
+      },
+      {
+        "at": 644.8199999999999,
+        "frame": 1
+      },
+      {
+        "at": 761.52,
+        "frame": 0
+      },
+      {
+        "at": 878.1799999999998,
+        "frame": 1
+      },
+      {
+        "at": 1011.48,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1103.34,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.239999999999995,
+        "frame": 0
+      },
+      {
+        "at": 70.9,
+        "frame": 1
+      },
+      {
+        "at": 187.58,
+        "frame": 2
+      },
+      {
+        "at": 320.9,
+        "frame": 3
+      },
+      {
+        "at": 437.55999999999995,
+        "frame": 4
+      },
+      {
+        "at": 554.24,
+        "frame": 5
+      },
+      {
+        "at": 670.9,
+        "frame": 0
+      },
+      {
+        "at": 787.56,
+        "frame": 1
+      },
+      {
+        "at": 920.9,
+        "frame": 2
+      },
+      {
+        "at": 1037.56,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "right",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.7199999999998,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.900000000000093,
+        "frame": 3
+      },
+      {
+        "at": 45.22000000000003,
+        "frame": 4
+      },
+      {
+        "at": 161.68000000000006,
+        "frame": 5
+      },
+      {
+        "at": 278.53999999999996,
+        "frame": 0
+      },
+      {
+        "at": 411.8800000000001,
+        "frame": 1
+      },
+      {
+        "at": 528.56,
+        "frame": 2
+      },
+      {
+        "at": 645.22,
+        "frame": 3
+      },
+      {
+        "at": 761.9000000000001,
+        "frame": 4
+      },
+      {
+        "at": 878.54,
+        "frame": 5
+      },
+      {
+        "at": 1011.88,
+        "frame": 0
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1101.58,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 2.480000000000004,
+        "frame": 0
+      },
+      {
+        "at": 69.24000000000001,
+        "frame": 1
+      },
+      {
+        "at": 185.9,
+        "frame": 0
+      },
+      {
+        "at": 319.22,
+        "frame": 1
+      },
+      {
+        "at": 435.74,
+        "frame": 0
+      },
+      {
+        "at": 552.56,
+        "frame": 1
+      },
+      {
+        "at": 669.22,
+        "frame": 0
+      },
+      {
+        "at": 785.88,
+        "frame": 1
+      },
+      {
+        "at": 919.22,
+        "frame": 0
+      },
+      {
+        "at": 1035.88,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110.58,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.099999999999907,
+        "frame": 1
+      },
+      {
+        "at": 44.53999999999997,
+        "frame": 0
+      },
+      {
+        "at": 161.22000000000003,
+        "frame": 1
+      },
+      {
+        "at": 277.8800000000001,
+        "frame": 0
+      },
+      {
+        "at": 411.2000000000001,
+        "frame": 1
+      },
+      {
+        "at": 527.8800000000001,
+        "frame": 0
+      },
+      {
+        "at": 644.54,
+        "frame": 1
+      },
+      {
+        "at": 761.2,
+        "frame": 0
+      },
+      {
+        "at": 877.8600000000001,
+        "frame": 1
+      },
+      {
+        "at": 1011.2199999999998,
+        "frame": 0
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1110,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10,
+        "frame": 0
+      },
+      {
+        "at": 59.97999999999999,
+        "frame": 1
+      },
+      {
+        "at": 193.32,
+        "frame": 0
+      },
+      {
+        "at": 309.98,
+        "frame": 1
+      },
+      {
+        "at": 426.64,
+        "frame": 0
+      },
+      {
+        "at": 542.34,
+        "frame": 1
+      },
+      {
+        "at": 659.96,
+        "frame": 0
+      },
+      {
+        "at": 793.3,
+        "frame": 1
+      },
+      {
+        "at": 909.96,
+        "frame": 0
+      },
+      {
+        "at": 1026.64,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1111.02,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 11.6400000000001,
+        "frame": 0
+      },
+      {
+        "at": 161.48000000000002,
+        "frame": 1
+      },
+      {
+        "at": 278.1199999999999,
+        "frame": 0
+      },
+      {
+        "at": 394.98,
+        "frame": 1
+      },
+      {
+        "at": 511.6400000000001,
+        "frame": 0
+      },
+      {
+        "at": 628.3,
+        "frame": 1
+      },
+      {
+        "at": 744.98,
+        "frame": 0
+      },
+      {
+        "at": 878.3200000000002,
+        "frame": 1
+      },
+      {
+        "at": 994.98,
+        "frame": 0
+      },
+      {
+        "at": 1111.02,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 9.799999999999995,
+        "frame": 0
+      },
+      {
+        "at": 76.46000000000001,
+        "frame": 1
+      },
+      {
+        "at": 193.12,
+        "frame": 2
+      },
+      {
+        "at": 308.84,
+        "frame": 3
+      },
+      {
+        "at": 426.44000000000005,
+        "frame": 4
+      },
+      {
+        "at": 542.9,
+        "frame": 5
+      },
+      {
+        "at": 675.54,
+        "frame": 0
+      },
+      {
+        "at": 793.1,
+        "frame": 1
+      },
+      {
+        "at": 909.78,
+        "frame": 2
+      },
+      {
+        "at": 1025.6,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "down",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.1,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 9.11999999999989,
+        "frame": 4
+      },
+      {
+        "at": 142.44000000000003,
+        "frame": 5
+      },
+      {
+        "at": 259.1199999999999,
+        "frame": 0
+      },
+      {
+        "at": 375.78,
+        "frame": 1
+      },
+      {
+        "at": 492.44000000000005,
+        "frame": 2
+      },
+      {
+        "at": 609.0999999999999,
+        "frame": 3
+      },
+      {
+        "at": 742.44,
+        "frame": 4
+      },
+      {
+        "at": 859.0999999999999,
+        "frame": 5
+      },
+      {
+        "at": 975.7800000000002,
+        "frame": 0
+      },
+      {
+        "at": 1092.44,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v1",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1104.96,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 4.719999999999999,
+        "frame": 0
+      },
+      {
+        "at": 71.28,
+        "frame": 1
+      },
+      {
+        "at": 188,
+        "frame": 0
+      },
+      {
+        "at": 304.96,
+        "frame": 1
+      },
+      {
+        "at": 421.62,
+        "frame": 0
+      },
+      {
+        "at": 554.96,
+        "frame": 1
+      },
+      {
+        "at": 671.62,
+        "frame": 0
+      },
+      {
+        "at": 788.28,
+        "frame": 1
+      },
+      {
+        "at": 904.96,
+        "frame": 0
+      },
+      {
+        "at": 1021.6,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v1",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.6,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 9.599999999999907,
+        "frame": 1
+      },
+      {
+        "at": 42.96000000000003,
+        "frame": 0
+      },
+      {
+        "at": 159.6199999999999,
+        "frame": 1
+      },
+      {
+        "at": 276.26,
+        "frame": 0
+      },
+      {
+        "at": 392.78,
+        "frame": 1
+      },
+      {
+        "at": 509.5999999999999,
+        "frame": 0
+      },
+      {
+        "at": 642.94,
+        "frame": 1
+      },
+      {
+        "at": 759.5999999999999,
+        "frame": 0
+      },
+      {
+        "at": 876.2600000000002,
+        "frame": 1
+      },
+      {
+        "at": 992.46,
+        "frame": 0
+      },
+      {
+        "at": 1109.6,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v2",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1107.92,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.659999999999997,
+        "frame": 0
+      },
+      {
+        "at": 58.639999999999986,
+        "frame": 1
+      },
+      {
+        "at": 175.27999999999997,
+        "frame": 0
+      },
+      {
+        "at": 308.62,
+        "frame": 1
+      },
+      {
+        "at": 425.2999999999999,
+        "frame": 0
+      },
+      {
+        "at": 541.96,
+        "frame": 1
+      },
+      {
+        "at": 658.62,
+        "frame": 0
+      },
+      {
+        "at": 775.3,
+        "frame": 1
+      },
+      {
+        "at": 908.62,
+        "frame": 0
+      },
+      {
+        "at": 1025.28,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v2",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.3000000000002,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.6400000000001,
+        "frame": 0
+      },
+      {
+        "at": 142,
+        "frame": 1
+      },
+      {
+        "at": 259.28,
+        "frame": 0
+      },
+      {
+        "at": 392.6199999999999,
+        "frame": 1
+      },
+      {
+        "at": 509.28,
+        "frame": 0
+      },
+      {
+        "at": 625.94,
+        "frame": 1
+      },
+      {
+        "at": 742.5999999999999,
+        "frame": 0
+      },
+      {
+        "at": 859.2600000000002,
+        "frame": 1
+      },
+      {
+        "at": 992.02,
+        "frame": 0
+      },
+      {
+        "at": 1109.3000000000002,
+        "frame": 1
+      }
+    ],
+    "sheet": "96px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v3",
+    "scene": "corners",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1108.38,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 8.36,
+        "frame": 0
+      },
+      {
+        "at": 57.360000000000014,
+        "frame": 1
+      },
+      {
+        "at": 191.7,
+        "frame": 2
+      },
+      {
+        "at": 308.36,
+        "frame": 3
+      },
+      {
+        "at": 425.02,
+        "frame": 4
+      },
+      {
+        "at": 541.68,
+        "frame": 5
+      },
+      {
+        "at": 658.36,
+        "frame": 0
+      },
+      {
+        "at": 791.68,
+        "frame": 1
+      },
+      {
+        "at": 908.38,
+        "frame": 2
+      },
+      {
+        "at": 1024.22,
+        "frame": 3
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  },
+  {
+    "width": 1024,
+    "height": 576,
+    "facing": "left",
+    "version": "v3",
+    "scene": "crowd",
+    "canvas": 0,
+    "dpr": 1,
+    "elapsed": 1109.08,
+    "inner": [
+      1024,
+      576
+    ],
+    "overflow": false,
+    "players": 4,
+    "reused": true,
+    "seq": [
+      {
+        "at": 10.059999999999944,
+        "frame": 4
+      },
+      {
+        "at": 143.3800000000001,
+        "frame": 5
+      },
+      {
+        "at": 276,
+        "frame": 0
+      },
+      {
+        "at": 393.3599999999999,
+        "frame": 1
+      },
+      {
+        "at": 509.04,
+        "frame": 2
+      },
+      {
+        "at": 626.6800000000001,
+        "frame": 3
+      },
+      {
+        "at": 743.3800000000001,
+        "frame": 4
+      },
+      {
+        "at": 875.7199999999998,
+        "frame": 5
+      },
+      {
+        "at": 992.98,
+        "frame": 0
+      },
+      {
+        "at": 1109.08,
+        "frame": 1
+      }
+    ],
+    "sheet": "288px 256px",
+    "stage": [
+      0,
+      0,
+      1024,
+      576
+    ],
+    "tiles": 143
+  }
+]

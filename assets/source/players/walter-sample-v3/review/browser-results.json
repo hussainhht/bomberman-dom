@@ -1,0 +1,2568 @@
+{
+  "matrix": {
+    "browser": "155.0.8059.79",
+    "reports": [
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "dev",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v1",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v2",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "idle",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": false
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "up",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "right",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "down",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      },
+      {
+        "mode": "build",
+        "version": "v3",
+        "pose": "walk",
+        "facing": "left",
+        "scales": [
+          1.5,
+          1,
+          0.8
+        ],
+        "rgbaSheets": true,
+        "frameAndAnchor": true,
+        "nodeReuse": true,
+        "inputFocus": true,
+        "oneDisposableClock": true
+      }
+    ],
+    "errors": []
+  },
+  "firefox": {
+    "status": "unverified",
+    "reason": "browserType.launch: Executable doesn't exist at /Users/baderal3foo/Library/Caches/ms-playwright/firefox-1555/firefox/Nightly.app/Contents/MacOS/firefox"
+  },
+  "input": {
+    "browser": "155.0.8059.79",
+    "dev": [
+      "trusted WASD/arrows opposing priority, aliases, repeat priority and release fallback",
+      "trusted held/repeated Space is one fresh intention; combat gate and no bomb refresh",
+      "actual arena-to-text focus stops immediately; typing safe; returning held-repeat needs fresh press",
+      "Space focus-resume guard; composition and ctrl/alt/meta shortcuts suppressed without cancelling browser defaults",
+      "synthetic empty/Unidentified fallback aliases retain framework blur/hidden reset; no repeat restart",
+      "physical-code authority, enabled neutral resume, captured A stop before B swap, stale timer ignored, unusable drops without queues",
+      "sample update/reset reuses nodes, keys leave scene unchanged, no page/panel overflow at FHD/reference/minimum/small sizes",
+      "dispose stops old destination; cancelled callbacks/detached events inert; five remounts have no duplicated intentions or timers"
+    ],
+    "errors": []
+  },
+  "ordinary": {
+    "browser": "155.0.8059.79",
+    "reports": [
+      {
+        "mode": "dev",
+        "players": 2,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      },
+      {
+        "mode": "dev",
+        "players": 4,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      },
+      {
+        "mode": "build",
+        "players": 2,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      },
+      {
+        "mode": "build",
+        "players": 4,
+        "sizes": [
+          "1920x1080",
+          "1280x720",
+          "1024x576",
+          "1366x650",
+          "1800x720",
+          "1024x900",
+          "800x450",
+          "3200x1800"
+        ],
+        "cornersAndSample": true,
+        "anchorsAndReuse": true,
+        "labelsSeparate": true,
+        "keyboardAndFocus": true,
+        "selectorSpaceSafe": true
+      }
+    ],
+    "errors": []
+  },
+  "captures": {
+    "browser": "155.0.8059.79",
+    "reports": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "up",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 516.7999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "up",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "up",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "commitCount": 5,
+          "elapsed": 514.7999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "up",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.1000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "up",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 996.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "up",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.4000000059605,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "right",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 511.6000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "right",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.5,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "right",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "commitCount": 5,
+          "elapsed": 513.3999999910593,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "right",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.2999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "right",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 996.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "right",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "down",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "down",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.2999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "down",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.8999999910593,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "down",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "down",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 991.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "down",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.5999999940395,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "left",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 513.6000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "left",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.4000000059605,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "left",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "left",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "left",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 994.8999999910593,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "facing": "left",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.5,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "up",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "commitCount": 5,
+          "elapsed": 514.8000000119209,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "up",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.1000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "up",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.6000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "up",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "up",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 996.0999999940395,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "up",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 997.2999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "right",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "commitCount": 5,
+          "elapsed": 515.3999999910593,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "right",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.1000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "right",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 514.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "right",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.9000000059605,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "right",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 996.4000000059605,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "right",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 997,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "down",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 511.70000000298023,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "down",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "down",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "down",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.1000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "down",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 994.6000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "down",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.2999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "left",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "left",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.7999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "left",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 513.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "left",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.4000000059605,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "left",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 996.0999999940395,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "facing": "left",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.3000000119209,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "up",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "commitCount": 5,
+          "elapsed": 516.5999999940395,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "up",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.5,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "up",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "commitCount": 5,
+          "elapsed": 515.5,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "up",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 511.90000000596046,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "up",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 994.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "up",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.8000000119209,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "right",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 511.3999999910593,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "right",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.5,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "right",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 510.1000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "right",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.3000000119209,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "right",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 994.9000000059605,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "right",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 995.7999999970198,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "down",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 513,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "down",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.1000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "down",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "down",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 512.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "down",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 996.8999999910593,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "down",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "left",
+        "version": "v1",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 511.70000000298023,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "left",
+        "version": "v1",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.2000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "left",
+        "version": "v2",
+        "scene": "corners",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 5,
+          "elapsed": 512.6000000089407,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "left",
+        "version": "v2",
+        "scene": "crowd",
+        "columns": 2,
+        "native": {
+          "sequence": [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          "commitCount": 4,
+          "elapsed": 513.5,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "left",
+        "version": "v3",
+        "scene": "corners",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            4,
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 9,
+          "elapsed": 995.7000000029802,
+          "pending": 1
+        }
+      },
+      {
+        "width": 1024,
+        "height": 576,
+        "facing": "left",
+        "version": "v3",
+        "scene": "crowd",
+        "columns": 6,
+        "native": {
+          "sequence": [
+            5,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            0,
+            1
+          ],
+          "commitCount": 8,
+          "elapsed": 996.7999999970198,
+          "pending": 1
+        }
+      }
+    ],
+    "errors": []
+  },
+  "clock": {
+    "browser": "155.0.8059.79",
+    "suppliedClock": true,
+    "report": {
+      "samples": [
+        {
+          "at": 1119,
+          "frame": 0,
+          "pending": 1,
+          "commits": 0
+        },
+        {
+          "at": 1120,
+          "frame": 1,
+          "pending": 1,
+          "commits": 1
+        },
+        {
+          "at": 1240,
+          "frame": 2,
+          "pending": 1,
+          "commits": 2
+        },
+        {
+          "at": 1360,
+          "frame": 3,
+          "pending": 1,
+          "commits": 3
+        },
+        {
+          "at": 1480,
+          "frame": 4,
+          "pending": 1,
+          "commits": 4
+        },
+        {
+          "at": 1600,
+          "frame": 5,
+          "pending": 1,
+          "commits": 5
+        },
+        {
+          "at": 1720,
+          "frame": 0,
+          "pending": 1,
+          "commits": 6
+        },
+        {
+          "at": 1800,
+          "frame": 0,
+          "pending": 1,
+          "commits": 6
+        },
+        {
+          "at": 5000,
+          "frame": 3,
+          "pending": 1,
+          "commits": 7
+        },
+        {
+          "at": 5000,
+          "frame": 3,
+          "pending": 1,
+          "commits": 7
+        }
+      ],
+      "retired": {
+        "pending": 0,
+        "resources": {}
+      },
+      "before": {
+        "frame": 0,
+        "commits": 0,
+        "pending": 1
+      },
+      "after": {
+        "frame": 0,
+        "commits": 0,
+        "pending": 1
+      },
+      "legacy": [
+        {
+          "at": 1120,
+          "frame": 1,
+          "pending": 1,
+          "commits": 1
+        },
+        {
+          "at": 1240,
+          "frame": 0,
+          "pending": 1,
+          "commits": 2
+        }
+      ],
+      "legacyRetired": {
+        "pending": 0,
+        "resources": {}
+      },
+      "idlePending": 0,
+      "idleRetired": {
+        "pending": 0,
+        "resources": {}
+      },
+      "ordinaryPending": 0,
+      "ordinaryRetired": {
+        "pending": 0,
+        "resources": {}
+      }
+    },
+    "errors": []
+  },
+  "environment": {
+    "os": "macOS 27.0.1 build 26A434; Darwin 27.0.0 arm64",
+    "node": "24.21.0",
+    "npm": "11.16.0",
+    "chrome": "155.0.8059.79",
+    "playwright": "1.64.0",
+    "DPR": 1,
+    "zoom": "default",
+    "availableBrowserDiscovery": [],
+    "verificationDate": "2026-10-16"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "environment": {
+    "fonttools": "4.61.1",
+    "harfbuzz": "hb-shape (HarfBuzz) 11.4.5"
+  },
+  "checks": [
+    "All reviewed original/runtime hashes and byte counts match.",
+    "public/assets/fonts/noto-sans-400-600.woff2: glyph order/cmap and copyright/license metadata retained.",
+    "public/assets/fonts/noto-sans-arabic-400-600.woff2: glyph order/cmap and copyright/license metadata retained.",
+    "Arabic GSUB/GPOS/GDEF/script/features and contextual joining retained; 24 comparisons preserve glyph IDs/clusters; required 400/600 positions must match exactly; only intermediate 500 permits at most one font-unit roundoff.",
+    "public/assets/fonts/black-ops-one-400.woff2: glyph order/cmap and copyright/license metadata retained.",
+    "public/assets/fonts/dseg7-classic-400.woff2: glyph order/cmap and copyright/license metadata retained.",
+    "DSEG digits share advance 816; fixed MM:SS advance.",
+    "All four runtime license texts equal the source copies."
+  ],
+  "shaping": [
+    {
+      "weight": 400,
+      "text": "مرحبا بالعالم",
+      "glyph_count": 15,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "بادر وقاسم وحسين",
+      "glyph_count": 20,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "السَّلَامُ عَلَيْكُمْ",
+      "glyph_count": 22,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "لا لأ لإ لآ",
+      "glyph_count": 14,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "٠١٢٣٤٥٦٧٨٩",
+      "glyph_count": 10,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "کیا آپ تیار ہیں",
+      "glyph_count": 21,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "می‌خواهم",
+      "glyph_count": 9,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 400,
+      "text": "ب‍ب ب‌ب",
+      "glyph_count": 11,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 500,
+      "text": "مرحبا بالعالم",
+      "glyph_count": 15,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 500,
+      "text": "بادر وقاسم وحسين",
+      "glyph_count": 20,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 1
+    },
+    {
+      "weight": 500,
+      "text": "السَّلَامُ عَلَيْكُمْ",
+      "glyph_count": 22,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 1
+    },
+    {
+      "weight": 500,
+      "text": "لا لأ لإ لآ",
+      "glyph_count": 14,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 500,
+      "text": "٠١٢٣٤٥٦٧٨٩",
+      "glyph_count": 10,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 500,
+      "text": "کیا آپ تیار ہیں",
+      "glyph_count": 21,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 1
+    },
+    {
+      "weight": 500,
+      "text": "می‌خواهم",
+      "glyph_count": 9,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 1
+    },
+    {
+      "weight": 500,
+      "text": "ب‍ب ب‌ب",
+      "glyph_count": 11,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 1,
+      "max_position_delta_font_units": 1
+    },
+    {
+      "weight": 600,
+      "text": "مرحبا بالعالم",
+      "glyph_count": 15,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "بادر وقاسم وحسين",
+      "glyph_count": 20,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "السَّلَامُ عَلَيْكُمْ",
+      "glyph_count": 22,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "لا لأ لإ لآ",
+      "glyph_count": 14,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "٠١٢٣٤٥٦٧٨٩",
+      "glyph_count": 10,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "کیا آپ تیار ہیں",
+      "glyph_count": 21,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "می‌خواهم",
+      "glyph_count": 9,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    },
+    {
+      "weight": 600,
+      "text": "ب‍ب ب‌ب",
+      "glyph_count": 11,
+      "source_glyph_ids_and_clusters_equal": true,
+      "allowed_position_delta_font_units": 0,
+      "max_position_delta_font_units": 0
+    }
+  ]
+}

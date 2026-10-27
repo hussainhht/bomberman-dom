@@ -1,0 +1,152 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "prepare-real-positive",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 0,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 5.92
+    },
+    {
+      "case": "prepare-wrong-fonttools",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.25
+    },
+    {
+      "case": "prepare-wrong-brotli",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.25
+    },
+    {
+      "case": "prepare-regenerated-drift",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.26
+    },
+    {
+      "case": "prepare-changed-expectation",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.26
+    },
+    {
+      "case": "fetch-missing-manifest",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.07
+    },
+    {
+      "case": "fetch-incomplete-manifest",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.06
+    },
+    {
+      "case": "fetch-bad-archive-before-open",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.07
+    },
+    {
+      "case": "fetch-valid-staged-export",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 0,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.07
+    },
+    {
+      "case": "fetch-late-download-failure",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.06
+    },
+    {
+      "case": "fetch-late-corrupt-input",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.07
+    },
+    {
+      "case": "fetch-missing-archive-member",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.07
+    },
+    {
+      "case": "verify-real-positive",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 0,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.67
+    },
+    {
+      "case": "verify-400-position-delta-1",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 1.83
+    },
+    {
+      "case": "verify-600-position-delta-1",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 1.31
+    },
+    {
+      "case": "verify-500-position-delta-1",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 0,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 1.7
+    },
+    {
+      "case": "verify-500-position-delta-2",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.87
+    },
+    {
+      "case": "verify-500-glyph-drift",
+      "status": "PASS",
+      "optimized_python": true,
+      "recipe_exit": 1,
+      "reviewed_inputs_unchanged": true,
+      "seconds": 0.87
+    }
+  ],
+  "protected_original_worktree_unchanged": true,
+  "real_generated_total_font_bytes": 505468,
+  "note": "Mocked download fault cases use the pinned real archive and reviewed original bytes; no browser/game claims."
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bombing Bad — font asset specimen</title>
+<link rel="stylesheet" href="../../../public/assets/fonts/fonts.css">
+<style>
+:root { color-scheme:dark; background:#171a1e; color:#eceff1; font-family:"Noto Sans","Noto Sans Arabic",system-ui,sans-serif; font-size:18px; font-synthesis:none }
+body { max-width:1100px; margin:32px auto; padding:0 24px 64px }
+h1 { font-family:"Black Ops One","Noto Sans",sans-serif; font-weight:400; font-size:40px; color:#f5c400 }
+h2 { font-size:22px; font-weight:600; margin-top:0 }
+section { background:#2d3238; border:1px solid #485058; border-radius:8px; padding:24px; margin:20px 0 }
+p { line-height:1.7 }
+.muted,small { color:#b8c4cd }
+.samples { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)) }
+.sample { background:#1a1d20; padding:16px; min-width:0; overflow-wrap:anywhere }
+.emphasis { font-weight:600 }
+.arabic { font-family:"Noto Sans Arabic","Noto Sans",system-ui,sans-serif }
+.timer { font-family:"DSEG7-Classic",monospace; font-size:32px; font-weight:400; letter-spacing:0; direction:ltr; unicode-bidi:isolate; white-space:nowrap; display:inline-block; min-width:6ch; color:#00b4d8 }
+input,textarea,button { font:inherit; color:inherit; background:#1a1d20; border:1px solid #90a4ae; padding:12px; max-width:100%; box-sizing:border-box }
+textarea { display:block; width:100%; height:100px }
+button { cursor:pointer; margin:10px 8px 10px 0 }
+:focus-visible { outline:3px solid #00b4d8; outline-offset:3px }
+.small { font-size:14.4px }.reference { font-size:18px }.fhd { font-size:27px }
+.output { font:14px/1.5 monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+.fallback { font-family:system-ui,sans-serif !important }.fallback .arabic { font-family:system-ui,sans-serif }.fallback h1 { font-family:system-ui,sans-serif }.fallback .timer { font-family:monospace }
+</style>
+<h1>BOMBING BAD — FONT SPECIMEN</h1>
+<p>Standalone preparation preview. These fonts are <strong>not integrated into the game</strong>. Source: committed fixture base <code>2e92372</code>. Test the two body weights, script joining, mixed direction, timer and readable fallback.</p>
+<button id="toggle" type="button">Show system fallback</button>
+<section><h2>Body — Noto Sans / Noto Sans Arabic</h2><div class="samples">
+<div class="sample"><small>400 regular</small><p>Walter White · Jesse Pinkman<br>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 — bomb capacity 1/3</p></div>
+<div class="sample emphasis"><small>600 emphasis</small><p>Walter White · Jesse Pinkman<br>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 — bomb capacity 1/3</p></div>
+<div class="sample arabic" dir="rtl" lang="ar"><small>400 — العربية</small><p>بادر وقاسم وحسين<br>مرحبا بالعالم — اللاعب جاهز<br>السَّلَامُ عَلَيْكُمْ<br>لا لأ لإ لآ — ٠١٢٣٤٥٦٧٨٩</p></div>
+<div class="sample arabic emphasis" dir="rtl" lang="ar"><small>600 — العربية</small><p>بادر وقاسم وحسين<br>مرحبا بالعالم — اللاعب جاهز<br>السَّلَامُ عَلَيْكُمْ<br>لا لأ لإ لآ — ٠١٢٣٤٥٦٧٨٩</p></div>
+</div></section>
+<section><h2>Mixed names / chat — automatic isolated direction</h2>
+<p><bdi dir="auto">بادر Walter 42</bdi> · <bdi dir="auto">Qasim قاسم 123</bdi> · <bdi dir="auto">حسين</bdi> · code <bdi dir="ltr">AB12CD</bdi></p>
+<label>Nickname <input dir="auto" value="بادر Walter 42"></label>
+<p><label for="chat">Type mixed Arabic/Latin chat</label><textarea id="chat" dir="auto">مرحبا Walter! جاهز؟ 123</textarea></p>
+</section>
+<section><h2>Starting body sizes — text sizes only</h2><p class="small">14.4 px minimum-scale equivalent · <bdi dir="auto">مرحبا بالعالم</bdi></p><p class="reference">18 px reference · <bdi dir="auto">مرحبا بالعالم</bdi></p><p class="fhd">27 px FHD equivalent · <bdi dir="auto">مرحبا بالعالم</bdi></p><p class="muted">This is not the game's scaled stage, HUD or label-packing qualification.</p></section>
+<section><h2>Cook time — fixed ASCII runs</h2><div class="samples"><div class="sample"><div class="timer">05:00</div></div><div class="sample"><div class="timer">03:21</div></div><div class="sample"><div class="timer">00:00</div></div><div class="sample"><div class="timer">08:88</div><small> all-segment specimen only</small></div></div></section>
+<section><h2>Load evidence</h2><p class="muted">Asset status from the Font Loading API and same-origin Resource Timing; browser acceptance still requires visual review. Switching to system fallback is a visual comparison, not a simulated network failure.</p><pre id="status" class="output">Waiting for font load…</pre><button id="refresh" type="button">Refresh load evidence</button></section>
+<script>
+const families=['Noto Sans','Noto Sans Arabic','Black Ops One','DSEG7-Classic'];
+async function report(){
+ await document.fonts.ready;
+ const faces=[...document.fonts].map(f=>({family:f.family,weight:f.weight,status:f.status}));
+ const resources=performance.getEntriesByType('resource').filter(e=>e.name.endsWith('.woff2')).map(e=>({path:new URL(e.name).pathname,sameOrigin:new URL(e.name).origin===location.origin,durationMs:Math.round(e.duration*100)/100,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize}));
+ document.querySelector('#status').textContent=JSON.stringify({faces,resources},null,2);
+}
+document.querySelector('#toggle').addEventListener('click',e=>{const enabled=document.body.classList.toggle('fallback');e.currentTarget.textContent=enabled?'Show prepared fonts':'Show system fallback';});
+document.querySelector('#refresh').addEventListener('click',report);report();
+</script>
+</html>

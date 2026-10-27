@@ -1,0 +1,103 @@
+{
+  "candidate": "walter-v4",
+  "prepared": "2026-10-16",
+  "owner": "Bader",
+  "tool": "built-in image_gen.imagegen",
+  "modelVersion": null,
+  "seed": null,
+  "toolSettings": "transparent_background=true; referenced_image_paths in recorded order; exact prompt text excluding terminal newline",
+  "reference": "industrial-neopixel-candidate-v1 unchanged; not team accepted",
+  "licenseNote": "AI-generated source outputs, no downloaded pack or CC0 claim. Originals retained.",
+  "calls": [
+    {
+      "toolOutputId": "exec-c69a9fd6-5bbd-48aa-aba1-a7c65176b80e",
+      "output": "up-frame4-attempt1.png",
+      "outputSha256": "ec4242305265d5469a18751372cb6b190a60365b5ac5770dfc4122c0c5f43511",
+      "prompt": "up-frame4-prompt.txt",
+      "promptSha256": "02db61c0d9c1b435badaedc8cd6a9844d09a81ca05f8bd6115204e16e3f62bd7",
+      "inputs": {
+        "assets/source/players/walter-sample-v4/up-v3-frame4-reference.png": "dfaf1d20d5be38c68b70d75453b5d6a06073d38dd68bde57f12ea7f9afca75d9",
+        "assets/source/players/walter-sample-v4/up-frame4-context.png": "385725583b071083fb08419d307e4d926fe41e917fc951a5b41913da02760bcf"
+      },
+      "transparentBackgroundRequested": true,
+      "status": "Selected candidate; visual acceptance pending"
+    },
+    {
+      "toolOutputId": "exec-0d77d117-e1d2-409b-bf75-8a4fee455661",
+      "output": "right-frame4-attempt1.png",
+      "outputSha256": "f5abce8c98466643366507fb8b9e9abd907aaab95c0208a2bb5b46f06f82772a",
+      "prompt": "right-frame4-prompt.txt",
+      "promptSha256": "bd99e2689d5b734a028aa79ed0ace2d15d6fdcdfa44762c137f4b7fdb89a0366",
+      "inputs": {
+        "assets/source/players/walter-sample-v4/right-v3-frame4-reference.png": "c490c31c32cdd6ba8e7e588fc5028305cfbc62a4f86d031520087ad1a233ecf8",
+        "assets/source/players/walter-sample-v4/right-frame4-context.png": "8b1e543ed5baa7144a3da544699737640ef9abcfe60cb5e8a7bcaca66da723c2"
+      },
+      "transparentBackgroundRequested": true,
+      "status": "Retained, not selected: glasses/face contour remains inconsistent after reduction"
+    },
+    {
+      "toolOutputId": "exec-e72eb546-8ad3-4e6c-b912-0601a9eb3c82",
+      "output": "down-frame4-attempt1.png",
+      "outputSha256": "bf50cd5ea5335e1c95e28af20fd6b7651002d57a8a9bcb3d7ee8c7ca505921f6",
+      "prompt": "down-frame4-prompt.txt",
+      "promptSha256": "1163620067cac5385b2aeda8e327270aa07fc14c56d7236928ef913d8ea074e3",
+      "inputs": {
+        "assets/source/players/walter-sample-v4/down-v3-frame4-reference.png": "934452125a09e8bb2d6e71254333d4aba17b8dbe422c22410ea779fbb8754055",
+        "assets/source/players/walter-sample-v4/down-frame4-context.png": "b4f8952aa31612488ca1049fffc57605b20836231dab13b0d5af745155d29f1f"
+      },
+      "transparentBackgroundRequested": true,
+      "status": "Selected candidate; visual acceptance pending"
+    },
+    {
+      "toolOutputId": "exec-462fc4d1-9e56-4374-a56e-40c055baeba1",
+      "output": "right-frame4-attempt2.png",
+      "outputSha256": "5b57de47aa2abe2457981cc603460d4bc744cb1963536901d69ca5f9578e7d0c",
+      "prompt": "right-frame4-attempt2-prompt.txt",
+      "promptSha256": "0679f9f8115dd14f345c71fee9c7c7c20710d8cfdf4d79687d1a5ce1cc7fccb1",
+      "inputs": {
+        "assets/source/players/walter-sample-v4/right-v3-frame4-reference.png": "c490c31c32cdd6ba8e7e588fc5028305cfbc62a4f86d031520087ad1a233ecf8",
+        "assets/source/players/walter-sample-v4/right-v3-frame3-reference.png": "d751a108d5823d57b4676fbe30e0589dedf7476a93e24a1cfde222658c97c06d",
+        "assets/source/players/walter-sample-v4/right-frame4-context.png": "8b1e543ed5baa7144a3da544699737640ef9abcfe60cb5e8a7bcaca66da723c2"
+      },
+      "transparentBackgroundRequested": true,
+      "status": "Selected candidate; visual acceptance pending"
+    },
+    {
+      "toolOutputId": "exec-872497b5-df5f-4c02-ae0a-89dda21a8141",
+      "output": "down-frame6-attempt1.png",
+      "outputSha256": "895cc375a7465d80455f0165d4b258e34e385d82fef2ab385b6f857526eeccad",
+      "prompt": "down-frame6-prompt.txt",
+      "promptSha256": "8c27990ac03fa15c66cd633ca90cd3c948fa5b2800341a6ff9325db1018c778b",
+      "inputs": {
+        "assets/source/players/walter-sample-v4/down-v3-frame6-reference.png": "d8615b6d4df4ce91385f52f425e4550d06329a0ffcecfec7aca079f9e6684731",
+        "assets/source/players/walter-sample-v4/down-frame6-context.png": "bfb0e2b9453c7b0030fb85bb08afced03047398cfb2cbbc13c94602f35085ead"
+      },
+      "transparentBackgroundRequested": true,
+      "status": "Rejected, retained: produces near-contact extension rather than late passing; changes upper body/face proportions. Down frame6 remains byte-for-byte v3. No frame3 edit."
+    }
+  ],
+  "references": {
+    "assets/source/players/walter-sample-v4/up-v3-frame4-reference.png": "dfaf1d20d5be38c68b70d75453b5d6a06073d38dd68bde57f12ea7f9afca75d9",
+    "assets/source/players/walter-sample-v4/right-v3-frame3-reference.png": "d751a108d5823d57b4676fbe30e0589dedf7476a93e24a1cfde222658c97c06d",
+    "assets/source/players/walter-sample-v4/right-v3-frame4-reference.png": "c490c31c32cdd6ba8e7e588fc5028305cfbc62a4f86d031520087ad1a233ecf8",
+    "assets/source/players/walter-sample-v4/up-v3-frame3-reference.png": "a153c6c66373156f7c3658744197e182153dbc7809d712e552a8c403dbb82086",
+    "assets/source/players/walter-sample-v4/down-v3-frame4-reference.png": "934452125a09e8bb2d6e71254333d4aba17b8dbe422c22410ea779fbb8754055",
+    "assets/source/players/walter-sample-v4/down-v3-frame3-reference.png": "54629ef6a80f4edc14a9ad3457c06eda9bd2975f028ada7d90a690ccf4063944",
+    "assets/source/players/walter-sample-v4/down-v3-frame6-reference.png": "d8615b6d4df4ce91385f52f425e4550d06329a0ffcecfec7aca079f9e6684731",
+    "assets/source/players/walter-sample-v4/down-v3-frame5-reference.png": "a249749205b0a416934285df21902186c6cdd6cf35f61b132e7432d294ed180c",
+    "assets/source/players/walter-sample-v4/right-v3-frame5-reference.png": "8f3b4188493b1a374eaecbe2b6f81073231c2095795869436b797cbf293de802",
+    "assets/source/players/walter-sample-v4/up-v3-frame6-reference.png": "8f5da01853a21896099b9b0533930e5fb45f236f5ee99486ce8c9699e7e30116",
+    "assets/source/players/walter-sample-v4/up-v3-frame5-reference.png": "1b29b7ed2573a03748f4d6fce234e0bdbb8bd85802c56a803f90c21945fb876e",
+    "assets/source/players/walter-sample-v4/right-v3-frame6-reference.png": "1eb155aad69a50578349bc2073d7194c811306db7987221b68563d48287ee601",
+    "assets/source/players/walter-sample-v4/right-frame4-context.png": "8b1e543ed5baa7144a3da544699737640ef9abcfe60cb5e8a7bcaca66da723c2",
+    "assets/source/players/walter-sample-v4/down-frame4-context.png": "b4f8952aa31612488ca1049fffc57605b20836231dab13b0d5af745155d29f1f",
+    "assets/source/players/walter-sample-v4/up-frame4-context.png": "385725583b071083fb08419d307e4d926fe41e917fc951a5b41913da02760bcf",
+    "assets/source/players/walter-sample-v3/up-cycle-arms.png": "ebb5430e8232e80a8c3e7910330c351f813b6fbd9eb25f96e5c92075c72a84e0",
+    "assets/source/players/walter-sample-v3/right-cycle-corrected.png": "afdbeb581fd232be46b6fdf69e020eace123cb8c515e74efec8caba7e99454e7",
+    "assets/source/players/walter-sample-v3/down-cycle-corrected.png": "10ff1c6bfab0c0e507de9820da7354f0c86152c9b9dc06ff3081b673cf147d3b",
+    "assets/source/players/walter-sample-v4/down-v3-frame1-reference.png": "d3e8aca77d69f912bfd26c292fe941d77d5e09f90eaf936ec94ada4bc12d5803",
+    "assets/source/players/walter-sample-v4/down-frame6-context.png": "bfb0e2b9453c7b0030fb85bb08afced03047398cfb2cbbc13c94602f35085ead"
+  },
+  "referencePreparation": "V3 exporter extract(): alpha>=128 connected main silhouette crop, no resize; context board adds labels/background, not runtime art. All three target/neighbor sources inspected before calls.",
+  "legacyBaselineSha256": "5acf7609bf38cd39d767a70a7657b138e19dd86cf0f52e17534111d2f84f3c09"
+}

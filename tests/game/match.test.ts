@@ -1,0 +1,367 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  createMatch,
+  stepMatch,
+  getMatchSnapshot,
+  isWall,
+  isReservedCornerCell,
+  COLUMNS,
+  ROWS,
+  BOMB_FUSE_MS,
+  FLAME_LIFETIME_MS,
+  PROTECTION_DURATION_MS,
+} from "../../src/game/match.js";
+
+test("createMatch initializes tick-0 map, opposite corner spawns for two players, and safe reserved lanes", () => {
+  const match = createMatch({
+    matchId: "match_11111111-1111-4111-8111-111111111111",
+    roster: [
+      { id: "p1", nickname: "Walter", characterId: "walter_white" },
+      { id: "p2", nickname: "Jesse", characterId: "jesse_s1" },
+    ],
+    seeds: { map: 42, drops: 100 },
+  });
+
+  assert.equal(match.tick, 0);
+  assert.equal(match.matchTimeMs, 0);
+  assert.equal(match.outcome, null);
+  assert.equal(match.map.columns, COLUMNS);
+  assert.equal(match.map.rows, ROWS);
+
+  // Player 1 at top-left (1.5, 1.5), Player 2 at bottom-right (11.5, 9.5)
+  const p1 = match.players["p1"];
+  const p2 = match.players["p2"];
+  assert.ok(p1 && p2);
+  assert.equal(p1.x, 1.5);
+  assert.equal(p1.y, 1.5);
+  assert.equal(p1.lives, 3);
+  assert.equal(p1.bombCapacity, 1);
+  assert.equal(p1.placedBombs, 0);
+  assert.equal(p1.flameRange, 1);
+  assert.equal(p1.speedTilesPerSecond, 3);
+  assert.equal(p1.eliminated, false);
+
+  assert.equal(p2.x, 11.5);
+  assert.equal(p2.y, 9.5);
+  assert.equal(p2.lives, 3);
+
+  // Blocks must never spawn on walls or in reserved corner lanes
+  for (const block of Object.values(match.blocks)) {
+    assert.equal(isWall(block.x, block.y), false, `Block at wall ${block.x},${block.y}`);
+    assert.equal(isReservedCornerCell(block.x, block.y), false, `Block in corner ${block.x},${block.y}`);
+  }
+});
+
+test("stepMatch advances player movement and confirms inputSeq", () => {
+  const match = createMatch({
+    matchId: "match_test",
+    roster: [{ id: "p1", nickname: "Walter" }],
+    seeds: { map: 123 },
+  });
+
+  // Step 1: move right
+  const result = stepMatch(match, {
+    tick: 1,
+    inputs: [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 101 }],
+  });
+
+  const p1 = result.state.players["p1"]!;
+  assert.ok(p1.x > 1.5, "Player should have moved right");
+  assert.equal(p1.ackSeq, 101);
+  assert.equal(result.inputResults.length, 1);
+  assert.equal(result.inputResults[0]!.kind, "move");
+  assert.equal(result.inputResults[0]!.status, "accepted");
+});
+
+test("stepMatch places bombs, enforces capacity, detonates at fuse expiry, and clears blocks", () => {
+  let state = createMatch({
+    matchId: "match_test",
+    roster: [{ id: "p1", nickname: "Walter" }],
+    seeds: { map: 999 },
+  });
+
+  // Place bomb at tick 1
+  let step = stepMatch(state, {
+    tick: 1,
+    inputs: [{ kind: "bomb", playerId: "p1", requestId: "req_bomb_1" }],
+  });
+  state = step.state;
+
+  assert.equal(step.inputResults.length, 1);
+  assert.equal(step.inputResults[0]!.kind, "bomb");
+  assert.equal(step.inputResults[0]!.status, "accepted");
+  assert.equal(state.players["p1"]!.placedBombs, 1);
+  assert.equal(Object.keys(state.bombs).length, 1);
+
+  // Attempting second bomb must be rejected for capacity
+  step = stepMatch(state, {
+    tick: 2,
+    inputs: [{ kind: "bomb", playerId: "p1", requestId: "req_bomb_2" }],
+  });
+  state = step.state;
+  assert.equal(step.inputResults[0]!.status, "rejected");
+  if (step.inputResults[0]!.status === "rejected") {
+    assert.equal(step.inputResults[0]!.code, "BOMB_CAPACITY_REACHED");
+  }
+
+  // Fast forward until fuse expiry (BOMB_FUSE_MS = 3,000ms => tick 180)
+  const fuseTick = Math.ceil(BOMB_FUSE_MS / (1000 / 60)) + 2;
+  step = stepMatch(state, { tick: fuseTick, inputs: [] });
+  state = step.state;
+
+  // Bomb should have detonated
+  assert.equal(Object.keys(state.bombs).length, 0);
+  assert.equal(state.players["p1"]!.placedBombs, 0, "Capacity should be freed");
+  assert.ok(Object.keys(state.flames).length > 0, "Flames should be spawned");
+
+  // Detonation transition was emitted
+  const detTransition = step.transitions.find((t) => t.kind === "detonation");
+  assert.ok(detTransition);
+});
+
+for (const startingLives of [3, 1]) {
+  test(`a bomb damages all four exposed players including its dropper (${startingLives} starting lives)`, () => {
+    let state = createMatch({
+      matchId: "match_self_damage",
+      roster: [
+        { id: "p1", nickname: "Walter" },
+        { id: "p2", nickname: "Jesse" },
+        { id: "p3", nickname: "Hank" },
+        { id: "p4", nickname: "Gus" },
+      ],
+      seeds: { map: 42 },
+    });
+    // The dropper and one overlapping player occupy the bomb cell;
+    // the other two stand in its unobstructed cardinal blast cells.
+    const positions = [[1.5, 1.5], [2.5, 1.5], [1.5, 2.5], [1.5, 1.5]] as const;
+    Object.values(state.players).forEach((player, index) => {
+      [player.x, player.y] = positions[index]!;
+      player.lives = startingLives;
+    });
+
+    const placement = stepMatch(state, {
+      tick: 1,
+      inputs: [{ kind: "bomb", playerId: "p1", requestId: "req_self_damage" }],
+    });
+    state = placement.state;
+    assert.equal(placement.inputResults[0]?.status, "accepted");
+    const bomb = Object.values(state.bombs)[0]!;
+    assert.equal(bomb.ownerPlayerId, "p1");
+    assert.ok(state.players["p1"]!.bombExitAllowances?.includes(bomb.id));
+
+    // Advance every simulation interval through the real fuse deadline.
+    while (state.matchTimeMs < bomb.explodeAtMs) {
+      for (const player of Object.values(state.players)) {
+        assert.equal(player.lives, startingLives, "No damage before detonation");
+      }
+      state = stepMatch(state, { tick: state.tick + 1, inputs: [] }).state;
+    }
+
+    assert.equal(Object.keys(state.bombs).length, 0);
+    const snapshot = getMatchSnapshot(state);
+    for (const player of Object.values(snapshot.players)) {
+      assert.equal(player.lives, startingLives - 1, `${player.id} takes one hit`);
+      assert.equal(player.eliminated, startingLives === 1);
+      assert.equal(player.protectedUntilMs, state.matchTimeMs + PROTECTION_DURATION_MS);
+    }
+
+    if (startingLives === 1) {
+      assert.equal(snapshot.outcome?.kind, "draw");
+      assert.equal(snapshot.outcome?.reason, "no_survivors");
+      assert.equal(snapshot.outcome?.winnerPlayerId, null);
+    } else {
+      assert.equal(snapshot.outcome, null);
+      state = stepMatch(state, { tick: state.tick + 1, inputs: [] }).state;
+      assert.ok(Object.keys(state.flames).length > 0);
+      for (const player of Object.values(state.players)) {
+        assert.equal(player.lives, 2, "Protection prevents repeated flame damage");
+      }
+    }
+  });
+}
+
+test("chain reactions trigger adjacent bombs immediately in the same step", () => {
+  let state = createMatch({
+    matchId: "match_chain",
+    roster: [
+      { id: "p1", nickname: "Walter" },
+      { id: "p2", nickname: "Jesse" },
+    ],
+    seeds: { map: 55 },
+  });
+
+  // Give players 2 capacity and place two adjacent bombs at (1, 1) and (2, 1)
+  state.players["p1"]!.bombCapacity = 2;
+  state.players["p2"]!.bombCapacity = 2;
+
+  // Step 1: place bomb 1 at (1, 1)
+  let step = stepMatch(state, {
+    tick: 1,
+    inputs: [{ kind: "bomb", playerId: "p1", requestId: "req_1" }],
+  });
+  state = step.state;
+
+  // Move p2 to (2, 1) and place bomb 2
+  state.players["p2"]!.x = 2.5;
+  state.players["p2"]!.y = 1.5;
+  step = stepMatch(state, {
+    tick: 2,
+    inputs: [{ kind: "bomb", playerId: "p2", requestId: "req_2" }],
+  });
+  state = step.state;
+
+  assert.equal(Object.keys(state.bombs).length, 2);
+
+  // Set bomb 1 to explode now
+  const b1 = Object.values(state.bombs).find((b) => b.x === 1 && b.y === 1)!;
+  b1.explodeAtMs = 100;
+
+  step = stepMatch(state, { tick: 6, inputs: [] });
+  state = step.state;
+
+  // Both bombs must have detonated via chain reaction
+  assert.equal(Object.keys(state.bombs).length, 0);
+  assert.equal(step.transitions.filter((t) => t.kind === "detonation").length, 2);
+});
+
+test("damage reduces lives by 1, grants 1500ms protection, and 3rd hit eliminates", () => {
+  let state = createMatch({
+    matchId: "match_damage",
+    roster: [
+      { id: "p1", nickname: "Walter" },
+      { id: "p2", nickname: "Jesse" },
+    ],
+    seeds: { map: 10 },
+  });
+
+  // Spawn active flame at (1, 1) where p1 is located
+  state.flames["flame_test"] = {
+    id: "flame_test",
+    cells: [{ x: 1, y: 1 }],
+    startedAtMs: 100,
+    endsAtMs: 600,
+  };
+
+  // Step 1: p1 takes hit 1
+  let step = stepMatch(state, { tick: 10, inputs: [] });
+  state = step.state;
+
+  const p1 = state.players["p1"]!;
+  assert.equal(p1.lives, 2, "First hit loses 1 life");
+  assert.ok(p1.protectedUntilMs > state.matchTimeMs, "Should have protection");
+
+  // Step 2: during protection, p1 in flame takes no additional damage
+  step = stepMatch(state, { tick: 15, inputs: [] });
+  state = step.state;
+  assert.equal(state.players["p1"]!.lives, 2, "Protected player takes no damage");
+
+  // Hit 2 after protection expires
+  state.players["p1"]!.protectedUntilMs = 0;
+  state.flames["flame_2"] = {
+    id: "flame_2",
+    cells: [{ x: 1, y: 1 }],
+    startedAtMs: 1000,
+    endsAtMs: 1500,
+  };
+  step = stepMatch(state, { tick: 70, inputs: [] });
+  state = step.state;
+  assert.equal(state.players["p1"]!.lives, 1, "Second hit loses 1 life");
+
+  // Hit 3 eliminates p1
+  state.players["p1"]!.protectedUntilMs = 0;
+  state.flames["flame_3"] = {
+    id: "flame_3",
+    cells: [{ x: 1, y: 1 }],
+    startedAtMs: 2000,
+    endsAtMs: 2500,
+  };
+  step = stepMatch(state, { tick: 130, inputs: [] });
+  state = step.state;
+
+  assert.equal(state.players["p1"]!.lives, 0);
+  assert.equal(state.players["p1"]!.eliminated, true);
+
+  // Jesse is the last player standing, so Jesse wins!
+  assert.ok(state.outcome);
+  assert.equal(state.outcome?.kind, "winner");
+  assert.equal(state.outcome?.winnerPlayerId, "p2");
+  assert.equal(state.outcome?.reason, "last_player_standing");
+});
+
+test("pickup collection applies bomb capacity, flame range, and speed upgrades with caps", () => {
+  let state = createMatch({
+    matchId: "match_pickups",
+    roster: [{ id: "p1", nickname: "Walter" }],
+    seeds: { map: 1 },
+  });
+
+  // Spawn a bomb capacity pickup at (2, 1) and move player onto it
+  state.pickups["pick_1"] = {
+    id: "pick_1",
+    x: 2,
+    y: 1,
+    kind: "bomb_capacity",
+  };
+
+  state.players["p1"]!.x = 2.5;
+  state.players["p1"]!.y = 1.5;
+
+  let step = stepMatch(state, { tick: 1, inputs: [] });
+  state = step.state;
+
+  assert.equal(state.players["p1"]!.bombCapacity, 2);
+  assert.equal(Object.keys(state.pickups).length, 0);
+  assert.ok(step.transitions.some((t) => t.kind === "pickup_collected"));
+
+  // Speed pickup upgrades speedLevel and speedTilesPerSecond (+15%)
+  state.pickups["pick_speed"] = {
+    id: "pick_speed",
+    x: 2,
+    y: 1,
+    kind: "speed",
+  };
+
+  step = stepMatch(state, { tick: 2, inputs: [] });
+  state = step.state;
+
+  assert.equal(state.players["p1"]!.speedLevel, 1);
+  assert.equal(state.players["p1"]!.speedTilesPerSecond, 3.45);
+});
+
+test("5-minute match timeout resolves in draw with intact lives", () => {
+  let state = createMatch({
+    matchId: "match_timeout",
+    roster: [
+      { id: "p1", nickname: "Walter" },
+      { id: "p2", nickname: "Jesse" },
+    ],
+    seeds: { map: 1 },
+  });
+
+  // 300,000ms = step 18,000
+  const step = stepMatch(state, { tick: 18000, inputs: [] });
+  state = step.state;
+
+  assert.ok(state.outcome);
+  assert.equal(state.outcome?.kind, "draw");
+  assert.equal(state.outcome?.reason, "time_limit");
+  assert.equal(state.players["p1"]!.lives, 3);
+  assert.equal(state.players["p2"]!.lives, 3);
+});
+
+test("getMatchSnapshot formats complete serializable state for consumer", () => {
+  const match = createMatch({
+    matchId: "match_snap",
+    roster: [{ id: "p1", nickname: "Walter" }],
+    seeds: { map: 1 },
+  });
+
+  const snapshot = getMatchSnapshot(match);
+  assert.ok(snapshot.players["p1"]);
+  assert.ok(typeof snapshot.blocks === "object");
+  assert.ok(typeof snapshot.bombs === "object");
+  assert.ok(typeof snapshot.flames === "object");
+  assert.ok(typeof snapshot.powerups === "object");
+  assert.equal(snapshot.outcome, null);
+});

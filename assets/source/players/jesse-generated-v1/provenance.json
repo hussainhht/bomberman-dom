@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-17",
+  "tool": "image_gen.imagegen (built-in)",
+  "transparentBackgroundRequested": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "attempts": [
+    {
+      "output": "atlas-attempt-1.png",
+      "sha256": "08ec9cd11409b73cb77f7061c262b05d947591bb2b452e4074a39804571c892a",
+      "prompt": "prompt.txt",
+      "promptSha256": "166cf93e289cd746ee51a9c1f2bd89ad2e86f7fb47658bbc6b473ca7c157f907",
+      "reference": "assets/source/reference/industrial-neopixel-candidate-v1/reference.png",
+      "referenceSha256": "616acd0caa0786858d1c8fbd3369efbd1f9fb6f2af45f4c8b7da82836baaf0db",
+      "disposition": "review/export candidate only; anatomical phases unresolved"
+    },
+    {
+      "output": "atlas-attempt-2.png",
+      "sha256": "b109d8e9d653a2e532a139a1b7e84831d7e3a886102ffc85ab66c3afa4b489c0",
+      "prompt": "walk-correction-prompt.txt",
+      "promptSha256": "a609180640496d50cadc6825ec22cfabf5d50fda2b23a870dd1c9fb138d79b65",
+      "reference": "assets/source/players/jesse-generated-v1/atlas-attempt-1.png",
+      "referenceSha256": "08ec9cd11409b73cb77f7061c262b05d947591bb2b452e4074a39804571c892a",
+      "disposition": "rejected: opposing phases unresolved"
+    },
+    {
+      "output": "down-cycle-attempt-1.png",
+      "sha256": "ef626517134de5aede5706dd98d7d9e763cade098989c5d515d588dd6d9f2c41",
+      "prompt": "down-cycle-prompt.txt",
+      "promptSha256": "bd7133390bad2f4e62287531a1da24843856f68f476dea6059d518bde0cbc5ef",
+      "reference": "assets/source/players/jesse-generated-v1/atlas-attempt-1.png",
+      "referenceSha256": "08ec9cd11409b73cb77f7061c262b05d947591bb2b452e4074a39804571c892a",
+      "disposition": "rejected: gait and background haze"
+    }
+  ]
+}

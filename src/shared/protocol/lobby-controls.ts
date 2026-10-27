@@ -1,0 +1,114 @@
+import {
+  isMapId,
+  isRoomVisibility,
+  type MapId,
+  type RoomVisibility,
+} from "../constants.js";
+import {
+  isCounterId,
+  isRoomId,
+  PROTOCOL_VERSION,
+  type CommonMessage,
+} from "./common.js";
+
+export type LobbyControlMessage = {
+  protocolVersion: typeof PROTOCOL_VERSION;
+  requestId: string;
+  roomId: string;
+} & (
+  | { type: "room:set-map"; payload: { mapId: MapId } }
+  | { type: "room:set-visibility"; payload: { visibility: RoomVisibility } }
+);
+export type LobbyControlCode = "INVALID_REQUEST" | "FORBIDDEN_AUTHORITY";
+export type LobbyControlResult = {
+  protocolVersion: typeof PROTOCOL_VERSION;
+  type: "request:result";
+  requestId: string;
+  payload:
+    | { status: "accepted"; data: Record<string, never> }
+    | { status: "rejected"; code: LobbyControlCode; message: string };
+};
+
+export function isLobbyControlMessage(
+  message: CommonMessage,
+): message is LobbyControlMessage {
+  // Identity and authority always come from the socket. Ignore harmless extras.
+  const forbidden = ["playerId", "hostPlayerId", "nickname", "host", "isHost"];
+  return (
+    isCounterId(message.requestId, "req") &&
+    isRoomId(message.roomId) &&
+    !forbidden.some(
+      (key) =>
+        Object.hasOwn(message, key) || Object.hasOwn(message.payload, key),
+    ) &&
+    (message.type === "room:set-map"
+      ? isMapId(message.payload.mapId)
+      : message.type === "room:set-visibility" &&
+        isRoomVisibility(message.payload.visibility))
+  );
+}
+export function createMapChoiceMessage(
+  roomId: string,
+  mapId: MapId,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:set-map",
+    requestId,
+    roomId,
+    payload: { mapId },
+  };
+}
+export function createVisibilityMessage(
+  roomId: string,
+  visibility: RoomVisibility,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:set-visibility",
+    requestId,
+    roomId,
+    payload: { visibility },
+  };
+}
+export function createLobbyControlResult(
+  requestId: string,
+  rejection?: { code: LobbyControlCode; message: string },
+): LobbyControlResult {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "request:result",
+    requestId,
+    payload: rejection
+      ? { status: "rejected", ...rejection }
+      : { status: "accepted", data: {} },
+  };
+}
+export function isLobbyControlResult(
+  message: CommonMessage,
+): message is LobbyControlResult {
+  if (
+    message.type !== "request:result" ||
+    !isCounterId(message.requestId, "req")
+  )
+    return false;
+  const p = message.payload;
+  if (p.status === "accepted")
+    return (
+      !Object.hasOwn(p, "code") &&
+      !Object.hasOwn(p, "message") &&
+      p.data !== null &&
+      typeof p.data === "object" &&
+      !Array.isArray(p.data) &&
+      Object.keys(p.data).length === 0
+    );
+  return (
+    p.status === "rejected" &&
+    !Object.hasOwn(p, "data") &&
+    (p.code === "INVALID_REQUEST" || p.code === "FORBIDDEN_AUTHORITY") &&
+    typeof p.message === "string" &&
+    p.message.trim().length > 0
+  );
+}

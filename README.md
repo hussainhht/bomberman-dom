@@ -1,33 +1,202 @@
-# Bomberman DOM
+# Bombing Bad
 
-A three-person project to build a multiplayer Bomberman-style DOM game using
-[Rel3c](https://github.com/l3acler/Rel3c).
+A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
+using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
-The project has a basic Node.js/TypeScript HTTP server, in-memory room management,
-and seeded map generation for the game rules. There is no playable game, browser UI, WebSocket transport, or Rel3c dependency yet.
-Start with the [draft PRD](PRD.md) for
-requirements, acceptance conditions, open decisions, proposed ownership, and
-milestone gates. Review it as a team before treating proposed decisions as agreed.
+The default Rel3c client now provides nickname entry, Quick play, private lobby
+creation, joining by code, a shared roster and chat. An experimental authoritative
+match loop and replay components also exist, alongside the local arena/art
+fixtures. Complete multiplayer, rules, browser and performance qualification and
+final artwork remain pending. Decision approval does not mean verification.
 
-Install the development dependencies with `npm install`. Run `npm start` to start
-the server on port 8080, or `npm run dev` to restart it when source files change.
-`GET /health` returns the server health; room operations currently use the module
-API rather than HTTP endpoints.
+Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
+room revisions, host controls, server-owned lobby walking and Los Pollos/RV art
+samples. Open **http://127.0.0.1:5173/?client=lobby** to review that UI. It uses
+`/ws/lobby`; the default arena client uses `/ws`. Each socket has one protocol
+handler and simulation owner. Both run with the normal startup commands. Rooms
+are separate between these development clients; combining their wire formats
+and completing gameplay/browser qualification remain pending. See the
+[networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
+[UI checks](docs/technical/UI_CHECKS.md) for the preview's earlier evidence.
 
-Run `npm test` for the [basic room checks](tests/server/rooms.test.ts): create a
-room directly, add one or multiple players, remove a player, inspect stored state,
-and reject a fifth player without changing the room. It also runs the
-[map checks](tests/game/map.test.ts): grid size, fixed walls, seeded blocks, safe
-corners, spawns, and an escape route from every corner. Run `npm run check` for
-TypeScript validation. These checks do not verify browser or multiplayer synchronization.
+TypeScript with strict checking is now the Approved language for application
+code, shared contracts, and tests. Existing source and startup have been migrated;
+`npm run check` checks browser and server code separately. See the [adoption decision and migration task](docs/technical/ARCHITECTURE.md#approved-typescript-adoption).
+The commands below describe the current implementation.
 
-Agent development instructions are in [AGENTS.md](AGENTS.md).
+Start with the [documentation index and task reading map](docs/README.md).
+Read [AGENTS.md](AGENTS.md) for development instructions and the
+[decision checklist](docs/planning/OPEN_DECISIONS.md) for current approvals/open work.
 
-The [two-week project plan](PROJECT_PLAN.md) explains each person's tasks, how to
-check them, artwork ownership, and the working game expected by each deadline.
+| Need | Source |
+| --- | --- |
+| Requirements and acceptance R01–R14 | [PRD.md](docs/product/PRD.md) |
+| Gameplay, map, nickname, and chat policies | [GAME_RULES.md](docs/product/GAME_RULES.md) |
+| Entry, host controls, lobby, and manual recovery | [LOBBIES.md](docs/product/LOBBIES.md) |
+| Results, rematches, and local replay lifetime | [POST_MATCH.md](docs/product/POST_MATCH.md) |
+| Selected stack, setup tasks, and Approved coding ownership | [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) |
+| Common formats, timing, synchronization, messages, and replay | [INTERFACES.md](docs/technical/INTERFACES.md) |
+| Tasks, dependencies, milestone gates, and reviewers | [PROJECT_PLAN.md](docs/planning/PROJECT_PLAN.md) |
+| Artwork owners, export contract, and source records | [ASSETS.md](docs/art/ASSETS.md) |
+| Visual reference, palette, HUD, and DOM presentation | [STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md) |
 
-The [draft architecture](docs/ARCHITECTURE.md) proposes the folder structure,
-file ownership, how player actions reach the server, and the next essential documents.
+## Run the frontend shell
 
-The [game rules](docs/GAME_RULES.md) record the implemented map layout. The
-[interfaces](docs/INTERFACES.md) record the shared ID, position, time, and message conventions.
+Use Git, Node.js from [.nvmrc](.nvmrc), and the npm version recorded in
+[package.json](package.json). With Node 24.21.0 and npm 11.16.0 active, use PowerShell:
+
+```powershell
+node --version
+npm --version
+npm ci
+```
+
+In one terminal run `npm run dev:server`; in another run `npm run dev`.
+Open **http://127.0.0.1:5173/** for the live entry screen. Enter a nickname and
+choose **Quick Play**, **Create Lobby**, or **Join Code**. Create Lobby starts a
+private room; Quick Play assigns public rooms. Share the displayed six-letter
+code to admit friends to the same room. Roster, Host and chat updates come from
+the server. The [lobby integration tests](tests/client/lobby-integration.test.ts)
+exercise the real client connection/controller against the real server, including
+private-room isolation, code admission, chat, rejection and departure. This does
+not establish complete game or browser qualification.
+
+Open **http://127.0.0.1:5173/?fixture=arena** for the local 13 × 11 placeholder
+arena with two example players. **Show four players** adds a development
+corner/crowd sample with Walter, Jesse, Hank, and Gus; **Show two players** restores
+the original fixture. **Apply sample update** changes example positions/lives
+(and clusters all four players in four-player mode);
+**Reset sample** restores them. Click the arena and press **WASD/arrows** or
+**Space** to see development mock intentions in the side panel. The text input
+and mock context buttons exercise focus/reset behavior; keys do not move players
+or place bombs. See the [keyboard fixture record](docs/technical/KEYBOARD_INPUT.md).
+For this fixture alone, only `npm run dev` is needed.
+Geometry/data are development examples, not production maps or wire schemas.
+See the [arena display record](docs/technical/ARENA_DISPLAY.md) for boundaries and checks.
+**Show combat samples** opens explicit step/reset examples for bombs, flames,
+pickups, lives/protection and elimination. It works alongside the font and Walter
+previews; Space remains a mock intention. See the [combat component and combined checks](docs/technical/COMBAT_DISPLAY.md#combined-main-workspace-integration--2026-10-16).
+**Show match samples** opens supplied remaining-time, winner/draw and final-life
+examples. **Next time** reaches zero and waits; result buttons select independent
+final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
+Walter's old runtime and v1–v4 review sheets were removed from active use at
+Bader's request on 2026-10-27. The replacement calls for four-facing static samples; the referenced image
+and original generation record are missing from this checkout. See the
+[rebuild handoff](assets/source/players/walter-turnaround-v1/SOURCE.md) before
+animation production. Walter uses the colored placeholder in live,
+fixture and replay views. Recoverable old exports remain under
+`assets/source/players/walter-retired-2026-10-27/`; old Walter review URLs are disabled.
+
+The approved fonts are used by the fixture. Add **`typography=sample`** to
+**http://127.0.0.1:5173/?fixture=arena&typography=sample** for static development
+timer samples. See [font integration checks](docs/technical/FONT_INTEGRATION.md).
+
+A [generated Jesse replacement candidate](docs/art/CHARACTER_REBUILD_REVIEW.md)
+is available at **http://127.0.0.1:5173/?art=jesse-v1&pose=walk&facing=down**.
+Its exported boxes/timing are checked; the walking source still repeats
+anatomical phases and is not accepted final artwork. Normal roster assets are
+preserved while sample-style feedback and gait correction remain pending.
+
+Source edits reload through Vite; replaced app instances
+are disposed before remounting. Vite proxies `/ws` to the Node backend on port
+3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
+Lobby and experimental match dispatch are implemented; full protocol and game qualification remain pending.
+
+```sh
+npm run check
+npm test
+npm run build
+npm start
+```
+
+After stopping the development backend, open **http://127.0.0.1:3000/** for the
+built frontend and `/ws` served by Node from one origin. `npm start` requires a
+build and closes HTTP/WebSocket resources on Ctrl+C or SIGTERM. Tests include
+local socket checks and require permission to bind loopback ports.
+
+`npm run preview` optionally checks the build on **http://127.0.0.1:4173/**;
+its `/ws` proxy needs a running backend. Hosting/deployment remain undecided.
+All three ports fail if occupied. Vite accepts `--port` overrides. No environment
+file is loaded or needed. To change the backend port, set `SERVER_PORT` on both
+development commands, for example:
+
+```powershell
+$env:SERVER_PORT = "3001"
+npm run dev:server
+# Set the same SERVER_PORT in the frontend terminal, then:
+$env:SERVER_PORT = "3001"
+npm run dev
+```
+
+`SERVER_HOST` controls the backend bind address (default `127.0.0.1`); `SERVER_PORT`
+also applies to `npm start` and the preview proxy. See the
+[runtime configuration record](docs/technical/ARCHITECTURE.md#local-runtime-configuration)
+for selected settings, scope, and verification.
+
+Rel3c is installed from its Git repository at a full commit SHA through its
+supported `Rel3c` entry. Exact pins, public API references, and setup
+check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend-framework-initialization).
+
+## Run the backend server
+
+The startup commands above compose HTTP serving and the existing lobby/session
+handlers on one transport. `npm run dev:server` watches the backend without
+requiring a build; `npm start` serves the built frontend. Both provide `GET /health`
+and `/ws`. The [room module](src/server/rooms.ts) handles room operations behind
+the validated WebSocket boundary; there are no room HTTP endpoints. `tsx` runs
+server/tests, Vite builds the browser code, and `npm run check` checks browser,
+DOM-using client tests, and server projects separately.
+
+To see a WebSocket connection, run `npm run dev:server` and `npm run dev` in separate
+terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node server,
+whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...)`;
+the number only labels log lines and is not a player ID. The development browser
+console prints `[ws] connected`, `[ws] connection error`, and `[ws] disconnected`.
+After connection, the development console also prints `[ws] playerId = <uuid>`.
+The server first sends the connection assignment
+[`player:connected`](docs/technical/MESSAGES.md#connection-identity-assignment).
+Its registry contains `{ playerId, socket }` records separate from rooms/gameplay;
+close removes room membership and the record and clears the browser's retained IDs. Open two separate
+browser sessions to see different IDs. The browser does not reconnect
+automatically; recovery is manual by Approved policy.
+
+With the backend running, enter a nickname and choose **Quick play**, **Create
+lobby**, or enter a code and choose **Join by code**. Enter in the nickname form
+runs Quick play; Enter in the code form targets that code. Blank nicknames send
+nothing. Quick play keeps the existing `player:join`; private creation and code
+joining reuse the same socket/counter and the existing acknowledgement/error/update
+mechanisms. The server chooses the oldest eligible public room, or creates one.
+Private rooms stay out of Quick play. Explicit code failures keep both drafts and
+never route to another room. Nickname conflicts remain local to the selected room.
+
+Successful admission displays the waiting lobby from `room:update`: a "Waiting for
+players" heading, `Players n / 4`, every member's nickname as text with a Host badge
+on the current Host and `Waiting...` for open seats, plus code/Copy code, visibility
+and phase. Leave closes the session;
+**Connect** explicitly opens a fresh connection while preserving drafts. No
+automatic reconnect is added. Initial/transfer Host and due admission deadlines
+are server-owned. Countdown expiry closes admission and marks the room playing;
+the browser displays the existing movement integration board. The waiting view shows
+the synchronized numeric countdown and server-accepted destination/visibility;
+the current Host's controls follow the server phase. The Los Pollos/RV scene uses
+provisional walking/layout and labelled artwork samples; final sprites, scene
+review and current browser qualification remain pending.
+
+Exact [lobby messages](docs/technical/MESSAGES.md#implemented-lobby-entry-paths),
+[implementation/check evidence](docs/technical/LOBBY_ADMISSION_CHECKS.md), and
+remaining limits are recorded in the documentation. Existing Join/Leave and
+room-membership checks continue alongside the new lobby/code tests.
+
+The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
+several players, remove a player, inspect stored state, and reject a fifth player
+without changing the room. The [join integration checks](tests/server/join.test.ts)
+also exercise real sockets, room isolation, repeated joins, and departure cleanup.
+
+After `npm ci`, the common-contract checks can also run on their own:
+
+```sh
+npx tsx --test tests/contracts/common.test.ts
+```
+
+See [CONTRACT_CHECKS.md](docs/technical/CONTRACT_CHECKS.md) for helper scope,
+fixtures, check evidence, and the handoff for future approved event schemas.

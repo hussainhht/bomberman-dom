@@ -1,0 +1,122 @@
+// Compatibility boundary for the arena/combat movement shape. Both clients and
+// server paths use the same swept movement rules in movement.ts.
+import { movePlayer as moveCanonicalPlayer, bodyOverlapsCell } from "./movement.js";
+
+// Continuous cardinal movement and collision calculation for Bomberman-DOM.
+// Pure deterministic function shared between server simulation and client prediction.
+// No side effects, ambient clock reads, or mutable module state.
+
+export type Direction = "up" | "down" | "left" | "right" | "none";
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface PlayerMovementState {
+  x: number;
+  y: number;
+  bombExitAllowances?: readonly string[];
+}
+
+export interface MovementCollision {
+  mapWidth?: number;
+  mapHeight?: number;
+  isBlocked: (col: number, row: number) => boolean;
+  hasBomb?: (col: number, row: number) => boolean;
+}
+
+export interface MovePlayerParams {
+  movement: PlayerMovementState;
+  direction: Direction;
+  speed: number;
+  elapsedMs: number;
+  collision: MovementCollision;
+}
+
+export interface MovePlayerResult {
+  movement: PlayerMovementState;
+  path: Point[];
+}
+
+export const BASE_SPEED_TILES_PER_SEC = 3.0;
+export const BODY_SIZE = 0.7;
+export const HALF_BODY = 0.35;
+export const CORNER_ASSIST_THRESHOLD = 0.2;
+export const DEFAULT_MAP_WIDTH = 13;
+export const DEFAULT_MAP_HEIGHT = 11;
+const EPSILON = 1e-7;
+
+export function checkCollision(
+  x: number,
+  y: number,
+  collision: MovementCollision,
+  exitAllowances?: readonly string[],
+): boolean {
+  const mapWidth = collision.mapWidth ?? DEFAULT_MAP_WIDTH;
+  const mapHeight = collision.mapHeight ?? DEFAULT_MAP_HEIGHT;
+
+  const minX = x - HALF_BODY;
+  const maxX = x + HALF_BODY;
+  const minY = y - HALF_BODY;
+  const maxY = y + HALF_BODY;
+
+  // Map boundary check:
+  if (minX < 0 || maxX > mapWidth || minY < 0 || maxY > mapHeight) {
+    return true;
+  }
+
+  const colMin = Math.floor(minX + EPSILON);
+  const colMax = Math.floor(maxX - EPSILON);
+  const rowMin = Math.floor(minY + EPSILON);
+  const rowMax = Math.floor(maxY - EPSILON);
+
+  for (let r = rowMin; r <= rowMax; r++) {
+    for (let c = colMin; c <= colMax; c++) {
+      if (c < 0 || c >= mapWidth || r < 0 || r >= mapHeight) {
+        return true;
+      }
+      if (collision.hasBomb?.(c, r)) {
+        const bombKey = `${c},${r}`;
+        const hasAllowance = exitAllowances && exitAllowances.includes(bombKey);
+        if (!hasAllowance) {
+          return true;
+        }
+      } else if (collision.isBlocked(c, r)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+export function overlapsCell(x: number, y: number, col: number, row: number): boolean {
+  return bodyOverlapsCell({ x, y }, { x: col, y: row });
+}
+
+export function movePlayer(input: MovePlayerParams): MovePlayerResult {
+  const { movement, collision } = input;
+  const width = collision.mapWidth ?? DEFAULT_MAP_WIDTH;
+  const height = collision.mapHeight ?? DEFAULT_MAP_HEIGHT;
+  const bombExitCells = (movement.bombExitAllowances ?? []).flatMap(key => {
+    const [x, y] = key.split(",").map(Number);
+    return x !== undefined && y !== undefined && Number.isInteger(x) && Number.isInteger(y) ? [{ x, y }] : [];
+  });
+  const result = moveCanonicalPlayer({
+    ...input,
+    movement: { x: movement.x, y: movement.y, bombExitCells },
+    collision: {
+      isSolid: (x, y) => x < 0 || y < 0 || x >= width || y >= height || collision.isBlocked(x, y),
+      hasBomb: (x, y) => collision.hasBomb?.(x, y) ?? false,
+    },
+  });
+  return {
+    movement: {
+      x: result.movement.x,
+      y: result.movement.y,
+      bombExitAllowances: result.movement.bombExitCells.map(cell => `${cell.x},${cell.y}`),
+    },
+    path: [{ x: movement.x, y: movement.y }, ...result.path.map(segment => segment.to)],
+  };
+}

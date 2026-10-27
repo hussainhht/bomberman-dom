@@ -1,0 +1,14 @@
+{
+  "browser": "155.0.8059.79",
+  "dev": [
+    "trusted WASD/arrows opposing priority, aliases, repeat priority and release fallback",
+    "trusted held/repeated Space is one fresh intention; combat gate and no bomb refresh",
+    "actual arena-to-text focus stops immediately; typing safe; returning held-repeat needs fresh press",
+    "Space focus-resume guard; composition and ctrl/alt/meta shortcuts suppressed without cancelling browser defaults",
+    "synthetic empty/Unidentified fallback aliases retain framework blur/hidden reset; no repeat restart",
+    "physical-code authority, enabled neutral resume, captured A stop before B swap, stale timer ignored, unusable drops without queues",
+    "sample update/reset reuses nodes, keys leave scene unchanged, no page/panel overflow at FHD/reference/minimum/small sizes",
+    "dispose stops old destination; cancelled callbacks/detached events inert; five remounts have no duplicated intentions or timers"
+  ],
+  "errors": []
+}

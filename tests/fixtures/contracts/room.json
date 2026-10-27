@@ -1,0 +1,26 @@
+{
+  "accepted": [
+    { "protocolVersion": 1, "type": "player:joined", "requestId": "req_1", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "playerId": "11111111-1111-4111-8111-111111111111" } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "phase": "waiting", "code": "KQMPTR", "visibility": "public", "mapId": "super_meth_lab", "hostPlayerId": "11111111-1111-4111-8111-111111111111", "deadlineMs": null, "players": [{ "id": "11111111-1111-4111-8111-111111111111", "nickname": "بدر" }] } },
+    { "protocolVersion": 1, "type": "player:leave", "requestId": "req_2", "payload": {} },
+    { "protocolVersion": 1, "type": "system:error", "requestId": "req_1", "payload": { "code": "INVALID_NICKNAME", "message": "Enter a nickname before joining." } },
+    { "protocolVersion": 1, "type": "system:error", "requestId": null, "payload": { "code": "INVALID_MESSAGE", "message": "Send a valid version-1 JSON request." } },
+    { "protocolVersion": 1, "type": "player:leave", "requestId": "req_3", "payload": { "optional": true, "playerId": "ignored" } }
+  ],
+  "rejected": [
+    { "protocolVersion": 1, "type": "player:joined", "requestId": "req_1", "payload": { "playerId": "11111111-1111-4111-8111-111111111111" } },
+    { "protocolVersion": 1, "type": "player:joined", "requestId": "req_0", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "playerId": "11111111-1111-4111-8111-111111111111" } },
+    { "protocolVersion": 1, "type": "player:joined", "requestId": "req_1", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "playerId": "forged" } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "invalid", "payload": { "phase": "waiting", "players": [] } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "phase": "invalid", "players": [] } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "phase": "waiting", "players": {} } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "phase": "waiting", "players": [{ "id": "invalid", "nickname": "Bader" }] } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "phase": "waiting", "players": [{ "id": "11111111-1111-4111-8111-111111111111", "nickname": "<script>" }] } },
+    { "protocolVersion": 1, "type": "room:update", "roomId": "room_33333333-3333-4333-8333-333333333333", "payload": { "phase": "waiting", "players": [{ "id": "11111111-1111-4111-8111-111111111111", "nickname": " Bader " }] } },
+    { "protocolVersion": 1, "type": "player:leave", "payload": {} },
+    { "protocolVersion": 1, "type": "player:leave", "requestId": "req_1", "payload": [] },
+    { "protocolVersion": 1, "type": "system:error", "payload": { "code": "INVALID_MESSAGE", "message": "Invalid" } },
+    { "protocolVersion": 1, "type": "system:error", "requestId": null, "payload": { "code": "UNKNOWN", "message": "Invalid" } },
+    { "protocolVersion": 1, "type": "system:error", "requestId": null, "payload": { "code": "INVALID_MESSAGE", "message": 123 } }
+  ]
+}

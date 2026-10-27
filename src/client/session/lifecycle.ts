@@ -1,0 +1,620 @@
+// Client session lifecycle and screen router controller.
+// Implements the Approved browser connection and screen lifecycle contract from INTERFACES.md:
+// - One connection adapter belongs to a live browser session.
+// - One application controller consumes validated updates via a single subscription.
+// - Changing screens does not recreate or close a healthy connection.
+// - Screen transitions cleanly retire movement contexts and clear local prediction buffers.
+// - Native events, sockets, DOM nodes, Promises, and network effects stay outside Rel3c state.
+
+import type { BrowserConnection, ConnectionStatus } from "../network/connection.js";
+import type { InputController } from "../input/controller.js";
+import type { LocalMovementPredictor, RemotePlayerInterpolator } from "../arena/movement-sync.js";
+import type { AuthoritativeMatchConsumer } from "../arena/match-consumer.js";
+import type { CommonMessage } from "../../shared/protocol/common.js";
+import { createRequestIdAllocator, type RequestIdAllocator } from "../input/boundary.js";
+
+export type ScreenId =
+  | "entry"
+  | "waiting"
+  | "countdown"
+  | "arena"
+  | "results"
+  | "replay";
+
+export interface RoomPlayerSummary {
+  id: string;
+  nickname: string;
+  characterId: string;
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
+  isHost: boolean;
+}
+
+export interface ChatMessageSummary {
+  id: string;
+  senderPlayerId: string;
+  senderNickname: string;
+  text: string;
+  timestampMs: number;
+}
+
+export interface ClientSessionState {
+  screen: ScreenId;
+  connectionStatus: ConnectionStatus;
+  playerId: string | null;
+  nickname: string | null;
+  roomId: string | null;
+  roomCode: string | null;
+  players: RoomPlayerSummary[];
+  countdownRemainingMs: number | null;
+  chatMessages: ChatMessageSummary[];
+  matchId: string | null;
+  isHost: boolean;
+  error: string | null;
+}
+
+export interface ScreenDescriptor<T = unknown> {
+  id: ScreenId;
+  view: T;
+}
+
+export interface ScreenContext {
+  roomId?: string | undefined;
+  matchId?: string | undefined;
+  isHost?: boolean | undefined;
+}
+
+export interface ClientSessionControllerOptions {
+  connection: BrowserConnection;
+  inputController?: InputController | undefined;
+  movementPredictor?: LocalMovementPredictor | undefined;
+  remoteInterpolator?: RemotePlayerInterpolator | undefined;
+  matchConsumer?: AuthoritativeMatchConsumer | undefined;
+  onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
+  onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
+}
+
+export class ClientSessionController {
+  private connection: BrowserConnection;
+  private inputController?: InputController | undefined;
+  private movementPredictor?: LocalMovementPredictor | undefined;
+  private remoteInterpolator?: RemotePlayerInterpolator | undefined;
+  private matchConsumer?: AuthoritativeMatchConsumer | undefined;
+  private requestIdAllocator: RequestIdAllocator = createRequestIdAllocator();
+  private pendingJoinRequestId: string | null = null;
+
+  private onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
+  private onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
+
+  private unsubscribeConnection: (() => void) | null = null;
+  private activeContextId: string | null = null;
+  private disposed = false;
+
+  private state: ClientSessionState = {
+    screen: "entry",
+    connectionStatus: "idle",
+    playerId: null,
+    nickname: null,
+    roomId: null,
+    roomCode: null,
+    players: [],
+    countdownRemainingMs: null,
+    chatMessages: [],
+    matchId: null,
+    isHost: false,
+    error: null,
+  };
+
+  private countdownTimer: any = null;
+
+  private startCountdownTimer(remainingMs: number): void {
+    this.clearCountdownTimer();
+    const endsAt = Date.now() + remainingMs;
+    this.countdownTimer = setInterval(() => {
+      if (this.disposed) {
+        this.clearCountdownTimer();
+        return;
+      }
+      const remaining = Math.max(0, endsAt - Date.now());
+      this.updateState({ countdownRemainingMs: remaining });
+      if (remaining <= 0) {
+        this.clearCountdownTimer();
+      }
+    }, 250);
+    if (typeof this.countdownTimer?.unref === "function") {
+      this.countdownTimer.unref();
+    }
+  }
+
+  private clearCountdownTimer(): void {
+    if (this.countdownTimer !== null) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
+  }
+
+  constructor(options: ClientSessionControllerOptions) {
+    this.connection = options.connection;
+    this.inputController = options.inputController;
+    this.movementPredictor = options.movementPredictor;
+    this.remoteInterpolator = options.remoteInterpolator;
+    this.matchConsumer = options.matchConsumer;
+    this.onStateChange = options.onStateChange;
+    this.onAuthoritativeMessage = options.onAuthoritativeMessage;
+
+    this.bindConnection(this.connection);
+  }
+
+  /**
+   * Binds single application subscription to the connection adapter.
+   */
+  private bindConnection(conn: BrowserConnection): void {
+    if (this.unsubscribeConnection) {
+      this.unsubscribeConnection();
+      this.unsubscribeConnection = null;
+    }
+
+    this.state.connectionStatus = conn.getStatus();
+
+    this.unsubscribeConnection = conn.subscribe((event) => {
+      if (this.disposed) return;
+
+      if (event.kind === "status") {
+        this.updateState({ connectionStatus: event.status });
+      } else if (event.kind === "message") {
+        this.handleMessage(event.message);
+      } else if (event.kind === "invalid_message") {
+        this.updateState({ error: `Protocol validation error (${event.direction})` });
+      }
+    });
+  }
+
+  /**
+   * Internal message dispatcher filtering by current room/match context.
+   */
+  private handleMessage(message: CommonMessage): void {
+    const raw = message as unknown as {
+      type?: string;
+      matchId?: string;
+      roomId?: string;
+      seq?: number;
+      tick?: number;
+      matchTimeMs?: number;
+      payload?: any;
+    };
+
+    if (raw.type === "request:result") {
+      const payload = raw.payload as { status?: string; code?: string; message?: string; reason?: string; data?: any } | undefined;
+      const isJoinResult = this.pendingJoinRequestId !== null && message.requestId === this.pendingJoinRequestId;
+      if (isJoinResult) this.pendingJoinRequestId = null;
+      if (payload?.status === "accepted" && isJoinResult) {
+        if (payload.data?.playerId) {
+          this.setIdentity(payload.data.playerId, payload.data.nickname ?? this.state.nickname ?? "");
+        }
+        if (payload.data?.roomId) {
+          const isHost = Boolean(payload.data.isHost);
+          const roomCode = typeof payload.data.roomCode === "string" ? payload.data.roomCode : this.state.roomCode;
+          this.updateState({
+            roomId: payload.data.roomId,
+            roomCode,
+            isHost,
+            error: null,
+          });
+          if (this.state.screen === "entry" || this.state.screen === "results") {
+            this.transitionScreen("waiting", { roomId: payload.data.roomId, isHost });
+          }
+        }
+      } else if (payload?.status === "rejected") {
+        this.setError(payload.message ?? payload.reason ?? payload.code ?? "Request rejected");
+      }
+    } else if (raw.type === "system:error") {
+      if (message.requestId === this.pendingJoinRequestId) this.pendingJoinRequestId = null;
+      this.setError(typeof raw.payload?.message === "string" ? raw.payload.message : "Server rejected the request");
+    } else if (raw.type === "room:update") {
+      const payload = raw.payload as {
+        roomId?: string;
+        roomCode?: string;
+        hostPlayerId?: string;
+        phase?: "waiting" | "countdown";
+        countdownEndsAtMs?: number | null;
+        countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
+        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
+          | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
+      } | undefined;
+
+      if (payload) {
+        const roomId = raw.roomId ?? payload.roomId ?? this.state.roomId;
+        // A publication cannot establish membership or revive a departed room.
+        if (!this.state.roomId || roomId !== this.state.roomId) return;
+        const roomCode = payload.roomCode ?? this.state.roomCode;
+        const phase = payload.phase ?? "waiting";
+        const appearances: Array<"walter" | "jesse" | "hank" | "gus" | "mike"> = ["walter", "jesse", "mike", "hank", "gus"];
+        const roster = Array.isArray(payload.players)
+          ? payload.players
+          : Object.entries(payload.players ?? {}).map(([id, player]) => ({ ...player, id }));
+        const players: RoomPlayerSummary[] = roster.map((p, idx) => {
+          const charId = p.characterId ?? "walter_white";
+          let appearance: "walter" | "jesse" | "hank" | "gus" | "mike" = appearances[idx % appearances.length]!;
+          if (charId.includes("jesse")) appearance = "jesse";
+          else if (charId.includes("mike")) appearance = "mike";
+          else if (charId.includes("hank")) appearance = "hank";
+          else if (charId.includes("gus")) appearance = "gus";
+          else if (charId.includes("walter")) appearance = "walter";
+          return {
+            id: p.id,
+            nickname: p.nickname,
+            characterId: charId,
+            appearance,
+            isHost: payload.hostPlayerId !== undefined ? p.id === payload.hostPlayerId : Boolean(p.isHost),
+          };
+        });
+
+        const countdownRemainingMs = typeof payload.countdown?.remainingMs === "number"
+          ? payload.countdown.remainingMs
+          : phase === "countdown" && typeof payload.countdownEndsAtMs === "number" && typeof message.serverTimeMs === "number"
+          ? Math.max(0, payload.countdownEndsAtMs - message.serverTimeMs)
+          : null;
+
+        const isLocalHost = this.state.playerId
+          ? players.some(p => p.id === this.state.playerId && p.isHost)
+          : this.state.isHost;
+
+        this.updateState({
+          roomId,
+          roomCode,
+          players,
+          countdownRemainingMs,
+          isHost: isLocalHost,
+          error: null,
+        });
+
+        if (phase === "countdown" && countdownRemainingMs !== null && countdownRemainingMs > 0) {
+          this.startCountdownTimer(countdownRemainingMs);
+        } else if (phase !== "countdown") {
+          this.clearCountdownTimer();
+        }
+
+        if (phase === "waiting" && (this.state.screen === "entry" || this.state.screen === "countdown" || this.state.screen === "results")) {
+          this.transitionScreen("waiting", { roomId: roomId ?? undefined, isHost: isLocalHost });
+        } else if (phase === "countdown" && (this.state.screen === "waiting" || this.state.screen === "results")) {
+          this.transitionScreen("countdown", { roomId: roomId ?? undefined, isHost: isLocalHost });
+        }
+      }
+    } else if (raw.type === "chat:message") {
+      const payload = raw.payload as {
+        messageId?: string;
+        playerId?: string;
+        nickname?: string;
+        text?: string;
+        timestampMs?: number;
+      } | undefined;
+
+      if (payload?.text && raw.roomId === this.state.roomId) {
+        const item: ChatMessageSummary = {
+          id: payload.messageId ?? `chat_${Date.now()}`,
+          senderPlayerId: payload.playerId ?? "unknown",
+          senderNickname: payload.nickname ?? "Player",
+          text: payload.text,
+          timestampMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : Date.now(),
+        };
+        const nextMessages = [...this.state.chatMessages, item];
+        if (nextMessages.length > 100) {
+          nextMessages.splice(0, nextMessages.length - 100);
+        }
+        this.updateState({ chatMessages: nextMessages });
+      }
+    } else if (raw.type === "game:start" && raw.matchId && typeof raw.seq === "number") {
+      this.matchConsumer?.applyGameStart(
+        raw.matchId,
+        raw.seq,
+        raw.tick ?? 0,
+        raw.matchTimeMs ?? 0,
+        raw.payload,
+      );
+      this.transitionScreen("arena", {
+        matchId: raw.matchId,
+        roomId: raw.roomId !== undefined ? raw.roomId : this.state.roomId ?? undefined,
+      });
+    } else if (raw.type === "game:update" && raw.matchId && typeof raw.seq === "number") {
+      this.matchConsumer?.applyGameUpdate(
+        raw.matchId,
+        raw.seq,
+        raw.tick ?? 0,
+        raw.matchTimeMs ?? 0,
+        raw.payload,
+      );
+    } else if (raw.type === "game:end" && raw.matchId && typeof raw.seq === "number") {
+      this.matchConsumer?.applyGameEnd(
+        raw.matchId,
+        raw.seq,
+        raw.tick ?? 0,
+        raw.matchTimeMs ?? 0,
+        raw.payload,
+      );
+      this.transitionScreen("results", {
+        matchId: this.state.matchId ?? undefined,
+        roomId: this.state.roomId ?? undefined,
+      });
+    }
+
+    // Deliver message to handler if within current context
+    this.onAuthoritativeMessage?.(message);
+  }
+
+  /**
+   * Transitions to a new screen while preserving a healthy WebSocket connection.
+   * Retires the previous input context and clears local prediction/interpolation buffers.
+   */
+  transitionScreen(screen: ScreenId, context?: ScreenContext): void {
+    if (this.disposed) return;
+
+    const oldContextId = this.activeContextId;
+    const newContextId = screen === "arena"
+      ? (context?.matchId ?? "arena")
+      : screen === "waiting" || screen === "countdown"
+        ? (context?.roomId ?? "lobby")
+        : null;
+
+    // 1. Retire old input context if switching context
+    if (oldContextId && oldContextId !== newContextId) {
+      this.inputController?.retireContext(oldContextId);
+    }
+    this.activeContextId = newContextId;
+
+    // 2. Clear movement prediction, interpolation, and match state on screen change
+    if (screen !== "countdown") {
+      this.clearCountdownTimer();
+    }
+    if (screen !== "arena") {
+      this.movementPredictor?.clear();
+      this.remoteInterpolator?.clear();
+      if (screen !== "results" && screen !== "replay") {
+        this.matchConsumer?.clear();
+      }
+    }
+
+    // 3. Update session state
+    this.updateState({
+      screen,
+      roomId: context?.roomId !== undefined ? context.roomId : this.state.roomId,
+      matchId: context?.matchId !== undefined ? context.matchId : this.state.matchId,
+      isHost: context?.isHost !== undefined ? context.isHost : this.state.isHost,
+      error: null,
+    });
+  }
+
+  /**
+   * Replaces the connection adapter (e.g. for manual fresh connection recovery).
+   * Unsubscribes from old connection and blocks stale delivery.
+   */
+  replaceConnection(newConnection: BrowserConnection): void {
+    if (this.disposed) return;
+
+    if (this.unsubscribeConnection) {
+      this.unsubscribeConnection();
+      this.unsubscribeConnection = null;
+    }
+
+    // Clean up old context
+    if (this.activeContextId) {
+      this.inputController?.retireContext(this.activeContextId);
+      this.activeContextId = null;
+    }
+    this.movementPredictor?.clear();
+    this.remoteInterpolator?.clear();
+    this.matchConsumer?.clear();
+
+    this.connection = newConnection;
+    this.bindConnection(newConnection);
+
+    this.updateState({
+      connectionStatus: newConnection.getStatus(),
+      error: null,
+    });
+  }
+
+  /**
+   * Implements the Approved Leave flow from POST_MATCH.md:
+   * - Retires any active movement context and clears prediction/interpolation/match consumer.
+   * - Transitions to screen "entry".
+   * - Preserves the previously set nickname for prefilling in the entry form.
+   * - Clears roomId, matchId, isHost, and error.
+   */
+  leaveMatch(): void {
+    if (this.disposed) return;
+    this.pendingJoinRequestId = null;
+    this.clearCountdownTimer();
+
+    if (this.activeContextId) {
+      this.inputController?.retireContext(this.activeContextId);
+      this.activeContextId = null;
+    }
+
+    this.movementPredictor?.clear();
+    this.remoteInterpolator?.clear();
+    this.matchConsumer?.clear();
+
+    this.updateState({
+      screen: "entry",
+      roomId: null,
+      roomCode: null,
+      matchId: null,
+      isHost: false,
+      players: [],
+      countdownRemainingMs: null,
+      error: null,
+    });
+  }
+
+  /**
+   * Sends player:join for quick play matchmaking.
+   */
+  joinQuickPlay(nickname: string): boolean {
+    return this.joinLobby(nickname, "quick_play");
+  }
+
+  /**
+   * Sends player:join for a shared rematch lobby.
+   */
+  joinRematch(nickname: string): boolean {
+    return this.joinLobby(nickname, "rematch");
+  }
+
+  createLobby(nickname: string): boolean {
+    return this.joinLobby(nickname, "create_lobby");
+  }
+
+  private joinLobby(nickname: string, mode: "quick_play" | "create_lobby" | "code" | "rematch", code?: string): boolean {
+    if (this.disposed || this.pendingJoinRequestId !== null) return false;
+    const trimmed = nickname.trim();
+    if (trimmed.length < 1 || trimmed.length > 16) {
+      this.setError("Nickname must be between 1 and 16 characters");
+      return false;
+    }
+    const requestId = this.requestIdAllocator.next();
+    const message: CommonMessage = {
+      protocolVersion: 1,
+      type: "player:join",
+      requestId,
+      payload: {
+        nickname: trimmed,
+        mode,
+        ...(code !== undefined ? { code } : {}),
+      },
+    };
+    this.pendingJoinRequestId = requestId;
+    const res = this.connection.send(message);
+    if (!res.ok) {
+      this.pendingJoinRequestId = null;
+      this.setError(`Failed to join: ${res.kind}`);
+      return false;
+    }
+    this.updateState({ nickname: trimmed, error: null });
+    return true;
+  }
+
+  /**
+   * Sends player:join with a specific 6-letter room code.
+   */
+  joinByCode(nickname: string, roomCode: string): boolean {
+    const code = roomCode.trim().replace(/[a-z]/g, letter => letter.toUpperCase());
+    if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
+      this.setError("Room code must be six letters, excluding I and O");
+      return false;
+    }
+    return this.joinLobby(nickname, "code", code);
+  }
+
+  /**
+   * Sends chat:send to the current room.
+   */
+  sendChatMessage(text: string): boolean {
+    const trimmed = text.trim();
+    if (trimmed.length < 1 || trimmed.length > 200) {
+      return false;
+    }
+    const roomId = this.state.roomId;
+    if (!roomId) {
+      this.setError("Cannot send chat outside a room");
+      return false;
+    }
+    const requestId = this.requestIdAllocator.next();
+    const message: CommonMessage = {
+      protocolVersion: 1,
+      type: "chat:send",
+      requestId,
+      roomId,
+      payload: {
+        text: trimmed,
+      },
+    };
+    const res = this.connection.send(message);
+    if (!res.ok) {
+      this.setError(`Failed to send chat: ${res.kind}`);
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Leaves current room and transitions to entry.
+   */
+  leaveRoom(): void {
+    if (this.state.roomId) {
+      const requestId = this.requestIdAllocator.next();
+      this.connection.send({
+        protocolVersion: 1,
+        type: "player:leave",
+        requestId,
+        roomId: this.state.roomId,
+        payload: {},
+      });
+    }
+    this.leaveMatch();
+  }
+
+  /**
+   * Implements manual recovery from LOBBIES.md when a connection is dropped or replaced:
+   * - Binds fresh connection.
+   * - Resets room/match state and returns to "entry" screen with prefilled nickname.
+   */
+  manualRecovery(newConnection: BrowserConnection): void {
+    if (this.disposed) return;
+    this.replaceConnection(newConnection);
+    this.leaveMatch();
+  }
+
+  /**
+   * Sets the user's nickname and session player ID.
+   */
+  setIdentity(playerId: string, nickname: string): void {
+    this.updateState({ playerId, nickname });
+  }
+
+  /**
+   * Sets an application error notice.
+   */
+  setError(error: string | null): void {
+    this.updateState({ error });
+  }
+
+  getState(): Readonly<ClientSessionState> {
+    return { ...this.state };
+  }
+
+  getConnection(): BrowserConnection {
+    return this.connection;
+  }
+
+  getMatchConsumer(): AuthoritativeMatchConsumer | undefined {
+    return this.matchConsumer;
+  }
+
+  private updateState(partial: Partial<ClientSessionState>): void {
+    this.state = { ...this.state, ...partial };
+    this.onStateChange?.(this.state);
+  }
+
+  /**
+   * Disposes the controller, unbinds connection subscriptions, and releases resources.
+   */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.clearCountdownTimer();
+
+    if (this.unsubscribeConnection) {
+      this.unsubscribeConnection();
+      this.unsubscribeConnection = null;
+    }
+
+    if (this.activeContextId) {
+      this.inputController?.retireContext(this.activeContextId);
+      this.activeContextId = null;
+    }
+
+    this.movementPredictor?.clear();
+    this.remoteInterpolator?.clear();
+    this.matchConsumer?.clear();
+    this.updateState({ connectionStatus: "disposed" });
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "status": "PASS: lineage, legacy preservation, 21 exact reused cells, 3 changed cells, alpha/boxes/palette/metadata/anchors. This does not prove gait/anatomy.",
+  "preservedFiles": 410,
+  "changed": [
+    [
+      "up",
+      4
+    ],
+    [
+      "right",
+      4
+    ],
+    [
+      "down",
+      4
+    ]
+  ],
+  "reused": 21,
+  "loopMs": 720,
+  "outputs": {
+    "idle.png": "c0d6d0cb059c99a68a357bc89418f5b20a59b2484c53bf97c2878719cfef799f",
+    "walk.png": "e99f27c923b8b5cf55ac48169658d6a04ff43c2c05c15816aaf7fa9665ede444",
+    "sprite.json": "40f7171614d9ef13aab168dc5438fe73069a840c859ebd9cbf722f70ed4f9bec"
+  }
+}

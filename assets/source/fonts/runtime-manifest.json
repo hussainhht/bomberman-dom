@@ -1,0 +1,67 @@
+{
+  "tools": {
+    "fonttools": "4.61.1",
+    "brotli": "1.2.0"
+  },
+  "fonts": [
+    {
+      "path": "public/assets/fonts/noto-sans-400-600.woff2",
+      "source": "assets/source/fonts/noto-sans/NotoSans[wdth,wght].ttf",
+      "bytes": 331720,
+      "sha256": "f6b4d54a9be550ee96f6f1fa0351b2b79ee347892d0f52f4716c26fcc7180314",
+      "version": "Version 2.015",
+      "glyphs": 4515,
+      "unicode_codepoints": 3094,
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 400.0,
+          "default": 400.0,
+          "max": 600.0
+        }
+      ],
+      "preparation": "Pin wdth=100; limit wght to 400..600 (default 400); WOFF2/Brotli encoding. No glyph or layout subsetting; original name/license tables retained."
+    },
+    {
+      "path": "public/assets/fonts/noto-sans-arabic-400-600.woff2",
+      "source": "assets/source/fonts/noto-sans-arabic/NotoSansArabic[wdth,wght].ttf",
+      "bytes": 112540,
+      "sha256": "13a9480b19961e96d4ddd0759b43bee5a4e527b5e70f339606fcaefe50efa086",
+      "version": "Version 2.012",
+      "glyphs": 1711,
+      "unicode_codepoints": 1561,
+      "axes": [
+        {
+          "tag": "wght",
+          "min": 400.0,
+          "default": 400.0,
+          "max": 600.0
+        }
+      ],
+      "preparation": "Pin wdth=100; limit wght to 400..600 (default 400); WOFF2/Brotli encoding. No glyph or layout subsetting; original name/license tables retained."
+    },
+    {
+      "path": "public/assets/fonts/black-ops-one-400.woff2",
+      "source": "assets/source/fonts/black-ops-one/BlackOpsOne-Regular.ttf",
+      "bytes": 56020,
+      "sha256": "2bbfb6c2807fa0eee6fe663d7f225efdad6c906b81e3d1b4ee03b47de14df908",
+      "version": "Version 1.004; ttfautohint (v1.8.4.7-5d5b)",
+      "glyphs": 760,
+      "unicode_codepoints": 693,
+      "axes": [],
+      "preparation": "WOFF2/Brotli encoding only. No glyph or layout subsetting; original name/license tables retained."
+    },
+    {
+      "path": "public/assets/fonts/dseg7-classic-400.woff2",
+      "source": "assets/source/fonts/dseg7-classic/DSEG7Classic-Regular.woff2",
+      "bytes": 5188,
+      "sha256": "8a61b7dbc89367dbc0face2541ed69a2bf0cc05b23d1064f670284ab61044481",
+      "version": "Version 0.46",
+      "glyphs": 72,
+      "unicode_codepoints": 69,
+      "axes": [],
+      "preparation": "Byte-identical copy of official stable v0.46 WOFF2; no conversion or modification (DSEG reserved name retained only on unmodified font)."
+    }
+  ],
+  "total_font_bytes": 505468
+}

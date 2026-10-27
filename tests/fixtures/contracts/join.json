@@ -1,0 +1,19 @@
+{
+  "accepted": [
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_1", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_2", "payload": { "nickname": "بدر" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_3", "optional": true, "payload": { "nickname": "  Hussain  ", "optional": "ignored" } }
+  ],
+  "rejected": [
+    { "protocolVersion": 2, "type": "player:join", "requestId": "req_1", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:joined", "requestId": "req_1", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:join", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_0", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_01", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_9007199254740992", "payload": { "nickname": "Bader" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_1", "payload": {} },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_1", "payload": { "nickname": 1 } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_1", "payload": { "nickname": "" } },
+    { "protocolVersion": 1, "type": "player:join", "requestId": "req_1", "payload": { "nickname": "   \t   " } }
+  ]
+}

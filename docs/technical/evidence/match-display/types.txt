@@ -1,0 +1,4 @@
+
+> bombing-bad@0.1.0 check
+> tsc -p config/tsconfig.client.json && tsc -p config/tsconfig.server.json
+

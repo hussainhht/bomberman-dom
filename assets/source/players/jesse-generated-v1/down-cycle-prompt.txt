@@ -1,0 +1,13 @@
+Use case: stylized-concept
+Generate a precise SIX-frame sprite animation source, NOT a character lineup. Exactly 3 columns and 2 rows, exactly six full-body Jesse Pinkman sprites on genuine transparent alpha. Read the sequence in row-major order.
+Input image is a CHARACTER DESIGN reference only. Match Jesse's charcoal knit beanie, young face, loose red zip hoodie with white undershirt, baggy blue jeans, black sneakers with pale soles, industrial crisp pixel-art shading. Preserve that identity and proportions.
+All SIX figures face screen LOWER-LEFT, in an elevated orthographic 2:1 isometric FRONT-LEFT three-quarter view (logical DOWN). Nose points southwest. Never turn to side/front/back between frames. No pose is mirrored.
+This is a relaxed planted adult walk, not run. Six mechanically DIFFERENT poses:
+TOP LEFT frame 1: NEAR leg is straight and reaches forward/down-left toward camera. FAR leg extends back/up-right. Near boot is prominently foremost. Near arm swings back; far arm forward. Opposed limbs.
+TOP CENTER frame 2: Narrower stance, NEAR leg supports body under hip, near knee slightly bent. FAR heel peels up behind with only toe near ground. Both arms midway.
+TOP RIGHT frame 3: Very NARROW passing stance: NEAR leg extends back, FAR knee and FAR foot pass directly UNDER hips, close together; FAR foot just lifts to swing forward. Arms close to torso. No wide stride.
+BOTTOM LEFT frame 4: Opposite of frame 1: FAR leg reaches FORWARD down-left toward camera, NEAR leg extends BACK up-right. Near boot is now visibly BEHIND the far boot. NEAR arm swings forward and FAR arm back. Show clearly reversed leg occlusion.
+BOTTOM CENTER frame 5: Narrower stance, FAR leg supports weight under hip and bends slightly; NEAR heel lifts behind, toe near ground. Both arms halfway.
+BOTTOM RIGHT frame 6: Very NARROW passing stance: FAR leg extends back, NEAR knee and foot pass directly under hips about to swing forward. Arms near torso. This transitions into frame1.
+Frame1 versus frame4 must have DIFFERENT leading boots and OPPOSITE arm swing. Frames3 and6 must show feet close TOGETHER below pelvis, markedly different from wide contact poses. No two poses alike. Keep head, beanie, face, hoodie torso shape and vertical body scale CONSISTENT.
+Each figure occupies its own equal cell with generous transparent gutters, about 190px tall, crown and invisible ground point registered consistently. No shadows or floor. No words, labels, arrows, grid, decoration, backdrop, watermark, checkerboard or extra people. Crisp clean stepped pixel clusters, limited color ramps, top-left light. Do NOT simply repeat a walking man six times. This is a six-phase animation anatomy sheet.
