@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build and verify complete roster sprite sheets for Bombing Bad.
+"""Legacy procedural placeholder builder, not approved production artwork.
 
 Characters produced according to docs/art/ASSETS.md and docs/art/STYLE_GUIDE.md:
-- Walter White: 'The cook' (from verified v4 candidate)
+- Walter White: exports retired during the artwork rebuild
 - Jesse Pinkman: 'Season 1 edition' (oversized red hoodie, beanie, baggy jeans)
 - Hank Schrader: 'Short-sleeve shirt' (khaki polo, DEA belt, dark slacks)
 - Gus Fring: 'Yellow suit, no jacket' (yellow dress shirt, navy tie, charcoal slacks)
@@ -19,12 +19,10 @@ Specifications:
 
 import os
 import json
-import shutil
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-REVIEW_WALTER = ROOT / "public/assets/review/walter-sample-v4"
 OUT_BASE = ROOT / "public/assets/players"
 
 DIRECTIONS = ["up", "right", "down", "left"]
@@ -56,22 +54,7 @@ def hex_to_rgb(h):
     return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
 
 
-def copy_walter():
-    dest = OUT_BASE / "walter"
-    dest.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(REVIEW_WALTER / "idle.png", dest / "idle.png")
-    shutil.copy2(REVIEW_WALTER / "walk.png", dest / "walk.png")
-    with open(dest / "sprite.json", "w") as f:
-        json.dump(SPRITE_JSON, f, indent=2)
-
-    # Generate 32x32 portrait from down-facing idle (row 2: y=128..192)
-    idle = Image.open(dest / "idle.png")
-    # Face region in row 2: x=8..40, y=134..166
-    face = idle.crop((8, 134, 40, 166))
-    portrait = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    portrait.paste(face, (0, 0))
-    portrait.save(dest / "portrait.png", optimize=True)
-    print("Walter copied & portrait created.")
+# Walter exports were retired on 2026-10-27. Do not restore them during rebuild.
 
 
 class PixelCharacterGenerator:
@@ -354,13 +337,12 @@ ROSTER = {
 
 def main():
     OUT_BASE.mkdir(parents=True, exist_ok=True)
-    copy_walter()
 
     for char_id, palette in ROSTER.items():
         gen = PixelCharacterGenerator(char_id, palette)
         gen.build_sheets()
 
-    print("\nAll 5 characters built in public/assets/players/:")
+    print("\nLegacy non-Walter placeholders built in public/assets/players/:")
     for char_dir in sorted(OUT_BASE.iterdir()):
         if char_dir.is_dir():
             files = [p.name for p in char_dir.iterdir()]

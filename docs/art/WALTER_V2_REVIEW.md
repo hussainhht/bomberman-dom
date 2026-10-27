@@ -1,5 +1,11 @@
 # Walter candidate v2 — opposing walk review
 
+> Historical review: Walter's served sheets were retired on 2026-10-27 at Bader's
+> request. The old preview URLs below are disabled. Recoverable exports are in
+> `assets/source/players/walter-retired-2026-10-27/`; see the
+> [new static sample record](../../assets/source/players/walter-turnaround-v1/SOURCE.md).
+
+
 Prepared **2026-10-15**. Owner: **Bader**. Independent reviewers: **Qasim and
 Hussain**; re-review pending. **Candidate only, no team art acceptance.**
 
@@ -87,9 +93,9 @@ to supply a complete opposing gait; isolated figure edits and two rear-view
 corrections supplied the selected phases. Model/version and seed were not
 exposed. No manual drawing or mirrored asymmetric poses were used.
 
-Runtime exports: [idle](../../public/assets/review/walter-sample-v2/idle.png),
-[walk](../../public/assets/review/walter-sample-v2/walk.png),
-[metadata](../../public/assets/review/walter-sample-v2/sprite.json).
+Runtime exports: [idle](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v2/idle.png),
+[walk](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v2/walk.png),
+[metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v2/sprite.json).
 Under the contract used for this historical candidate: **48 × 64**, **24/56** anchor, **up/right/down/left**, idle **48 × 256**,
 walk **96 × 256**, **120 ms** per walk frame, RGBA/sRGB with genuine transparency.
 The common opaque palette comes from v1. [Export settings/bounds/hashes](../../assets/source/players/walter-sample-v2/export-record.json)

@@ -1,5 +1,11 @@
 # Walter v4 — bounded three-pose candidate
 
+> Historical review: Walter's served sheets were retired on 2026-10-27 at Bader's
+> request. The old preview URLs below are disabled. Recoverable exports are in
+> `assets/source/players/walter-retired-2026-10-27/`; see the
+> [new static sample record](../../assets/source/players/walter-turnaround-v1/SOURCE.md).
+
+
 Prepared **2026-10-16**, branch `feat/arena-display`, current uncommitted arena
 workspace. Owner: Bader. Reviewers: bounded independent re-review, then Qasim /
 Hussain / Bader at the existing sample gate. **Candidate only; visual consistency
@@ -108,7 +114,7 @@ nearest-neighbor sampling, v1 palette and rigid crown/head registration. It does
 not stretch axes, force boot bounds or invent pose pixels. Source normalization
 and placements are explicit in the export record.
 
-[Runtime metadata](../../public/assets/review/walter-sample-v4/sprite.json) retains
+[Runtime metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v4/sprite.json) retains
 48×64 boxes, 24/56 anchor, up/right/down/left rows, 288×256 six-column walk,
 48×256 static idle, **120 ms / 720 ms loop**. [Pixel/lineage checks](../../assets/source/players/walter-sample-v4/export-checks.json)
 verify RGBA/sRGB, binary alpha, palette, transparent margins/no clipping, source/

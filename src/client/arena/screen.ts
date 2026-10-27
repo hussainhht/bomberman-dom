@@ -196,6 +196,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
                   return `player-body walter-review-sprite review-${review()!.version} review-${review()!.pose}`;
                 }
                 const p = entity.value as FixturePlayer;
+                if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                 const isMoving = Boolean(p.moving);
                 return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
               }),

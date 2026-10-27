@@ -5,25 +5,24 @@ supplied UI/art direction, export/animation contract, character selection,
 Los Pollos Hermanos lobby, RV departure, desert RV scenery role, FHD/viewport/scaling,
 typography, and shared art-sourcing/sample workflow;
 Proposed exact wall layouts; Open source-art reference and remaining display details.
-**Implementation status:** A generated shared-reference candidate and one Walter
-idle/walk sample are prepared for review in the opt-in arena preview. The shared
-reference is not accepted; mixed-asset review, production delivery and full
-verification remain pending. Existing Walter v1/v2 samples use the superseded
-two-frame walk contract; [Walter v3](WALTER_V3_REVIEW.md) implements a separate
-six-frame technical candidate with source gait issues and independent review
-still open. See [WALTER_SAMPLE_REVIEW.md](WALTER_SAMPLE_REVIEW.md) and
-[the current contract](#approved-six-frame-walk-revision).
-The separate [Walter v4 three-cell refinement](WALTER_V4_REVIEW.md) preserves all
-earlier evidence and 21 v3 walk cells. Its component checks do not settle the
-remaining head/chest/support-foot findings or establish team acceptance.
+**Implementation status:** Bader requested a Walter rebuild on 2026-10-27:
+remove the current sheets and review static samples from each side before
+animation generation. The [new four-facing candidate and source record](../../assets/source/players/walter-turnaround-v1/SOURCE.md)
+are prepared; acceptance and runtime export remain pending. Walter's old served
+runtime/portrait and v1–v4 review exports are retired into
+`assets/source/players/walter-retired-2026-10-27/`; earlier source/prompt/evidence
+records remain. Old review URLs are disabled and Walter uses the existing colored
+placeholder. This changes asset selection, not the approved animation contract.
+The shared reference remains unaccepted; mixed-asset review, production delivery
+and full verification remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 **Confirmed:** A 2D Breaking Bad-themed game. Find free assets online or generate
 them with AI; manual drawing is not planned. All three teammates prepare artwork.
 Character designs, map settings, lobby setting/departure, and power-up appearances
 below are confirmed.
-Only the candidate reference and Walter sample below have been generated; final
-asset delivery remains pending. Bonus designs
+Candidate reference imagery, earlier Walter samples and the new Walter turnaround
+have been generated; final asset delivery remains pending. Bonus designs
 will be decided later.
 
 Use [STYLE_GUIDE.md](STYLE_GUIDE.md) as the visual reference for **Bombing Bad**:
@@ -161,7 +160,7 @@ Map decoration must preserve clear walls, blocks, escape paths, and hazards.
 ### Approved shared art sourcing and sample review
 
 **Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Candidate v1 and a Walter-only sample exist; see the
+**Implementation status:** Historical candidate v1/Walter samples and the new turnaround exist; see the
 [review package](WALTER_SAMPLE_REVIEW.md). No shared reference has been accepted;
 Qasim/Hussain samples and three-owner review remain pending.
 
@@ -232,7 +231,7 @@ until the team records kickoff and available hours. Use placeholders for coding.
 
 | Required group | Owner | Completion check | Status |
 | --- | --- | --- | --- |
-| Walter White (the cook), Jesse (Season 1), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket) | Bader | All five match the brief; active players are distinguishable; agreed directions/states align at a consistent scale | Walter v1/v2 retained; [v3 six-frame candidate](WALTER_V3_REVIEW.md) prepared with source gait issues/re-review pending; other four characters not started |
+| Walter White (the cook), Jesse (Season 1), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket) | Bader | All five match the brief; active players are distinguishable; agreed directions/states align at a consistent scale | Walter v1–v4 exports retired; four-facing rebuild candidate awaiting review; procedural runtime placeholders exist for the other four. |
 | Super meth lab tiles | Hussain | Floor, walls, and blocks align without gaps and remain distinguishable | Not started |
 | Desert tiles and cooking RV | Hussain | Floor, walls, blocks, and RV fit the agreed layout; decoration and collision behavior are consistent | Not started |
 | Los Pollos Hermanos lobby environment | Hussain | Matching sourced/AI-generated restaurant/gathering scenery; exact dimensions/format record and layout agreed before export; all four avatars, controls, and boarding routes readable | Not started |
@@ -277,10 +276,11 @@ file or sprite sheet; do not mark it ready until checks and source records pass.
 | --- | --- | --- | --- | --- |
 | [Reference candidate v1](../../assets/source/reference/industrial-neopixel-candidate-v1/reference.png) | Bader | 1536 × 1024 PNG reference board | [Prompt/source](../../assets/source/reference/industrial-neopixel-candidate-v1/SOURCE.md), built-in image generation, metadata/seed unavailable | Candidate only; shared acceptance pending |
 | Walter source atlas, original + gait revision | Bader | 941 × 1672 RGBA source images; originals retained | [Provenance, exact prompts, hashes](../../assets/source/players/walter-sample-v1/provenance.json) | Source defects and export preparation recorded; not runtime sheets |
-| [Walter idle/walk/metadata](../../public/assets/review/walter-sample-v1/sprite.json) | Bader | 48 × 256 idle, 96 × 256 walk, 48 × 64 frames, 24/56 anchor, four rows, 120 ms walk | [Export record](../../assets/source/players/walter-sample-v1/export-record.json), [pixel checks](../../assets/source/players/walter-sample-v1/export-checks.json), [review](WALTER_SAMPLE_REVIEW.md) | Prepared candidate; no production approval or portrait |
-| [Walter v2 idle/walk/metadata](../../public/assets/review/walter-sample-v2/sprite.json) | Bader | Historical two-frame walk: 96 × 256 sheet, original boxes/anchors/120-ms timing; static idle preserved, opposing walk poses | [Originals/prompts/provenance](../../assets/source/players/walter-sample-v2/SOURCE.md), [export record](../../assets/source/players/walter-sample-v2/export-record.json), [review/comparisons](WALTER_V2_REVIEW.md) | Preserved comparison candidate; superseded by the six-frame production contract; mixed-asset and team acceptance pending |
-| [Walter v3 idle/walk/metadata](../../public/assets/review/walter-sample-v3/sprite.json) | Bader | 288 × 256 six-frame walk, 48 × 256 static idle, 48 × 64 frames, 24/56 anchor, four rows, 120 ms / 720-ms loop | [Sources/prompts](../../assets/source/players/walter-sample-v3/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v3/export-checks.json), [review/comparisons](WALTER_V3_REVIEW.md) | Technical subset checked; natural-walk polish, independent/team/mixed-asset acceptance pending |
-| [Walter v4 idle/walk/metadata](../../public/assets/review/walter-sample-v4/sprite.json) | Bader | Same six-frame contract; up/right/down frame 4 changed, 21 walk cells and static idle retained byte-for-byte | [Sources/prompts/rejected attempts](../../assets/source/players/walter-sample-v4/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v4/export-checks.json), [native comparisons and component checks](WALTER_V4_REVIEW.md) | Prepared for bounded independent re-review; anatomy/contour/wrap findings and team/mixed-asset acceptance remain open |
+| [Walter four-facing static sample](../../assets/source/players/walter-turnaround-v1/turnaround.png) | Bader | 1536 × 1024 RGBA source; four static isometric views, no animation exports | [Prompts, tool record and source checks](../../assets/source/players/walter-turnaround-v1/SOURCE.md) | Candidate awaiting Bader review; replaces active Walter sample selection on 2026-10-27 |
+| [Walter idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v1/sprite.json) | Bader | 48 × 256 idle, 96 × 256 walk, 48 × 64 frames, 24/56 anchor, four rows, 120 ms walk | [Export record](../../assets/source/players/walter-sample-v1/export-record.json), [pixel checks](../../assets/source/players/walter-sample-v1/export-checks.json), [review](WALTER_SAMPLE_REVIEW.md) | Retired export; historical evidence only, no production approval |
+| [Walter v2 idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v2/sprite.json) | Bader | Historical two-frame walk: 96 × 256 sheet, original boxes/anchors/120-ms timing; static idle preserved, opposing walk poses | [Originals/prompts/provenance](../../assets/source/players/walter-sample-v2/SOURCE.md), [export record](../../assets/source/players/walter-sample-v2/export-record.json), [review/comparisons](WALTER_V2_REVIEW.md) | Retired comparison candidate; superseded by the six-frame production contract; mixed-asset and team acceptance pending |
+| [Walter v3 idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v3/sprite.json) | Bader | 288 × 256 six-frame walk, 48 × 256 static idle, 48 × 64 frames, 24/56 anchor, four rows, 120 ms / 720-ms loop | [Sources/prompts](../../assets/source/players/walter-sample-v3/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v3/export-checks.json), [review/comparisons](WALTER_V3_REVIEW.md) | Technical subset checked; natural-walk polish, independent/team/mixed-asset acceptance pending |
+| [Walter v4 idle/walk/metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v4/sprite.json) | Bader | Same six-frame contract; up/right/down frame 4 changed, 21 walk cells and static idle retained byte-for-byte | [Sources/prompts/rejected attempts](../../assets/source/players/walter-sample-v4/SOURCE.md), [export checks](../../assets/source/players/walter-sample-v4/export-checks.json), [native comparisons and component checks](WALTER_V4_REVIEW.md) | Prepared for bounded independent re-review; anatomy/contour/wrap findings and team/mixed-asset acceptance remain open |
 | `assets/source/hussain/map_samples.png` | Hussain | 1536 × 1024 RGB8 PNG; six lab/desert tile candidates | Built-in image generation; original/prompts/hashes in [source record](../../assets/source/hussain/SOURCE_RECORD.md) | Review sample only; six approved-box RGBA exports remain missing |
 | `public/assets/lobby/los_pollos_sample.png` | Hussain | 1672 × 940 RGB8 PNG; static restaurant/forecourt | Byte-identical original and prompt in [source record](../../assets/source/hussain/SOURCE_RECORD.md) | Labelled lobby sample; browser fit and team acceptance pending |
 | `public/assets/lobby/cooking_rv_sample.png` | Hussain | 1774 × 887 RGBA8 PNG; static open-door RV | Built-in image generation; decoded alpha 0–255; [source record](../../assets/source/hussain/SOURCE_RECORD.md) | Labelled sample; final box/anchors/body-door layers pending |

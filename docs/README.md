@@ -84,6 +84,8 @@ contract into the same context for an unrelated change.
 | Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources |
 | Decision/document change | Checklist row and its subject source | Approver/date/reason/impact, unchanged unrelated decisions, current links/examples |
 
+Walter artwork is being rebuilt: review the [four-facing static sample](../assets/source/players/walter-turnaround-v1/SOURCE.md) before animation production. Old Walter review URLs are retired.
+
 ## Document index
 
 | Group | Document | Purpose |

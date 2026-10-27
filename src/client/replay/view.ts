@@ -181,6 +181,7 @@ export function createReplayArenaView(
             div({
               class: entity.derive(() => {
                 const p = entity.value as FixturePlayer;
+                if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                 const isMoving = Boolean(p.moving);
                 return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
               }),

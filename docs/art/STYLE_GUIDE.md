@@ -285,6 +285,10 @@ Prepare all five confirmed characters: **Walter White (the cook), Jesse (Season
 Do not turn the whole roster into generic hazmat-suit portraits. Use
 [Bader's confirmed appearances](ASSETS.md#characters--bader) for character
 samples and prompts; obtain any missing description from his existing notes.
+Walter's active sheets and v1–v4 previews were retired at Bader's request on
+2026-10-27. Review the [new four-facing static sample](../../assets/source/players/walter-turnaround-v1/SOURCE.md)
+before new animation production; the records below are historical.
+
 A [candidate reference and Walter sample](WALTER_SAMPLE_REVIEW.md) are prepared;
 the separate [Walter v2 gait candidate](WALTER_V2_REVIEW.md) keeps that reference
 identity and remains subject to the same review gate.

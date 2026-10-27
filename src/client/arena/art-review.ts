@@ -1,4 +1,4 @@
-// Development-only artwork preview. These values are not match/replay data.
+// Development-only artwork preview. Retired Walter metadata remains for historical checks.
 import metadata from "../../../assets/source/players/walter-sample-v4/preview-metadata.json" with { type: "json" };
 
 export const ART_DIRECTIONS = ["up", "right", "down", "left"] as const;
@@ -25,16 +25,8 @@ export interface ArtReview {
   facing: ArtDirection;
 }
 
-export function readArtReview(search: string): ArtReview | null {
-  const params = new URLSearchParams(search);
-  const art = params.get("art");
-  if (art !== "walter-v1" && art !== "walter-v2" && art !== "walter-v3" && art !== "walter-v4") return null;
-  const facing = params.get("facing");
-  return {
-    version: art === "walter-v4" ? "v4" : art === "walter-v3" ? "v3" : art === "walter-v2" ? "v2" : "v1",
-    pose: params.get("pose") === "walk" ? "walk" : "idle",
-    facing: ART_DIRECTIONS.find(direction => direction === facing) ?? "down",
-  };
+export function readArtReview(_search: string): ArtReview | null {
+  return null; // Walter candidates are retired while their replacements are reviewed.
 }
 
 export function artFrame(elapsedMs: number, version: ArtVersion): ArtFrame {

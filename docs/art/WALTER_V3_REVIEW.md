@@ -1,5 +1,11 @@
 # Walter v3 — six-frame walk candidate
 
+> Historical review: Walter's served sheets were retired on 2026-10-27 at Bader's
+> request. The old preview URLs below are disabled. Recoverable exports are in
+> `assets/source/players/walter-retired-2026-10-27/`; see the
+> [new static sample record](../../assets/source/players/walter-turnaround-v1/SOURCE.md).
+
+
 Prepared **2026-10-15–16**; verification **2026-10-16**. Owner: **Bader**.
 Independent reviewers: **Qasim and Hussain**. **Candidate only; natural-walk,
 shared-reference and team art acceptance remain open.** No other character was
@@ -88,9 +94,9 @@ seed were not exposed. All selected poses were generated; there is no manual
 drawing, reflected asymmetric character, duplicated old frame or synthesized
 in-between image. Initial/intermediate attempts remain available.
 
-Runtime [walk PNG](../../public/assets/review/walter-sample-v3/walk.png),
-[idle PNG](../../public/assets/review/walter-sample-v3/idle.png) and
-[metadata](../../public/assets/review/walter-sample-v3/sprite.json) use the updated
+Runtime [walk PNG](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v3/walk.png),
+[idle PNG](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v3/idle.png) and
+[metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v3/sprite.json) use the updated
 asset-format version 1 contract: RGBA/sRGB, genuine alpha, four logical rows,
 six walk columns and the existing duration/anchor. The [isolated exporter](../../scripts/art/export-walter-v3.py)
 uses one common scale across all 24 source figures, nearest-neighbor reduction,

@@ -95,7 +95,6 @@ h2 { font-weight: 600; font-size: 22px; line-height: 1.3; margin: 8px 0 12px; }
 .player { width: 48px; height: 64px; }
 .player-shadow { position: absolute; left: 6px; top: 48px; width: 36px; height: 16px; background: #101214b3; border-radius: 50%; }
 .player-body { position: absolute; left: 10px; top: 12px; width: 28px; height: 44px; background: var(--identity-color); border: 3px solid #101214; box-shadow: inset -6px 0 #0003; }
-.walter .player-body::before { content: ""; position: absolute; left: -6px; top: -5px; width: 34px; height: 9px; background: #101214; }
 .jesse .player-body { border-radius: 12px 12px 3px 3px; }
 .ground-anchor { position: absolute; left: 22px; top: 54px; width: 4px; height: 4px; background: var(--cyan); }
 .player-name { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 2px 8px; background: #101214; border-bottom: 2px solid var(--identity-color); font-size: 18px; line-height: 1.5; }
@@ -150,7 +149,6 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .mike { --identity-color: #415a77; }
 
 /* 32x32 character portraits */
-.identity.walter { color: var(--green); background-image: url("/assets/players/walter/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
 .identity.jesse { color: var(--yellow); background-image: url("/assets/players/jesse/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
 .identity.hank { color: var(--muted); background-image: url("/assets/players/hank/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
 .identity.gus { color: var(--yellow); background-image: url("/assets/players/gus/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
@@ -173,8 +171,6 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   display: none !important;
 }
 
-.walter .player-sprite.idle { background-image: url("/assets/players/walter/idle.png"); background-size: 48px 256px; }
-.walter .player-sprite.walk { background-image: url("/assets/players/walter/walk.png"); background-size: 288px 256px; }
 
 .jesse .player-sprite.idle { background-image: url("/assets/players/jesse/idle.png"); background-size: 48px 256px; }
 .jesse .player-sprite.walk { background-image: url("/assets/players/jesse/walk.png"); background-size: 288px 256px; }
@@ -201,14 +197,6 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .walter .walter-review-sprite::before { display: none; }
 .art-review-notice { position: absolute; left: 32px; right: 32px; bottom: 20px; color: var(--muted); font-size: 18px; pointer-events: none; }
 
-.walter-review-sprite.review-v1.review-idle { background-image: url("/assets/review/walter-sample-v1/idle.png"); }
-.walter-review-sprite.review-v1.review-walk { background-image: url("/assets/review/walter-sample-v1/walk.png"); }
-.walter-review-sprite.review-v2.review-idle { background-image: url("/assets/review/walter-sample-v2/idle.png"); }
-.walter-review-sprite.review-v2.review-walk { background-image: url("/assets/review/walter-sample-v2/walk.png"); }
-.walter-review-sprite.review-v3.review-idle { background-image: url("/assets/review/walter-sample-v3/idle.png"); }
-.walter-review-sprite.review-v3.review-walk { background-image: url("/assets/review/walter-sample-v3/walk.png"); }
-.walter-review-sprite.review-v4.review-idle { background-image: url("/assets/review/walter-sample-v4/idle.png"); }
-.walter-review-sprite.review-v4.review-walk { background-image: url("/assets/review/walter-sample-v4/walk.png"); }
 
 /* Optional fixture-only sample: stage units stay constant through font swap.
    Its reserved strip is above the map and outside the keyboard scope. */

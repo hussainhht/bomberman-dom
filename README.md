@@ -79,22 +79,17 @@ previews; Space remains a mock intention. See the [combat component and combined
 **Show match samples** opens supplied remaining-time, winner/draw and final-life
 examples. **Next time** reaches zero and waits; result buttons select independent
 final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
-An opt-in [Walter/reference review](docs/art/WALTER_SAMPLE_REVIEW.md) is available
-at **http://127.0.0.1:5173/?art=walter-v1&pose=walk&facing=down**. It animates
-one candidate sprite in place; it is not approved final artwork or gameplay.
-Compare the separate [Walter v2 gait candidate](docs/art/WALTER_V2_REVIEW.md)
-at **http://127.0.0.1:5173/?art=walter-v2&pose=walk&facing=down**; v1 remains available.
-The [six-frame Walter v3 candidate](docs/art/WALTER_V3_REVIEW.md) is at
-**http://127.0.0.1:5173/?art=walter-v3&pose=walk&facing=down**. It preserves both
-older previews; source gait polish and team review remain pending.
-The bounded [Walter v4 pose candidate](docs/art/WALTER_V4_REVIEW.md) is at
-**http://127.0.0.1:5173/?art=walter-v4&pose=walk&facing=down**; it changes only
-three frame-4 cells and retains unresolved visual findings for independent review.
-The approved fonts are now used by this fixture. Add **`typography=sample`** to
-any preview URL to show two fixed development timer samples, for example
-**http://127.0.0.1:5196/?art=walter-v4&pose=walk&facing=down&typography=sample**
-when using the combined-review server. These are static typography examples,
-not a match clock. See [combined font/art checks](docs/technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16).
+Walter's old runtime and v1–v4 review sheets were removed from active use at
+Bader's request on 2026-10-27. Review the new
+[four-facing Walter sample](assets/source/players/walter-turnaround-v1/turnaround.png)
+and its [source/prompt record](assets/source/players/walter-turnaround-v1/SOURCE.md)
+before animation production. Walter uses the colored placeholder in live,
+fixture and replay views. Recoverable old exports remain under
+`assets/source/players/walter-retired-2026-10-27/`; old Walter review URLs are disabled.
+
+The approved fonts are used by the fixture. Add **`typography=sample`** to
+**http://127.0.0.1:5173/?fixture=arena&typography=sample** for static development
+timer samples. See [font integration checks](docs/technical/FONT_INTEGRATION.md).
 
 Source edits reload through Vite; replaced app instances
 are disposed before remounting. Vite proxies `/ws` to the Node backend on port

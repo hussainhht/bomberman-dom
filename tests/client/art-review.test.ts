@@ -5,14 +5,11 @@ import { createApp } from "Rel3c";
 import { ART_DIRECTIONS, artBackground, artBackgroundSize, artFrame, artMetadata, readArtReview } from "../../src/client/arena/art-review.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
 
-test("art preview is opt-in, bounded and independent of keyboard commands", () => {
+test("retired Walter previews cannot be selected by a URL", () => {
   assert.equal(readArtReview(""), null);
   assert.equal(readArtReview("?art=unknown&pose=walk"), null);
-  assert.deepEqual(readArtReview("?art=walter-v1"), { version: "v1", pose: "idle", facing: "down" });
-  assert.deepEqual(readArtReview("?art=walter-v1&pose=invalid&facing=invalid"), { version: "v1", pose: "idle", facing: "down" });
-  assert.equal(readArtReview("?art=walter-v2/../bad"), null);
-  for (const version of ["v1", "v2", "v3", "v4"] as const) for (const facing of ART_DIRECTIONS) {
-    assert.deepEqual(readArtReview(`?art=walter-${version}&pose=walk&facing=${facing}`), { version, pose: "walk", facing });
+  for (const version of ["v1", "v2", "v3", "v4"] as const) {
+    assert.equal(readArtReview(`?art=walter-${version}&pose=walk&facing=down`), null);
   }
 });
 
@@ -83,7 +80,7 @@ test("legacy actions reject six-frame-only columns atomically", () => {
 });
 
 for (const version of ["v1", "v2", "v3", "v4"] as const) test(`${version} review PNGs and metadata use the approved sheet sizes, format, anchor and row order`, () => {
-  const base = new URL(`../../public/assets/review/walter-sample-${version}/`, import.meta.url);
+  const base = new URL(`../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-${version}/`, import.meta.url);
   const metadata = JSON.parse(readFileSync(new URL("sprite.json", base), "utf8"));
   assert.deepEqual(metadata.anchorPx, { x: 24, y: 56 });
   assert.deepEqual(metadata.directionRows, [...ART_DIRECTIONS]);
@@ -104,7 +101,7 @@ for (const version of ["v1", "v2", "v3", "v4"] as const) test(`${version} review
 });
 
 test("v2 preserves static idle and metadata while keeping its walk asset separate", () => {
-  const base = new URL("../../public/assets/review/", import.meta.url);
+  const base = new URL("../../assets/source/players/walter-retired-2026-10-27/review/", import.meta.url);
   for (const file of ["idle.png", "sprite.json"]) {
     assert.deepEqual(readFileSync(new URL(`walter-sample-v1/${file}`, base)), readFileSync(new URL(`walter-sample-v2/${file}`, base)));
   }
@@ -114,6 +111,6 @@ test("v2 preserves static idle and metadata while keeping its walk asset separat
 });
 
 for (const version of ["v3", "v4"] as const) test(`${version} preserves the recorded static idle pixels`, () => {
-  const base = new URL("../../public/assets/review/", import.meta.url);
+  const base = new URL("../../assets/source/players/walter-retired-2026-10-27/review/", import.meta.url);
   assert.deepEqual(readFileSync(new URL(`walter-sample-${version}/idle.png`, base)), readFileSync(new URL("walter-sample-v1/idle.png", base)));
 });

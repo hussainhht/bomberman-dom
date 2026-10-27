@@ -1,5 +1,11 @@
 # Reference candidate v1 and Walter sample — team review
 
+> Historical review: Walter's served sheets were retired on 2026-10-27 at Bader's
+> request. The old preview URLs below are disabled. Recoverable exports are in
+> `assets/source/players/walter-retired-2026-10-27/`; see the
+> [new static sample record](../../assets/source/players/walter-turnaround-v1/SOURCE.md).
+
+
 Prepared **2026-10-15**. Owner: **Bader**. Reviewers: **Qasim and Hussain**.
 **Status: candidate, not accepted shared reference or final production art.**
 
@@ -34,9 +40,9 @@ of the approved cook appearance, not a generic outfit for the other characters.
 - [Tool/source provenance and hashes](../../assets/source/players/walter-sample-v1/provenance.json).
   Built-in image-generation tool; model/version and seed were not exposed. No
   external downloaded artwork or asset pack was used; no CC0 claim is made.
-- [Idle PNG](../../public/assets/review/walter-sample-v1/idle.png),
-  [walk PNG](../../public/assets/review/walter-sample-v1/walk.png), and
-  [approved-format metadata](../../public/assets/review/walter-sample-v1/sprite.json).
+- [Idle PNG](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v1/idle.png),
+  [walk PNG](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v1/walk.png), and
+  [approved-format metadata](../../assets/source/players/walter-retired-2026-10-27/review/walter-sample-v1/sprite.json).
 
 Original generated outputs and exact prompts are preserved under `assets/source/`.
 Prepared runtime candidates live under `public/assets/review/`, clearly separate
