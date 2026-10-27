@@ -207,10 +207,11 @@ and [automatic key repeat](https://developer.mozilla.org/en-US/docs/Web/API/Keyb
 ## 5. Approved bombs, lives, upgrades, and outcomes
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; verification pending.
+**Implementation status:** Experimental authoritative rules exist; full integration
+and gameplay qualification remain pending.
 This adopts the recommendation prepared on
 2026-10-09 for the section 2 gameplay decisions in OPEN_DECISIONS.md.
-No gameplay code or playtest exists. The numbers below are approved initial
+The numbers below are approved initial
 settings; balance and escape safety still require testing. This approval covers
 the rules and processing order below; movement is approved separately in section
 4. Exact map wall layouts, message schemas, and network rates remain pending;
@@ -291,6 +292,9 @@ and keeps movement continuous.
 - A living, unprotected player touching flames takes one hit, loses exactly one
   life, and receives protection until `hitTimeMs + 1500`. Damage includes crossing
   already-active flames during movement, not only ending the step inside them.
+- Flames damage every exposed player, including the player who dropped the bomb.
+  Bomb ownership and the placement exit allowance grant no damage immunity;
+  normal timed protection still applies.
 - Protection prevents flame damage; it does not let players cross walls, blocks,
   or bombs. Show blinking/a clear marker; protected players can move, place bombs,
   and collect available upgrades under the normal rules.
@@ -301,6 +305,14 @@ and keeps movement continuous.
   Elimination disables movement, bomb placement, and pickups. Retain identity
   and final stats for results/replay. Do not drop upgrades on death; that is
   deferred bonus scope.
+
+**Clarification approved by Bader on 2026-10-17:** Bombs can damage their dropper
+as well as other players. **Reason:** Every exposed player faces the same blast
+hazard. **Impact:** The existing owner-independent server damage loop follows
+this rule. Focused regression coverage is in
+[match.test.ts](../../tests/game/match.test.ts): a placed bomb hits four exposed
+players including its dropper, respects post-hit protection, and draws when all
+four lose their final life. Browser/multiplayer and replay checks remain pending.
 
 ### Upgrade spawning and effects
 
@@ -430,7 +442,8 @@ emergency backlog cap is separately Approved in
 Separating fixed simulation steps from rendering supports repeatable behavior:
 [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/).
 
-Planned acceptance checks for the approved rules; none has run yet:
+Remaining acceptance checks for the approved rules, beyond the focused damage
+coverage above:
 
 - Every agreed map/corner permits escaping an initial bomb using the base speed
   and real collision body; check other players and placer-exit behavior.
