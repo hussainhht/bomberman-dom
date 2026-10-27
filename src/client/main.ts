@@ -21,6 +21,7 @@ import { isChatResult } from "../shared/protocol/chat.js";
 import "./styles.css";
 
 export const app = createApp(createNicknameScreen(sendJoin, {
+  development: import.meta.env.DEV,
   createLobby: sendCreateLobby, joinByCode: sendJoinByCode, leave: disconnect, connect,
   serverTimeMs: getServerTimeMs,
   setMap: sendMapChoice, setVisibility: sendVisibility,

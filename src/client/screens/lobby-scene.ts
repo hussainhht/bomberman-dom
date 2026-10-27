@@ -65,8 +65,10 @@ export function createLobbyScene<S extends SceneState, D extends Definitions<S>>
   context.onDispose(() => { unregister?.(); controller.dispose(); });
   const presentation = (state: Readonly<SceneState>) => departurePresentation(state.room!, state.sceneTimeMs);
   return element("section", { class: "lobby-scene-panel", "aria-label": "Los Pollos Hermanos lobby" },
-    element("h3", "Los Pollos Hermanos"),
-    element("p", { class: "scene-sample-label" }, "Environment sample · character and RV layers awaiting team integration"),
+    element("div", { class: "scene-heading" },
+      element("h3", "Los Pollos Hermanos"),
+      element("span", { class: "scene-sample-label" }, "Art & character preview"),
+    ),
     element("div", { id: "lobby-scene", class: "lobby-scene", tabindex: 0,
       role: "group", "aria-label": "Lobby walking area", ...keyboardScope(controller),
       "data-stage": context.derive(state => presentation(state as SceneState).stage) },
@@ -112,7 +114,7 @@ export function createLobbyScene<S extends SceneState, D extends Definitions<S>>
       deadline => deadline, clock => {
         // Scene sampling never changes room phase or starts the arena.
         const stop = createSceneClock({
-          requestFrame: callback => requestAnimationFrame(callback), cancelFrame: cancelAnimationFrame,
+          requestFrame: callback => requestAnimationFrame(callback), cancelFrame: id => cancelAnimationFrame(id),
           schedule: callback => clock.schedule("normal", callback),
           serverTimeMs: effects.serverTimeMs, publish: time => {
             if (departurePresentation(clock.state.room!, time).stage !== "gathering") controller.reset();

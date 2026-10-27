@@ -25,7 +25,7 @@ Pollos/RV scene with provisional server-owned walking and labelled AI art sample
 The shipped match remains movement-only: bombs/lives/outcomes await Qasim's
 engine, while Bader owns final arena/results/replay integration. See the
 [networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
-[implementation report](HUSSAIN_IMPLEMENTATION_REPORT.md) for exact status/checks.
+[UI checks](docs/technical/UI_CHECKS.md) for status, check evidence and limits.
 
 TypeScript with strict checking is now the Approved language for application
 code, shared contracts, and tests. Existing source and startup have been migrated;
@@ -67,6 +67,11 @@ before remounting. Vite proxies `/ws` to the Node backend on port 3000. The
 backend exposes `GET /health`. Stop both processes with Ctrl+C. The dispatcher
 handles lobby admission/walking, host controls, chat, movement, rematch and Leave;
 full gameplay requests still need Qasim's engine.
+
+The development UI includes a fitted entry/lobby layout, visible room controls,
+chat and a movement preview with collapsible diagnostics. Refresh the page after
+updating an already-open session. See [UI checks](docs/technical/UI_CHECKS.md)
+for browser sizes, interaction evidence and remaining limits.
 
 ```sh
 npm run check

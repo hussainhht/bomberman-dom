@@ -8,12 +8,16 @@ import { parseCommonMessage, type CommonMessage } from "../../src/shared/protoco
 interface Locator {
   fill(value: string): Promise<void>; click(): Promise<void>; textContent(): Promise<string | null>;
   inputValue(): Promise<string>; isDisabled(): Promise<boolean>; count(): Promise<number>;
+  waitFor(options?: { timeout: number }): Promise<void>;
 }
 interface Page {
   goto(url: string): Promise<unknown>;
   locator(selector: string): Locator;
   getByRole(role: string, options: { name: string; exact?: boolean }): Locator;
   on(event: "websocket", callback: (socket: { on(event: "framereceived" | "framesent", callback: (event: { payload: string | Buffer }) => void): void }) => void): void;
+  on(event: "pageerror", callback: (error: Error) => void): void;
+  evaluate<T>(read: () => T): Promise<T>;
+  setViewportSize(size: { width: number; height: number }): Promise<void>;
   screenshot(options: { path: string; fullPage: boolean }): Promise<unknown>;
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void> };
   reload(): Promise<unknown>;
@@ -23,9 +27,19 @@ interface Browser {
   close(): Promise<void>; version(): string;
 }
 interface Automation { chromium: { launch(options?: { channel: string }): Promise<Browser> }; firefox: { launch(): Promise<Browser> } }
+// This runner is checked as a Node program; only evaluate callbacks execute in
+// a browser. Describe the small DOM surface they read without enabling DOM
+// globals throughout the server's TypeScript project.
+interface LayoutWindow {
+  innerHeight: number; innerWidth: number;
+  document: {
+    querySelector(selector: string): { getBoundingClientRect(): { top: number; bottom: number } } | null;
+    documentElement: { scrollWidth: number };
+  };
+}
 
-async function until<T>(read: () => T | undefined, label: string): Promise<T> {
-  const deadline = performance.now() + 8000;
+async function until<T>(read: () => T | undefined, label: string, timeoutMs = 8000): Promise<T> {
+  const deadline = performance.now() + timeoutMs;
   while (performance.now() < deadline) {
     const result = read(); if (result !== undefined) return result;
     await new Promise(resolve => setTimeout(resolve, 20));
@@ -43,10 +57,12 @@ const contexts: { close(): Promise<void> }[] = [];
 const origin = process.env.BROWSER_TEST_ORIGIN ?? "http://127.0.0.1:3000/";
 type Client = { page: Page; received: CommonMessage[]; sent: CommonMessage[] };
 const clients: Client[] = [];
+const browserErrors: string[] = [];
 try {
   for (let i = 0; i < 5; i++) {
     const context = await browser.newContext(); contexts.push(context);
     const page = await context.newPage();
+    page.on("pageerror", error => browserErrors.push(error.message));
     const received: CommonMessage[] = []; const sent: CommonMessage[] = [];
     page.on("websocket", socket => {
       for (const [event, messages] of [["framereceived", received], ["framesent", sent]] as const)
@@ -57,15 +73,43 @@ try {
     await until(() => received.find(m => m.type === "player:connected"), "connection assignment");
     await page.locator("#nickname").fill(`Browser ${i + 1}`);
   }
+  let isolatedCode: string | null = null;
   const join = async (index: number) => {
     const client = clients[index]!;
-    await client.page.getByRole("button", { name: "Quick play", exact: true }).click();
+    // Keep acceptance clients out of rooms already open in a developer's browser.
+    if (index === 0 || index === 4)
+      await client.page.getByRole("button", { name: "Create lobby", exact: true }).click();
+    else {
+      assert.ok(isolatedCode);
+      await client.page.locator("#room-code").fill(isolatedCode);
+      await client.page.getByRole("button", { name: "Join by code", exact: true }).click();
+    }
     await until(() => client.received.find(m => m.type === "player:joined"), "admission");
+    if (index === 0) {
+      await client.page.locator("#lobby-code").waitFor();
+      isolatedCode = await client.page.locator("#lobby-code").textContent();
+    }
   };
   // Do slower input/chat checks with two players, before the fourth admission
   // starts the ten-second countdown. Browser creation itself consumes no seats.
   await join(0); await join(1);
   const first = clients[0]!; const fifth = clients[4]!;
+  // Fit the entire composition, including an unobstructed chat composer, at
+  // common desktop sizes and the approved minimum game-container size.
+  for (const size of [{ width: 1920, height: 1080 }, { width: 1366, height: 650 }, { width: 1064, height: 616 }]) {
+    await first.page.setViewportSize(size);
+    const layout = await first.page.evaluate(() => {
+      const { document, innerHeight, innerWidth } = globalThis as unknown as LayoutWindow;
+      const stage = document.querySelector(".nickname-screen")!.getBoundingClientRect();
+      const log = document.querySelector("#chat-messages")!.getBoundingClientRect();
+      const composer = document.querySelector("#chat-form")!.getBoundingClientRect();
+      return { fits: stage.top >= 0 && stage.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth,
+        chatSeparated: log.bottom <= composer.top + 1 };
+    });
+    assert.equal(layout.fits, true);
+    assert.equal(layout.chatSeparated, true);
+  }
+  await first.page.setViewportSize({ width: 1440, height: 900 });
   const room = first.received.find(m => m.type === "player:joined")!.roomId;
   const code = (await first.page.locator("#lobby-code").textContent())!;
   assert.match(code, /^[A-HJ-NP-Z]{6}$/);
@@ -106,7 +150,13 @@ try {
   assert.equal(await fifth.page.locator("#room-code").inputValue(), code);
   await mkdir("test-results", { recursive: true });
   await first.page.screenshot({ path: `test-results/lobby-${choice}.png`, fullPage: true });
-  console.log(JSON.stringify({ browser: choice, version: browser.version(), clients: 5, connection: "real same-machine HTTP/WebSocket", checks: 8, passed: 8, failed: 0 }));
+  await first.page.locator("#match-board").waitFor({ timeout: 20000 });
+  assert.equal(await first.page.locator(".match-player").count(), 4);
+  await first.page.screenshot({ path: `test-results/movement-${choice}.png`, fullPage: true });
+  // In particular, the final-three-second sampler must cancel cleanly as all
+  // four scene scopes are retired. Native rAF cancellation needs a Window call.
+  assert.deepEqual(browserErrors, []);
+  console.log(JSON.stringify({ browser: choice, version: browser.version(), clients: 5, connection: "real same-machine HTTP/WebSocket", checks: 12, passed: 12, failed: 0 }));
 } finally {
   await Promise.all(contexts.map(context => context.close()));
   await browser.close();

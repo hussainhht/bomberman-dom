@@ -255,6 +255,7 @@ const failures: Record<JoinSendFailure, string> = {
 };
 
 type EntryEffects = {
+  development?: boolean;
   createLobby: (nickname: string) => JoinSendResult;
   joinByCode: (nickname: string, code: string) => JoinSendResult;
   leave: () => void;
@@ -298,10 +299,21 @@ export function createNicknameScreen(
     },
     schema,
     view: (context) =>
+      element("div", { class: "game-viewport" },
+      element("div", { class: "game-frame" },
       element(
         "main",
-        { class: { "nickname-screen": true, "has-room": context.derive(state => state.room !== null) } },
-        element("h1", "Bombing Bad"),
+        { class: { "nickname-screen": true, "has-room": context.derive(state => state.room !== null), "has-match": context.derive(state => state.match !== null) } },
+        element("header", { class: "app-header" },
+          element("div", { class: "brand" },
+            element("span", { class: "brand-element", "aria-hidden": true }, element("small", "56"), "Ba"),
+            element("div", element("h1", "Bombing Bad"), element("p", "A dangerous little multiplayer game.")),
+          ),
+          element("div", { class: "header-meta" },
+            element("span", { class: "player-limit" }, "2–4 players"),
+            effects?.development ? element("span", { class: "build-badge" }, "Dev build") : null,
+          ),
+        ),
         context.when(
           context.derive((state) => state.room === null),
           (entry) => {
@@ -323,10 +335,24 @@ export function createNicknameScreen(
             };
             return element(
               "div",
-              { class: "nickname-form" },
+              { class: "entry-layout" },
+              element("section", { class: "entry-hero", "aria-label": "Welcome to Bombing Bad" },
+                element("img", { class: "entry-art", src: "/assets/lobby/los_pollos_sample.png", alt: "Pixel art of Los Pollos Hermanos in the New Mexico desert", draggable: false }),
+                element("div", { class: "hero-copy" },
+                  p({ class: "eyebrow" }, "NEW MEXICO. NEW RIVALS."),
+                  element("h2", "Good chemistry.", element("br"), element("span", "Bad intentions.")),
+                  p({ class: "hero-description" }, "Get your crew together. Meet at Los Pollos. Leave the competition behind."),
+                  element("div", { class: "hero-tags" }, element("span", "2–4 players"), element("span", "One shared lobby"), element("span", "Plenty of trouble")),
+                ),
+                element("span", { class: "art-sample-tag" }, "Art preview"),
+              ),
+              element("section", { class: "entry-card", "aria-labelledby": "entry-heading" },
+              p({ class: "eyebrow" }, "ASSEMBLE YOUR CREW"),
+              element("h2", { id: "entry-heading" }, "Let's get cooking."),
+              p({ class: "entry-description" }, "Pick a name. Find a lobby. Make an entrance."),
               form(
                 {
-                  class: "nickname-form",
+                  class: "nickname-form join-form",
                   on: {
                     submit: (event) => {
                       event.preventDefault();
@@ -340,23 +366,26 @@ export function createNicknameScreen(
                   name: "nickname",
                   type: "text",
                   autocomplete: "nickname",
+                  placeholder: "e.g. Heisenberg",
                   dir: "auto",
                   value: entry.bind.nicknameDraft,
                   "aria-describedby": "nickname-feedback",
                   onText: (value) => entry.actions.editNickname(value.value),
                 }),
-                button({ type: "submit" }, "Quick play"),
+                p({ class: "field-help" }, "Your name is visible to everyone in the room."),
+                button({ type: "submit", class: "primary-button" }, "Quick play"),
                 effects
                   ? button(
-                      { type: "button", onClick: () => submit("private") },
+                      { type: "button", class: "secondary-button", onClick: () => submit("private") },
                       "Create lobby",
                     )
                   : null,
               ),
+              effects ? element("div", { class: "entry-divider" }, element("span", "Have an invite?")) : null,
               effects
                 ? form(
                     {
-                      class: "nickname-form",
+                      class: "nickname-form code-form",
                       on: {
                         submit: (event) => {
                           event.preventDefault();
@@ -372,15 +401,20 @@ export function createNicknameScreen(
                       autocomplete: "off",
                       autocapitalize: "characters",
                       spellcheck: false,
+                      placeholder: "ABCDEF",
+                      maxlength: 6,
+                      dir: "ltr",
                       value: entry.bind.codeDraft,
                       "aria-describedby": "nickname-feedback",
                       onText: (value) => entry.actions.editCode(value.value),
                     }),
-                    button({ type: "submit" }, "Join by code"),
+                    button({ type: "submit", class: "secondary-button" }, "Join by code"),
                   )
                 : null,
               effects
-                ? button(
+                ? element("div", { class: "connection-options" },
+                  p("Connection trouble? Start a fresh connection."),
+                  button(
                     {
                       type: "button",
                       onClick: () => {
@@ -391,8 +425,9 @@ export function createNicknameScreen(
                       },
                     },
                     "Connect",
-                  )
+                  ))
                 : null,
+              ),
             );
           },
           (lobby) => {
@@ -460,15 +495,11 @@ export function createNicknameScreen(
             return element(
               "section",
               { class: "waiting-lobby", "aria-label": "Waiting lobby", tabindex: -1 },
-              element("h2", "Waiting for players"),
-              lobby.when(lobby.derive(state => state.roomAvailable && (state.room!.phase === "waiting" || state.room!.phase === "countdown")), scene =>
-                createLobbyScene(scene, {
-                  serverTimeMs: () => effects?.serverTimeMs?.() ?? null,
-                  publishTime: time => scene.actions.showSceneTime(time),
-                  clearInput: () => effects?.clearGameplayInput?.(),
-                  ...(effects?.sendLobbyMovement ? { sendMovement: effects.sendLobbyMovement } : {}),
-                  ...(effects?.registerGameplayInput ? { registerInput: effects.registerGameplayInput } : {}),
-                })),
+              element("div", { class: "lobby-toolbar" },
+                element("div", { class: "lobby-heading" },
+                  p({ class: "eyebrow" }, "THE GATHERING POINT"),
+                  element("h2", lobby.derive(state => !state.roomAvailable ? "Session unavailable" : state.room!.phase === "playing" ? "In the field" : state.room!.phase === "finished" ? "End of the road" : "Waiting for players")),
+                ),
               element(
                 "div",
                 { class: "lobby-code-panel" },
@@ -486,6 +517,38 @@ export function createNicknameScreen(
                   ),
                 ),
               ),
+              ),
+              element("div", { class: "lobby-stage" },
+              lobby.when(lobby.derive(state => state.roomAvailable && (state.room!.phase === "waiting" || state.room!.phase === "countdown")), scene =>
+                createLobbyScene(scene, {
+                  serverTimeMs: () => effects?.serverTimeMs?.() ?? null,
+                  publishTime: time => scene.actions.showSceneTime(time),
+                  clearInput: () => effects?.clearGameplayInput?.(),
+                  ...(effects?.sendLobbyMovement ? { sendMovement: effects.sendLobbyMovement } : {}),
+                  ...(effects?.registerGameplayInput ? { registerInput: effects.registerGameplayInput } : {}),
+                })),
+              // The movement panel exists only while a match does; its scope owns the
+              // input controller and refresh timer, and never owns the socket.
+              effects?.sendMovement
+                ? lobby.when(
+                    lobby.derive((state) => state.match !== null),
+                    (arena) =>
+                      createMovementPanel(arena, {
+                        sendMovement: effects.sendMovement!,
+                        ...(effects.registerGameplayInput ? { registerGameplayInput: effects.registerGameplayInput } : {}),
+                      }),
+                  )
+                : null,
+                lobby.when(lobby.derive(state => !state.roomAvailable || state.room!.phase === "finished" || (state.room!.phase === "playing" && state.match === null)), () =>
+                  element("div", { class: "session-notice" },
+                    p({ class: "eyebrow" }, "SESSION UPDATE"),
+                    element("h3", lobby.derive(state => !state.roomAvailable ? "This session is no longer available." : state.room!.phase === "finished" ? "This match has ended." : "Preparing the arena…")),
+                    p(lobby.derive(state => !state.roomAvailable ? "Your nickname and room code are kept. Return to join, and use Connect if the connection has closed." : state.room!.phase === "finished" ? "Leave this lobby to start a fresh session." : "Waiting for the match to arrive from the server.")),
+                  )),
+              ),
+              element("section", { class: "lobby-sidebar", "aria-label": "Players, settings and chat" },
+                element("section", { class: "crew-panel", "aria-label": "Players in this lobby" },
+                  element("div", { class: "panel-heading" },
               p(
                 { id: "lobby-count" },
                 lobby.derive(
@@ -493,6 +556,15 @@ export function createNicknameScreen(
                     `Players ${state.room!.players.length} / ${MAX_PLAYERS}`,
                 ),
               ),
+              p(
+                { id: "lobby-visibility" },
+                lobby.derive((state) =>
+                  state.room!.visibility === "private"
+                    ? "Private lobby"
+                    : "Public lobby",
+                ),
+              ),
+                  ),
               // Membership and Host come only from the server's room:update; the
               // roster is keyed by internal player ID and shows nicknames as text.
               element(
@@ -505,9 +577,10 @@ export function createNicknameScreen(
                     element(
                       "li",
                       { class: "lobby-player" },
+                      element("span", { class: "crew-avatar", "aria-hidden": true }, row.derive(() => row.value.nickname.slice(0, 1).toUpperCase())),
                       element(
                         "span",
-                        { class: "lobby-nickname", dir: "auto" },
+                        { class: "lobby-nickname", dir: "auto", title: row.item.nickname },
                         row.item.nickname,
                       ),
                       row.when(
@@ -524,75 +597,10 @@ export function createNicknameScreen(
                   ),
                   (seat) => seat,
                   () =>
-                    element("li", { class: "lobby-open-seat" }, "Waiting..."),
+                    element("li", { class: "lobby-open-seat" }, element("span", { class: "open-seat-icon", "aria-hidden": true }, "+"), "Open spot"),
                 ),
               ),
-              p(
-                { id: "lobby-phase" },
-                lobby.derive((state) => {
-                  const room = state.room!;
-                  if (room.phase === "playing")
-                    return "Admission closed. Match in progress.";
-                  if (room.phase === "finished")
-                    return "Match finished. Admission closed.";
-                  if (room.phase === "countdown") {
-                    const seconds = state.countdownSeconds;
-                    if (seconds === null) return "Synchronizing clock...";
-                    return seconds > 0
-                      ? `Game starts in ${seconds}`
-                      : "Starting...";
-                  }
-                  return room.players.length < 2
-                    ? "Waiting for another player."
-                    : "Waiting for more players.";
-                }),
-              ),
-              // One display ticker per active countdown deadline. The keyed scope
-              // stops it on cancellation, a replaced deadline, the phase change to
-              // playing, leaving the page, and disposal, so ticks never overlap.
-              lobby.keyed(
-                lobby.derive((state) =>
-                  state.roomAvailable && state.room!.phase === "countdown" &&
-                  state.room!.deadlineMs !== null
-                    ? [state.room!.deadlineMs]
-                    : [],
                 ),
-                (deadlineMs) => deadlineMs,
-                (countdown) => {
-                  const ticker = createCountdownTicker({
-                    deadlineMs: countdown.value,
-                    serverTimeMs: () => effects?.serverTimeMs?.() ?? null,
-                    publish: (seconds) =>
-                      countdown.actions.showCountdown(seconds),
-                  });
-                  // Show the first value without waiting a full refresh interval.
-                  const cancelFirst = countdown.schedule("normal", ticker.tick);
-                  countdown.onDispose(() => {
-                    cancelFirst();
-                    ticker.stop();
-                  });
-                },
-              ),
-              // The movement panel exists only while a match does; its scope owns the
-              // input controller and refresh timer, and never owns the socket.
-              effects?.sendMovement
-                ? lobby.when(
-                    lobby.derive((state) => state.match !== null),
-                    (arena) =>
-                      createMovementPanel(arena, {
-                        sendMovement: effects.sendMovement!,
-                        ...(effects.registerGameplayInput ? { registerGameplayInput: effects.registerGameplayInput } : {}),
-                      }),
-                  )
-                : null,
-              p(
-                { id: "lobby-visibility" },
-                lobby.derive((state) =>
-                  state.room!.visibility === "private"
-                    ? "Private lobby"
-                    : "Public lobby",
-                ),
-              ),
               element(
                 "div",
                 { class: "lobby-options" },
@@ -638,6 +646,7 @@ export function createNicknameScreen(
                 "section", { class: "room-chat", "aria-label": "Room chat" },
                 element("h3", "Room chat"),
                 element("ol", { id: "chat-messages", role: "log", "aria-live": "polite", "aria-relevant": "additions" },
+                  lobby.when(lobby.derive(state => state.chat.messages.length === 0), () => element("li", { class: "chat-empty" }, element("strong", "Say hello to the crew."), element("span", "Messages stay in this room."))),
                   lobby.keyed(lobby.bind.chat.messages, entry => entry.messageId, row =>
                     element("li", { class: "chat-message" },
                       element("strong", { class: "chat-nickname", dir: "auto" }, row.item.nickname),
@@ -690,7 +699,7 @@ export function createNicknameScreen(
                   },
                 },
                   label({ for: "chat-input" }, "Message"),
-                  input({ id: "chat-input", type: "text", autocomplete: "off", dir: "auto", value: lobby.bind.chat.draft,
+                  input({ id: "chat-input", type: "text", autocomplete: "off", placeholder: "Message your crew…", dir: "auto", value: lobby.bind.chat.draft,
                     "aria-describedby": "chat-feedback",
                     onText: text => { composing = text.isComposing; lobby.actions.editChat(text.value); },
                   }),
@@ -698,10 +707,32 @@ export function createNicknameScreen(
                 ),
                 p({ id: "chat-feedback", role: "status" }, lobby.bind.chat.feedback),
               ),
+              ),
+              element("footer", { class: "lobby-footer" },
+              p(
+                { id: "lobby-phase" },
+                lobby.derive((state) => {
+                  const room = state.room!;
+                  if (room.phase === "playing")
+                    return "Admission closed. Match in progress.";
+                  if (room.phase === "finished")
+                    return "Match finished. Admission closed.";
+                  if (room.phase === "countdown") {
+                    const seconds = state.countdownSeconds;
+                    if (seconds === null) return "Synchronizing clock...";
+                    return seconds > 0
+                      ? `Game starts in ${seconds}`
+                      : "Starting...";
+                  }
+                  return room.players.length < 2
+                    ? "Waiting for another player."
+                    : "Waiting for more players.";
+                }),
+              ),
               effects
                 ? button(
                     {
-                      type: "button",
+                      type: "button", class: "leave-button",
                       onClick: () => {
                         effects.leave();
                         lobby.actions.exitRoom(
@@ -716,13 +747,46 @@ export function createNicknameScreen(
                 effects.leave();
                 recovery.actions.exitRoom("Your nickname and last room code have been kept. Use Connect, then join explicitly.");
               } }, "Back to join")) : null,
+              ),
+              // One display ticker per active countdown deadline. The keyed scope
+              // stops it on cancellation, a replaced deadline, the phase change to
+              // playing, leaving the page, and disposal, so ticks never overlap.
+              lobby.keyed(
+                lobby.derive((state) =>
+                  state.roomAvailable && state.room!.phase === "countdown" &&
+                  state.room!.deadlineMs !== null
+                    ? [state.room!.deadlineMs]
+                    : [],
+                ),
+                (deadlineMs) => deadlineMs,
+                (countdown) => {
+                  const ticker = createCountdownTicker({
+                    deadlineMs: countdown.value,
+                    serverTimeMs: () => effects?.serverTimeMs?.() ?? null,
+                    publish: (seconds) =>
+                      countdown.actions.showCountdown(seconds),
+                  });
+                  // Show the first value without waiting a full refresh interval.
+                  const cancelFirst = countdown.schedule("normal", ticker.tick);
+                  countdown.onDispose(() => {
+                    cancelFirst();
+                    ticker.stop();
+                  });
+                },
+              ),
             );
           },
         ),
+        element("footer", { class: "app-footer" },
         p(
           { id: "nickname-feedback", role: "status", "aria-live": "polite" },
           context.bind.feedback,
         ),
+        element("span", { class: "footer-note" }, effects?.development ? "LOCAL DEVELOPMENT · MOVEMENT PREVIEW" : "BOMBING BAD · MULTIPLAYER PREVIEW"),
+        ),
+      ),
+      ),
+      p({ class: "viewport-hint" }, "For the best view, use a larger window or enter fullscreen."),
       ),
   };
 }

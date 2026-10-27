@@ -5,8 +5,8 @@ and Qasim (rules/departure/timing integration); review remains pending.
 This is an implementation record under the user's C1–C11 request, including
 explicit authorization for configurable provisional lobby settings. It records
 no new Bader approval. The lobby start policy remains Provisional and R04 still
-requires evaluator clarification. See the [implementation report](../../HUSSAIN_IMPLEMENTATION_REPORT.md)
-for actual final check results, limits and the complete change list.
+requires evaluator clarification. Check records are linked below; the
+[UI checks](UI_CHECKS.md) cover the subsequent presentation work and its limits.
 
 ## Shipped session/lobby path
 
@@ -88,7 +88,7 @@ These are **Provisional implementation settings**, not Approved team choices.
 | Scene projection | `DEFAULT_LOBBY_LAYOUT`: origin 20% / 42%, projected width 58%, height 43%; replace with `effects.layout` |
 | Cosmetic door / exit | Door target 82% / 65%; RV travel 230% of its own width; configurable via `LobbyLayout` |
 | RV box | CSS custom properties `--lobby-rv-left/top/width/height`, defaults 66% / 45% / 29% / 31%. Sample door mask: left 50%, top 42%, width 8%, height 35% of box. Final foreground layers are missing |
-| Composition | 16:9 scene with fluid DOM UI; no claim of qualified FHD/minimum-scale visual support |
+| Composition | Fitted 16:9 DOM shell, grouped room controls/chat and a portrait entry layout; scoped Chrome size/interaction evidence and remaining qualification in [UI_CHECKS.md](UI_CHECKS.md) |
 
 All free movement stops at the Approved final-3,000-ms cue. Cosmetic boarding
 occupies approximately 2,000 ms and departure the final 1,000 ms. Progress comes

@@ -119,7 +119,6 @@ export function applyMatchUpdate(view: MatchView, update: DeepReadonly<GameUpdat
   return true;
 }
 
-export const CELL_PX = 24;
 const BODY_HALF = 0.35;
 
 type PanelState = { match: MatchView | null };
@@ -170,10 +169,10 @@ export function createMovementPanel<S extends PanelState, D extends Definitions<
       "aria-describedby": "match-help",
       ...keyboardScope(input.controller),
     },
-    element("h3", "Match movement check"),
-    p({ id: "match-help", class: "match-help" }, "Click the board, then hold WASD or the arrow keys. Positions below come only from the server."),
+    element("h3", "Movement preview"),
+    p({ id: "match-help", class: "match-help" }, "WASD / arrows to move · Click the arena to focus · Bombs and combat are not available in this preview."),
     p(
-      { id: "match-status", role: "status" },
+      { id: "match-status", "aria-hidden": true },
       context.derive((state) => {
         const match = matchOf(state);
         return match ? `Tick ${match.tick} · update ${match.seq}` : "";
@@ -184,23 +183,27 @@ export function createMovementPanel<S extends PanelState, D extends Definitions<
       context.derive((state) => {
         const match = matchOf(state);
         return match
-          ? `Match time ${match.matchTimeMs.toFixed(1)} ms · limit ${match.matchLimitMs} ms · remaining ${formatClock(matchRemainingMs(match))}`
+          ? `TIME LEFT ${formatClock(matchRemainingMs(match))}`
           : "";
       }),
     ),
-    div(
+    div({ class: "match-board-wrap" }, div(
       {
         id: "match-board",
         class: "match-board",
         style: {
-          width: context.derive((state) => `${(matchOf(state)?.columns ?? 0) * CELL_PX}px`),
-          height: context.derive((state) => `${(matchOf(state)?.rows ?? 0) * CELL_PX}px`),
+          width: context.derive((state) => `min(100cqw, ${100 * (matchOf(state)?.columns ?? 1) / (matchOf(state)?.rows ?? 1)}cqh)`),
+          aspectRatio: context.derive((state) => `${matchOf(state)?.columns ?? 1} / ${matchOf(state)?.rows ?? 1}`),
         },
       },
       context.keyed(cells, (cell) => cell.id, (cell) =>
         div({
           class: cell.derive(() => `match-cell ${cell.value.kind}`),
-          style: { transform: cell.derive(() => `translate(${cell.value.x * CELL_PX}px, ${cell.value.y * CELL_PX}px)`) },
+          style: {
+            width: cell.derive(state => `${100 / (matchOf(state)?.columns ?? 1)}%`),
+            height: cell.derive(state => `${100 / (matchOf(state)?.rows ?? 1)}%`),
+            transform: cell.derive(() => `translate(${100 * cell.value.x}%, ${100 * cell.value.y}%)`),
+          },
         }),
       ),
       context.keyed(players, (player) => player.id, (player) =>
@@ -210,13 +213,15 @@ export function createMovementPanel<S extends PanelState, D extends Definitions<
           "data-x": player.derive(() => player.value.x),
           "data-y": player.derive(() => player.value.y),
           style: {
-            transform: player.derive(
-              () => `translate(${(player.value.x - BODY_HALF) * CELL_PX}px, ${(player.value.y - BODY_HALF) * CELL_PX}px)`,
-            ),
+            width: player.derive(state => `${100 * BODY_HALF * 2 / (matchOf(state)?.columns ?? 1)}%`),
+            height: player.derive(state => `${100 * BODY_HALF * 2 / (matchOf(state)?.rows ?? 1)}%`),
+            transform: player.derive(() => `translate(${100 * (player.value.x - BODY_HALF) / (BODY_HALF * 2)}%, ${100 * (player.value.y - BODY_HALF) / (BODY_HALF * 2)}%)`),
           },
         }),
       ),
-    ),
+    )),
+    element("details", { class: "match-diagnostics" },
+    element("summary", "Movement diagnostics"),
     ul(
       { id: "match-players" },
       context.keyed(players, (player) => player.id, (player) =>
@@ -230,6 +235,7 @@ export function createMovementPanel<S extends PanelState, D extends Definitions<
           span({ class: "match-direction" }, player.derive(() => ` · ${player.value.direction}`)),
         ),
       ),
+    ),
     ),
   );
 }

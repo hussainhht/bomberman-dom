@@ -1,8 +1,8 @@
 # Project documentation
 
 For Hussain's 2026-10-27 implementation and actual verification, read the
-[completion report](../HUSSAIN_IMPLEMENTATION_REPORT.md) and
-[networking/lobby handoff](technical/HUSSAIN_NETWORKING.md). They distinguish
+[networking/lobby handoff](technical/HUSSAIN_NETWORKING.md) and
+[UI checks](technical/UI_CHECKS.md). They distinguish
 shipped session/lobby code, opt-in full-rule adapters, provisional scene settings,
 art samples and the remaining teammate/browser dependencies.
 
@@ -91,6 +91,7 @@ contract into the same context for an unrelated change.
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
 | Technical | [LOBBY_ADMISSION_CHECKS.md](technical/LOBBY_ADMISSION_CHECKS.md) | Implemented entry paths, protocol/client/server coverage, verification evidence, and limits |
 | Technical | [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) | C5 browser connection, movement hookup to Qasim's rules, evidence, and limits |
+| Technical | [UI_CHECKS.md](technical/UI_CHECKS.md) | Entry/lobby/movement preview layout, browser interaction evidence and qualification limits |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
