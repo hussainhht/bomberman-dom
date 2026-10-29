@@ -113,7 +113,7 @@ manual drawing is not planned. Split asset preparation between all three people:
 | Hussain (Player 3) | Super meth lab and desert with the cooking RV: floor, wall, block tiles, and agreed decoration for both |
 
 Use Bader's supplied [STYLE_GUIDE.md](../art/STYLE_GUIDE.md) for the Bombing Bad
-palette, industrial pixel art, isometric DOM presentation, and top HUD. Follow the
+palette, smooth 2D sprites, top-down DOM presentation, and top HUD. Follow the
 [approved export/animation contract](../art/ASSETS.md#7-approved-export-and-animation-contract)
 for frame sizes, anchors, sheets, and timing. Follow the
 [Approved FHD target/viewport/scaling](../art/STYLE_GUIDE.md#approved-viewport-and-scaling).
@@ -126,7 +126,7 @@ Each person checks and records their files in
 [docs/art/ASSETS.md](../art/ASSETS.md); Bader coordinates consistency and game-view
 integration. Record sources/licenses/credits or AI tools/prompts and original outputs.
 Check transparency, scale, and animation alignment together. Review the added
-isometric depth/occlusion and HUD/font work against capacity; keep the testing buffer.
+top-down migration, artwork overlap and HUD/font work against capacity; keep the testing buffer.
 
 Choose references on Days 2–3, review samples from all three groups by Day 4,
 and finish each group's required files by Day 7. Everyone continues coding with
@@ -148,6 +148,24 @@ continue independently; the finished multiplayer game still requires integration
 
 Replace temporary parts with real ones on Days 4 and 8. A feature is finished only
 when the real game works, not just its temporary example.
+
+### Top-down presentation migration
+
+**Direction Approved by Bader:** 2026-10-29. **Implementation status:** Pending;
+documentation updates do not complete A1/A5, A7/A8 or their integration gates.
+Follow the [view decision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
+and [export migration](../art/ASSETS.md#top-down-export-migration). Existing
+isometric source samples and browser evidence remain historical.
+
+| Work and player-visible result | Owner / reviewers | Dependencies | Observable completion |
+| --- | --- | --- | --- |
+| Build the top-down arena for live play, fixtures and replay; movement and facing agree with screen directions | Bader; Qasim and Hussain review | Coordinate conversion contract; reviewed tile/export sizes; Rel3c public APIs | All four directions align; centers/anchors agree; full 13 × 11 map, hazards, HUD/chat and RV fit retained viewport targets; stable nodes and cleanup; replay matches authority |
+| Review top-down character and equipment samples before full exports | Bader characters, Qasim equipment; all three review | Shared smooth reference; approved outfits; reviewed footprint boxes/anchors | Four cardinal facings, static idle/six-frame walk, two-frame square-cell flames and three pickups remain readable together; metadata/alpha and Chrome/Firefox checks recorded |
+| Update both map sets and Los Pollos/RV presentation to the shared top-down view | Hussain; Bader and Qasim review | Mixed-sample reference; reviewed layout/export bounds; existing lobby timing and outside-grid RV policy | Both maps and lobby/boarding routes remain readable; no scenery hides hazards; authoritative countdown/start remains independent of animation; browser cleanup and four-player performance checked |
+
+Keep exact wall-layout proposals and unrelated gameplay choices separate. Do not
+mark this work complete until actual browser/input/replay and performance checks
+cover the migrated view; earlier isometric checks are not substitute evidence.
 
 ### First setup task
 

@@ -1,5 +1,11 @@
 # Placeholder arena display
 
+**2026-10-29 direction update:** Bader selected
+[top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+The implementation and dated checks below describe the earlier isometric view;
+its 64 × 32 basis, fit examples and depth ordering are not the new-view contract.
+Renderer/export migration and fresh top-down checks remain pending.
+
 **Implemented:** 2026-10-14 on `feat/arena-display`. **Owner:** Bader.
 **Reviewers:** Qasim for coordinates/depth and Hussain for screen/chat fit; team
 review pending. This covers the rendering portion of A1/A5 and sections 2–3 of
@@ -16,7 +22,7 @@ verified [four-player development sample](#four-player-development-fixture--2026
 the default two-player data remains available. No server is needed to view this fixture.
 
 `src/client/arena/fixture.ts` owns local fixture types/data. `geometry.ts` projects
-cell centers and fractional player-body centers using the Approved 64 × 32
+cell centers and fractional player-body centers using the then-Approved 64 × 32
 isometric basis and asset anchors. `state.ts` provides synchronous local actions;
 `screen.ts` returns Rel3c descriptors through `createScreen({ context, commands, input })`.
 `app.ts` owns the fixture lifecycle; `arena.css` contains CSS placeholder shapes.

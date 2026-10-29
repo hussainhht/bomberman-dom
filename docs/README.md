@@ -1,5 +1,13 @@
 # Project documentation
 
+**Current visual direction — 2026-10-29:** Bader approved smooth 2D sprites and
+[top-down presentation](art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+Read the [top-down export migration](art/ASSETS.md#top-down-export-migration)
+before producing new map/hazard/directional character assets. The existing
+isometric renderer, source samples and dated checks do not establish top-down
+implementation or acceptance; migration tasks are in the
+[project plan](planning/PROJECT_PLAN.md#top-down-presentation-migration).
+
 For Hussain's 2026-10-27 implementation and actual verification, read the
 [networking/lobby handoff](technical/HUSSAIN_NETWORKING.md) and
 [UI checks](technical/UI_CHECKS.md). They distinguish
@@ -84,7 +92,10 @@ contract into the same context for an unrelated change.
 | Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources |
 | Decision/document change | Checklist row and its subject source | Approver/date/reason/impact, unchanged unrelated decisions, current links/examples |
 
-Walter artwork is being rebuilt: recover and review the [missing four-facing sample/source](../assets/source/players/walter-turnaround-v1/SOURCE.md) before animation production. Old Walter review URLs are retired.
+Walter artwork is being rebuilt. The [cartoon southeast idle sample](../assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md)
+is a style/proportion reference; new top-down cardinal facings need review before
+animation production. The earlier [missing four-facing source](../assets/source/players/walter-turnaround-v1/SOURCE.md)
+remains an archival recovery record. Old Walter review URLs are retired.
 
 ## Document index
 

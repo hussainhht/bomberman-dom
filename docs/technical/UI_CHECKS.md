@@ -1,5 +1,11 @@
 # Development UI checks
 
+**2026-10-29 visual direction:** Bader selected
+[top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+The dated checks below cover their recorded scene/art workload, not the pending
+top-down migration. Repeat applicable composition/input and browser checks after
+the new view and directional assets are integrated.
+
 **Updated:** 2026-10-27. **Scope:** User-requested entry, lobby, chat and movement
 preview presentation. This records implementation/checks, not new gameplay or
 artwork approval. Final assets and full game qualification remain pending.

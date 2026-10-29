@@ -62,7 +62,7 @@ conventions to agree; each linked section records its decision status.
 | Encoding/version             | Approved on 2026-10-10:[one JSON object per WebSocket text message](#approved-message-encoding-and-protocol-version), required version 1/type/object payload, validation before dispatch, incompatible-version refresh notice, and invalid-message feedback for malformed versions                                                                                                                                                                                                                                                                     | All three                               |
 | ID details                   | Approved on 2026-10-10:[UUID v4 player/room/match IDs](#approved-player-room-match-and-entity-id-formats), `room_`/`match_` prefixes, and per-match numbered bomb/flame/pickup IDs, stable and never reused within a match. Internal player lifetime/manual fresh joins and request/chat IDs are Approved; automatic recovery/session restoration is deferred under LOBBIES.md's Approved manual recovery policy                                                                                                                                   | All three                               |
 | Identity/appearance          | `playerId` identifies a participant; `characterId` identifies artwork. [Shared catalog values](#approved-shared-character-map-and-power-up-ids) are Approved. [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection) approves automatic free-character assignment, optional lobby/countdown selection, no room duplicates, and match-start lock. Selection request/update schemas remain Open                                                                                                                                       | Bader + Hussain                         |
-| Coordinate units and anchors | Approved by Bader on 2026-10-10:[tile units and collision-body centers](#approved-coordinate-units-and-anchors), integer map/entity cells, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors                                                                                                                                                                                                                                                                                          | Bader + Qasim; Hussain reviews delivery |
+| Coordinate units and anchors | Approved by Bader on 2026-10-10:[tile units and collision-body centers](#approved-coordinate-units-and-anchors), integer map/entity cells, server center-to-cell bomb placement, and browser-only top-down conversion/scaling (Bader’s 2026-10-29 presentation revision); footprint export/anchor migration pending                                                                                                                                                                                                                                                                                          | Bader + Qasim; Hussain reviews delivery |
 | Match time origin            | Approved on 2026-10-10 in[timer clock origins](TIMING.md#approved-timer-clock-origins): finite logical milliseconds since initial match state at 0, allowing fractions; integer tick counts completed steps; reset only for a new match                                                                                                                                                                                                                                                                                                                | All three                               |
 | Lobby clock                  | Approved on 2026-10-10 in[timer clock origins](TIMING.md#approved-timer-clock-origins): monotonic server-process milliseconds for session deadlines; browser alignment is also [Approved in TIMING.md](TIMING.md#browser-clock-alignment-recommendation), with schemas/implementation/accuracy checks pending                                                                                                                                                                                                                                           | Bader + Hussain                         |
 | Requests                     | Approved by Bader on 2026-10-10:[connection-scoped numbered request IDs and room-scoped chat IDs](#approved-request-and-chat-identifiers), duplicate/stale request handling, and history/live chat deduplication. Input sequencing is [Approved in TIMING.md](TIMING.md#input-ordering-and-confirmation-recommendation); [completed-result retention](#approved-completed-request-result-retention) and [pending-request capacity](#approved-pending-request-capacity) are Approved on 2026-10-11. Schemas and other numeric resource budgets remain Open | Bader + Hussain                         |
@@ -379,6 +379,12 @@ the server's selected ID or the pickup's gameplay effect.
 This fills in the agreed x/y axes and approved tile-relative movement/body size;
 it does not change movement, map dimensions, or server authority.
 
+**Presentation revision Approved by Bader:** 2026-10-29: top-down replaces the
+isometric browser conversion. See the
+[visual decision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+Authoritative units/centers remain selected; browser migration and top-down
+export/anchor/fit checks remain pending.
+
 **Task:** Give all three implementations the same meaning for every position.
 **Owners:** Qasim for simulation/collision, Bader for display/replay,
 Hussain for payload validation/delivery. **Reviewers:** All three.
@@ -394,7 +400,7 @@ signatures before integration. Example-data checks do not require final artwork.
 | Spawn conversion    | Convert a start cell to its center once when initializing a player; do not add another half-tile in rendering/replay                                                                                                         |
 | Bomb placement cell | Use`(floor(player.x), floor(player.y))` from the authoritative center at placement, then apply approved placement/capacity/collision rules; client intentions provide no authoritative cell                                |
 | Precision           | Keep finite JavaScript numbers through simulation and JSON updates; do not round authoritative positions to cells or display pixels. Wire quantization is deferred unless measurement justifies a separately reviewed change |
-| Pixel conversion    | Only the browser projects logical coordinates into the approved 2:1 isometric view and applies uniform display scaling; resize/scaling never changes authoritative positions, speed, collisions, or recorded coordinates     |
+| Pixel conversion    | Only the browser converts logical coordinates into the approved top-down square grid and applies uniform display scaling; resize/scaling never changes authoritative positions, speed, collisions, or recorded coordinates     |
 
 On the approved 13 × 11 map, valid cell indices are `x = 0..12`, `y = 0..10`.
 The top-left start `(1, 1)` initializes the player at `(1.5, 1.5)`; the other
@@ -408,30 +414,31 @@ cells keep their one-tile geometry; flame damage and player overlap still follow
 the approved gameplay rules. Validate map bounds and finite values before using
 indices; do not silently clamp malformed authoritative data into another cell.
 
-Logical x/y keep the agreed right/down axes of the unprojected grid. Isometric
-screen directions follow STYLE_GUIDE.md: increasing x projects lower-right;
-increasing y projects lower-left. Projection never rotates the authoritative
-collision grid or changes the approved logical input directions.
+Logical x/y and top-down screen axes agree: increasing x moves right and
+increasing y moves down. Up/right/down/left intentions and sprite facings map
+directly to screen up/right/down/left. Presentation never rotates the authoritative
+collision grid or changes the approved cardinal input policy.
 
 For display, project the player center or a cell's `(c + 0.5, r + 0.5)` center
-using the same conversion, with scaled tile width W and height H:
+using the same conversion, with square tile side T in design pixels and uniform
+display scale s. T and revised environment/hazard anchors await sample review:
 
 ```text
-screenX = offsetX + (x - y) * W / 2
-screenY = offsetY + (x + y) * H / 2
-W = 64 * displayScale
-H = 32 * displayScale
-spriteLeft = screenX - anchorPx.x * displayScale
-spriteTop  = screenY - anchorPx.y * displayScale
+screenX = offsetX + x * T * s
+screenY = offsetY + y * T * s
+spriteLeft = screenX - anchorPx.x * s
+spriteTop  = screenY - anchorPx.y * s
 ```
 
-The 64 × 32 base and per-sprite artwork anchors follow the Approved ASSETS.md
-contract. At scale 1 and zero offsets, player center `(1.5, 1.5)` projects to
-`(0, 48)`; its 48 × 64 character frame with anchor `(24, 56)` begins at
-`(-24, -8)`. A floor sprite for cell `(1, 1)` uses the same projected center
-and anchor `(32, 16)`, beginning at `(-32, 32)`. Offsets fit the full map and
-artwork overhang; zero offsets illustrate arithmetic, not a viewport layout.
-Scale 2 doubles these distances/anchors, while server position stays `(1.5, 1.5)`.
+Offsets here are already in display pixels; scale each coordinate/anchor once.
+At scale 1 and zero offsets, player center `(1.5, 1.5)` converts to
+`(1.5T, 1.5T)`. With the retained character anchor `(24, 56)`, its frame starts
+at `(1.5T - 24, 1.5T - 56)`. Floor cell `(1, 1)` uses the same center; for a
+reviewed T × T frame centered at `(T/2, T/2)`, its top-left would be `(T, T)`.
+This is symbolic placement, not approval of a particular T or new export size.
+See [top-down export migration](../art/ASSETS.md#top-down-export-migration).
+Offsets must fit the full map, overhang and scenery. Scale 2 doubles design
+distances/anchors while server position stays `(1.5, 1.5)`.
 Use Rel3c property bindings and preserve keyed DOM nodes. Browser-only pixel
 snapping may align display; never feed snapped positions back to rules or replay.
 
@@ -448,7 +455,7 @@ standard. Do not copy the guide's direct DOM/event wiring into the Rel3c app.
 
 - All four spawn cells initialize to the stated centers; display and replay
   apply no additional center offset. Row/column lookups agree on a non-square map.
-  Projection and frame anchors produce the stated pixel examples at scales 1/2;
+  Top-down conversion and anchors produce the symbolic examples at scales 1/2;
   floor, bomb, pickup, flame, and player ground points agree for the same cell.
 - `(1.5, 1.5)` yields the stated 0.7-body bounds, independent of sprite size.
   Rule fixtures check wall/bomb/block collision using the approved body.

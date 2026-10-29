@@ -48,7 +48,9 @@ multiplayer integration, and performance qualification remain work.
 - Use Rel3c for frontend lifecycle, state, DOM abstraction, routing where needed,
   and normal UI events. No substitute frontend/state framework.
 - Render with DOM/CSS images. No canvas or WebGL, including hidden canvas or a
-  library relying on either. Isometric art does not change logical gameplay axes.
+  library relying on either. Use the Approved top-down presentation in
+  [STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29);
+  preserve logical gameplay axes. Earlier isometric assets/evidence are historical.
 - Preserve PRD R01–R14: 2–4 players, distinct safe corner starts, three lives,
   nickname entry, shared waiting/countdown/player count, WebSocket chat, whole-map
   view, fixed walls/random blocks, required bombs/upgrades, elimination/outcome,
@@ -145,8 +147,10 @@ multiplayer integration, and performance qualification remain work.
   Follow the Approved split: Bader characters, Qasim icons/equipment, Hussain map/
   lobby/RV artwork. Artwork ownership does not move map-generation rules from Qasim.
 - Use placeholders while coding and review a small sample in the actual arena
-  before full production. Follow Approved frame boxes/ground anchors and sprite
-  timing and Approved viewport/scaling; settle remaining reference/HUD/RV dimensions explicitly.
+  before full production. Follow retained frame/animation and viewport contracts;
+  review top-down floor/wall/flame/pedestal boxes/anchors in
+  [ASSETS.md](docs/art/ASSETS.md#top-down-export-migration) before new exports.
+  Settle remaining reference/HUD/RV dimensions explicitly.
 - Keep originals, prompts/tool information, sources/licenses, and attribution.
   Verify transparency, alignment, hazard visibility, character distinction,
   common style, and measured performance in Chrome/Firefox.

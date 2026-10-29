@@ -1,5 +1,11 @@
 # Hussain networking and lobby handoff
 
+**2026-10-29 visual direction:** The shared view is now
+[top-down](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+The existing scene layout/art and check evidence below are implementation
+history, not accepted top-down geometry. Lobby presentation/art migration
+remains pending; session/protocol authority is unchanged by the camera decision.
+
 Updated 2026-10-27. Owner: Hussain. Reviewers: Bader (client/session integration)
 and Qasim (rules/departure/timing integration); review remains pending.
 This is an implementation record under the user's C1–C11 request, including

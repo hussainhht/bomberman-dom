@@ -148,8 +148,9 @@ body blocking. All movement and assistance remain server-authoritative.
 
 **Impact:** Input, rule tests, live display, and replay must follow this agreement.
 Network coordinate units/anchors are separately Approved in INTERFACES.md:
-tile units, fractional collision-body centers, and browser-only isometric
-projection. Exact map wall layouts and display smoothing remain separate
+tile units, fractional collision-body centers, and browser-only top-down
+conversion per [Bader’s 2026-10-29 visual revision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+Exact map wall layouts and display smoothing remain separate
 decisions. Movement delivery timing/expiry is separately Approved
 in INTERFACES.md. Record playtest-driven changes to the
 approved starting values here with their reason and affected checks.
@@ -1052,7 +1053,7 @@ viewport composition while retaining the empty bottom edge.
 The RV has no grid collider, health, destructibility, bomb blocking, pickup
 spawn, or player interaction. The desert's ordinary fixed walls still define
 its border and interior obstacles. Use a separate static DOM image through
-Rel3c, matching the shared isometric style and lighting. Keep the RV in the
+Rel3c, matching the shared smooth 2D top-down style and lighting. Keep the RV in the
 desert's required artwork, including a placeholder during integration.
 
 Exact screen offset, export box/anchor, and scenery margin remain **Open** until
@@ -1115,8 +1116,9 @@ and implemented setup. Coding ownership is Approved.
 ### Selection and lifetime
 
 Use the logical grid corners defined in section 7, in canonical order top-left,
-top-right, bottom-left, bottom-right. These names refer to the logical map, not
-projected screen directions. Start from the final eligible two-to-four-player
+top-right, bottom-left, bottom-right. These names refer to the logical map and
+align with screen corners under the selected top-down view. Start from the final
+eligible two-to-four-player
 roster in server-recorded room admission order, after due lobby transitions and
 accepted joins/departures. Never order by nickname, UUID text, character,
 client timestamp, or cosmetic boarding completion.

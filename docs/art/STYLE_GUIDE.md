@@ -1,17 +1,80 @@
 # Bombing Bad — UI and art style specification
 
-**Updated:** 2026-10-11. **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+**Updated:** 2026-10-29. **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+
+## Approved top-down presentation — 2026-10-29
+
+**Approved by Bader:** 2026-10-29 in the project conversation: switch from
+isometric to **top-down**. **Reason:** Bader selected the new viewing direction
+after reviewing smooth/cartoon Walter samples. This supersedes the earlier
+isometric camera, diamond ground footprints, diagonal screen-facing mapping,
+and isometric generation briefs for new arena, lobby and RV artwork.
+
+Use an orthogonal overhead grid: logical right is screen right and logical down
+is screen down. Floor and flame footprints are square cells. Preserve the smooth
+2D direction and Walter's requested cartoon treatment and 2:1 character
+height:width target; that character ratio is unrelated to tile projection.
+The exact character viewing angle/reference and replacement tile/export
+dimensions need sample review, not an assumed camera tilt or new numeric default.
+
+**Impact/status:** Documentation decision only; the existing arena renderer,
+lobby presentation, exports and browser evidence have not been migrated or
+qualified for top-down. Existing southeast Walter samples are style/proportion
+references, not accepted top-down directional sprites. Server tile coordinates,
+cardinal movement/blasts, collision, map rules and replay data stay unchanged.
+Keep the palette, DOM/Rel3c stack, whole-map view, 16:9 stage, top HUD, chat
+reservation and viewport fit policy.
+
+**Owners:** Bader updates live/replay presentation, controls legend and character
+facings; Qasim reviews floor-aligned hazards/pickups and keeps rule ownership;
+Hussain updates map/lobby/RV art and lobby presentation. All three review a mixed
+top-down sample before production. Reconfirm floor/wall/flame/pedestal export
+boxes and anchors in [ASSETS.md](ASSETS.md#top-down-export-migration), then check
+all four cardinal facings, square-cell alignment, full 13 × 11 map/RV fit,
+hazard visibility, input/replay consistency, Chrome/Firefox and four-player
+performance. No implementation or acceptance check is claimed by this decision.
+
+## Smooth 2D sprite direction — 2026-10-29
+
+**Approved by Bader:** 2026-10-29 in the project conversation: pivot away from
+pixel art to smooth 2D sprites. This supersedes the pixel/neo-pixel sprite
+instructions and generation prompts below for new artwork. Use smooth contours,
+antialiased edges, and soft shading. The industrial theme, palette, DOM rendering,
+and existing gameplay remain selected; the subsequent top-down decision above
+supersedes the isometric presentation retained at the time of this style pivot.
+
+The first [Walter southeast idle sample](../../assets/source/players/walter-smooth-se-idle-v1/SOURCE.md)
+is a generated review candidate, not an accepted shared reference or runtime
+export. Review its appearance and small-size readability before full production.
+Source resolution does not revise the existing runtime boxes, anchors, direction
+count, or animation timing; any needed export revision remains a separate decision.
+Chrome/Firefox integration and performance checks remain pending.
+
+**Walter proportion decision — Bader, 2026-10-29:** After reviewing the smooth
+sample, Bader requested character height:width **2:1**. The
+[v2 southeast idle candidate](../../assets/source/players/walter-smooth-se-idle-v2/SOURCE.md)
+measures approximately 2.01:1 across its visible silhouette. This sets Walter's
+requested proportions; it does not change the runtime export box or establish
+an approved proportion for every character. Final sample acceptance remains pending.
+
+**Walter cartoon refinement — Bader, 2026-10-29:** Make Walter more cartoonish.
+Use bold outlines, simpler rounded forms, expressive features and broad cel
+shading. The [v3 cartoon southeast idle sample](../../assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md)
+preserves the outfit and pose, with an approximately 2.04:1 silhouette. It remains
+a review candidate; this request does not accept a shared reference for all assets.
+
 **Decision status:** Mixed — Approved visual direction supplied by Bader:
-industrial pixel art,
-palette, isometric presentation, top HUD, and 16:9 target; existing Approved
+smooth 2D sprites, cartoon Walter, shared industrial palette, top-down
+presentation, top HUD, and 16:9 target; existing Approved
 gameplay/asset choices, export/animation contract, character selection,
 Los Pollos lobby, creator map choice, and RV departure;
 Approved host map-choice authority/defaults/countdown-start lock and RV scenery role;
 Approved FHD target/viewport/scaling, typography, and shared art-sourcing workflow;
-Open source-art references
+Open source-art references, top-down tile/export revisions,
 and remaining HUD/RV sizes.
 **Implementation status:** A local [placeholder arena](../technical/ARENA_DISPLAY.md)
-implements initial projection, anchors, stage fit, and HUD/chat reservations.
+implements the earlier isometric projection, anchors, stage fit, and HUD/chat
+reservations. Top-down migration remains pending.
 Final artwork, complete screens, and full browser/performance qualification remain pending.
 
 This is the visual reference for asset-generation prompts and UI implementation.
@@ -25,27 +88,26 @@ Artwork never changes a pickup's effect, collision geometry, or match outcome.
 | Subject | Aligned specification |
 | --- | --- |
 | Working title | **Bombing Bad**; Fulminate remains an alternate name, not a second mode |
-| Genre | 2D multiplayer Bomberman-style arcade elimination, with isometric visual presentation |
+| Genre | 2D multiplayer Bomberman-style arcade elimination, with top-down visual presentation |
 | Frontend | Rel3c lifecycle, state, DOM abstraction, and normal UI events; images/CSS and DOM text only |
 | Rendering | DOM-only. The supplied WebGL/texture-pipeline language is replaced by Rel3c-driven DOM/CSS; no canvas, hidden canvas, WebGL, or invented framework renderer APIs |
 | Players | 2–4 participants with distinct corner starts, Approved room-local normalized unique nicknames and distinct characters, with a separate Host label; nickname format/editing and P1–P4 badge removal are Approved |
 | Survival | Exactly three lives; last eligible player standing wins, same-step zero survivors is a draw; no XP, levels, currency, or extra-life progression |
 | Settings | Both the super meth lab and desert with the cooking RV; one shared UI and sprite style across both |
-| Tone | Gritty industrial caution, dark cast iron/brushed steel, readable 16-bit/32-bit-inspired pixel art, hazard yellow, and neon cyan accents |
+| Tone | Industrial caution, dark cast iron/brushed steel, smooth readable 2D sprites, hazard yellow, and neon cyan accents; Walter uses the requested cartoon treatment |
 | Stage | 16:9 composition, whole playable map visible, top-mounted HUD, and an empty bottom edge; fit/letterbox within available browser space |
 
-The isometric direction replaces the earlier proposed top-down visual view.
+The 2026-10-29 top-down decision replaces the earlier isometric visual view.
 It is a presentation change: movement and blasts remain cardinal in the logical
 grid, walls remain fixed per map, and the authoritative server runs unchanged
-gameplay rules. The initial source/export sizes and animation set are approved
-in ASSETS.md section 7; the FHD target and viewport/scaling policy are
+gameplay rules. ASSETS.md section 7 separates retained export/animation choices
+from the top-down footprint/anchor revisions still needing review; the FHD target and viewport/scaling policy are
 [Approved below](#approved-viewport-and-scaling),
 and sample integration checks precede full production.
 
-WASD/arrows still send the approved logical grid directions. With the projection
-below, grid up/right/down/left appear upper-right/lower-right/lower-left/upper-left
-on screen. Match the control legend to those routes; do not add diagonal inputs
-or silently reinterpret the agreed x/y axes as projected screen coordinates.
+WASD/arrows send the approved logical grid directions. Grid up/right/down/left
+appear screen up/right/down/left respectively. Match the control legend and
+four character facings to those routes; do not add diagonal movement inputs.
 
 ## 2. Palette and design tokens
 
@@ -81,7 +143,7 @@ before finalizing floor and character colors.
 | [nickname | ♥ ♥ ♥ | BOMBS 0/1] [COOK TIME 05:00] [RIVALS: 03]       |
 | [Other players: names/characters/lives]                 [CHAT control]       |
 |                                                                          |
-|             ENTIRE ISOMETRIC ARENA       [chat area beside arena]         |
+|             ENTIRE TOP-DOWN ARENA        [chat area beside arena]         |
 |             All four corners and hazards remain visible                  |
 |                                                                          |
 |                         Empty bottom edge                                |
@@ -119,7 +181,7 @@ changing the authoritative grid, collision body, movement, or sprite source boxe
 | Approved choice | Meaning |
 | --- | --- |
 | Primary display/testing target | FHD, 1920 × 1080. Test both that available CSS content size (scale 1.5) and ordinary browser windows on an FHD monitor. Browser chrome, OS scaling, zoom, and device pixel ratio can change available CSS space; measure the actual game container rather than assuming monitor resolution equals content size |
-| Reference composition | 1280 × 720 at scale 1, with existing 64 × 32 floor tiles and Approved asset anchors |
+| Reference composition | 1280 × 720 at scale 1; top-down square tile size and revised footprint anchors await sample review |
 | Minimum support target | Available game container of 1024 × 576 CSS pixels, giving scale 0.8. This means content space after browser chrome/page padding, not monitor resolution; support is a target pending validation |
 | Uniform fit | Let W/H be measured available space; use `s = min(W / 1280, H / 720, 2)`, center a 1280s × 720s stage, and scale arena positions/artwork, HUD, chat, and hit areas by that same factor. Never stretch axes independently or crop a map to fill the window |
 | Larger/wider windows | Fit within the available dimensions, with an initial maximum 2× scale. Leave unused margins where necessary; do not add camera panning or change logical map dimensions |
@@ -129,21 +191,21 @@ changing the authoritative grid, collision body, movement, or sprite source boxe
 | Smaller space | Continue best-effort whole-stage fit and show a readable resize/fullscreen suggestion outside the playable footprint. Readability below the minimum is unqualified. Do not automatically disconnect, pause the server, alter simulation, or hide the arena behind a blocking message; an active player's existing controls remain available |
 | Resize/zoom | Refit presentation only; keep entity nodes/IDs and recorded match state stable. Observe actual available CSS space using supported lifecycle integration, dispose the observer on exit, and avoid arena reconstruction or layout measurements per entity per frame |
 
-Nominal 13 × 11 floor geometry occupies 768 × 384 pixels. A conservative initial
-placeholder envelope of 832 × 448 including 64 total extra pixels on each axis
-fits in the reserved arena interior of 928 × 560. Uniform scaling preserves that
-fit at the Approved minimum target. This is arithmetic, not visual/browser verification:
-font metrics, actual sprite overhang, and the still-Open RV size/placement must be
-checked before approval is treated as supported viewport qualification.
+For top-down square cells of side T design pixels, the 13 × 11 floor occupies
+13T × 11T before artwork overhang and RV scenery. Choose T with actual sample
+boxes so that the whole map and scenery fit the reserved arena space. The earlier
+768 × 384 isometric footprint and 832 × 448 envelope do not qualify this view.
+Font metrics, sprite overhang and the Open RV size/placement must pass fresh
+composition checks before claiming supported top-down viewport qualification.
 
 CSS [aspect-ratio](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio)
 can express the preferred stage ratio; content size still needs proper containment.
-Use the approved pixel-art rendering direction. The
+Use smooth antialiased image rendering for the selected 2D sprite direction. The
 [image-rendering documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/image-rendering)
-explains scaling algorithms; fractional fit is not proof of perfect pixel alignment
+explains scaling algorithms; fractional fit is not proof of visual quality
 or identical Chrome/Firefox results. The Approved uniform-fit policy permits
 fractional scaling, including 0.8× at the minimum and 1.5× at FHD content size;
-it supersedes an integer-only display-scale preference. Verify actual pixel-art
+it supersedes an integer-only display-scale preference. Verify actual smooth
 samples at these scales instead of assuming sharpness from source dimensions.
 Keep source PNG sizes unchanged and do not round authoritative coordinates.
 
@@ -227,7 +289,7 @@ host chooses the lab or desert using a visible destination control; all clients
 show the server-accepted choice. Keep code, count, Host label/names, character
 chooser, chat, and countdown readable around the scene, with an empty bottom
 edge and shared palette. Match both restaurant art and RV to the arena's
-isometric style, outline weight, top-left lighting, and character scale.
+top-down style, outline weight, top-left lighting, and character scale.
 
 Before play, characters walk into the RV, disappear behind its door/body, and
 the vehicle drives away. Then show the selected map with players at their
@@ -249,7 +311,8 @@ limits remain proposals in GAME_RULES.md; styling does not approve those policie
 ## 4. Required power-up badges and hazard sprites
 
 Exactly **three pickup types** belong to the initial scope. Give each a centered,
-readable sprite and a matching trimmed diamond pedestal; the pedestal is visual,
+readable sprite and a matching top-down pedestal; its exact shape/export awaits
+sample review. The pedestal is visual,
 not an obstacle or a change to the pickup cell. Appearance/effect mapping is:
 
 | Pickup | Confirmed appearance | Approved effect | HUD treatment |
@@ -286,8 +349,10 @@ Do not turn the whole roster into generic hazmat-suit portraits. Use
 [Bader's confirmed appearances](ASSETS.md#characters--bader) for character
 samples and prompts; obtain any missing description from his existing notes.
 Walter's active sheets and v1–v4 previews were retired at Bader's request on
-2026-10-27. Review the [new four-facing static sample](../../assets/source/players/walter-turnaround-v1/SOURCE.md)
-before new animation production; the records below are historical.
+2026-10-27. The [missing four-facing record](../../assets/source/players/walter-turnaround-v1/SOURCE.md)
+is an archival handoff. Use the newer smooth/cartoon samples above as style
+references and review new top-down cardinal facings before animation production;
+the records below are historical.
 
 A [candidate reference and Walter sample](WALTER_SAMPLE_REVIEW.md) are prepared;
 the separate [Walter v2 gait candidate](WALTER_V2_REVIEW.md) keeps that reference
@@ -307,7 +372,7 @@ and independent/team acceptance remain open. No new style reference is selected.
 approved automatic free-character assignment, optional lobby/countdown selection,
 no room duplicates, and lock at match start. Implementation/checks remain pending.
 
-Use one neo-pixel style, top-left lighting, consistent outline weight, and scale.
+Use one smooth 2D style, top-left lighting, consistent outline weight, and scale.
 Keep active players recognizable through silhouette and nickname;
 neon color alone is insufficient. Source free assets or generate with AI as
 planned; retain editable/original outputs, prompts, and source/license records.
@@ -315,7 +380,7 @@ planned; retain editable/original outputs, prompts, and source/license records.
 | Setting | Artwork direction | Gameplay constraints |
 | --- | --- | --- |
 | Super meth lab | Industrial steel, red-concrete accents, restrained tanks/equipment, crates/boxes as block appearance candidates | Approved regular-pillar/narrow-corridor direction; exact fixed wall cells still open |
-| Desert with cooking RV | Desert floor/walls/blocks and RV artwork in the same pixel style; shared UI tokens | Approved staggered-obstacle/open-route direction and non-interactive outside-grid RV; exact walls Proposed and RV display placement/export Open |
+| Desert with cooking RV | Top-down desert floor/walls/blocks and RV artwork in the same smooth 2D style; shared UI tokens | Approved staggered-obstacle/open-route direction and non-interactive outside-grid RV; exact walls Proposed and RV display placement/export Open |
 
 Both use the approved **13 × 11** grid including border, about **70%** eligible
 random blocks, and all four reserved corner starts with two clear inward cells
@@ -418,35 +483,34 @@ bytes and layout/paint/frame work. The initial decision had no font/browser chec
 
 ## 7. Rel3c and DOM presentation contract
 
-The supplied 2:1 isometric shape uses **64 × 32 px as the nominal display target**;
-ASSETS.md section 7 defines approved source/export sizes and anchors. Supported
-viewport/scaling follow the [Approved fit policy](#approved-viewport-and-scaling).
-In logical grid coordinates, a projection sketch is:
+Use an axis-aligned top-down grid with square cells. Tile side T in design
+pixels and revised environment/hazard anchors remain Open in ASSETS.md section 7.
+Viewport/scaling follow the [Approved fit policy](#approved-viewport-and-scaling).
+Convert logical player-body centers and cell centers using:
 
 ```text
-screenX = offsetX + (gridX - gridY) * (tileWidthPx / 2)
-screenY = offsetY + (gridX + gridY) * (tileHeightPx / 2)
-tileWidthPx = 2 * tileHeightPx
+screenX = offsetX + gridX * T
+screenY = offsetY + gridY * T
 ```
 
 Offsets fit the full map and artwork overhang inside its reserved play area.
-For a nominal 64 × 32 diamond, the 13 × 11 floor footprint is 768 × 384 px
-before props/player overhang and HUD/chat space. Test actual composition against
-the Approved viewport/scaling targets before finalizing remaining HUD/RV dimensions. Network
+Apply the uniform stage scale to coordinates, frame sizes and anchors once.
+The 13 × 11 floor footprint is 13T × 11T before artwork overhang. Test composition
+against the Approved viewport/scaling targets before selecting T and revised
+footprint/HUD/RV dimensions. Network
 units/anchors are separately Approved in
 [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors):
 project player-body centers and cell centers, then apply the Approved sprite anchors.
 
 Use positioned DOM images/CSS backgrounds, keyed entities, and Rel3c property
-bindings. Sort entities by their ground footprint toward the front of the
-screen, with stable layer/tie ordering; CSS stacking replaces a WebGL depth
-pipeline. Do not treat decorative sprite height as a new simulation Z axis or
-copy `(X + Y) * 32 + Z` into authoritative rules. Final stacking/occlusion and
-the approved art anchors need validation with a small sample set.
+bindings. Keep deterministic visual layer/tie ordering and verify overlaps in
+the top-down sample; the old isometric x+y depth order is not a new-view contract.
+CSS stacking is presentation only. Decorative sprite height adds no simulation
+Z axis. Final stacking and revised anchors need mixed-sample validation.
 
-Use nearest-neighbor image rendering and consistent sprite origins. Pixel
-alignment applies to presentation; do not round server state or change collision
-to follow pixel snapping. Scaling must keep the whole map readable. The
+Use smooth image rendering and consistent sprite origins. Do not round server
+state or change collision to follow display alignment. Scaling must keep the
+whole map readable. The
 [approved export/animation contract](ASSETS.md#7-approved-export-and-animation-contract)
 sets source sizes/anchors, PNG sheets, row order, and frame timing. Minimum
 viewport and uniform scaling/fallback are Approved above;
@@ -463,7 +527,8 @@ Record authoritative map/entities/timing for replay; reuse the DOM renderer.
 ## 8. Corrected generation prompts
 
 These reusable text briefs guide artwork generation. Prepare final files to the
-approved ASSETS.md section 7 export contract. Every owner uses one agreed style
+retained ASSETS.md section 7 contract and review revised top-down footprint
+boxes/anchors before full exports. Every owner uses one agreed style
 reference and records the actual
 tool, prompt, output, and later preparation in ASSETS.md. Generate artwork only;
 use DOM text for runtime labels and review generated counts/colors carefully.
@@ -473,7 +538,7 @@ generation request; a generator cannot infer either from a filename alone.
 ### Prompt 1 — UI components
 
 > Clean component sheet for Bombing Bad, a Breaking Bad-inspired 2D multiplayer
-> arcade game. Readable neo-pixel art, dark brushed-steel/cast-iron top headers,
+> arcade game. Smooth readable 2D art, dark brushed-steel/cast-iron top headers,
 > hazard-yellow buttons with dark diagonal caution bevels, cyan focus accents,
 > circular riveted pressure gauge with an empty digital text slot. Three separate
 > red heart icons and one depleted-heart icon; empty portrait/name slots,
@@ -486,8 +551,8 @@ generation request; a generator cannot infer either from a filename alone.
 
 ### Prompt 2 — Superlab arena components
 
-> Matching isometric pixel-art floor, fixed-wall, and destructible-block components
-> for the Bombing Bad super meth lab. 2:1 diamond projection, top-left lighting,
+> Matching smooth 2D top-down floor, fixed-wall, and destructible-block components
+> for the Bombing Bad super meth lab. Square ground footprints, top-left lighting,
 > industrial steel and muted red-concrete direction, clear seams and silhouettes.
 > Lab equipment is restrained decoration or a separately approved obstacle role;
 > produce tiles/components for a 13-column by 11-row server-defined arena, not a
@@ -498,8 +563,8 @@ generation request; a generator cannot infer either from a filename alone.
 
 ### Prompt 3 — Three required pickup badges
 
-> Exactly three separate Bombing Bad pixel-art pickup sprites, each centered on
-> the same trimmed steel isometric diamond pedestal with a real transparent
+> Exactly three separate Bombing Bad smooth 2D pickup sprites, each centered on
+> the same reviewed top-down steel pedestal with a real transparent
 > background: (1) bomb with a small piece of meth for bomb capacity, (2) blue meth
 > crystals for speed, (3) chili powder meth for flame range. Clear distinct
 > silhouettes, cyan/yellow/steel palette accents, top-left lighting, consistent
@@ -510,7 +575,7 @@ generation request; a generator cannot infer either from a filename alone.
 ### Prompt 4 — Desert/RV components
 
 > Bombing Bad desert floor, fixed-wall, destructible-block, and separate cooking
-> RV artwork matching the superlab's isometric neo-pixel style, 2:1 projection,
+> RV artwork matching the superlab's smooth 2D top-down style, square-cell grid,
 > top-left lighting, and shared palette accents. Clear tile seams and readable
 > hazards; components will be assembled into a 13-column by 11-row logical grid.
 > RV artwork does not decide collision/placement. No baked map layout, blocked
@@ -520,7 +585,7 @@ generation request; a generator cannot infer either from a filename alone.
 ### Prompt 5 — Character sample, one at a time
 
 > Bombing Bad character sample for [one confirmed character and approved outfit],
-> matching the shared neo-pixel reference, 2:1 isometric environment, top-left
+> matching the shared smooth 2D top-down reference, screen-cardinal facings, top-left
 > lighting, consistent sprite scale/origin, and transparent background. Preserve
 > the character's agreed clothing and readable silhouette. Generate only the
 > requested sample pose/state. For the full set, prepare four logical directions
@@ -535,10 +600,10 @@ generation request; a generator cannot infer either from a filename alone.
 
 ### Prompt 6 — Los Pollos lobby and departure components
 
-> Matching isometric neo-pixel environment components for a Bombing Bad waiting
+> Matching smooth 2D top-down environment components for a Bombing Bad waiting
 > lobby set at Los Pollos Hermanos, plus a separate cooking RV and suitable door/
 > body layering for characters to walk inside. Among Us-style social gathering
-> space for two to four characters, shared 2:1 projection, top-left lighting,
+> space for two to four characters, shared top-down view, top-left lighting,
 > consistent outlined sprites, warm restaurant identity using the approved
 > yellow/red/steel palette. Reserve clear gathering/boarding paths and readable
 > top/side UI space. Generate the agreed sample composition, not a combat map;
@@ -557,7 +622,7 @@ generation request; a generator cannot infer either from a filename alone.
 | All three | Day 4 sample review and later integration/performance checks | One coherent sample set before full asset production; no artwork marked ready without evidence |
 
 Keep the existing Days 2–3 sourcing, Day 4 sample review, Day 7 delivery, Days
-8–10 integration, and Days 11–12 checks. Re-estimate isometric depth/occlusion,
+8–10 integration, and Days 11–12 checks. Re-estimate top-down migration/overlap,
 portrait/HUD/font, two-map, and added Los Pollos/RV scene work before committing dates; preserve the testing
 buffer. Placeholders keep implementation independent of unfinished assets.
 

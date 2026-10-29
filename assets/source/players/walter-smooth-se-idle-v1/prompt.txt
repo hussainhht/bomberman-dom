@@ -1,0 +1,10 @@
+Use case: stylized-concept
+Asset type: single static idle character sprite, style sample for Bombing Bad, a 2D DOM-rendered isometric Bomberman-style game.
+Primary request: ONE full-body Walter White ("the cook") facing SOUTHEAST, screen DOWN-RIGHT, in a relaxed neutral standing idle pose.
+Subject: recognizable bald head, thin dark rectangular glasses, brown goatee, serious expression; yellow cooking coveralls with hood lowered behind neck, simple front zipper, dark charcoal protective gloves and sturdy dark boots. Empty hands relaxed by sides. Both feet planted, no stride.
+Style/medium: polished SMOOTH 2D hand-illustrated game sprite, clean continuous curved contours, antialiased edges, restrained soft cel shading, subtle gradient transitions, confident dark outlines. Slightly stylized compact game proportions with an enlarged head for small-size readability, adult character. Flat 2D illustration with dimensional shading, NOT a 3D render. No pixel art, no visible pixel grid, no jagged or blocky contours.
+Composition/framing: exactly one isolated character centered on a square transparent canvas, head and boots fully visible with comfortable transparent margins. Consistent elevated three-quarter isometric camera looking slightly down, compatible with a 2:1 diamond tile ground plane. Entire head, torso and both feet oriented toward bottom-right, face visible in three-quarter front view, nose points to screen right. Standing still, shoulders relaxed, boots separated naturally, stable ground contact.
+Lighting/mood: soft light from upper left; clear readable silhouette and broad simple shading masses.
+Color palette: warm skin, golden hazard-yellow coveralls around #F5C400, dark charcoal gloves/boots/outlines around #1A1A1A. Avoid excessive tiny details.
+Scene/backdrop: genuinely transparent alpha background, no scenery, floor, drop shadow, ground tile, color fill or baked checkerboard.
+Constraints: only ONE character and ONE idle pose; no sprite sheet, duplicate views, accessories, weapons, respirator covering face, hat, text, labels, watermark, border, arrows, UI or background.

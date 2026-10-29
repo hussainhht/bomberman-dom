@@ -173,7 +173,10 @@ Confirm actual commands/allowed contexts and authoritative acceptance separately
 
 Qasim still owns authoritative movement/collision, bomb/combat validation, and
 stale-input expiry. The controller expresses logical axes without changing the
-isometric display or simulating those rules. Real two-client/server ordering,
+display or simulating those rules. The
+[2026-10-29 top-down revision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
+requires the control legend and character facings to match screen-cardinal routes;
+the dated checks here do not verify that renderer migration. Real two-client/server ordering,
 separate lobby/arena contexts, reconnect/no-resend behavior, full lifecycle/socket
 continuity, Firefox/native lifecycle checks and multiplayer/performance acceptance
 remain pending. Component evidence does not complete full section 4, A5 or M1.

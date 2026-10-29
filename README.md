@@ -3,6 +3,12 @@
 A three-person Breaking Bad-themed multiplayer Bomberman-style browser game,
 using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 
+Bader selected smooth 2D sprites and a
+[top-down view](docs/art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
+on 2026-10-29. The current arena still uses its earlier isometric presentation;
+renderer/art migration and new-view verification remain pending. Existing Walter
+samples are style references, not accepted top-down directional exports.
+
 The default Rel3c client now provides nickname entry, Quick play, private lobby
 creation, joining by code, a shared roster and chat. An experimental authoritative
 match loop and replay components also exist, alongside the local arena/art
@@ -80,10 +86,12 @@ previews; Space remains a mock intention. See the [combat component and combined
 examples. **Next time** reaches zero and waits; result buttons select independent
 final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
 Walter's old runtime and v1–v4 review sheets were removed from active use at
-Bader's request on 2026-10-27. The replacement calls for four-facing static samples; the referenced image
-and original generation record are missing from this checkout. See the
-[rebuild handoff](assets/source/players/walter-turnaround-v1/SOURCE.md) before
-animation production. Walter uses the colored placeholder in live,
+Bader's request on 2026-10-27. The newer
+[cartoon southeast idle sample](assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md)
+is a style/proportion reference; top-down up/right/down/left samples need review
+before animation production. The earlier
+[missing turnaround record](assets/source/players/walter-turnaround-v1/SOURCE.md)
+remains an archival handoff. Walter uses the colored placeholder in live,
 fixture and replay views. Recoverable old exports remain under
 `assets/source/players/walter-retired-2026-10-27/`; old Walter review URLs are disabled.
 

@@ -1,5 +1,11 @@
 # Combat display — A6 local component
 
+**2026-10-29 direction update:** Bader selected
+[top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+The isometric projection, diamond flames and anchor/depth checks below are dated
+component evidence. Square-cell flame exports, renderer alignment and new-view
+browser checks remain pending; these records do not qualify the migration.
+
 The original isolated component record below is preserved as dated evidence.
 The main workspace now includes the component; see the separate
 [combined integration/results](#combined-main-workspace-integration--2026-10-16).
