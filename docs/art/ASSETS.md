@@ -195,8 +195,8 @@ pending; no new unique idle behavior is selected for the other three characters.
 | Super meth lab | Lab-themed arena tiles and environment |
 | Desert with the cooking RV | Desert arena with the cooking RV |
 
-Both map designs are planned. Bader revised their shared grid to 15 × 13 on
-2026-11-02. The initial block-density target, corner escape reservations and
+Both map designs are planned. Bader retained host-selectable 15×15, 13×13, and
+11×11 grids on 2026-11-07, superseding the fixed 15×13 revision. The initial block-density target, corner escape reservations and
 distinct wall-layout directions retain their 2026-10-10 approval in
 [GAME_RULES.md](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
 The lab uses regular pillars/narrower corridors as its direction; the desert uses
@@ -217,7 +217,7 @@ Prepare a shared Los Pollos Hermanos waiting
 environment in the game's smooth 2D top-down style. Characters gather there,
 walk into the cooking RV before play, the RV drives away, then players appear
 at their assigned corners in the host-selected combat map. This is the common
-lobby for both destinations, not another 15 × 13 combat arena.
+lobby for both destinations, not another combat arena.
 
 Follow [LOBBIES.md](../product/LOBBIES.md#approved-los-pollos-hermanos-lobby-and-rv-departure)
 for the approved experience, free walking, automatic boarding, and departure
@@ -371,7 +371,7 @@ matching-source, alpha/anchor, small-size and browser checks before marking it r
 | Lobby RV/boarding scene | Hussain; Bader reviews integration | Smooth static alpha PNG body/door layering and recorded anchors fit the scene; character walk sheets enter the RV, vehicle departs via DOM translation, then arena spawn follows server start; final-3,000-ms departure timing Approved | Earlier labelled RV sample preserved; matching smooth body/door art, dimensions and checks pending |
 | Placed bomb | Qasim | Easy to see against floor tiles; agreed optional frames align | Not started |
 | Explosion cells | Qasim | Two-frame top-down square-cell flame covers each server-designated hazardous cell; revised export box/anchor pending; no separate ray/end sheets initially | Top-down artwork/export pending |
-| Bomb with small meth piece, blue meth, chili powder meth | Qasim | Bomb-capacity, speed, and flame-range pickups match their confirmed appearances and are distinguishable at game display size | Not started |
+| Bomb with small meth piece, blue meth, chili powder meth | Qasim | Bomb-capacity, speed, and flame-range pickups match their confirmed appearances and are distinguishable at game display size | Placeholder 32×40 PNGs are wired in the arena; production review pending |
 | Life markers and interface icons | Qasim | Exactly three heart slots, Bombing Bad HUD/button/logo/portrait frames, and icons match STYLE_GUIDE.md and remain clear in required screens | Not started |
 | Approved UI fonts | Bader; Hussain/Qasim review | Prepare the selected fonts and source/license records under STYLE_GUIDE.md's typography contract; Latin/Arabic/mixed text, timer, same-origin loading/fallback, and layout reviewed at Approved scales | Reviewed assets and combined arena integration; see [FONT_ASSETS.md](FONT_ASSETS.md) and [FONT_INTEGRATION.md](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16). Live/replay/team/performance acceptance pending |
 
@@ -387,13 +387,18 @@ Bonus designs remain undecided.
 
 | Idea | Reference/direction | Status |
 | --- | --- | --- |
-| Lily of the Valley | Poison-themed item inspired by the “poisons the child” story reference | Might consider later; gameplay effect, owner, and timing undecided |
-| Fulminated Mercury | Possible replacement appearance/theme for the bomb-capacity power-up, instead of the bomb with a small piece of meth | Future idea; replacement not adopted or scheduled |
-| Ricin | Possible poison power-up; a cigarette-themed icon is a tentative visual idea | Future idea; visual reference, gameplay effect, owner, and timing undecided |
+| Lily of the Valley | Poison-themed item inspired by the “poisons the child” story reference | Named theme still undecided. A separate provisional poison pickup slows movement for 4 seconds |
+| Fulminated Mercury | Possible replacement appearance/theme for the bomb-capacity power-up, instead of the bomb with a small piece of meth | Provisional cosmetic skin only. The +1 capacity effect is unchanged and the meth sprite remains the default |
+| Ricin | Possible poison power-up; a cigarette-themed icon is a tentative visual idea | Named theme still undecided. It is not a separate item from the provisional poison pickup |
 | Methylamine barrel | Honey-labelled barrel as a possible map obstacle | Future idea; appearance, destructibility/collision behavior, owner, and timing undecided |
 
 Keep these ideas separate from the three confirmed pickups and current map assets.
-No artwork or code for these future ideas is required for the current milestones.
+The match module now also runs a provisional playtest layer requested on 2026-10-29:
+a poison pickup that slows movement and shortens the next bomb for 4 seconds,
+one collected upgrade dropped on a fatal hit, a fulminated-mercury skin that still
+grants only +1 bomb capacity, and bomb rain that marks three open cells for 1.5 seconds
+before stationary bombs explode there. Overlapping flames still remove one life.
+This layer is not an Approved GAME_RULES change, and the production art for it is not accepted.
 The current bomb-capacity appearance remains a bomb with a small piece of meth
 until the team adopts the replacement. Its required effect remains +1 simultaneous
 bomb capacity; no extra damage or new explosion behavior has been agreed.
@@ -494,6 +499,8 @@ review result. Current reusable prompts are in STYLE_GUIDE.md section 8.
 | `public/assets/lobby/los_pollos_sample.png` | Hussain | 1672 × 940 RGB8 PNG; static restaurant/forecourt | Byte-identical original and prompt in [source record](../../assets/source/environments/legacy-samples-v1/SOURCE_RECORD.md) | Labelled historical pixel/isometric development sample; smooth replacement, dimensions and browser/mixed-asset review pending |
 | `public/assets/lobby/cooking_rv_sample.png` | Hussain | 1774 × 887 RGBA8 PNG; static open-door RV | Built-in image generation; decoded alpha 0–255; [source record](../../assets/source/environments/legacy-samples-v1/SOURCE_RECORD.md) | Labelled historical pixel/isometric development sample; smooth replacement, final boxes/anchors/body-door layers and checks pending |
 | `public/assets/arena/{super_meth_lab,desert_rv}/sprite.json` | Hussain | Floor 64 × 32, anchor 32/16; wall/block 64 × 64, anchor 32/48 | Approved boxes; own DOM/CSS fallback classes, no final PNG file claimed | Historical isometric placeholder manifests with `file: null`; top-down boxes/anchors and integration pending |
+| `public/assets/powerups/bomb_capacity.png`, `speed.png`, `flame_range.png` | Qasim | 32 × 40 RGBA PNG, one static frame each | Drawn by `assets/source/powerups/write-sprites.mjs`; no reviewed AI sample | Placeholder sprites in the arena; production review pending |
+| `public/assets/powerups/poison.png`, `fulminated_mercury.png` | Qasim | 32 × 40 RGBA PNG, one static frame each | Same sprite script | Provisional playtest art; no approved replacement |
 
 **2026-10-27:** The user authorized clearly labelled samples and configurable
 provisional lobby layout. This does not accept the shared visual reference or
@@ -1131,7 +1138,7 @@ fixture `?fixture=arena&mapArt=desert` and offline replay share the renderer.
 Current fixed-wall unions are traced/baked, clipped to solid cells, and selected
 only on exact wall-signature matches. The cooking RV stays above the grid.
 Unknown layouts retain individual solid placeholders. Existing 13 × 11 live
-rules are preserved; the approved 15 × 13 migration/final layouts remain separate.
+rules are preserved; integration with the selected square sizes and final layouts remains separate.
 The linked source record owns export commands and actual integration checks.
 Native browser, hazard and performance qualification remain pending.
 

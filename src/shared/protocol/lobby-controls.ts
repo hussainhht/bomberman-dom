@@ -1,7 +1,9 @@
 import {
   isMapId,
+  isMapSize,
   isRoomVisibility,
   type MapId,
+  type MapSize,
   type RoomVisibility,
 } from "../constants.js";
 import {
@@ -17,6 +19,7 @@ export type LobbyControlMessage = {
   roomId: string;
 } & (
   | { type: "room:set-map"; payload: { mapId: MapId } }
+  | { type: "room:set-map-size"; payload: { mapSize: MapSize } }
   | { type: "room:set-visibility"; payload: { visibility: RoomVisibility } }
 );
 export type LobbyControlCode = "INVALID_REQUEST" | "FORBIDDEN_AUTHORITY";
@@ -43,8 +46,10 @@ export function isLobbyControlMessage(
     ) &&
     (message.type === "room:set-map"
       ? isMapId(message.payload.mapId)
-      : message.type === "room:set-visibility" &&
-        isRoomVisibility(message.payload.visibility))
+      : message.type === "room:set-map-size"
+        ? isMapSize(message.payload.mapSize)
+        : message.type === "room:set-visibility" &&
+          isRoomVisibility(message.payload.visibility))
   );
 }
 export function createMapChoiceMessage(
@@ -58,6 +63,19 @@ export function createMapChoiceMessage(
     requestId,
     roomId,
     payload: { mapId },
+  };
+}
+export function createMapSizeMessage(
+  roomId: string,
+  mapSize: MapSize,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:set-map-size",
+    requestId,
+    roomId,
+    payload: { mapSize },
   };
 }
 export function createVisibilityMessage(

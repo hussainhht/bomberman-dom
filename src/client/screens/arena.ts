@@ -5,7 +5,7 @@ import { walterIdleClass } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
 import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
-import { PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
+import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { formatRemainingTime } from "../arena/match-fixture.js";
 import { replayStore } from "../replay/store.js";
@@ -15,6 +15,8 @@ import { createReplayArenaView } from "../replay/view.js";
 import type { ChatMessageSummary } from "../session/lifecycle.js";
 import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js";
+import type { KeyboardPartnerView } from "../state.js";
+import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 
 export interface ArenaCommands {
   sendChat(text: string): void;
@@ -36,6 +38,7 @@ export interface ArenaStateProps {
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
   outcome: AuthoritativeOutcomeRecord | null;
+  keyboardPartner?: KeyboardPartnerView;
   postMatch: {
     rematchStatus: "idle" | "pending" | "failed";
     rematchError: string | null;
@@ -212,15 +215,13 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           keyed(derive(state => [...state.sceneEntities].sort(compareDepth)), entity => entity.id, entity => {
             const isPlayer = entity.value.kind === "player";
             return div({
-              class: entity.derive(() => entity.value.kind === "player"
-                ? `entity player ${entity.value.appearance}${entity.value.protected ? " protected" : ""}${entity.value.eliminated ? " eliminated" : ""}`
-                : entity.value.kind === "wall" || entity.value.kind === "block" ? `entity obstacle ${entity.value.kind}`
-                : `entity combat-entity ${entity.value.kind}${entity.value.kind === "pickup" ? ` ${entity.value.pickup}` : ""}`),
+              class: entity.derive(() => combatEntityClass(entity.value)),
               "data-entity": entity.item.id,
               style: { transform: entity.derive(() => frameTransform(entity.value, entityFrame(entity.value.kind))) },
-              "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" ? entity.value.kind : null),
+              "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" || entity.value.kind === "warning" ? entity.value.kind : null),
               role: isPlayer || entity.value.kind === "wall" || entity.value.kind === "block" ? null : "img",
               "aria-label": entity.derive(() => entity.value.kind === "bomb" ? "Placed bomb"
+                : entity.value.kind === "warning" ? "Bomb rain warning"
                 : entity.value.kind === "flame" ? "Explosive flame hazard"
                 : entity.value.kind === "pickup" ? `Pickup: ${PICKUP_LABELS[entity.value.pickup]}` : null),
               "aria-hidden": entity.value.kind === "wall" || entity.value.kind === "block" ? "true" : null,
@@ -248,7 +249,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               div({ class: "ground-anchor", "aria-hidden": "true" }),
             ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
               : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"
-                ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "flame" ? "💥" : "💣")));
+                ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "warning" ? "!" : entity.value.kind === "flame" ? "💥" : "💣")));
           }),
         ),
 
@@ -391,9 +392,12 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           ), () =>
           div({ class: "arena-help-panel" },
             element("h3", "Arena Controls"),
-            p({ class: "help-line" }, "WASD / Arrows: Cardinal movement"),
-            p({ class: "help-line" }, "Space: Place authoritative bomb · H: Toggle hitboxes"),
-            p({ class: "help-line" }, "3 Lives · Pickups increase capacity, flame range & speed"),
+            p({ class: "test-disclaimer" }, TESTING_DISCLAIMER),
+            p({ class: "help-line" }, LOCAL_KEY_LINE),
+            p({ class: "help-line" }, PARTNER_KEY_LINE),
+            p({ class: "help-line", "aria-live": "polite" }, derive(s => s.keyboardPartner?.detail ?? "")),
+            p({ class: "help-line" }, "H: Toggle hitboxes"),
+            p({ class: "help-line" }, "3 Lives · Capacity, range, and speed pickups · poison slows you · bomb rain warns before it falls"),
           ),
         ),
       ),

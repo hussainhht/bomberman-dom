@@ -169,7 +169,10 @@ export function createMovementPanel<S extends PanelState, D extends Definitions<
       "aria-describedby": "match-help",
       ...keyboardScope(input.controller),
     },
-    element("h3", "Movement preview"),
+    element("h3", context.derive((state) => {
+      const match = matchOf(state);
+      return match ? `${match.columns} × ${match.rows} map` : "Movement preview";
+    })),
     p({ id: "match-help", class: "match-help" }, "WASD / arrows to move · Click the arena to focus · Bombs and combat are not available in this preview."),
     p(
       { id: "match-status", "aria-hidden": true },

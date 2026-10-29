@@ -327,6 +327,120 @@ test("pickup collection applies bomb capacity, flame range, and speed upgrades w
 
   assert.equal(state.players["p1"]!.speedLevel, 1);
   assert.equal(state.players["p1"]!.speedTilesPerSecond, 3.45);
+
+  state.pickups["pick_range"] = { id: "pick_range", x: 2, y: 1, kind: "flame_range" };
+  step = stepMatch(state, { tick: 3, inputs: [] });
+  state = step.state;
+  assert.equal(state.players["p1"]!.flameRange, 2);
+
+  state.players["p1"]!.bombCapacity = 5;
+  state.players["p1"]!.flameRange = 6;
+  state.players["p1"]!.speedLevel = 4;
+  state.pickups["pick_cap"] = { id: "pick_cap", x: 2, y: 1, kind: "bomb_capacity", skin: "fulminated_mercury" };
+  step = stepMatch(state, { tick: 4, inputs: [] });
+  state = step.state;
+  assert.equal(state.players["p1"]!.bombCapacity, 5, "Capacity cap consumes the pickup without an extra bomb");
+  assert.equal(state.players["p1"]!.collectedUpgrades?.includes("bomb_capacity"), true);
+});
+
+test("poison slows movement and shortens the next bomb without removing the upgrade", () => {
+  let state = createMatch({
+    matchId: "match_poison",
+    roster: [{ id: "p1", nickname: "Walter" }],
+    seeds: { map: 1, drops: 1 },
+  });
+  state.players["p1"]!.x = 2.5;
+  state.players["p1"]!.y = 1.5;
+  state.players["p1"]!.flameRange = 3;
+  state.pickups["pick_poison"] = { id: "pick_poison", x: 2, y: 1, kind: "poison" };
+
+  let step = stepMatch(state, { tick: 1, inputs: [] });
+  state = step.state;
+  assert.equal(state.players["p1"]!.flameRange, 3);
+  assert.equal(state.players["p1"]!.speedTilesPerSecond, 2.55);
+  assert.ok((state.players["p1"]!.poisonUntilMs ?? 0) > state.matchTimeMs);
+
+  step = stepMatch(state, {
+    tick: 2,
+    inputs: [{ kind: "bomb", playerId: "p1", requestId: "req_poison_bomb" }],
+  });
+  state = step.state;
+  const bomb = Object.values(state.bombs)[0]!;
+  assert.equal(bomb.range, 2, "Poison lowers placed range by 1 and never below 1");
+  assert.equal(bomb.stationary, true);
+  assert.equal(bomb.x, 2);
+  assert.equal(bomb.y, 1);
+
+  step = stepMatch(state, {
+    tick: 3,
+    inputs: [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 1 }],
+  });
+  state = step.state;
+  const moved = state.players["p1"]!.x;
+  assert.equal(Object.values(state.bombs)[0]!.x, 2, "A placed bomb stays on its cell");
+  assert.ok(moved > 2.5);
+
+  state.players["p1"]!.poisonUntilMs = state.matchTimeMs;
+  step = stepMatch(state, { tick: 4, inputs: [] });
+  assert.equal(step.state.players["p1"]!.speedTilesPerSecond, 3);
+  assert.equal(step.state.players["p1"]!.flameRange, 3);
+});
+
+test("a fatal hit drops one collected upgrade and overlapping flames still deal one hit", () => {
+  let state = createMatch({
+    matchId: "match_death_drop",
+    roster: [
+      { id: "p1", nickname: "Walter" },
+      { id: "p2", nickname: "Jesse" },
+    ],
+    seeds: { map: 3, drops: 3 },
+  });
+  const p1 = state.players["p1"]!;
+  p1.lives = 1;
+  p1.bombCapacity = 2;
+  p1.collectedUpgrades = ["bomb_capacity"];
+  state.flames["flame_a"] = { id: "flame_a", cells: [{ x: 1, y: 1 }], startedAtMs: 0, endsAtMs: 5000 };
+  state.flames["flame_b"] = { id: "flame_b", cells: [{ x: 1, y: 1 }], startedAtMs: 0, endsAtMs: 5000 };
+
+  const step = stepMatch(state, { tick: 1, inputs: [] });
+  state = step.state;
+  assert.equal(state.players["p1"]!.lives, 0);
+  assert.equal(state.players["p1"]!.eliminated, true);
+  assert.equal(state.players["p1"]!.bombCapacity, 1);
+  const dropped = Object.values(state.pendingDrops).find((drop) => drop.kind === "bomb_capacity");
+  assert.ok(dropped, "The lost upgrade waits until the flame leaves the cell");
+  assert.equal(state.players["p2"]!.lives, 3);
+});
+
+test("bomb rain warns on open cells, then detonates those stationary bombs", () => {
+  let state = createMatch({
+    matchId: "match_rain",
+    roster: [
+      { id: "p1", nickname: "Walter" },
+      { id: "p2", nickname: "Jesse" },
+    ],
+    seeds: { map: 8, drops: 8 },
+  });
+
+  for (let tick = 1; tick <= 1200; tick++) {
+    state = stepMatch(state, { tick, inputs: [] }).state;
+  }
+  const warnings = Object.values(state.warnings);
+  assert.equal(warnings.length, 3);
+  for (const warning of warnings) {
+    assert.equal(isWall(warning.x, warning.y), false);
+    assert.equal(isReservedCornerCell(warning.x, warning.y), false);
+    assert.ok(warning.detonateAtMs > state.matchTimeMs);
+  }
+  assert.equal(state.players["p1"]!.lives, 3);
+
+  while (state.matchTimeMs < warnings[0]!.detonateAtMs) {
+    state = stepMatch(state, { tick: state.tick + 1, inputs: [] }).state;
+  }
+  assert.equal(Object.keys(state.warnings).length, 0);
+  assert.ok(Object.keys(state.flames).length > 0);
+  assert.equal(state.players["p1"]!.lives, 3);
+  assert.equal(state.players["p2"]!.lives, 3);
 });
 
 test("5-minute match timeout resolves in draw with intact lives", () => {
@@ -348,6 +462,7 @@ test("5-minute match timeout resolves in draw with intact lives", () => {
   assert.equal(state.outcome?.reason, "time_limit");
   assert.equal(state.players["p1"]!.lives, 3);
   assert.equal(state.players["p2"]!.lives, 3);
+  assert.equal(Object.keys(state.warnings).length, 0, "A jumped deadline does not retroactively drop bomb rain");
 });
 
 test("getMatchSnapshot formats complete serializable state for consumer", () => {

@@ -34,20 +34,33 @@ export interface InputStatus {
   inputSeq: number;
 }
 
-const physicalKeys: Readonly<Record<string, Exclude<Direction, "none"> | "bomb">> = {
+export type GameplayIntention = Exclude<Direction, "none"> | "bomb";
+export interface GameplayKeyMap {
+  physical: Readonly<Record<string, GameplayIntention>>;
+  fallback: Readonly<Record<string, GameplayIntention>>;
+}
+
+const standardPhysical: GameplayKeyMap["physical"] = {
   KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right",
   ArrowUp: "up", ArrowLeft: "left", ArrowDown: "down", ArrowRight: "right", Space: "bomb",
 };
-const fallbackKeys: typeof physicalKeys = {
+const standardFallback: GameplayKeyMap["fallback"] = {
   w: "up", a: "left", s: "down", d: "right",
   ArrowUp: "up", ArrowLeft: "left", ArrowDown: "down", ArrowRight: "right", " ": "bomb",
 };
+export const standardKeyMap: GameplayKeyMap = {
+  physical: standardPhysical,
+  fallback: standardFallback,
+};
 
-export function gameplayKey(input: Pick<KeyTransition, "code" | "key" | "location">) {
+export function gameplayKey(
+  input: Pick<KeyTransition, "code" | "key" | "location">,
+  map: GameplayKeyMap = standardKeyMap,
+) {
   const fallback = !input.code || input.code === "Unidentified";
   const key = fallback && /^[WASD]$/i.test(input.key) ? input.key.toLowerCase() : input.key;
   const name = fallback ? key : input.code;
-  const mapping = fallback ? fallbackKeys : physicalKeys;
+  const mapping = fallback ? map.fallback : map.physical;
   // Own-property lookup keeps names such as "constructor" from becoming keys.
   if (!Object.hasOwn(mapping, name)) return null;
   return { id: `${fallback ? "key" : "code"}:${name}:${input.location}`, intention: mapping[name]! };
@@ -55,12 +68,19 @@ export function gameplayKey(input: Pick<KeyTransition, "code" | "key" | "locatio
 
 export type InputController = ReturnType<typeof createInputController>;
 
-export function createInputController({ destination: initialDestination, scheduler, onStatus = () => {} }: {
+export function createInputController({
+  destination: initialDestination,
+  scheduler,
+  onStatus = () => {},
+  keys = standardKeyMap,
+}: {
   destination: CommandDestination;
   scheduler: RefreshScheduler;
   onStatus?: (status: InputStatus) => void;
+  keys?: GameplayKeyMap;
 }) {
   let destination = initialDestination;
+  let keyMap = keys;
   const held = new Map<string, Exclude<Direction, "none"> | "bomb">();
   const contextSeqs = new Map<string, number>();
   let direction: Direction = "none";
@@ -155,7 +175,7 @@ export function createInputController({ destination: initialDestination, schedul
         reset();
         return false;
       }
-      const key = gameplayKey(input);
+      const key = gameplayKey(input, keyMap);
       const suppressed = editable || input.isComposing || input.altKey || input.ctrlKey || input.metaKey || !active();
       // Releases are always observed, even with modifiers or while suppressed.
       if (input.type === "keyup") {
@@ -190,6 +210,11 @@ export function createInputController({ destination: initialDestination, schedul
       composing = value;
       if (value) reset();
       else report();
+    },
+    setKeys(next: GameplayKeyMap) {
+      if (disposed) return;
+      keyMap = next;
+      reset();
     },
     replaceDestination(next: CommandDestination) {
       if (disposed) return;

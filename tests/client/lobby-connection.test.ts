@@ -49,9 +49,9 @@ test("client accepts matching join results and room updates on the existing sing
   assert.equal(getPlayerId(), playerId);
   assert.deepEqual(sendJoin("Hussain"), { ok: true });
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
-  socket.receive(createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }));
+  socket.receive(createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }));
   assert.equal(getRoomId(), roomId);
-  assert.deepEqual(getRoomState(), { phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] });
+  assert.deepEqual(getRoomState(), { phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] });
   assert.deepEqual(received.map(message => message.type), ["player:joined", "room:update"]);
   const copy = getRoomState()!;
   copy.players[0]!.nickname = "Changed";
@@ -70,8 +70,8 @@ test("client ignores malformed/foreign room data and releases membership on clos
   assert.equal(getRoomId(), undefined);
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
   for (const message of ["{", {}, { protocolVersion: 2 },
-    createRoomUpdateMessage({ id: "room_44444444-4444-4444-8444-444444444444", phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }),
-    createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: otherId, nickname: "Bader" }] })]) socket.receive(message);
+    createRoomUpdateMessage({ id: "room_44444444-4444-4444-8444-444444444444", phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Hussain" }] }),
+    createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const, visibility: "public", hostPlayerId: playerId, deadlineMs: null, players: [{ id: otherId, nickname: "Bader" }] })]) socket.receive(message);
   assert.equal(getRoomState(), undefined);
   assert.equal(getPlayerId(), playerId);
   socket.close();
@@ -121,7 +121,7 @@ test("private and code admission reuse the session socket and forward metadata/e
 test("unknown additive snapshot/player fields stay outside retained state and subscribers", t => {
   const socket = fixture(t); socket.receive(createPlayerConnectedMessage(playerId));
   socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
-  const message = createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "private",
+  const message = createRoomUpdateMessage({ id: roomId, phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15, visibility: "private",
     hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Bader" }] });
   const received: RoomServerMessage[] = []; const off = subscribeRoomMessages(value => received.push(value)); t.after(off);
   socket.receive({ ...message, payload: { ...message.payload, extra: "ignored", players: [{ ...message.payload.players[0], extra: "ignored" }] } });
@@ -135,7 +135,7 @@ test("only current-session/context control results reach subscribers; room:updat
   const socket = fixture(t);
   socket.receive(createPlayerConnectedMessage(playerId));
   sendJoin("Bader"); socket.receive(createPlayerJoinedMessage(playerId, roomId, "req_1"));
-  const room = { id: roomId, phase: "waiting" as const, code: "KQMPTR", mapId: "super_meth_lab" as const,
+  const room = { id: roomId, phase: "waiting" as const, code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const,
     visibility: "public" as const, hostPlayerId: playerId, deadlineMs: null, players: [{ id: playerId, nickname: "Bader" }] };
   socket.receive(createRoomUpdateMessage(room));
   const received: RoomServerMessage[] = [];

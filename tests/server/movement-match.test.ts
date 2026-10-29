@@ -82,7 +82,8 @@ test("a valid intention reaches Qasim's movePlayer and the server position equal
   assert.ok(Math.abs(position(match).x - 1.8) < NEAR);
   assert.equal(position(match).y, 1.5);
   // Nobody else moved: identity is the sender's.
-  assert.deepEqual(position(match, qasim), { x: 13.5, y: 11.5 });
+  const opposite = match.startMessage().payload.map;
+  assert.deepEqual(position(match, qasim), { x: opposite.columns - 1.5, y: opposite.rows - 1.5 });
 });
 
 test("movement into free space succeeds and one second of server time covers three tiles", () => {
@@ -389,4 +390,26 @@ test("a fresh match has its own timing: sequence, tick, match time, cadence and 
   assert.notEqual(published[0]!.matchId, first.matchId);
   // Nothing carried over: the earlier match's state is unchanged by the later one.
   assert.equal(first.tick, 60);
+});
+
+test("the published grid is the selected square size", () => {
+  for (const mapSize of [15, 13, 11] as const) {
+    const start = createMovementMatch({
+      matchId: "match_66666666-6666-4666-8666-666666666666",
+      roomId: "room_33333333-3333-4333-8333-333333333333",
+      settingId: "super_meth_lab",
+      mapSize,
+      players: [{ id: bader, nickname: "Bader" }, { id: qasim, nickname: "Qasim" }],
+      seed: 3,
+      startedAtMs: START,
+    }).startMessage();
+    const { map, state } = start.payload;
+    assert.equal(map.columns, mapSize);
+    assert.equal(map.rows, mapSize);
+    assert.equal(map.walls.length, mapSize);
+    for (const row of map.walls) assert.equal(row.length, mapSize);
+    assert.deepEqual(map.starts[bader], { x: 1, y: 1 });
+    assert.deepEqual(map.starts[qasim], { x: mapSize - 2, y: mapSize - 2 });
+    assert.deepEqual([state.players[qasim]!.x, state.players[qasim]!.y], [mapSize - 1.5, mapSize - 1.5]);
+  }
 });

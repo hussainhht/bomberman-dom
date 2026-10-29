@@ -1,8 +1,10 @@
 import type { Player, Room } from "../shared/types.js";
 import {
   DEFAULT_MAP_ID,
+  DEFAULT_MAP_SIZE,
   MAX_PLAYERS,
   isMapId,
+  isMapSize,
   isRoomVisibility,
 } from "../shared/constants.js";
 import type {
@@ -40,6 +42,7 @@ type Rematch = {
   sourceCode: string;
   visibility: Room["visibility"];
   mapId: Room["mapId"];
+  mapSize: Room["mapSize"];
   deadlineMs: number;
   reservationsExpired: boolean;
   // Accepted server roster entries, never nickname text supplied by a returnee.
@@ -92,6 +95,7 @@ export function createRoom(id: string, options: CreationOptions = {}): Room {
     code,
     visibility: options.visibility ?? "public",
     mapId: DEFAULT_MAP_ID,
+    mapSize: DEFAULT_MAP_SIZE,
     hostPlayerId: null,
     deadlineMs: null,
     players: [],
@@ -168,7 +172,9 @@ export function updateLobbyControl(
   if (
     message.type === "room:set-map"
       ? !isMapId(message.payload.mapId)
-      : !isRoomVisibility(message.payload.visibility)
+      : message.type === "room:set-map-size"
+        ? !isMapSize(message.payload.mapSize)
+        : !isRoomVisibility(message.payload.visibility)
   )
     throw new LobbyControlError(
       "INVALID_REQUEST",
@@ -179,16 +185,19 @@ export function updateLobbyControl(
       "INVALID_REQUEST",
       "Lobby options are closed for this match.",
     );
-  if (message.type === "room:set-map") {
+  if (message.type === "room:set-map" || message.type === "room:set-map-size") {
     if (
       room.phase !== "waiting" ||
       (room.deadlineMs !== null && nowMs >= room.deadlineMs)
     )
       throw new LobbyControlError(
         "INVALID_REQUEST",
-        "Destination is locked when the countdown begins.",
+        message.type === "room:set-map"
+          ? "Destination is locked when the countdown begins."
+          : "Map size is locked when the countdown begins.",
       );
-    room.mapId = message.payload.mapId;
+    if (message.type === "room:set-map") room.mapId = message.payload.mapId;
+    else room.mapSize = message.payload.mapSize;
   } else room.visibility = message.payload.visibility;
   return room;
 }
@@ -432,6 +441,7 @@ export function finishRoom(roomId: string, nowMs: number): Room {
     sourceCode: state.room.code,
     visibility: state.room.visibility,
     mapId: state.room.mapId,
+    mapSize: state.room.mapSize,
     deadlineMs: nowMs + RESULTS_LIFETIME_MS,
     reservationsExpired: false,
     pendingPlayers: new Map(state.room.players.map((p) => [p.id, { ...p }])),
@@ -482,6 +492,7 @@ export function joinRematch(
     });
     destination = rooms.get(room.id)!;
     room.mapId = rematch.mapId;
+    room.mapSize = rematch.mapSize;
     destination.rematch = rematch;
     rematch.destinationId = room.id;
   }

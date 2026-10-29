@@ -167,7 +167,7 @@ isometric source samples and browser evidence remain historical.
 
 | Work and player-visible result | Owner / reviewers | Dependencies | Observable completion |
 | --- | --- | --- | --- |
-| Build the top-down arena for live play, fixtures and replay; movement and facing agree with screen directions | Bader; Qasim and Hussain review | Coordinate conversion contract; reviewed tile/export sizes; Rel3c public APIs | All four directions align; centers/anchors agree; full 15 × 13 map, hazards, HUD/chat and RV fit retained viewport targets; stable nodes and cleanup; replay matches authority |
+| Build the top-down arena for live play, fixtures and replay; movement and facing agree with screen directions | Bader; Qasim and Hussain review | Coordinate conversion contract; reviewed tile/export sizes; Rel3c public APIs | All four directions align; centers/anchors agree; each selected map size, hazards, HUD/chat and RV fit retained viewport targets; stable nodes and cleanup; replay matches authority |
 | Review top-down character and equipment samples before full exports | Bader characters, Qasim equipment; all three review | Shared smooth reference; approved outfits; reviewed footprint boxes/anchors | Four cardinal facings, selected character-specific idles/six-frame walk, two-frame square-cell flames and three pickups remain readable together; metadata/alpha and Chrome/Firefox checks recorded |
 | Update both map sets and Los Pollos/RV presentation to the shared top-down view | Hussain; Bader and Qasim review | Mixed-sample reference; reviewed layout/export bounds; existing lobby timing and outside-grid RV policy | Both maps and lobby/boarding routes remain readable; no scenery hides hazards; authoritative countdown/start remains independent of animation; browser cleanup and four-player performance checked |
 
@@ -308,7 +308,7 @@ problems in their own work.
 
 | ID | When | What they build | How to check it |
 | --- | --- | --- | --- |
-| B1 | Days 1–2 | Build 15 × 13 maps with each selected map's own fixed walls, about 70% eligible-cell random blocks, and all four reserved two-cell corner escape lanes from GAME_RULES.md section 7 | Walls match the selected layout; blocks never occupy reserved cells; all four corners pass initial-bomb escape checks per map; live clients/replay share the map |
+| B1 | Days 1–2 | Build each selected 15×15, 13×13, and 11×11 map with its own fixed walls, about 70% eligible-cell random blocks, and all four reserved two-cell corner escape lanes from GAME_RULES.md section 7 | Walls match the selected layout; blocks never occupy reserved cells; all four corners pass initial-bomb escape checks per map; live clients/replay share the map |
 | B2 | Days 2–4 | Implement approved continuous cardinal movement, base speed, collision body, player pass-through, and bounded corner assistance from GAME_RULES.md | Rule checks cover travel distance, obstacles, player overlap, and corner alignment/distance budgets; real movement is ready to connect on Day 4 |
 | B3 | Days 5–6 | Place bombs using the approved GAME_RULES.md capacity, fuse, captured range, and per-player exit rules | Excess/duplicate bombs are rejected; timers and overlap-exit behavior pass; capacity frees on detonation |
 | B4 | Days 5–6 | Apply approved cardinal blasts, blocking, and immediate chains with one pre-explosion layout per step | Each bomb/block is processed once; changing internal bomb iteration order preserves the blast/damage result |
@@ -411,9 +411,8 @@ now sends direction-only intentions over the session socket, the server applies 
 fixed steps through Qasim's movement rules, and every member of the room receives the
 same authoritative positions; two real Chrome contexts and a Chrome plus Firefox pair
 agreed on coordinates, collisions and stop behavior. Evidence, the schemas as
-implemented, and remaining items (map-size alignment with the 15 × 13 revision
-approved on 2026-11-02, join-order
-spawns, no bombs/lives/outcomes, no prediction, no four-player or latency runs) are in
+implemented, and open items (combat map-size integration, join-order spawns,
+no bombs/lives/outcomes in the movement preview, no four-player or latency runs) are in
 [MOVEMENT_CHECKS.md](../technical/MOVEMENT_CHECKS.md). This does not complete C6, C7 or the
 Day 4 integration gate for bombs, display or replay.
 

@@ -6,9 +6,11 @@ import type { Point } from "./geometry.js";
 // Positions below are already-normalized cell centers; the renderer adds no .5.
 export interface FixtureBomb extends Point { id: string; kind: "bomb" }
 export interface FixtureFlame extends Point { id: string; kind: "flame" }
-export type FixturePickupType = "bomb_capacity" | "flame_range" | "speed";
-export interface FixturePickup extends Point { id: string; kind: "pickup"; pickup: FixturePickupType }
-export type FixtureCombatEntity = FixtureBomb | FixtureFlame | FixturePickup;
+export type FixturePickupType = "bomb_capacity" | "flame_range" | "speed" | "poison";
+export type PickupSkin = "meth" | "fulminated_mercury";
+export interface FixturePickup extends Point { id: string; kind: "pickup"; pickup: FixturePickupType; skin?: PickupSkin }
+export interface FixtureWarning extends Point { id: string; kind: "warning" }
+export type FixtureCombatEntity = FixtureBomb | FixtureFlame | FixturePickup | FixtureWarning;
 export interface FixtureLifeSample { id: string; lives: number; protected: boolean; eliminated: boolean; upgrades?: FixtureUpgrades | undefined }
 export interface FixtureCombatSample {
   entities: FixtureCombatEntity[];
@@ -25,11 +27,33 @@ export const COMBAT_STAGES = [
 export type CombatStage = 0 | 1 | 2 | 3 | 4;
 
 export const PICKUP_LABELS: Record<FixturePickupType, string> = {
-  bomb_capacity: "B+ · Bomb capacity", flame_range: "R+ · Flame range", speed: "S↑ · Speed",
+  bomb_capacity: "B+ · Bomb capacity", flame_range: "R+ · Flame range", speed: "S↑ · Speed", poison: "Poison",
 };
 export const PICKUP_GLYPHS: Record<FixturePickupType, string> = {
-  bomb_capacity: "B+", flame_range: "R+", speed: "S↑",
+  bomb_capacity: "B+", flame_range: "R+", speed: "S↑", poison: "☠",
 };
+
+export function combatEntityClass(entity: {
+  kind: string;
+  appearance?: string;
+  protected?: boolean;
+  poisoned?: boolean;
+  eliminated?: boolean;
+  pickup?: FixturePickupType;
+  skin?: PickupSkin;
+}): string {
+  if (entity.kind === "player") {
+    return `entity player ${entity.appearance ?? ""}${entity.protected ? " protected" : ""}${entity.poisoned ? " poisoned" : ""}${entity.eliminated ? " eliminated" : ""}`;
+  }
+  if (entity.kind === "wall" || entity.kind === "block") return `entity obstacle ${entity.kind}`;
+  if (entity.kind === "pickup" && entity.pickup) {
+    const skin = entity.skin === "fulminated_mercury" ? " skin-fulminated_mercury" : "";
+    return `entity combat-entity pickup ${entity.pickup}${skin}`;
+  }
+  if (entity.kind === "warning") return "entity combat-entity warning";
+  if (entity.kind === "bomb") return "entity combat-entity bomb stationary";
+  return `entity combat-entity ${entity.kind}`;
+}
 
 export function combatSample(stage: CombatStage, mode: FixtureMode, crowded: boolean): FixtureCombatSample {
   // Every list/status is hand supplied. No blast, collision, drop, damage,

@@ -3,12 +3,15 @@ import type { RoomPlayerSummary, ChatMessageSummary } from "../session/lifecycle
 import { createLobbyWorld, type LobbyWorldState } from "./lobby-world.js";
 import { fitStage } from "../arena/geometry.js";
 import type { keyboardScope } from "../input/rel3c.js";
+import type { KeyboardPartnerView } from "../state.js";
+import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 
 export interface LobbyCommands {
   leaveRoom(): void;
   sendChat(text: string): void;
   setChatDraft(draft: string): void;
   input: ReturnType<typeof keyboardScope>;
+  addKeyboardPartner(): void;
 }
 
 export interface LobbyStateProps extends LobbyWorldState {
@@ -22,6 +25,7 @@ export interface LobbyStateProps extends LobbyWorldState {
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
   error: string | null;
+  keyboardPartner: KeyboardPartnerView;
 }
 
 export function createLobbyScreen<TState extends LobbyStateProps, D extends Definitions<TState>>(
@@ -65,6 +69,28 @@ export function createLobbyScreen<TState extends LobbyStateProps, D extends Defi
             onClick: copyCode,
           }, "Copy"),
         ),
+      ),
+
+      div({ class: "test-tools" },
+        p({ class: "test-disclaimer" }, TESTING_DISCLAIMER),
+        p({ class: "test-keys" }, LOCAL_KEY_LINE),
+        p({ class: "test-keys" }, PARTNER_KEY_LINE),
+        button({
+          type: "button",
+          class: "btn-copy-code test-partner-button",
+          disabled: derive(s => {
+            const partner = s.keyboardPartner.status;
+            return !s.roomCode || partner === "connecting" || partner === "joined" || partner === "in_match";
+          }),
+          onClick: () => commands.addKeyboardPartner(),
+        }, derive(s => {
+          if (s.keyboardPartner.status === "connecting") return "Connecting arrow-key player...";
+          if (s.keyboardPartner.status === "joined" || s.keyboardPartner.status === "in_match") {
+            return "Arrow-key player connected";
+          }
+          return "Add second player on this keyboard";
+        })),
+        p({ class: "test-keys", "aria-live": "polite" }, derive(s => s.keyboardPartner.detail)),
       ),
 
       // Countdown / Departure Notice Banner

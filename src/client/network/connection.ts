@@ -165,7 +165,7 @@ import { createRequestSender, type JoinSendResult, type ChatSendResult, type Mov
 import { playersInsideMap, readGameStart, readGameUpdate, type GameCell, type MoveDirection } from "../../shared/protocol/game.js";
 import { copyChatEntry, createChatMessage, createChatResult, isChatMessage, isChatResult } from "../../shared/protocol/chat.js";
 import { createLobbyControlResult, isLobbyControlResult } from "../../shared/protocol/lobby-controls.js";
-import type { MapId, RoomVisibility } from "../../shared/constants.js";
+import type { MapId, MapSize, RoomVisibility } from "../../shared/constants.js";
 import { isPlayAgainResult, isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
 import { resetAuthoritative, routeAuthoritative } from "./authoritative.js";
 import { readLobbyPositions } from "../../shared/protocol/lobby-movement.js";
@@ -274,6 +274,9 @@ export function sendJoinByCode(nickname: string, code: string): JoinSendResult {
 
 export function sendMapChoice(roomId: string, mapId: MapId): JoinSendResult {
   return requests?.setMap(roomId, mapId) ?? { ok: false, reason: "not_connected" };
+}
+export function sendMapSize(roomId: string, mapSize: MapSize): JoinSendResult {
+  return requests?.setMapSize(roomId, mapSize) ?? { ok: false, reason: "not_connected" };
 }
 export function sendVisibility(roomId: string, visibility: RoomVisibility): JoinSendResult {
   return requests?.setVisibility(roomId, visibility) ?? { ok: false, reason: "not_connected" };
@@ -427,6 +430,7 @@ export function connect(): void {
         ...(payload.code !== undefined ? { code: payload.code } : {}),
         ...(payload.visibility !== undefined ? { visibility: payload.visibility } : {}),
         ...(payload.mapId !== undefined ? { mapId: payload.mapId } : {}),
+        ...(payload.mapSize !== undefined ? { mapSize: payload.mapSize } : {}),
         ...(payload.hostPlayerId !== undefined ? { hostPlayerId: payload.hostPlayerId } : {}),
         ...(payload.deadlineMs !== undefined ? { deadlineMs: payload.deadlineMs } : {}),
         ...(payload.lobby !== undefined ? { lobby: readLobbyPositions(payload.lobby, payload.players.map(player => player.id))! } : {}),

@@ -187,7 +187,7 @@ facings; Qasim reviews floor-aligned hazards/pickups and keeps rule ownership;
 Hussain updates map/lobby/RV art and lobby presentation. All three review a mixed
 top-down sample before production. Reconfirm floor/wall/flame/pedestal export
 boxes and anchors in [ASSETS.md](ASSETS.md#top-down-export-migration), then check
-all four cardinal facings, square-cell alignment, full 15 × 13 map/RV fit,
+all four cardinal facings, square-cell alignment, all selected map sizes/RV fit,
 hazard visibility, input/replay consistency, Chrome/Firefox and four-player
 performance. No implementation or acceptance check is claimed by this decision.
 
@@ -368,8 +368,8 @@ changing the authoritative grid, collision body, movement, or sprite source boxe
 | Smaller space | Continue best-effort whole-stage fit and show a readable resize/fullscreen suggestion outside the playable footprint. Readability below the minimum is unqualified. Do not automatically disconnect, pause the server, alter simulation, or hide the arena behind a blocking message; an active player's existing controls remain available |
 | Resize/zoom | Refit presentation only; keep entity nodes/IDs and recorded match state stable. Observe actual available CSS space using supported lifecycle integration, dispose the observer on exit, and avoid arena reconstruction or layout measurements per entity per frame |
 
-For top-down square cells of side T design pixels, the 15 × 13 floor occupies
-15T × 13T before artwork overhang and RV scenery. Choose T with actual sample
+For top-down square cells of side T design pixels, the largest 15×15 floor occupies
+15T × 15T before artwork overhang and RV scenery. Choose T with actual sample
 boxes so that the whole map and scenery fit the reserved arena space. The earlier
 768 × 384 isometric footprint and 832 × 448 envelope do not qualify this view.
 Font metrics, sprite overhang and the Open RV size/placement must pass fresh
@@ -558,7 +558,7 @@ planned; retain editable/original outputs, prompts, and source/license records.
 | Super meth lab | Industrial steel, red-concrete accents, restrained tanks/equipment, crates/boxes as block appearance candidates | Approved regular-pillar/narrow-corridor direction; exact fixed wall cells still open |
 | Desert with cooking RV | Top-down desert floor/walls/blocks and RV artwork in the same smooth 2D style; shared UI tokens | Approved staggered-obstacle/open-route direction and non-interactive outside-grid RV; exact walls Proposed and RV display placement/export Open |
 
-Both use the approved **15 × 13** grid including border, about **70%** eligible
+Both use the approved host-selectable **15×15, 13×13, or 11×11** grid including border, about **70%** eligible
 random blocks, and all four reserved corner starts with two clear inward cells
 on each axis. Different maps can have different fixed wall patterns. Environment
 props must match their agreed wall/block/decoration role; an illustrated tank,
@@ -671,7 +671,7 @@ screenY = offsetY + gridY * T
 
 Offsets fit the full map and artwork overhang inside its reserved play area.
 Apply the uniform stage scale to coordinates, frame sizes and anchors once.
-The 15 × 13 floor footprint is 15T × 13T before artwork overhang. Test composition
+The largest floor footprint is 15T × 15T before artwork overhang. Test each selected size's composition
 against the Approved viewport/scaling targets before selecting T and revised
 footprint/HUD/RV dimensions. Network
 units/anchors are separately Approved in
@@ -872,7 +872,7 @@ buffer. Placeholders keep implementation independent of unfinished assets.
 Planned checks, not yet run: every asset group matches the generated smooth
 reference and every screen uses the shared tokens; exactly three
 hearts and three pickup types; all five characters and both maps stay in scope;
-RIVALS starts at 1–3; match time is elapsed; full 15 × 13 arena/corner escapes
+RIVALS starts at 1–3; match time is elapsed; every selected arena/corner escape
 remain visible; chat/replay controls do not hide hazards or fire gameplay inputs.
 Check DOM-only rendering, alignment/depth/overhang, mixed-language text, and
 cleanup in Chrome/Firefox. Profile demanding four-player movement/explosions/chat

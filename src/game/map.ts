@@ -1,7 +1,8 @@
+import { DEFAULT_MAP_SIZE, type MapSize } from "../shared/constants.js";
 import { createRng } from "./seedGen.js";
 
-export const MAP_WIDTH = 15;
-export const MAP_HEIGHT = 13;
+export const MAP_WIDTH = DEFAULT_MAP_SIZE;
+export const MAP_HEIGHT = DEFAULT_MAP_SIZE;
 export const BLOCK_CHANCE = 0.7;
 export const INITIAL_BOMB_RANGE = 1;
 export const MIN_PLAYERS = 2;
@@ -22,18 +23,18 @@ export type GameMap = {
 
 export type Spawn = { playerId: string; x: number; y: number };
 
-const LEFT = 1;
-const RIGHT = MAP_WIDTH - 2;
-const TOP = 1;
-const BOTTOM = MAP_HEIGHT - 2;
-
 /** Order in which joined players receive corners; two players start opposite. */
-export const SPAWN_CORNERS: readonly Position[] = [
-  { x: LEFT, y: TOP },
-  { x: RIGHT, y: BOTTOM },
-  { x: RIGHT, y: TOP },
-  { x: LEFT, y: BOTTOM },
-];
+export function spawnCorners(size: MapSize): readonly Position[] {
+  const edge = size - 2;
+  return [
+    { x: 1, y: 1 },
+    { x: edge, y: edge },
+    { x: edge, y: 1 },
+    { x: 1, y: edge },
+  ];
+}
+
+export const SPAWN_CORNERS: readonly Position[] = spawnCorners(DEFAULT_MAP_SIZE);
 
 const DIRECTIONS: readonly Position[] = [
   { x: 1, y: 0 },
@@ -42,17 +43,17 @@ const DIRECTIONS: readonly Position[] = [
   { x: 0, y: -1 },
 ];
 
-export function isFixedWall(x: number, y: number): boolean {
-  const border = x === 0 || y === 0 || x === MAP_WIDTH - 1 || y === MAP_HEIGHT - 1;
+export function isFixedWall(x: number, y: number, size: MapSize = DEFAULT_MAP_SIZE): boolean {
+  const border = x === 0 || y === 0 || x === size - 1 || y === size - 1;
   const pillar = x % 2 === 0 && y % 2 === 0;
   return border || pillar;
 }
 
 /** Each corner cell plus two cells along each adjoining edge stay block-free. */
-export function getSafeCells(): Position[] {
-  return SPAWN_CORNERS.flatMap((corner) => {
-    const dx = corner.x === LEFT ? 1 : -1;
-    const dy = corner.y === TOP ? 1 : -1;
+export function getSafeCells(size: MapSize = DEFAULT_MAP_SIZE): Position[] {
+  return spawnCorners(size).flatMap((corner) => {
+    const dx = corner.x === 1 ? 1 : -1;
+    const dy = corner.y === 1 ? 1 : -1;
     return [
       corner,
       { x: corner.x + dx, y: corner.y },
@@ -63,15 +64,15 @@ export function getSafeCells(): Position[] {
   });
 }
 
-export function generateMap(seed: number): GameMap {
+export function generateMap(seed: number, size: MapSize = DEFAULT_MAP_SIZE): GameMap {
   const rng = createRng(seed);
-  const safe = new Set(getSafeCells().map(({ x, y }) => key(x, y)));
+  const safe = new Set(getSafeCells(size).map(({ x, y }) => key(x, y)));
   const tiles: Tile[][] = [];
 
-  for (let y = 0; y < MAP_HEIGHT; y++) {
+  for (let y = 0; y < size; y++) {
     const row: Tile[] = [];
-    for (let x = 0; x < MAP_WIDTH; x++) {
-      if (isFixedWall(x, y)) {
+    for (let x = 0; x < size; x++) {
+      if (isFixedWall(x, y, size)) {
         row.push("wall");
       } else if (safe.has(key(x, y))) {
         row.push("floor");
@@ -82,10 +83,10 @@ export function generateMap(seed: number): GameMap {
     tiles.push(row);
   }
 
-  return { width: MAP_WIDTH, height: MAP_HEIGHT, seed, tiles };
+  return { width: size, height: size, seed, tiles };
 }
 
-export function assignSpawns(playerIds: readonly string[]): Spawn[] {
+export function assignSpawns(playerIds: readonly string[], size: MapSize = DEFAULT_MAP_SIZE): Spawn[] {
   if (playerIds.length < MIN_PLAYERS || playerIds.length > MAX_PLAYERS) {
     throw new Error(`Expected ${MIN_PLAYERS}-${MAX_PLAYERS} players, got ${playerIds.length}`);
   }
@@ -93,8 +94,9 @@ export function assignSpawns(playerIds: readonly string[]): Spawn[] {
     throw new Error("Duplicate player IDs");
   }
 
+  const corners = spawnCorners(size);
   return playerIds.map((playerId, index) => {
-    const corner = SPAWN_CORNERS[index]!;
+    const corner = corners[index]!;
     return { playerId, x: corner.x, y: corner.y };
   });
 }

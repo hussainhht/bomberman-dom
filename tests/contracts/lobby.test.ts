@@ -20,7 +20,7 @@ test("admission schemas use existing envelope/IDs and validate browser direction
 });
 
 test("room-update metadata rejects invalid code/visibility/Host/deadline and never accepts requests", () => {
-  const message = createRoomUpdateMessage({ id: roomId, code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "private", hostPlayerId: id, deadlineMs: null,
+  const message = createRoomUpdateMessage({ id: roomId, code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15, visibility: "private", hostPlayerId: id, deadlineMs: null,
     phase: "waiting", players: [{ id, nickname: "Bader" }] });
   assert.ok(isRoomUpdateMessage(parse(message)));
   for (const bad of [{ code: "kqmptr" }, { code: "ABC123" }, { visibility: "secret" }, { hostPlayerId: null },

@@ -87,9 +87,10 @@ If two subject sources conflict, ask Bader before dependent implementation.
 Proposed/Open request/entity schemas and examples;
 a valid fixture does not make its fields or event names Approved.
 
-**Map-size revision — 2026-11-02:** Bader approved 15 columns × 13 rows,
-including the border, for both combat maps. See the [map rules](product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
-for updated corners and pending implementation/qualification checks. Earlier
+**Map-size revision — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
+and 11×11 grids including the border, superseding the 2026-11-02 fixed 15×13
+decision. See the [map rules](product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
+for corners and pending combat integration/qualification checks. Earlier
 fixture/evidence dimensions and historical wall proposals retain their original scope.
 
 ## Task reading map

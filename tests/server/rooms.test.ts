@@ -25,7 +25,7 @@ test.afterEach(() => {
 test("create a room manually through the room API", () => {
   const room = createRoom("basic-create");
 
-  assert.deepEqual(room, { id: "basic-create", code: room.code, mapId: "super_meth_lab", visibility: "public", hostPlayerId: null, deadlineMs: null, players: [], phase: "waiting" });
+  assert.deepEqual(room, { id: "basic-create", code: room.code, mapId: "super_meth_lab", mapSize: 15, visibility: "public", hostPlayerId: null, deadlineMs: null, players: [], phase: "waiting" });
   assert.deepEqual(getRoom(room.id), room);
 });
 
@@ -102,15 +102,15 @@ test("stored room state follows joins and leaves without affecting another room"
   const otherRoom = createRoom("basic-isolated");
   addPlayer(room.id, firstPlayer);
   assert.deepEqual(getRoom(room.id), {
-    id: room.id, code: room.code, mapId: "super_meth_lab", visibility: "public", hostPlayerId: firstPlayer.id, deadlineMs: null,
+    id: room.id, code: room.code, mapId: "super_meth_lab", mapSize: 15, visibility: "public", hostPlayerId: firstPlayer.id, deadlineMs: null,
     players: [firstPlayer],
     phase: "waiting",
   });
 
   removePlayer(room.id, firstPlayer.id);
 
-  assert.deepEqual(getRoom(room.id), { id: room.id, code: room.code, mapId: "super_meth_lab", visibility: "public", hostPlayerId: null, deadlineMs: null, players: [], phase: "waiting" });
-  assert.deepEqual(getRoom(otherRoom.id), { id: otherRoom.id, code: otherRoom.code, mapId: "super_meth_lab", visibility: "public", hostPlayerId: null, deadlineMs: null, players: [], phase: "waiting" });
+  assert.deepEqual(getRoom(room.id), { id: room.id, code: room.code, mapId: "super_meth_lab", mapSize: 15, visibility: "public", hostPlayerId: null, deadlineMs: null, players: [], phase: "waiting" });
+  assert.deepEqual(getRoom(otherRoom.id), { id: otherRoom.id, code: otherRoom.code, mapId: "super_meth_lab", mapSize: 15, visibility: "public", hostPlayerId: null, deadlineMs: null, players: [], phase: "waiting" });
 });
 
 test("reject a fifth player without changing the full room", () => {

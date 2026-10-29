@@ -70,7 +70,7 @@ const state = (nickname: string, x: number, y: number, seq = 0, direction: MoveD
   movement: { settledInputSeq: seq, acceptedInputSeq: seq, direction, appliedAtMatchTimeMs: 0, expiresAtServerTimeMs: 500 },
 });
 const roomSnapshot = (phase: "waiting" | "countdown" | "playing" = "playing", id = roomId) => ({
-  id, phase, code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public" as const, hostPlayerId: me,
+  id, phase, code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const, visibility: "public" as const, hostPlayerId: me,
   deadlineMs: null, players: [{ id: me, nickname: "Bader" }, { id: rival, nickname: "Qasim" }],
 });
 const startMessage = (overrides: Partial<GameStartMessage> = {}): GameStartMessage => ({

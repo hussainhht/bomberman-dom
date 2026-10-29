@@ -9,6 +9,9 @@
 // - Pre-explosion terrain snapshot for same-step explosions and chain reactions.
 // - In-place recovery with 1,500ms protection, 3 lives, elimination.
 // - Seeded destructible blocks and 30% pickup drops with caps and nearest-center tie breaking.
+// Provisional extras, requested in addition to those three upgrades:
+// poison debuff, one death drop, a cosmetic bomb-capacity skin, and bomb rain.
+// Overlapping flames still remove one life. Placed bombs stay on their cell.
 
 import { movePlayer, type Point, type MovementCollision, type Direction } from "./movement-compat.js";
 import type {
@@ -18,6 +21,7 @@ import type {
   AuthoritativePickupRecord,
   AuthoritativeOutcomeRecord,
   AuthoritativeTransition,
+  AuthoritativeWarningRecord,
 } from "../client/arena/match-consumer.js";
 
 export const COLUMNS = 13;
@@ -27,6 +31,31 @@ export const BOMB_FUSE_MS = 3000;
 export const FLAME_LIFETIME_MS = 500;
 export const PROTECTION_DURATION_MS = 1500;
 export const MATCH_LIMIT_MS = 300_000; // 5 minutes
+export const POISON_DURATION_MS = 4_000;
+export const POISON_SPEED_FACTOR = 0.85;
+export const RAIN_INTERVAL_MS = 20_000;
+export const RAIN_WARNING_MS = 1_500;
+export const RAIN_COUNT = 3;
+export const BOMB_RAIN_OWNER = "bomb_rain";
+
+export type UpgradeKind = "bomb_capacity" | "flame_range" | "speed";
+export type PickupKind = UpgradeKind | "poison";
+export type CapacitySkin = "meth" | "fulminated_mercury";
+
+export function speedFromLevel(level: number): number {
+  return Math.round(3 * (1 + level * 0.15) * 100) / 100;
+}
+
+export function poisonedSpeed(level: number): number {
+  return Math.round(speedFromLevel(level) * POISON_SPEED_FACTOR * 100) / 100;
+}
+
+export interface PendingDrop {
+  blockId: string;
+  cell: { x: number; y: number };
+  kind: PickupKind;
+  skin?: CapacitySkin | undefined;
+}
 
 export const CORNER_SPAWNS = [
   { corner: "top-left", col: 1, row: 1 },
@@ -111,15 +140,18 @@ export interface MatchState {
   bombs: Record<string, AuthoritativeBombRecord>;
   flames: Record<string, AuthoritativeFlameRecord>;
   pickups: Record<string, AuthoritativePickupRecord>;
-  pendingDrops: Record<string, { blockId: string; cell: { x: number; y: number }; kind: "bomb_capacity" | "flame_range" | "speed" }>;
+  pendingDrops: Record<string, PendingDrop>;
+  warnings: Record<string, AuthoritativeWarningRecord>;
   outcome: AuthoritativeOutcomeRecord | null;
   prngState: {
     dropSeed: number;
+    bonusSeed: number;
   };
   counters: {
     bomb: number;
     flame: number;
     pickup: number;
+    warning: number;
   };
 }
 
@@ -165,6 +197,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
   const mapId = options.mapId ?? "super_meth_lab";
   const mapSeed = options.seeds?.map ?? 12345;
   const dropSeed = options.seeds?.drops ?? 67890;
+  const bonusSeed = (dropSeed ^ 0xA5A5A5A5) >>> 0;
   const blockDensity = options.blockDensity ?? 0.7;
 
   const mapPrng = createPrng(mapSeed);
@@ -195,8 +228,10 @@ export function createMatch(options: CreateMatchOptions): MatchState {
       bombCapacity: 1,
       placedBombs: 0,
       flameRange: 1,
-      speedTilesPerSecond: 3,
+      speedTilesPerSecond: speedFromLevel(0),
       speedLevel: 0,
+      poisonUntilMs: 0,
+      collectedUpgrades: [],
       ackSeq: 0,
       heldDirection: "none",
       lastMovementAtMs: 0,
@@ -239,14 +274,17 @@ export function createMatch(options: CreateMatchOptions): MatchState {
     flames: {},
     pickups: {},
     pendingDrops: {},
+    warnings: {},
     outcome: null,
     prngState: {
       dropSeed,
+      bonusSeed,
     },
     counters: {
       bomb: 0,
       flame: 0,
       pickup: 0,
+      warning: 0,
     },
   };
 }
@@ -276,6 +314,7 @@ export function stepMatch(
     players[id] = {
       ...p,
       bombExitAllowances: p.bombExitAllowances ? [...p.bombExitAllowances] : [],
+      collectedUpgrades: p.collectedUpgrades ? [...p.collectedUpgrades] : [],
       path: undefined,
     };
   }
@@ -285,11 +324,19 @@ export function stepMatch(
   let flames: Record<string, AuthoritativeFlameRecord> = { ...state.flames };
   const pickups: Record<string, AuthoritativePickupRecord> = { ...state.pickups };
   const pendingDrops = { ...state.pendingDrops };
+  const warnings = { ...state.warnings };
   const counters = { ...state.counters };
 
   const dropPrng = createPrng(state.prngState.dropSeed + nextTick);
+  const bonusPrng = createPrng(state.prngState.bonusSeed + nextTick);
 
-  // 1. Expire ended protection and flames
+  // 1. Expire ended protection, poison, and flames
+  for (const p of Object.values(players)) {
+    if ((p.poisonUntilMs ?? 0) > 0 && nextMatchTimeMs >= (p.poisonUntilMs ?? 0)) {
+      p.poisonUntilMs = 0;
+      p.speedTilesPerSecond = speedFromLevel(p.speedLevel);
+    }
+  }
   for (const flame of Object.values(flames)) {
     if (nextMatchTimeMs >= flame.endsAtMs) {
       delete flames[flame.id];
@@ -398,7 +445,10 @@ export function stepMatch(
         continue;
       }
 
-      if (Object.values(bombs).some((b) => Math.floor(b.x) === bombCellX && Math.floor(b.y) === bombCellY)) {
+      if (
+        Object.values(bombs).some((b) => Math.floor(b.x) === bombCellX && Math.floor(b.y) === bombCellY) ||
+        Object.values(warnings).some((w) => w.x === bombCellX && w.y === bombCellY)
+      ) {
         inputResults.push({
           kind: "bomb",
           requestId: input.requestId,
@@ -412,6 +462,7 @@ export function stepMatch(
       // Valid placement
       counters.bomb++;
       const bombId = `bomb_${counters.bomb}`;
+      const poisoned = (p.poisonUntilMs ?? 0) > nextMatchTimeMs;
       bombs[bombId] = {
         id: bombId,
         ownerPlayerId: p.id,
@@ -419,7 +470,9 @@ export function stepMatch(
         y: bombCellY,
         placedAtMs: nextMatchTimeMs,
         explodeAtMs: nextMatchTimeMs + BOMB_FUSE_MS,
-        range: p.flameRange,
+        range: poisoned ? Math.max(1, p.flameRange - 1) : p.flameRange,
+        stationary: true,
+        source: "player",
       };
 
       p.placedBombs++;
@@ -443,6 +496,35 @@ export function stepMatch(
           bombId,
         },
       });
+    }
+  }
+
+  // Due bomb-rain warnings become stationary bombs and explode in this step.
+  for (const warning of Object.values(warnings)) {
+    if (nextMatchTimeMs < warning.detonateAtMs) continue;
+    delete warnings[warning.id];
+    const occupied = Object.values(bombs).some((b) => Math.floor(b.x) === warning.x && Math.floor(b.y) === warning.y);
+    if (occupied || isWall(warning.x, warning.y) || Object.values(blocks).some((b) => b.x === warning.x && b.y === warning.y)) {
+      continue;
+    }
+    counters.bomb++;
+    const bombId = `bomb_${counters.bomb}`;
+    bombs[bombId] = {
+      id: bombId,
+      ownerPlayerId: BOMB_RAIN_OWNER,
+      x: warning.x,
+      y: warning.y,
+      placedAtMs: nextMatchTimeMs,
+      explodeAtMs: nextMatchTimeMs,
+      range: 1,
+      stationary: true,
+      source: "rain",
+    };
+    for (const other of Object.values(players)) {
+      if (Math.abs(other.x - (warning.x + 0.5)) < 0.85 && Math.abs(other.y - (warning.y + 0.5)) < 0.85) {
+        if (!other.bombExitAllowances) other.bombExitAllowances = [];
+        if (!other.bombExitAllowances.includes(bombId)) other.bombExitAllowances.push(bombId);
+      }
     }
   }
 
@@ -481,9 +563,9 @@ export function stepMatch(
     const bombId = bombQueue.shift()!;
     const bomb = initialBombsSnapshot[bombId]!;
 
-    // Free capacity for bomb owner
+    // Free capacity for a player's bomb. Rain bombs have no owner capacity.
     const owner = players[bomb.ownerPlayerId];
-    if (owner) {
+    if (owner && bomb.ownerPlayerId !== BOMB_RAIN_OWNER) {
       owner.placedBombs = Math.max(0, owner.placedBombs - 1);
     }
     delete bombs[bombId];
@@ -570,14 +652,22 @@ export function stepMatch(
         blockId: blkId,
       });
 
-      // 30% drop chance per destroyed block
+      // 30% drop chance per destroyed block. The three standard kinds stay equal.
+      // A block that drops nothing can still hide a poison item.
       if (dropPrng() < 0.3) {
         const roll = dropPrng();
-        const kind = roll < 0.333 ? "bomb_capacity" : roll < 0.666 ? "flame_range" : "speed";
+        const kind: UpgradeKind = roll < 0.333 ? "bomb_capacity" : roll < 0.666 ? "flame_range" : "speed";
         pendingDrops[blkId] = {
           blockId: blkId,
           cell: { x: blk.x, y: blk.y },
           kind,
+          skin: kind === "bomb_capacity" && bonusPrng() < 0.5 ? "fulminated_mercury" : kind === "bomb_capacity" ? "meth" : undefined,
+        };
+      } else if (bonusPrng() < 0.12) {
+        pendingDrops[blkId] = {
+          blockId: blkId,
+          cell: { x: blk.x, y: blk.y },
+          kind: "poison",
         };
       }
     }
@@ -591,6 +681,7 @@ export function stepMatch(
     }
   }
 
+  const eliminatedNow: string[] = [];
   for (const p of Object.values(players)) {
     if (p.eliminated) continue;
 
@@ -611,9 +702,40 @@ export function stepMatch(
         if (p.lives <= 0) {
           p.eliminated = true;
           p.lives = 0;
+          eliminatedNow.push(p.id);
         }
       }
     }
+  }
+
+  for (const playerId of eliminatedNow.sort()) {
+    const fallen = players[playerId];
+    if (!fallen) continue;
+    const bag = fallen.collectedUpgrades ?? [];
+    if (bag.length === 0) continue;
+    const index = Math.floor(bonusPrng() * bag.length);
+    const kind = bag[index];
+    if (!kind) continue;
+    bag.splice(index, 1);
+    fallen.collectedUpgrades = bag;
+    if (kind === "bomb_capacity") fallen.bombCapacity = Math.max(1, fallen.bombCapacity - 1);
+    else if (kind === "flame_range") fallen.flameRange = Math.max(1, fallen.flameRange - 1);
+    else {
+      fallen.speedLevel = Math.max(0, fallen.speedLevel - 1);
+      fallen.speedTilesPerSecond = (fallen.poisonUntilMs ?? 0) > nextMatchTimeMs
+        ? poisonedSpeed(fallen.speedLevel)
+        : speedFromLevel(fallen.speedLevel);
+    }
+    const cell = { x: Math.floor(fallen.x), y: Math.floor(fallen.y) };
+    if (isWall(cell.x, cell.y)) continue;
+    const dropId = `death_${playerId}`;
+    if (pendingDrops[dropId] || Object.values(pendingDrops).some((drop) => drop.cell.x === cell.x && drop.cell.y === cell.y)) continue;
+    pendingDrops[dropId] = {
+      blockId: dropId,
+      cell,
+      kind,
+      skin: kind === "bomb_capacity" ? (bonusPrng() < 0.5 ? "fulminated_mercury" : "meth") : undefined,
+    };
   }
 
   // 5. Burn pickups touching flames & reveal pending drops where flames are clear
@@ -637,6 +759,7 @@ export function stepMatch(
         x: drop.cell.x,
         y: drop.cell.y,
         kind: drop.kind,
+        ...(drop.skin ? { skin: drop.skin } : {}),
       };
       transitions.push({
         kind: "pickup_spawned",
@@ -663,13 +786,9 @@ export function stepMatch(
       });
 
       const collector = candidates[0]!;
-      if (pickup.kind === "bomb_capacity") {
-        collector.bombCapacity = Math.min(5, collector.bombCapacity + 1);
-      } else if (pickup.kind === "flame_range") {
-        collector.flameRange = Math.min(6, collector.flameRange + 1);
-      } else if (pickup.kind === "speed") {
-        collector.speedLevel = Math.min(4, collector.speedLevel + 1);
-        collector.speedTilesPerSecond = Math.round(3 * (1 + collector.speedLevel * 0.15) * 100) / 100;
+      const gained = applyPickup(collector, pickup, nextMatchTimeMs);
+      if (gained) {
+        collector.collectedUpgrades = [...(collector.collectedUpgrades ?? []), gained];
       }
 
       delete pickups[pickupId];
@@ -724,6 +843,41 @@ export function stepMatch(
     }
   }
 
+  if (
+    outcome === null &&
+    nextTick === state.tick + 1 &&
+    Math.floor(nextMatchTimeMs / RAIN_INTERVAL_MS) > Math.floor(state.matchTimeMs / RAIN_INTERVAL_MS)
+  ) {
+    const openCells: { x: number; y: number }[] = [];
+    for (let y = 1; y < ROWS - 1; y++) {
+      for (let x = 1; x < COLUMNS - 1; x++) {
+        if (isWall(x, y) || isReservedCornerCell(x, y)) continue;
+        if (Object.values(blocks).some((block) => block.x === x && block.y === y)) continue;
+        if (Object.values(bombs).some((bomb) => Math.floor(bomb.x) === x && Math.floor(bomb.y) === y)) continue;
+        if (Object.values(warnings).some((warning) => warning.x === x && warning.y === y)) continue;
+        if (Object.values(players).some((player) => !player.eliminated && Math.floor(player.x) === x && Math.floor(player.y) === y)) continue;
+        openCells.push({ x, y });
+      }
+    }
+    for (let i = openCells.length - 1; i > 0; i--) {
+      const j = Math.floor(bonusPrng() * (i + 1));
+      const swap = openCells[i]!;
+      openCells[i] = openCells[j]!;
+      openCells[j] = swap;
+    }
+    for (const cell of openCells.slice(0, RAIN_COUNT)) {
+      counters.warning++;
+      const warningId = `warn_${counters.warning}`;
+      warnings[warningId] = {
+        id: warningId,
+        x: cell.x,
+        y: cell.y,
+        warnAtMs: nextMatchTimeMs,
+        detonateAtMs: nextMatchTimeMs + RAIN_WARNING_MS,
+      };
+    }
+  }
+
   const nextState: MatchState = {
     ...state,
     tick: nextTick,
@@ -734,9 +888,11 @@ export function stepMatch(
     flames,
     pickups,
     pendingDrops,
+    warnings,
     outcome,
     prngState: {
       dropSeed: state.prngState.dropSeed + 1,
+      bonusSeed: state.prngState.bonusSeed + 1,
     },
     counters,
   };
@@ -766,6 +922,34 @@ export function getMatchSnapshot(state: MatchState) {
     bombs: state.bombs,
     flames: state.flames,
     powerups: state.pickups,
+    warnings: state.warnings,
     outcome: state.outcome,
   };
+}
+
+function applyPickup(
+  collector: MatchPlayerState,
+  pickup: AuthoritativePickupRecord,
+  matchTimeMs: number,
+): UpgradeKind | null {
+  if (pickup.kind === "bomb_capacity") {
+    const before = collector.bombCapacity;
+    collector.bombCapacity = Math.min(5, collector.bombCapacity + 1);
+    return collector.bombCapacity > before ? "bomb_capacity" : null;
+  }
+  if (pickup.kind === "flame_range") {
+    const before = collector.flameRange;
+    collector.flameRange = Math.min(6, collector.flameRange + 1);
+    return collector.flameRange > before ? "flame_range" : null;
+  }
+  if (pickup.kind === "speed") {
+    const before = collector.speedLevel;
+    collector.speedLevel = Math.min(4, collector.speedLevel + 1);
+    const poisoned = (collector.poisonUntilMs ?? 0) > matchTimeMs;
+    collector.speedTilesPerSecond = poisoned ? poisonedSpeed(collector.speedLevel) : speedFromLevel(collector.speedLevel);
+    return collector.speedLevel > before ? "speed" : null;
+  }
+  collector.poisonUntilMs = matchTimeMs + POISON_DURATION_MS;
+  collector.speedTilesPerSecond = poisonedSpeed(collector.speedLevel);
+  return null;
 }

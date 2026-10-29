@@ -435,7 +435,6 @@ export class GameOrchestrator {
       },
     });
 
-    // Check countdown trigger (>= 2 players triggers countdown)
     if (room.players.length >= 2 && room.phase === "waiting") {
       room.phase = "countdown";
       room.countdownEndsAtMs = Date.now() + this.countdownDurationMs;
@@ -798,7 +797,6 @@ export class GameOrchestrator {
         this.roomByCode.delete(room.code);
       } else {
         if (room.phase === "countdown" && room.players.length < 2) {
-          // Cancel countdown if dropped below 2 players
           if (room.countdownTimer) {
             clearTimeout(room.countdownTimer);
             room.countdownTimer = undefined;

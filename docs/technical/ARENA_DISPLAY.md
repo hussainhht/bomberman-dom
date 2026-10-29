@@ -1,9 +1,10 @@
 # Placeholder arena display
 
-**Map-size update — 2026-11-02:** Bader approved 15 × 13 including the border;
+**Map-size update — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
+and 11×11 including the border, superseding the fixed 15×13 decision;
 see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
 Earlier 13 × 11 implementation descriptions and evidence below retain their
-original scope. Alignment and qualification at the new size remain pending.
+original scope. Alignment and qualification at each selected size remain pending.
 
 **2026-10-30 style update:** All asset groups now follow the
 [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).

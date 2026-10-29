@@ -75,7 +75,8 @@ function displayLayer(kind: string): number {
   return kind === "flame" ? 0 : kind === "player" ? 2 : 1;
 }
 
-export function entityFrame(kind: "wall" | "block" | "player" | "bomb" | "flame" | "pickup"): keyof typeof FRAMES {
+export function entityFrame(kind: "wall" | "block" | "player" | "bomb" | "flame" | "pickup" | "warning"): keyof typeof FRAMES {
+  if (kind === "warning") return "bomb";
   return kind === "wall" || kind === "block" ? "obstacle" : kind;
 }
 

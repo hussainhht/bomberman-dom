@@ -20,7 +20,7 @@ import {
   RemotePlayerInterpolator,
 } from "./movement-sync.js";
 import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js";
-import type { FixtureBomb, FixtureFlame, FixturePickup } from "./combat-fixture.js";
+import type { FixtureBomb, FixtureFlame, FixturePickup, FixtureWarning } from "./combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 
 import type { MatchCaptureSession } from "../replay/capture.js";
@@ -44,6 +44,10 @@ export interface AuthoritativePlayerRecord {
   flameRange: number;
   speedTilesPerSecond: number;
   speedLevel: number;
+  /** Logical time when a collected poison debuff ends. Movement uses the reduced speed until then. */
+  poisonUntilMs?: number | undefined;
+  /** Upgrades actually gained, so a death can return one of them. */
+  collectedUpgrades?: ("bomb_capacity" | "flame_range" | "speed")[] | undefined;
   ackSeq?: number | undefined;
   bombExitAllowances?: string[] | undefined;
   path?: Point[] | undefined;
@@ -57,6 +61,17 @@ export interface AuthoritativeBombRecord {
   placedAtMs: number;
   explodeAtMs: number;
   range: number;
+  /** Placed bombs do not move. Rain bombs use the same stationary placement. */
+  stationary?: boolean;
+  source?: "player" | "rain";
+}
+
+export interface AuthoritativeWarningRecord {
+  id: string;
+  x: number;
+  y: number;
+  warnAtMs: number;
+  detonateAtMs: number;
 }
 
 export interface AuthoritativeFlameRecord {
@@ -70,7 +85,9 @@ export interface AuthoritativePickupRecord {
   id: string;
   x: number;
   y: number;
-  kind: "bomb_capacity" | "flame_range" | "speed";
+  kind: "bomb_capacity" | "flame_range" | "speed" | "poison";
+  /** Cosmetic only. Both skins grant +1 bomb capacity. */
+  skin?: "meth" | "fulminated_mercury" | undefined;
 }
 
 export interface AuthoritativeOutcomeRecord {
@@ -104,6 +121,7 @@ export interface GameStartPayload {
     bombs?: Record<string, AuthoritativeBombRecord>;
     flames?: Record<string, AuthoritativeFlameRecord>;
     powerups?: Record<string, AuthoritativePickupRecord>;
+    warnings?: Record<string, AuthoritativeWarningRecord>;
     outcome?: AuthoritativeOutcomeRecord | null;
   };
 }
@@ -115,6 +133,7 @@ export interface GameUpdatePayload {
     bombs?: Record<string, AuthoritativeBombRecord>;
     flames?: Record<string, AuthoritativeFlameRecord>;
     powerups?: Record<string, AuthoritativePickupRecord>;
+    warnings?: Record<string, AuthoritativeWarningRecord>;
     outcome?: AuthoritativeOutcomeRecord | null;
   };
   transitions?: AuthoritativeTransition[] | undefined;
@@ -127,6 +146,7 @@ export interface GameEndPayload {
     bombs?: Record<string, AuthoritativeBombRecord>;
     flames?: Record<string, AuthoritativeFlameRecord>;
     powerups?: Record<string, AuthoritativePickupRecord>;
+    warnings?: Record<string, AuthoritativeWarningRecord>;
     outcome: AuthoritativeOutcomeRecord;
   };
   transitions?: AuthoritativeTransition[] | undefined;
@@ -171,6 +191,7 @@ export class AuthoritativeMatchConsumer {
   private bombs = new Map<string, AuthoritativeBombRecord>();
   private flames = new Map<string, AuthoritativeFlameRecord>();
   private pickups = new Map<string, AuthoritativePickupRecord>();
+  private warnings = new Map<string, AuthoritativeWarningRecord>();
   private preservedTransitions: AuthoritativeTransition[] = [];
   private outcome: AuthoritativeOutcomeRecord | null = null;
 
@@ -251,6 +272,7 @@ export class AuthoritativeMatchConsumer {
     this.bombs.clear();
     this.flames.clear();
     this.pickups.clear();
+    this.warnings.clear();
 
     if (this.captureSession) {
       this.captureSession.startCapture(matchId, seq, tick, matchTimeMs, payload);
@@ -417,6 +439,13 @@ export class AuthoritativeMatchConsumer {
         this.pickups.set(id, { ...pickup, id });
       }
     }
+
+    this.warnings.clear();
+    if (state.warnings) {
+      for (const [id, warning] of Object.entries(state.warnings)) {
+        this.warnings.set(id, { ...warning, id });
+      }
+    }
   }
 
   /**
@@ -505,7 +534,15 @@ export class AuthoritativeMatchConsumer {
       });
     }
 
-    // 3. Bombs
+    // 3. Bomb-rain warnings, then stationary bombs
+    for (const warning of this.warnings.values()) {
+      entities.push({
+        id: warning.id,
+        kind: "warning",
+        ...cellCenter(warning.x, warning.y),
+      } as FixtureWarning);
+    }
+
     for (const bomb of this.bombs.values()) {
       entities.push({
         id: bomb.id,
@@ -531,6 +568,7 @@ export class AuthoritativeMatchConsumer {
         id: pickup.id,
         kind: "pickup",
         pickup: pickup.kind,
+        ...(pickup.skin ? { skin: pickup.skin } : {}),
         ...cellCenter(Math.floor(pickup.x), Math.floor(pickup.y)),
       } as FixturePickup);
     }
@@ -602,6 +640,7 @@ export class AuthoritativeMatchConsumer {
         lives: p.lives,
         eliminated: p.eliminated || p.lives === 0,
         protected: isProtected,
+        poisoned: (p.poisonUntilMs ?? 0) > this.matchTimeMs,
         upgrades,
         x,
         y,
@@ -677,6 +716,7 @@ export class AuthoritativeMatchConsumer {
     this.bombs.clear();
     this.flames.clear();
     this.pickups.clear();
+    this.warnings.clear();
     this.movementPredictor.clear();
     this.remoteInterpolator.clear();
   }

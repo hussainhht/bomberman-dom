@@ -11,6 +11,13 @@ import type { FixtureEntity } from "./arena/fixture.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
 
+export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
+
+export interface KeyboardPartnerView {
+  status: KeyboardPartnerStatus;
+  detail: string;
+}
+
 export interface ClientAppState {
   screen: ScreenId;
   connectionStatus: ConnectionStatus;
@@ -43,6 +50,9 @@ export interface ClientAppState {
   arenaMap: { settingId: string; columns: number; rows: number };
   matchTime: string;
   outcome: AuthoritativeOutcomeRecord | null;
+
+  // TESTING ONLY same-keyboard second player. Remove before development.
+  keyboardPartner: KeyboardPartnerView;
 
   // Post match
   postMatch: {
@@ -79,6 +89,10 @@ export function initialClientAppState(): ClientAppState {
     arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11 },
     matchTime: "05:00",
     outcome: null,
+    keyboardPartner: {
+      status: "off",
+      detail: "Arrow keys also move you until the second player is added.",
+    },
     postMatch: {
       rematchStatus: "idle",
       rematchError: null,
@@ -197,6 +211,16 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
 
   closeReplay: action(draft => {
     draft.postMatch.replayActive = false;
+  }),
+
+  setKeyboardPartner: action((val: unknown): val is KeyboardPartnerView => {
+    return typeof val === "object" && val !== null
+      && "status" in val
+      && (val.status === "off" || val.status === "connecting" || val.status === "joined"
+        || val.status === "in_match" || val.status === "failed")
+      && "detail" in val && typeof val.detail === "string";
+  }, (draft, view) => {
+    draft.keyboardPartner = { status: view.status, detail: view.detail };
   }),
 
   setRematchStatus: action(

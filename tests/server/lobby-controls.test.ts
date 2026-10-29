@@ -7,7 +7,7 @@ import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
 import { getRoom, getRoomByCode, getRoomByPlayer, finishRoom, joinRematch, deleteRoom } from "../../src/server/rooms.js";
-import { createMapChoiceMessage, createVisibilityMessage, isLobbyControlResult } from "../../src/shared/protocol/lobby-controls.js";
+import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage, isLobbyControlResult } from "../../src/shared/protocol/lobby-controls.js";
 import { createPlayerJoinMessage, createPrivateLobbyMessage, createJoinByCodeMessage } from "../../src/shared/protocol/join.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
@@ -74,6 +74,29 @@ function result(message: CommonMessage, status: "accepted" | "rejected", code?: 
   if (status === "rejected") { assert.equal(message.payload.status, "rejected"); if (message.payload.status === "rejected") assert.equal(message.payload.code, code); }
 }
 
+test("the host chooses 15, 13, or 11 before the countdown, and the size locks with the destination", { timeout: 5000 }, async t => {
+  const { host, room, initial, add, members, at } = await fixture(t);
+  assert.equal(initial.payload.mapSize, 15);
+  await add("Qasim");
+  const before = structuredClone(room);
+  for (const mapSize of [13, 11, 15] as const) {
+    result(await host.request(createMapSizeMessage(room.id, mapSize, host.id())), "accepted");
+    for (const member of members) assert.equal(update(await member.next()).payload.mapSize, mapSize);
+    assert.equal(room.mapSize, mapSize);
+    assert.equal(room.mapId, before.mapId);
+  }
+  result(await host.request({ ...createMapSizeMessage(room.id, 15, host.id()), payload: { mapSize: 12 } }), "rejected", "INVALID_REQUEST");
+  result(await host.request({ ...createMapSizeMessage(room.id, 15, host.id()), payload: { mapSize: 14 } }), "rejected", "INVALID_REQUEST");
+  assert.equal(room.mapSize, 15);
+  const wait = room.deadlineMs!;
+  at(wait);
+  host.socket.send(JSON.stringify(createMapSizeMessage(room.id, 11, host.id())));
+  for (const member of members) assert.equal(update(await member.next()).payload.phase, "countdown");
+  result(await host.next(), "rejected", "INVALID_REQUEST");
+  assert.equal(room.mapSize, 15);
+  assert.equal(room.phase, "countdown");
+});
+
 test("independent clients agree on the complete room after joins, settings, countdown and Host departure", { timeout: 5000 }, async t => {
   const { host, room, initial, add, members } = await fixture(t);
   assert.equal(initial.payload.hostPlayerId, host.playerId); assert.equal(initial.payload.mapId, "super_meth_lab");
@@ -109,7 +132,7 @@ test("non-host, non-member, cross-room, invalid and authority-claim requests can
   const { host, room, add, client } = await fixture(t); const { member } = await add("Qasim"); const outsider = await client();
   const before = structuredClone(room);
   for (const actor of [member, outsider]) {
-    for (const request of [createMapChoiceMessage(room.id, "desert_rv", actor.id()), createVisibilityMessage(room.id, "public", actor.id())])
+    for (const request of [createMapChoiceMessage(room.id, "desert_rv", actor.id()), createMapSizeMessage(room.id, 11, actor.id()), createVisibilityMessage(room.id, "public", actor.id())])
       result(await actor.request(request), "rejected", "FORBIDDEN_AUTHORITY");
   }
   for (const request of [

@@ -12,12 +12,17 @@ import {
 } from "./arena/match-consumer.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "./arena/movement-sync.js";
 import { MatchCaptureSession } from "./replay/capture.js";
-import { createInputController, type InputController } from "./input/controller.js";
+import { createInputController, standardKeyMap } from "./input/controller.js";
 import {
   createIntentionCommandDestination,
   createRequestIdAllocator,
 } from "./input/boundary.js";
-import { keyboardScope, timeoutScheduler } from "./input/rel3c.js";
+import { splitKeyboardScope, timeoutScheduler } from "./input/rel3c.js";
+import {
+  createKeyboardPartner,
+  localTestKeys,
+  partnerTestKeys,
+} from "./testing/same-keyboard.js";
 import type { FixtureEntity } from "./arena/fixture.js";
 import { createEntryScreen } from "./screens/entry.js";
 import { createLobbyScreen } from "./screens/lobby.js";
@@ -94,6 +99,25 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         scheduler: timeoutScheduler,
         onStatus: status => {
           if (status.combat) movementPredictor.recordInput(status.inputSeq, status.direction);
+        },
+      });
+      const partnerController = createInputController({
+        destination: initialDest,
+        scheduler: timeoutScheduler,
+        keys: partnerTestKeys,
+      });
+      partnerController.setEnabled(false);
+      let splitKeys = false;
+      const keyboardPartner = createKeyboardPartner({
+        url,
+        controller: partnerController,
+        onChange: view => {
+          const split = view.status === "joined" || view.status === "in_match";
+          if (split !== splitKeys) {
+            splitKeys = split;
+            inputController.setKeys(split ? localTestKeys : standardKeyMap);
+          }
+          context.actions.setKeyboardPartner(view);
         },
       });
 
@@ -221,6 +245,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       context.onDispose(() => {
         live = false;
         cancelAnimationFrame(frameHandle);
+        keyboardPartner.dispose();
+        partnerController.dispose();
         inputController.dispose();
         sessionController.dispose();
         connection.dispose();
@@ -236,27 +262,41 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       };
 
       const lobbyCommands = {
-        leaveRoom: () => sessionController.leaveRoom(),
+        leaveRoom: () => {
+          keyboardPartner.disconnect();
+          sessionController.leaveRoom();
+        },
         sendChat: (text: string) => sessionController.sendChatMessage(text),
         setChatDraft: (draft: string) => context.actions.setChatDraft(draft),
-        input: keyboardScope(inputController),
+        input: splitKeyboardScope(inputController, partnerController),
+        addKeyboardPartner: () => {
+          const code = context.state.roomCode;
+          if (code) keyboardPartner.connect(code);
+        },
       };
 
       const arenaCommands = {
         sendChat: (text: string) => sessionController.sendChatMessage(text),
         setChatDraft: (draft: string) => context.actions.setChatDraft(draft),
-        textFocus: () => inputController?.setFocused(false),
+        textFocus: () => {
+          inputController.setFocused(false);
+          partnerController.setFocused(false);
+        },
         playAgain: () => {
+          keyboardPartner.disconnect();
           context.actions.setRematchStatus({ status: "pending" });
           const nick = sessionController.getState().nickname ?? "Player";
           sessionController.joinRematch(nick);
         },
         openReplay: () => context.actions.openReplay(),
         closeReplay: () => context.actions.closeReplay(),
-        leave: () => sessionController.leaveMatch(),
+        leave: () => {
+          keyboardPartner.disconnect();
+          sessionController.leaveMatch();
+        },
       };
 
-      const arenaScope = inputController ? keyboardScope(inputController) : {};
+      const arenaScope = splitKeyboardScope(inputController, partnerController);
 
       // 7. Route and render screens
       return element("main", { class: "client-main-shell" },

@@ -143,7 +143,8 @@ test("two real clients in one room see the same server-calculated positions; ano
     if (seqs.has(seq)) assert.equal(frame, seqs.get(seq));
   }
   // Jesse did not move: only the sender's connection identity was moved.
-  assert.deepEqual([a.latest()!.payload.state.players[b.id]!.x, a.latest()!.payload.state.players[b.id]!.y], [13.5, 11.5]);
+  assert.deepEqual([start.payload.map.columns, start.payload.map.rows], [15, 15]);
+  assert.deepEqual([a.latest()!.payload.state.players[b.id]!.x, a.latest()!.payload.state.players[b.id]!.y], [start.payload.map.columns - 1.5, start.payload.map.rows - 1.5]);
 
   // Hold left into the border wall: the server stops the body flush, in both browsers.
   walter.controller.handle(key("KeyA"));
@@ -161,13 +162,14 @@ test("two real clients in one room see the same server-calculated positions; ano
   disposers.push(() => jesse.dispose());
   jesse.controller.setFocused(true);
   jesse.controller.handle(key("ArrowUp"));
-  await a.until(() => a.latest()!.payload.state.players[b.id]!.y < 11.0, "Jesse moved in Walter's browser");
+  const jesseStartY = start.payload.map.rows - 1.5;
+  await a.until(() => a.latest()!.payload.state.players[b.id]!.y < jesseStartY - 0.4, "Jesse moved in Walter's browser");
   jesse.controller.handle(key("ArrowUp", "keyup"));
   await a.until(() => a.latest()!.payload.state.players[b.id]!.movement.direction === "none", "Jesse stopped");
   await b.until(() => b.latest()?.seq === a.latest()?.seq, "same latest sequence");
   assert.deepEqual(a.latest(), b.latest());
-  assert.ok(a.latest()!.payload.state.players[b.id]!.y < 11.0);
-  assert.equal(a.latest()!.payload.state.players[b.id]!.x, 13.5);
+  assert.ok(a.latest()!.payload.state.players[b.id]!.y < jesseStartY - 0.4);
+  assert.equal(a.latest()!.payload.state.players[b.id]!.x, start.payload.map.columns - 1.5);
 
   // The other room never received Room A's identities, match, or movement.
   for (const other of [c, d]) {

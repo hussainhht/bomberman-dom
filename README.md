@@ -30,7 +30,8 @@ remain pending; the implementation record separates current checks from those ga
 
 Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
 room revisions, host controls, server-owned lobby walking and Los Pollos/RV art
-samples. Open **http://127.0.0.1:5173/?client=lobby** to review that UI. It uses
+samples. The host chooses a 15×15, 13×13, or 11×11 map before the countdown, and
+the movement board shows that size. Open **http://127.0.0.1:5173/?client=lobby** to review that UI. It uses
 `/ws/lobby`; the default arena client uses `/ws`. Each socket has one protocol
 handler and simulation owner. Both run with the normal startup commands. Rooms
 are separate between these development clients; both now reuse the same lobby
@@ -92,15 +93,17 @@ and mock context buttons exercise focus/reset behavior; keys do not move players
 or place bombs. See the [keyboard fixture record](docs/technical/KEYBOARD_INPUT.md).
 For this fixture alone, only `npm run dev` is needed.
 Geometry/data are development examples, not production maps or wire schemas.
-The [Approved map size](docs/product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
-is now 15 columns × 13 rows including the border (Bader, 2026-11-02). The fixture
-description above reflects the existing implementation; size alignment/checks remain pending.
+The [Approved map sizes](docs/product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
+are host-selectable 15×15, 13×13, and 11×11 including the border (Bader,
+2026-11-07). The fixture description above reflects the existing implementation;
+size alignment/checks remain pending.
 Both maps use their final [map pieces](docs/art/MAP_PIECES.md): matches and
 replays select them from the map setting. Open
 **http://127.0.0.1:5173/?fixture=arena&mapArt=desert_rv** or
 **http://127.0.0.1:5173/?fixture=arena&mapArt=super_meth_lab** to preview one in
 the arena fixture. Collision, seeded blocks and gameplay remain server-owned. The
-active match still uses 13 × 11; the approved 15 × 13 migration remains pending.
+active combat match still uses 13 × 11; integration with the selected lobby map
+size remains pending.
 Native browser and performance qualification remain pending.
 See the [arena display record](docs/technical/ARENA_DISPLAY.md)
 for the remaining fixture boundaries.
@@ -147,7 +150,7 @@ anatomical phases and is not accepted final artwork. Normal roster assets are
 preserved while sample-style feedback and gait correction remain pending.
 
 Source edits reload through Vite; replaced app instances
-are disposed before remounting. Vite proxies `/ws` to the Node backend on port
+are disposed before remounting. Vite proxies `/ws` and `/ws/lobby` to the Node backend on port
 3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
 Lobby and experimental match dispatch are implemented; full protocol and game qualification remain pending.
 

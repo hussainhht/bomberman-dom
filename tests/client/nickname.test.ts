@@ -39,7 +39,7 @@ test("entry drafts survive server rejection and lobby/connection transitions wit
   app.actions.editNickname("Bader"); app.actions.editCode(" kqmptr ");
   app.actions.showFeedback("Room is full");
   assert.equal(app.state.nicknameDraft, "Bader"); assert.equal(app.state.codeDraft, " kqmptr ");
-  app.actions.showRoom({ id: "room_22222222-2222-4222-8222-222222222222", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "private",
+  app.actions.showRoom({ id: "room_22222222-2222-4222-8222-222222222222", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15, visibility: "private",
     phase: "waiting", hostPlayerId: "11111111-1111-4111-8111-111111111111", deadlineMs: null,
     players: [{ id: "11111111-1111-4111-8111-111111111111", nickname: "Bader" }] });
   assert.equal(app.state.room?.code, "KQMPTR"); assert.equal(app.state.room?.visibility, "private");
@@ -56,7 +56,7 @@ const ids: Record<string, string> = {
   Jesse: "66666666-6666-4666-8666-666666666666",
 };
 const publish = (names: string[], host: string | null) => ({
-  id: roomId, code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public" as const, phase: "waiting" as const,
+  id: roomId, code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const, visibility: "public" as const, phase: "waiting" as const,
   hostPlayerId: host === null ? null : ids[host]!, deadlineMs: null,
   players: names.map(nickname => ({ id: ids[nickname]!, nickname })),
 });
@@ -98,6 +98,10 @@ test("Host identity and settings change only through validated authoritative upd
   app.actions.showRoom({ ...publish(["Hussain", "Qasim"], "Hussain"), mapId: "desert_rv", visibility: "private" });
   assert.equal(app.state.room?.hostPlayerId, app.state.localPlayerId);
   assert.equal(app.state.room?.mapId, "desert_rv"); assert.equal(app.state.room?.visibility, "private");
+  assert.equal(app.state.room?.mapSize, 15);
+  app.actions.showRoom({ ...publish(["Hussain", "Qasim"], "Hussain"), mapSize: 11 });
+  assert.equal(app.state.room?.mapSize, 11);
+  assert.throws(() => app.actions.showRoom({ ...publish(["Hussain", "Qasim"], "Hussain"), mapSize: 12 as unknown as 11 }));
   const before = JSON.parse(JSON.stringify(app.state));
   assert.throws(() => app.actions.showRoom({ ...publish(["Hussain", "Qasim"], "Hussain"), mapId: "random" as "desert_rv" }));
   assert.deepEqual(app.state, before);
