@@ -1,0 +1,10 @@
+Use case: precise-object-edit
+Edit target: six south-facing character sprites, three columns by two rows. Correct ONLY the walking limb phases to make ONE coherent six-frame cycle. Keep every head/face/hat/hair/glasses EXACTLY the same size and shape as top-left head. Preserve all clothing, colors, build, smooth style, camera, transparent margins and grid. ALL figures face SOUTH/front.
+LEFT/RIGHT here means the SIDE OF THE PICTURE, not anatomical left/right. Use this exact row-major sequence:
+TOP LEFT: RIGHT-SIDE shoe forward/lower toward viewer, LEFT-SIDE shoe behind/higher. LEFT-SIDE hand forward, RIGHT-SIDE hand back.
+TOP MIDDLE: RIGHT-SIDE leg supports under hip, LEFT-SIDE boot swings past it with bent knee. Both boots CLOSE TOGETHER beneath hips; arms near sides. Not a wide contact stance.
+TOP RIGHT: LEFT-SIDE knee/shoe lifted and advancing forward toward viewer, RIGHT-SIDE heel rising behind. RIGHT-SIDE arm swings forward.
+BOTTOM LEFT: LEFT-SIDE shoe forward/lower toward viewer, RIGHT-SIDE shoe behind/higher. RIGHT-SIDE hand forward, LEFT-SIDE hand back. This MUST be the opposite of top-left. Do NOT repeat top-left.
+BOTTOM MIDDLE: LEFT-SIDE leg supports under hip, RIGHT-SIDE boot swings past it, bent knee. Both boots CLOSE TOGETHER beneath hips. Opposite support to top-middle.
+BOTTOM RIGHT: RIGHT-SIDE knee/shoe lifted and advancing toward viewer, LEFT-SIDE heel rising behind. LEFT-SIDE arm swings forward. Flows back into top-left.
+Natural modest walking stride, not running or marching. Six DISTINCT sequential poses. Do NOT repeat the same lead foot in both rows. Preserve the head as a rigid fixed-size piece throughout. True transparent alpha, no background, glows, ground or text.

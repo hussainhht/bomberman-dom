@@ -1,0 +1,49 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-10-30",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "character": "jesse",
+      "file": "jesse.png",
+      "prompt": "prompts/jesse.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-986d0a42-d97c-447e-80b1-ce9cf5bf3250.png",
+      "reference": "assets/source/players/walter-chibi-topdown-v1/down.png",
+      "sourceSha256": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e",
+      "promptSha256": "b28bb38cae53abc1dd96b13e82a37fda82dbc03edd35560195866082744ec64c",
+      "referenceSha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374"
+    },
+    {
+      "character": "mike",
+      "file": "mike.png",
+      "prompt": "prompts/mike.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-39b7146d-f23e-41d1-894d-07dee20fb21a.png",
+      "reference": "assets/source/players/walter-chibi-topdown-v1/down.png",
+      "sourceSha256": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c",
+      "promptSha256": "c2a31cfdcd23f686a2f3a9f6356aa1f24ec0a3d2383fbbf086e12249127c721e",
+      "referenceSha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374"
+    },
+    {
+      "character": "hank",
+      "file": "hank.png",
+      "prompt": "prompts/hank.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-22fc4f0a-d586-4a1b-a318-e3eb9c2788c1.png",
+      "reference": "assets/source/players/walter-chibi-topdown-v1/down.png",
+      "sourceSha256": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06",
+      "promptSha256": "5928baefccf5e4797d381167c1c309e9845f78bb19d6b629828964730f7d55af",
+      "referenceSha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374"
+    },
+    {
+      "character": "gus",
+      "file": "gus.png",
+      "prompt": "prompts/gus.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-3758a7dd-3654-4f7e-84cc-7fdd0f049920.png",
+      "reference": "assets/source/players/walter-chibi-topdown-v1/down.png",
+      "sourceSha256": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028",
+      "promptSha256": "5ab18266dea20009b7300a593c84c4f6202582eca016e84b6e3cb946ac911601",
+      "referenceSha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374"
+    }
+  ]
+}

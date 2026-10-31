@@ -1,0 +1,180 @@
+{
+  "jesse": {
+    "up": {
+      "file": "jesse-up-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "right": {
+      "file": "jesse-right-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "regions": [
+        [
+          0,
+          0,
+          512,
+          505
+        ],
+        [
+          512,
+          0,
+          1024,
+          505
+        ],
+        [
+          1024,
+          0,
+          1536,
+          505
+        ],
+        [
+          0,
+          505,
+          512,
+          1024
+        ],
+        [
+          512,
+          505,
+          1024,
+          1024
+        ],
+        [
+          1024,
+          505,
+          1536,
+          1024
+        ]
+      ]
+    },
+    "left": {
+      "file": "jesse-left-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "mike": {
+    "up": {
+      "file": "mike-up.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "right": {
+      "file": "mike-right-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "left": {
+      "file": "mike-left-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "hank": {
+    "up": {
+      "file": "hank-up.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "right": {
+      "file": "hank-right-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "left": {
+      "file": "hank-left-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "gus": {
+    "up": {
+      "file": "gus-up.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "right": {
+      "file": "gus-right-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "left": {
+      "file": "gus-left-attempt-1.png",
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-10-30",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "character": "jesse",
+      "file": "jesse-attempt-1.png",
+      "prompt": "prompts/jesse.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-ab1353e6-d017-429f-ba67-4a721e64aed7.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/jesse.png",
+      "sourceSha256": "f62fabbcb242ff782ec4be2ea43ffe2926514ee1ac80bdaf05b54eb9710895b5",
+      "promptSha256": "af8268d8a34488c6c0bbe003f76a54867ff04857da972db6a2890ceeaac7b8b1",
+      "referenceSha256": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e"
+    },
+    {
+      "character": "mike",
+      "file": "mike-attempt-1.png",
+      "prompt": "prompts/mike.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-e20ef332-7619-40bb-91c9-0abcab48b35c.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/mike.png",
+      "sourceSha256": "76cbd993cfc372fd0a6554b19e5aa122c6f07e2174da82010346d24ec4987072",
+      "promptSha256": "1abc8a562b236e9a55f3f2d73670b87bc3b8dd75d76154102bf43edcf08a32c8",
+      "referenceSha256": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c"
+    },
+    {
+      "character": "hank",
+      "file": "hank-attempt-1.png",
+      "prompt": "prompts/hank.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-3c1cd13e-61c3-4b7d-a65e-2664dc967895.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/hank.png",
+      "sourceSha256": "1d67af4ad98b3edfc29d85b07405b992ac8d3ac8580bbf2fa5192318a0728bb4",
+      "promptSha256": "cc9f36ae39868724bfa7396799c3b0ba950b76a735f161b2df7d6da5a932bea8",
+      "referenceSha256": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06"
+    },
+    {
+      "character": "gus",
+      "file": "gus-attempt-1.png",
+      "prompt": "prompts/gus.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-8d49fb3f-eecf-48a6-bbf4-eca28f94eae6.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/gus.png",
+      "sourceSha256": "7cf35e66e5aa41d497c43a44477bdb7ca4180be5435958fc31e8b55996be140d",
+      "promptSha256": "fd1537bbc563f07097225759bfe7fa57343d9346a3384695cdc75af2780f4612",
+      "referenceSha256": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028"
+    },
+    {
+      "character": "jesse",
+      "file": "jesse-correction-1.png",
+      "prompt": "prompts/gait-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-150a66d9-a080-4082-8de4-84a6fdf4fa09.png",
+      "reference": "assets/source/players/roster-south-walk-v1/jesse-attempt-1.png",
+      "sourceSha256": "86775f9d906f14dad273ff95f566ea3842a1cc44187994f7029c5afc1d15a648",
+      "promptSha256": "5eb438d0dc9b6475dfade9379143b16366ec4f94ffc7baf6e135c48771a6652c",
+      "referenceSha256": "f62fabbcb242ff782ec4be2ea43ffe2926514ee1ac80bdaf05b54eb9710895b5"
+    },
+    {
+      "character": "mike",
+      "file": "mike-correction-1.png",
+      "prompt": "prompts/gait-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-39a46634-19eb-4047-a44b-ef406650c91c.png",
+      "reference": "assets/source/players/roster-south-walk-v1/mike-attempt-1.png",
+      "sourceSha256": "9df8863d4bea08546984517b2b98dda10262eb90f82cc7463422a82eaad68d45",
+      "promptSha256": "5eb438d0dc9b6475dfade9379143b16366ec4f94ffc7baf6e135c48771a6652c",
+      "referenceSha256": "76cbd993cfc372fd0a6554b19e5aa122c6f07e2174da82010346d24ec4987072"
+    },
+    {
+      "character": "gus",
+      "file": "gus-correction-1.png",
+      "prompt": "prompts/gait-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-86264063-3941-42fb-9914-cb22c2f5fa6c.png",
+      "reference": "assets/source/players/roster-south-walk-v1/gus-attempt-1.png",
+      "sourceSha256": "30116f759090873ed0f9c970715b3e76bd5c3b84772d69e52f40277872c3b62b",
+      "promptSha256": "5eb438d0dc9b6475dfade9379143b16366ec4f94ffc7baf6e135c48771a6652c",
+      "referenceSha256": "7cf35e66e5aa41d497c43a44477bdb7ca4180be5435958fc31e8b55996be140d"
+    },
+    {
+      "character": "jesse",
+      "file": "jesse-contact-correction.png",
+      "prompt": "prompts/opposite-contact.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-0ef0a4b3-4848-4d97-8ddd-67ddf7a0bafc.png",
+      "reference": "assets/source/players/roster-south-walk-v1/jesse-correction-1.png",
+      "sourceSha256": "a7dd864921032c55de82fdb2ab785ffb5e199d79a8b99e09ea2993c081c3ddb0",
+      "promptSha256": "43f2288e78873a8a3bcae124c0a3c866790f1e3061fad02e07907c68d2717bcf",
+      "referenceSha256": "86775f9d906f14dad273ff95f566ea3842a1cc44187994f7029c5afc1d15a648"
+    },
+    {
+      "character": "gus",
+      "file": "gus-contact-correction.png",
+      "prompt": "prompts/opposite-contact.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-2d64e77c-cfd1-4aa1-a0b7-2f0d56a29c81.png",
+      "reference": "assets/source/players/roster-south-walk-v1/gus-correction-1.png",
+      "sourceSha256": "b675d94fcff0f81b48a2391ab6ef6a75f6a9fe7073df16cedf5e1eca30866e86",
+      "promptSha256": "43f2288e78873a8a3bcae124c0a3c866790f1e3061fad02e07907c68d2717bcf",
+      "referenceSha256": "30116f759090873ed0f9c970715b3e76bd5c3b84772d69e52f40277872c3b62b"
+    },
+    {
+      "character": "jesse",
+      "file": "jesse.png",
+      "prompt": "prompts/jesse-alpha.txt",
+      "reference": "assets/source/players/roster-south-walk-v1/jesse-contact-correction.png",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-9ca36c60-1c51-4cbe-bab2-81aea6a059a7.png",
+      "sourceSha256": "5f5c9b2e7de21eada3032dc475b4c64c1772ae150fa1b8fb26ff93d2d7246bb1",
+      "promptSha256": "787ee15a6c2db1087b7ab7be1f4b67e84f65492ab12821ae90d1d427f36aa1ec",
+      "referenceSha256": "a7dd864921032c55de82fdb2ab785ffb5e199d79a8b99e09ea2993c081c3ddb0"
+    },
+    {
+      "character": "gus",
+      "file": "gus.png",
+      "prompt": "prompts/gus-arms-final.txt",
+      "reference": "assets/source/players/roster-south-walk-v1/gus-contact-correction.png",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-a8513fe2-5994-460b-b779-14355eab79b1.png",
+      "sourceSha256": "9fa17915d9972859b7f30e1795a470a9dcd7e78c24f01c924fd3dd2809fdbf5c",
+      "promptSha256": "bb0152a1676b6becd21fa6e3b0dd31d6806ed9e5f06753e2b42c61401cb30b4c",
+      "referenceSha256": "b675d94fcff0f81b48a2391ab6ef6a75f6a9fe7073df16cedf5e1eca30866e86"
+    }
+  ]
+}

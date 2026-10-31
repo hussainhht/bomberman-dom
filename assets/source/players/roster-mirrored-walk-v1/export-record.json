@@ -1,0 +1,267 @@
+{
+  "recordedDate": "2026-10-31",
+  "requestedBy": "Bader",
+  "method": "Use each existing final right-facing walk frame's exact horizontal mirror for walk left; preserve chronological order.",
+  "newImageGenerations": 0,
+  "characterOrder": [
+    "walter_white",
+    "jesse",
+    "mike",
+    "hank"
+  ],
+  "comparisonRows": [
+    "right",
+    "left"
+  ],
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "characters": [
+    {
+      "id": "walter_white",
+      "label": "Walter",
+      "directory": "public/assets/review/walter-neckmask-walk-v2",
+      "sourceRecord": "assets/source/players/walter-neckmask-walk-v2/SOURCE.md",
+      "sourceFileSha256": {
+        "public/assets/review/walter-neckmask-walk-v2/walk.png": "557066903cb921dad44119c76d4bb54be72a121bc5b21ac65fbc3ef3350529c2",
+        "public/assets/review/walter-neckmask-walk-v2/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+        "public/assets/review/walter-neckmask-walk-v2/up.webp": "5e1e5239b707e2f302551a0371da91a26448463a3699cf4066c16a03a09dfe44",
+        "public/assets/review/walter-neckmask-walk-v2/right.webp": "6837180a08164c37de09e20d4067e0b474a6dcb0d632cc8c8640eb568d306da3",
+        "public/assets/review/walter-neckmask-walk-v2/down.webp": "5435e8cda68244e8c229f3afc0d3ffc4ef3965c482eb9e0bb9702be1b6f88e1e"
+      },
+      "framePixelSha256": {
+        "up": [
+          "151d349f2bf250fc4c8bd7911e1ad9be318525b359b73c25b12493b6627b63b7",
+          "0840c1b9ffdb2094e0214986716b91f37820d0381f1aa8dbb294f6a6ffd68d97",
+          "b43c7e96a67acc76f5f3705a312ce88e378d226ede97fcfb2fda308626a8ac1b",
+          "72923a44e4acb6d4aceb26ae191cffce2ce1661f5ff43a049de4fa64cadd8f80",
+          "8290438957df25db8adafbba851d2758adba7d2391664d7d375cc3159ffc7e06",
+          "8e41966c95cd7a5b010395ff8bd3b7839721427728975655886e0354aa2dc7be"
+        ],
+        "right": [
+          "f55fa009b1077916dbd9f100fdfe2c3e4c3350a35b04ac1cdd92da599ae78d2d",
+          "5a48dfa458212e7b0d1670ac2f28a3c3af3b8fb0ee9d2a37cd915ebcab93fa60",
+          "c50db5f8a90b6c6c9071e834ae4516d415fd66d51968ce8c2c6396db24bdfc30",
+          "089b0ca1c650ac681b85ad74301663f062d4369967c8f09f442e756a91b38124",
+          "4e298e1f066d7432b4b43d43eb0c0b614d0eb1d8c02265035fa2e5000787105f",
+          "2596dae6779fe7382687a39e8a99992c11ba8ed19b9efdc75c9afbd87d21a191"
+        ],
+        "down": [
+          "759c1cf2fb4939b3f14ffae7598328db255cef017ea267cdea5143531278d2f4",
+          "a4dd8775f668206e9e1f58275e60951be9c134747fcf3074326247fc271f4f68",
+          "29acd80e2d6d41493d3c0aefe5e5ff60e6b779cf56e3b99f1af323fa64f7f100",
+          "d18ce52b13bee0cd0f74a399614042b256cbafe80001511b593bf397be62dbd7",
+          "4560a6b41017f06997c85271ab17fada805405635ff169f28d8a0869fe0735b5",
+          "31927efe9aaed7f8ec122f0b35c86b4f4f67d545fcf8f084ef82d273af461ec2"
+        ],
+        "left": [
+          "20b2e9e7733da9a361460f721d77e705a572011e0d4d25f1b5f364b51bd63dbe",
+          "af06cb7cf462c718cc1270830938b4cbad2b34c1e22d539965d0ec4da0406999",
+          "f26b736bb6ad0503e7a097518c2f4a50c11b08a36d9ffb2e261720318555d9f0",
+          "80db3dd961b45d726ef863a9e1256b33ae7a18740678095333857b8916e38372",
+          "3ce0686524e927b833b7994a89fd5d1b8e96c47999a8d7c77b8d8cb3eff38b18",
+          "d7c878ed869f51eb8e1484d64da72da29b8823840b372b53a69d753b8d5a0123"
+        ]
+      },
+      "leftTransform": "Pillow FLIP_LEFT_RIGHT of final right frame with the same column index."
+    },
+    {
+      "id": "jesse",
+      "label": "Jesse",
+      "directory": "public/assets/review/roster-directional-walk-v1/jesse",
+      "sourceRecord": "assets/source/players/roster-directional-walk-v1/SOURCE.md",
+      "sourceFileSha256": {
+        "public/assets/review/roster-directional-walk-v1/jesse/walk.png": "b454da02898b264b3f6c53499ac2446cf30b07a9c376041aed15a24c66fb92b0",
+        "public/assets/review/roster-directional-walk-v1/jesse/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+        "public/assets/review/roster-directional-walk-v1/jesse/up.webp": "1e739ea6ce79e5178d468ae5f925b312551cc0f39aabab65cf74071babfa1f4b",
+        "public/assets/review/roster-directional-walk-v1/jesse/right.webp": "42a7be454a1cf85842f294dea0a65ad803edde6b4a6549521431054e84f44d7b",
+        "public/assets/review/roster-directional-walk-v1/jesse/down.webp": "d0e932ac974ff6ee8acea6dd2473addf170c8b429f9921d4115718d93aa89dcf"
+      },
+      "framePixelSha256": {
+        "up": [
+          "84ecfa284ebac6bdc53adbb9717917ac8c2a3e56b785bdd1028bba357b8fa489",
+          "3a4c313adef2da8f81123aacd243f25a5950e24ddb40af1cd41316afddbf6de9",
+          "24ff65c2a0355bd02cab3e2441d3b6c9bd160eee0ce302adf3b1b6c7d19147d1",
+          "a128af7bd1dbf626216d13e700958db7f4f4a815b46746a92958491a2bd1bad2",
+          "0d243ccf857cbf02636cdccc17adcb8fa193e2f96d3172fe29ee5c1580dfbe96",
+          "dd700c8c33de74b3eb891604f401d04bf6d03137f7b3fcfeb42a1301b1a4a348"
+        ],
+        "right": [
+          "5231de9755dcce6b292b39756ab88c2b1c5be0babb9636052bb85fe6c6eebbdd",
+          "9267ae8efd04fe91b550df642e971554a69d8bc8fbc188a23f0045d8563b87a5",
+          "4877ac767e3a9be6a105290a152615443733aa5a8bb586796c43d0e6d0ed6454",
+          "bdbfb3a334ec7402d637e4e616fe562c9b27854fb9b95e30255438a73e17cba3",
+          "55710b868ae5fafed9d2a9a4dd62646a9e2b51933f1ed527391e8c495ca0bcb8",
+          "ca433351e82199251b871fd2a68bbb2849e068f5b1ee84916db7af7aa4f809e1"
+        ],
+        "down": [
+          "64be47bebfc261ba23763aae664c9d27a0e1e50926c857e5e62a607caa2dc6f5",
+          "64c3cec705e5dc6f569a0158d6dd90d2b87b50ddce4564daab9c9ea77dff430b",
+          "b0a4b6214a2ba180af7793744d11e1dee260401033fbcac9f8449303df820015",
+          "2b99bbd69bb1cbf2443d5050119ac1428e280aa2cce5d6198f10e5a14d830d63",
+          "b8e025dcef1cb7ce15934e36f8e369f9d2701c305c997d4cc788694b411e44bd",
+          "fff428d8d0d80c30dac7fda84e94837ade65a2b0a81b6c2cd3f62d0b63a57011"
+        ],
+        "left": [
+          "b8007296cce5578848b904a7e2a59a7c6d6f62128e6334324142269ac3d32ffe",
+          "630ad88c9db45750c4a615d422d243f4d3566b16df328b240ce2b08ceecc52b3",
+          "2f27ef0981ac592973760a551d7d1349d1f950acf5660ff2a05effaa7b4ffab6",
+          "5b87814570f0cbaf6a0446884e25b0f16f771a9be17c91709c718efc7ad0672b",
+          "3e8ffb3dd47b5e561255db219f2b55a5cb938b9a9578d35468290dccbf04a8cc",
+          "75f058d5913b829a571a3b699b15be09df9a5bddd3972d1d156a624fc3b8ff07"
+        ]
+      },
+      "leftTransform": "Pillow FLIP_LEFT_RIGHT of final right frame with the same column index."
+    },
+    {
+      "id": "mike",
+      "label": "Mike",
+      "directory": "public/assets/review/roster-directional-walk-v1/mike",
+      "sourceRecord": "assets/source/players/roster-directional-walk-v1/SOURCE.md",
+      "sourceFileSha256": {
+        "public/assets/review/roster-directional-walk-v1/mike/walk.png": "b758c06fce8fecb5a00d91aaf072e28e63af5381954cccd019c4ca72e6db5ec7",
+        "public/assets/review/roster-directional-walk-v1/mike/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+        "public/assets/review/roster-directional-walk-v1/mike/up.webp": "9ed53412d540550ff6006a4f5bc6391b777d0e0d80c163bd40514ba34e40fe53",
+        "public/assets/review/roster-directional-walk-v1/mike/right.webp": "6f3ce458c8a9a00cd3ccb681dedd002be926049220b153a8ada2f9658d51c4b1",
+        "public/assets/review/roster-directional-walk-v1/mike/down.webp": "d831b9c4fa5de5ad9fce110df031263e1e98df97f957ae8ce2c660331fe8ad97"
+      },
+      "framePixelSha256": {
+        "up": [
+          "c0d951a5053d3db2cb940e38e4d530cea789e28757aa6b4d30361c3e55f3d0e2",
+          "dd74ad6c643ebf94c99b4c70e388174fb3307c7f358b082cceaf0e540c4dd81d",
+          "29bef1781e0b2e05b17d60db438dc7d67d0e346f944d4f2e5edce96bae76cfb7",
+          "cf0c3b491c3843451aacb05ee84683f1a1beb7e6067f9fce60212891d09f89bb",
+          "ea91a4f1c1895f42e05a2d94f573e92ff60965cb6bab6f3ea51c89af9ec55624",
+          "9b3ae672a695a73c9abef87fa451463a3e310a23a6be041dee73ee8bc83592ca"
+        ],
+        "right": [
+          "5aae4992b0b7ac950c7f5bfcde7d09e3efdf28426186ff05fe98b7d47d2b356d",
+          "a8d606d42798a02652da08a7e3b91ae1abf6fea57c615172c0eee5b36f0fbf86",
+          "526ae1d69eb2bc31b568cae311830a4ee0ec6883159ec5372c2a066651ea9e2b",
+          "60476cc12b5e705be841aef25612b09b98ecaacd59c108f1ffda50b8eb37e78a",
+          "c5a56e7599f3ca5dc88a502cb22c87e0020397b42b159aa3a55c9593fc16b9fb",
+          "7268c6c4adbac6b9efc5fae125c1c1388c4d0733090214f5e653e6eba884e512"
+        ],
+        "down": [
+          "3ecb88a7da61659cfd0c66720dff626b9bd08f268cfcd279b64fad7372678d62",
+          "785fb6fa9dacd712f9fba49065c6ebf6229967c0d60369557af786e076b34bcb",
+          "f2624e7183a3f67bc4bd92fa6256b16ba0fb135058acc640e4bf6d21912790b7",
+          "ef3e8e4d45cb7af4517ffc198d2741bbfc15e27acaaa52b1ed09c87cb3b31d06",
+          "cddd8f067acc79521588d0ab5613676a6aec0441f9c9dc6558db55d33bdfbe59",
+          "f0eac6138def0e539ee867e4dbb7628aa6e04284855736a5b300017f13b04caa"
+        ],
+        "left": [
+          "5a9147ef5cd0605b4ef3bdc80052f5246320694c59788c37e6330fff64429687",
+          "4d7e375d87e881fe3735008447a519b20aac70eb07f2a2641741440967f6aba7",
+          "7b61ba2dbd195d4bce82b83e1b87a0f3515149e62d250c7c3e24e5f37413c9f2",
+          "c45e0849150628f489861f1d2d75de67990d88a8d3c4b5354f26c109433df00d",
+          "7976688885414348518a01eab1c366beda11f0d084473ac9c5906ef2281961b4",
+          "ee9dc7cd5fc4eb680b6813536b816a5910750a33efa7cf006ca1aba5e832561a"
+        ]
+      },
+      "leftTransform": "Pillow FLIP_LEFT_RIGHT of final right frame with the same column index."
+    },
+    {
+      "id": "hank",
+      "label": "Hank",
+      "directory": "public/assets/review/roster-directional-walk-v1/hank",
+      "sourceRecord": "assets/source/players/roster-directional-walk-v1/SOURCE.md",
+      "sourceFileSha256": {
+        "public/assets/review/roster-directional-walk-v1/hank/walk.png": "07f6f691f48ee30704a91a636e0690888b37b149656a67c172bc8d68ef9954b6",
+        "public/assets/review/roster-directional-walk-v1/hank/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+        "public/assets/review/roster-directional-walk-v1/hank/up.webp": "13fdfc64c534ab8bb038d6b68ece734f731cde9bb13224f2f43c1e4220887804",
+        "public/assets/review/roster-directional-walk-v1/hank/right.webp": "838b1685d3a77bb8108a71255ec6b1ffa61032e4c5681754cda3e72e731dd366",
+        "public/assets/review/roster-directional-walk-v1/hank/down.webp": "1d36514de79fa0375dcd4c7bea16b5e54ea69d192bdd8117b0e4961c6cb441eb"
+      },
+      "framePixelSha256": {
+        "up": [
+          "3b63378cdec26fa905216f4c9dc7b62f41f28a3c81704fad12345b6d3d3bd829",
+          "330fdb8c2e287cae7117126c38405e04af92a7bd04daf312a5bae24b72783581",
+          "9920484a79b771bc17f74d9bed806691e7ea373be2c65a29dacac65a95cddcef",
+          "f66755d7908b17b5e1511112ff7d5145abda41b0cc4b995fc08e5615a3ca26d8",
+          "342f808f886e4be0f5137d0938bdad5e3049cc2ae13ce26851fac9c1e1cbfb1a",
+          "ab89ce88a92e5c211a2303880ff31c746daa68aa5cd2159d7fc0ff26ef41aae6"
+        ],
+        "right": [
+          "a81665b5e8bfa026a661a5bf381345539c9da077577bc133c5400d26464bfe07",
+          "9165dbdffb02e22839b95ea06e2385c1ae5838d7a99c22bddb0217b5ca943f58",
+          "191a2168165bf95d0b231224fa80c720c75faef9bc1363f688c8c14871fbcf5f",
+          "96b6614d6c9b5199625b84e64364c824f218b182745d8e5092f7fe5707f9ccdc",
+          "4775a2cecd3f2af8d44e3139c382f693081caf9d7dd0eaa6b8753e34a2ba2d7f",
+          "32c2102fce4582fd016bdf2a8a7091887b550daa227dd0ea9ba5c4a1ff84488f"
+        ],
+        "down": [
+          "6fb4146fbcb6b81723408e3fc3b82ee7e4b507424d758798c1ef28ff85fb90ea",
+          "5c18e5f05579193b1bdb1a93fd1fe62197e5d53dced1fa6ab16505a85a5990f8",
+          "eb4ce1cde27ec96f7b17b71c8ca58b93c035e9315c9046639d6873cc3b80c7a5",
+          "80e1a7812ec57ab1797f44fe597ccd2d76173a49daa754b749b7ce7be31b172a",
+          "a0390c1c53352f5babf0481f7591bed94fe692907f7d9c14cb1cee74786b6bcb",
+          "76a8f1ee5ce4d2f677e01699ac22bcae9f8a86cef39128d07a3c17d66d8dd304"
+        ],
+        "left": [
+          "6a0de4f89e13554d62fafae670f4d811b0d661f80e76a18ed7b35a3ae137c985",
+          "59b3e0f93fef017fcc33f58fa4206ea3723ec2173cb340939a24b599715f8e8a",
+          "2f6a4985318b4b9cce6be3483fc6928fe5acc3f70c6c983fbf7395c0807d2a6b",
+          "a5f8e469201b942fe11506e34026ed3b4d261bcfd04733ccdcd3df7eb23a2b23",
+          "bff0315e1d1f965bf77258e74a8f12e3d746b104a46fba31633a5ea13d29dbee",
+          "3dc6e9f019a1f26f5f873b726765d0505278ddfaacd518c33575925178033418"
+        ]
+      },
+      "leftTransform": "Pillow FLIP_LEFT_RIGHT of final right frame with the same column index."
+    }
+  ],
+  "outputs": {
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/walk.png": "5b969e98595202610a002ce48d7c625d692b33ae060210efe16b2237a8ec627b",
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/up.webp": "5e1e5239b707e2f302551a0371da91a26448463a3699cf4066c16a03a09dfe44",
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/right.webp": "6837180a08164c37de09e20d4067e0b474a6dcb0d632cc8c8640eb568d306da3",
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/down.webp": "5435e8cda68244e8c229f3afc0d3ffc4ef3965c482eb9e0bb9702be1b6f88e1e",
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/left.webp": "7600e7e0059a69458867d3fe528ed45043f7ee59d62a54eae4c821041c7b4294",
+    "public/assets/review/roster-mirrored-walk-v1/walter_white/preview.webp": "6b58a8a4eb69022906e4b8440b48cb7014fc3d5b4611689a19ba4e144ac0f07b",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/walk.png": "1cb9a0b438a9b568cfe97d5b4651be7c1cf32ea1c33f06eb517eba128f39ad0d",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/up.webp": "1e739ea6ce79e5178d468ae5f925b312551cc0f39aabab65cf74071babfa1f4b",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/right.webp": "42a7be454a1cf85842f294dea0a65ad803edde6b4a6549521431054e84f44d7b",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/down.webp": "d0e932ac974ff6ee8acea6dd2473addf170c8b429f9921d4115718d93aa89dcf",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/left.webp": "5482765f004483edce9943f787833be1a86d6ba591ea79a52125ac26d2574a44",
+    "public/assets/review/roster-mirrored-walk-v1/jesse/preview.webp": "489d56d5787d37e8d1f9e50ca9e9917defd6258a12cbd1b71ec7342f5b84a7da",
+    "public/assets/review/roster-mirrored-walk-v1/mike/walk.png": "de983ff6ddba72a01a578708a8f4a9a59cd806da6955c6769dec14da4095abac",
+    "public/assets/review/roster-mirrored-walk-v1/mike/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-mirrored-walk-v1/mike/up.webp": "9ed53412d540550ff6006a4f5bc6391b777d0e0d80c163bd40514ba34e40fe53",
+    "public/assets/review/roster-mirrored-walk-v1/mike/right.webp": "6f3ce458c8a9a00cd3ccb681dedd002be926049220b153a8ada2f9658d51c4b1",
+    "public/assets/review/roster-mirrored-walk-v1/mike/down.webp": "d831b9c4fa5de5ad9fce110df031263e1e98df97f957ae8ce2c660331fe8ad97",
+    "public/assets/review/roster-mirrored-walk-v1/mike/left.webp": "54af3715e21ce210903c341e0e87d729e2635cb400ae24b5867742c6d289c169",
+    "public/assets/review/roster-mirrored-walk-v1/mike/preview.webp": "729933a3da1f96d88c0b57713ce57ca20a9f906e1b0ee644e26d211cea1835f1",
+    "public/assets/review/roster-mirrored-walk-v1/hank/walk.png": "6e5fc5174a2ec8125238a618ff4791198ada3e247f02aee4b353f19700bb8766",
+    "public/assets/review/roster-mirrored-walk-v1/hank/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-mirrored-walk-v1/hank/up.webp": "13fdfc64c534ab8bb038d6b68ece734f731cde9bb13224f2f43c1e4220887804",
+    "public/assets/review/roster-mirrored-walk-v1/hank/right.webp": "838b1685d3a77bb8108a71255ec6b1ffa61032e4c5681754cda3e72e731dd366",
+    "public/assets/review/roster-mirrored-walk-v1/hank/down.webp": "1d36514de79fa0375dcd4c7bea16b5e54ea69d192bdd8117b0e4961c6cb441eb",
+    "public/assets/review/roster-mirrored-walk-v1/hank/left.webp": "f91c8614f50395d49dba4a8d1fd9446090f0fcbbb64dbfbd25428c14014bcb14",
+    "public/assets/review/roster-mirrored-walk-v1/hank/preview.webp": "2f472dddf638276b17e36f9a6e2fc6c29b9665415677da076b9427722aeaf6b9",
+    "public/assets/review/roster-mirrored-walk-v1/preview.webp": "1925b1fe4067bf1fc2ae7be6c1973fdb0746663752268d5d84293dd242cee5a3",
+    "public/assets/review/roster-mirrored-walk-v1/slow-preview.webp": "cfeaa2e9c793c1c94f532312d6d26ed7dfa1880a29cee2d73a5ec92aa092192d",
+    "public/assets/review/roster-mirrored-walk-v1/right.webp": "dd0207814c21d73f17054ca9b213a6e26053a853a604bd1652d4fa71be1a8467",
+    "public/assets/review/roster-mirrored-walk-v1/left.webp": "2a35b26177e7c180dffbe998ba419424ee30d746949ea1be97c65f030e32f936",
+    "public/assets/review/roster-mirrored-walk-v1/left-contact.png": "fa3dfdc7ba963dda021c7deeff67a902c0bccd41aa2362e88051c2bdfb82ec9b"
+  },
+  "limits": "Exact reflection preserves existing source anatomy, gait, camera and shading, including mirrored lighting/asymmetry. It does not establish new visual acceptance or in-game/browser/performance qualification."
+}

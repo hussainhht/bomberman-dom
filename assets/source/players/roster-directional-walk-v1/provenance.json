@@ -1,0 +1,159 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-10-30",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "key": "jesse-up",
+      "file": "jesse-up-attempt-1.png",
+      "prompt": "prompts/jesse-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f29302b6-2658-49fb-aa29-6b39c841c0c8.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/jesse.png",
+      "sourceSha256": "b79fdead9a716e9afb3dc651338809bb4d018511f2fe212ebb4f219d41c43eae",
+      "promptSha256": "0159820fa1cd4f26392e6a2cd6242da4c766180bd843575d8b9327d48140ca32",
+      "referenceSha256": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e"
+    },
+    {
+      "key": "jesse-right",
+      "file": "jesse-right-attempt-1.png",
+      "prompt": "prompts/jesse-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-9adbf482-224d-484b-a851-a26387cfd258.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/jesse.png",
+      "sourceSha256": "8167fdc9d3ef24d7d9a57cfe5e3af359e02c0bb4d64c8335aab36ca4fe0ddd18",
+      "promptSha256": "7df320a0a733eef5229b334c924b8971aa8a8fe0338192ab8332c6fa38be9f5d",
+      "referenceSha256": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e"
+    },
+    {
+      "key": "jesse-left",
+      "file": "jesse-left-attempt-1.png",
+      "prompt": "prompts/jesse-left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-02e1a07f-5fee-470c-be0c-2ab5cfc542c9.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/jesse.png",
+      "sourceSha256": "3e1522f06c7e8b7931bc3bd547fbd972195e20f547bc76eff95404174eff235c",
+      "promptSha256": "642a3e9ed78ad2b0ae339325d6e484e81425c68c0fc944b623b6133f262d1588",
+      "referenceSha256": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e"
+    },
+    {
+      "key": "mike-up",
+      "file": "mike-up-attempt-1.png",
+      "prompt": "prompts/mike-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-e4eeab7f-1987-490c-a9f7-7af28fceda58.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/mike.png",
+      "sourceSha256": "9e45bd5d824070e7caeda1723b4a71caa0a6329494d9d422cfecd062545c67bd",
+      "promptSha256": "ce57416df926af5f11ec96a8a31b9aec90ec4fd5f2ba6a7042aacc85a78fc974",
+      "referenceSha256": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c"
+    },
+    {
+      "key": "mike-right",
+      "file": "mike-right-attempt-1.png",
+      "prompt": "prompts/mike-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f631e517-5eb8-43d9-9e80-e11276147e75.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/mike.png",
+      "sourceSha256": "12bbe3816776f0bed12ed685005cd6fd3f411639fb63bb3fa18e3e1ce1989c3c",
+      "promptSha256": "80de0d1986896832fe92d06305f3597802119f6fd72dc762dd80107503a5ca97",
+      "referenceSha256": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c"
+    },
+    {
+      "key": "mike-left",
+      "file": "mike-left-attempt-1.png",
+      "prompt": "prompts/mike-left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-16961114-e584-4080-b408-4793875513af.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/mike.png",
+      "sourceSha256": "9eca12cf5a520b061cf69daaea84209fa0191414ad5c3ce7e3c10cfd54f3ec58",
+      "promptSha256": "24aee55b6a355e1eee64f112217827e65069228352ef1c32483a16b31e3d5047",
+      "referenceSha256": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c"
+    },
+    {
+      "key": "hank-up",
+      "file": "hank-up-attempt-1.png",
+      "prompt": "prompts/hank-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-4b446336-81bb-4605-8eab-fe360fec72e6.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/hank.png",
+      "sourceSha256": "9fc8ce7daa144ba8f2044577ef6bfcdf1a06e5bfa7da4ba04fcff880ef43efcd",
+      "promptSha256": "ffa5370f62023735e6f3ed0a07c9c7bc56197e2e4bde2d245ed3e4513488eba8",
+      "referenceSha256": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06"
+    },
+    {
+      "key": "hank-right",
+      "file": "hank-right-attempt-1.png",
+      "prompt": "prompts/hank-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-5c0a00b7-101f-47fb-b28f-882ff308ae97.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/hank.png",
+      "sourceSha256": "5bd2f3b42609229236fd29cfeaf6329e73e6d0582514cfb79d41d0b5b89fab57",
+      "promptSha256": "03564c395a9bff51b7ca0ae233084aab9ce7c824bcda400de4f25509199c9f62",
+      "referenceSha256": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06"
+    },
+    {
+      "key": "hank-left",
+      "file": "hank-left-attempt-1.png",
+      "prompt": "prompts/hank-left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-5e9e94e4-c4a8-49e2-9da6-252cb1b36d70.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/hank.png",
+      "sourceSha256": "c58959c87cf94018c60ca09f4aa6f0a5c1fdbae808b8b74d2825caac3e8ae35d",
+      "promptSha256": "f3c30cfbae5b365dbda5144e53aed5ca26a01073d257910732fef4377a1f675d",
+      "referenceSha256": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06"
+    },
+    {
+      "key": "gus-up",
+      "file": "gus-up-attempt-1.png",
+      "prompt": "prompts/gus-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-d67ca29d-04a7-4314-ad1a-0fbc2939827f.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/gus.png",
+      "sourceSha256": "7331ec91f0fc64fde359698d173578d03ed6cf7167298f8707389cff92b84465",
+      "promptSha256": "4c0976420f3e4108079b66b42c2f68acda228a9292bd7cd138febf0cccc02f67",
+      "referenceSha256": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028"
+    },
+    {
+      "key": "gus-right",
+      "file": "gus-right-attempt-1.png",
+      "prompt": "prompts/gus-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-533653e5-dcee-4023-9756-1a031f207332.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/gus.png",
+      "sourceSha256": "69779cc43a86902c6c01413ed52fda8805b58cfacbb3bb828a54666063722f36",
+      "promptSha256": "6ae179d27ce8a45fbe6e0a395ebed5e3eb9009ec402b814fbb763a87a671a534",
+      "referenceSha256": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028"
+    },
+    {
+      "key": "gus-left",
+      "file": "gus-left-attempt-1.png",
+      "prompt": "prompts/gus-left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-986df72f-e167-45ea-9742-42fad2d3f27d.png",
+      "reference": "assets/source/players/roster-south-chibi-v1/gus.png",
+      "sourceSha256": "2fb36a8a4b1942453acb7868d9c6d833d7a0cc6fd50709dffa933950aa79f8af",
+      "promptSha256": "cec5f8281325687954b3ce729a0cdbf0a9c843a958dc52f6a4fc3e7068f9c8d1",
+      "referenceSha256": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028"
+    },
+    {
+      "key": "mike-up-corrected",
+      "file": "mike-up.png",
+      "prompt": "prompts/back-contact-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-87e4a9a0-5750-4858-9679-d79c81364c84.png",
+      "reference": "assets/source/players/roster-directional-walk-v1/mike-up-attempt-1.png",
+      "sourceSha256": "8a17af93a4e4b1a18949f272c7b88bc957a771956a1710ec1c05f54dd6795890",
+      "promptSha256": "b27482ace56280652fc52dbf437f809ec7068e9b4d18a67ef260e371ff7411bf",
+      "referenceSha256": "9e45bd5d824070e7caeda1723b4a71caa0a6329494d9d422cfecd062545c67bd"
+    },
+    {
+      "key": "hank-up-corrected",
+      "file": "hank-up.png",
+      "prompt": "prompts/back-contact-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-927ec183-e414-4175-835d-d3c6d5137acc.png",
+      "reference": "assets/source/players/roster-directional-walk-v1/hank-up-attempt-1.png",
+      "sourceSha256": "3eace89482a4d9f27eb860701f100f517a7de2c17cf039d323b39556e7ef4e81",
+      "promptSha256": "b27482ace56280652fc52dbf437f809ec7068e9b4d18a67ef260e371ff7411bf",
+      "referenceSha256": "9fc8ce7daa144ba8f2044577ef6bfcdf1a06e5bfa7da4ba04fcff880ef43efcd"
+    },
+    {
+      "key": "gus-up-corrected",
+      "file": "gus-up.png",
+      "prompt": "prompts/back-contact-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-8a2425e5-8c27-4a30-9ce4-25a77a4bb1d1.png",
+      "reference": "assets/source/players/roster-directional-walk-v1/gus-up-attempt-1.png",
+      "sourceSha256": "36b7172a338f0a21415d66f0063613a3c3d5824abb2645b21c7067eabe8586fa",
+      "promptSha256": "b27482ace56280652fc52dbf437f809ec7068e9b4d18a67ef260e371ff7411bf",
+      "referenceSha256": "7331ec91f0fc64fde359698d173578d03ed6cf7167298f8707389cff92b84465"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "recordedDate": "2026-10-31",
+  "status": "passed",
+  "characterOrder": [
+    "walter_white",
+    "jesse",
+    "mike",
+    "hank"
+  ],
+  "exactMirroredLeftFrames": 24,
+  "unchangedUpRightDownPngFrames": 72,
+  "unchangedSourceLoops": 12,
+  "metadataFilesCopiedExactly": 4,
+  "frameOrderPreserved": true,
+  "normalFrameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "slowFrameDurationMs": 360,
+  "decodedWebpFramesComparedToPng": 144,
+  "visiblePixelsAndAlpha": "exact match",
+  "clearMarginsAndSmoothAlpha": true,
+  "sourceHashesUnchanged": true,
+  "gusV3ExportsUnchanged": true,
+  "newImageGenerations": 0,
+  "nativePlaybackVerified": false,
+  "scope": "Exact reflection and encoding checks; source gait/camera and in-game acceptance remain separate.",
+  "commands": {
+    "python3 scripts/art/export-roster-mirrored-walk.py --check": "passed",
+    "npm run check": "passed",
+    "git diff --check": "passed"
+  }
+}

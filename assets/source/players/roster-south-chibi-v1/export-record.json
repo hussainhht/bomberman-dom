@@ -1,0 +1,122 @@
+{
+  "kind": "static character design samples, not complete runtime sheets",
+  "facing": "down",
+  "order": [
+    "jesse",
+    "mike",
+    "hank",
+    "gus"
+  ],
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "method": "Source alpha <=8 cleanup, uniform Lanczos resampling, lowest-boot registration; no manual drawing, mirroring or palette quantization.",
+  "characters": [
+    {
+      "character": "jesse",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e",
+      "sourceBoundsAbove8": [
+        118,
+        149,
+        769,
+        1569
+      ],
+      "scale": 0.1295774647887324,
+      "rasterBounds": [
+        54,
+        40,
+        138,
+        224
+      ],
+      "pixelSha256": "05679c4eb26bd3cbc3350fcb02eee7aea0490010626f4f8fc62aa808867ca013"
+    },
+    {
+      "character": "mike",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c",
+      "sourceBoundsAbove8": [
+        139,
+        224,
+        748,
+        1490
+      ],
+      "scale": 0.14533965244865718,
+      "rasterBounds": [
+        52,
+        40,
+        141,
+        224
+      ],
+      "pixelSha256": "e6cbaf33e9338f5296d1d5f582eb9d9f738906fb3bb5ca233069d0220885001c"
+    },
+    {
+      "character": "hank",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06",
+      "sourceBoundsAbove8": [
+        45,
+        145,
+        843,
+        1569
+      ],
+      "scale": 0.12921348314606743,
+      "rasterBounds": [
+        44,
+        40,
+        147,
+        224
+      ],
+      "pixelSha256": "85c3504cd11eb288590b3924da910e8c1847fa1a769cbd13f177fa196a82e074"
+    },
+    {
+      "character": "gus",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSha256": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028",
+      "sourceBoundsAbove8": [
+        166,
+        217,
+        719,
+        1468
+      ],
+      "scale": 0.14708233413269384,
+      "rasterBounds": [
+        56,
+        40,
+        137,
+        224
+      ],
+      "pixelSha256": "3cb86e13f0d4b72f769efc66f243544609c87f640317a6f405b612f3288c1d19"
+    }
+  ],
+  "outputs": {
+    "public/assets/review/roster-south-chibi-v1/jesse.png": "42f13ef7c8f9f46bb94cfba02689a81a362457d6a9711584247ed7336963c59a",
+    "public/assets/review/roster-south-chibi-v1/mike.png": "f6a13ff6f116c7045142aacaf6b3293919684af95a889a5b48da5f8e617e8d43",
+    "public/assets/review/roster-south-chibi-v1/hank.png": "69abb615a8ca154c380aee13087fb365d9d1bac2be855394ef81122bce660c7f",
+    "public/assets/review/roster-south-chibi-v1/gus.png": "1e62aee164355ce2282f2056aed525bb7fb87a5570d17613e971826b45dff29d",
+    "public/assets/review/roster-south-chibi-v1/comparison.png": "76c2471865453b151c6c14e49cc22b392cfd17885adb9545697b14fc006a31a7"
+  },
+  "limits": "Static design samples only; other directions, walk cycles, mixed-asset acceptance, browser/arena/lobby integration and performance remain pending."
+}

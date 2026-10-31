@@ -1,0 +1,14 @@
+Use case: identity-preserve
+Asset type: six-frame SOUTH-facing WALK CYCLE for the exact chibi character in the supplied reference.
+Input image: identity/outfit/style/camera reference. Preserve this exact person's face, hair/beard/hat/glasses where present, body build, clothing colors, shoes, smooth dark outlines, broad cel shading and lighting.
+Output: EXACTLY 3 equal columns x 2 equal rows, SIX full-body sprites, row-major animation order. Genuine transparent alpha background. Generous transparent gutters and outer padding; every shoe, head and hand fully inside its own cell. No shadow, floor, labels, text, borders, checkerboard or extra characters. All six figures face SOUTH, straight toward viewer, at the same slightly elevated camera angle as reference.
+CRITICAL HEAD LOCK: use the identical rigid head from frame 1 in ALL SIX frames, same head WIDTH and HEIGHT, same face/expression and crown position in each cell, same beanie/hair/glasses. Head does NOT grow/shrink during passing steps. No head rotation, squash, stretch or blink. Keep body scale consistent. Animate hips/legs and opposing arm swing below the fixed head.
+Animation is one natural walking loop, not jogging, marching or six standing variations. LEFT/RIGHT below mean SCREEN LEFT/RIGHT. TOP ROW is first half step, BOTTOM ROW the opposite half step:
+1 TOP LEFT: LEFT shoe forward/toward viewer (lower), RIGHT shoe back (higher), RIGHT hand swings forward, LEFT hand back.
+2 TOP MIDDLE: LEFT leg supports under hip; RIGHT knee bends with foot passing underneath body. Feet CLOSE TOGETHER under hips, hands near hips.
+3 TOP RIGHT: RIGHT knee and shoe swing forward toward viewer, LEFT heel lifts; LEFT hand begins forward swing.
+4 BOTTOM LEFT: RIGHT shoe forward/toward viewer (lower), LEFT shoe back (higher), LEFT hand swings forward, RIGHT hand back. This must be the OPPOSITE lead leg to frame 1.
+5 BOTTOM MIDDLE: RIGHT leg supports under hip; LEFT knee bends with foot passing underneath body. Feet CLOSE TOGETHER, opposite support to frame 2, hands near hips.
+6 BOTTOM RIGHT: LEFT knee/shoe swings forward toward viewer, RIGHT heel lifts; RIGHT hand begins forward swing, seamlessly returning into frame 1.
+Natural small stride, clear foot exchange, bent passing knee, a visible trailing heel. Distinct in-between poses. Both feet never leave ground simultaneously. Preserve distinctive original clothing and proportions, no held props or new costume details.
+Character lock: Jesse Pinkman's charcoal knit beanie, youthful face/light scruff, RED zip hoodie with hood down and white drawstrings, light undershirt, baggy BLUE jeans, dark sneakers with white soles.

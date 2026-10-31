@@ -1,0 +1,5263 @@
+{
+  "recordedDate": "2026-10-31",
+  "characterOrder": [
+    "walter_white",
+    "jesse",
+    "mike",
+    "hank"
+  ],
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "method": "Gus pose/camera templates repainted with each identity through image_gen. Same alpha cleanup/shared-scale/crown registration as Gus; left exactly mirrors final right frames.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "anchorCss": [
+    24,
+    56
+  ],
+  "sourcePixelRatio": 4,
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "characterRecords": {
+    "walter_white": {
+      "method": "Generate/prepare non-mirrored rows using the original crop/shared scale/Lanczos/crown registration method; explicitly selected mirror rows are exact horizontal reflections of final source frames, preserving chronological order and alpha. No additional resizing, drawing, head compositing or synthetic poses.",
+      "frameBoxCss": [
+        48,
+        64
+      ],
+      "frameBoxRaster": [
+        192,
+        256
+      ],
+      "sourcePixelRatio": 4,
+      "anchorCss": [
+        24,
+        56
+      ],
+      "directionRows": [
+        "up",
+        "right",
+        "down",
+        "left"
+      ],
+      "crownBandHeightRaster": 32,
+      "frameDurationMs": 120,
+      "cycleDurationMs": 720,
+      "rows": [
+        {
+          "direction": "up",
+          "baseScale": 0.39316239316239315,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 74,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-up.png",
+              "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                154,
+                16,
+                405,
+                483
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 99.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -3,
+                -1
+              ],
+              "rasterBounds": [
+                43,
+                39,
+                142,
+                223
+              ],
+              "pixelSha256": "2c0b4e2f0d1da7121486d99df678136de8aa75c7f20575dc5a308428e1ca2dfb"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-up.png",
+              "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                138,
+                16,
+                371,
+                479
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                50,
+                39,
+                142,
+                221
+              ],
+              "pixelSha256": "11ada4af5a7821f589fecdbb5d308b6d69be0dafc61be880e8a9fca4cb65dd73"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-up.png",
+              "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                94,
+                16,
+                339,
+                479
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0136986301369864,
+              "offsetRaster": [
+                -4,
+                -1
+              ],
+              "rasterBounds": [
+                42,
+                37,
+                145,
+                227
+              ],
+              "pixelSha256": "16f613b02981a1ca04e860717fdc22bc4d9352aad668fabd4e5ba4c4aca19320"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-up.png",
+              "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                165,
+                13,
+                421,
+                481
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 94.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9876533333333333,
+              "offsetRaster": [
+                3,
+                0
+              ],
+              "rasterBounds": [
+                45,
+                37,
+                150,
+                224
+              ],
+              "pixelSha256": "45ceddb29ed4f925d1761025fc9ccf3f37848d9ac62611cc821e8c9da4798624"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-up.png",
+              "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                140,
+                13,
+                372,
+                476
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0136986301369864,
+              "offsetRaster": [
+                -1,
+                -1
+              ],
+              "rasterBounds": [
+                47,
+                37,
+                145,
+                227
+              ],
+              "pixelSha256": "8acbed9b8a176296a45a34e01a0168e16f11b95b8b9906ef69b1d5d794ae8801"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-up.png",
+              "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                108,
+                13,
+                356,
+                474
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 93.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                3,
+                0
+              ],
+              "rasterBounds": [
+                50,
+                40,
+                148,
+                221
+              ],
+              "pixelSha256": "11605c595dda418492cf51ae9d89f515984fa8c92e014d6a8205ad3f5447e712"
+            }
+          ]
+        },
+        {
+          "direction": "right",
+          "baseScale": 0.38253638253638256,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                143,
+                8,
+                473,
+                478
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                33,
+                39,
+                159,
+                219
+              ],
+              "pixelSha256": "c9a915424e366023d823fa0ebdb0f5ed15f772c49535bf82de7c5fb8f41ec57d"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                128,
+                9,
+                384,
+                487
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 95.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                1,
+                0
+              ],
+              "rasterBounds": [
+                48,
+                40,
+                146,
+                223
+              ],
+              "pixelSha256": "739e1586b887364513e2dd3e8c95773c0dd670fad9b86257389b658d1ae9d340"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                66,
+                8,
+                371,
+                475
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                37,
+                39,
+                154,
+                218
+              ],
+              "pixelSha256": "e70a37932fc04e836da3e4696d4003baf40773b73f5ba6342ce4a2de6f5801f5"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                148,
+                7,
+                472,
+                477
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9879518072289156,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                33,
+                37,
+                161,
+                220
+              ],
+              "pixelSha256": "6b789c28c6ebf310fa393b5956ebf0cca41f7ac37218feb1ce2b01a416c97605"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                126,
+                7,
+                384,
+                488
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 94.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9879518072289156,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                45,
+                37,
+                148,
+                224
+              ],
+              "pixelSha256": "742a21ff0db0ba3c96777bb2299f465266c30789d5fa3a15b1fb77ebc72982c0"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                64,
+                8,
+                393,
+                477
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 93.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                3,
+                0
+              ],
+              "rasterBounds": [
+                36,
+                40,
+                162,
+                219
+              ],
+              "pixelSha256": "f4216f5e622f77d842d5d3fef158bdd4b16238d101988d2f968dfce945f9b439"
+            }
+          ]
+        },
+        {
+          "direction": "down",
+          "baseScale": 0.3709677419354839,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-down.png",
+              "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                218,
+                6,
+                500,
+                493
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                41,
+                40,
+                146,
+                221
+              ],
+              "pixelSha256": "19288a984b72e458ebd1678155ff6abae495d129ed830b601c1afe104e63ac02"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-down.png",
+              "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                134,
+                6,
+                397,
+                494
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                40,
+                145,
+                221
+              ],
+              "pixelSha256": "bb7610010a0028fe095584c50cab37f0c806697efce4c3d8841da0d44f87f9c9"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-down.png",
+              "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                34,
+                6,
+                318,
+                473
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 93.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0138333333333331,
+              "offsetRaster": [
+                2,
+                -1
+              ],
+              "rasterBounds": [
+                43,
+                37,
+                155,
+                218
+              ],
+              "pixelSha256": "6167ef961c0aabbf33db83f41153e4390aa2da16ecebd871d0c7ed09f96dec81"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-down.png",
+              "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                502,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                227,
+                9,
+                507,
+                498
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 95.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0178846153846153,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                42,
+                37,
+                153,
+                227
+              ],
+              "pixelSha256": "d2199ee8b4f564cbd4057ab67cb067624b346d6eba8f178c7efa335d7371494e"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-down.png",
+              "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                502,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                129,
+                9,
+                399,
+                505
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                46,
+                40,
+                146,
+                224
+              ],
+              "pixelSha256": "78cecddb15ab0907d18164b988a3d11042d36d63af6b1677b8a96dfea113749c"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-down.png",
+              "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                502,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                36,
+                9,
+                318,
+                488
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 92.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                4,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                40,
+                152,
+                218
+              ],
+              "pixelSha256": "4855f3a110c13b997e25c45ddd10fba7db4344dce76f007cd836316e386fb32f"
+            }
+          ]
+        },
+        {
+          "direction": "left",
+          "mirrorOf": "right",
+          "baseScale": 0.38253638253638256,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                143,
+                8,
+                473,
+                478
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                33,
+                39,
+                159,
+                219
+              ],
+              "pixelSha256": "08d33c3970c71a89e40e6db6dcab7750086aba55bfb85f627912bbcb089f265d",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 0,
+                "pixelSha256": "c9a915424e366023d823fa0ebdb0f5ed15f772c49535bf82de7c5fb8f41ec57d"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                128,
+                9,
+                384,
+                487
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 95.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                1,
+                0
+              ],
+              "rasterBounds": [
+                46,
+                40,
+                144,
+                223
+              ],
+              "pixelSha256": "5a3194074b9c06946a21849bd7446d8f64c5bd2635ff311515dae698d9da4d4c",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 1,
+                "pixelSha256": "739e1586b887364513e2dd3e8c95773c0dd670fad9b86257389b658d1ae9d340"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                66,
+                8,
+                371,
+                475
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                38,
+                39,
+                155,
+                218
+              ],
+              "pixelSha256": "0c895594eec5116062285aab6cf4b5f379826218cd9dc24fb98df58b501d2a78",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 2,
+                "pixelSha256": "e70a37932fc04e836da3e4696d4003baf40773b73f5ba6342ce4a2de6f5801f5"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                148,
+                7,
+                472,
+                477
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9879518072289156,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                31,
+                37,
+                159,
+                220
+              ],
+              "pixelSha256": "5f47fa5afa36f7d2be4e822c35d6ed9ce23e969ae019b9e5f3674bf67b86f65d",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 3,
+                "pixelSha256": "6b789c28c6ebf310fa393b5956ebf0cca41f7ac37218feb1ce2b01a416c97605"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                126,
+                7,
+                384,
+                488
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 94.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9879518072289156,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                44,
+                37,
+                147,
+                224
+              ],
+              "pixelSha256": "672741326cd26bae8aa98de801720ffb200785eb69163e788e1ad56b5524874a",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 4,
+                "pixelSha256": "742a21ff0db0ba3c96777bb2299f465266c30789d5fa3a15b1fb77ebc72982c0"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/walter_white-right.png",
+              "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                64,
+                8,
+                393,
+                477
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 93.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                3,
+                0
+              ],
+              "rasterBounds": [
+                30,
+                40,
+                156,
+                219
+              ],
+              "pixelSha256": "a497cb08f8afd4495c3fd93486beb5cbde983fc66295dda80fe5740407de4ccd",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 5,
+                "pixelSha256": "f4216f5e622f77d842d5d3fef158bdd4b16238d101988d2f968dfce945f9b439"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            }
+          ]
+        }
+      ],
+      "outputs": {
+        "public/assets/review/roster-topdown-walk-v2/walter_white/up.webp": "3c8cd6f515d9b3acebb96991467b29077b356cf37075ff3f166451ede19cf267",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/right.webp": "2c570afe8c8aa4fe778bf6face1743a1fdbe2fd06fb35984329fda95e157c290",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/down.webp": "f396d8673897b0a2f29ac3b0dc52514389798de7055d43849437776220b10189",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/left.webp": "1bc3c90612bae7cf0bf6a48b4ce109b1b6df7290f0b1efaeedfe9720c79e9da5",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/left-mirrored.webp": "1bc3c90612bae7cf0bf6a48b4ce109b1b6df7290f0b1efaeedfe9720c79e9da5",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/preview.webp": "84689c6fcd5d27ab1ed27d19c532a05f7711e55adfb8eae34ed71508aac3b79a",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/walk.png": "f08988a8a84a457c65f3a01b60991e144c811b39b02db27c57362c8f5b65da80",
+        "public/assets/review/roster-topdown-walk-v2/walter_white/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+      },
+      "limits": "Crown registration and distinct pixel cells do not prove identical head pixels, correct anatomical phases, natural foot contact or a smooth last-to-first loop. Native motion, cross-facing/idle proportions, game/replay integration and browser/performance acceptance remain pending."
+    },
+    "jesse": {
+      "method": "Generate/prepare non-mirrored rows using the original crop/shared scale/Lanczos/crown registration method; explicitly selected mirror rows are exact horizontal reflections of final source frames, preserving chronological order and alpha. No additional resizing, drawing, head compositing or synthetic poses.",
+      "frameBoxCss": [
+        48,
+        64
+      ],
+      "frameBoxRaster": [
+        192,
+        256
+      ],
+      "sourcePixelRatio": 4,
+      "anchorCss": [
+        24,
+        56
+      ],
+      "directionRows": [
+        "up",
+        "right",
+        "down",
+        "left"
+      ],
+      "crownBandHeightRaster": 32,
+      "frameDurationMs": 120,
+      "cycleDurationMs": 720,
+      "rows": [
+        {
+          "direction": "up",
+          "baseScale": 0.39232409381663114,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-up.png",
+              "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                165,
+                16,
+                409,
+                481
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                46,
+                39,
+                142,
+                221
+              ],
+              "pixelSha256": "1360d351651a3143b5ef26cec24324386ed5c362aa357e6b619d6401c7f0c49b"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-up.png",
+              "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                140,
+                17,
+                372,
+                476
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                50,
+                40,
+                141,
+                220
+              ],
+              "pixelSha256": "070ca1f6fff410dce8905b121aad49cb50926fd501d3fed0381cdea01bf23abe"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-up.png",
+              "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                103,
+                17,
+                336,
+                471
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                50,
+                40,
+                141,
+                218
+              ],
+              "pixelSha256": "60ee6d67bfc658e3dd9cc9fe020a6450db3d525a9c479df0877a0a48a395cf2d"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-up.png",
+              "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                168,
+                10,
+                414,
+                479
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 77,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9769480519480518,
+              "offsetRaster": [
+                2,
+                1
+              ],
+              "rasterBounds": [
+                48,
+                38,
+                143,
+                222
+              ],
+              "pixelSha256": "5332af26e710471e664ed189e476714c5a9d2fa081887fc5009b0e6a41e05106"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-up.png",
+              "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                140,
+                10,
+                374,
+                469
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9868421052631579,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                49,
+                37,
+                144,
+                220
+              ],
+              "pixelSha256": "c8e868362f3aca6b5a28e47337d2d1dd6c4e6116ed7d10a43cf57c36300a66f8"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-up.png",
+              "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                108,
+                10,
+                349,
+                470
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 94.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9809210526315789,
+              "offsetRaster": [
+                4,
+                0
+              ],
+              "rasterBounds": [
+                51,
+                37,
+                145,
+                218
+              ],
+              "pixelSha256": "e143361027eb286c9e4d2c5f7bf6f816968a0763853f93a5b0712bcdce1f0b2c"
+            }
+          ]
+        },
+        {
+          "direction": "right",
+          "baseScale": 0.37551020408163266,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                151,
+                2,
+                483,
+                482
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                33,
+                39,
+                158,
+                219
+              ],
+              "pixelSha256": "bcbd5780f01833e78040ce93cb23b159976fbb7d3500e563e1d10d97715e4143"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                126,
+                2,
+                386,
+                492
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 99.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -4,
+                -1
+              ],
+              "rasterBounds": [
+                43,
+                39,
+                141,
+                223
+              ],
+              "pixelSha256": "3ae345537ed519550941dd195195b43a36c25de3647da2afa73231a3d5e40dbe"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                68,
+                4,
+                372,
+                479
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                37,
+                39,
+                151,
+                217
+              ],
+              "pixelSha256": "48ea51fe8194abb60e5c25cd815c27ef95ed1de5fb3bd5d41c399d9029c5ab9e"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                502,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                160,
+                11,
+                480,
+                490
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 84,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9880952380952381,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                35,
+                37,
+                159,
+                220
+              ],
+              "pixelSha256": "5b76c553933ec3c21aed9e71ae22add348002a2548a41fd1c7948551e2b4109c"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                502,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                127,
+                11,
+                387,
+                501
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 99.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -4,
+                0
+              ],
+              "rasterBounds": [
+                43,
+                40,
+                141,
+                224
+              ],
+              "pixelSha256": "3542883ba78095def6b12334ca9b7eb5005ed640d50a8ef6c6c2279c84b722b3"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                502,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                59,
+                10,
+                399,
+                490
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 84,
+                "centerXRaster": 94.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9861190476190477,
+              "offsetRaster": [
+                4,
+                0
+              ],
+              "rasterBounds": [
+                33,
+                37,
+                164,
+                219
+              ],
+              "pixelSha256": "3eb88066a6c65ccc703c86799bde8796e9d3ed56845f87a206e731802d583b15"
+            }
+          ]
+        },
+        {
+          "direction": "down",
+          "baseScale": 0.37398373983739835,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-down.png",
+              "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                227,
+                8,
+                485,
+                498
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                48,
+                39,
+                144,
+                222
+              ],
+              "pixelSha256": "d0c0ce1f99c147ea2b9aa2cbd75eb2e10d711ae6230d90a35e7e78c9956da0f1"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-down.png",
+              "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                129,
+                7,
+                378,
+                499
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                49,
+                39,
+                142,
+                223
+              ],
+              "pixelSha256": "fc4e442c63b2711e10e9957d7fa65b1596938922039ed9a5f914884e9d840c78"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-down.png",
+              "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                19,
+                8,
+                285,
+                479
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                46,
+                39,
+                145,
+                215
+              ],
+              "pixelSha256": "9e50841bb2aa36967efa2b79d7997e7bab8051c3bf9188ab67a0c17cbd2dbf4f"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-down.png",
+              "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                230,
+                4,
+                491,
+                495
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 94.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9875,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                46,
+                37,
+                148,
+                224
+              ],
+              "pixelSha256": "4529d9f5cf3512bd62b0f68cf4934c72b9734fc654ca7c53397134c3bc6eedf2"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-down.png",
+              "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                130,
+                4,
+                385,
+                495
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 95.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9865125,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                37,
+                145,
+                224
+              ],
+              "pixelSha256": "8f917ce91045c05bd9dc3d27c4f13be921ec7b960e25b9862e577bc4488650cb"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-down.png",
+              "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                18,
+                3,
+                285,
+                480
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 97.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9875,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                43,
+                37,
+                147,
+                218
+              ],
+              "pixelSha256": "b9e6386fb689c4890d5ec82966f731aea47941f607102d2949d630b09eabca07"
+            }
+          ]
+        },
+        {
+          "direction": "left",
+          "mirrorOf": "right",
+          "baseScale": 0.37551020408163266,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 95.5
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                151,
+                2,
+                483,
+                482
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                34,
+                39,
+                159,
+                219
+              ],
+              "pixelSha256": "acbb0902087862e71d164266086310a20a74dd84f7c196f964062a6d53b5014f",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 0,
+                "pixelSha256": "bcbd5780f01833e78040ce93cb23b159976fbb7d3500e563e1d10d97715e4143"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                126,
+                2,
+                386,
+                492
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 99.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -4,
+                -1
+              ],
+              "rasterBounds": [
+                51,
+                39,
+                149,
+                223
+              ],
+              "pixelSha256": "ccd9e4844250cc6c7c22aabc0a20a49a400f63ba92b9df22eedea6f3474e5c60",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 1,
+                "pixelSha256": "3ae345537ed519550941dd195195b43a36c25de3647da2afa73231a3d5e40dbe"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                68,
+                4,
+                372,
+                479
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                41,
+                39,
+                155,
+                217
+              ],
+              "pixelSha256": "768998ccdd758c7eb3f36f04181000c03a7ce5789ca6e0478e47b6cb411c9942",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 2,
+                "pixelSha256": "48ea51fe8194abb60e5c25cd815c27ef95ed1de5fb3bd5d41c399d9029c5ab9e"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                502,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                160,
+                11,
+                480,
+                490
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 84,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9880952380952381,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                33,
+                37,
+                157,
+                220
+              ],
+              "pixelSha256": "2b5cd7eb61a93ba36e4131102920a4550451d372133780786e1520392536a10f",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 3,
+                "pixelSha256": "5b76c553933ec3c21aed9e71ae22add348002a2548a41fd1c7948551e2b4109c"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                502,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                127,
+                11,
+                387,
+                501
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 99.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -4,
+                0
+              ],
+              "rasterBounds": [
+                51,
+                40,
+                149,
+                224
+              ],
+              "pixelSha256": "84637bd992efede3903e1669804cd70c82ed6478628b3abe430748db1c8aa662",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 4,
+                "pixelSha256": "3542883ba78095def6b12334ca9b7eb5005ed640d50a8ef6c6c2279c84b722b3"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/jesse-right.png",
+              "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                502,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                59,
+                10,
+                399,
+                490
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 84,
+                "centerXRaster": 94.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 83,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9861190476190477,
+              "offsetRaster": [
+                4,
+                0
+              ],
+              "rasterBounds": [
+                28,
+                37,
+                159,
+                219
+              ],
+              "pixelSha256": "bc165b6ec6d2156c2d45e72a80180dae2eff76fe3d337107ca9fcf38567449fc",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 5,
+                "pixelSha256": "3eb88066a6c65ccc703c86799bde8796e9d3ed56845f87a206e731802d583b15"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            }
+          ]
+        }
+      ],
+      "outputs": {
+        "public/assets/review/roster-topdown-walk-v2/jesse/up.webp": "233e7a1a2f00f5d4c06498c78e7cacf2f79ed894e5b54303673d16a93b3653ba",
+        "public/assets/review/roster-topdown-walk-v2/jesse/right.webp": "a9bd234bc8e573e0228868ac7c2d9ff2688530788551413416841c2c5b71c7f2",
+        "public/assets/review/roster-topdown-walk-v2/jesse/down.webp": "47cd41299ba9d7cab2954b968320b305dfa2aaed1c0e53359dc3edf2cbaa06d8",
+        "public/assets/review/roster-topdown-walk-v2/jesse/left.webp": "4ce80c0bd584cd8ccbf727d85b6d99879447d576115446c9f74ce6c69ace4e91",
+        "public/assets/review/roster-topdown-walk-v2/jesse/left-mirrored.webp": "4ce80c0bd584cd8ccbf727d85b6d99879447d576115446c9f74ce6c69ace4e91",
+        "public/assets/review/roster-topdown-walk-v2/jesse/preview.webp": "1eff4588690764f342a86706c61f920d417f254284f17032ad97c54fae13ec39",
+        "public/assets/review/roster-topdown-walk-v2/jesse/walk.png": "7605c3f907627bd9b2e9c23283196ce4cdf652ec630852df75646c4a51eaab28",
+        "public/assets/review/roster-topdown-walk-v2/jesse/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+      },
+      "limits": "Crown registration and distinct pixel cells do not prove identical head pixels, correct anatomical phases, natural foot contact or a smooth last-to-first loop. Native motion, cross-facing/idle proportions, game/replay integration and browser/performance acceptance remain pending."
+    },
+    "mike": {
+      "method": "Generate/prepare non-mirrored rows using the original crop/shared scale/Lanczos/crown registration method; explicitly selected mirror rows are exact horizontal reflections of final source frames, preserving chronological order and alpha. No additional resizing, drawing, head compositing or synthetic poses.",
+      "frameBoxCss": [
+        48,
+        64
+      ],
+      "frameBoxRaster": [
+        192,
+        256
+      ],
+      "sourcePixelRatio": 4,
+      "anchorCss": [
+        24,
+        56
+      ],
+      "directionRows": [
+        "up",
+        "right",
+        "down",
+        "left"
+      ],
+      "crownBandHeightRaster": 32,
+      "frameDurationMs": 120,
+      "cycleDurationMs": 720,
+      "rows": [
+        {
+          "direction": "up",
+          "baseScale": 0.3890063424947146,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 73,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-up.png",
+              "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                166,
+                9,
+                407,
+                482
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                47,
+                39,
+                141,
+                223
+              ],
+              "pixelSha256": "b1728b2a82707e8532730847f28f4a0b6e6b8fad9975579f8b5c8ca4f91dc2b1"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-up.png",
+              "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                142,
+                10,
+                369,
+                479
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 72,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0138888888888888,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                48,
+                37,
+                143,
+                227
+              ],
+              "pixelSha256": "2ccb81e1bd6dba239425b34667a16c12f07224d47d7c04b82839b6d8866f9ce4"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-up.png",
+              "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                92,
+                9,
+                331,
+                479
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                40,
+                140,
+                223
+              ],
+              "pixelSha256": "717af0b0bf46ccc47b584aeca8e03142a89cd5dad70bd2f728c09304a3a791e6"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-up.png",
+              "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                173,
+                9,
+                421,
+                479
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 95.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9864864864864865,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                37,
+                146,
+                223
+              ],
+              "pixelSha256": "3e8f68076834b425ea9d745c8e4c0a2e2aa8c8f1eec83b8516b6c3fc56ee98df"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-up.png",
+              "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                141,
+                10,
+                371,
+                476
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                51,
+                40,
+                140,
+                221
+              ],
+              "pixelSha256": "b69d4b6371b87c334e743f44d60e4127a9c318786c7ba34e99c642720f09d25f"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-up.png",
+              "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                105,
+                10,
+                347,
+                476
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 74,
+                "centerXRaster": 94.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9864864864864865,
+              "offsetRaster": [
+                4,
+                0
+              ],
+              "rasterBounds": [
+                50,
+                37,
+                147,
+                221
+              ],
+              "pixelSha256": "ba826cae2d19b9d32a7c88eb2e9d54e82e86565f7eefe387b8bee2173d0c4642"
+            }
+          ]
+        },
+        {
+          "direction": "right",
+          "baseScale": 0.38016528925619836,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                148,
+                7,
+                469,
+                478
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 98.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                33,
+                40,
+                155,
+                219
+              ],
+              "pixelSha256": "432a459962d2da699c0fa93cbfc27f36a297a935e5225ed5116673c6d735911f"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                126,
+                7,
+                378,
+                488
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9876543209876543,
+              "offsetRaster": [
+                -1,
+                0
+              ],
+              "rasterBounds": [
+                44,
+                37,
+                144,
+                223
+              ],
+              "pixelSha256": "509c7eebf5968b2d933a0c69bda34015c19bbc92002dce7ea8b581466f684df6"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                70,
+                7,
+                376,
+                474
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                38,
+                40,
+                154,
+                218
+              ],
+              "pixelSha256": "10e62ab6884be88137900d5e4980b9aafcccc56ce0c29764429b7789816cbca7"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                160,
+                5,
+                477,
+                475
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9866666666666666,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                34,
+                37,
+                158,
+                219
+              ],
+              "pixelSha256": "e62d2dd06e87d91e92919964b082cf10037cabcc61c0a4a9f6fc54e71166fbcd"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                127,
+                5,
+                385,
+                489
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9876543209876543,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                42,
+                37,
+                144,
+                224
+              ],
+              "pixelSha256": "5b0736dca8637830c59923761c8e962752ab27e8c75f9b3b525eb0924f09f8fe"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                61,
+                5,
+                388,
+                476
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9765853658536584,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                33,
+                37,
+                159,
+                216
+              ],
+              "pixelSha256": "773b90fb8fdd0d248f83769de9b3175ef0d3c391952f843eae0d086a2adddad7"
+            }
+          ]
+        },
+        {
+          "direction": "down",
+          "baseScale": 0.3724696356275304,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-down.png",
+              "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                214,
+                6,
+                481,
+                498
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                44,
+                39,
+                143,
+                222
+              ],
+              "pixelSha256": "f420dae68b64670f23c2dd89cccea8a360540707d4ebc9504d7f2af34f9f6043"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-down.png",
+              "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                128,
+                6,
+                384,
+                500
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                48,
+                39,
+                143,
+                223
+              ],
+              "pixelSha256": "a89d43132f3292ead01b4a97e51dad967b83d37f8f68ec09a95bf1253b853d7a"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-down.png",
+              "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                26,
+                6,
+                298,
+                484
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 94.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                2,
+                -1
+              ],
+              "rasterBounds": [
+                47,
+                39,
+                148,
+                217
+              ],
+              "pixelSha256": "ad31b6c2d22e738019480f9133f61220e50ecb642d6f01f88811bba78319a96a"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-down.png",
+              "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                217,
+                6,
+                479,
+                496
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9809210526315789,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                48,
+                37,
+                144,
+                221
+              ],
+              "pixelSha256": "d2d59636ae93f96abe62cbe759c37d30a3328b1870f8692e14a374dad85c294f"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-down.png",
+              "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                128,
+                6,
+                385,
+                499
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9868421052631579,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                37,
+                146,
+                224
+              ],
+              "pixelSha256": "5cabca12871221baa96d0e166ab671314d1c0bbc7aec977d2abddc1932d7ff0f"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-down.png",
+              "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                34,
+                5,
+                297,
+                481
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 95.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 75,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9868421052631579,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                46,
+                37,
+                147,
+                217
+              ],
+              "pixelSha256": "b644a4a1765026bb3f72d77a72edb03e82324fffaf8fc512dfee593e65c3de33"
+            }
+          ]
+        },
+        {
+          "direction": "left",
+          "mirrorOf": "right",
+          "baseScale": 0.38016528925619836,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                148,
+                7,
+                469,
+                478
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 98.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                37,
+                40,
+                159,
+                219
+              ],
+              "pixelSha256": "19e0825e64f79cc4126d459cff48534f40c8742af30e3e1fe7c383e4a72fced4",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 0,
+                "pixelSha256": "432a459962d2da699c0fa93cbfc27f36a297a935e5225ed5116673c6d735911f"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                126,
+                7,
+                378,
+                488
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9876543209876543,
+              "offsetRaster": [
+                -1,
+                0
+              ],
+              "rasterBounds": [
+                48,
+                37,
+                148,
+                223
+              ],
+              "pixelSha256": "9249dee252744ac4eace53c65bbfcad6f57d3ebd24e286cb09a02cbad93632b1",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 1,
+                "pixelSha256": "509c7eebf5968b2d933a0c69bda34015c19bbc92002dce7ea8b581466f684df6"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                70,
+                7,
+                376,
+                474
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                38,
+                40,
+                154,
+                218
+              ],
+              "pixelSha256": "5a18ad95ce560608ebb88145be6b38e604e3f48b5c5a452ed61533a6deb4115a",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 2,
+                "pixelSha256": "10e62ab6884be88137900d5e4980b9aafcccc56ce0c29764429b7789816cbca7"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                160,
+                5,
+                477,
+                475
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9866666666666666,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                34,
+                37,
+                158,
+                219
+              ],
+              "pixelSha256": "80668a517bcfd7cc777c744daf56dfba5f8cfab8b71b3e9218b4ba2b5f923309",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 3,
+                "pixelSha256": "e62d2dd06e87d91e92919964b082cf10037cabcc61c0a4a9f6fc54e71166fbcd"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                127,
+                5,
+                385,
+                489
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9876543209876543,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                48,
+                37,
+                150,
+                224
+              ],
+              "pixelSha256": "a4a06879b6f3502227fd8c6895c9a07d64d63750e362f20a3c424f60733eecd7",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 4,
+                "pixelSha256": "5b0736dca8637830c59923761c8e962752ab27e8c75f9b3b525eb0924f09f8fe"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/mike-right.png",
+              "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                61,
+                5,
+                388,
+                476
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 0.9765853658536584,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                33,
+                37,
+                159,
+                216
+              ],
+              "pixelSha256": "30e61237681a36cd6fefb9ec970c82d6d104852a53bee9bd5ce7ec3d5959daf2",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 5,
+                "pixelSha256": "773b90fb8fdd0d248f83769de9b3175ef0d3c391952f843eae0d086a2adddad7"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            }
+          ]
+        }
+      ],
+      "outputs": {
+        "public/assets/review/roster-topdown-walk-v2/mike/up.webp": "7cbe4a23488becb9501f96fab016730010e33d6cfcbf8cce38c9b3eec2cde1cf",
+        "public/assets/review/roster-topdown-walk-v2/mike/right.webp": "9dc49524c4114c302f818120ecb6752aa44f1b5ce386b617105b14d8fe419c0f",
+        "public/assets/review/roster-topdown-walk-v2/mike/down.webp": "0efcf17435f801144f0d70a47fa1528ff1dd539ae0a8398eee6fd595fd3af986",
+        "public/assets/review/roster-topdown-walk-v2/mike/left.webp": "0d2348ecc20dcdca97b64ff8e4473987e3b1840c20063e2f140a106cfb55dfd7",
+        "public/assets/review/roster-topdown-walk-v2/mike/left-mirrored.webp": "0d2348ecc20dcdca97b64ff8e4473987e3b1840c20063e2f140a106cfb55dfd7",
+        "public/assets/review/roster-topdown-walk-v2/mike/preview.webp": "d36216012251472d93dc4a921d8a201d597ad812bff3392f832b725b3c1895df",
+        "public/assets/review/roster-topdown-walk-v2/mike/walk.png": "54d269fc1e16d1bd0837db3305802c94828e84c2c0081af0a93ad7fd1469bd50",
+        "public/assets/review/roster-topdown-walk-v2/mike/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+      },
+      "limits": "Crown registration and distinct pixel cells do not prove identical head pixels, correct anatomical phases, natural foot contact or a smooth last-to-first loop. Native motion, cross-facing/idle proportions, game/replay integration and browser/performance acceptance remain pending."
+    },
+    "hank": {
+      "method": "Generate/prepare non-mirrored rows using the original crop/shared scale/Lanczos/crown registration method; explicitly selected mirror rows are exact horizontal reflections of final source frames, preserving chronological order and alpha. No additional resizing, drawing, head compositing or synthetic poses.",
+      "frameBoxCss": [
+        48,
+        64
+      ],
+      "frameBoxRaster": [
+        192,
+        256
+      ],
+      "sourcePixelRatio": 4,
+      "anchorCss": [
+        24,
+        56
+      ],
+      "directionRows": [
+        "up",
+        "right",
+        "down",
+        "left"
+      ],
+      "crownBandHeightRaster": 32,
+      "frameDurationMs": 120,
+      "cycleDurationMs": 720,
+      "rows": [
+        {
+          "direction": "up",
+          "baseScale": 0.3865546218487395,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-up.png",
+              "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                158,
+                11,
+                419,
+                487
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 99.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -3,
+                0
+              ],
+              "rasterBounds": [
+                42,
+                40,
+                143,
+                224
+              ],
+              "pixelSha256": "1fa736a274c63d88d1ce1b887d1e53604d258059492a15507d163a2213d25aee"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-up.png",
+              "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                137,
+                11,
+                384,
+                485
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 97.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0252894736842106,
+              "offsetRaster": [
+                -3,
+                -1
+              ],
+              "rasterBounds": [
+                44,
+                39,
+                146,
+                230
+              ],
+              "pixelSha256": "55eab9fc6dcb1e6dfd9ae6586f91148220cb0399c35d4420f3c263751a40ffc3"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-up.png",
+              "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                92,
+                11,
+                354,
+                484
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 76,
+                "centerXRaster": 99.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0293947368421053,
+              "offsetRaster": [
+                -6,
+                -2
+              ],
+              "rasterBounds": [
+                38,
+                37,
+                147,
+                229
+              ],
+              "pixelSha256": "8242788b3df7e7e1e758bc291b851443e64694b9e2bacc15ca66657e1f766254"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-up.png",
+              "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                163,
+                7,
+                431,
+                482
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                44,
+                39,
+                148,
+                223
+              ],
+              "pixelSha256": "01b686536a1fb1e1224d529f9d6652222f15a4c4a349ea2405f77904cbd8cc39"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-up.png",
+              "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                142,
+                7,
+                386,
+                476
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                -1
+              ],
+              "rasterBounds": [
+                49,
+                39,
+                143,
+                220
+              ],
+              "pixelSha256": "e3b16306d1b92cdde37a24d4dea4b657ca4e7cf2619dcbc5caf88923df7da408"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-up.png",
+              "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                110,
+                7,
+                367,
+                476
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 77,
+                "centerXRaster": 93.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 78,
+                "centerXRaster": 96.0
+              },
+              "uniformCrownScale": 1.0129870129870129,
+              "offsetRaster": [
+                2,
+                -1
+              ],
+              "rasterBounds": [
+                46,
+                37,
+                151,
+                225
+              ],
+              "pixelSha256": "c2d67518c3274840a2d80260f67b122eb70c77da2c47e85bd054d40317bcfc42"
+            }
+          ]
+        },
+        {
+          "direction": "right",
+          "baseScale": 0.37474541751527496,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                112,
+                7,
+                468,
+                484
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                27,
+                39,
+                160,
+                218
+              ],
+              "pixelSha256": "c1fed5abede0c521946657febdc3450959d8a666f7b3533d2dace0781a73377b"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                104,
+                7,
+                379,
+                493
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 100.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9865125,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                39,
+                37,
+                145,
+                222
+              ],
+              "pixelSha256": "220a4839701bc4a0a86edafb86c109c11fca0dab79dbd9424cfff9edf2512b1b"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                66,
+                7,
+                400,
+                482
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 98.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9875,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                28,
+                37,
+                157,
+                218
+              ],
+              "pixelSha256": "d236f38a9537b05d34066925d067ae8449b680b667e9046b614ba0201c699bc2"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                117,
+                6,
+                479,
+                488
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9772592592592593,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                25,
+                37,
+                163,
+                218
+              ],
+              "pixelSha256": "b9892dc910a974130a75d4fc842af9e4d7b1c74e6d9b44b8597075a306d07146"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                105,
+                5,
+                392,
+                496
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 103.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9634146341463414,
+              "offsetRaster": [
+                -4,
+                1
+              ],
+              "rasterBounds": [
+                34,
+                37,
+                143,
+                220
+              ],
+              "pixelSha256": "d1692529b51d6bc776188ac3e27f41d61d65cb3fa8c0520238a0468015cff505"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                50,
+                6,
+                405,
+                488
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 99.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9865125,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                24,
+                37,
+                160,
+                221
+              ],
+              "pixelSha256": "501b7385209dd1344b904dfa4b2df7a2f3de0bb64fe047a81fc2181341bdec05"
+            }
+          ]
+        },
+        {
+          "direction": "down",
+          "baseScale": 0.3702213279678068,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 73,
+            "centerXRaster": 96
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-down.png",
+              "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                203,
+                6,
+                507,
+                494
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                37,
+                40,
+                150,
+                221
+              ],
+              "pixelSha256": "7fb9d6fc6f04e318fe142d8f643a950df5121635579f576a92ea8d937b99d449"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-down.png",
+              "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                123,
+                6,
+                397,
+                495
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 72,
+                "centerXRaster": 97.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0138888888888888,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                41,
+                37,
+                149,
+                226
+              ],
+              "pixelSha256": "106db96cce3aea787598a7bf709dca266b7b5eaf53469aeacf9b2422613039f6"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-down.png",
+              "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                502
+              ],
+              "sourceBoundsAbove8": [
+                22,
+                6,
+                307,
+                482
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 97.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                41,
+                40,
+                147,
+                216
+              ],
+              "pixelSha256": "41553b6a4cc345ebf5eaac2d9208a60e3310b2b415924e1968a2d31e9ecc8ced"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-down.png",
+              "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                502,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                204,
+                9,
+                485,
+                505
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                42,
+                40,
+                146,
+                224
+              ],
+              "pixelSha256": "3da036d032cbdfa15a4ae83383ee4ebf6c0448485b7cc98920395e965bbcccd9"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-down.png",
+              "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                502,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                119,
+                9,
+                399,
+                506
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 94.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                2,
+                0
+              ],
+              "rasterBounds": [
+                46,
+                40,
+                150,
+                224
+              ],
+              "pixelSha256": "5cdf4231e05db6383803c06ce8c11590b6f350d8f8ce3cf510f615f021da02f6"
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-down.png",
+              "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                502,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                31,
+                9,
+                314,
+                492
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 73,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                43,
+                40,
+                148,
+                219
+              ],
+              "pixelSha256": "2eeea960d0a99506295e29852bac658de65ccd1d8ac0f505ec266123940c0c5e"
+            }
+          ]
+        },
+        {
+          "direction": "left",
+          "mirrorOf": "right",
+          "baseScale": 0.37474541751527496,
+          "crownReference": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 95.5
+          },
+          "frames": [
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 0,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                0,
+                512,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                112,
+                7,
+                468,
+                484
+              ],
+              "column": 0,
+              "intendedPose": "contact_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 1.0,
+              "offsetRaster": [
+                -2,
+                -1
+              ],
+              "rasterBounds": [
+                32,
+                39,
+                165,
+                218
+              ],
+              "pixelSha256": "0b5fc713e55c1554184732d03e23b5d3fd3694bb455890b520bc359e39a0751e",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 0,
+                "pixelSha256": "c1fed5abede0c521946657febdc3450959d8a666f7b3533d2dace0781a73377b"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 1,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                0,
+                1024,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                104,
+                7,
+                379,
+                493
+              ],
+              "column": 1,
+              "intendedPose": "weight_a",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 100.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9865125,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                47,
+                37,
+                153,
+                222
+              ],
+              "pixelSha256": "378cd154b4fc1dadad76e1a4e3544a32207cf0bdde343f05aca7a18752d593b7",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 1,
+                "pixelSha256": "220a4839701bc4a0a86edafb86c109c11fca0dab79dbd9424cfff9edf2512b1b"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 2,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                0,
+                1536,
+                512
+              ],
+              "sourceBoundsAbove8": [
+                66,
+                7,
+                400,
+                482
+              ],
+              "column": 2,
+              "intendedPose": "passing_to_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 98.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9875,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                35,
+                37,
+                164,
+                218
+              ],
+              "pixelSha256": "06dbe40ba8ab8144f5e3aee324b64b6526e31c6b43d187cfb1d3531253a69baf",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 2,
+                "pixelSha256": "d236f38a9537b05d34066925d067ae8449b680b667e9046b614ba0201c699bc2"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 3,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                0,
+                512,
+                512,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                117,
+                6,
+                479,
+                488
+              ],
+              "column": 3,
+              "intendedPose": "contact_b",
+              "sourceCrown": {
+                "topRaster": 41,
+                "upperCrownWidthRaster": 81,
+                "centerXRaster": 98.5
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 95.5
+              },
+              "uniformCrownScale": 0.9772592592592593,
+              "offsetRaster": [
+                0,
+                0
+              ],
+              "rasterBounds": [
+                29,
+                37,
+                167,
+                218
+              ],
+              "pixelSha256": "38288e422d54385870b471d842c132551628e1e92a8b4c2374423641733c5976",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 3,
+                "pixelSha256": "b9892dc910a974130a75d4fc842af9e4d7b1c74e6d9b44b8597075a306d07146"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 4,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                512,
+                512,
+                1024,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                105,
+                5,
+                392,
+                496
+              ],
+              "column": 4,
+              "intendedPose": "weight_b",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 82,
+                "centerXRaster": 103.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9634146341463414,
+              "offsetRaster": [
+                -4,
+                1
+              ],
+              "rasterBounds": [
+                49,
+                37,
+                158,
+                220
+              ],
+              "pixelSha256": "c043f0b77becb136c635db767f2b80113a6673eb000c921530fd1d734af76c72",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 4,
+                "pixelSha256": "d1692529b51d6bc776188ac3e27f41d61d65cb3fa8c0520238a0468015cff505"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            },
+            {
+              "source": "assets/source/players/roster-topdown-walk-v2/hank-right.png",
+              "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+              "sourceSize": [
+                1536,
+                1024
+              ],
+              "sourceCell": 5,
+              "sourceGrid": [
+                3,
+                2
+              ],
+              "sourceRegion": [
+                1024,
+                512,
+                1536,
+                1024
+              ],
+              "sourceBoundsAbove8": [
+                50,
+                6,
+                405,
+                488
+              ],
+              "column": 5,
+              "intendedPose": "passing_to_a",
+              "sourceCrown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 80,
+                "centerXRaster": 99.0
+              },
+              "crown": {
+                "topRaster": 40,
+                "upperCrownWidthRaster": 79,
+                "centerXRaster": 96.5
+              },
+              "uniformCrownScale": 0.9865125,
+              "offsetRaster": [
+                -2,
+                0
+              ],
+              "rasterBounds": [
+                32,
+                37,
+                168,
+                221
+              ],
+              "pixelSha256": "d7d375190249cb3158cca3ce0050fc70281102f22426234f5aa0eb9d93ab65c4",
+              "mirroredFrom": {
+                "direction": "right",
+                "column": 5,
+                "pixelSha256": "501b7385209dd1344b904dfa4b2df7a2f3de0bb64fe047a81fc2181341bdec05"
+              },
+              "sourceTransform": "Horizontal reflection of the final registered frame; time order retained."
+            }
+          ]
+        }
+      ],
+      "outputs": {
+        "public/assets/review/roster-topdown-walk-v2/hank/up.webp": "1abb8d4c5f0fcdac6ab95e86b411e083748f068b17e234dacf14631b668a99ac",
+        "public/assets/review/roster-topdown-walk-v2/hank/right.webp": "4c47a7d75c7f47eb1188f17952da860b753a44a4deba1e53676deec3034ab79a",
+        "public/assets/review/roster-topdown-walk-v2/hank/down.webp": "2082552e6e23df42945acc7c00d0d1cf0141c02b76098162b1892c776b21d1d6",
+        "public/assets/review/roster-topdown-walk-v2/hank/left.webp": "54a5f9cedfd64d1613a7ef187a427cf97eb59a345ca49c773385d36e0410f2d1",
+        "public/assets/review/roster-topdown-walk-v2/hank/left-mirrored.webp": "54a5f9cedfd64d1613a7ef187a427cf97eb59a345ca49c773385d36e0410f2d1",
+        "public/assets/review/roster-topdown-walk-v2/hank/preview.webp": "eca33757cc8d6a462325d2d7cd1f27f55a79498c01dc0704bb9d1e422b5430b2",
+        "public/assets/review/roster-topdown-walk-v2/hank/walk.png": "bf4e06b1d698aa46b93003981cc3f76ff77d2e49e4b7ac2de20dbce7d556fa0a",
+        "public/assets/review/roster-topdown-walk-v2/hank/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+      },
+      "limits": "Crown registration and distinct pixel cells do not prove identical head pixels, correct anatomical phases, natural foot contact or a smooth last-to-first loop. Native motion, cross-facing/idle proportions, game/replay integration and browser/performance acceptance remain pending."
+    }
+  },
+  "outputs": {
+    "public/assets/review/roster-topdown-walk-v2/walter_white/up.webp": "3c8cd6f515d9b3acebb96991467b29077b356cf37075ff3f166451ede19cf267",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/right.webp": "2c570afe8c8aa4fe778bf6face1743a1fdbe2fd06fb35984329fda95e157c290",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/down.webp": "f396d8673897b0a2f29ac3b0dc52514389798de7055d43849437776220b10189",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/left.webp": "1bc3c90612bae7cf0bf6a48b4ce109b1b6df7290f0b1efaeedfe9720c79e9da5",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/left-mirrored.webp": "1bc3c90612bae7cf0bf6a48b4ce109b1b6df7290f0b1efaeedfe9720c79e9da5",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/preview.webp": "84689c6fcd5d27ab1ed27d19c532a05f7711e55adfb8eae34ed71508aac3b79a",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/walk.png": "f08988a8a84a457c65f3a01b60991e144c811b39b02db27c57362c8f5b65da80",
+    "public/assets/review/roster-topdown-walk-v2/walter_white/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "assets/source/players/roster-topdown-walk-v2/walter_white/export-record.json": "2a4e1c52c2d851300d4a382d605c8982e7e0eb2d6efcc18eef8241b9cafe5681",
+    "public/assets/review/roster-topdown-walk-v2/jesse/up.webp": "233e7a1a2f00f5d4c06498c78e7cacf2f79ed894e5b54303673d16a93b3653ba",
+    "public/assets/review/roster-topdown-walk-v2/jesse/right.webp": "a9bd234bc8e573e0228868ac7c2d9ff2688530788551413416841c2c5b71c7f2",
+    "public/assets/review/roster-topdown-walk-v2/jesse/down.webp": "47cd41299ba9d7cab2954b968320b305dfa2aaed1c0e53359dc3edf2cbaa06d8",
+    "public/assets/review/roster-topdown-walk-v2/jesse/left.webp": "4ce80c0bd584cd8ccbf727d85b6d99879447d576115446c9f74ce6c69ace4e91",
+    "public/assets/review/roster-topdown-walk-v2/jesse/left-mirrored.webp": "4ce80c0bd584cd8ccbf727d85b6d99879447d576115446c9f74ce6c69ace4e91",
+    "public/assets/review/roster-topdown-walk-v2/jesse/preview.webp": "1eff4588690764f342a86706c61f920d417f254284f17032ad97c54fae13ec39",
+    "public/assets/review/roster-topdown-walk-v2/jesse/walk.png": "7605c3f907627bd9b2e9c23283196ce4cdf652ec630852df75646c4a51eaab28",
+    "public/assets/review/roster-topdown-walk-v2/jesse/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "assets/source/players/roster-topdown-walk-v2/jesse/export-record.json": "4a86113f1ef82f3b8cd9776a83cbf1c054429cd103215084ffddd30b50ce31e6",
+    "public/assets/review/roster-topdown-walk-v2/mike/up.webp": "7cbe4a23488becb9501f96fab016730010e33d6cfcbf8cce38c9b3eec2cde1cf",
+    "public/assets/review/roster-topdown-walk-v2/mike/right.webp": "9dc49524c4114c302f818120ecb6752aa44f1b5ce386b617105b14d8fe419c0f",
+    "public/assets/review/roster-topdown-walk-v2/mike/down.webp": "0efcf17435f801144f0d70a47fa1528ff1dd539ae0a8398eee6fd595fd3af986",
+    "public/assets/review/roster-topdown-walk-v2/mike/left.webp": "0d2348ecc20dcdca97b64ff8e4473987e3b1840c20063e2f140a106cfb55dfd7",
+    "public/assets/review/roster-topdown-walk-v2/mike/left-mirrored.webp": "0d2348ecc20dcdca97b64ff8e4473987e3b1840c20063e2f140a106cfb55dfd7",
+    "public/assets/review/roster-topdown-walk-v2/mike/preview.webp": "d36216012251472d93dc4a921d8a201d597ad812bff3392f832b725b3c1895df",
+    "public/assets/review/roster-topdown-walk-v2/mike/walk.png": "54d269fc1e16d1bd0837db3305802c94828e84c2c0081af0a93ad7fd1469bd50",
+    "public/assets/review/roster-topdown-walk-v2/mike/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "assets/source/players/roster-topdown-walk-v2/mike/export-record.json": "db0679afc27ed6fdf1dae8e19fb37d97bd220ac6875f23423ff46cba05d35375",
+    "public/assets/review/roster-topdown-walk-v2/hank/up.webp": "1abb8d4c5f0fcdac6ab95e86b411e083748f068b17e234dacf14631b668a99ac",
+    "public/assets/review/roster-topdown-walk-v2/hank/right.webp": "4c47a7d75c7f47eb1188f17952da860b753a44a4deba1e53676deec3034ab79a",
+    "public/assets/review/roster-topdown-walk-v2/hank/down.webp": "2082552e6e23df42945acc7c00d0d1cf0141c02b76098162b1892c776b21d1d6",
+    "public/assets/review/roster-topdown-walk-v2/hank/left.webp": "54a5f9cedfd64d1613a7ef187a427cf97eb59a345ca49c773385d36e0410f2d1",
+    "public/assets/review/roster-topdown-walk-v2/hank/left-mirrored.webp": "54a5f9cedfd64d1613a7ef187a427cf97eb59a345ca49c773385d36e0410f2d1",
+    "public/assets/review/roster-topdown-walk-v2/hank/preview.webp": "eca33757cc8d6a462325d2d7cd1f27f55a79498c01dc0704bb9d1e422b5430b2",
+    "public/assets/review/roster-topdown-walk-v2/hank/walk.png": "bf4e06b1d698aa46b93003981cc3f76ff77d2e49e4b7ac2de20dbce7d556fa0a",
+    "public/assets/review/roster-topdown-walk-v2/hank/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "assets/source/players/roster-topdown-walk-v2/hank/export-record.json": "c4d333ea741a3de32eda2d183a0966fc1bf82aa215fdcb9c693a1a290e7f4403",
+    "public/assets/review/roster-topdown-walk-v2/up.webp": "cf8a5e3a26b031a2b6f33b6e450357c79a51cf29f52ee4103e1e9a6c402690a1",
+    "public/assets/review/roster-topdown-walk-v2/up-contact.png": "2b6e9911e971c5e33b86cff2201681522a132abb0c501fd9a50f4129ba98b949",
+    "public/assets/review/roster-topdown-walk-v2/right.webp": "8daafb9a0c2e2d857c39c5c895c1fdc18130afbd177aaecdece793eb8a053b2a",
+    "public/assets/review/roster-topdown-walk-v2/right-contact.png": "298301e436a71e9eac88ebeb7bdf8530eba8bb050c65d0c69e9b3309c797f2e8",
+    "public/assets/review/roster-topdown-walk-v2/down.webp": "6ff0bb497e0144999c0e2f57d907adce32a90ec923b2a3b051e497fbefa208d8",
+    "public/assets/review/roster-topdown-walk-v2/down-contact.png": "1bef9d63e8432f9dca6325b3e34e11419169b06d62ddd3915b55b2dae44ef6c4",
+    "public/assets/review/roster-topdown-walk-v2/left.webp": "957f1f9fa4c0bef1ed22f0ea072de38257aed9c979d9c292d37799eeb03023b0",
+    "public/assets/review/roster-topdown-walk-v2/left-contact.png": "5414f2b3a3dbb4e42894deb812cb62f48310218f13dd22b0b167318fb31d1018",
+    "public/assets/review/roster-topdown-walk-v2/preview.webp": "a52ffe21de41c5738e9d7eb1a484545cd9d7088b633f92bf9851b0162ff4a8bf",
+    "public/assets/review/roster-topdown-walk-v2/side-preview.webp": "5eccc093ca4015d6bbe94fdcda683d967723dc306fa5adb182adae02861d1b96",
+    "public/assets/review/roster-topdown-walk-v2/side-slow.webp": "ccf94ab63022828d46f06a4c800043969ab753519a6660db7e9db9d713d02d49"
+  },
+  "limits": "Head-size/encoding/reflection checks are not automatic anatomical detection or native browser acceptance. Runtime installation and matching neutral-idle preparation are recorded by promote-roster-topdown.py; final native transitions and browser/performance qualification remain pending."
+}

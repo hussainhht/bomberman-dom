@@ -1,0 +1,31 @@
+{
+  "recordedDate": "2026-10-31",
+  "requestedBy": "Bader",
+  "operation": "Use each existing final right-facing walk frame's exact horizontal mirror for walk left; preserve chronological order.",
+  "characters": [
+    {
+      "id": "walter_white",
+      "label": "Walter",
+      "directory": "public/assets/review/walter-neckmask-walk-v2",
+      "sourceRecord": "assets/source/players/walter-neckmask-walk-v2/SOURCE.md"
+    },
+    {
+      "id": "jesse",
+      "label": "Jesse",
+      "directory": "public/assets/review/roster-directional-walk-v1/jesse",
+      "sourceRecord": "assets/source/players/roster-directional-walk-v1/SOURCE.md"
+    },
+    {
+      "id": "mike",
+      "label": "Mike",
+      "directory": "public/assets/review/roster-directional-walk-v1/mike",
+      "sourceRecord": "assets/source/players/roster-directional-walk-v1/SOURCE.md"
+    },
+    {
+      "id": "hank",
+      "label": "Hank",
+      "directory": "public/assets/review/roster-directional-walk-v1/hank",
+      "sourceRecord": "assets/source/players/roster-directional-walk-v1/SOURCE.md"
+    }
+  ]
+}
