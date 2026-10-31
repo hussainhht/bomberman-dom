@@ -1,0 +1,39 @@
+{
+  "kind": "single-facing artwork review; not a complete four-direction runtime set",
+  "facing": "down",
+  "characters": [
+    "jesse",
+    "mike",
+    "hank",
+    "gus"
+  ],
+  "frameWidthPx": 48,
+  "frameHeightPx": 64,
+  "sourcePixelRatio": 4,
+  "anchorPx": {
+    "x": 24,
+    "y": 56
+  },
+  "columns": 6,
+  "rowsPerCharacter": 1,
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "assets": {
+    "jesse": {
+      "sheet": "jesse-walk.png",
+      "preview": "jesse.webp"
+    },
+    "mike": {
+      "sheet": "mike-walk.png",
+      "preview": "mike.webp"
+    },
+    "hank": {
+      "sheet": "hank-walk.png",
+      "preview": "hank.webp"
+    },
+    "gus": {
+      "sheet": "gus-walk.png",
+      "preview": "gus.webp"
+    }
+  }
+}
