@@ -1,0 +1,1038 @@
+{
+  "method": "Generated original cells only; alpha <=8 cleanup; shared scale per facing after per-atlas density normalization; Lanczos retaining resampled alpha; crown-centered and lowest-boot registered. No drawing, mirroring, duplicated poses or palette reduction.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "rows": [
+    {
+      "direction": "up",
+      "sharedScale": 0.2783661119515885,
+      "frames": [
+        {
+          "source": {
+            "file": "up.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 0
+          },
+          "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            23,
+            39,
+            339,
+            698
+          ],
+          "column": 0,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2783661119515885,
+          "rasterBounds": [
+            51,
+            41,
+            139,
+            224
+          ],
+          "crownCenterRaster": 96.25316455696202,
+          "pixelSha256": "013682cff6765547660efde489775bbd46cf188a6baedfdfa13654594db6a05b"
+        },
+        {
+          "source": {
+            "file": "up.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 1
+          },
+          "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            30,
+            39,
+            338,
+            670
+          ],
+          "column": 1,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2783661119515885,
+          "rasterBounds": [
+            53,
+            48,
+            139,
+            224
+          ],
+          "crownCenterRaster": 96.27922077922078,
+          "pixelSha256": "3cb9c445f22ecabda3604ed29ca35faca4665171ec7466f6b6a3f259037b854e"
+        },
+        {
+          "source": {
+            "file": "up.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 2
+          },
+          "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            28,
+            39,
+            339,
+            699
+          ],
+          "column": 2,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2783661119515885,
+          "rasterBounds": [
+            52,
+            40,
+            139,
+            224
+          ],
+          "crownCenterRaster": 95.77974276527331,
+          "pixelSha256": "88d6857862b61c450e02240c9224464e9742c01a9606ef410912b4877857f570"
+        },
+        {
+          "source": {
+            "file": "up.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 3
+          },
+          "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "alphaBoundsAbove8": [
+            31,
+            38,
+            344,
+            699
+          ],
+          "column": 3,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2783661119515885,
+          "rasterBounds": [
+            53,
+            40,
+            140,
+            224
+          ],
+          "crownCenterRaster": 95.94408945686901,
+          "pixelSha256": "2975e38a757ea9370819137d3893f4276bd61da3a16798ff9df1ef48687294a4"
+        },
+        {
+          "source": {
+            "file": "up.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 4
+          },
+          "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "alphaBoundsAbove8": [
+            30,
+            38,
+            338,
+            672
+          ],
+          "column": 4,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2783661119515885,
+          "rasterBounds": [
+            53,
+            48,
+            139,
+            224
+          ],
+          "crownCenterRaster": 96.1396103896104,
+          "pixelSha256": "b670b2537039f851fe6bad8ecc82cad38bef6606ed957ea2e14fbca449f2b3f6"
+        },
+        {
+          "source": {
+            "file": "up.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 5
+          },
+          "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "alphaBoundsAbove8": [
+            30,
+            38,
+            341,
+            699
+          ],
+          "column": 5,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2783661119515885,
+          "rasterBounds": [
+            53,
+            40,
+            140,
+            224
+          ],
+          "crownCenterRaster": 96.22025723472669,
+          "pixelSha256": "f99614232e5afa5aa4b0efdea6be4e5592a28bf67f65147d3f0c2a5137a5d3da"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "sharedScale": 0.2977346278317152,
+      "frames": [
+        {
+          "source": {
+            "file": "right.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 0,
+            "region": [
+              0,
+              0,
+              396,
+              724
+            ]
+          },
+          "sourceSha256": "4d61e4d19bc8b09d3f91343a5f13860fa699a0b9ad400643faf1326c2605b9c7",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            0,
+            0,
+            396,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            22,
+            66,
+            379,
+            679
+          ],
+          "column": 0,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2977346278317152,
+          "rasterBounds": [
+            47,
+            41,
+            153,
+            224
+          ],
+          "crownCenterRaster": 96.28851540616247,
+          "pixelSha256": "25d9d79c40cbb13ab54b543ac51819cd1bc2db8bc30c3f7bb08fcd40d27acb24"
+        },
+        {
+          "source": {
+            "file": "right.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 1,
+            "region": [
+              396,
+              0,
+              714,
+              724
+            ]
+          },
+          "sourceSha256": "4d61e4d19bc8b09d3f91343a5f13860fa699a0b9ad400643faf1326c2605b9c7",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            396,
+            0,
+            714,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            16,
+            67,
+            302,
+            685
+          ],
+          "column": 1,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2977346278317152,
+          "rasterBounds": [
+            55,
+            40,
+            140,
+            224
+          ],
+          "crownCenterRaster": 96.16258741258741,
+          "pixelSha256": "d83dae241f9ff86917bb0cd78d7bd787e0e5b3a523fbc271c27ff7796c61bbdf"
+        },
+        {
+          "source": {
+            "file": "right.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 2,
+            "region": [
+              714,
+              0,
+              1086,
+              724
+            ]
+          },
+          "sourceSha256": "4d61e4d19bc8b09d3f91343a5f13860fa699a0b9ad400643faf1326c2605b9c7",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            714,
+            0,
+            1086,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            30,
+            67,
+            364,
+            682
+          ],
+          "column": 2,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2977346278317152,
+          "rasterBounds": [
+            46,
+            41,
+            145,
+            224
+          ],
+          "crownCenterRaster": 95.94461077844312,
+          "pixelSha256": "2da2df03d9f2cec74f882d4688ad2fd181da47799f301b98e01376fbfce314a9"
+        },
+        {
+          "source": {
+            "file": "right-opposite-half.png",
+            "grid": [
+              3,
+              1
+            ],
+            "cell": 0,
+            "region": [
+              0,
+              0,
+              655,
+              887
+            ]
+          },
+          "sourceSha256": "00a40447609f4db0305c7469945bb8595c04d0400601c7b22d12c7e3609ec857",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "region": [
+            0,
+            0,
+            655,
+            887
+          ],
+          "alphaBoundsAbove8": [
+            54,
+            32,
+            602,
+            827
+          ],
+          "column": 3,
+          "atlasNormalization": 0.7744360902255639,
+          "sourceScale": 0.2305764411027569,
+          "rasterBounds": [
+            29,
+            41,
+            155,
+            224
+          ],
+          "crownCenterRaster": 95.56386861313868,
+          "pixelSha256": "cab6a8d00d753a6a5b680f82e2e97ab728f47bec8d9aaf0aec3d1b7ff2e0c438"
+        },
+        {
+          "source": {
+            "file": "right-opposite-half.png",
+            "grid": [
+              3,
+              1
+            ],
+            "cell": 1,
+            "region": [
+              655,
+              0,
+              1186,
+              887
+            ]
+          },
+          "sourceSha256": "00a40447609f4db0305c7469945bb8595c04d0400601c7b22d12c7e3609ec857",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "region": [
+            655,
+            0,
+            1186,
+            887
+          ],
+          "alphaBoundsAbove8": [
+            53,
+            33,
+            472,
+            831
+          ],
+          "column": 4,
+          "atlasNormalization": 0.7744360902255639,
+          "sourceScale": 0.2305764411027569,
+          "rasterBounds": [
+            48,
+            40,
+            145,
+            224
+          ],
+          "crownCenterRaster": 95.57398568019093,
+          "pixelSha256": "a9986513062dd31060b756dbdd6109268d6096c0f3908353545d94322fcf7275"
+        },
+        {
+          "source": {
+            "file": "right-opposite-half.png",
+            "grid": [
+              3,
+              1
+            ],
+            "cell": 2,
+            "region": [
+              1186,
+              0,
+              1774,
+              887
+            ]
+          },
+          "sourceSha256": "00a40447609f4db0305c7469945bb8595c04d0400601c7b22d12c7e3609ec857",
+          "sourceSize": [
+            1774,
+            887
+          ],
+          "region": [
+            1186,
+            0,
+            1774,
+            887
+          ],
+          "alphaBoundsAbove8": [
+            60,
+            32,
+            532,
+            829
+          ],
+          "column": 5,
+          "atlasNormalization": 0.7744360902255639,
+          "sourceScale": 0.2305764411027569,
+          "rasterBounds": [
+            36,
+            40,
+            145,
+            224
+          ],
+          "crownCenterRaster": 95.8114406779661,
+          "pixelSha256": "c1ee982ac5ed999cdd289f44fef16bd55b46ebeabbb28336e65339f0cdf99138"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "sharedScale": 0.2902208201892745,
+      "frames": [
+        {
+          "source": {
+            "file": "down-attempt-1.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 2
+          },
+          "sourceSha256": "eccf2b2bc6c33705480329f33ba9dad6e987f4a07569581b777fee6ad990f039",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            6,
+            57,
+            322,
+            691
+          ],
+          "column": 0,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2902208201892745,
+          "rasterBounds": [
+            49,
+            40,
+            141,
+            224
+          ],
+          "crownCenterRaster": 95.58227848101265,
+          "pixelSha256": "d23812df6f447dc64f6d9ec7bac0ddfddb82ff0598d3d21ba5c26041651023b6"
+        },
+        {
+          "source": {
+            "file": "down.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 1
+          },
+          "sourceSha256": "9e1e8f5e507b218a09d66875a17e33c908558960146f8a4cbf5d1fde774d3f3b",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            31,
+            57,
+            330,
+            684
+          ],
+          "column": 1,
+          "atlasNormalization": 0.9937304075235109,
+          "sourceScale": 0.2884012539184953,
+          "rasterBounds": [
+            53,
+            43,
+            139,
+            224
+          ],
+          "crownCenterRaster": 96.0,
+          "pixelSha256": "9940af1bb9a3a1b9a9453d6cf3e76cfcb1a8769271c1a23744f008d17d767597"
+        },
+        {
+          "source": {
+            "file": "down.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 2
+          },
+          "sourceSha256": "9e1e8f5e507b218a09d66875a17e33c908558960146f8a4cbf5d1fde774d3f3b",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            12,
+            56,
+            333,
+            675
+          ],
+          "column": 2,
+          "atlasNormalization": 0.9937304075235109,
+          "sourceScale": 0.2884012539184953,
+          "rasterBounds": [
+            53,
+            45,
+            146,
+            224
+          ],
+          "crownCenterRaster": 96.45794392523365,
+          "pixelSha256": "656ef556c56791775033b104a1476ab87988011945b42739a9c27db5e6280bd0"
+        },
+        {
+          "source": {
+            "file": "down.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 0
+          },
+          "sourceSha256": "9e1e8f5e507b218a09d66875a17e33c908558960146f8a4cbf5d1fde774d3f3b",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "alphaBoundsAbove8": [
+            42,
+            56,
+            352,
+            694
+          ],
+          "column": 3,
+          "atlasNormalization": 0.9937304075235109,
+          "sourceScale": 0.2884012539184953,
+          "rasterBounds": [
+            51,
+            40,
+            140,
+            224
+          ],
+          "crownCenterRaster": 95.64354838709677,
+          "pixelSha256": "7127357f17415a107673e1c5bb9cb63030e85bf9fecb2e3b1d97951ad0590f3c"
+        },
+        {
+          "source": {
+            "file": "down.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 4
+          },
+          "sourceSha256": "9e1e8f5e507b218a09d66875a17e33c908558960146f8a4cbf5d1fde774d3f3b",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "alphaBoundsAbove8": [
+            29,
+            48,
+            330,
+            666
+          ],
+          "column": 4,
+          "atlasNormalization": 0.9937304075235109,
+          "sourceScale": 0.2884012539184953,
+          "rasterBounds": [
+            52,
+            46,
+            139,
+            224
+          ],
+          "crownCenterRaster": 96.078073089701,
+          "pixelSha256": "9484607ca7c50ee746c2d80ed88cd225b4ff3a908ac912c9f89220b2e5ef29e3"
+        },
+        {
+          "source": {
+            "file": "down.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 5
+          },
+          "sourceSha256": "9e1e8f5e507b218a09d66875a17e33c908558960146f8a4cbf5d1fde774d3f3b",
+          "sourceSize": [
+            1086,
+            1448
+          ],
+          "region": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "alphaBoundsAbove8": [
+            11,
+            45,
+            322,
+            671
+          ],
+          "column": 5,
+          "atlasNormalization": 0.9937304075235109,
+          "sourceScale": 0.2884012539184953,
+          "rasterBounds": [
+            52,
+            43,
+            142,
+            224
+          ],
+          "crownCenterRaster": 95.84244372990354,
+          "pixelSha256": "7c61ab544c5610fc26e05420da3a5cc499d02709a6da2b6756c99f4962f7481c"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "sharedScale": 0.2958199356913183,
+      "frames": [
+        {
+          "source": {
+            "file": "left.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 0,
+            "region": [
+              0,
+              0,
+              379,
+              722
+            ]
+          },
+          "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+          "sourceSize": [
+            1088,
+            1445
+          ],
+          "region": [
+            0,
+            0,
+            379,
+            722
+          ],
+          "alphaBoundsAbove8": [
+            23,
+            68,
+            361,
+            683
+          ],
+          "column": 0,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2958199356913183,
+          "rasterBounds": [
+            48,
+            42,
+            148,
+            224
+          ],
+          "crownCenterRaster": 96.22485207100593,
+          "pixelSha256": "2393a39d43ed5c4ad8df15e3711c81afc789a781356789ee6e636a9d08f4de87"
+        },
+        {
+          "source": {
+            "file": "left.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 1,
+            "region": [
+              379,
+              0,
+              721,
+              722
+            ]
+          },
+          "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+          "sourceSize": [
+            1088,
+            1445
+          ],
+          "region": [
+            379,
+            0,
+            721,
+            722
+          ],
+          "alphaBoundsAbove8": [
+            16,
+            68,
+            307,
+            690
+          ],
+          "column": 1,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2958199356913183,
+          "rasterBounds": [
+            51,
+            40,
+            137,
+            224
+          ],
+          "crownCenterRaster": 96.21649484536083,
+          "pixelSha256": "459f60f81ea7de0030cd569105f6da33d6a7f2840fdc74004fbc1ecdf604547f"
+        },
+        {
+          "source": {
+            "file": "left.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 2,
+            "region": [
+              721,
+              0,
+              1088,
+              722
+            ]
+          },
+          "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+          "sourceSize": [
+            1088,
+            1445
+          ],
+          "region": [
+            721,
+            0,
+            1088,
+            722
+          ],
+          "alphaBoundsAbove8": [
+            37,
+            69,
+            354,
+            683
+          ],
+          "column": 2,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2958199356913183,
+          "rasterBounds": [
+            50,
+            42,
+            144,
+            224
+          ],
+          "crownCenterRaster": 95.81388012618297,
+          "pixelSha256": "497abbb359f92a46f36cf7ee9305e123c6fad7f6b1ceee2e8a2ffa686fc4e3df"
+        },
+        {
+          "source": {
+            "file": "left.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 3,
+            "region": [
+              0,
+              722,
+              379,
+              1445
+            ]
+          },
+          "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+          "sourceSize": [
+            1088,
+            1445
+          ],
+          "region": [
+            0,
+            722,
+            379,
+            1445
+          ],
+          "alphaBoundsAbove8": [
+            26,
+            45,
+            366,
+            646
+          ],
+          "column": 3,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2958199356913183,
+          "rasterBounds": [
+            49,
+            46,
+            150,
+            224
+          ],
+          "crownCenterRaster": 95.93529411764706,
+          "pixelSha256": "8ea9ce19d50ff27ac43744266573eadb882ee55c8d8d68a0dc3f1dbd020a8181"
+        },
+        {
+          "source": {
+            "file": "left.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 4,
+            "region": [
+              379,
+              722,
+              721,
+              1445
+            ]
+          },
+          "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+          "sourceSize": [
+            1088,
+            1445
+          ],
+          "region": [
+            379,
+            722,
+            721,
+            1445
+          ],
+          "alphaBoundsAbove8": [
+            14,
+            45,
+            307,
+            661
+          ],
+          "column": 4,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2958199356913183,
+          "rasterBounds": [
+            50,
+            42,
+            137,
+            224
+          ],
+          "crownCenterRaster": 95.72696245733789,
+          "pixelSha256": "f51042ca4747be82d9536ed3be86a099853f3ea57c8149b25f3ab44d4600c79f"
+        },
+        {
+          "source": {
+            "file": "left.png",
+            "grid": [
+              3,
+              2
+            ],
+            "cell": 5,
+            "region": [
+              721,
+              722,
+              1088,
+              1445
+            ]
+          },
+          "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+          "sourceSize": [
+            1088,
+            1445
+          ],
+          "region": [
+            721,
+            722,
+            1088,
+            1445
+          ],
+          "alphaBoundsAbove8": [
+            36,
+            44,
+            343,
+            655
+          ],
+          "column": 5,
+          "atlasNormalization": 1.0,
+          "sourceScale": 0.2958199356913183,
+          "rasterBounds": [
+            50,
+            43,
+            141,
+            224
+          ],
+          "crownCenterRaster": 95.94462540716611,
+          "pixelSha256": "abb8dce6269f69cf8b15cf121d65e667188f31d1d881365a764583773b3e243f"
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "public/assets/review/walter-neckmask-walk-v1/up.webp": "51589b1b97e05388535814eb1c9ea7cc6ad3e740ab864dad8bb637189a219182",
+    "public/assets/review/walter-neckmask-walk-v1/right.webp": "67bcce72a559529c0e4346d1c6d24bdba0fe496c455e7d99a5c514293e2f65db",
+    "public/assets/review/walter-neckmask-walk-v1/down.webp": "e99e06865d4d532601a808f45ca30bc3c1ee15ae5f91484f58ffb57d4914a9cc",
+    "public/assets/review/walter-neckmask-walk-v1/left.webp": "20eea5fb3d683d8f0f463b1d04b29c69b028b3f8d3f0e9ce316e6cb400feed65",
+    "public/assets/review/walter-neckmask-walk-v1/walk.png": "88f8b9492f58c6a22459b89d47b2f86ff4ca1a7f94967531f519173f024d001c",
+    "public/assets/review/walter-neckmask-walk-v1/preview.webp": "dff01dfedd3b1f03b630d76a6e712b2ca03aba176f68db5110fab6f48b2570fd",
+    "public/assets/review/walter-neckmask-walk-v1/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+  },
+  "limits": "Candidate artwork; natural gait, last-to-first continuity, idle-to-walk scale match and native-size arena/lobby/Chrome/Firefox/performance acceptance remain pending. Unique pixel hashes do not establish anatomical gait quality."
+}

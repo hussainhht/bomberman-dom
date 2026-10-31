@@ -1,0 +1,793 @@
+{
+  "method": "Six generated poses per direction, 3x2 row-major; source alpha <=8 cleanup, Lanczos with full resampled alpha, one shared scale per direction, boot-span registration; no warping, palette quantization or duplicated synthetic poses.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "rasterFrameBox": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "anchorRaster": [
+    96,
+    224
+  ],
+  "frameDurationsMs": [
+    900,
+    600,
+    900,
+    70,
+    100,
+    600
+  ],
+  "cycleDurationMs": 3170,
+  "rows": [
+    {
+      "direction": "up",
+      "source": "assets/source/players/walter-neckmask-idle-v6/up.png",
+      "sourceSha256": "f786a274cac7d5913677184c9b5b82df09f0c124ea1a5780b73c31457fab7f57",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sharedDirectionScale": 0.2875,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            37,
+            41,
+            344,
+            681
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "7a751369d2440dede98a5e4deb6affdb0d5c602e82b2bc1f856e906c76e2715b"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            38,
+            40,
+            345,
+            681
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "86c3e9ae64095739b8edb6611ffc72c0933b362ebf271d7c4cbec4e4fb469f37"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            36,
+            40,
+            343,
+            681
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "1f53524f3ba25c15e246447f133918878672ca83a82d5b6c1e029092aad61b26"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            39,
+            34,
+            348,
+            676
+          ],
+          "rasterAlphaBounds": [
+            52,
+            39,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.75,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "3912d70f19fb3307170bde8a23026bd7dcce43ba01505541cba4c9d432341e13"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            40,
+            34,
+            348,
+            675
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "e1424cf7c78983b6001b1b19cebc505391ab24a4c1ddde850327cd544ca73a45"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            35,
+            34,
+            344,
+            676
+          ],
+          "rasterAlphaBounds": [
+            52,
+            39,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.75,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "a828cf9842562b5755fcaefb3108d2a845e45cdbc4f750be0f35e223bddd695e"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "source": "assets/source/players/walter-neckmask-idle-v6/right.png",
+      "sourceSha256": "518e019a8028076edf9d7f617f282482d0c26dc810c6672e43c7977a9f812492",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sharedDirectionScale": 0.3082077051926298,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            51,
+            59,
+            331,
+            656
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "5791792ea383e6c642ff4ffd26928a9c06390eb59c3d7396c6f7cc803b8fb52d"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            51,
+            60,
+            329,
+            656
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "49c530fcca83be778fe4ea6a9f95f1039ea0adda7de1091af6dffd75c8e66d95"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            55,
+            60,
+            331,
+            656
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            135,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            33.75,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "55a265515da81902996467e118cd6513b52dde5be72441df1980afaa3c894978"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            53,
+            56,
+            332,
+            654
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "e1c75025a6fd076954131436f8b1f36a06cceaacef1a3598fa98f9a7bc62212c"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            52,
+            56,
+            330,
+            656
+          ],
+          "rasterAlphaBounds": [
+            50,
+            39,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            9.75,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "e8965e231ab4c8da6f56cb6b8a4db987eb5a6c72035a8aea4750cde6cb6f9143"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            53,
+            57,
+            331,
+            655
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "f7c518773d3272a43cc5b63de7965f86bcdf8cc9a2e15b1980bc447603385c72"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "source": "assets/source/players/walter-neckmask-idle-v6/down.png",
+      "sourceSha256": "8d50d5db81124decbe7859fece40359d935b5d19c9ece4ddf91f424d868cf856",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sharedDirectionScale": 0.30363036303630364,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            55,
+            56,
+            353,
+            662
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            142,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.5,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "245aff9a398edd93ed2eda5101950e3986e0a11606f2349de2da95d9aaacf01d"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            32,
+            56,
+            327,
+            663
+          ],
+          "rasterAlphaBounds": [
+            51,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "9e47bd20c9da5941b7f10834d44f85188314c97a0b1e633246f7821e7921817d"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            8,
+            56,
+            305,
+            662
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "1a133373b7ca14a368ce4a0c61a8b9c98eb843fae1739b4576fe5349d3db4067"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            54,
+            37,
+            351,
+            645
+          ],
+          "rasterAlphaBounds": [
+            51,
+            39,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            9.75,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "92c7d9bebe003ccdc09b094ba63388289697888380fece514861e7494bfa9f18"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            31,
+            35,
+            329,
+            645
+          ],
+          "rasterAlphaBounds": [
+            51,
+            39,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            9.75,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "091131922f75d8266a943e35fc0c2aeef146d601241045005b5e6b4078750b90"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            9,
+            37,
+            306,
+            645
+          ],
+          "rasterAlphaBounds": [
+            50,
+            39,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            9.75,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "0e630656e64ceaba66e06a657ab3e0cae0b7b18d3755ed708c6aa4af1f2523cc"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "source": "assets/source/players/walter-neckmask-idle-v6/left.png",
+      "sourceSha256": "6544f5b66e2effa4c0d200e4a6ada19f86051b3444b23359086c14416fa8e4e2",
+      "sourceSize": [
+        1088,
+        1446
+      ],
+      "sharedDirectionScale": 0.2835130970724191,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            723
+          ],
+          "sourceAlphaBoundsAbove8": [
+            12,
+            43,
+            326,
+            692
+          ],
+          "rasterAlphaBounds": [
+            54,
+            40,
+            143,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.5,
+            10.0,
+            35.75,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "36f9a1d724bf61ad1ddf72316a8a2fd35b2dc5bb4abaa198d278c160cfbd2bfa"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            725,
+            723
+          ],
+          "sourceAlphaBoundsAbove8": [
+            11,
+            37,
+            326,
+            693
+          ],
+          "rasterAlphaBounds": [
+            51,
+            38,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            9.5,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "a54737187394e9b00dfa5448d62b326e8cbece0c0ff043872071b907d00d6ef9"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            725,
+            0,
+            1088,
+            723
+          ],
+          "sourceAlphaBoundsAbove8": [
+            20,
+            37,
+            334,
+            693
+          ],
+          "rasterAlphaBounds": [
+            52,
+            38,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.5,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "b987b49b329230135272995ab2bd09e75d7bff56b4b8a3f5a32ecb8bf893db1b"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            723,
+            362,
+            1446
+          ],
+          "sourceAlphaBoundsAbove8": [
+            9,
+            37,
+            327,
+            688
+          ],
+          "rasterAlphaBounds": [
+            52,
+            39,
+            142,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.75,
+            35.5,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "b0b542d1917f6e4c1ea92802386ebee1b4dc54ce7a6e9bb7415b81ea22797b88"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            723,
+            725,
+            1446
+          ],
+          "sourceAlphaBoundsAbove8": [
+            15,
+            37,
+            330,
+            687
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "e84505734cc7ace024baf2fa80b8faef7284361b206e666a972bd57db1cbf075"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            725,
+            723,
+            1088,
+            1446
+          ],
+          "sourceAlphaBoundsAbove8": [
+            20,
+            37,
+            338,
+            689
+          ],
+          "rasterAlphaBounds": [
+            51,
+            39,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            9.75,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "e8a105753d8dea1934647c879239fa41aa80337c0a8e33b3678fe748fb214650"
+        }
+      ]
+    }
+  ],
+  "idleMotion": {
+    "breathPeriodMs": 1585.0,
+    "breathTravelPx": 2.8,
+    "upperPivotYPx": 47,
+    "feetStartYPx": 46,
+    "referenceTopYPx": 10,
+    "widthExpansion": 0.025,
+    "leanDeg": 0.35
+  },
+  "previewSampleCount": 102,
+  "outputs": {
+    "public/assets/players/walter_white/idle.png": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "public/assets/players/walter_white/sprite.json": "c630ba45f254ddb6c33120026d41f5e23d853b16109e6b6c38a594c69b8ce6cd",
+    "assets/source/players/walter-neckmask-idle-v6/preview-metadata.json": "c630ba45f254ddb6c33120026d41f5e23d853b16109e6b6c38a594c69b8ce6cd",
+    "public/assets/review/walter-neckmask-idle-v6/preview.webp": "f4d166ca0f52a1d2aafbb03525d3dd88bc550d26f22d550face4d68f7eb3379d",
+    "public/assets/review/walter-neckmask-idle-v6/down-large.webp": "869c7c69fc94df68b843f4b0fb4ea472a9660a0a3c5083594113a5d2eddb553e"
+  },
+  "limits": "Generated breathing and eye states inspected; exact loop polish, rendered browser jitter/Chrome/Firefox/performance remain pending; back view has no visible eyes."
+}

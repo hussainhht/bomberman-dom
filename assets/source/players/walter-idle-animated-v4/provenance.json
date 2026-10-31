@@ -1,0 +1,47 @@
+{
+  "createdOn": "2026-10-30",
+  "owner": "Bader",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "sourceReferenceAtlas": "assets/source/players/walter-chibi-idle-v3/atlas.png",
+  "sourceReferenceAtlasSha256": "7e1f2fd30d5d50ef1b668d923b59e192eca0ec181070b9cbbc7f7f46404c826c",
+  "referenceCrops": "2x2 atlas quadrants, row-major up/right/down/left; lossless mechanical crop only",
+  "references": {
+    "references/down.png": "5b7c60bbd87c7352755d313abb76bff9a9a39eb546cbecc094e372870595ff9a",
+    "references/left.png": "0d15a82cb31c6aed46536e60812c92260094a1e05e891f520fc10f1de3477d35",
+    "references/right.png": "513d37987c1ac4ab946f083b8a14d8d99dc330b14fc46e2dee546da4c65abc0c",
+    "references/up.png": "2eb0d62de918d4702fa73be40e2cc8aeed65a544429475a8dbb0abf0c9f88eb5"
+  },
+  "prompts": {
+    "down-prompt.txt": "5ee67e79fe1f094e24f72e6cf0e36e4dc557f5f361eb1a6f25e51c03905e6c2d",
+    "left-prompt.txt": "d908cc084d63fa0959aa025b7e5973f57a76b710099c80f76862aad080daa668",
+    "right-framing-prompt.txt": "362f32d0cbaf15e30a196ace308f28e825c552b5fbd63da2d436caaca14023ac",
+    "right-prompt.txt": "268cd45710b133087d06ac4a09fabf9e57df59e3e6c0cd60dce83bd9adfe3aa7",
+    "up-prompt.txt": "cbfaa491ec080d08a4725fbd8641babe135dc4d6bba6ec5796f30fe87d63eed6"
+  },
+  "generated": {
+    "down.png": {
+      "sha256": "f36dd23742e19a6b418077a08f6f339033b01ad5f9903e25f1fda68e04121090",
+      "originalFilename": "exec-7e4021ea-4046-4fc2-b75f-f6fa9130e201.png"
+    },
+    "right-attempt-1.png": {
+      "sha256": "078c0aae1df5820ed0b8b8294da1629fa14b3f62cd98c76e3dfb47eaf2d1e703",
+      "originalFilename": "exec-0ce699bb-8625-45fc-93d8-3a2035ce78c2.png"
+    },
+    "right.png": {
+      "sha256": "93343e4283f5dd775f5be794527ad9de1f0f4c2e4b98e3af2851ebe4ea13d1c8",
+      "originalFilename": "exec-0bd4bc88-d895-465b-b7e5-e17cbb6a8d6e.png"
+    },
+    "left.png": {
+      "sha256": "e8a522e506004d381794314ac6c10d30e6c62c140e030ca7769b25a7ee1a5088",
+      "originalFilename": "exec-8ac9f1bc-afb5-4337-b66f-b0565d84ec4b.png"
+    },
+    "up.png": {
+      "sha256": "f5551f58079b7d47c270d67c380e1b8d16a421ad2da546b5f1b9804ec0924833",
+      "originalFilename": "exec-08fb67cc-28c3-460f-85ca-3d10d0f8d6ce.png"
+    }
+  },
+  "rightRevision": "Initial nose touched outer image boundary; regenerated with larger transparent margins before export. Other source figures not mirrored or hand-drawn."
+}

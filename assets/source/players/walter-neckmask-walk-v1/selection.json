@@ -1,0 +1,274 @@
+{
+  "up": [
+    {
+      "file": "up.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 0
+    },
+    {
+      "file": "up.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 1
+    },
+    {
+      "file": "up.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 2
+    },
+    {
+      "file": "up.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 3
+    },
+    {
+      "file": "up.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 4
+    },
+    {
+      "file": "up.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 5
+    }
+  ],
+  "right": [
+    {
+      "file": "right.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 0,
+      "region": [
+        0,
+        0,
+        396,
+        724
+      ]
+    },
+    {
+      "file": "right.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 1,
+      "region": [
+        396,
+        0,
+        714,
+        724
+      ]
+    },
+    {
+      "file": "right.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 2,
+      "region": [
+        714,
+        0,
+        1086,
+        724
+      ]
+    },
+    {
+      "file": "right-opposite-half.png",
+      "grid": [
+        3,
+        1
+      ],
+      "cell": 0,
+      "region": [
+        0,
+        0,
+        655,
+        887
+      ]
+    },
+    {
+      "file": "right-opposite-half.png",
+      "grid": [
+        3,
+        1
+      ],
+      "cell": 1,
+      "region": [
+        655,
+        0,
+        1186,
+        887
+      ]
+    },
+    {
+      "file": "right-opposite-half.png",
+      "grid": [
+        3,
+        1
+      ],
+      "cell": 2,
+      "region": [
+        1186,
+        0,
+        1774,
+        887
+      ]
+    }
+  ],
+  "down": [
+    {
+      "file": "down-attempt-1.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 2
+    },
+    {
+      "file": "down.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 1
+    },
+    {
+      "file": "down.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 2
+    },
+    {
+      "file": "down.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 0
+    },
+    {
+      "file": "down.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 4
+    },
+    {
+      "file": "down.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 5
+    }
+  ],
+  "left": [
+    {
+      "file": "left.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 0,
+      "region": [
+        0,
+        0,
+        379,
+        722
+      ]
+    },
+    {
+      "file": "left.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 1,
+      "region": [
+        379,
+        0,
+        721,
+        722
+      ]
+    },
+    {
+      "file": "left.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 2,
+      "region": [
+        721,
+        0,
+        1088,
+        722
+      ]
+    },
+    {
+      "file": "left.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 3,
+      "region": [
+        0,
+        722,
+        379,
+        1445
+      ]
+    },
+    {
+      "file": "left.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 4,
+      "region": [
+        379,
+        722,
+        721,
+        1445
+      ]
+    },
+    {
+      "file": "left.png",
+      "grid": [
+        3,
+        2
+      ],
+      "cell": 5,
+      "region": [
+        721,
+        722,
+        1088,
+        1445
+      ]
+    }
+  ]
+}

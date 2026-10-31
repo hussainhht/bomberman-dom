@@ -1,0 +1,827 @@
+{
+  "method": "Image_gen head-size/registration correction, fixed 6x4 source grid, alpha <=8 cleanup, full-cell Lanczos resampling plus uniform crown-width registration to each facing's first frame. No pose-height fitting, per-pose boot registration, body warping or head compositing.",
+  "sourceSha256": "e232207602ac3253bac0a99186dc83180eda276b00aa93c60995828d14d24d79",
+  "sourceSize": [
+    1330,
+    1182
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "sourcePixelRatio": 4,
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "rows": [
+    {
+      "direction": "up",
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            221,
+            295
+          ],
+          "rasterBounds": [
+            47,
+            39,
+            143,
+            228
+          ],
+          "sourceCrown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "151d349f2bf250fc4c8bd7911e1ad9be318525b359b73c25b12493b6627b63b7"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            221,
+            0,
+            443,
+            295
+          ],
+          "rasterBounds": [
+            49,
+            38,
+            145,
+            230
+          ],
+          "sourceCrown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 74,
+            "centerXRaster": 96.0
+          },
+          "uniformHeadRegistrationScale": 1.0135135135135136,
+          "registrationOffsetRaster": [
+            -1,
+            -1
+          ],
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "0840c1b9ffdb2094e0214986716b91f37820d0381f1aa8dbb294f6a6ffd68d97"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            443,
+            0,
+            665,
+            295
+          ],
+          "rasterBounds": [
+            47,
+            39,
+            142,
+            228
+          ],
+          "sourceCrown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "b43c7e96a67acc76f5f3705a312ce88e378d226ede97fcfb2fda308626a8ac1b"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            665,
+            0,
+            886,
+            295
+          ],
+          "rasterBounds": [
+            47,
+            38,
+            148,
+            230
+          ],
+          "sourceCrown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 74,
+            "centerXRaster": 96.0
+          },
+          "uniformHeadRegistrationScale": 1.0135135135135136,
+          "registrationOffsetRaster": [
+            -1,
+            -1
+          ],
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "72923a44e4acb6d4aceb26ae191cffce2ce1661f5ff43a049de4fa64cadd8f80"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            886,
+            0,
+            1108,
+            295
+          ],
+          "rasterBounds": [
+            50,
+            39,
+            142,
+            229
+          ],
+          "sourceCrown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "8290438957df25db8adafbba851d2758adba7d2391664d7d375cc3159ffc7e06"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            1108,
+            0,
+            1330,
+            295
+          ],
+          "rasterBounds": [
+            50,
+            39,
+            144,
+            228
+          ],
+          "sourceCrown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "8e41966c95cd7a5b010395ff8bd3b7839721427728975655886e0354aa2dc7be"
+        }
+      ],
+      "upperCrownWidthRangeRaster": [
+        75,
+        75
+      ],
+      "crownTopRangeRaster": [
+        42,
+        42
+      ]
+    },
+    {
+      "direction": "right",
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            295,
+            221,
+            591
+          ],
+          "rasterBounds": [
+            43,
+            35,
+            156,
+            229
+          ],
+          "sourceCrown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "pixelSha256": "f55fa009b1077916dbd9f100fdfe2c3e4c3350a35b04ac1cdd92da599ae78d2d"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            221,
+            295,
+            443,
+            591
+          ],
+          "rasterBounds": [
+            48,
+            35,
+            146,
+            232
+          ],
+          "sourceCrown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 98.0
+          },
+          "uniformHeadRegistrationScale": 1.0121951219512195,
+          "registrationOffsetRaster": [
+            -1,
+            0
+          ],
+          "crown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "pixelSha256": "5a48dfa458212e7b0d1670ac2f28a3c3af3b8fb0ee9d2a37cd915ebcab93fa60"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            443,
+            295,
+            665,
+            591
+          ],
+          "rasterBounds": [
+            42,
+            34,
+            153,
+            234
+          ],
+          "sourceCrown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 97.5
+          },
+          "uniformHeadRegistrationScale": 1.022641975308642,
+          "registrationOffsetRaster": [
+            -2,
+            -1
+          ],
+          "crown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "pixelSha256": "c50db5f8a90b6c6c9071e834ae4516d415fd66d51968ce8c2c6396db24bdfc30"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            665,
+            295,
+            886,
+            591
+          ],
+          "rasterBounds": [
+            24,
+            34,
+            162,
+            235
+          ],
+          "sourceCrown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 97.5
+          },
+          "uniformHeadRegistrationScale": 1.022641975308642,
+          "registrationOffsetRaster": [
+            -2,
+            -1
+          ],
+          "crown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "pixelSha256": "089b0ca1c650ac681b85ad74301663f062d4369967c8f09f442e756a91b38124"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            886,
+            295,
+            1108,
+            591
+          ],
+          "rasterBounds": [
+            43,
+            35,
+            151,
+            237
+          ],
+          "sourceCrown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 98.0
+          },
+          "uniformHeadRegistrationScale": 1.0375,
+          "registrationOffsetRaster": [
+            -4,
+            -1
+          ],
+          "crown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "pixelSha256": "4e298e1f066d7432b4b43d43eb0c0b614d0eb1d8c02265035fa2e5000787105f"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            1108,
+            295,
+            1330,
+            591
+          ],
+          "rasterBounds": [
+            33,
+            34,
+            149,
+            234
+          ],
+          "sourceCrown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 97.5
+          },
+          "uniformHeadRegistrationScale": 1.022641975308642,
+          "registrationOffsetRaster": [
+            -2,
+            -1
+          ],
+          "crown": {
+            "topRaster": 38,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 97.5
+          },
+          "pixelSha256": "2596dae6779fe7382687a39e8a99992c11ba8ed19b9efdc75c9afbd87d21a191"
+        }
+      ],
+      "upperCrownWidthRangeRaster": [
+        83,
+        83
+      ],
+      "crownTopRangeRaster": [
+        38,
+        38
+      ]
+    },
+    {
+      "direction": "down",
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            591,
+            221,
+            886
+          ],
+          "rasterBounds": [
+            45,
+            30,
+            146,
+            229
+          ],
+          "sourceCrown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "pixelSha256": "759c1cf2fb4939b3f14ffae7598328db255cef017ea267cdea5143531278d2f4"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            221,
+            591,
+            443,
+            886
+          ],
+          "rasterBounds": [
+            46,
+            29,
+            146,
+            232
+          ],
+          "sourceCrown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0133333333333334,
+          "registrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "crown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "pixelSha256": "a4dd8775f668206e9e1f58275e60951be9c134747fcf3074326247fc271f4f68"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            443,
+            591,
+            665,
+            886
+          ],
+          "rasterBounds": [
+            45,
+            29,
+            149,
+            232
+          ],
+          "sourceCrown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0133333333333334,
+          "registrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "crown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "pixelSha256": "29acd80e2d6d41493d3c0aefe5e5ff60e6b779cf56e3b99f1af323fa64f7f100"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            665,
+            591,
+            886,
+            886
+          ],
+          "rasterBounds": [
+            44,
+            29,
+            146,
+            232
+          ],
+          "sourceCrown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0133333333333334,
+          "registrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "crown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "pixelSha256": "d18ce52b13bee0cd0f74a399614042b256cbafe80001511b593bf397be62dbd7"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            886,
+            591,
+            1108,
+            886
+          ],
+          "rasterBounds": [
+            46,
+            29,
+            146,
+            232
+          ],
+          "sourceCrown": {
+            "topRaster": 32,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0133333333333334,
+          "registrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "crown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "pixelSha256": "4560a6b41017f06997c85271ab17fada805405635ff169f28d8a0869fe0735b5"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            1108,
+            591,
+            1330,
+            886
+          ],
+          "rasterBounds": [
+            46,
+            29,
+            148,
+            232
+          ],
+          "sourceCrown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0133333333333334,
+          "registrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "crown": {
+            "topRaster": 33,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "pixelSha256": "31927efe9aaed7f8ec122f0b35c86b4f4f67d545fcf8f084ef82d273af461ec2"
+        }
+      ],
+      "upperCrownWidthRangeRaster": [
+        76,
+        76
+      ],
+      "crownTopRangeRaster": [
+        33,
+        33
+      ]
+    },
+    {
+      "direction": "left",
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            886,
+            221,
+            1182
+          ],
+          "rasterBounds": [
+            41,
+            32,
+            154,
+            230
+          ],
+          "sourceCrown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "b8bac7014be38cb381b244bb47b8ac3f7645092b95a33ca31562bf5e943ac3c3"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            221,
+            886,
+            443,
+            1182
+          ],
+          "rasterBounds": [
+            47,
+            32,
+            142,
+            231
+          ],
+          "sourceCrown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "a1697f33fd54eb53b660ea058e2be155414d2dc18b252d817ee9852865999cf2"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            443,
+            886,
+            665,
+            1182
+          ],
+          "rasterBounds": [
+            46,
+            32,
+            149,
+            230
+          ],
+          "sourceCrown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "936ac420d35b584910171400d2edbdde0a8d47bd3b65509b31c5fc0255285daa"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            665,
+            886,
+            886,
+            1182
+          ],
+          "rasterBounds": [
+            42,
+            32,
+            157,
+            230
+          ],
+          "sourceCrown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "7fdb4ba59d22e6763a0772921baa754816a28f5d934138265d5677db377a361a"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            886,
+            886,
+            1108,
+            1182
+          ],
+          "rasterBounds": [
+            47,
+            32,
+            141,
+            231
+          ],
+          "sourceCrown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "695bb955db2ee2f50fb7ef8081318567fd16498a5c36ef52dc4b5cb28900fcd2"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            1108,
+            886,
+            1330,
+            1182
+          ],
+          "rasterBounds": [
+            46,
+            32,
+            149,
+            230
+          ],
+          "sourceCrown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "uniformHeadRegistrationScale": 1.0,
+          "registrationOffsetRaster": [
+            0,
+            0
+          ],
+          "crown": {
+            "topRaster": 36,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 96.5
+          },
+          "pixelSha256": "a7b2558b749a53d736053dcc02e07913c16edbf5c6aad400f7049f51ab42bd95"
+        }
+      ],
+      "upperCrownWidthRangeRaster": [
+        83,
+        83
+      ],
+      "crownTopRangeRaster": [
+        36,
+        36
+      ]
+    }
+  ],
+  "outputs": {
+    "public/assets/review/walter-neckmask-walk-v2/up.webp": "5e1e5239b707e2f302551a0371da91a26448463a3699cf4066c16a03a09dfe44",
+    "public/assets/review/walter-neckmask-walk-v2/right.webp": "6837180a08164c37de09e20d4067e0b474a6dcb0d632cc8c8640eb568d306da3",
+    "public/assets/review/walter-neckmask-walk-v2/down.webp": "5435e8cda68244e8c229f3afc0d3ffc4ef3965c482eb9e0bb9702be1b6f88e1e",
+    "public/assets/review/walter-neckmask-walk-v2/left.webp": "49021aee1ecea18dd52127c8639abe02b398162c26e3af8443d42e2c6d962ada",
+    "public/assets/review/walter-neckmask-walk-v2/preview.webp": "cc3603944584c2e4c48a1c6f0733eacd4cba747ef65bd170bf72a6e7f1465060",
+    "public/assets/review/walter-neckmask-walk-v2/walk.png": "557066903cb921dad44119c76d4bb54be72a121bc5b21ac65fbc3ef3350529c2",
+    "public/assets/review/walter-neckmask-walk-v2/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+  },
+  "limits": "Crown measurements are a scale/registration regression check, not proof of identical head pixels or full anatomical quality. Native motion, gait, idle alignment and browser/performance acceptance remain pending."
+}

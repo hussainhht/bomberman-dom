@@ -1,0 +1,135 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-10-30",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "file": "up-attempt-1.png",
+      "direction": "up",
+      "prompt": "prompts/up.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/up.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-741c8fb2-84e9-4f41-82d2-5f19f89ae7ad.png",
+      "sourceSha256": "82a3010ba14bd690484323fcdfe14d302e9e0895a48c751bd6f8ad4d10a0c7ee",
+      "promptSha256": "f555880aa9e7a9f3d95f58ace5074bc8fcd7114ed2f4b1eb6badfab126e2d98a",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/up.png": "f786a274cac7d5913677184c9b5b82df09f0c124ea1a5780b73c31457fab7f57"
+      }
+    },
+    {
+      "file": "right-attempt-1.png",
+      "direction": "right",
+      "prompt": "prompts/right.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/right.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-27736253-5e20-47e7-ae90-dc12c91c464f.png",
+      "sourceSha256": "7021edc321f68aa954cebbb0dc6adbff4838d3b728a15088e41b6410fbe05526",
+      "promptSha256": "392eb90f291c7f79fd45eaa228753ce7eb488e1d58a01e7d53e0d14f6702a40a",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/right.png": "518e019a8028076edf9d7f617f282482d0c26dc810c6672e43c7977a9f812492"
+      }
+    },
+    {
+      "file": "down-attempt-1.png",
+      "direction": "down",
+      "prompt": "prompts/down.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/down.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-d43f60ae-8519-4613-a23a-d62423e92115.png",
+      "sourceSha256": "eccf2b2bc6c33705480329f33ba9dad6e987f4a07569581b777fee6ad990f039",
+      "promptSha256": "489dfc1d976d036c2585a4d2c8f12303f9854090362032df4393ac8165e30659",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/down.png": "8d50d5db81124decbe7859fece40359d935b5d19c9ece4ddf91f424d868cf856"
+      }
+    },
+    {
+      "file": "left-attempt-1.png",
+      "direction": "left",
+      "prompt": "prompts/left.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/left.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-4f0bfc0a-adb5-48f7-a0c9-c1245836fbf4.png",
+      "sourceSha256": "0460e53b5fd20c97f3a7aaf88bafb6bd48fa7a23f12a3f5fce6b4c0156bf91a7",
+      "promptSha256": "2cb2a1986eeb68a56ec8cefd9d1aeac394a59507feea3bb5f8112192fbc6730e",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/left.png": "6544f5b66e2effa4c0d200e4a6ada19f86051b3444b23359086c14416fa8e4e2"
+      }
+    },
+    {
+      "file": "up.png",
+      "direction": "up",
+      "prompt": "prompts/up-correction.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/up.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-0d58519c-cbd8-4529-a3d0-e45d393bcf42.png",
+      "sourceSha256": "cb9400a540dccc00879e703f387ea742d9b0243d2b8cefa1d637b4d3075fcd00",
+      "promptSha256": "f6e6f26b730564f2abff6c316675a450a99534f53d8fda604f249eaff52efe72",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/up.png": "f786a274cac7d5913677184c9b5b82df09f0c124ea1a5780b73c31457fab7f57"
+      }
+    },
+    {
+      "file": "down.png",
+      "direction": "down",
+      "prompt": "prompts/down-correction.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/down.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-6c7ef2dc-e6f2-4ec9-8f89-770ccbf46497.png",
+      "sourceSha256": "9e1e8f5e507b218a09d66875a17e33c908558960146f8a4cbf5d1fde774d3f3b",
+      "promptSha256": "6da4afaf64912ca8cbd23636fee82746a25a408a82d7f22aa5861e40c27c264e",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/down.png": "8d50d5db81124decbe7859fece40359d935b5d19c9ece4ddf91f424d868cf856"
+      }
+    },
+    {
+      "file": "left.png",
+      "direction": "left",
+      "prompt": "prompts/left-correction.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/left.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-58934938-6e26-4242-bdd8-0a7042520916.png",
+      "sourceSha256": "4e7c7f238a11e410ca4bc9a9bf55b0480064e0b31aa6e4827bcde7016232b63b",
+      "promptSha256": "a2fbfea2cd3b8bb1f6ff210e61c624cb389efa416e385c069cbfa7c5092d1ecb",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/left.png": "6544f5b66e2effa4c0d200e4a6ada19f86051b3444b23359086c14416fa8e4e2"
+      }
+    },
+    {
+      "file": "right.png",
+      "direction": "right",
+      "prompt": "prompts/right-correction.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-walk-v1/right-attempt-1.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-1533d98e-12b3-423d-8b74-5c096683de39.png",
+      "sourceSha256": "4d61e4d19bc8b09d3f91343a5f13860fa699a0b9ad400643faf1326c2605b9c7",
+      "promptSha256": "6b14fca0b3714fd113c994777993bf4b10f08ca92feada1440d683e75324e1dc",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-walk-v1/right-attempt-1.png": "7021edc321f68aa954cebbb0dc6adbff4838d3b728a15088e41b6410fbe05526"
+      }
+    },
+    {
+      "file": "right-opposite-half.png",
+      "direction": "right",
+      "prompt": "prompts/right-opposite-half.txt",
+      "references": [
+        "assets/source/players/walter-neckmask-idle-v6/right.png"
+      ],
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-9952b78b-006c-4889-9143-847c3f884d48.png",
+      "sourceSha256": "00a40447609f4db0305c7469945bb8595c04d0400601c7b22d12c7e3609ec857",
+      "promptSha256": "95181807bd0904516255611411b4667a7c29cb1b0dd41d3c91802c92f9ccde04",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-idle-v6/right.png": "518e019a8028076edf9d7f617f282482d0c26dc810c6672e43c7977a9f812492"
+      }
+    }
+  ]
+}

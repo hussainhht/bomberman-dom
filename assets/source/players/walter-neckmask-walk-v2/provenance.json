@@ -1,0 +1,37 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-10-30",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "file": "atlas.png",
+      "selected": true,
+      "prompt": "prompt.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-ad978f8d-321e-4b8c-b8b1-8582c840b293.png",
+      "references": [
+        "public/assets/review/walter-neckmask-walk-v1/walk.png"
+      ],
+      "sourceSha256": "e232207602ac3253bac0a99186dc83180eda276b00aa93c60995828d14d24d79",
+      "promptSha256": "35a123854c291e7885b831199ecf5db50159cf60b5f461d087586a8af2ada827",
+      "referenceSha256": {
+        "public/assets/review/walter-neckmask-walk-v1/walk.png": "88f8b9492f58c6a22459b89d47b2f86ff4ca1a7f94967531f519173f024d001c"
+      }
+    },
+    {
+      "file": "atlas-cleanup-attempt.png",
+      "selected": false,
+      "prompt": "cleanup-prompt.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-ebac27be-047c-4816-82f1-8b289121ce39.png",
+      "references": [
+        "assets/source/players/walter-neckmask-walk-v2/atlas.png"
+      ],
+      "sourceSha256": "11d8f2eaa8989abc61016a0330195db8c0956e016a6519ec858eeaeb43a402e3",
+      "promptSha256": "faf5e15d856c0fa8a74d18e36722a6fc99cac3e0d2205d7c89ed89fe5eef6abf",
+      "referenceSha256": {
+        "assets/source/players/walter-neckmask-walk-v2/atlas.png": "e232207602ac3253bac0a99186dc83180eda276b00aa93c60995828d14d24d79"
+      }
+    }
+  ]
+}

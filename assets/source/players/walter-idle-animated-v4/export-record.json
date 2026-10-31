@@ -1,0 +1,793 @@
+{
+  "method": "Six generated poses per direction, 3x2 row-major; source alpha <=8 cleanup, Lanczos with full resampled alpha, one shared scale per direction, boot-span registration; no warping, palette quantization or duplicated synthetic poses.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "rasterFrameBox": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "anchorRaster": [
+    96,
+    224
+  ],
+  "frameDurationsMs": [
+    900,
+    600,
+    900,
+    70,
+    100,
+    600
+  ],
+  "cycleDurationMs": 3170,
+  "rows": [
+    {
+      "direction": "up",
+      "source": "assets/source/players/walter-idle-animated-v4/up.png",
+      "sourceSha256": "f5551f58079b7d47c270d67c380e1b8d16a421ad2da546b5f1b9804ec0924833",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sharedDirectionScale": 0.2962962962962963,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            36,
+            38,
+            337,
+            659
+          ],
+          "rasterAlphaBounds": [
+            51,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "10c80fc233bccf7fb64aeeb55dc5e52d121243005c9752829286390e41a54ac9"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            32,
+            38,
+            331,
+            660
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "03bb923780a8660b076d59f7f9a0c66d7bec125830f68411f17cae156ec54a79"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            24,
+            37,
+            325,
+            660
+          ],
+          "rasterAlphaBounds": [
+            51,
+            39,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            9.75,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "e6dddbdfa8d60269a6bf30a033f0274241f60ec69ab7a03b26f756b0405cb573"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            36,
+            13,
+            338,
+            634
+          ],
+          "rasterAlphaBounds": [
+            51,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "97af901e068f01b0e882da6276d336161976ea96deacd70e31c5f382b7afc96e"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            31,
+            13,
+            331,
+            635
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "781e4f1aaeba84dc165cd827f5aa14b19e7fc88dc75fcccff431d075804f3ebb"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            24,
+            13,
+            326,
+            635
+          ],
+          "rasterAlphaBounds": [
+            51,
+            40,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            10.0,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "4157fc5bdac8d8913a20132149f1a9407441c86fcba5bbc789230d14dae3bb4c"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "source": "assets/source/players/walter-idle-animated-v4/right.png",
+      "sourceSha256": "93343e4283f5dd775f5be794527ad9de1f0f4c2e4b98e3af2851ebe4ea13d1c8",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sharedDirectionScale": 0.3188908145580589,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            60,
+            101,
+            331,
+            678
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "e5c42956641e4ba404bfc7c67d80b9509a12545d2f3eb1c97a145c1538e76e14"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            54,
+            100,
+            323,
+            678
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "5cb5bac87a607af45163bb5acd3b9e3e872ba8415d51d6cefad6f0029205e0a7"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            48,
+            99,
+            317,
+            678
+          ],
+          "rasterAlphaBounds": [
+            50,
+            39,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            9.75,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "a8465b3009db9a95a1d91265dd09e183180c2348a3bdef365e6d90a5b3b09c85"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            60,
+            66,
+            331,
+            644
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "2e6e7908d1dc5d2f1d2aea5e8f2d8d750d2a82c246a5846b6ca3a67308a34f52"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            54,
+            66,
+            323,
+            644
+          ],
+          "rasterAlphaBounds": [
+            50,
+            40,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            10.0,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "bb8431db2abf1d4bf8de97887c7f35ced9609b0569c9268925a07cc4a3c46a44"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            48,
+            65,
+            318,
+            645
+          ],
+          "rasterAlphaBounds": [
+            50,
+            39,
+            136,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.5,
+            9.75,
+            34.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "769efbe710f45d408fd529c9d2a9d16c70bc0122c5921ba0772b647927368b3f"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "source": "assets/source/players/walter-idle-animated-v4/down.png",
+      "sourceSha256": "f36dd23742e19a6b418077a08f6f339033b01ad5f9903e25f1fda68e04121090",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sharedDirectionScale": 0.30363036303630364,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            58,
+            56,
+            351,
+            662
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "c0fd55fc949a7fbc8cc38f281a7134298914d255092a8065e26840b271a57ed2"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            35,
+            56,
+            327,
+            662
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "6362f9aeb5199a0a4bed04e3962e8d568b2c563c716fa9fed51d178c07aa8532"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1086,
+            724
+          ],
+          "sourceAlphaBoundsAbove8": [
+            10,
+            56,
+            302,
+            662
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "b40f58ae4a91b3661519f35d4e157fa778327c7ea18d875be5701a0b64f29d69"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            724,
+            362,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            57,
+            38,
+            351,
+            644
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "ea051d9b14f380addba0ec368019ccd8c87a36232d10bdbb57825d4794d9c64c"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            724,
+            724,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            34,
+            37,
+            328,
+            644
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "3dfbcabc6be2957535f2dabdb6283f66b445e6f87f72f827d22b21fc81eec7ad"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            724,
+            1086,
+            1448
+          ],
+          "sourceAlphaBoundsAbove8": [
+            9,
+            38,
+            302,
+            644
+          ],
+          "rasterAlphaBounds": [
+            52,
+            40,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            10.0,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.125,
+          "pixelSha256": "aaae4fbcc39b3c37515fb90f7b4efe1efee0117a42456e863822b08c45bf6070"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "source": "assets/source/players/walter-idle-animated-v4/left.png",
+      "sourceSha256": "e8a522e506004d381794314ac6c10d30e6c62c140e030ca7769b25a7ee1a5088",
+      "sourceSize": [
+        1087,
+        1446
+      ],
+      "sharedDirectionScale": 0.28885400313971743,
+      "frames": [
+        {
+          "column": 0,
+          "sourceRegion": [
+            0,
+            0,
+            362,
+            723
+          ],
+          "sourceAlphaBoundsAbove8": [
+            12,
+            42,
+            320,
+            679
+          ],
+          "rasterAlphaBounds": [
+            54,
+            40,
+            143,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.5,
+            10.0,
+            35.75,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "14dc7db22b5eff4ecd2ed95fcfedb5ece68c1e4d09a359d01667b789d9769264"
+        },
+        {
+          "column": 1,
+          "sourceRegion": [
+            362,
+            0,
+            724,
+            723
+          ],
+          "sourceAlphaBoundsAbove8": [
+            8,
+            35,
+            316,
+            679
+          ],
+          "rasterAlphaBounds": [
+            51,
+            38,
+            140,
+            224
+          ],
+          "cssAlphaBounds": [
+            12.75,
+            9.5,
+            35.0,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "108e165f3bc152fdb588762e05e4ec38362d3b01695adc20353f5070abdfbba7"
+        },
+        {
+          "column": 2,
+          "sourceRegion": [
+            724,
+            0,
+            1087,
+            723
+          ],
+          "sourceAlphaBoundsAbove8": [
+            15,
+            35,
+            323,
+            679
+          ],
+          "rasterAlphaBounds": [
+            52,
+            38,
+            141,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.5,
+            35.25,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "5d98a4511e9b03e1b23911a914f837204944a1cb1b895d197f18c35a43137c05"
+        },
+        {
+          "column": 3,
+          "sourceRegion": [
+            0,
+            723,
+            362,
+            1446
+          ],
+          "sourceAlphaBoundsAbove8": [
+            11,
+            25,
+            322,
+            669
+          ],
+          "rasterAlphaBounds": [
+            52,
+            38,
+            142,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.5,
+            35.5,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "4c1be11cd4041535a36e7af26972c1be8e3263a7ff26ad3658995fc0b7dfbb6b"
+        },
+        {
+          "column": 4,
+          "sourceRegion": [
+            362,
+            723,
+            724,
+            1446
+          ],
+          "sourceAlphaBoundsAbove8": [
+            13,
+            22,
+            323,
+            669
+          ],
+          "rasterAlphaBounds": [
+            52,
+            37,
+            142,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.25,
+            35.5,
+            56.0
+          ],
+          "bootSpanCenterCss": 23.875,
+          "pixelSha256": "efca5b676850fa2952264e8746ff062d5b172dbcae2c90bfd42968c9e9d0499c"
+        },
+        {
+          "column": 5,
+          "sourceRegion": [
+            724,
+            723,
+            1087,
+            1446
+          ],
+          "sourceAlphaBoundsAbove8": [
+            13,
+            27,
+            326,
+            669
+          ],
+          "rasterAlphaBounds": [
+            52,
+            39,
+            142,
+            224
+          ],
+          "cssAlphaBounds": [
+            13.0,
+            9.75,
+            35.5,
+            56.0
+          ],
+          "bootSpanCenterCss": 24.0,
+          "pixelSha256": "8e34d39c0c54fc5c6e9d0803396f228d3884ee54380bdf99a9eca9751b658edf"
+        }
+      ]
+    }
+  ],
+  "idleMotion": {
+    "breathPeriodMs": 1585.0,
+    "breathTravelPx": 2.8,
+    "upperPivotYPx": 47,
+    "feetStartYPx": 46,
+    "referenceTopYPx": 10,
+    "widthExpansion": 0.025,
+    "leanDeg": 0.35
+  },
+  "previewSampleCount": 102,
+  "outputs": {
+    "public/assets/players/walter_white/idle.png": "5e131637f16166e1f33473894bbd969bf58bb8717fc48b25cfc16f9b8bbac9de",
+    "public/assets/players/walter_white/sprite.json": "c630ba45f254ddb6c33120026d41f5e23d853b16109e6b6c38a594c69b8ce6cd",
+    "assets/source/players/walter-idle-animated-v4/preview-metadata.json": "c630ba45f254ddb6c33120026d41f5e23d853b16109e6b6c38a594c69b8ce6cd",
+    "public/assets/review/walter-idle-animated-v4/preview.webp": "6b3bf08cfd47bdf9ab0158846f49a10e416f9251cd6f86d62800c44596015c24",
+    "public/assets/review/walter-idle-animated-v4/down-large.webp": "e50b010852f079fa2aa83e2171b93a5c1c1cb034171d4804324e5bcb407b7142"
+  },
+  "limits": "Generated breathing and eye states inspected; exact loop polish, rendered browser jitter/Chrome/Firefox/performance remain pending; back view has no visible eyes."
+}

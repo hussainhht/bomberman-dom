@@ -1,0 +1,14 @@
+Use case: identity-preserve.
+Asset type: smooth 2D game idle ANIMATION SOURCE SHEET for the fictional cartoon Walter White / the cook, Bombing Bad.
+Input: attached single-facing character reference, EDIT TARGET/identity reference. Preserve EXACT recognizable bald chibi head, black rectangular glasses, goatee, yellow hood-down cooking suit with zipper, dark gloves and boots, rounded anatomy, smooth antialiased dark contours, broad cel shading and top-left lighting. Same elevated orthogonal top-down camera throughout. No pixel art.
+Create exactly SIX full-body poses of this SAME character in ONE direction only, arranged in an evenly spaced 3-column by 2-row transparent source atlas, read left to right then top to bottom. Figures must have identical camera, scale, foot positions and baseline within each row; their stationary boots never step or slide. Keep all figures completely inside their cells with generous margin. No labels or grid lines. Approximately 1:2 width:height silhouette; no taller adult body.
+This must be a real quiet breathing/blinking animation sequence, not six copies. Differences must be subtle and anatomically coherent:
+0 top-left: relaxed neutral, eyes fully open, shoulders at rest.
+1 top-middle: halfway inhaling, chest/shoulders rise a tiny amount and suit folds respond, head follows slightly, eyes open.
+2 top-right: gentle inhale peak, chest a little fuller, shoulders only slightly higher, eyes open.
+3 bottom-left: same pose/height as 2, eyelids halfway lowered inside the glasses, beginning a quick blink.
+4 bottom-middle: same pose/height as 2, eyes FULLY CLOSED with eyelids clearly visible inside unchanged glasses. NO visible pupils or iris in this pose.
+5 bottom-right: exhaling back toward neutral, shoulders/chest lowering, eyes fully open again.
+Breathing is about a 1%-of-height shoulder rise, not exaggerated bouncing or whole-character resizing; hands move only naturally with shoulders, arms remain relaxed, head shape and glasses never morph. Face expression stays stern/neutral even in the blink. The transition 5 to 0 should be natural.
+Stationary legs/boots must stay planted and match shape between poses. Do not change pose orientation, body volume randomly, glasses shape, head size, outline weight or lighting. True transparent alpha background with no floor/ground shadows. No extra characters, props, words, checkerboard, backdrop, photo textures, 3D rendering or blur. High resolution source sheet suitable for four-times-density antialiased export.
+Direction for ALL SIX poses: LEFT profile, exactly matching the attached left-facing reference. Keep the one visible eye half-closed in cell 3 and fully closed in cell 4. Never turn toward the camera.
