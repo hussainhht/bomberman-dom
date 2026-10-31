@@ -1,0 +1,72 @@
+{
+  "up": {
+    "file": "up-attempt-1.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "right": {
+    "file": "right-half-a.png",
+    "grid": [
+      3,
+      1
+    ],
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "overrides": {
+      "3": {
+        "file": "right-half-b.png",
+        "cell": 0
+      },
+      "4": {
+        "file": "right-half-b.png",
+        "cell": 1
+      },
+      "5": {
+        "file": "right-half-b.png",
+        "cell": 2
+      },
+      "0": {
+        "file": "right-arm-corrected-v2.png",
+        "cell": 0,
+        "grid": [
+          3,
+          1
+        ]
+      }
+    }
+  },
+  "down": {
+    "file": "down-attempt-1.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "left": {
+    "file": "left-arm-corrected-v2.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+}

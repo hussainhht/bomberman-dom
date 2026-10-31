@@ -1,0 +1,122 @@
+{
+  "recordedDate": "2026-10-31",
+  "method": "Visual inspection of generated originals and each frame decoded from the delivered WebPs, including ordered adjacent frames and the loop seam. Not automated anatomical detection.",
+  "previousReviewRejectedByUser": true,
+  "nativePlaybackObserved": false,
+  "nearArmSequence": [
+    "back",
+    "down",
+    "forward",
+    "forward",
+    "down",
+    "back"
+  ],
+  "directions": [
+    {
+      "direction": "left",
+      "frames": [
+        {
+          "column": 0,
+          "pixelSha256": "4f403bf6a3603511a4ae1387bec0fe8a82c9e3143d420a8fe9a88ae52fb1cf7e",
+          "nearArm": "back",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 1,
+          "pixelSha256": "6e3a65dc30e80bc16d7e986bb68233d053e9255b183ba0beee618c2db15100b9",
+          "nearArm": "down",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "1c5cbcad66cb4de75bd40f9a617e54b725b5f7d00447bb9507c66fd919372c08",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "215c2bccd4e78ec779e6a2aa83ee00a3bedf2e09b80b7fb2ff9f7da93a49f10e",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "8bb4effa85fb58b82723bd84ca65813d2f99863acde11e369f8ad71602eedb71",
+          "nearArm": "down",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "b842e07dff76fa9a86fc33688b66e73e1993a83d9a33170bf89665162524cb98",
+          "nearArm": "back",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "frames": [
+        {
+          "column": 0,
+          "pixelSha256": "fb5a2c9237f8d8ab477f97a17aabf367bfad7e93a24db8bcf9a4f799a535be44",
+          "nearArm": "back",
+          "visibleHands": 1,
+          "farArmOccluded": true,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 1,
+          "pixelSha256": "843fb1fe4fab6f68e3b7c3bf239c9f521ee22c6384a8360981bfcc1734086121",
+          "nearArm": "down",
+          "visibleHands": 1,
+          "farArmOccluded": true,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "b6b42fea1bfc64f0df0bfa691f9d51bc197f1b3db31b865efbb306a2b4f1b9f8",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "a9bb6e0340c0281a039cd100b4248c085b1664d171fde9e4ec3236c5ae727dd8",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "8e3e79e466576c1e0f1badb1b13f09cc488532360dfb4d29989bee44461b2dee",
+          "nearArm": "down",
+          "visibleHands": 1,
+          "farArmOccluded": true,
+          "extraThirdArmVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "3d472c85b6bb2e301617af99f05061840efbbef7aff49593be65c1994006235a",
+          "nearArm": "back",
+          "visibleHands": 1,
+          "farArmOccluded": true,
+          "extraThirdArmVisible": false
+        }
+      ]
+    }
+  ]
+}

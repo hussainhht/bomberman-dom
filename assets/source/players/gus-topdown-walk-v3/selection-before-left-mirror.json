@@ -1,0 +1,52 @@
+{
+  "up": {
+    "file": "../gus-topdown-walk-v1/up-attempt-1.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "right": {
+    "file": "right-attempt-1.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "down": {
+    "file": "../gus-topdown-walk-v1/down-attempt-1.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "left": {
+    "file": "left-attempt-1.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "overrides": {
+      "5": {
+        "file": "left-frame-6-corrected.png",
+        "cell": 5
+      }
+    }
+  }
+}

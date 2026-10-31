@@ -1,0 +1,14 @@
+[
+  {
+    "file": "references/right-idle.png",
+    "source": "assets/source/players/gus-topdown-walk-v1/references/right-idle.png",
+    "sha256": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119",
+    "method": "Exact reference-file copy; no creative editing or resampling."
+  },
+  {
+    "file": "references/left-idle.png",
+    "source": "assets/source/players/gus-topdown-walk-v1/references/left-idle.png",
+    "sha256": "ea26bb36455a8ab49a7f0eebbdf373101e3776a1e60e82d38eb65a11760198f1",
+    "method": "Exact reference-file copy; no creative editing or resampling."
+  }
+]

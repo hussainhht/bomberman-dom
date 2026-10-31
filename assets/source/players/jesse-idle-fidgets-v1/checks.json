@@ -1,0 +1,29 @@
+{
+  "recordedDate": "2026-10-31",
+  "environment": {
+    "python": "3.13.5",
+    "pillow": "11.3.0",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+  },
+  "generatedCalls": 16,
+  "exportedCells": 112,
+  "mirroredCells": 28,
+  "decodedFramesVerified": 140,
+  "fixedCapWidthAcrossStatesAndFrames": true,
+  "exactLeftReflection": true,
+  "transparencyAndBounds": true,
+  "promptsAndToolCopiesVerified": true,
+  "walkAndPortraitPreserved": true,
+  "focusedTestsPassed": 48,
+  "typecheck": "passed",
+  "build": "passed (113 modules)",
+  "diffCheck": "passed",
+  "browser": "No browser is available; native Chrome/Firefox motion and performance unverified",
+  "commands": [
+    "python3 scripts/art/export-jesse-idle-fidgets.py --check",
+    "npm run check",
+    "node --import tsx --test tests/client/jesse-idle.test.ts tests/client/gus-animation.test.ts tests/client/player-animation.test.ts tests/client/roster-sprites.test.ts tests/client/art-review.test.ts tests/client/match-consumer.test.ts tests/client/replay.test.ts",
+    "npm run build",
+    "git diff --check"
+  ]
+}

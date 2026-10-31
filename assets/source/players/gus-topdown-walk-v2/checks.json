@@ -1,0 +1,34 @@
+{
+  "recordedDate": "2026-10-31",
+  "status": "passed",
+  "scope": "Artifact/encoding verification; native visual acceptance remains pending",
+  "reproducibleRevisions": [
+    1,
+    2
+  ],
+  "frameCount": 24,
+  "crownRegistration": "constant measured width/top per facing, center within 0.5 raster px",
+  "clearMarginsAndSmoothAlpha": true,
+  "webpFiles": 7,
+  "decodedFramesComparedToPng": 42,
+  "decodedFrameVisiblePixelsAndAlpha": "exact match to corresponding PNG composition",
+  "normalFrameDurationMs": 120,
+  "slowFrameDurationMs": 360,
+  "originalFilesAndPromptsVerified": 2,
+  "neutralReferencesVerified": 2,
+  "retainedUpDownAndMetadata": "byte-identical to v1",
+  "allV1OutputsPreserved": true,
+  "visualReview": "arm-review.json",
+  "nativeBrowserAvailable": false,
+  "pending": [
+    "native-speed motion and anatomical gait acceptance",
+    "cross-facing/idle camera and proportion matching",
+    "game/replay integration and browser performance"
+  ],
+  "commands": {
+    "python3 scripts/art/export-gus-topdown-walk.py --revision 1 --check": "passed",
+    "python3 scripts/art/export-gus-topdown-walk.py --revision 2 --check": "passed",
+    "npm run check": "passed",
+    "git diff --check": "passed"
+  }
+}

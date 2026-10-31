@@ -1,5 +1,13 @@
 # Jesse generated candidate v1
 
+> **2026-10-30 style supersession:** This is a historical pixel-art source/review
+> record. New artwork for every asset must follow the
+> [smooth generated chibi style](../../../../docs/art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+> Preserve original prompts, pixels, hashes and dated results below as
+> provenance; their pixel sampling, palette reduction and isometric briefs
+> are not current production instructions. Matching smooth exports and
+> browser/performance review remain separate work.
+
 Created 2026-10-17 with the built-in `image_gen.imagegen` tool, requested real
 transparent alpha. Model/version and seed were not exposed. These are generated
 character sources, not downloaded/licensed third-party sprite files. No external

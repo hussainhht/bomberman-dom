@@ -1,0 +1,51 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "recordedDate": "2026-10-31",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "direction": "right",
+      "file": "right.png",
+      "prompt": "prompts/right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-c5343bd6-4578-4894-bae7-a9383703ca10.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v2/references/right-idle.png"
+      ],
+      "sourceSha256": "45bd21f1254177a55550c6d69aa90310ed601bd8e328df9eff50ef888b0dd898",
+      "promptSha256": "8e7f5154a25d3c49e82bd992c9a6abeea263a1e23a6a4f40b092c42c7fb79ac3",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v2/references/right-idle.png": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+      }
+    },
+    {
+      "direction": "left",
+      "file": "left.png",
+      "prompt": "prompts/left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-c9271136-5403-4831-9ce6-f43a9f7e6550.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v2/references/left-idle.png"
+      ],
+      "sourceSha256": "6ae7d0ecf803443294d585a9035d3f5c15a4478652e0b6b59e2a7ef5ddcb9049",
+      "promptSha256": "27edae9e99fd19f8cd25a919d10697a84f55d4b097b69c39edc50faf6ef6c125",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v2/references/left-idle.png": "ea26bb36455a8ab49a7f0eebbdf373101e3776a1e60e82d38eb65a11760198f1"
+      }
+    }
+  ],
+  "inherited": [
+    {
+      "direction": "up",
+      "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+      "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+      "originalProvenance": "assets/source/players/gus-topdown-walk-v1/provenance.json"
+    },
+    {
+      "direction": "down",
+      "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+      "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+      "originalProvenance": "assets/source/players/gus-topdown-walk-v1/provenance.json"
+    }
+  ]
+}

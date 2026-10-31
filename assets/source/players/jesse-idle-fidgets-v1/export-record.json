@@ -1,0 +1,3138 @@
+{
+  "recordedDate": "2026-10-31",
+  "directions": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "crownBandRaster": 64,
+  "states": {
+    "base": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-up.png",
+            "sourceSha256": "f014f55daa6947abd832b0d7124cbfedbc2a0e7d79538cdc77a0abf5411198ad",
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "sourceBounds": [
+              246,
+              16,
+              470,
+              481
+            ],
+            "initialScale": 0.3956989247311828,
+            "uniformCrownScale": 0.9605263157894737,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              141,
+              219
+            ],
+            "pixelSha256": "2d9795511311162f36920137c0cddda5106a03a200a3e7ef5123820a861a4608"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-up.png",
+            "sourceSha256": "f014f55daa6947abd832b0d7124cbfedbc2a0e7d79538cdc77a0abf5411198ad",
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "sourceBounds": [
+              152,
+              17,
+              376,
+              484
+            ],
+            "initialScale": 0.39400428265524623,
+            "uniformCrownScale": 0.9733333333333334,
+            "translation": [
+              2,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              39,
+              141,
+              221
+            ],
+            "pixelSha256": "edc4901f59b9f2b1cb9414f511c7407b6ab205332c58677131abb5430e8feff2"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-up.png",
+            "sourceSha256": "f014f55daa6947abd832b0d7124cbfedbc2a0e7d79538cdc77a0abf5411198ad",
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              42,
+              16,
+              265,
+              482
+            ],
+            "initialScale": 0.3948497854077253,
+            "uniformCrownScale": 0.9733333333333334,
+            "translation": [
+              2,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              39,
+              141,
+              221
+            ],
+            "pixelSha256": "6d1a51a1e99837c75594db09c3989b4b5e670f58d25002e0d7807d54841a1aaa"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-up.png",
+            "sourceSha256": "f014f55daa6947abd832b0d7124cbfedbc2a0e7d79538cdc77a0abf5411198ad",
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "sourceBounds": [
+              246,
+              17,
+              471,
+              479
+            ],
+            "initialScale": 0.39826839826839827,
+            "uniformCrownScale": 0.9557236842105263,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              37,
+              141,
+              218
+            ],
+            "pixelSha256": "e41039609b6f6fd0f7dbbc99be48a3379ee8adbc0c64e708a67f2c7d5a1f6d46"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-up.png",
+            "sourceSha256": "f014f55daa6947abd832b0d7124cbfedbc2a0e7d79538cdc77a0abf5411198ad",
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "sourceBounds": [
+              145,
+              13,
+              373,
+              479
+            ],
+            "initialScale": 0.3948497854077253,
+            "uniformCrownScale": 0.948051948051948,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              38,
+              140,
+              216
+            ],
+            "pixelSha256": "7e04b7d27f42353c39e17b31456887a1e4826bb8107c6d9f117494c2089ffa02"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-up.png",
+            "sourceSha256": "f014f55daa6947abd832b0d7124cbfedbc2a0e7d79538cdc77a0abf5411198ad",
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              38,
+              12,
+              265,
+              479
+            ],
+            "initialScale": 0.39400428265524623,
+            "uniformCrownScale": 0.9704133333333333,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              142,
+              218
+            ],
+            "pixelSha256": "80bf71d7c7e93c7ab0ef03734ceea57f5ce36699005a1a92acde7216f1de5b39"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-right.png",
+            "sourceSha256": "1c8b9f5748e276d071e1562148aef2e7efe83ba6abcea42486f22553fffe5c46",
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "sourceBounds": [
+              200,
+              15,
+              446,
+              504
+            ],
+            "initialScale": 0.37627811860940696,
+            "uniformCrownScale": 0.963855421686747,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              52,
+              37,
+              146,
+              219
+            ],
+            "pixelSha256": "c64430a34faffce08f607646b212911dc16a425eb93b01bed3fe0caa6a51fc69"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-right.png",
+            "sourceSha256": "1c8b9f5748e276d071e1562148aef2e7efe83ba6abcea42486f22553fffe5c46",
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "sourceBounds": [
+              156,
+              15,
+              402,
+              504
+            ],
+            "initialScale": 0.37627811860940696,
+            "uniformCrownScale": 0.9561904761904761,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              53,
+              37,
+              144,
+              218
+            ],
+            "pixelSha256": "ecc62e236b7399f28c8123adc9ecf1e502827f0fea486af7d48bf0dc2312cab2"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-right.png",
+            "sourceSha256": "1c8b9f5748e276d071e1562148aef2e7efe83ba6abcea42486f22553fffe5c46",
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              94,
+              15,
+              339,
+              504
+            ],
+            "initialScale": 0.37627811860940696,
+            "uniformCrownScale": 0.975609756097561,
+            "translation": [
+              5,
+              0
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              146,
+              221
+            ],
+            "pixelSha256": "e3cd9e3e89e0007e2f569f48620a76cd0d57eff1745c937f1b08d74fb7a6ea2d"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-right.png",
+            "sourceSha256": "1c8b9f5748e276d071e1562148aef2e7efe83ba6abcea42486f22553fffe5c46",
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "sourceBounds": [
+              213,
+              7,
+              465,
+              497
+            ],
+            "initialScale": 0.37551020408163266,
+            "uniformCrownScale": 0.9504761904761905,
+            "translation": [
+              8,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              39,
+              146,
+              217
+            ],
+            "pixelSha256": "7a813044408d7a636b623ad5453c005cceae6337fb5b761f91cb189e5a19f8af"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-right.png",
+            "sourceSha256": "1c8b9f5748e276d071e1562148aef2e7efe83ba6abcea42486f22553fffe5c46",
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "sourceBounds": [
+              159,
+              6,
+              411,
+              497
+            ],
+            "initialScale": 0.37474541751527496,
+            "uniformCrownScale": 0.9523809523809523,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              146,
+              217
+            ],
+            "pixelSha256": "0935e1d8c61a610b1761e0a157877fdd3b5f4ec65c6e445034a342daf4876a87"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-right.png",
+            "sourceSha256": "1c8b9f5748e276d071e1562148aef2e7efe83ba6abcea42486f22553fffe5c46",
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              97,
+              6,
+              347,
+              497
+            ],
+            "initialScale": 0.37474541751527496,
+            "uniformCrownScale": 0.9523809523809523,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              146,
+              217
+            ],
+            "pixelSha256": "8de70519f0a800620808a9b867437c35298747b3c48d8720d0a49d463aa65fde"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-down.png",
+            "sourceSha256": "4934d4d75e2d10735f198d1685eeb63dfe5ae6e140a4d46627af3f76788b0d4c",
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "sourceBounds": [
+              190,
+              10,
+              446,
+              496
+            ],
+            "initialScale": 0.3786008230452675,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              3,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              46,
+              37,
+              144,
+              219
+            ],
+            "pixelSha256": "a75a234ff2d7a8e6857ffbfaf201ab70439c470e426b10390b1177fb75e9a0e7"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-down.png",
+            "sourceSha256": "4934d4d75e2d10735f198d1685eeb63dfe5ae6e140a4d46627af3f76788b0d4c",
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "sourceBounds": [
+              125,
+              10,
+              381,
+              497
+            ],
+            "initialScale": 0.37782340862423,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              37,
+              144,
+              215
+            ],
+            "pixelSha256": "04b805418ad923d9c0761cb15fe2689634990e8e1db9635d9293d7c593d43b34"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-down.png",
+            "sourceSha256": "4934d4d75e2d10735f198d1685eeb63dfe5ae6e140a4d46627af3f76788b0d4c",
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              65,
+              9,
+              319,
+              500
+            ],
+            "initialScale": 0.37474541751527496,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              37,
+              144,
+              219
+            ],
+            "pixelSha256": "573b3f8606ae5baffae45c79e146d6ff336ec0fa8cadfac9564c34289319bbb3"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-down.png",
+            "sourceSha256": "4934d4d75e2d10735f198d1685eeb63dfe5ae6e140a4d46627af3f76788b0d4c",
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "sourceBounds": [
+              192,
+              6,
+              450,
+              492
+            ],
+            "initialScale": 0.3786008230452675,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              4,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              46,
+              37,
+              143,
+              215
+            ],
+            "pixelSha256": "1f506cf55768214b951fd36cfe04668aaa516a2dfe386d0fafb08e517626bc38"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-down.png",
+            "sourceSha256": "4934d4d75e2d10735f198d1685eeb63dfe5ae6e140a4d46627af3f76788b0d4c",
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "sourceBounds": [
+              128,
+              6,
+              381,
+              487
+            ],
+            "initialScale": 0.38253638253638256,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              37,
+              144,
+              215
+            ],
+            "pixelSha256": "e01979b948fbc17931ba7499b2a088e0131f803fb2c11e91ad1e3758a8262c4f"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/base-down.png",
+            "sourceSha256": "4934d4d75e2d10735f198d1685eeb63dfe5ae6e140a4d46627af3f76788b0d4c",
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              63,
+              2,
+              320,
+              493
+            ],
+            "initialScale": 0.37474541751527496,
+            "uniformCrownScale": 0.9563488372093023,
+            "translation": [
+              5,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              143,
+              218
+            ],
+            "pixelSha256": "23066124218541e35a42cf2047fa0c7327c050fded3a37393f4c016ac153b1f9"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "mirroredFrom": "right",
+            "column": 0,
+            "pixelSha256": "c4c4a21820098ca0e436710de23f2707978f4a579eebd04ca351e4c1c520658b"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 1,
+            "pixelSha256": "87876c6a0d7fc1f8f9be37a11e314ff91c3de9eda74a4be96973cc8b4ec72aad"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 2,
+            "pixelSha256": "9f1af496aaff48c39242ddc8a896c7a1c34bd2173c87f9f57e09be09bccf11e4"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 3,
+            "pixelSha256": "f4199bc0abb38432432983ed7eeb2b7b1370d375e692079f38a90473d1414421"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 4,
+            "pixelSha256": "28c117a485db56ee527fb5a604a5e330f6321b6ed320fce86f6c90161f3f9f16"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 5,
+            "pixelSha256": "5c43b8dc840fec668dcfa62898b4019f7c5d465748a368c96e11ae00618ee2fe"
+          }
+        ]
+      }
+    ],
+    "beanie": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "sourceBounds": [
+              103,
+              31,
+              319,
+              474
+            ],
+            "initialScale": 0.4153498871331828,
+            "uniformCrownScale": 0.961486842105263,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              142,
+              219
+            ],
+            "pixelSha256": "add28cefc85dcfb6b45022ce1de7234a8efd17fa7ca76cc47a767b86fdc15b0f"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "sourceBounds": [
+              67,
+              31,
+              298,
+              474
+            ],
+            "initialScale": 0.4153498871331828,
+            "uniformCrownScale": 0.961486842105263,
+            "translation": [
+              0,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              44,
+              37,
+              141,
+              219
+            ],
+            "pixelSha256": "ab6b092f0b894afe1ae5d6fd8c140c079ac8edf8258e890bcb2cfd1c64059abf"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "sourceBounds": [
+              55,
+              31,
+              300,
+              474
+            ],
+            "initialScale": 0.4153498871331828,
+            "uniformCrownScale": 0.9508961038961038,
+            "translation": [
+              0,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              41,
+              39,
+              142,
+              217
+            ],
+            "pixelSha256": "c0bacb0d27623d2c40b5daa0fda634f3493deb90e307e70caf4e5b9b0e51fdca"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              1152,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              52,
+              31,
+              289,
+              474
+            ],
+            "initialScale": 0.4153498871331828,
+            "uniformCrownScale": 0.961486842105263,
+            "translation": [
+              0,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              43,
+              37,
+              142,
+              219
+            ],
+            "pixelSha256": "0b909817312ee9266f0c6bdd35b30ffa1f523e518cb0256cb741f2f25aefc30c"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "sourceBounds": [
+              81,
+              20,
+              322,
+              460
+            ],
+            "initialScale": 0.41818181818181815,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              2,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              42,
+              37,
+              141,
+              213
+            ],
+            "pixelSha256": "d0ffeddefd06e24a0be2eef8f59703793bb8fa2881e9f7bbe003545abfb9e574"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "sourceBounds": [
+              60,
+              19,
+              304,
+              462
+            ],
+            "initialScale": 0.4153498871331828,
+            "uniformCrownScale": 0.948051948051948,
+            "translation": [
+              2,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              42,
+              38,
+              143,
+              216
+            ],
+            "pixelSha256": "800fb6a7379989344b46f051bc874136c5fcc0d812535ad9c1b22fc006ae82da"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "sourceBounds": [
+              80,
+              20,
+              306,
+              462
+            ],
+            "initialScale": 0.416289592760181,
+            "uniformCrownScale": 0.948051948051948,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              50,
+              39,
+              144,
+              217
+            ],
+            "pixelSha256": "dad394abab8729d43fa1736f707847c9fb174337f5d36a449cfd0c31018704eb"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-up.png",
+            "sourceSha256": "e16a26eac5f26c7f1586a4f1c81d31d3ecc12072fb34ede08029c84d797dce10",
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              69,
+              19,
+              288,
+              461
+            ],
+            "initialScale": 0.416289592760181,
+            "uniformCrownScale": 0.948051948051948,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              39,
+              142,
+              217
+            ],
+            "pixelSha256": "1c64f309c3af27d51aeb6180730b46fe6d9d8237abdf40a5d351ccd8ae0fabb8"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "sourceBounds": [
+              92,
+              32,
+              323,
+              496
+            ],
+            "initialScale": 0.39655172413793105,
+            "uniformCrownScale": 0.9707317073170731,
+            "translation": [
+              5,
+              0
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              38,
+              145,
+              220
+            ],
+            "pixelSha256": "747cb4d9fc2e85df148bf4253a4ad963678ce2f3ce1c977eba1618cde3b2c0fa"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "sourceBounds": [
+              71,
+              32,
+              343,
+              496
+            ],
+            "initialScale": 0.39655172413793105,
+            "uniformCrownScale": 0.96,
+            "translation": [
+              13,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              159,
+              219
+            ],
+            "pixelSha256": "ea14236bca89f179dd203dc8532f38f231e74b92140674db0e7eb7667c4031f8"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "sourceBounds": [
+              60,
+              32,
+              331,
+              496
+            ],
+            "initialScale": 0.39655172413793105,
+            "uniformCrownScale": 0.9504761904761905,
+            "translation": [
+              14,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              39,
+              158,
+              217
+            ],
+            "pixelSha256": "421b2f1cf352528286fadc6a7c9f8f19903320be1d28d5faa837c2606f08a5e2"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              1152,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              57,
+              32,
+              294,
+              496
+            ],
+            "initialScale": 0.39655172413793105,
+            "uniformCrownScale": 0.975609756097561,
+            "translation": [
+              3,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              38,
+              145,
+              222
+            ],
+            "pixelSha256": "2087dbd4ca6e27333bac59522cc02de88e47aa52f0dc3c354708ee1ed3043db1"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "sourceBounds": [
+              91,
+              10,
+              327,
+              480
+            ],
+            "initialScale": 0.39148936170212767,
+            "uniformCrownScale": 0.9707317073170731,
+            "translation": [
+              5,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              39,
+              145,
+              221
+            ],
+            "pixelSha256": "1800295c4a98b89dfe3fc3df674e4a97dbcf07b47aa92f53537ca3aa22572bea"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "sourceBounds": [
+              75,
+              10,
+              312,
+              481
+            ],
+            "initialScale": 0.39065817409766457,
+            "uniformCrownScale": 0.9523809523809523,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              145,
+              217
+            ],
+            "pixelSha256": "5c892680ad7f90acb974585fcbb48a76213c87003c7d475fcb447f94071063fb"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "sourceBounds": [
+              63,
+              10,
+              301,
+              481
+            ],
+            "initialScale": 0.39065817409766457,
+            "uniformCrownScale": 0.963855421686747,
+            "translation": [
+              6,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "8279c6d0e2a94621743ece949fd76c76c1420689485e31a2dd2efa46d9a48919"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-right.png",
+            "sourceSha256": "5708e983f1fa20cfc43630b5bcc569d9e6634a4599ad3d50e6fc73ebf0bd1a81",
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              64,
+              10,
+              297,
+              480
+            ],
+            "initialScale": 0.39148936170212767,
+            "uniformCrownScale": 0.9765853658536584,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              52,
+              38,
+              143,
+              222
+            ],
+            "pixelSha256": "a8b8355669631ee975f22420fe80132d6346bbdd6717b1d710d270c039a2dc19"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "sourceBounds": [
+              93,
+              21,
+              343,
+              490
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCrownScale": 0.9534883720930233,
+            "translation": [
+              5,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              146,
+              217
+            ],
+            "pixelSha256": "3cce27e1545f699e5757692b6eb494d3cdb55d3adc0d1ac23ac1d6cce80c2504"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "sourceBounds": [
+              60,
+              19,
+              329,
+              490
+            ],
+            "initialScale": 0.39065817409766457,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              3,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              37,
+              145,
+              215
+            ],
+            "pixelSha256": "ae614cbc07fbefb6b73b1f2d6b8617d0cd80f92d7b40355bf489f4edeb85c466"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "sourceBounds": [
+              41,
+              22,
+              310,
+              491
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCrownScale": 0.9318181818181818,
+            "translation": [
+              4,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              37,
+              145,
+              214
+            ],
+            "pixelSha256": "5c18cbebfd1e6535a50099f022459a7b21a97d7063340c3fff72fd911dc0d03b"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              1152,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              13,
+              23,
+              289,
+              492
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCrownScale": 0.9534883720930233,
+            "translation": [
+              0,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              37,
+              143,
+              217
+            ],
+            "pixelSha256": "1c105f989bcffe46546adb352212ad83e55805ebdbfebb29d8f699dd2c4161c6"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "sourceBounds": [
+              91,
+              13,
+              346,
+              483
+            ],
+            "initialScale": 0.39148936170212767,
+            "uniformCrownScale": 0.9290227272727272,
+            "translation": [
+              7,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              145,
+              213
+            ],
+            "pixelSha256": "e90e4564509c9a470450750869e06ec3adf0912dd5ace45b0125a2e418b4e011"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "sourceBounds": [
+              64,
+              11,
+              328,
+              484
+            ],
+            "initialScale": 0.3890063424947146,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              4,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              43,
+              37,
+              145,
+              215
+            ],
+            "pixelSha256": "6184584d30c3110b694d26b2f32b14473440f864e47a10d1adf2bbc32762d4fd"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "sourceBounds": [
+              46,
+              13,
+              313,
+              484
+            ],
+            "initialScale": 0.39065817409766457,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              3,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              37,
+              145,
+              215
+            ],
+            "pixelSha256": "a975d7523e3d2bc164c9147300ad1d8f67479e03361ef1a4ed2f69310e4f6c19"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/beanie-down.png",
+            "sourceSha256": "c7a7ff92e64d71796051100bd1bb8944763e56b2dd4538b983ebb1d51eb723fe",
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              39,
+              9,
+              294,
+              484
+            ],
+            "initialScale": 0.3873684210526316,
+            "uniformCrownScale": 0.9318181818181818,
+            "translation": [
+              7,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              37,
+              145,
+              213
+            ],
+            "pixelSha256": "93478bd528d3f4b758f1c45cf5fd60a2491bfdd34c9294578cb18e121d6d9f4d"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "mirroredFrom": "right",
+            "column": 0,
+            "pixelSha256": "9fb34d7c9a8f7ab198d033827acceca90fff503714dfd1eea30948cd7aaf214e"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 1,
+            "pixelSha256": "76797a8d801cf38a029a2f9440ba25efda84ad5123de931007bed3014ecc2c0e"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 2,
+            "pixelSha256": "e550f2041c8cfbfe65db4338c8c218818c0ac0d657f0ea8dacdfb7adf800181a"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 3,
+            "pixelSha256": "38dcfd9a1a5787aafb3d761c3396d3cf155f49f61d36c6485fb353e40df6bcc2"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 4,
+            "pixelSha256": "997d013578e748f0b52abc7f6f46584876c1b0c5a62728af7d3f56dddc1ac826"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 5,
+            "pixelSha256": "d3d6125318975c42bf48059af9fb05c8d04048faf03cc71f9905654b6575bd7c"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 6,
+            "pixelSha256": "5792957a671e79227ecd94ddeeba2f823029076e8eb4f157bd153352d6aa8bb8"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 7,
+            "pixelSha256": "925a34f304acfeabf7693327459a60b171083e7995d773f1c3c2d51f3dfaa291"
+          }
+        ]
+      }
+    ],
+    "yo": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-up.png",
+            "sourceSha256": "8a3af3d958bdb65cbfcf79971da2b668f6c6c562c91437a4c0014cdd479d4f19",
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "sourceBounds": [
+              139,
+              23,
+              373,
+              489
+            ],
+            "initialScale": 0.3948497854077253,
+            "uniformCrownScale": 0.9349615384615385,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              141,
+              214
+            ],
+            "pixelSha256": "83a2fa85cef9a6e65c40904c4e10307ef9e6866d089b293783262fee0b3fcd6c"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-up.png",
+            "sourceSha256": "8a3af3d958bdb65cbfcf79971da2b668f6c6c562c91437a4c0014cdd479d4f19",
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "sourceBounds": [
+              139,
+              23,
+              393,
+              489
+            ],
+            "initialScale": 0.3948497854077253,
+            "uniformCrownScale": 0.9240506329113924,
+            "translation": [
+              12,
+              3
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              52,
+              40,
+              149,
+              213
+            ],
+            "pixelSha256": "388c959ce4a393be3f600ea7589c9e8059264270e1d83aa3c681a25b35ad21da"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-up.png",
+            "sourceSha256": "8a3af3d958bdb65cbfcf79971da2b668f6c6c562c91437a4c0014cdd479d4f19",
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              139,
+              22,
+              424,
+              489
+            ],
+            "initialScale": 0.39400428265524623,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              16,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              161,
+              213
+            ],
+            "pixelSha256": "7406bab4a92b40e71314d0364890e42f4d2f59657025571996a4f147a9c9e66f"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-up.png",
+            "sourceSha256": "8a3af3d958bdb65cbfcf79971da2b668f6c6c562c91437a4c0014cdd479d4f19",
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "sourceBounds": [
+              139,
+              23,
+              452,
+              490
+            ],
+            "initialScale": 0.39400428265524623,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              22,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              172,
+              212
+            ],
+            "pixelSha256": "fb0ff379b572182fecfe2005f220c5381b29f21b1c970b4dec1f58658b4f9ba2"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-up.png",
+            "sourceSha256": "8a3af3d958bdb65cbfcf79971da2b668f6c6c562c91437a4c0014cdd479d4f19",
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "sourceBounds": [
+              139,
+              23,
+              373,
+              490
+            ],
+            "initialScale": 0.39400428265524623,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              37,
+              142,
+              212
+            ],
+            "pixelSha256": "d5baef2b341c6e3a94bd7f275c6f4606fa76e91dbebb591bd6b6f6aa41c5f24e"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-up.png",
+            "sourceSha256": "8a3af3d958bdb65cbfcf79971da2b668f6c6c562c91437a4c0014cdd479d4f19",
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              139,
+              24,
+              373,
+              490
+            ],
+            "initialScale": 0.3948497854077253,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              37,
+              141,
+              212
+            ],
+            "pixelSha256": "ae9783a60b2717e2e8bbb0fc0fd286a0640454d5dda90e71c4d1815ba36f5c8b"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-right.png",
+            "sourceSha256": "99ca420b46bc33215367ecc95c9a5048d09070270c26f53e3b1357f99408f755",
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "sourceBounds": [
+              208,
+              13,
+              461,
+              507
+            ],
+            "initialScale": 0.3724696356275304,
+            "uniformCrownScale": 0.9523809523809523,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              146,
+              217
+            ],
+            "pixelSha256": "1840bd7f30fe87815053b2d4c04c46d4f8f6546a0bbfaf0cd03ec692104b1dbf"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-right.png",
+            "sourceSha256": "99ca420b46bc33215367ecc95c9a5048d09070270c26f53e3b1357f99408f755",
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "sourceBounds": [
+              146,
+              14,
+              397,
+              507
+            ],
+            "initialScale": 0.37322515212981744,
+            "uniformCrownScale": 0.9523809523809523,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              146,
+              217
+            ],
+            "pixelSha256": "0fc7e22afffef54efc97b4407cf5d44493f41824cdd59ada11473abf6df28f63"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-right.png",
+            "sourceSha256": "99ca420b46bc33215367ecc95c9a5048d09070270c26f53e3b1357f99408f755",
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              87,
+              13,
+              364,
+              507
+            ],
+            "initialScale": 0.3724696356275304,
+            "uniformCrownScale": 0.9523809523809523,
+            "translation": [
+              12,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              53,
+              37,
+              153,
+              217
+            ],
+            "pixelSha256": "cacd0a98baf11cbe3ac65ea4b62235640a9b4fdba7b55a2b3e41e4c913d0dc38"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-right.png",
+            "sourceSha256": "99ca420b46bc33215367ecc95c9a5048d09070270c26f53e3b1357f99408f755",
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "sourceBounds": [
+              208,
+              4,
+              460,
+              504
+            ],
+            "initialScale": 0.368,
+            "uniformCrownScale": 0.963855421686747,
+            "translation": [
+              7,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              52,
+              37,
+              146,
+              219
+            ],
+            "pixelSha256": "e38a29d49cd821911416514e010bb360751eddf054b631837406f3279226ca8c"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-right.png",
+            "sourceSha256": "99ca420b46bc33215367ecc95c9a5048d09070270c26f53e3b1357f99408f755",
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "sourceBounds": [
+              143,
+              4,
+              397,
+              504
+            ],
+            "initialScale": 0.368,
+            "uniformCrownScale": 0.971566265060241,
+            "translation": [
+              6,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              39,
+              147,
+              221
+            ],
+            "pixelSha256": "d5fbeae3181814e4cf4400a85ed026d341a4ec8059f8ed1ed631093777ffd564"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-right.png",
+            "sourceSha256": "99ca420b46bc33215367ecc95c9a5048d09070270c26f53e3b1357f99408f755",
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              87,
+              4,
+              338,
+              504
+            ],
+            "initialScale": 0.368,
+            "uniformCrownScale": 0.963855421686747,
+            "translation": [
+              6,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              52,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "41a03553e771ac54485d6f98a99898e800a7f252819ad335b6ba411562eb8f39"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-down.png",
+            "sourceSha256": "3a9a6fb68a67c96774ffb135f455474c79d3e1952a59a9b793d13b15235e7b5a",
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "sourceBounds": [
+              176,
+              18,
+              427,
+              494
+            ],
+            "initialScale": 0.3865546218487395,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "8c32ce3c259e0fab818faf30b75fe0853dcc86d37271f45ae8a4c8b696472451"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-down.png",
+            "sourceSha256": "3a9a6fb68a67c96774ffb135f455474c79d3e1952a59a9b793d13b15235e7b5a",
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "sourceBounds": [
+              118,
+              18,
+              378,
+              493
+            ],
+            "initialScale": 0.3873684210526316,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              2,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              43,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "c347dd0981f4c4807ad230518e94509258b44fe8bf43656670151e052385eb82"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-down.png",
+            "sourceSha256": "3a9a6fb68a67c96774ffb135f455474c79d3e1952a59a9b793d13b15235e7b5a",
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              88,
+              18,
+              339,
+              493
+            ],
+            "initialScale": 0.3873684210526316,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "dca76ff254540f23c2eddedf194b075e312ee653f32ba834f59196375ddd837f"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-down.png",
+            "sourceSha256": "3a9a6fb68a67c96774ffb135f455474c79d3e1952a59a9b793d13b15235e7b5a",
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "sourceBounds": [
+              129,
+              9,
+              433,
+              483
+            ],
+            "initialScale": 0.3881856540084388,
+            "uniformCrownScale": 0.9453563218390804,
+            "translation": [
+              -4,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              29,
+              37,
+              145,
+              216
+            ],
+            "pixelSha256": "77a3b0f0fc4224896beb60a4d7b17799780041f2b220138a825e9ce397713292"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-down.png",
+            "sourceSha256": "3a9a6fb68a67c96774ffb135f455474c79d3e1952a59a9b793d13b15235e7b5a",
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "sourceBounds": [
+              129,
+              9,
+              384,
+              483
+            ],
+            "initialScale": 0.3881856540084388,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              145,
+              215
+            ],
+            "pixelSha256": "9a884e92cb14feb050f68b6ff20aa1bbeb0cec6652babdd22d31cd0af9f50535"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/yo-down.png",
+            "sourceSha256": "3a9a6fb68a67c96774ffb135f455474c79d3e1952a59a9b793d13b15235e7b5a",
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              81,
+              8,
+              335,
+              483
+            ],
+            "initialScale": 0.3873684210526316,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              146,
+              219
+            ],
+            "pixelSha256": "b85f682cff63603ca07125e6ae5caf9be4b1bac7b43a0cbd770e87d0ec566e87"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "mirroredFrom": "right",
+            "column": 0,
+            "pixelSha256": "64d2b6c699ba90051389bfc68ebbd021ca3212c33f5822b0dee12cb1c6aedfa1"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 1,
+            "pixelSha256": "a3fa7774a352ee48c6b06f74c5d75e946d51b2a4228a188afea0b75ed220adc2"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 2,
+            "pixelSha256": "df115a33530281ad770c579bad4a86d06ca97125c67c5adc1ae4bf8a0616e388"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 3,
+            "pixelSha256": "bb0544e580d0ebeec032318d0794f764643bcd2c5c2a5d1cbb2aa3fce65d12d1"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 4,
+            "pixelSha256": "975dddf682834391a7c64a48c6b6fd05fe9ab8c0b2e304133b195e92acaac14d"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 5,
+            "pixelSha256": "f6eb861ea48b7d0186af73966640986c23a3aee7df2fbcbb216a8babed0e4898"
+          }
+        ]
+      }
+    ],
+    "phone": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-repaired.png",
+            "sourceSha256": "bb13a7aa6fe306f32c12bbcb2c3fa9e7107fcb9bd9696fcaee5edfdd8af27abb",
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "sourceBounds": [
+              65,
+              15,
+              300,
+              491
+            ],
+            "initialScale": 0.3865546218487395,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              37,
+              141,
+              213
+            ],
+            "pixelSha256": "808c3c469f110feff601a66e7076b49d1e9d13403d973701d97bd8c837b90d52"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-details.png",
+            "sourceSha256": "92f31da2834655c75bd295c3fc57554338296f2be8580ae05cacaf6f3864ce8e",
+            "sourceRegion": [
+              0,
+              0,
+              887,
+              887
+            ],
+            "sourceBounds": [
+              282,
+              28,
+              754,
+              847
+            ],
+            "initialScale": 0.22466422466422467,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              14,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              52,
+              37,
+              156,
+              213
+            ],
+            "pixelSha256": "889c64b3c65f5f9398e28d4bb48193089a3f4e42a679050c3113674f36cef5d3"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-repaired.png",
+            "sourceSha256": "bb13a7aa6fe306f32c12bbcb2c3fa9e7107fcb9bd9696fcaee5edfdd8af27abb",
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "sourceBounds": [
+              72,
+              15,
+              346,
+              491
+            ],
+            "initialScale": 0.3865546218487395,
+            "uniformCrownScale": 0.9240506329113924,
+            "translation": [
+              14,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              39,
+              154,
+              212
+            ],
+            "pixelSha256": "dcdc16543156fdf5dc4e599007824a3896c5d093fe84027a65262319b410939a"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-details.png",
+            "sourceSha256": "92f31da2834655c75bd295c3fc57554338296f2be8580ae05cacaf6f3864ce8e",
+            "sourceRegion": [
+              887,
+              0,
+              1774,
+              887
+            ],
+            "sourceBounds": [
+              199,
+              29,
+              671,
+              848
+            ],
+            "initialScale": 0.22466422466422467,
+            "uniformCrownScale": 0.9358974358974359,
+            "translation": [
+              14,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              52,
+              37,
+              156,
+              213
+            ],
+            "pixelSha256": "470fac0defa5c591c207fdbc98220b1d5024c13aca4bea58d899cf5e8e160b56"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-repaired.png",
+            "sourceSha256": "bb13a7aa6fe306f32c12bbcb2c3fa9e7107fcb9bd9696fcaee5edfdd8af27abb",
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "sourceBounds": [
+              58,
+              8,
+              329,
+              488
+            ],
+            "initialScale": 0.38333333333333336,
+            "uniformCrownScale": 0.9125,
+            "translation": [
+              14,
+              3
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              52,
+              37,
+              151,
+              210
+            ],
+            "pixelSha256": "7ad77dd9892484a95b64ce05f4c08e6ec6190fb137de57c666acb97a45c66ab0"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-repaired.png",
+            "sourceSha256": "bb13a7aa6fe306f32c12bbcb2c3fa9e7107fcb9bd9696fcaee5edfdd8af27abb",
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "sourceBounds": [
+              71,
+              8,
+              340,
+              488
+            ],
+            "initialScale": 0.38333333333333336,
+            "uniformCrownScale": 0.9240506329113924,
+            "translation": [
+              12,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              50,
+              39,
+              150,
+              212
+            ],
+            "pixelSha256": "e7bc232368889331a757ecd1c1ebfd02c861d73ffc153249f33e464f153e83f3"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-repaired.png",
+            "sourceSha256": "bb13a7aa6fe306f32c12bbcb2c3fa9e7107fcb9bd9696fcaee5edfdd8af27abb",
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "sourceBounds": [
+              73,
+              8,
+              347,
+              488
+            ],
+            "initialScale": 0.38333333333333336,
+            "uniformCrownScale": 0.9125,
+            "translation": [
+              14,
+              3
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              151,
+              210
+            ],
+            "pixelSha256": "0dcfa8933fca59ec934eae6ffb371794e91eb3a9de2c1ae1d7f442095fb2236a"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-up-repaired.png",
+            "sourceSha256": "bb13a7aa6fe306f32c12bbcb2c3fa9e7107fcb9bd9696fcaee5edfdd8af27abb",
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              79,
+              8,
+              323,
+              488
+            ],
+            "initialScale": 0.38333333333333336,
+            "uniformCrownScale": 0.9012345679012346,
+            "translation": [
+              10,
+              3
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              52,
+              37,
+              141,
+              208
+            ],
+            "pixelSha256": "8952586b2d0683579a1fdc76d23e2ed0305ae656f33f55c6b44a689c5f60dc66"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "sourceBounds": [
+              70,
+              18,
+              312,
+              504
+            ],
+            "initialScale": 0.3786008230452675,
+            "uniformCrownScale": 0.963855421686747,
+            "translation": [
+              6,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              52,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "1667017942bad0e0521357f88d6f4e03961c1b59de9f85aeeabbc85c996d4dab"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "sourceBounds": [
+              58,
+              18,
+              311,
+              503
+            ],
+            "initialScale": 0.37938144329896906,
+            "uniformCrownScale": 0.963855421686747,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              37,
+              145,
+              220
+            ],
+            "pixelSha256": "5e21daab194d6dedf7a1e61d27563387e52c0eeea657adc6fb5e83aad38ef573"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "sourceBounds": [
+              71,
+              17,
+              337,
+              503
+            ],
+            "initialScale": 0.3786008230452675,
+            "uniformCrownScale": 0.9504761904761905,
+            "translation": [
+              11,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              39,
+              152,
+              217
+            ],
+            "pixelSha256": "37d41eaf982c45276cf2b9e77d5ff03492f140444fbe22b7d327a35bf485a430"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              1152,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              72,
+              21,
+              329,
+              503
+            ],
+            "initialScale": 0.3817427385892116,
+            "uniformCrownScale": 0.9876543209876543,
+            "translation": [
+              6,
+              0
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              50,
+              37,
+              152,
+              224
+            ],
+            "pixelSha256": "25b63d5ae4c13c8ce40844dd21deb4f44729a7292ad3320eebe173adc0946e36"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "sourceBounds": [
+              62,
+              14,
+              305,
+              496
+            ],
+            "initialScale": 0.3817427385892116,
+            "uniformCrownScale": 0.935813953488372,
+            "translation": [
+              8,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              53,
+              37,
+              144,
+              212
+            ],
+            "pixelSha256": "4861c2a03ee4db386953c4e0a6d0c37eed0df2a14ff816e1061a1b6dd9c3ca03"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "sourceBounds": [
+              69,
+              15,
+              318,
+              495
+            ],
+            "initialScale": 0.38333333333333336,
+            "uniformCrownScale": 0.9411764705882353,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              49,
+              37,
+              143,
+              215
+            ],
+            "pixelSha256": "2287e2cefaa6bd8107bbda3fd87c267dae0d47dade997bbd47dd36976cc48a7c"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "sourceBounds": [
+              76,
+              18,
+              318,
+              495
+            ],
+            "initialScale": 0.3857442348008386,
+            "uniformCrownScale": 0.9411764705882353,
+            "translation": [
+              7,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              37,
+              143,
+              215
+            ],
+            "pixelSha256": "f2e440999e6983f13aaf2b0091afb30593c218bc6ca93797c28b3cb0226191ff"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-right.png",
+            "sourceSha256": "546e93f22c7799d1455d5d2e0dd7e1432d3974481b1b8d667231dc6fb75fe6c3",
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              75,
+              14,
+              320,
+              495
+            ],
+            "initialScale": 0.38253638253638256,
+            "uniformCrownScale": 0.9504761904761905,
+            "translation": [
+              7,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              51,
+              39,
+              145,
+              217
+            ],
+            "pixelSha256": "97da94e8bd401d1b8d413d176c8ebbf3269a2d99e3a0a63eb3558d3d417d76d2"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "sourceBounds": [
+              96,
+              22,
+              348,
+              499
+            ],
+            "initialScale": 0.3857442348008386,
+            "uniformCrownScale": 0.9647058823529412,
+            "translation": [
+              4,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              145,
+              219
+            ],
+            "pixelSha256": "d7e1ad3e1ff60cf2a34e63b8a15acdd3eab395f5aef92671e76dcbdf5580de3f"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "sourceBounds": [
+              65,
+              21,
+              321,
+              499
+            ],
+            "initialScale": 0.38493723849372385,
+            "uniformCrownScale": 0.9496744186046512,
+            "translation": [
+              5,
+              1
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              46,
+              38,
+              145,
+              216
+            ],
+            "pixelSha256": "aab2a849d8ea0a5c50cb2731513d543ae5e7774fc213921ea488ba3b00d8828c"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "sourceBounds": [
+              66,
+              22,
+              320,
+              499
+            ],
+            "initialScale": 0.3857442348008386,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              5,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              144,
+              215
+            ],
+            "pixelSha256": "6c3ca4de74b7f0667855c8291be32878852af49fbfda7b8ded4c28de8489da16"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              1152,
+              0,
+              1536,
+              512
+            ],
+            "sourceBounds": [
+              36,
+              22,
+              289,
+              499
+            ],
+            "initialScale": 0.3857442348008386,
+            "uniformCrownScale": 0.9496744186046512,
+            "translation": [
+              5,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              39,
+              145,
+              217
+            ],
+            "pixelSha256": "adbaeefcc657574d9833abf2dd83e18b3c2cfd1c7aa48cbbe13f25953b96ab4b"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "sourceBounds": [
+              93,
+              9,
+              353,
+              487
+            ],
+            "initialScale": 0.38493723849372385,
+            "uniformCrownScale": 0.9318181818181818,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              144,
+              214
+            ],
+            "pixelSha256": "faa2d7271bc34f39c71188e7d6c18b7ac0924383e80608d2b7ec0c806c9d6bf9"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-snap-down.png",
+            "sourceSha256": "29fd0f369247fd18201b3a9048ffbb7302b36e139d588c15c33ee4180e7ae703",
+            "sourceRegion": [
+              0,
+              0,
+              1086,
+              1448
+            ],
+            "sourceBounds": [
+              208,
+              16,
+              878,
+              1354
+            ],
+            "initialScale": 0.1375186846038864,
+            "uniformCrownScale": 1.0,
+            "translation": [
+              0,
+              0
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              50,
+              40,
+              142,
+              224
+            ],
+            "pixelSha256": "de442b51d58a8ee0c2940516a5233e64cce04340f1a29c5b1d4271c2d88ada32"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "sourceBounds": [
+              59,
+              9,
+              314,
+              487
+            ],
+            "initialScale": 0.38493723849372385,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              5,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              144,
+              215
+            ],
+            "pixelSha256": "b5ead072e17c8e884e8a7bc2fd46ff648961870edb41dfe30a1bfd5d7d388eee"
+          },
+          {
+            "source": "assets/source/players/jesse-idle-fidgets-v1/phone-down.png",
+            "sourceSha256": "aa1dd2f6a28d1200af40bebd8d05b4d07e7c51bd989b2343eeabed013dc93791",
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "sourceBounds": [
+              35,
+              7,
+              293,
+              487
+            ],
+            "initialScale": 0.38333333333333336,
+            "uniformCrownScale": 0.9425287356321839,
+            "translation": [
+              6,
+              2
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 82,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              47,
+              37,
+              145,
+              215
+            ],
+            "pixelSha256": "aea40c61dfd8c400384c62d50b85cb65425ada584b35fccf236e5ea1eafff304"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "mirroredFrom": "right",
+            "column": 0,
+            "pixelSha256": "f0118cb34fe2591e0a6f9c35494bc5388661df33fec47fda0feb9f4e0c018026"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 1,
+            "pixelSha256": "a63f6d73a830fff257ef7f6f0298096e87500392b23d85021ac8f2954c5fd965"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 2,
+            "pixelSha256": "1a7e93798e57af0b58e8dd05eb857412728b22f4b162e822804932ef88a039bc"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 3,
+            "pixelSha256": "489823d8ee85b724d1373f6f59407fe75e99c3f828cd644efff2a052dbbeaf09"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 4,
+            "pixelSha256": "300a4008bb1fcfe25c69a9e53aa413cc40df962a8bd53948be3dc12957d5823a"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 5,
+            "pixelSha256": "cb3179eb97a0a5d530b14a6b341243b335f5a12fed4018f93c74cf491416ec9d"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 6,
+            "pixelSha256": "4aea7ff9bf351de43b43c91ebbfefd664751d12d084b7711da5dd465ff02bc63"
+          },
+          {
+            "mirroredFrom": "right",
+            "column": 7,
+            "pixelSha256": "788f792272ff225a337991fbba8b60267ecd287e724f3848282b700e1e97eb2a"
+          }
+        ]
+      }
+    ]
+  },
+  "method": "Generated whole poses, alpha<=8 cleanup, crop/Lanczos uniform whole-pose crown-width registration to selected Jesse walk; fixed crown top/center. Left exactly mirrors right. Small toe/knee/shoulder motion remains in frame; gameplay anchors unchanged.",
+  "outputs": {
+    "public/assets/review/jesse-idle-fidgets-v1/base-up.webp": "706cbdb058c1964d6bea2c8b2a1284cd06402c54008ee29f577bf2ffe4c1784a",
+    "public/assets/review/jesse-idle-fidgets-v1/base-right.webp": "3e6538d310506ee21e423945f55382f05fbf87fec916bb769908080c283d934d",
+    "public/assets/review/jesse-idle-fidgets-v1/base-down.webp": "10e91198c643590b0d7b43706f952152f2f6afd46d60e7fa4c12169429618e97",
+    "public/assets/review/jesse-idle-fidgets-v1/base-left.webp": "4a6b8b35d7bea45c56d9150d250b91cad957d865615748c14277fe1b838861ee",
+    "public/assets/players/jesse/idle.png": "0fbf5021ef8c2549f5bb824942ef1138cd0203a1296686abd6773b9601ec4894",
+    "public/assets/review/jesse-idle-fidgets-v1/idle.png": "0fbf5021ef8c2549f5bb824942ef1138cd0203a1296686abd6773b9601ec4894",
+    "public/assets/review/jesse-idle-fidgets-v1/base-contact.png": "0fbf5021ef8c2549f5bb824942ef1138cd0203a1296686abd6773b9601ec4894",
+    "public/assets/review/jesse-idle-fidgets-v1/base-preview.webp": "2640a7de20473f24b23c9c8ddb20042119b9af31d3c92501886858e5663d4e26",
+    "public/assets/review/jesse-idle-fidgets-v1/beanie-up.webp": "e939ac83dc76a919a9160dc5bed098fc8c86330473471738ed95c4ca37b7cb54",
+    "public/assets/review/jesse-idle-fidgets-v1/beanie-right.webp": "b7299f51721d38ff217e8014f4732437e97c43445ef19e4aa50d8677ac87e180",
+    "public/assets/review/jesse-idle-fidgets-v1/beanie-down.webp": "11c743dc8f670616c2806e2fd646b0730871fd04933de6451b956372c0050ba9",
+    "public/assets/review/jesse-idle-fidgets-v1/beanie-left.webp": "65f19bd7be0011c5e437480f33b2d652a379a7864e097911eb1bdc1f7b46ee16",
+    "public/assets/players/jesse/idle-beanie.png": "fbd783a3c2f4b9c097cd33ce01e4b16f0c24956e44aa06cd5408ffedb7175642",
+    "public/assets/review/jesse-idle-fidgets-v1/idle-beanie.png": "fbd783a3c2f4b9c097cd33ce01e4b16f0c24956e44aa06cd5408ffedb7175642",
+    "public/assets/review/jesse-idle-fidgets-v1/beanie-contact.png": "fbd783a3c2f4b9c097cd33ce01e4b16f0c24956e44aa06cd5408ffedb7175642",
+    "public/assets/review/jesse-idle-fidgets-v1/beanie-preview.webp": "039b8b2e24ff8946562f1898e301bdb243cf7c798db2bb5e066b07ce4776ced4",
+    "public/assets/review/jesse-idle-fidgets-v1/yo-up.webp": "dfc222cd307a086f87d9ccf08f314d04b031354e17eeb25509c61e6572ee56c2",
+    "public/assets/review/jesse-idle-fidgets-v1/yo-right.webp": "d9fc945a726d09c719a8e38c41658dd42ef9164445afcb2521c4e7c022927e1b",
+    "public/assets/review/jesse-idle-fidgets-v1/yo-down.webp": "b1b6429d047c18207294c76325c0efd4b8d1c602eb6852f3b7c8af79a8c8db86",
+    "public/assets/review/jesse-idle-fidgets-v1/yo-left.webp": "3d8adf6556901d11cc003b7b3f83c7c18239cb6c52345c8beca6968075874a7e",
+    "public/assets/players/jesse/idle-yo.png": "dd3b63028946b37e30322517ea5c4be1875f17660c3dc1198204f1ebc4006d8c",
+    "public/assets/review/jesse-idle-fidgets-v1/idle-yo.png": "dd3b63028946b37e30322517ea5c4be1875f17660c3dc1198204f1ebc4006d8c",
+    "public/assets/review/jesse-idle-fidgets-v1/yo-contact.png": "dd3b63028946b37e30322517ea5c4be1875f17660c3dc1198204f1ebc4006d8c",
+    "public/assets/review/jesse-idle-fidgets-v1/yo-preview.webp": "b31d2e0647a639424143f4f4a50bc333eb8c44c50043e8306ad7e42ede53eea1",
+    "public/assets/review/jesse-idle-fidgets-v1/phone-up.webp": "7ea44de6b40cef7c39fe425c8a9e6ff4ae5206881d7188dacd2c71766ad68381",
+    "public/assets/review/jesse-idle-fidgets-v1/phone-right.webp": "ce5da9c535ede06da36b4939a165da75ab600c7d0bf03950bb76b9520a7a6f4d",
+    "public/assets/review/jesse-idle-fidgets-v1/phone-down.webp": "103fd966a047b8cb32e18e5f05347deceafb1b774fa36a6b3b8ccf4e548fa7f3",
+    "public/assets/review/jesse-idle-fidgets-v1/phone-left.webp": "7ac5efaeab7e167c9ba665dad42bb7ce0368901eac86cb661f2618341f884c07",
+    "public/assets/players/jesse/idle-phone.png": "249369d507b2e6766aab5b830c663e2f276465e5faf99f11ccc518cba892146f",
+    "public/assets/review/jesse-idle-fidgets-v1/idle-phone.png": "249369d507b2e6766aab5b830c663e2f276465e5faf99f11ccc518cba892146f",
+    "public/assets/review/jesse-idle-fidgets-v1/phone-contact.png": "249369d507b2e6766aab5b830c663e2f276465e5faf99f11ccc518cba892146f",
+    "public/assets/review/jesse-idle-fidgets-v1/phone-preview.webp": "74dcd155da797c4b8c9ba6621a0e17641e3fc0a7cb471da54ed22970159e6513",
+    "public/assets/players/jesse/sprite.json": "427ae1c25c5517a3f4262c99d302cc3ddf17e789fa09a9d728149ce2c4d136a6",
+    "public/assets/review/jesse-idle-fidgets-v1/sprite.json": "427ae1c25c5517a3f4262c99d302cc3ddf17e789fa09a9d728149ce2c4d136a6"
+  },
+  "preserved": {
+    "walk.png": "7605c3f907627bd9b2e9c23283196ce4cdf652ec630852df75646c4a51eaab28",
+    "portrait.png": "c8e407fab112ee293dab287171d70029f06651100376e32974a51f6cbaecd39f"
+  },
+  "limits": "Crown measurements do not prove anatomical quality or identical head pixels. Native Chrome/Firefox motion and performance qualification are separate pending checks."
+}
