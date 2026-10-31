@@ -1,0 +1,153 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "recordedDate": "2026-10-31",
+  "sessionDates": [
+    "2026-10-30",
+    "2026-10-31"
+  ],
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "direction": "up",
+      "file": "up-attempt-1.png",
+      "prompt": "prompts/up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-2e9e6f76-4f2f-49c4-859d-c746a1d8e168.png",
+      "references": [
+        "assets/source/players/roster-south-chibi-v1/gus.png",
+        "assets/source/players/roster-directional-walk-v1/gus-up.png"
+      ],
+      "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+      "promptSha256": "433d7313513e0119ed07ffc30310009cabaed9ee9b2556c97d6efc06a8143df3",
+      "referenceSha256": {
+        "assets/source/players/roster-south-chibi-v1/gus.png": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028",
+        "assets/source/players/roster-directional-walk-v1/gus-up.png": "36b7172a338f0a21415d66f0063613a3c3d5824abb2645b21c7067eabe8586fa"
+      }
+    },
+    {
+      "direction": "right",
+      "file": "right.png",
+      "prompt": "prompts/right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-fe9bf033-c4e8-4f5b-8f79-caf1622c8ecb.png",
+      "references": [
+        "assets/source/players/roster-south-chibi-v1/gus.png",
+        "assets/source/players/roster-directional-walk-v1/gus-right-attempt-1.png"
+      ],
+      "sourceSha256": "812ffd2698e12d7f1d7a26b77bc962c37e743d7a9de405f2000dd9027e68c32d",
+      "promptSha256": "9b37fe8961eb5da7395e28fa91e489a517ccf253f5aeaaaf28ac30d2ebf83372",
+      "referenceSha256": {
+        "assets/source/players/roster-south-chibi-v1/gus.png": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028",
+        "assets/source/players/roster-directional-walk-v1/gus-right-attempt-1.png": "69779cc43a86902c6c01413ed52fda8805b58cfacbb3bb828a54666063722f36"
+      }
+    },
+    {
+      "direction": "down",
+      "file": "down.png",
+      "prompt": "prompts/down.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-8c14984f-accc-4258-af28-b74529d73481.png",
+      "references": [
+        "assets/source/players/roster-south-chibi-v1/gus.png"
+      ],
+      "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+      "promptSha256": "4eb0e7ac44da28ac494a64e5e2c87281ce465504f084aee137470574d04baefc",
+      "referenceSha256": {
+        "assets/source/players/roster-south-chibi-v1/gus.png": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028"
+      }
+    },
+    {
+      "direction": "left",
+      "file": "left.png",
+      "prompt": "prompts/left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-0d3f5eab-7d8a-4611-8a43-f0678a812ad1.png",
+      "references": [
+        "assets/source/players/roster-south-chibi-v1/gus.png",
+        "assets/source/players/roster-directional-walk-v1/gus-left-attempt-1.png"
+      ],
+      "sourceSha256": "f6124309e70b9c8013830b2980636b2c831fd99806dd3c51dcc4c4c932b85cf5",
+      "promptSha256": "c4faf8b7e06640373b0f37e43a5ebbf88b0a434f327a0e3c59cb5528422e4295",
+      "referenceSha256": {
+        "assets/source/players/roster-south-chibi-v1/gus.png": "f15a3dc74b2574353cdaf3557cbdb2b694dbb29cbdb50ef2d214baaa53f65028",
+        "assets/source/players/roster-directional-walk-v1/gus-left-attempt-1.png": "2fb36a8a4b1942453acb7868d9c6d833d7a0cc6fd50709dffa933950aa79f8af"
+      }
+    },
+    {
+      "direction": "up",
+      "file": "up.png",
+      "prompt": "prompts/up-occlusion-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-27c8e8e4-d1af-46b1-b581-4de3e5529829.png",
+      "references": [
+        "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png"
+      ],
+      "sourceSha256": "15dc134eaed8b9cde46fe74483b83a8f2a94c93295dd04c1514aa0b6dbff04d0",
+      "promptSha256": "e72bf33cfad703d18047726e109d5bf17aaf1131f5534dabc1fdcdeb7fafd23b",
+      "referenceSha256": {
+        "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f"
+      }
+    },
+    {
+      "direction": "left",
+      "file": "left-topdown-v2.png",
+      "prompt": "prompts/left-topdown-v2.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-db0812f0-e986-4532-afc4-ca0617a85dd3.png",
+      "references": [
+        "assets/source/players/gus-napkin-idle-v1/left.png",
+        "assets/source/players/gus-napkin-idle-v1/down.png"
+      ],
+      "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+      "promptSha256": "8794d6ea2358e97ea56c702c377c3f18b4a0f757e9407e80dacd4a6db9b540e4",
+      "referenceSha256": {
+        "assets/source/players/gus-napkin-idle-v1/left.png": "f6124309e70b9c8013830b2980636b2c831fd99806dd3c51dcc4c4c932b85cf5",
+        "assets/source/players/gus-napkin-idle-v1/down.png": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd"
+      },
+      "purpose": "Higher top-down camera revision requested by Bader on 2026-10-31; original profile retained for provenance."
+    },
+    {
+      "direction": "right",
+      "file": "right-topdown-v2.png",
+      "prompt": "prompts/right-topdown-v2.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-11e622b1-f11c-427b-b004-049940a83bec.png",
+      "references": [
+        "assets/source/players/gus-napkin-idle-v1/right.png",
+        "assets/source/players/gus-napkin-idle-v1/down.png"
+      ],
+      "sourceSha256": "935124a13520c2e0baef73a4f0f826aabd2473c88d694ba154bd9a72b5645af0",
+      "promptSha256": "e2ce324644b60f880aaabdfb345f490c572dc38cfed0fde0c2fb28028a174362",
+      "referenceSha256": {
+        "assets/source/players/gus-napkin-idle-v1/right.png": "812ffd2698e12d7f1d7a26b77bc962c37e743d7a9de405f2000dd9027e68c32d",
+        "assets/source/players/gus-napkin-idle-v1/down.png": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd"
+      },
+      "purpose": "Higher top-down camera revision requested by Bader on 2026-10-31; original profile retained for provenance."
+    },
+    {
+      "direction": "left",
+      "file": "left-topdown-stable-v3.png",
+      "prompt": "prompts/left-topdown-stable-v3.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-202d49ea-0b08-4ef2-8200-8dd3200ed433.png",
+      "references": [
+        "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png"
+      ],
+      "sourceSha256": "85850d68754b7ff52b83637515ea80f2efef670f20a46dbceb62e4217b73c718",
+      "promptSha256": "6c9af49ea302d1f57ead19643db3c600bd47e3552a3ed574212ef1a39ac2c78f",
+      "referenceSha256": {
+        "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11"
+      },
+      "purpose": "Targeted head stability correction, preserving elevated camera."
+    },
+    {
+      "direction": "right",
+      "file": "right-topdown-stable-v3.png",
+      "prompt": "prompts/right-topdown-stable-v3.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-7dffc82d-daef-4852-a558-ae961a73af56.png",
+      "references": [
+        "assets/source/players/gus-napkin-idle-v1/right-topdown-v2.png"
+      ],
+      "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+      "promptSha256": "cbd6a52e1441ea7293ef3ad355504918b43a5796f8bd7674cb74104e9d42dd19",
+      "referenceSha256": {
+        "assets/source/players/gus-napkin-idle-v1/right-topdown-v2.png": "935124a13520c2e0baef73a4f0f826aabd2473c88d694ba154bd9a72b5645af0"
+      },
+      "purpose": "Targeted head stability correction, preserving elevated camera."
+    }
+  ]
+}

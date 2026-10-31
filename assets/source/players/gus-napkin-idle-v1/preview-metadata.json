@@ -1,0 +1,34 @@
+{
+  "assetFormatVersion": 1,
+  "frameWidthPx": 48,
+  "frameHeightPx": 64,
+  "sourcePixelRatio": 4,
+  "anchorPx": {
+    "x": 24,
+    "y": 56
+  },
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "sheets": {
+    "idle": {
+      "file": "idle.png",
+      "columns": 8,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        2200,
+        300,
+        500,
+        500,
+        350,
+        250,
+        350,
+        350
+      ]
+    }
+  }
+}

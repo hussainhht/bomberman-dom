@@ -1,0 +1,73 @@
+[
+  {
+    "file": "references/up-matched-base.png",
+    "source": "base-up.png",
+    "sourceSha256": "2d7383fab85db98dda416c36e12adee607d18e04253a9a272a505202eb508a13",
+    "region": [
+      0,
+      0,
+      543,
+      724
+    ],
+    "sha256": "723931e443fd349f289c9288d9118565c436c3aa50c8952baa38cd3d8a039d9a"
+  },
+  {
+    "file": "references/down-matched-base.png",
+    "source": "base-down.png",
+    "sourceSha256": "7e67aade490c07f7ce9ba28afd9f0e21b42a2ffa9ff2a16dacf6e3707d44ee64",
+    "region": [
+      0,
+      0,
+      543,
+      724
+    ],
+    "sha256": "d08ca200a2c199c2eb077ea80a66eebfcfc1cdc3e7ef84d25807320cdbbf1e88"
+  },
+  {
+    "file": "references/side-camera.png",
+    "source": "previous-runtime/idle.png",
+    "sourceSha256": "e3de0c983790cdba5ce3aa379488b2d7c1c772fd395ed9523948d7c614deea6e",
+    "sourceRegions": [
+      [
+        0,
+        256,
+        192,
+        512
+      ],
+      [
+        0,
+        768,
+        192,
+        1024
+      ]
+    ],
+    "method": "Pack right/left cells then Lanczos 2x; camera reference only.",
+    "sha256": "eb7fa4562608f7a7e6e7be3916d85783d98a6fbedba626c0cd17e995cadfe5a9"
+  },
+  {
+    "file": "references/right-source.png",
+    "source": "../references/right-parade.png",
+    "sourceSha256": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd",
+    "method": "Unchanged copy of larger right camera/identity reference.",
+    "sha256": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+  },
+  {
+    "file": "targets/tie-down-no-prop.png",
+    "source": "tie-down.png",
+    "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+    "sourceGrid": [
+      4,
+      2
+    ],
+    "cells": [
+      3,
+      4
+    ],
+    "outputGrid": [
+      2,
+      1
+    ],
+    "method": "Unmodified whole cells packed for targeted prop removal.",
+    "sha256": "9b46ae003e26502d3173f0ce3e6e3a6fa776fc038964d0a455534aa2c52461f5"
+  }
+]

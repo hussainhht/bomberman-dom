@@ -1,0 +1,17 @@
+Use case: identity-preserve
+Asset type: GUS FRING unique IDLE animation sprite atlas for a top-down DOM/CSS game.
+Input image roles: image1 is Gus's exact identity/outfit/chibi style reference; if image2 is present, it supplies the requested facing/camera only. Preserve the exact medium-dark brown skin, short neatly cropped black hair, thin wire-rim glasses, composed clean-shaven face, mustard-YELLOW dress shirt with dark tie, charcoal trousers, black belt and polished black shoes. No jacket. Keep smooth dark outlines, rounded chibi forms, broad cel shading, antialiased contours and top-left lighting.
+Action: meticulous restaurant-manager habit: take out a SMALL PLAIN WHITE NAPKIN, wipe fingertips, fold it into a neat square, tuck it away, then calmly adjust glasses and return to rest. Cosmetic hand action only.
+Layout: EXACTLY FOUR equal columns by TWO equal rows = EIGHT full-body figures, left-to-right then next row. All figures same scale, generous transparent gutters and 12% outside margins, every hand/head/shoe fully inside its own cell. True fully transparent alpha background, no haze, glow, floor, shadow, checkerboard, labels or text. A napkin is a small cloth held near waist, never a bib/apron, never thrown or dropped.
+CRITICAL FIXED BODY: All eight figures stand in the SAME neutral stance. Both feet firmly planted on the SAME baseline, same shoe angles/spacing, unchanged knees/hips and lower body. NO stepping, lifted heels, walking, rocking or floating. Reuse exactly the SAME RIGID HEAD at identical width/height/crown position in all eight cells. No head resizing, turning, squash/stretch or exaggerated nodding. Calm closed mouth; same glasses shape. Animate only hands/forearms and minimal sleeve folds.
+Eight sequential poses:
+1 TOP LEFT: neutral, both hands relaxed at sides, no visible napkin.
+2 TOP SECOND: LEFT hand has taken a small white napkin from the left trouser pocket and holds it at waist; RIGHT fingertips approach it.
+3 TOP THIRD: RIGHT fingertips are carefully wiped against the white napkin supported by LEFT hand, hands near waist.
+4 TOP RIGHT: both hands fold the napkin into a crisp small square at waist, visibly distinct from wiping.
+5 BOTTOM LEFT: LEFT hand tucks the folded square into LEFT trouser pocket, RIGHT hand relaxed, cloth mostly hidden.
+6 BOTTOM SECOND: napkin fully hidden, LEFT hand down, RIGHT elbow bends and RIGHT hand rises toward glasses.
+7 BOTTOM THIRD: RIGHT index finger gently nudges the glasses bridge/near temple, LEFT hand down, napkin absent.
+8 BOTTOM RIGHT: RIGHT hand lowers past chest toward relaxed side, LEFT hand down, no napkin; flows naturally into frame1.
+Do not repeat eight neutral poses. The hand positions and white napkin must tell the story clearly. No chicken/food/weapon/extra props. Exact same outfit/head/lower-body stance throughout. The idle action should feel precise and understated.
+Facing RIGHT/EAST: strict RIGHT-facing profile, nose/glasses point screen RIGHT. Image2's walking poses are ONLY the facing/identity reference: change the legs to stationary planted idle. Waist hand actions occur in front of torso toward screen right, with natural near/far-hand occlusion. Glasses gesture reaches bridge/visible temple. Keep this profile in all eight cells.

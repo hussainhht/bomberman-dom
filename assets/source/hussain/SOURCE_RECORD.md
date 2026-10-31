@@ -1,5 +1,13 @@
 # Hussain environment samples — 2026-10-27
 
+> **2026-10-30 style supersession:** This is a historical pixel-art source/review
+> record. New artwork for every asset must follow the
+> [smooth generated chibi style](../../../docs/art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+> Preserve original prompts, pixels, hashes and dated results below as
+> provenance; their pixel sampling, palette reduction and isometric briefs
+> are not current production instructions. Matching smooth exports and
+> browser/performance review remain separate work.
+
 Status: **AI-generated review samples, not accepted production artwork.**
 The user authorized provisional scene settings and labelled sample assets on
 2026-10-27. Bader has not accepted a shared reference. No character, bomb,

@@ -1,0 +1,1660 @@
+{
+  "method": "Eight generated poses per facing, 4x2 source grid; conservative alpha <=8 cleanup, neutral-based shared scale with explicit bounded uniform whole-pose scale adjustments where recorded, then rigid sole-center/baseline translation. Unobscured upper-crown width checked within one raster pixel and crown top within two. Lanczos with resampled alpha; no head/feet compositing, body warping, mirrored or synthetic poses.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "crownBandHeightRaster": 32,
+  "frameDurationsMs": [
+    2200,
+    300,
+    500,
+    500,
+    350,
+    250,
+    350,
+    350
+  ],
+  "cycleDurationMs": 4800,
+  "poseOrder": [
+    "rest",
+    "napkin_out",
+    "wipe_fingertips",
+    "fold_square",
+    "tuck_away",
+    "hand_to_glasses",
+    "adjust_glasses",
+    "lower_hand"
+  ],
+  "rows": [
+    {
+      "direction": "up",
+      "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+      "baseScale": 0.3857442348008386,
+      "crownReference": {
+        "topRaster": 41,
+        "upperCrownWidthRaster": 68,
+        "centerXRaster": 96.0
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+          "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            86,
+            15,
+            301,
+            492
+          ],
+          "column": 0,
+          "pose": "rest",
+          "durationMs": 2200,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            66,
+            0,
+            127,
+            24
+          ],
+          "rasterBounds": [
+            54,
+            40,
+            137,
+            224
+          ],
+          "pixelSha256": "b68b9a3c2c221386370f9cc7cb787c0b0076fb535a154b88a10d2247e6773f2f"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+          "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+          "sourceCell": 1,
+          "sourceRegion": [
+            384,
+            0,
+            768,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            69,
+            15,
+            295,
+            493
+          ],
+          "column": 1,
+          "pose": "napkin_out",
+          "durationMs": 300,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 95.0
+          },
+          "feetRegistrationOffsetRaster": [
+            -4,
+            0
+          ],
+          "bootBandBounds": [
+            65,
+            0,
+            126,
+            24
+          ],
+          "rasterBounds": [
+            48,
+            40,
+            135,
+            224
+          ],
+          "pixelSha256": "46b25e7053dad263669dc7cd5e5bcd1276929b0d4ae9575ac683795c68fa03a0"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up.png",
+          "sourceSha256": "15dc134eaed8b9cde46fe74483b83a8f2a94c93295dd04c1514aa0b6dbff04d0",
+          "sourceCell": 2,
+          "sourceRegion": [
+            768,
+            0,
+            1152,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            85,
+            15,
+            293,
+            493
+          ],
+          "column": 2,
+          "pose": "wipe_fingertips",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            65,
+            0,
+            127,
+            24
+          ],
+          "rasterBounds": [
+            56,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "5847b39d7bb36f77dee69274dff7c2015004490b4e4f29a242e6b430eab810a5"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up.png",
+          "sourceSha256": "15dc134eaed8b9cde46fe74483b83a8f2a94c93295dd04c1514aa0b6dbff04d0",
+          "sourceCell": 3,
+          "sourceRegion": [
+            1152,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            82,
+            15,
+            291,
+            493
+          ],
+          "column": 3,
+          "pose": "fold_square",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 69,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 69,
+            "centerXRaster": 95.5
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            65,
+            0,
+            127,
+            24
+          ],
+          "rasterBounds": [
+            55,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "62b166f96d32caf422eb8c2c3830683ca9cd5c094615aaa66be3e6ece7e00a09"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+          "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+          "sourceCell": 4,
+          "sourceRegion": [
+            0,
+            512,
+            384,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            82,
+            11,
+            303,
+            490
+          ],
+          "column": 4,
+          "pose": "tuck_away",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            -1
+          ],
+          "bootBandBounds": [
+            65,
+            0,
+            127,
+            24
+          ],
+          "rasterBounds": [
+            53,
+            39,
+            138,
+            224
+          ],
+          "pixelSha256": "cd73c5624fd73020d33e50389b749ff67fdf0b835cd05bd51f1d8b7b2c462891"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+          "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+          "sourceCell": 5,
+          "sourceRegion": [
+            384,
+            512,
+            768,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            79,
+            11,
+            318,
+            490
+          ],
+          "column": 5,
+          "pose": "hand_to_glasses",
+          "durationMs": 250,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 69,
+            "centerXRaster": 93.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 69,
+            "centerXRaster": 95.5
+          },
+          "feetRegistrationOffsetRaster": [
+            2,
+            -1
+          ],
+          "bootBandBounds": [
+            65,
+            0,
+            126,
+            24
+          ],
+          "rasterBounds": [
+            52,
+            39,
+            144,
+            224
+          ],
+          "pixelSha256": "249c44fcc33e56b12684827a373169078880f58fa10c995e9069281e713354fd"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+          "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+          "sourceCell": 6,
+          "sourceRegion": [
+            768,
+            512,
+            1152,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            78,
+            11,
+            322,
+            490
+          ],
+          "column": 6,
+          "pose": "adjust_glasses",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 92.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 68,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            4,
+            -1
+          ],
+          "bootBandBounds": [
+            66,
+            0,
+            127,
+            24
+          ],
+          "rasterBounds": [
+            53,
+            39,
+            147,
+            224
+          ],
+          "pixelSha256": "8390abd385b435a962866c851af4c9c9bc37a812965705dd0b14f80f95cbe470"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+          "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+          "sourceCell": 7,
+          "sourceRegion": [
+            1152,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            73,
+            11,
+            293,
+            490
+          ],
+          "column": 7,
+          "pose": "lower_hand",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 69,
+            "centerXRaster": 96.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 69,
+            "centerXRaster": 96.5
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            -1
+          ],
+          "bootBandBounds": [
+            66,
+            0,
+            127,
+            24
+          ],
+          "rasterBounds": [
+            53,
+            39,
+            138,
+            224
+          ],
+          "pixelSha256": "0172e281e290eb9f9bd098269cabd2c6c322809788bab7cede315daa75833df4"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+      "baseScale": 0.39316239316239315,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 90,
+        "centerXRaster": 91.0
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            66,
+            25,
+            322,
+            493
+          ],
+          "column": 0,
+          "pose": "rest",
+          "durationMs": 2200,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 90,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 90,
+            "centerXRaster": 91.0
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            61,
+            0,
+            131,
+            24
+          ],
+          "rasterBounds": [
+            43,
+            40,
+            144,
+            224
+          ],
+          "pixelSha256": "61ee43a868310728b9b0d7b5ad632078217591fe05b2316510d7ae354198e4f2"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 1,
+          "sourceRegion": [
+            384,
+            0,
+            768,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            61,
+            25,
+            319,
+            493
+          ],
+          "column": 1,
+          "pose": "napkin_out",
+          "durationMs": 300,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 90,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 90,
+            "centerXRaster": 93.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            61,
+            0,
+            131,
+            24
+          ],
+          "rasterBounds": [
+            45,
+            40,
+            146,
+            224
+          ],
+          "pixelSha256": "e0373b3e0ee2e2f572853e96f9a8799d911b67a974e9283c8fbd6be47ba07a6a"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 2,
+          "sourceRegion": [
+            768,
+            0,
+            1152,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            60,
+            25,
+            318,
+            493
+          ],
+          "column": 2,
+          "pose": "wipe_fingertips",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 92.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 92.5
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            61,
+            0,
+            131,
+            24
+          ],
+          "rasterBounds": [
+            45,
+            40,
+            146,
+            224
+          ],
+          "pixelSha256": "bb246d933d5c9dde98080fb66fe4c527946021c3221069d7b0243dde38fa8b55"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 3,
+          "sourceRegion": [
+            1152,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            60,
+            24,
+            318,
+            493
+          ],
+          "column": 3,
+          "pose": "fold_square",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 92.5
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 92.5
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            62,
+            0,
+            131,
+            24
+          ],
+          "rasterBounds": [
+            45,
+            40,
+            146,
+            224
+          ],
+          "pixelSha256": "cc4da54799871ad077c982fb5b720669a3b0ee04bd2cbf228d98d6199a6e66eb"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 4,
+          "sourceRegion": [
+            0,
+            512,
+            384,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            64,
+            5,
+            324,
+            473
+          ],
+          "column": 4,
+          "pose": "tuck_away",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 90,
+            "centerXRaster": 94.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 90,
+            "centerXRaster": 92.0
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            61,
+            0,
+            132,
+            24
+          ],
+          "rasterBounds": [
+            43,
+            40,
+            145,
+            224
+          ],
+          "pixelSha256": "71b701b018b42c6b1971bef33ce85ef22dd3ada93a60bc4111aa0c500dcd8f9b"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 5,
+          "sourceRegion": [
+            384,
+            512,
+            768,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            59,
+            6,
+            320,
+            473
+          ],
+          "column": 5,
+          "pose": "hand_to_glasses",
+          "durationMs": 250,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 92.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 90.5
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            60,
+            0,
+            132,
+            24
+          ],
+          "rasterBounds": [
+            42,
+            40,
+            145,
+            224
+          ],
+          "pixelSha256": "5a170fafff45162a9158527e03a0deedef47ab8afadb4f1d732cd1aaa3ed5b34"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 6,
+          "sourceRegion": [
+            768,
+            512,
+            1152,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            58,
+            5,
+            319,
+            473
+          ],
+          "column": 6,
+          "pose": "adjust_glasses",
+          "durationMs": 350,
+          "poseScaleFactor": 0.998,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 93.5
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 91.5
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            60,
+            0,
+            131,
+            24
+          ],
+          "rasterBounds": [
+            43,
+            40,
+            145,
+            224
+          ],
+          "pixelSha256": "50e79b4ff1ee41ec7bbc192d8dd912313eddc1f8e24196e1eafd3a1c970f6eb5"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+          "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+          "sourceCell": 7,
+          "sourceRegion": [
+            1152,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            59,
+            6,
+            320,
+            473
+          ],
+          "column": 7,
+          "pose": "lower_hand",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 92.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 90.5
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            60,
+            0,
+            132,
+            24
+          ],
+          "rasterBounds": [
+            42,
+            40,
+            145,
+            224
+          ],
+          "pixelSha256": "2544fbe7314d95350513ebe0e6a52ef2e09ca86d657534fd0da52c4029ba50c3"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+      "baseScale": 0.37474541751527496,
+      "crownReference": {
+        "topRaster": 41,
+        "upperCrownWidthRaster": 66,
+        "centerXRaster": 96.0
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            117,
+            11,
+            331,
+            502
+          ],
+          "column": 0,
+          "pose": "rest",
+          "durationMs": 2200,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            64,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            56,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "a1f91e5de979b6f34da7093c717c368162b20421199c6863522a2b7d1ccfc644"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 1,
+          "sourceRegion": [
+            384,
+            0,
+            768,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            102,
+            10,
+            315,
+            502
+          ],
+          "column": 1,
+          "pose": "napkin_out",
+          "durationMs": 300,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            64,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            56,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "51819f2e38517170659e641a65116ac26b5a36e31d5bd4df43719576f50d2c6f"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 2,
+          "sourceRegion": [
+            768,
+            0,
+            1152,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            71,
+            10,
+            286,
+            502
+          ],
+          "column": 2,
+          "pose": "wipe_fingertips",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 67,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 67,
+            "centerXRaster": 95.5
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            63,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            55,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "6b28c83c13268befb7311d9e02d75aaeb1c06dbe22d3ab463396b9dc8668015e"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 3,
+          "sourceRegion": [
+            1152,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            50,
+            10,
+            266,
+            502
+          ],
+          "column": 3,
+          "pose": "fold_square",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 95.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            1,
+            0
+          ],
+          "bootBandBounds": [
+            64,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            56,
+            40,
+            137,
+            224
+          ],
+          "pixelSha256": "9013a46e08b4fb758cd262e05197a34372db778adff2bf52273469d68fa5a0e2"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 4,
+          "sourceRegion": [
+            0,
+            512,
+            384,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            115,
+            12,
+            332,
+            502
+          ],
+          "column": 4,
+          "pose": "tuck_away",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 95.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 95.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            64,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            55,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "9aaa7f0d784aedfb9dfe26d27fcc53fdd85d4278f21a3ed2231e074adb1af10e"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 5,
+          "sourceRegion": [
+            384,
+            512,
+            768,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            80,
+            11,
+            317,
+            502
+          ],
+          "column": 5,
+          "pose": "hand_to_glasses",
+          "durationMs": 250,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 95.0
+          },
+          "feetRegistrationOffsetRaster": [
+            -4,
+            0
+          ],
+          "bootBandBounds": [
+            63,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            47,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "f9d358519953a8a4db822bab46877bd2d5731f4b058ffedb3061400b19484f58"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 6,
+          "sourceRegion": [
+            768,
+            512,
+            1152,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            71,
+            11,
+            287,
+            502
+          ],
+          "column": 6,
+          "pose": "adjust_glasses",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 67,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 67,
+            "centerXRaster": 95.5
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            63,
+            0,
+            128,
+            24
+          ],
+          "rasterBounds": [
+            55,
+            40,
+            136,
+            224
+          ],
+          "pixelSha256": "4631ea8ca0a980dc29ae7c814ffa09a63ba45c1c7216f8b8d7f4e321966dc469"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+          "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+          "sourceCell": 7,
+          "sourceRegion": [
+            1152,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            47,
+            11,
+            266,
+            502
+          ],
+          "column": 7,
+          "pose": "lower_hand",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 66,
+            "centerXRaster": 96.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            0
+          ],
+          "bootBandBounds": [
+            64,
+            0,
+            129,
+            24
+          ],
+          "rasterBounds": [
+            55,
+            40,
+            137,
+            224
+          ],
+          "pixelSha256": "3a95a0ae43f852e75d3408b6765444165d93656075d47852e73b2b92edf77f3a"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+      "baseScale": 0.39655172413793105,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 83,
+        "centerXRaster": 101.5
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            96,
+            35,
+            337,
+            499
+          ],
+          "column": 0,
+          "pose": "rest",
+          "durationMs": 2200,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 99.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 101.5
+          },
+          "feetRegistrationOffsetRaster": [
+            2,
+            0
+          ],
+          "bootBandBounds": [
+            59,
+            0,
+            132,
+            24
+          ],
+          "rasterBounds": [
+            50,
+            40,
+            146,
+            224
+          ],
+          "pixelSha256": "7abb87e18287905a7af57c99f65df1d696aa22fb96c65eb06331f6c273d6242c"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 1,
+          "sourceRegion": [
+            384,
+            0,
+            768,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            78,
+            33,
+            323,
+            498
+          ],
+          "column": 1,
+          "pose": "napkin_out",
+          "durationMs": 300,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 98.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 100.5
+          },
+          "feetRegistrationOffsetRaster": [
+            2,
+            0
+          ],
+          "bootBandBounds": [
+            59,
+            0,
+            132,
+            24
+          ],
+          "rasterBounds": [
+            49,
+            40,
+            146,
+            224
+          ],
+          "pixelSha256": "f1af859af860ef82c43a410e73db88d26f71a9b938116f487aa85bbab620ee2f"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 2,
+          "sourceRegion": [
+            768,
+            0,
+            1152,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            72,
+            33,
+            317,
+            498
+          ],
+          "column": 2,
+          "pose": "wipe_fingertips",
+          "durationMs": 500,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 101.0
+          },
+          "feetRegistrationOffsetRaster": [
+            2,
+            0
+          ],
+          "bootBandBounds": [
+            60,
+            0,
+            133,
+            24
+          ],
+          "rasterBounds": [
+            49,
+            40,
+            146,
+            224
+          ],
+          "pixelSha256": "3115f2629e1be1fe8a9613caeef6fc3d275597dd4a70d9718e76d3abe36a7f50"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 3,
+          "sourceRegion": [
+            1152,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            74,
+            32,
+            320,
+            498
+          ],
+          "column": 3,
+          "pose": "fold_square",
+          "durationMs": 500,
+          "poseScaleFactor": 0.989,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 100.0
+          },
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 100.0
+          },
+          "feetRegistrationOffsetRaster": [
+            0,
+            1
+          ],
+          "bootBandBounds": [
+            60,
+            0,
+            131,
+            24
+          ],
+          "rasterBounds": [
+            48,
+            41,
+            144,
+            224
+          ],
+          "pixelSha256": "7810816a6f332ed6961475645f73bfad65f07970e979a42601c5c796e1737d9b"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 4,
+          "sourceRegion": [
+            0,
+            512,
+            384,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            96,
+            11,
+            344,
+            475
+          ],
+          "column": 4,
+          "pose": "tuck_away",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 98.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 102.0
+          },
+          "feetRegistrationOffsetRaster": [
+            4,
+            0
+          ],
+          "bootBandBounds": [
+            61,
+            0,
+            132,
+            24
+          ],
+          "rasterBounds": [
+            51,
+            40,
+            149,
+            224
+          ],
+          "pixelSha256": "b7e8ee09e6d920d65d5a484d1dbee3cc42833865e57df569de073f8c0012a8f4"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 5,
+          "sourceRegion": [
+            384,
+            512,
+            768,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            54,
+            9,
+            328,
+            474
+          ],
+          "column": 5,
+          "pose": "hand_to_glasses",
+          "durationMs": 250,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 103.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 101.0
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            59,
+            0,
+            133,
+            24
+          ],
+          "rasterBounds": [
+            39,
+            40,
+            148,
+            224
+          ],
+          "pixelSha256": "19b4bc89ebe37e9203adf579da361a84c89615cdde1018734c518d2a15e7f22c"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 6,
+          "sourceRegion": [
+            768,
+            512,
+            1152,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            46,
+            9,
+            322,
+            474
+          ],
+          "column": 6,
+          "pose": "adjust_glasses",
+          "durationMs": 350,
+          "poseScaleFactor": 1,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 103.0
+          },
+          "crown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 101.0
+          },
+          "feetRegistrationOffsetRaster": [
+            -2,
+            0
+          ],
+          "bootBandBounds": [
+            60,
+            0,
+            133,
+            24
+          ],
+          "rasterBounds": [
+            39,
+            40,
+            148,
+            224
+          ],
+          "pixelSha256": "81f71ccd1a73091593ef9997390a6e5b77a166da21b09baedd7c48a96e295a42"
+        },
+        {
+          "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+          "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+          "sourceCell": 7,
+          "sourceRegion": [
+            1152,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            76,
+            9,
+            323,
+            474
+          ],
+          "column": 7,
+          "pose": "lower_hand",
+          "durationMs": 350,
+          "poseScaleFactor": 0.995,
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 98.0
+          },
+          "crown": {
+            "topRaster": 42,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 100.0
+          },
+          "feetRegistrationOffsetRaster": [
+            2,
+            1
+          ],
+          "bootBandBounds": [
+            59,
+            0,
+            133,
+            24
+          ],
+          "rasterBounds": [
+            49,
+            41,
+            146,
+            224
+          ],
+          "pixelSha256": "072ac34ffe47c57954eaa921966278a7b3105ac9402928fac37b24f1ca6b4daa"
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "public/assets/review/gus-napkin-idle-v1/up.webp": "7c5a11d8732caf8947cc6439b28171c19b3f0f565f3ee77e6f3aaf195c755b63",
+    "public/assets/review/gus-napkin-idle-v1/up-neutral.png": "25003f5dfd23887776b2d0b21bf27720618d95845dad0ff152eba006f0570699",
+    "public/assets/review/gus-napkin-idle-v1/right.webp": "0ba738810648f6eee4bcb9fd579c8374e290842cb27f39637e3607c1dd084364",
+    "public/assets/review/gus-napkin-idle-v1/right-neutral.png": "190fb8c18a3f425c37d4ac1aa5e1b08659860ac6de972a657f1d6c6fa192e9b4",
+    "public/assets/review/gus-napkin-idle-v1/down.webp": "bc006e7ca5a61e53d86e61cb5ab6b0dd99019fd79de082202ba3f7d9781568cc",
+    "public/assets/review/gus-napkin-idle-v1/down-neutral.png": "8900cabe2076dc4d0feede0188d272802fe12f6206e65e0771d5d9f509a31844",
+    "public/assets/review/gus-napkin-idle-v1/down-large.webp": "54ad48890b25b9cf1b8ed7c54bb3721223d966eca1998f3a80d1d13abc17c122",
+    "public/assets/review/gus-napkin-idle-v1/left.webp": "7bbdf2dcc5aa996b8bcf0a03b13ab65f4cc44759a25feb01cd0e644bd990b706",
+    "public/assets/review/gus-napkin-idle-v1/left-neutral.png": "4636bb299d1500f45523868829e4db3fe10f4c1500af227711dae419e795a52a",
+    "public/assets/review/gus-napkin-idle-v1/preview.webp": "8f62ec62b00ec4e05de800a8108daaafd388166c01fb8b20f0ba7ea5ac6ad960",
+    "public/assets/review/gus-napkin-idle-v1/idle.png": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "public/assets/review/gus-napkin-idle-v1/sprite.json": "128545cfc956ad89f11b57dc2c8245d2e2c73588957c3be11fc2cdcdd8f5409d",
+    "assets/source/players/gus-napkin-idle-v1/preview-metadata.json": "128545cfc956ad89f11b57dc2c8245d2e2c73588957c3be11fc2cdcdd8f5409d"
+  },
+  "limits": "Head-width/sole-anchor metrics do not prove identical head/boot pixels, anatomical hand action or final motion quality. Native loop, prop visibility, cross-facing proportions, game/replay integration and browser/performance acceptance remain pending."
+}

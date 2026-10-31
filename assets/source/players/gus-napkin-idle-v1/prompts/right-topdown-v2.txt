@@ -1,0 +1,17 @@
+Use case: identity-preserve.
+Asset: Gus Fring eight-pose idle sprite atlas, smooth chibi 2D game art.
+Image 1 is the edit target: the existing right-facing napkin/glasses idle atlas. Image 2 is a supporting identity/color/style reference, the existing down-facing Gus idle.
+PRIMARY CORRECTION: dramatically raise the CAMERA so the character is clearly viewed FROM ABOVE for a top-down Bomberman game. Use an orthographic camera looking downward at about 55 degrees below horizontal. The existing eye-level side portrait camera is WRONG. Reproject the entire character from this elevated camera, NOT merely tilt his head or eyes downward. Show a broad upper crown/scalp surface, tops of BOTH shoulders, tops of forearms/hands and shoe uppers, with vertically foreshortened torso and legs. Head occludes part of neck and torso naturally from above. Keep face readable on the right side of the head, calm eyes looking in his facing direction. He stands upright, never hunched. The camera does not move.
+FACING: every character points toward screen RIGHT, along the horizontal gameplay axis, not diagonally toward the viewer. Left and right are world rotations of the same standing character seen by the same fixed elevated camera. No isometric floor. Maintain current smooth outlined chibi identity, medium-dark brown skin, short charcoal hair, slim gold wire-rim glasses, yellow collared shirt, dark narrow tie, charcoal trousers and black shoes.
+LAYOUT: a transparent PNG atlas, EXACTLY FOUR COLUMNS BY TWO ROWS, eight full-body figures, chronological order left to right then second row. Equal cells, generous transparent margins and clear gutters; never touch cell boundaries. Every head has EXACTLY the same shape, dimensions, position and fixed camera orientation throughout all eight cells. Stable head size, body length, stance and identical planted foot positions. Only arms/hands/napkin move.
+POSES:
+1 top-left: neutral rest, both hands down, no napkin visible.
+2 top-second: small plain white napkin drawn at waist in left hand; right fingertips approach it.
+3 top-third: right fingertips wiping on white napkin in left hand at waist.
+4 top-right: both hands fold the napkin into a neat little square at waist.
+5 bottom-left: left hand tucks folded napkin into left trouser pocket; right hand down.
+6 bottom-second: napkin hidden, left hand down; right hand raising toward glasses.
+7 bottom-third: napkin hidden, left hand down; right index finger precisely adjusts glasses at bridge/temple.
+8 bottom-right: left hand down, right hand lowers past chest toward rest.
+Natural arm/body occlusion from elevated right-facing view; far hand may be partly hidden. Preserve eight distinct poses, napkin never an apron/bib, no cloth across back.
+STYLE: same smooth dark outlines, broad cel shading, antialiased contours and top-left light as supplied Gus art. Crisp clean production sprite art, not pixel art. Transparent empty background: NO ground, backdrop, gradient, shadows, panels, grid lines, text or labels. Priority: visibly TOP-DOWN elevated camera, constant head size, identical stance.
