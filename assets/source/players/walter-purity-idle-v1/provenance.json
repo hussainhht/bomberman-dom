@@ -1,0 +1,105 @@
+[
+  {
+    "direction": "down",
+    "file": "down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-19e3c0a3-a283-403e-83f3-a114d9339859.png",
+    "prompt": "down-prompt.txt",
+    "reference": "references/down-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+    "promptSha256": "c000c9a38f9566db47fea476c1d9be77b03785ca10a1c1b7fef0792784943146",
+    "referenceSha256": "b90ae4091f6b106ed8637f7752a851ddefd1a5ed1bc29308b5bb2d0a87918aaa"
+  },
+  {
+    "direction": "right",
+    "file": "right.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-2cde25d2-1cfa-4ea4-a3d6-3a724c6b3fee.png",
+    "prompt": "right-prompt.txt",
+    "reference": "references/right-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+    "promptSha256": "c402160a8e153b98148f59bc43ff74c1197ec4082bab104d74e61fa8f404ba85",
+    "referenceSha256": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c"
+  },
+  {
+    "direction": "up",
+    "file": "up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-fb9701b7-b6ca-423d-b225-30b604120df0.png",
+    "prompt": "up-prompt.txt",
+    "reference": "references/up-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "4d73054f9f631a6ea60c8340d4e4d153dce7a187d1c8b53070246301175ef30e",
+    "promptSha256": "a95618c46445db1bf00e654cd3cfee2d314bcdad1e5f990dfa1397ab9e438fda",
+    "referenceSha256": "ae0ca4553cde6131d81e779a58750ecb6d455f73d1e070ae4d82754cd330cc16"
+  },
+  {
+    "file": "up-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-60accf78-ce01-4bc5-8caf-24efc434901d.png",
+    "prompt": "up-v2-prompt.txt",
+    "reference": "references/up-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+    "promptSha256": "91c4b238870cc29af82d6cd40e74a9a022f67077d9d6a5ede7f4d089ef7a18ed",
+    "referenceSha256": "ae0ca4553cde6131d81e779a58750ecb6d455f73d1e070ae4d82754cd330cc16"
+  },
+  {
+    "file": "right-details.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-58efb7e8-3ab9-494b-ab17-8decf7c2118d.png",
+    "prompt": "right-details-prompt.txt",
+    "reference": "references/right-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "a85b353ad9ba58d20f86daf190c0de5abe4f3f1fd7752fe649e9e2b5d33c999f",
+    "promptSha256": "51218fd8b9267f2c9312115682d18312d094e0a20902455f0aaf02e72d4884da",
+    "referenceSha256": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c"
+  },
+  {
+    "file": "down-swirl.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-73b75ebb-2f36-49ea-aebe-61fad5817b2a.png",
+    "prompt": "down-swirl-prompt.txt",
+    "reference": "references/down-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "1df5ab969848b523ab74d09afd7c4ea447a4612e90948e39aeb9fa88f51f7d49",
+    "promptSha256": "d9225e04aab6b136e2c302573609e3f9af74721d7052273753713735673e0f94",
+    "referenceSha256": "b90ae4091f6b106ed8637f7752a851ddefd1a5ed1bc29308b5bb2d0a87918aaa"
+  },
+  {
+    "file": "right-inspect.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-5c989fb5-e025-4ef0-9f9f-91e33bd5eb4a.png",
+    "prompt": "right-inspect-prompt.txt",
+    "reference": "references/right-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "060d13c4a348309bee28b236675c94cab21a0b3d6100164f542a4386d422d747",
+    "promptSha256": "1479dd4d6d2807f175588c425351a32bd941b2ef2f4bb16571b9c42e6c69886c",
+    "referenceSha256": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c"
+  },
+  {
+    "file": "right-pocket-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-2c72b693-8142-4190-8ca0-0c2d29d60d87.png",
+    "prompt": "right-pocket-v2-prompt.txt",
+    "reference": "references/right-action-neutral.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "77d85ab61d87a3999e842cfc699fbf518a62e903b46f2ae74d096dc2755e3a57",
+    "promptSha256": "3f55f844d01d00b204be61c7f1f3e7be11b4f62b3b5ed2234119cfdbaff2abd0",
+    "referenceSha256": "5208a5c078bf7e314b5f527f14c0aeb341c31b2e6354b4b1fe6982631213f1f1"
+  },
+  {
+    "file": "right-inspect-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-29354cda-a14f-4480-abe8-03850db36992.png",
+    "prompt": "right-inspect-v2-prompt.txt",
+    "reference": "references/right-action-inspect.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "9d4ff7164ebea7aaab53100ba82398bafb18fead8f7a0f76acd459b2b161c57f",
+    "promptSha256": "b77dbef637fcf5353467d65fe3c1074de06c1c6a6d7f688e15b7e223a8740f80",
+    "referenceSha256": "5e6e95d7a4984d35bca72c41952f7fb85089117d6c6335d0ec9a786314a46450"
+  },
+  {
+    "file": "down-swirl-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-d97a83f7-e277-499d-b81b-7c78e04b4b50.png",
+    "prompt": "down-swirl-v2-prompt.txt",
+    "reference": "references/down-action-swirl.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "eb110c7b13b72de13b032c39c536bf8c288c239c25720be533dca315876addc9",
+    "promptSha256": "9551e20e15dfb18b6e26069c0bd62d70b1b6d01abb86f51a5277341c661192b4",
+    "referenceSha256": "ec0baa150681a1893d40af9adf4e3560d04d9a3de3b5bb80657b3426fc510e28"
+  }
+]

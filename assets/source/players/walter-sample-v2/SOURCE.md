@@ -1,5 +1,13 @@
 # Walter candidate v2 source record
 
+> **2026-10-30 style supersession:** This is a historical pixel-art source/review
+> record. New artwork for every asset must follow the
+> [smooth generated chibi style](../../../../docs/art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+> Preserve original prompts, pixels, hashes and dated results below as
+> provenance; their pixel sampling, palette reduction and isometric briefs
+> are not current production instructions. Matching smooth exports and
+> browser/performance review remain separate work.
+
 Prepared 2026-10-15 by Bader for focused gait review. Shared reference remains
 `industrial-neopixel-candidate-v1`; neither reference nor character is team-accepted.
 No other character, portrait or gameplay was produced.

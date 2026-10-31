@@ -1,0 +1,55 @@
+{
+  "checkedOn": "2026-10-29",
+  "method": "Read-only Pillow; alpha > 8 silhouette bounds; no pixel manipulation.",
+  "status": "Proportion correction candidates; no per-profile 2:1 requirement imposed by generation.",
+  "images": [
+    {
+      "direction": "left",
+      "file": "left.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        210,
+        107,
+        691,
+        1681
+      ],
+      "silhouetteWidth": 481,
+      "silhouetteHeight": 1574,
+      "heightWidthRatio": 3.272349272349272,
+      "hasVisibleMargin": true,
+      "sha256": "ee72936d91313798fead6bcdeec23dd344323c2a85427c60082ea8e20eb25547"
+    },
+    {
+      "direction": "right",
+      "file": "right.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        177,
+        101,
+        661,
+        1686
+      ],
+      "silhouetteWidth": 484,
+      "silhouetteHeight": 1585,
+      "heightWidthRatio": 3.274793388429752,
+      "hasVisibleMargin": true,
+      "sha256": "fef4bc593e0c3ae79de2aaa5ad965ce76d9b4583ca9df558420918fbb5943282"
+    }
+  ]
+}

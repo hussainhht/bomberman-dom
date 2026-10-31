@@ -1,0 +1,107 @@
+{
+  "checkedOn": "2026-10-29",
+  "method": "Read-only Pillow inspection; bounds measured where alpha > 8. No raster processing performed.",
+  "status": "Source samples only; exact 2:1 and shared runtime boxes/anchors not established.",
+  "images": [
+    {
+      "direction": "up",
+      "file": "up.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "size": [
+        887,
+        1774
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        32,
+        110,
+        855,
+        1673
+      ],
+      "silhouetteWidth": 823,
+      "silhouetteHeight": 1563,
+      "heightWidthRatio": 1.8991494532199271,
+      "hasVisibleMargin": true,
+      "sha256": "6e36d1d6b936178e06c4aa5f54f29450c223451c9c2266a3ec1ac66b534c5346"
+    },
+    {
+      "direction": "right",
+      "file": "right.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "size": [
+        1024,
+        1536
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "boundsAtAlphaAbove8": [
+        184,
+        76,
+        892,
+        1518
+      ],
+      "silhouetteWidth": 708,
+      "silhouetteHeight": 1442,
+      "heightWidthRatio": 2.036723163841808,
+      "hasVisibleMargin": true,
+      "sha256": "1ab0a5a696f206af88cbe5fd31bc7629cde5f6652c294ce9e4f324a6c324e6ba"
+    },
+    {
+      "direction": "down",
+      "file": "down.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "size": [
+        887,
+        1774
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        34,
+        110,
+        854,
+        1677
+      ],
+      "silhouetteWidth": 820,
+      "silhouetteHeight": 1567,
+      "heightWidthRatio": 1.9109756097560975,
+      "hasVisibleMargin": true,
+      "sha256": "9586e16e19e8f61234a50bddae8b1c20a13801334cf694b525851d6c8bf2efd2"
+    },
+    {
+      "direction": "left",
+      "file": "left.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "size": [
+        891,
+        1765
+      ],
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        59,
+        86,
+        846,
+        1730
+      ],
+      "silhouetteWidth": 787,
+      "silhouetteHeight": 1644,
+      "heightWidthRatio": 2.0889453621346887,
+      "hasVisibleMargin": true,
+      "sha256": "7f24f93704a25d5419537c5317708ced5c5b61f8847de0df5b274478903599e9"
+    }
+  ]
+}

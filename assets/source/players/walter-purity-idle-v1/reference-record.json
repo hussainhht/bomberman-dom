@@ -1,0 +1,135 @@
+[
+  {
+    "direction": "up",
+    "file": "references/up.png",
+    "source": "public/assets/players/walter_white/idle.png",
+    "region": [
+      0,
+      0,
+      192,
+      256
+    ],
+    "sourceSha256": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "sha256": "f5eb8247952d1de8e33e653af160c861eb38a52311d73f2f80740dfad630b77a"
+  },
+  {
+    "direction": "right",
+    "file": "references/right.png",
+    "source": "public/assets/players/walter_white/idle.png",
+    "region": [
+      0,
+      256,
+      192,
+      512
+    ],
+    "sourceSha256": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "sha256": "11e7b54e7bb9a432c124e23ac09fbea3eba828ae70237f2d033035d27fc942d2"
+  },
+  {
+    "direction": "down",
+    "file": "references/down.png",
+    "source": "public/assets/players/walter_white/idle.png",
+    "region": [
+      0,
+      512,
+      192,
+      768
+    ],
+    "sourceSha256": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "sha256": "ed6cb56e7e44919adad1aec9c52f7b9b43d01fc264ab643667464d64a218bff1"
+  },
+  {
+    "direction": "left",
+    "file": "references/left.png",
+    "source": "public/assets/players/walter_white/idle.png",
+    "region": [
+      0,
+      768,
+      192,
+      1024
+    ],
+    "sourceSha256": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "sha256": "59eaea315dd9cb1efa146436844242458bdf07d2633557c3883e7bd47d5996d5"
+  },
+  {
+    "direction": "up",
+    "file": "references/up-source.png",
+    "source": "assets/source/players/walter-neckmask-idle-v6/up.png",
+    "region": [
+      0,
+      0,
+      362,
+      724
+    ],
+    "sourceSha256": "f786a274cac7d5913677184c9b5b82df09f0c124ea1a5780b73c31457fab7f57",
+    "sha256": "ae0ca4553cde6131d81e779a58750ecb6d455f73d1e070ae4d82754cd330cc16"
+  },
+  {
+    "direction": "right",
+    "file": "references/right-source.png",
+    "source": "assets/source/players/walter-neckmask-idle-v6/right.png",
+    "region": [
+      0,
+      0,
+      362,
+      724
+    ],
+    "sourceSha256": "518e019a8028076edf9d7f617f282482d0c26dc810c6672e43c7977a9f812492",
+    "sha256": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c"
+  },
+  {
+    "direction": "down",
+    "file": "references/down-source.png",
+    "source": "assets/source/players/walter-neckmask-idle-v6/down.png",
+    "region": [
+      0,
+      0,
+      362,
+      724
+    ],
+    "sourceSha256": "8d50d5db81124decbe7859fece40359d935b5d19c9ece4ddf91f424d868cf856",
+    "sha256": "b90ae4091f6b106ed8637f7752a851ddefd1a5ed1bc29308b5bb2d0a87918aaa"
+  },
+  {
+    "direction": "right",
+    "file": "references/right-action-neutral.png",
+    "source": "assets/source/players/walter-purity-idle-v1/right.png",
+    "region": [
+      0,
+      0,
+      328,
+      299
+    ],
+    "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+    "method": "Whole-cell action reference crop for proportion-preserving correction.",
+    "sha256": "5208a5c078bf7e314b5f527f14c0aeb341c31b2e6354b4b1fe6982631213f1f1"
+  },
+  {
+    "direction": "right",
+    "file": "references/right-action-inspect.png",
+    "source": "assets/source/players/walter-purity-idle-v1/right.png",
+    "region": [
+      656,
+      599,
+      984,
+      899
+    ],
+    "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+    "method": "Whole-cell action reference crop for proportion-preserving correction.",
+    "sha256": "5e6e95d7a4984d35bca72c41952f7fb85089117d6c6335d0ec9a786314a46450"
+  },
+  {
+    "direction": "down",
+    "file": "references/down-action-swirl.png",
+    "source": "assets/source/players/walter-purity-idle-v1/down.png",
+    "region": [
+      613,
+      320,
+      919,
+      641
+    ],
+    "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+    "method": "Whole-cell action reference crop for proportion-preserving correction.",
+    "sha256": "ec0baa150681a1893d40af9adf4e3560d04d9a3de3b5bb80657b3426fc510e28"
+  }
+]
