@@ -1,5 +1,10 @@
 # Combat display — A6 local component
 
+**2026-10-30 style update:** Bombs, flames, pickups/pedestals and interface art
+must match the [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+Existing glyph/pixel samples are development evidence; smooth replacement artwork
+and mixed-asset/browser checks remain pending. Gameplay coverage/timing are unchanged.
+
 **2026-10-29 direction update:** Bader selected
 [top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
 The isometric projection, diamond flames and anchor/depth checks below are dated

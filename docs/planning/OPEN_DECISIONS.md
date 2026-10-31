@@ -185,19 +185,112 @@ sample acceptance and runtime export remain pending.
 
 Bader also requested a more cartoonish Walter on 2026-10-29. The
 [v3 sample and source record](../../assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md)
-follow that direction; appearance acceptance and shared-reference selection remain pending.
+follow that earlier direction; the newer chibi set below now supplies the style basis.
+
+**2026-10-30 refinement:** Bader selected a chibi top-down Walter and reiterated
+the 1:2 width:height target. See the [character direction](../art/STYLE_GUIDE.md#chibi-walter-direction--2026-10-30)
+and [new chibi idle set](../../assets/source/players/walter-chibi-topdown-v1/SOURCE.md).
+Bader then requested left/right/back views; those candidates are prepared from
+the down-view reference. Bader subsequently requested the
+[chibi idle export/integration](../art/WALTER_CHIBI_IDLE.md), now prepared from
+v1 up/down and v2 profiles with common boxes/anchors, then recreated as a fresh
+[smooth v3 atlas](../../assets/source/players/walter-chibi-idle-v3/SOURCE.md) at
+Bader's request. The static idle contract remains unchanged. Cross-view proportions,
+mixed-asset acceptance, walking and browser/performance checks remain pending.
+
+**2026-10-30 all-asset confirmation:** Bader approved the generated smooth look
+for every asset group. The [subject decision](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30)
+names the chibi v1 up/down and v2 profile source set, per-asset treatment and
+export/display requirements. Reason: one coherent illustrated game. Impact:
+matching smooth replacements for the remaining roster/portraits, maps, lobby/RV,
+equipment/hazards, pickups/pedestals and UI; older pixel sources remain historical.
+Owners/reviewers remain unchanged. Mixed-asset delivery, open dimensions and
+Chrome/Firefox/performance checks remain pending in the
+[migration tasks](PROJECT_PLAN.md#smooth-asset-migration--2026-10-30).
+
+**2026-10-30 pixelation correction:** Bader reported that the recreated Walter
+sprite was still pixelated. The [density correction](../art/ASSETS.md#smooth-raster-density-correction--2026-10-30)
+retains the 48 × 64 CSS frame and 24/56 anchor, exports directly from the original
+atlas at 4× raster density, and removes forced pixelated CSS sampling. Format 1
+adds optional `sourcePixelRatio` (older assets default to 1). Owner: Bader;
+reviewers: Qasim and Hussain. Export/type/build checks are recorded; rendered
+Chrome/Firefox, DPR/zoom and performance qualification remain pending.
 
 | Status | Decision | Agreement or next decision | Discuss with |
 | --- | --- | --- | --- |
 | ✅ | Theme and asset scope/owners | Breaking Bad; five confirmed characters, two map settings, three themed pickups, and the three-person sprite split; see [ASSETS.md](../art/ASSETS.md). Detailed art/assignment/layout choices remain open below | All three; Bader coordinates |
-| ✅ | Visual style, palette, and UI direction | Bader approved the [smooth 2D sprite pivot](../art/STYLE_GUIDE.md#smooth-2d-sprite-direction--2026-10-29) on 2026-10-29, superseding pixel-art sprite styling. Bader subsequently approved [top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29) on the same date, superseding isometric camera/footprints. Palette, 16:9 composition and top HUD remain selected; renderer and footprint-export migration pending. A [Walter southeast idle candidate](../../assets/source/players/walter-smooth-se-idle-v1/SOURCE.md) is generated; shared-reference acceptance, runtime integration and visual/performance qualification remain pending | All three; Bader coordinates |
-| ⬜ | Actual shared art reference | Select a smooth 2D top-down common reference through the Approved mixed-sample workflow before full production. The [cartoon Walter southeast sample](../../assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md) supplies style/proportion feedback, not accepted top-down cardinal views. Earlier pixel/isometric candidates and review evidence remain historical; follow confirmed outfits and record the selected reference file/version in ASSETS.md | All three; Bader coordinates |
-| ✅ | Shared art sourcing and sample review | Approved by Bader on 2026-10-11: [ASSETS.md workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review), AI generation as primary source using one shared reference/base prompt, existing three-owner split, mixed-sample DOM review before full production, recorded provenance, and matched/licensed downloads as fallback. Implementation/reference/tools/samples/browser review pending; follow confirmed character appearances and keep HUD/RV details Open | Bader + Qasim + Hussain |
+| ✅ | Visual style, palette, and UI direction | Bader approved smooth/top-down on 2026-10-29 and confirmed the [generated smooth look for every asset](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30) on 2026-10-30. Generated chibi v1 up/down and v2 profiles supply the style basis for all characters/portraits, maps, lobby/RV, bombs/flames, pickups/pedestals, hearts and UI. Palette, 16:9/top-HUD, exports and gameplay remain selected; full artwork/renderer migration and verification remain pending | All three; Bader coordinates |
+| ⬜ | Matching mixed-asset reference pack acceptance | Style basis selected above. Prepare samples from all owners using the generated chibi sources and current smooth briefs; compare the assembled pack under the Approved mixed-sample workflow and record acceptance in ASSETS.md before full-set production. Older pixel/isometric records remain historical. Final camera consistency, open footprint/HUD/RV dimensions and visual/performance qualification remain pending | All three; Bader coordinates |
+| ✅ | Shared art sourcing and sample review | Approved by Bader on 2026-10-11: [ASSETS.md workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review), AI generation as primary source using one shared reference/base prompt, existing three-owner split, mixed-sample DOM review before full production, recorded provenance, and matched/licensed downloads as fallback. Selected chibi style basis follows the 2026-10-30 confirmation; matching samples/tools/browser review pending; follow confirmed character appearances and keep HUD/RV details Open | Bader + Qasim + Hussain |
 | ✅ | Character assignment | Approved by Bader on 2026-10-10 in [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection): automatic free-character assignment, optional lobby/countdown selection, no room duplicates, server-owned conflicts, match-start lock, and next-room preference fallback; implementation/checks pending. Visible identity uses nicknames/distinct characters with a separate Host label; P1–P4 badges are removed | Bader + Hussain |
 | ✅ | Viewport and uniform scaling | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-viewport-and-scaling), FHD 1920 × 1080 primary display/testing target, 1280 × 720 reference stage (1.5× at FHD content size), minimum 1024 × 576 available CSS space, uniform 16:9 fit up to 2×, reserved HUD/chat, and nonblocking smaller-window feedback with the whole map visible. Initial two-player [placeholder implementation/checks](../technical/ARENA_DISPLAY.md) recorded; final artwork/font, full browser/DPR, four-player, and performance qualification pending | Bader + Hussain + Qasim |
 | ✅ | UI typography and font delivery | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery), Noto Sans/Noto Sans Arabic body text, Black Ops One large fixed headings, DSEG7 Classic timer digits, self-hosted WOFF2 and usable fallback, source/license records, and Arabic/mixed-text review. [Reviewed font sources](../art/FONT_ASSETS.md) and [combined arena component evidence](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16) recorded; live/replay/full browser/performance/team acceptance remains pending | Bader + Hussain + Qasim |
 | ⬜ | Remaining HUD and RV display/export sizes | Review replacement top-down floor/wall/flame/pedestal sizes/anchors in [ASSETS.md](../art/ASSETS.md#top-down-export-migration), plus HUD icons, card/font metrics and RV placement/export bounds against the retained stage composition before full production | Bader + Qasim + Hussain |
-| ✅ | Export and animation contract | Initial contract Approved on 2026-10-10 and [six-frame walk revision](../art/ASSETS.md#approved-six-frame-walk-revision) on 2026-10-15. Bader’s 2026-10-29 [top-down revision](../art/ASSETS.md#top-down-export-migration) retains formats, four cardinal directions, static idle, six-frame walk and timing; replacement floor/wall/flame/pedestal footprint boxes/anchors remain Open. Earlier Walter exports stay retired; smooth/cartoon southeast samples are style references, with new top-down cardinal samples required before animation production. Historical [v3](../art/WALTER_V3_REVIEW.md)/[v4](../art/WALTER_V4_REVIEW.md) evidence and the [capacity estimate](PROJECT_PLAN.md#six-frame-production-capacity-estimate) do not qualify the new view. Reference acceptance, runtime migration and browser/performance checks remain pending | All three |
+| ✅ | Export and animation contract | Initial contract Approved on 2026-10-10 and [six-frame walk revision](../art/ASSETS.md#approved-six-frame-walk-revision) on 2026-10-15. Bader’s 2026-10-29 [top-down revision](../art/ASSETS.md#top-down-export-migration) retains formats, four cardinal directions, static idle, six-frame walk and timing; replacement floor/wall/flame/pedestal footprint boxes/anchors remain Open. Earlier Walter exports stay retired; smooth/cartoon southeast samples are style references, with [new four-cardinal idle candidates](../../assets/source/players/walter-topdown-idle-v1/SOURCE.md) prepared for camera/style/proportion review before animation production. Historical [v3](../art/WALTER_V3_REVIEW.md)/[v4](../art/WALTER_V4_REVIEW.md) evidence and the [capacity estimate](PROJECT_PLAN.md#six-frame-production-capacity-estimate) do not qualify the new view. Mixed-asset acceptance, full runtime migration and browser/performance checks remain pending | All three |
+
+**2026-10-30 Walter animated idle:** Bader explicitly requested slight movement,
+breathing and blinking, superseding Walter's previous static-idle scope. See
+[ASSETS.md's subject decision](../art/ASSETS.md#walter-breathingblinking-idle-revision--2026-10-30)
+and [current implementation/checks](../art/WALTER_IDLE_ANIMATION.md). Reason: a living
+2D-game idle. Impact: six poses per facing at retained 4× density/anchors,
+optional per-frame durations, shared display timing and replay freeze/restart.
+Owner: Bader; reviewers: Qasim and Hussain. Other characters keep their scope.
+Native loop polish, Chrome/Firefox, mixed-asset and performance checks remain pending.
+
+**Continuous idle bob — Bader, 2026-10-30:** Add constant slight vertical motion
+to Walter's breathing/blinking idle. [ASSETS.md](../art/ASSETS.md#walter-breathingblinking-idle-revision--2026-10-30)
+and the [implementation record](../art/WALTER_IDLE_ANIMATION.md) describe the
+display-only body transform, initial amplitude/period and replay behavior.
+Logical ground/shadow/collision stay fixed. Owner: Bader; reviewers: Qasim and
+Hussain. No new driver/network rule or character ability is introduced; actual
+browser/native-motion and performance review remain pending.
+
+**Animation quality feedback — 2026-10-30:** Bader rejected the faint idle/hover
+pass as underwhelming. The [current grounded implementation](../art/WALTER_IDLE_ANIMATION.md)
+replaces whole-body translation with a separate neutral soles layer and continuous
+upper-body breathing/lean, retaining the generated blink poses and shared clocks.
+A large front-facing preview is provided. This is implementation work under the
+existing idle request; final visual acceptance and actual browser/performance
+qualification remain pending. Owner: Bader; reviewers: Qasim and Hussain.
+
+**Walter gas mask — Bader, 2026-10-30:** Approved cosmetic appearance request;
+[ASSETS.md](../art/ASSETS.md#walter-gas-mask-appearance--2026-10-30) owns the decision.
+Bader subsequently supplied a reference and corrected the mask to a grey
+respirator with pink cartridges hanging around the neck below the beard, with
+no head harness. All four idle facings now use v6 sources, retaining blink/breathing,
+export and gameplay contracts. Owner: Bader; reviewers: Qasim and Hussain.
+Final visual acceptance and browser/performance review remain pending.
+
+**Unique character idles — recorded 2026-10-31:** Bader requested unique idle
+animations for each character and selected Gus's napkin wipe/fold/tuck followed
+by glasses adjustment first. The [subject decision](../art/ASSETS.md#approved-character-specific-idle-animations)
+supersedes the static-only restriction for the other roster members. Scope and
+Gus behavior are Approved. Jesse's restless base plus beanie/collar tug, Yo flick
+and silver flip-phone fidgets are Approved by Bader (2026-10-31), as detailed in
+[ASSETS.md](../art/ASSETS.md#approved-jesse-restless-idle-and-secondary-fidgets--2026-10-31).
+Mike/Hank's exact behaviors remain Open; Jesse visual/browser acceptance is pending.
+The [Gus candidate/export record](../../assets/source/players/gus-napkin-idle-v1/SOURCE.md)
+provides generated review files; visual acceptance, integration and browser/
+performance checks remain pending. Owner: Bader; reviewers: Qasim and Hussain.
+
+**Gus camera/walk follow-up — recorded 2026-10-31:** Bader accepted the higher
+left/right idle camera and requested top-down Gus walks in all four directions.
+The [asset source](../art/ASSETS.md#characters--bader) records that scope and the
+[current walk package](../../assets/source/players/gus-topdown-walk-v3/SOURCE.md).
+Generated review/export checks pass; final gait/proportion acceptance, game
+integration and browser/performance checks remain pending. This selects a Gus
+camera reference, not a numeric camera default for every asset.
+Bader subsequently accepted the right walk and requested its exact horizontal
+mirror for left; this Gus-specific selection is recorded in the same package.
+Bader then extended that exact per-frame mirror instruction to Walter, Jesse,
+Mike and Hank; the [subject decision](../art/ASSETS.md#approved-right-to-left-walk-mirrors--2026-10-31)
+and [derived package](../../assets/source/players/roster-mirrored-walk-v1/SOURCE.md)
+record the scope, preservation checks and remaining integration/visual limits.
+Bader then requested installing finished Gus and rebuilding the other four
+walks to his top-down camera/alternating-arm reference. The
+[Gus promotion record](../../assets/source/players/gus-runtime-v1/SOURCE.md)
+and [new walk-review set](../../assets/source/players/roster-topdown-walk-v2/SOURCE.md)
+record implemented presentation/artifact checks and remaining native/visual gates.
 
 ## 6. Setup details, ownership, and delivery
 
@@ -220,3 +313,21 @@ Record setup choices in [ARCHITECTURE.md](../technical/ARCHITECTURE.md), real co
 
 Testing and asset preparation remain implementation tasks. Deferred bonus ideas
 do not need decisions before the initial release and are kept in PRD/ASSETS.
+
+**Walter purity-check idle — Approved by Bader, 2026-10-31:** add flask/reagent
+puff, three wrist circles, meniscus inspection, small nod and stow, retaining
+breathing between fidgets. Detailed selection, ownership and verification limits
+live in [ASSETS.md](../art/ASSETS.md#approved-walter-purity-check-idle--2026-10-31).
+Native visual/browser/performance acceptance remains pending; no game-rule change.
+
+**Gus parade-rest/service idle replacement — Approved by Bader, 2026-10-31:**
+replace the napkin/glasses loop with hands-behind-back parade rest, blue tie/
+nametag check, invisible-counter cloth wipe/fold/stow and disarming smile.
+Detailed behavior/export/ownership and pending visual/browser checks live in
+[ASSETS.md](../art/ASSETS.md#approved-gus-parade-rest-and-service-fidgets--2026-10-31).
+No new gameplay/transport/replay field or physical counter is selected.
+
+**Gus up/down camera correction — Approved by Bader, 2026-10-31:** match the
+overhead/top-down tilt of the existing side idle views, across base and three
+fidgets. Preserve side row pixels and logical axes. Detailed scope/references and
+review limits remain in [ASSETS.md](../art/ASSETS.md#approved-gus-parade-rest-and-service-fidgets--2026-10-31).

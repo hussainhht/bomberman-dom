@@ -1,6 +1,141 @@
 # Bombing Bad — UI and art style specification
 
-**Updated:** 2026-10-29. **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+**Updated:** 2026-10-31. **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
+
+## Approved smooth art direction for every asset — 2026-10-30
+
+**Approved by Bader:** 2026-10-30. **Decision status:** Approved.
+Bader confirmed that the whole game is switching to the smooth themed look of
+the generated artwork. This applies to **every asset group**, including all five
+characters and portraits, both map sets and decoration, bombs, flames, the three
+pickups and pedestals, hearts, interface artwork, Los Pollos and the cooking RV.
+
+**Current style basis:** the generated Walter chibi set:
+[v1 up/down](../../assets/source/players/walter-chibi-topdown-v1/SOURCE.md) and
+[v2 right/left](../../assets/source/players/walter-chibi-topdown-v2/SOURCE.md),
+with the [neck-mask idle v6](WALTER_IDLE_ANIMATION.md) for small-size comparison.
+Supply the actual source images with new generation requests. Earlier southeast
+samples are style history; the old industrial neo-pixel board and pixel-art
+exports are historical references, not templates for new work.
+
+Walter’s current appearance includes a grey respirator with pink/magenta filter
+cartridges hanging around the neck below his beard, matching Bader’s supplied
+reference on 2026-10-30. Face, goatee and scalp remain uncovered; no head harness.
+See [the appearance/source decision](ASSETS.md#walter-gas-mask-appearance--2026-10-30).
+This is clothing and adds no pickup or gameplay effect.
+
+Use smooth antialiased contours, rounded illustrated forms, readable dark
+outlines, broad cel shading and restrained soft highlights under top-left light.
+Match the generated character's line weight and level of detail at runtime size.
+Environment and equipment should belong to the same illustrated world: simplified
+materials and readable silhouettes rather than photographic surface noise.
+The shared UI tokens below remain exact; artwork can use additional skin,
+clothing, sand and material shades without forcing a small indexed palette.
+
+Use the approved orthogonal top-down presentation. Keep cardinal facings, square
+ground footprints and logical axes. Walter retains his chibi anatomy and 1:2
+width:height target; match the other characters to that cartoon family while
+preserving their own outfits, identities and distinguishing silhouettes. This
+does not impose Walter's numeric silhouette ratio on every character or prop.
+
+| Asset group | Smooth visual treatment | Readability and scope |
+| --- | --- | --- |
+| Five characters: Walter, Jesse, Mike, Hank, Gus | Rounded cartoon forms, smooth bald/hair/clothing contours, expressive recognizable faces, coherent head/body scale, broad clothing folds | Keep confirmed outfits and distinct silhouettes; Walter breathes/blinks, Gus has the selected napkin/glasses idle, and Jesse/Mike/Hank's unique idle behaviors remain Open; all use six genuine walk poses per direction |
+| Five portraits | Same character design and outfit as the corresponding world sprite, simplified head/shoulder crop and smooth alpha edges | Fit the retained 32 × 32 box; no tiny baked nickname, player number or extra portrait animation |
+| Lab floor | Illustrated steel/concrete surfaces, restrained panel seams and red-concrete accents, low-contrast shading | Square top-down footprint; floor detail remains quieter than bombs/flames/pickups |
+| Desert floor | Smooth warm sand forms with sparse stylized stone detail and broad shading | Same camera and visual density as the lab; no diamond footprint or baked obstacle layout |
+| Fixed walls and destructible blocks, both maps | Simplified steel/equipment or rock silhouettes for walls; distinct illustrated crate/block silhouettes for destructibles | Players can distinguish permanent walls, breakable blocks and passable floor; overhang never hides hazards or escape routes |
+| Map decoration and outside-grid RV | Same outlined material treatment and palette accents as playable scenery | Respect the agreed non-interactive role; decoration does not invent colliders or obscure playable cells |
+| Placed bomb | Smooth rounded dark body, simple cap/fuse and controlled highlights, readable dark outline | Static base sprite; optional restrained CSS fuse accent; clearly different from the capacity pickup |
+| Flame cell | Bold rounded tongues of flame with broad warm color bands, smooth outer alpha edge, consistent two-frame shapes | Fill only server-designated square hazardous cells; no soft glow that disguises the boundary or extra ray/end sheets |
+| Capacity pickup | Smooth bomb with a clearly separate small piece of meth | Keep the confirmed +1 capacity appearance; no Mercury replacement |
+| Speed pickup | Illustrated blue meth crystals, clean facets and cyan highlights | Distinct crystal silhouette; no boots or new effect |
+| Range pickup | Illustrated chili powder meth with warm accents and a distinct silhouette | Keep the confirmed range appearance; no poison or increased-damage implication |
+| Shared pickup pedestal | Simplified top-down steel base, consistent outline and shading beneath all three pickups | Decorative only; revised dimensions/anchor still need sample review |
+| Full and empty heart | One smooth red full-heart image and one matching dark empty-heart image | Three UI slots reuse these two images; no new life count or animated heartbeat requirement |
+| HUD, logo, buttons and other interface icons | Clean illustrated steel/cast-iron chassis, smooth bevels/rivets, hazard-yellow and cyan accents; simplified bomb/range/speed/rival/code/copy/chat symbols | Keep existing fonts and DOM text; labels, timer, names, counts and chat are never baked into art |
+| Los Pollos environment | Rounded illustrated restaurant/forecourt forms with warm yellow/red identity, muted steel accents and clear gathering space | Same camera, lighting and outline family as both maps; no baked players or live lobby text |
+| Cooking RV and boarding layers | Smooth cream/olive body, simplified panels/windows/roof, coherent dark outlines and separate door/body occlusion where needed | Match character scale; reuse the same vehicle design in lobby and desert; exact boxes/layout remain Open; departure cannot control server start |
+
+**Preparation and display:** Retain smooth alpha edges through cropping, shared
+scaling and packing. Use quality antialiased resampling such as Lanczos when
+downscaling; inspect the result at the actual export size. Do not impose a
+one-source-pixel-per-CSS-pixel limit: use sufficient raster density for the stage
+scale and device pixel ratio. Walter's corrected idle uses 4× source density
+(192 × 256 raster cells displayed at 48 × 64 CSS pixels), recorded as
+`sourcePixelRatio: 4`; see the [density contract](ASSETS.md#smooth-raster-density-correction--2026-10-30).
+Prepare from the original generated source rather than enlarging a 1× export.
+Do not impose a
+16/32/40-color palette, dithering, stepped pixel clusters or nearest-neighbor
+reduction on new smooth art. In DOM/CSS use `image-rendering: auto`; new asset
+styles must not inherit `pixelated` or `crisp-edges`. Filtering alone cannot turn
+an old pixel-art source into a matching smooth asset. Any alpha-noise cleanup
+must be conservative, documented and checked without erasing the soft contour.
+
+**Reason/impact:** One smooth visual family across the game replaces the earlier
+pixel-art production direction. Keep owners, confirmed appearances, PNG/RGBA,
+frame boxes/anchors, animation counts/timing, typography and gameplay decisions.
+Review still-Open top-down environment/hazard/pedestal and HUD/RV dimensions
+separately; this style approval does not select them.
+
+**Implementation/checks:** Walter's idle subset is exported and integrated.
+Other procedural sprites, earlier Jesse and environment samples, old CSS
+sampling and dated screenshots do not establish a migrated smooth asset set.
+Each owner must prepare matching samples, compare them together in the Rel3c
+view at reference/minimum/FHD scales, then verify alpha/anchors, hazard contrast,
+live/replay consistency and Chrome/Firefox performance. The visual style basis
+is selected; mixed-asset acceptance, full delivery and qualification remain work.
+
+## Walter animated idle — 2026-10-30
+
+**Approved behavior by Bader:** make Walter actually breathe, blink and move
+slightly while idle. This replaces his earlier static-idle requirement; the
+other roster members retain their selected scope. Preserve the smooth chibi
+look, 4× raster density, 48 × 64 CSS frame and planted 24/56 foot anchor.
+[Animation/export details](ASSETS.md#walter-breathingblinking-idle-revision--2026-10-30)
+and the [v4 integration record](WALTER_IDLE_ANIMATION.md) govern the current
+six-pose loop. The source contains open, lowering and closed eyelids for visible
+facings and restrained shoulder/hood movement; rear-facing blinking is invisible.
+Do not replace these poses with whole-sprite CSS squashing or stepping feet.
+Use the existing presentation clock and freeze with replay pause/final time.
+Source/export/timing checks do not replace native-scale loop and performance review.
+
+Bader subsequently requested continuous slight up/down motion too. The body
+sprite now has a gentle 0 to −1.5 CSS-pixel bob every 1,585 ms, separate from the
+held breathing/blink frames. It moves throughout long pose holds while the
+logical ground point and shadow remain stationary; it also freezes with replay.
+That initial whole-body bob was rejected as underwhelming. The current
+[grounded implementation](WALTER_IDLE_ANIMATION.md) pins neutral soles and drives
+continuous upper-body breathing/lean while preserving the actual blink poses.
+Its initial motion tuning is recorded in manifest `idleMotion` and still needs
+visual acceptance; do not revive the previous translateY hover as current guidance.
+
+## Chibi Walter direction — 2026-10-30
+
+**Approved direction — Bader, 2026-10-30:** Walter should read as a **chibi
+top-down game character**. Use an oversized head, small torso, short limbs and
+simple smooth cartoon shading while preserving his bald head, glasses, goatee
+and yellow cooking suit. Bader reiterated a **1:2 width:height** character
+target before this request. Earlier adult-bodied samples remain historical
+style experiments; they are not the selected proportions for new Walter art.
+
+The [new chibi idle set](../../assets/source/players/walter-chibi-topdown-v1/SOURCE.md)
+uses an elevated viewpoint and visible crown. Bader requested left, right and
+back views after the down sample; those three candidates are now prepared using
+that sample as their reference. Visible height:width ranges from 1.964:1 to
+2.184:1, with cross-view proportions/registration still needing review.
+The [recreated smooth idle v3](WALTER_CHIBI_IDLE.md) now uses a fresh coherent
+four-facing atlas generated from the v1/v2 references, packed into registered
+runtime cells and the Rel3c arena. Mixed-asset
+acceptance, exact ratio and top-down arena/browser/performance checks remain pending.
+This selects a character direction, not a new runtime frame box or gameplay rule.
+
+**Side-head feedback — 2026-10-30:** Bader requested only a slight head-size
+reduction in left/right views. The [v2 refinement pair](../../assets/source/players/walter-chibi-topdown-v2/SOURCE.md)
+is prepared and used by the requested idle export, retaining the chibi design;
+front and back are unchanged. Review the visual reduction and four-view
+consistency in the arena. No numeric
+head-reduction setting or new frame/anchor contract is approved by this sample.
 
 ## Approved top-down presentation — 2026-10-29
 
@@ -17,9 +152,8 @@ height:width target; that character ratio is unrelated to tile projection.
 The exact character viewing angle/reference and replacement tile/export
 dimensions need sample review, not an assumed camera tilt or new numeric default.
 
-**Impact/status:** Documentation decision only; the existing arena renderer,
-lobby presentation, exports and browser evidence have not been migrated or
-qualified for top-down. Existing southeast Walter samples are style/proportion
+**Impact/status:** Arena/lobby renderer migration and top-down qualification
+remain pending; Walter's chibi idle subset is now exported. Existing southeast Walter samples are style/proportion
 references, not accepted top-down directional sprites. Server tile coordinates,
 cardinal movement/blasts, collision, map rules and replay data stay unchanged.
 Keep the palette, DOM/Rel3c stack, whole-map view, 16:9 stage, top HUD, chat
@@ -37,8 +171,10 @@ performance. No implementation or acceptance check is claimed by this decision.
 ## Smooth 2D sprite direction — 2026-10-29
 
 **Approved by Bader:** 2026-10-29 in the project conversation: pivot away from
-pixel art to smooth 2D sprites. This supersedes the pixel/neo-pixel sprite
-instructions and generation prompts below for new artwork. Use smooth contours,
+pixel art to smooth 2D sprites. The
+[2026-10-30 all-asset confirmation](#approved-smooth-art-direction-for-every-asset--2026-10-30)
+sets the current generated chibi reference and production guidance. Earlier
+pixel/neo-pixel instructions and archived prompts are superseded. Use smooth contours,
 antialiased edges, and soft shading. The industrial theme, palette, DOM rendering,
 and existing gameplay remain selected; the subsequent top-down decision above
 supersedes the isometric presentation retained at the time of this style pivot.
@@ -49,6 +185,23 @@ export. Review its appearance and small-size readability before full production.
 Source resolution does not revise the existing runtime boxes, anchors, direction
 count, or animation timing; any needed export revision remains a separate decision.
 Chrome/Firefox integration and performance checks remain pending.
+
+**Four-facing samples prepared — 2026-10-29:** Bader requested left/right/up/down
+idle samples after the view pivot. The
+[new cartoon set](../../assets/source/players/walter-topdown-idle-v1/SOURCE.md)
+uses the v3 style reference with direct cardinal facings and visible height:width
+approximately 1.90–2.09:1. These are separate source images with differing bounds,
+not accepted sheets or a selected shared camera reference. Review the proposed
+slightly elevated character view, proportions, lighting and rear boots alongside
+the top-down arena before common export preparation or animation production.
+
+**Side-profile feedback and correction — 2026-10-29:** Bader found the first
+left/right proportions weird. Forcing the 2:1 silhouette onto side views had
+inflated the torso, hands and boots. The
+[v2 correction pair](../../assets/source/players/walter-topdown-idle-v2/SOURCE.md)
+instead matches the front view's head/body/leg lengths with naturally narrower
+profile depth. Up/down are preserved. This revision approach awaits visual
+review; it does not approve a new numeric ratio or change runtime boxes/anchors.
 
 **Walter proportion decision — Bader, 2026-10-29:** After reviewing the smooth
 sample, Bader requested character height:width **2:1**. The
@@ -70,7 +223,8 @@ gameplay/asset choices, export/animation contract, character selection,
 Los Pollos lobby, creator map choice, and RV departure;
 Approved host map-choice authority/defaults/countdown-start lock and RV scenery role;
 Approved FHD target/viewport/scaling, typography, and shared art-sourcing workflow;
-Open source-art references, top-down tile/export revisions,
+Approved generated chibi style basis for every asset; Open matching mixed-asset
+reference pack acceptance, top-down tile/export revisions,
 and remaining HUD/RV sizes.
 **Implementation status:** A local [placeholder arena](../technical/ARENA_DISPLAY.md)
 implements the earlier isometric projection, anchors, stage fit, and HUD/chat
@@ -94,7 +248,7 @@ Artwork never changes a pickup's effect, collision geometry, or match outcome.
 | Players | 2–4 participants with distinct corner starts, Approved room-local normalized unique nicknames and distinct characters, with a separate Host label; nickname format/editing and P1–P4 badge removal are Approved |
 | Survival | Exactly three lives; last eligible player standing wins, same-step zero survivors is a draw; no XP, levels, currency, or extra-life progression |
 | Settings | Both the super meth lab and desert with the cooking RV; one shared UI and sprite style across both |
-| Tone | Industrial caution, dark cast iron/brushed steel, smooth readable 2D sprites, hazard yellow, and neon cyan accents; Walter uses the requested cartoon treatment |
+| Tone | Smooth illustrated cartoon world matching the generated chibi reference, industrial caution, simplified cast iron/steel, hazard yellow and neon cyan accents |
 | Stage | 16:9 composition, whole playable map visible, top-mounted HUD, and an empty bottom edge; fit/letterbox within available browser space |
 
 The 2026-10-29 top-down decision replaces the earlier isometric visual view.
@@ -350,24 +504,23 @@ Do not turn the whole roster into generic hazmat-suit portraits. Use
 samples and prompts; obtain any missing description from his existing notes.
 Walter's active sheets and v1–v4 previews were retired at Bader's request on
 2026-10-27. The [missing four-facing record](../../assets/source/players/walter-turnaround-v1/SOURCE.md)
-is an archival handoff. Use the newer smooth/cartoon samples above as style
-references and review new top-down cardinal facings before animation production;
-the records below are historical.
-
-A [candidate reference and Walter sample](WALTER_SAMPLE_REVIEW.md) are prepared;
-the separate [Walter v2 gait candidate](WALTER_V2_REVIEW.md) keeps that reference
-identity and remains subject to the same review gate.
-Shared reference acceptance remains Open. Follow the
+is an archival handoff. Walter's current [chibi idle export](WALTER_CHIBI_IDLE.md)
+uses a fresh v3 atlas generated from v1 up/down and the v2 side refinements.
+The selected v1/v2 originals remain the style basis; the recreation is a matching
+asset revision, not a new all-asset style decision. Use those source references as the
+style basis for new characters, portraits, equipment and environments. The older
+[v1](WALTER_SAMPLE_REVIEW.md), [v2](WALTER_V2_REVIEW.md),
+[v3](WALTER_V3_REVIEW.md) and [v4](WALTER_V4_REVIEW.md) pixel-art samples and
+the [earlier Jesse candidate](CHARACTER_REBUILD_REVIEW.md) are historical;
+their palette reduction, diagonal facings and sampling are not new export guidance.
+Follow the
 [Approved shared art-sourcing/sample workflow](ASSETS.md#approved-shared-art-sourcing-and-sample-review). The
-approved export contract uses four logical directions, one idle frame and six
-walking frames per direction following
+approved export contract uses four logical directions, six breathing/blinking
+idle poses for Walter, the [selected unique-idle scope](ASSETS.md#approved-character-specific-idle-animations)
+for the other characters (Gus napkin/glasses first; remaining behaviors Open), and six walking
+frames per direction following
 [Bader's 2026-10-15 revision](ASSETS.md#approved-six-frame-walk-revision).
-Existing v1/v2 samples are historical two-frame comparisons. The separate
-[Walter v3 six-frame candidate](WALTER_V3_REVIEW.md) has prepared exports/preview
-evidence; natural-walk polish and shared review remain required before full production.
-The separate [Walter v4](WALTER_V4_REVIEW.md) changes only three contact cells;
-new component checks preserve the contract, while contour/support-foot findings
-and independent/team acceptance remain open. No new style reference is selected.
+Mixed-asset review and complete smooth animation delivery remain pending.
 [ASSETS.md section 8](ASSETS.md#8-approved-character-selection) records the
 approved automatic free-character assignment, optional lobby/countdown selection,
 no room duplicates, and lock at match start. Implementation/checks remain pending.
@@ -535,13 +688,32 @@ use DOM text for runtime labels and review generated counts/colors carefully.
 Include section 2's exact palette and the selected reference with every actual
 generation request; a generator cannot infer either from a filename alone.
 
+### Shared brief for every generation request
+
+Attach the actual Walter chibi v1 up/down and v2 profile reference images;
+identify them as **style references**, not additional subjects to copy into
+equipment or scenery. Prepend this brief to the relevant asset prompt:
+
+> Match the attached Bombing Bad smooth illustrated chibi style: rounded forms,
+> clean antialiased dark contours, broad cel shading, restrained soft highlights,
+> top-left lighting and simple readable materials. Use the orthogonal top-down
+> view for world assets and consistent illustration for UI. Preserve the supplied
+> palette roles, subject identity, outfit and approved asset purpose. Keep fine
+> detail subordinate to readability at the prepared runtime size. No pixel-art
+> clusters, stepped outlines, dithering, limited-color retro treatment, isometric
+> diamonds, photographic textures or 3D-rendered finish. Smooth contour alpha is
+> required; soft antialiasing does not mean blurred silhouettes. Export dimensions
+> and anchors are prepared mechanically after source review. No baked live text,
+> checkerboard transparency, unrequested gameplay items or extra animation states.
+
 ### Prompt 1 — UI components
 
 > Clean component sheet for Bombing Bad, a Breaking Bad-inspired 2D multiplayer
 > arcade game. Smooth readable 2D art, dark brushed-steel/cast-iron top headers,
 > hazard-yellow buttons with dark diagonal caution bevels, cyan focus accents,
 > circular riveted pressure gauge with an empty digital text slot. Three separate
-> red heart icons and one depleted-heart icon; empty portrait/name slots,
+> heart slots using one red full-heart image and one matching depleted-heart
+> image; empty portrait/name slots,
 > bomb-capacity, flame-range, and speed indicators, rival silhouette, lobby code/
 > copy buttons, chat and results/replay controls. No baked-in player names or
 > numbers. Use the palette in STYLE_GUIDE.md. Transparent component backgrounds,
@@ -589,14 +761,18 @@ generation request; a generator cannot infer either from a filename alone.
 > lighting, consistent sprite scale/origin, and transparent background. Preserve
 > the character's agreed clothing and readable silhouette. Generate only the
 > requested sample pose/state. For the full set, prepare four logical directions
-> with one idle and six walking frames per direction in the approved 48 × 64 px
+> with the selected character-specific idle scope in ASSETS.md (Walter breathing/
+> blinking, Gus napkin/glasses, remaining unique behaviors Open) and six walking frames per direction in 48 × 64 CSS-pixel
 > fixed boxes and ASSETS.md sheet order, with a shared foot anchor at 24 / 56 px.
 > The six walk poses form one continuous loop with opposing contact, passing,
 > and transition phases; preserve consistent head/torso proportions and ground
 > registration through the last-to-first transition. Do not repeat two poses
 > across six columns. Follow ASSETS.md for the current sheet sizes and timing.
 > No generic replacement hazmat outfit, baked nickname/player number, photo texture,
-> blurry edges, random frame arrangement, or extra characters.
+> blurry edges, random frame arrangement, or extra characters. Match the chibi
+> reference's rounded head/body forms, bold smooth contours and broad clothing
+> shading while preserving this character's recognizable silhouette. Walter's
+> 1:2 width:height target is not a stretching rule for every character or facing.
 
 ### Prompt 6 — Los Pollos lobby and departure components
 
@@ -612,6 +788,50 @@ generation request; a generator cannot infer either from a filename alone.
 > chat, countdown, currency, extra character frames, generic spaceship setting,
 > photorealism, blur, blocked boarding route, or bottom HUD.
 
+### Prompt 7 — Placed bomb
+
+> One Bombing Bad placed-bomb source sprite in the shared smooth cartoon style.
+> Rounded dark body, clear fuse/cap, broad top-left highlight, readable dark
+> antialiased outline, orthogonal top-down presentation and real alpha background.
+> Keep it distinct from the bomb-capacity pickup: no attached meth piece or
+> pedestal. Static pose only; no explosion, baked fuse countdown, text, glow hiding
+> neighboring cells or extra item. Prepare into the retained 48 × 48 frame and
+> 24 / 40 ground anchor after review. The authoritative fuse timing is not artwork.
+
+### Prompt 8 — Flame-cell sample
+
+> Two genuinely distinct compatible flame-cell poses for Bombing Bad, matching
+> the smooth cartoon reference. Rounded flame tongues, broad yellow/orange warm
+> bands, smooth alpha contour and readable hazardous footprint. Both represent
+> the same square top-down server-designated cell, with consistent coverage and
+> registration. No isometric diamond, standalone long blast ray, separate end-cap
+> set, excessive smoke or glow that obscures the cell boundary. Keep source cells
+> separate for packing after the top-down frame box/anchor is reviewed; do not
+> guess its dimensions. The two poses use the existing 80-ms art timing only
+> during authoritative flame lifetime, with no new effect or damage mechanic.
+
+### Prompt 9 — Character portrait sample
+
+> One Bombing Bad portrait of [confirmed character and approved outfit], using
+> that character's current smooth world-sprite reference. Recognizable rounded
+> head/shoulders, expressive simplified face, matching colors, dark antialiased
+> outline and top-left highlights. Real alpha background, generous source margin,
+> no frame or text baked over the character. Prepare one static 32 × 32 portrait
+> after small-size review; no extra character, animation, identity badge or changed
+> outfit. Keep the same smooth visual family as the chibi Walter reference.
+
+### Prompt 10 — Hearts and interface symbols
+
+> Matching Bombing Bad smooth illustrated interface source components: one red
+> full-heart icon and one dark empty-heart icon with the same contour, plus only
+> the requested symbol from the agreed bomb-capacity/range/speed, rival, chat,
+> code/copy, map-choice, results or replay controls. Rounded simple shapes,
+> antialiased outlines, broad restrained shading, transparent backgrounds and
+> shared yellow/cyan/steel accents. Hearts prepare to 16 × 16; review other icon
+> sizes separately. Three UI lives reuse the heart assets, not three different
+> heart designs. No baked numbers, timer digits, labels, usernames, new pickups,
+> currency/progression or additional replay controls.
+
 ## 9. Owners and visual acceptance
 
 | Owner | Work | Completion evidence |
@@ -626,7 +846,8 @@ Keep the existing Days 2–3 sourcing, Day 4 sample review, Day 7 delivery, Days
 portrait/HUD/font, two-map, and added Los Pollos/RV scene work before committing dates; preserve the testing
 buffer. Placeholders keep implementation independent of unfinished assets.
 
-Planned checks, not yet run: every screen uses the shared tokens; exactly three
+Planned checks, not yet run: every asset group matches the generated smooth
+reference and every screen uses the shared tokens; exactly three
 hearts and three pickup types; all five characters and both maps stay in scope;
 RIVALS starts at 1–3; match time is elapsed; full 13 × 11 arena/corner escapes
 remain visible; chat/replay controls do not hide hazards or fire gameplay inputs.

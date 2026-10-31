@@ -2,6 +2,7 @@
   "assetFormatVersion": 1,
   "frameWidthPx": 48,
   "frameHeightPx": 64,
+  "sourcePixelRatio": 4,
   "anchorPx": {
     "x": 24,
     "y": 56
@@ -15,15 +16,82 @@
   "sheets": {
     "idle": {
       "file": "idle.png",
-      "columns": 1,
+      "columns": 4,
       "rows": 4,
-      "frameDurationMs": null
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        1200,
+        1000,
+        1200,
+        1000
+      ]
     },
     "walk": {
       "file": "walk.png",
       "columns": 6,
       "rows": 4,
       "frameDurationMs": 120
+    },
+    "idle-tie": {
+      "file": "idle-tie.png",
+      "columns": 8,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        220,
+        240,
+        300,
+        250,
+        240,
+        250,
+        240,
+        280
+      ]
+    },
+    "idle-wipe": {
+      "file": "idle-wipe.png",
+      "columns": 12,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        200,
+        240,
+        200,
+        180,
+        180,
+        180,
+        180,
+        350,
+        250,
+        250,
+        220,
+        280
+      ]
+    },
+    "idle-smile": {
+      "file": "idle-smile.png",
+      "columns": 6,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        220,
+        260,
+        600,
+        320,
+        100,
+        1500
+      ]
     }
+  },
+  "idleBehavior": {
+    "windowMs": 18000,
+    "earliestTriggerMs": 6500,
+    "triggerSpreadMs": 3000,
+    "variants": [
+      "tie",
+      "wipe",
+      "smile"
+    ],
+    "method": "Seeded cosmetic selection per identity/window; movement, turn and elimination interrupt."
   }
 }

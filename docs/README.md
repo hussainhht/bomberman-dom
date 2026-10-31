@@ -1,7 +1,12 @@
 # Project documentation
 
-**Current visual direction — 2026-10-29:** Bader approved smooth 2D sprites and
-[top-down presentation](art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+**Current visual direction — 2026-10-30:** Bader confirmed the generated
+[smooth illustrated chibi look for every asset](art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30),
+with the retained [top-down presentation](art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+This covers all characters/portraits, both maps, lobby/RV, bombs/flames, pickups,
+hearts and interface artwork. Earlier pixel-art sources/reviews are historical;
+the generated chibi set supplies the current style basis, with matching mixed-asset
+production and acceptance still pending.
 Read the [top-down export migration](art/ASSETS.md#top-down-export-migration)
 before producing new map/hazard/directional character assets. The existing
 isometric renderer, source samples and dated checks do not establish top-down
@@ -67,7 +72,7 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Publication/order/recovery and movement display | [MATCH_SYNC.md](technical/MATCH_SYNC.md) |
 | Rel3c state and replay | [REPLAY.md](technical/REPLAY.md) |
 | Artwork/export/selection | [ASSETS.md](art/ASSETS.md) |
-| Palette/visual direction | [STYLE_GUIDE.md](art/STYLE_GUIDE.md) |
+| Palette/visual direction and every asset's smooth treatment | [STYLE_GUIDE.md](art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30) |
 
 README, AGENTS, the checklist, and planning summaries point to these sources.
 If they drift, correct the summary rather than changing the Approved behavior.
@@ -93,9 +98,14 @@ contract into the same context for an unrelated change.
 | Decision/document change | Checklist row and its subject source | Approver/date/reason/impact, unchanged unrelated decisions, current links/examples |
 
 Walter artwork is being rebuilt. The [cartoon southeast idle sample](../assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md)
-is a style/proportion reference; new top-down cardinal facings need review before
-animation production. The earlier [missing four-facing source](../assets/source/players/walter-turnaround-v1/SOURCE.md)
+is a style/proportion reference. New [four-cardinal idle candidates](../assets/source/players/walter-topdown-idle-v1/SOURCE.md)
+are prepared for top-down camera/style/proportion review before animation
+production. The earlier [missing four-facing source](../assets/source/players/walter-turnaround-v1/SOURCE.md)
 remains an archival recovery record. Old Walter review URLs are retired.
+The [neck-mask smooth idle v6](art/WALTER_IDLE_ANIMATION.md) has six generated
+breathing/blinking poses per facing, grounded upper-body motion, 4× source density and an animated Rel3c
+preview. This user-requested Walter exception supersedes his earlier static idle. Exact proportions/mixed-asset acceptance and rendered
+browser/performance qualification remain pending.
 
 ## Document index
 
@@ -127,11 +137,24 @@ remains an archival recovery record. Old Walter review URLs are retired.
 | Technical | [FONT_INTEGRATION.md](technical/FONT_INTEGRATION.md) | Dated isolated font evidence and combined Walter/font validation with loading/fallback limits |
 | Art | [FONT_ASSETS.md](art/FONT_ASSETS.md) | Preserved font originals, notices, manifests and preparation handoff |
 | Art | [ASSETS.md](art/ASSETS.md) | Theme, sprite owners, approved export/animation and character-selection contracts, source records, and asset checklist |
-| Art | [CHARACTER_REBUILD_REVIEW.md](art/CHARACTER_REBUILD_REVIEW.md) | Generated Jesse replacement candidate, opt-in arena preview, known gait issues, checks and pending style review |
+| Art | [CHARACTER_REBUILD_REVIEW.md](art/CHARACTER_REBUILD_REVIEW.md) | Historical pixel-art Jesse candidate, opt-in comparison preview and known gait issues; smooth replacement follows the current chibi direction |
+| Art | [South-facing roster samples](../assets/source/players/roster-south-chibi-v1/SOURCE.md) | Smooth static Jesse, Mike, Hank and Gus candidates, aligned comparison, originals, exact prompts and remaining production work |
+| Art | [South-facing roster walks](../assets/source/players/roster-south-walk-v1/SOURCE.md) | Six-frame Jesse, Mike, Hank and Gus walk loops, PNG sheets, animated comparison, head consistency, provenance and integration limits |
+| Art | [Four-direction roster walks](../assets/source/players/roster-directional-walk-v1/SOURCE.md) | New up/right/left walks plus preserved south rows for Jesse, Mike, Hank and Gus; full walk sheets, previews, prompts, head consistency and remaining review |
+| Art | [Gus napkin/glasses idle](../assets/source/players/gus-napkin-idle-v1/SOURCE.md) | Selected unique idle, eight poses per facing, elevated left/right camera revision, planted feet, animated previews, prompts and integration limits |
+| Art | [Gus elevated top-down walks](../assets/source/players/gus-topdown-walk-v3/SOURCE.md) | Approved right walk mirrored exactly for left, retained up/down, six frames per direction, normal/slow comparisons, pixel/decoded-frame checks, prompts and integration limits |
+| Art | [Other roster left-walk mirrors](../assets/source/players/roster-mirrored-walk-v1/SOURCE.md) | Walter, Jesse, Mike and Hank: exact right-to-left frame mirrors, complete sheets, preserved up/right/down, normal/slow comparisons and source/pixel checks |
+| Art | [Walter purity-check idle](../assets/source/players/walter-purity-idle-v1/SOURCE.md) | Flask/dropper/vapor, three wrist circles, inspection/nod, four directions, preserved breathing/walk, supplied-clock integration and review limits |
+| Art | [Jesse restless idle and fidgets](../assets/source/players/jesse-idle-fidgets-v1/SOURCE.md) | Restless base, beanie/collar tug, Yo flick and flip-phone check; four directions, cosmetic scheduling, sources and review limits |
+| Art | [Gus parade rest and service fidgets](../assets/source/players/gus-parade-idle-v2/SOURCE.md) | Four-direction base, tie/nametag, invisible-counter cloth wipe and disarming smile; up/down camera matched to sides, preserved walk, sources, supplied clocks and review limits |
+| Art | [Gus runtime promotion](../assets/source/players/gus-runtime-v1/SOURCE.md) | Original napkin idle promotion/history, retained selected walk, preserved placeholders and earlier checks; new parade set supersedes the idle |
+| Art | [Roster walks matched to Gus](../assets/source/players/roster-topdown-walk-v2/SOURCE.md) | New elevated walks installed for Walter/Jesse/Mike/Hank, matching neutral stands, opposing arms, mirrored left, prompts, comparisons and native-review limits |
 | Art | [WALTER_SAMPLE_REVIEW.md](art/WALTER_SAMPLE_REVIEW.md) | Candidate reference, Walter preview links, provenance, checks and team review gate |
 | Art | [WALTER_V2_REVIEW.md](art/WALTER_V2_REVIEW.md) | Separate opposing-gait candidate, preserved v1, runtime comparisons and re-review limits |
 | Art | [WALTER_V3_REVIEW.md](art/WALTER_V3_REVIEW.md) | Six-frame candidate, metadata-based preview, legacy preservation, pose/cadence findings and production estimate |
 | Art | [WALTER_V4_REVIEW.md](art/WALTER_V4_REVIEW.md) | Three-cell source refinement, preserved v1/v2/v3, native-motion comparison, new component checks and bounded re-review handoff |
+| Art | [WALTER_IDLE_ANIMATION.md](art/WALTER_IDLE_ANIMATION.md) | Walter pink-filter neck-mask breathing/blinking loop, source records, timing, live/replay integration and verification limits |
+| Art | [WALTER_WALK_ANIMATION.md](art/WALTER_WALK_ANIMATION.md) | Generated smooth Walter walk candidates: four six-frame facings, transparent sheet, animated review files, exact prompts and integration limits |
 | Art | [STYLE_GUIDE.md](art/STYLE_GUIDE.md) | Bombing Bad UI/art direction, palette, HUD, corrected generation prompts, and rendering constraints |
 
 ```text

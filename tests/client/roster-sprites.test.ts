@@ -5,6 +5,21 @@ import { characterToAppearance } from "../../src/game/match.js";
 import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
 import { matchStateToEntities } from "../../src/client/replay/view.js";
 import type { AuthoritativeMatchState } from "../../src/client/replay/match-schema.js";
+import { readFileSync } from "node:fs";
+
+test("every rebuilt player walk is installed with matching density and sheet metadata", () => {
+  for (const id of ["walter_white", "jesse", "mike", "hank"]) {
+    const base = new URL(`../../public/assets/players/${id}/`, import.meta.url);
+    const metadata = JSON.parse(readFileSync(new URL("sprite.json", base), "utf8"));
+    assert.equal(metadata.sourcePixelRatio, 4);
+    assert.deepEqual(metadata.sheets.walk, { file: "walk.png", columns: 6, rows: 4, frameDurationMs: 120 });
+    assert.deepEqual(readFileSync(new URL("walk.png", base)),
+      readFileSync(new URL(`../../public/assets/review/roster-topdown-walk-v2/${id}/walk.png`, import.meta.url)));
+    const idle = readFileSync(new URL("idle.png", base));
+    assert.equal(idle.readUInt32BE(16), metadata.sheets.idle.columns * 48 * 4);
+    assert.equal(idle.readUInt32BE(20), 64 * 4 * 4);
+  }
+});
 
 test("getPlayerSpritePosition calculates correct sprite sheet offsets for idle and 6-frame walk across all 4 directions", () => {
   // Idle: col 0, row depends on direction
@@ -30,6 +45,16 @@ test("characterToAppearance maps all 5 Breaking Bad roster characters", () => {
   assert.equal(characterToAppearance("hank"), "hank");
   assert.equal(characterToAppearance("gus_fring"), "gus");
   assert.equal(characterToAppearance("unknown"), "walter"); // fallback
+});
+
+test("Walter movement and replay use the delivered six-frame walk while elimination holds neutral", () => {
+  for (const facing of ["up", "right", "down", "left"] as const) {
+    for (let frame = 0; frame < 6; frame++) {
+      assert.equal(getPlayerSpritePosition({ appearance: "walter", facing, moving: true, frame }), `${-frame * 48}px ${-DIRECTION_ROWS[facing]! * 64}px`);
+      assert.equal(getPlayerSpritePosition({ appearance: "walter", facing, moving: true, eliminated: true, frame }), `0px ${-DIRECTION_ROWS[facing]! * 64}px`);
+      assert.equal(getPlayerSpritePosition({ appearance: "jesse", facing, moving: true, frame }), `${-frame * 48}px ${-DIRECTION_ROWS[facing]! * 64}px`);
+    }
+  }
 });
 
 test("AuthoritativeMatchConsumer populates facing, moving, and frame on player entities", () => {

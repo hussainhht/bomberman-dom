@@ -88,6 +88,13 @@ pixel-art direction, and subsequently selected top-down in place of isometric
 presentation on the same date. Keep industrial styling, a shared palette,
 16:9 composition and a top HUD; see the
 [Approved view decision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+On 2026-10-30 Bader confirmed that **every asset** uses the generated smooth
+illustrated chibi look: all characters/portraits, both arena settings and
+decoration, Los Pollos/RV, bombs/flames, pickups/pedestals, hearts and interface
+art. The [all-asset style decision](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30)
+names the current chibi reference set and per-group treatment. Preserve smooth
+alpha/shading in export and display; old pixel-art samples and procedural sheets
+remain development/history assets while matching replacements are prepared.
 The logical grid, cardinal controls and gameplay rules remain selected. Renderer
 migration, top-down art/facings and replacement footprint exports remain pending.
 
@@ -109,12 +116,14 @@ designs using the approved initial animation set:
 
 | Asset group | Owner | Initial deliverables |
 | --- | --- | --- |
-| Players | Bader (Player 1) | Walter White (the cook), Jesse (Season 1 edition), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket); four logical directions with static idle and six-frame walk |
+| Players | Bader (Player 1) | Walter White (the cook), Jesse (Season 1 edition), Mike, Hank (short-sleeve shirt), Gus Fring (yellow suit, no jacket); four logical directions with six-frame walk; Walter breathing/blinking and [character-specific idles](../art/ASSETS.md#approved-character-specific-idle-animations) selected by Bader, Gus napkin/glasses first, other unique behaviors Open |
 | Arena | Hussain (Player 3) | Super meth lab and desert with the cooking RV; floor, indestructible walls, destructible blocks, and agreed decoration for each |
 | Bombs | Qasim (Player 2) | Static placed-bomb sprite; optional restrained CSS fuse accent |
 | Explosions | Qasim (Player 2) | Two-frame top-down square-cell flame for each hazardous cell; replacement export box/anchor pending; no separate ray/end sheets initially |
 | Power-ups | Qasim (Player 2) | Bomb capacity: bomb with a small piece of meth; speed: blue meth; flame range: chili powder meth |
-| Interface images | Qasim (Player 2) | Life indicators, player identity markers, buttons, and other agreed icons |
+| Portraits | Bader (Player 1) | One smooth static 32 × 32 portrait matching each of the five world character designs |
+| Lobby and vehicle | Hussain (Player 3) | Smooth Los Pollos environment and cooking RV/body-door layers matching both maps and character scale; exact layout/export dimensions remain Open |
+| Interface images | Qasim (Player 2) | One smooth full-heart and one empty-heart image reused in three slots, portrait frames, buttons/logo artwork and other agreed icons; live labels remain DOM text |
 
 Screen layout and styling remain with each screen's coding owner. Hussain's map
 artwork does not change Qasim's ownership of map generation and collision rules.
@@ -265,7 +274,7 @@ protocol/scheduling details remain pending decisions.
 | Lobby discovery and codes | Every lobby shows a six-letter code; Quick play/Create lobby/Join by code/Copy code support public/private rooms; host controls visibility/map choice and transfers on departure; new code per rematch; invite links and searchable/browsable public room lists deferred; see [LOBBIES.md](LOBBIES.md) | Codes-only scope, code policy, host controls, and public-list deferral Approved on 2026-10-10; map defaults/lock and [16-candidate allocation limit/clean failure](LOBBIES.md#approved-code-allocation-tuning) Approved; protocol, implementation, and checks pending |
 | Post-match flow | Shared rematch lobby retains the group; transition/reset preserves session identity and replay; Leave returns to prefilled nickname entry; delete finished server rooms after 60 seconds/when empty while retaining local results/replay; see [POST_MATCH.md](POST_MATCH.md) | Shared rematch, transition/reset, replay, Leave, and finished-room cleanup/integration Approved; protocol details Open; lobby timing remains Provisional |
 | Rejoining and connection recovery | Use explicit manual rejoining with nickname/code drafts retained, normal admission/new UUIDs, and deferred automatic reconnection/session restoration; see [LOBBIES.md](LOBBIES.md#approved-connection-recovery). Completed results/replay remain local; no active-match reconnect | Manual recovery, results fallback, fresh-manual-join identity, and active-match restriction Approved by Bader on 2026-10-10; heartbeat/detection also Approved; remaining schemas Open; implementation/checks pending |
-| Theme and design | Breaking Bad; Bombing Bad working title, shared industrial palette/UI, smooth 2D sprites and top-down DOM presentation, and 16:9/top-HUD direction in [STYLE_GUIDE.md](../art/STYLE_GUIDE.md); initial export/animation contract in ASSETS.md section 7 | Initial visual/export contract Approved on 2026-10-10; smooth 2D/top-down revisions Approved by Bader on 2026-10-29, with footprint export revisions and migration pending; FHD target/viewport/scaling, typography, and shared art-sourcing/sample workflow Approved on 2026-10-11. Use Bader's confirmed character appearances; actual source-art reference, remaining HUD/RV sizes, font/artwork files, and visual/performance checks pending |
+| Theme and design | Breaking Bad; Bombing Bad working title, shared industrial palette/UI, smooth 2D sprites and top-down DOM presentation, and 16:9/top-HUD direction in [STYLE_GUIDE.md](../art/STYLE_GUIDE.md); initial export/animation contract in ASSETS.md section 7 | Initial visual/export contract Approved on 2026-10-10; smooth 2D/top-down revisions Approved by Bader on 2026-10-29, generated smooth chibi look confirmed for every asset on 2026-10-30, with footprint export revisions and migration pending; FHD target/viewport/scaling, typography, and shared art-sourcing/sample workflow Approved on 2026-10-11. Use Bader's confirmed character appearances; matching mixed-asset pack acceptance, remaining HUD/RV sizes, complete smooth artwork and visual/performance checks pending |
 | Character roster and assignment | Five confirmed characters; automatic free-character assignment, optional lobby/countdown selection, no room duplicates, match-start lock, and next-room preference fallback; see [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection); keep 2–4 players per match | Approved by Bader on 2026-10-10; [shared catalog IDs](../technical/CONVENTIONS.md#approved-shared-character-map-and-power-up-ids) also Approved; implementation/checks and selection schemas pending |
 | Map settings and use | Host chooses super meth lab or desert with cooking RV; different fixed wall layouts follow GAME_RULES.md section 7; section 9 records approved choice authority/defaults/lock and RV scenery | Settings, layout directions, host choice, defaults/lock, and non-interactive outside-grid RV role Approved by Bader; RV role approval recorded on 2026-10-10 in [section 9](GAME_RULES.md#cooking-rv-as-scenery); exact layouts Proposed and RV display placement/export Open; implementation/checks pending |
 | Lobby environment and RV departure | Among Us-style Los Pollos Hermanos waiting scene; creator/current host picks the map; characters board the RV during the final three countdown seconds, it drives away, then players spawn in the selected arena; see [LOBBIES.md](LOBBIES.md#recommended-movement-and-departure-timing) | Direction, free walking/automatic boarding, and final-3,000-ms departure timing Approved by Bader on 2026-10-10; movement tuning/schemas, scene layout, asset sizes, implementation, and checks pending |

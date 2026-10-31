@@ -1,8 +1,12 @@
+import { gusIdleClass, GusIdleController, gusIdleAt } from "../arena/gus-parade-idle.js";
+import { walterIdleClass, WalterIdleController, walterIdleAt } from "../arena/walter-purity-idle.js";
+import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse-idle.js";
 import { div, element, p, span, type Child, type ViewContext } from "Rel3c";
 import { cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { PICKUP_GLYPHS, type FixturePickupType } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
+import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
 import type {
   AuthoritativeMatchState,
 } from "./match-schema.js";
@@ -20,7 +24,7 @@ const CHARACTER_DISPLAY: Record<string, "Walter White" | "Jesse" | "Hank" | "Gus
  * Transforms AuthoritativeMatchState into renderable scene entities
  * matching the Approved isometric DOM presentation contract.
  */
-export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEntity[] {
+export function matchStateToEntities(state: AuthoritativeMatchState, idleController?: JesseIdleController, walterController?: WalterIdleController, gusController?: GusIdleController): FixtureEntity[] {
   const entities: FixtureEntity[] = [];
 
   // Walls
@@ -75,10 +79,23 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
     });
   }
 
+  idleController?.retain(Object.keys(state.players ?? {}));
+  walterController?.retain(Object.keys(state.players ?? {}));
+  gusController?.retain(Object.keys(state.players ?? {}));
   // Players
   for (const player of Object.values(state.players ?? {})) {
     const isMoving = !player.eliminated && Boolean(player.path && player.path.length > 0);
-    const frame = isMoving ? Math.floor((state.matchTimeMs / 120) % 6) : 0;
+    const jessePose = player.appearance === "jesse"
+      ? idleController ? idleController.sample(player.id, state.matchTimeMs, isMoving, player.eliminated, player.facing)
+        : jesseIdleAt(state.matchTimeMs, `${state.matchId}:${player.id}`) : null;
+    const walterPose = player.appearance === "walter"
+      ? walterController ? walterController.sample(player.id, state.matchTimeMs, isMoving, player.eliminated, player.facing)
+        : walterIdleAt(state.matchTimeMs, state.matchTimeMs, `${state.matchId}:${player.id}`) : null;
+    const gusPose = player.appearance === "gus"
+      ? gusController ? gusController.sample(player.id, state.matchTimeMs, isMoving, player.eliminated, player.facing)
+        : gusIdleAt(state.matchTimeMs, `${state.matchId}:${player.id}`) : null;
+    const frame = !isMoving && !player.eliminated
+      ? gusPose?.frame ?? walterPose?.frame ?? jessePose?.frame ?? playerIdleFrame(player.appearance, state.matchTimeMs) : isMoving ? Math.floor((state.matchTimeMs / 120) % 6) : 0;
     entities.push({
       id: player.id,
       kind: "player",
@@ -99,6 +116,11 @@ export function matchStateToEntities(state: AuthoritativeMatchState): FixtureEnt
       facing: player.facing,
       moving: isMoving,
       frame,
+      ...(jessePose ? { idleAnimation: jessePose.variant } : {}),
+      ...(walterPose ? { idleAnimation: walterPose.variant } : {}),
+      ...(gusPose ? { idleAnimation: gusPose.variant } : {}),
+      ...(player.appearance === "walter" ? { idleOffsetY: !isMoving && !player.eliminated && walterPose?.variant !== "purity"
+        ? walterIdleOffsetY(state.matchTimeMs) : 0 } : {}),
     });
   }
 
@@ -114,7 +136,15 @@ export function createReplayArenaView(
 ): Child {
   const { derive, keyed } = context;
 
-  const entities = derive(state => [...matchStateToEntities(state as AuthoritativeMatchState)].sort(compareDepth));
+  const idleController = new JesseIdleController();
+  const walterController = new WalterIdleController();
+  const gusController = new GusIdleController();
+  let idleMatchId: string | null = null;
+  context.onDispose(() => { idleController.reset(); walterController.reset(); gusController.reset(); });
+  const entities = derive(state => {
+    if (idleMatchId !== state.matchId) { idleMatchId = state.matchId; idleController.reset(state.matchId); walterController.reset(state.matchId); gusController.reset(state.matchId); }
+    return [...matchStateToEntities(state as AuthoritativeMatchState, idleController, walterController, gusController)].sort(compareDepth);
+  });
   const players = derive(state => Object.values(state.players));
 
   return element("div", { class: "replay-stage design-stage" },
@@ -181,11 +211,11 @@ export function createReplayArenaView(
             div({
               class: entity.derive(() => {
                 const p = entity.value as FixturePlayer;
-                if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                 const isMoving = Boolean(p.moving);
-                return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+                return `player-body player-sprite ${isMoving ? "walk" : "idle"}${jesseIdleClass(p)}${walterIdleClass(p)}${gusIdleClass(p)}${isWalterIdle(p) ? " walter-idle-upper" : ""}`;
               }),
               style: {
+                "--idle-breath-transform": entity.derive(() => idleSpriteTransform(entity.value as FixturePlayer)),
                 backgroundPosition: entity.derive(() => {
                   const p = entity.value as FixturePlayer;
                   return getPlayerSpritePosition(p);
@@ -193,6 +223,10 @@ export function createReplayArenaView(
               },
               "aria-hidden": "true",
             }),
+            div({ class: "player-body walter-idle-feet", "aria-hidden": "true", style: {
+              display: entity.derive(() => isWalterIdle(entity.value as FixturePlayer) ? "block" : "none"),
+              backgroundPosition: entity.derive(() => getPlayerSpritePosition({ facing: (entity.value as FixturePlayer).facing })),
+            } }),
             div({ class: "ground-anchor", "aria-hidden": "true" }),
           ] : entity.value.kind === "wall" || entity.value.kind === "block"
             ? div({ class: "obstacle-shape" })

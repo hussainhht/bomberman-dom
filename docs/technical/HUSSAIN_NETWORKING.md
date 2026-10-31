@@ -1,5 +1,11 @@
 # Hussain networking and lobby handoff
 
+**2026-10-30 style update:** Both map sets, decoration, Los Pollos and the RV
+must match the [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+The earlier pixel/isometric source prompts and labelled lobby/RV samples below
+are historical/development assets. Prepare matching smooth top-down replacements
+and body/door layers; final geometry, integration and browser checks remain pending.
+
 **2026-10-29 visual direction:** The shared view is now
 [top-down](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
 The existing scene layout/art and check evidence below are implementation

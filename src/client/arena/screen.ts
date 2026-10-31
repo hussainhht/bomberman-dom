@@ -1,3 +1,6 @@
+import { gusIdleClass } from "./gus-parade-idle.js";
+import { walterIdleClass } from "./walter-purity-idle.js";
+import { jesseIdleClass } from "./jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span } from "Rel3c";
 import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "./geometry.js";
 import { createMatchClock, createMatchTools } from "./match-tools.js";
@@ -6,6 +9,7 @@ import { PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
 import type { FixturePlayer } from "./fixture.js";
 import { fixtureSchema, type FixtureContext } from "./state.js";
 import { artAppearance, artBackground, artBackgroundSize } from "./art-review.js";
+import { idleSpriteTransform, isWalterIdle } from "./player-animation.js";
 import type { InputFixture } from "./input-fixture.js";
 import { replayStore } from "../replay/store.js";
 import { ReplayPlayer } from "../replay/player.js";
@@ -193,16 +197,17 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
             div({ class: "player-shadow", "aria-hidden": "true" }),
             div({
               class: entity.derive(() => {
+                const upper = isWalterIdle(entity.value as FixturePlayer) && review()?.pose !== "walk" ? " walter-idle-upper" : "";
                 if (review()) {
-                  return `player-body ${artAppearance(review()!.version)}-review-sprite review-${review()!.version} review-${review()!.pose}`;
+                  return `player-body ${artAppearance(review()!.version)}-review-sprite review-${review()!.version} review-${review()!.pose}${upper}`;
                 }
                 const p = entity.value as FixturePlayer;
-                if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                 const isMoving = Boolean(p.moving);
-                return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+                return `player-body player-sprite ${isMoving ? "walk" : "idle"}${jesseIdleClass(p)}${walterIdleClass(p)}${gusIdleClass(p)}${upper}`;
               }),
               "aria-hidden": "true",
               style: {
+                "--idle-breath-transform": entity.derive(() => idleSpriteTransform(entity.value as FixturePlayer)),
                 backgroundPosition: entity.derive(() => {
                   if (review()) return artBackground(review()!);
                   return getPlayerSpritePosition(entity.value as FixturePlayer);
@@ -210,6 +215,12 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
                 backgroundSize: entity.derive(() => review() ? artBackgroundSize(review()!) : null),
               },
             }),
+            div({ class: "player-body walter-idle-feet", "aria-hidden": "true", style: {
+              display: entity.derive(() => isWalterIdle(entity.value as FixturePlayer) && review()?.pose !== "walk" ? "block" : "none"),
+              backgroundPosition: entity.derive(() => getPlayerSpritePosition({
+                facing: review()?.facing ?? (entity.value as FixturePlayer).facing,
+              })),
+            } }),
             div({ class: "ground-anchor", "aria-hidden": "true" }),
           ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
             : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"

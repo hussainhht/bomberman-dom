@@ -1,3 +1,6 @@
+import { GusIdleController } from "./gus-parade-idle.js";
+import { WalterIdleController } from "./walter-purity-idle.js";
+import { JesseIdleController } from "./jesse-idle.js";
 // Authoritative match state consumer and presenter.
 // Implements the Approved snapshot and publication policies from MATCH_SYNC.md,
 // TIMING.md, and MESSAGES.md:
@@ -11,6 +14,7 @@
 
 import type { Point, MovementCollision } from "../../game/movement-compat.js";
 import { cellCenter } from "./geometry.js";
+import { playerIdleFrame, walterIdleOffsetY } from "./player-animation.js";
 import {
   LocalMovementPredictor,
   RemotePlayerInterpolator,
@@ -147,6 +151,9 @@ export class AuthoritativeMatchConsumer {
   readonly remoteInterpolator: RemotePlayerInterpolator;
   readonly captureSession?: MatchCaptureSession | undefined;
 
+  private readonly gusIdle = new GusIdleController();
+  private readonly walterIdle = new WalterIdleController();
+  private readonly jesseIdle = new JesseIdleController();
   private matchId: string | null = null;
   private lastSeq = -1;
   private lastTick = 0;
@@ -183,6 +190,9 @@ export class AuthoritativeMatchConsumer {
     payload: GameStartPayload,
   ): boolean {
     this.matchId = matchId;
+    this.jesseIdle.reset(matchId);
+    this.walterIdle.reset(matchId);
+    this.gusIdle.reset(matchId);
     this.lastSeq = seq;
     this.lastTick = tick;
     this.matchTimeMs = matchTimeMs;
@@ -440,6 +450,9 @@ export class AuthoritativeMatchConsumer {
    */
   getSceneEntities(presentationTimeMs?: number): FixtureEntity[] {
     const entities: FixtureEntity[] = [];
+    this.jesseIdle.retain(Array.from(this.players.keys()));
+    this.walterIdle.retain(Array.from(this.players.keys()));
+    this.gusIdle.retain(Array.from(this.players.keys()));
     const pTime = presentationTimeMs ?? Math.max(0, this.matchTimeMs - DEFAULT_REMOTE_BUFFER_MS);
 
     // 1. Solid Walls
@@ -526,7 +539,14 @@ export class AuthoritativeMatchConsumer {
         }
       }
 
-      const frame = moving ? Math.floor((pTime / 120) % 6) : 0;
+      const jessePose = p.appearance === "jesse"
+        ? this.jesseIdle.sample(p.id, this.matchTimeMs, moving, p.eliminated, facing) : null;
+      const walterPose = p.appearance === "walter"
+        ? this.walterIdle.sample(p.id, this.matchTimeMs, moving, p.eliminated, facing) : null;
+      const gusPose = p.appearance === "gus"
+        ? this.gusIdle.sample(p.id, this.matchTimeMs, moving, p.eliminated, facing) : null;
+      const frame = !moving && !p.eliminated
+        ? gusPose?.frame ?? walterPose?.frame ?? jessePose?.frame ?? playerIdleFrame(p.appearance, this.matchTimeMs) : moving ? Math.floor((pTime / 120) % 6) : 0;
       const isProtected = p.protectedUntilMs > this.matchTimeMs;
 
       const upgrades: FixtureUpgrades = {
@@ -559,6 +579,11 @@ export class AuthoritativeMatchConsumer {
         facing,
         moving,
         frame,
+        ...(jessePose ? { idleAnimation: jessePose.variant } : {}),
+        ...(walterPose ? { idleAnimation: walterPose.variant } : {}),
+        ...(gusPose ? { idleAnimation: gusPose.variant } : {}),
+        ...(p.appearance === "walter" ? { idleOffsetY: !moving && !p.eliminated && walterPose?.variant !== "purity"
+          ? walterIdleOffsetY(this.matchTimeMs) : 0 } : {}),
       } as FixturePlayer);
     }
 
@@ -601,6 +626,9 @@ export class AuthoritativeMatchConsumer {
    * Resets consumer state, clearing entities and prediction/interpolation buffers.
    */
   clear(): void {
+    this.jesseIdle.reset();
+    this.walterIdle.reset();
+    this.gusIdle.reset();
     this.matchId = null;
     this.lastSeq = -1;
     this.lastTick = 0;

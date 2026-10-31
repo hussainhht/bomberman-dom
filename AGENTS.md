@@ -143,6 +143,12 @@ multiplayer integration, and performance qualification remain work.
 - [ASSETS.md](docs/art/ASSETS.md) owns Approved roster/pickup appearances, artwork
   ownership, export/animation contract, selection, and source records.
   [STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md) owns the shared visual reference/palette.
+- Use the [Approved smooth direction for every asset](docs/art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30),
+  matching the generated chibi reference: all characters/portraits, maps and
+  decoration, lobby/RV, bombs/flames, pickups/pedestals, hearts and UI artwork.
+  Preserve antialiased contours and shading in export/display; new smooth assets
+  must not use the old pixel-art palette reduction or pixelated CSS sampling.
+  Archived pixel-art sources/prompts are provenance, not new production briefs.
 - Source free assets online or generate with AI; do not plan manual drawing.
   Follow the Approved split: Bader characters, Qasim icons/equipment, Hussain map/
   lobby/RV artwork. Artwork ownership does not move map-generation rules from Qasim.

@@ -344,10 +344,12 @@ def main():
     OUT_BASE.mkdir(parents=True, exist_ok=True)
 
     for char_id, palette in ROSTER.items():
+        if char_id in {"gus", "jesse", "mike", "hank"}:
+            continue  # Selected smooth roster assets supersede legacy procedural placeholders.
         gen = PixelCharacterGenerator(char_id, palette)
         gen.build_sheets()
 
-    print("\nLegacy non-Walter placeholders built in public/assets/players/:")
+    print("\nLegacy generation skipped; selected smooth player assets preserved:")
     for char_dir in sorted(OUT_BASE.iterdir()):
         if char_dir.is_dir():
             files = [p.name for p in char_dir.iterdir()]

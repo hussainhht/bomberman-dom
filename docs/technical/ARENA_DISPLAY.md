@@ -1,5 +1,11 @@
 # Placeholder arena display
 
+**2026-10-30 style update:** All asset groups now follow the
+[smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+Earlier pixel-art placeholders, sampling and screenshots below are dated evidence,
+not acceptance of the replacement art. Walter's [chibi idle](../art/WALTER_CHIBI_IDLE.md)
+is integrated; complete smooth/top-down artwork and browser qualification remain work.
+
 **2026-10-29 direction update:** Bader selected
 [top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
 The implementation and dated checks below describe the earlier isometric view;

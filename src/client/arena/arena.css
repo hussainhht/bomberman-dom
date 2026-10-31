@@ -30,7 +30,7 @@ h1, h2, p { margin: 0; }
   background: var(--steel-dark);
   font-size: 18px;
   line-height: 1.45;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .hud {
   position: absolute;
@@ -149,10 +149,10 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .mike { --identity-color: #415a77; }
 
 /* 32x32 character portraits */
-.identity.jesse { color: var(--yellow); background-image: url("/assets/players/jesse/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
-.identity.hank { color: var(--muted); background-image: url("/assets/players/hank/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
-.identity.gus { color: var(--yellow); background-image: url("/assets/players/gus/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
-.identity.mike { color: #415a77; background-image: url("/assets/players/mike/portrait.png"); background-size: cover; image-rendering: pixelated; border-radius: 0; }
+.identity.jesse { color: var(--yellow); background-image: url("/assets/players/jesse/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
+.identity.hank { color: var(--muted); background-image: url("/assets/players/hank/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
+.identity.gus { color: var(--yellow); background-image: url("/assets/players/gus/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
+.identity.mike { color: #415a77; background-image: url("/assets/players/mike/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
 
 /* Production player sprite presentation */
 .player-body.player-sprite {
@@ -164,7 +164,7 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   box-shadow: none;
   background-color: transparent;
   background-repeat: no-repeat;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .player-body.player-sprite::before,
 .player-body.player-sprite::after {
@@ -172,17 +172,40 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 }
 
 
-.jesse .player-sprite.idle { background-image: url("/assets/players/jesse/idle.png"); background-size: 48px 256px; }
-.jesse .player-sprite.walk { background-image: url("/assets/players/jesse/walk.png"); background-size: 288px 256px; }
+.jesse .player-sprite.idle { background-image: url("/assets/players/jesse/idle.png?v=fidgets-v1"); background-size: 288px 256px; }
+.jesse .player-sprite.walk { background-image: url("/assets/players/jesse/walk.png?v=topdown-v2"); background-size: 288px 256px; }
 
-.hank .player-sprite.idle { background-image: url("/assets/players/hank/idle.png"); background-size: 48px 256px; }
-.hank .player-sprite.walk { background-image: url("/assets/players/hank/walk.png"); background-size: 288px 256px; }
+.hank .player-sprite.idle { background-image: url("/assets/players/hank/idle.png?v=topdown-v2"); background-size: 48px 256px; }
+.hank .player-sprite.walk { background-image: url("/assets/players/hank/walk.png?v=topdown-v2"); background-size: 288px 256px; }
 
-.gus .player-sprite.idle { background-image: url("/assets/players/gus/idle.png"); background-size: 48px 256px; }
-.gus .player-sprite.walk { background-image: url("/assets/players/gus/walk.png"); background-size: 288px 256px; }
+.gus .player-sprite.idle { background-image: url("/assets/players/gus/idle.png?v=parade-camera-v3"); background-size: 192px 256px; }
+.gus .player-sprite.walk { background-image: url("/assets/players/gus/walk.png?v=topdown-v3"); background-size: 288px 256px; }
 
-.mike .player-sprite.idle { background-image: url("/assets/players/mike/idle.png"); background-size: 48px 256px; }
-.mike .player-sprite.walk { background-image: url("/assets/players/mike/walk.png"); background-size: 288px 256px; }
+.mike .player-sprite.idle { background-image: url("/assets/players/mike/idle.png?v=topdown-v2"); background-size: 48px 256px; }
+.mike .player-sprite.walk { background-image: url("/assets/players/mike/walk.png?v=topdown-v2"); background-size: 288px 256px; }
+
+/* Six generated breathing/blink poses; frame timing comes from the display clock. */
+.walter .player-sprite.idle { background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6"); background-size: 288px 256px; image-rendering: auto; }
+.walter .player-sprite.walk { background-image: url("/assets/players/walter_white/walk.png?v=topdown-v2"); background-size: 288px 256px; }
+
+/* Fixed upper wrapper clips its transformed artwork at the ankle seam. Neutral
+   soles below it never move, including their antialiased edges. */
+.walter .player-body.walter-idle-upper { clip-path: inset(0 0 18px 0); background-image: none !important; }
+.walter .player-body.walter-idle-upper::before {
+  content: ""; display: block !important; position: absolute; inset: 0;
+  width: 48px; height: 64px; border: 0; box-shadow: none;
+  background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6");
+  background-position: inherit; background-size: inherit; background-repeat: no-repeat;
+  image-rendering: auto; transform-origin: 24px 47px;
+  transform: var(--idle-breath-transform, none);
+}
+.walter .player-body.walter-idle-feet {
+  left: 0; top: 0; width: 48px; height: 64px; border: 0; box-shadow: none;
+  background-color: transparent; background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6");
+  background-size: 288px 256px; background-repeat: no-repeat; image-rendering: auto;
+  clip-path: inset(46px 0 0 0); pointer-events: none;
+}
+.walter .walter-idle-feet::before, .walter .walter-idle-feet::after { display: none; }
 
 /* Placeholder shape cues when player-sprite class is not active */
 .hank .player-body:not(.player-sprite)::before { content: ""; position: absolute; left: -6px; top: 3px; width: 34px; height: 12px; background: var(--identity-color); }
@@ -191,13 +214,16 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .label-layer { z-index: 2; }
 .name-leader { position: absolute; left: 0; top: 0; height: 1px; background: var(--identity-color); transform-origin: 0 0; }
 
-/* Opt-in candidate art review keeps the approved frame/foot anchor and never
-   changes the logical scene. Other characters retain their CSS placeholders. */
-.walter .player-body.walter-review-sprite { left: 0; top: 0; width: 48px; height: 64px; border: 0; box-shadow: none; background-color: transparent; background-repeat: no-repeat; image-rendering: pixelated; }
+/* Opt-in candidate art review keeps the approved frame/foot anchor and
+   logical scene; other characters retain their normal presentation. */
+.walter .player-body.walter-review-sprite { left: 0; top: 0; width: 48px; height: 64px; border: 0; box-shadow: none; background-color: transparent; background-repeat: no-repeat; image-rendering: auto; }
 .walter .walter-review-sprite::before { display: none; }
+.walter .player-body.walter-review-sprite.review-walter-neckmask-v6 { background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6"); image-rendering: auto; }
+.walter .player-body.walter-review-sprite.review-walter-neckmask-v6.review-walk { background-image: url("/assets/players/walter_white/walk.png?v=topdown-v2"); }
+.walter .walter-review-sprite.review-walter-neckmask-v6::after { display: none; }
 .art-review-notice { position: absolute; left: 32px; right: 32px; bottom: 20px; color: var(--muted); font-size: 18px; pointer-events: none; }
 
-.jesse .player-body.jesse-review-sprite { left: 0; top: 0; width: 48px; height: 64px; border: 0; box-shadow: none; background-color: transparent; background-repeat: no-repeat; image-rendering: pixelated; }
+.jesse .player-body.jesse-review-sprite { left: 0; top: 0; width: 48px; height: 64px; border: 0; box-shadow: none; background-color: transparent; background-repeat: no-repeat; image-rendering: auto; }
 .jesse .jesse-review-sprite::before { display: none; }
 .jesse-review-sprite.review-jesse-v1.review-idle { background-image: url("/assets/review/jesse-generated-v1/idle.png"); }
 .jesse-review-sprite.review-jesse-v1.review-walk { background-image: url("/assets/review/jesse-generated-v1/walk.png"); }
@@ -327,3 +353,16 @@ button:disabled { cursor: default; background: #485058; color: #eceff1; }
   margin-top: 4px;
 }
 .replay-notice { margin-top: 10px; font-size: 12px; }
+
+.jesse .player-sprite.idle.idle-beanie { background-image: url("/assets/players/jesse/idle-beanie.png?v=fidgets-v1"); background-size: 384px 256px; }
+.jesse .player-sprite.idle.idle-yo { background-image: url("/assets/players/jesse/idle-yo.png?v=fidgets-v1"); background-size: 288px 256px; }
+.jesse .player-sprite.idle.idle-phone { background-image: url("/assets/players/jesse/idle-phone.png?v=fidgets-v1"); background-size: 384px 256px; }
+
+.walter .player-sprite.idle.idle-purity {
+  background-image: url("/assets/players/walter_white/idle-purity.png?v=purity-v1");
+  background-size: 1152px 256px; image-rendering: auto;
+}
+
+.gus .player-sprite.idle.idle-tie { background-image: url("/assets/players/gus/idle-tie.png?v=parade-camera-v3"); background-size: 384px 256px; }
+.gus .player-sprite.idle.idle-wipe { background-image: url("/assets/players/gus/idle-wipe.png?v=parade-camera-v3"); background-size: 576px 256px; }
+.gus .player-sprite.idle.idle-smile { background-image: url("/assets/players/gus/idle-smile.png?v=parade-camera-v3"); background-size: 288px 256px; }

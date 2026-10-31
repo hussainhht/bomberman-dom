@@ -1,3 +1,6 @@
+import { gusIdleClass } from "../arena/gus-parade-idle.js";
+import { walterIdleClass } from "../arena/walter-purity-idle.js";
+import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
 import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
@@ -9,6 +12,7 @@ import { authoritativeMatchSchema } from "../replay/match-schema.js";
 import { createReplayArenaView } from "../replay/view.js";
 import type { ChatMessageSummary } from "../session/lifecycle.js";
 import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
+import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js";
 
 export interface ArenaCommands {
   sendChat(text: string): void;
@@ -214,11 +218,11 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               div({
                 class: entity.derive(() => {
                   const p = entity.value as FixturePlayer;
-                  if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                   const isMoving = Boolean(p.moving);
-                  return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+                  return `player-body player-sprite ${isMoving ? "walk" : "idle"}${jesseIdleClass(p)}${walterIdleClass(p)}${gusIdleClass(p)}${isWalterIdle(p) ? " walter-idle-upper" : ""}`;
                 }),
                 style: {
+                  "--idle-breath-transform": entity.derive(() => idleSpriteTransform(entity.value as FixturePlayer)),
                   backgroundPosition: entity.derive(() => {
                     const p = entity.value as FixturePlayer;
                     return getPlayerSpritePosition(p);
@@ -226,6 +230,10 @@ export function createArenaScreen<TState extends ArenaStateProps>(
                 },
                 "aria-hidden": "true",
               }),
+              div({ class: "player-body walter-idle-feet", "aria-hidden": "true", style: {
+                display: entity.derive(() => isWalterIdle(entity.value as FixturePlayer) ? "block" : "none"),
+                backgroundPosition: entity.derive(() => getPlayerSpritePosition({ facing: (entity.value as FixturePlayer).facing })),
+              } }),
               div({ class: "ground-anchor", "aria-hidden": "true" }),
             ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
               : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"

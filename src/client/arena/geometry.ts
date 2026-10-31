@@ -85,11 +85,22 @@ export const DIRECTION_ROWS: Record<string, number> = {
 };
 
 export function getPlayerSpritePosition(player: {
+  appearance?: string | undefined;
   facing?: "up" | "right" | "down" | "left" | undefined;
   moving?: boolean | undefined;
+  eliminated?: boolean | undefined;
   frame?: number | undefined;
+  idleAnimation?: "base" | "beanie" | "yo" | "phone" | "purity" | "tie" | "wipe" | "smile" | undefined;
 }): string {
   const row = DIRECTION_ROWS[player.facing ?? "down"] ?? 2;
-  const col = player.moving ? (player.frame ?? 0) : 0;
+  // Selected animated idles have their own sheet bounds; walks remain six frames.
+  const animate = player.appearance === "walter" || player.appearance === "gus" || player.appearance === "jesse"
+    ? !player.eliminated : player.moving;
+  const frame = player.frame ?? 0;
+  const columns = !player.moving && player.appearance === "gus"
+    ? player.idleAnimation === "wipe" ? 12 : player.idleAnimation === "tie" ? 8 : player.idleAnimation === "smile" ? 6 : 4
+    : !player.moving && player.appearance === "walter" && player.idleAnimation === "purity" ? 24
+    : !player.moving && player.appearance === "jesse" && (player.idleAnimation === "beanie" || player.idleAnimation === "phone") ? 8 : 6;
+  const col = animate && Number.isInteger(frame) && frame >= 0 && frame < columns ? frame : 0;
   return `${-col * 48}px ${-row * 64}px`;
 }

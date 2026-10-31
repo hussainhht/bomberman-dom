@@ -1,5 +1,10 @@
 # Development UI checks
 
+**2026-10-30 style update:** Every image/control frame follows the
+[smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+Repeat visual checks with matching smooth artwork and antialiased sampling;
+earlier pixel/isometric sample checks are not replacement-art qualification.
+
 **2026-10-29 visual direction:** Bader selected
 [top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
 The dated checks below cover their recorded scene/art workload, not the pending

@@ -6,8 +6,13 @@ using [Rel3c](https://github.com/l3acler/Rel3c) and DOM rendering.
 Bader selected smooth 2D sprites and a
 [top-down view](docs/art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
 on 2026-10-29. The current arena still uses its earlier isometric presentation;
-renderer/art migration and new-view verification remain pending. Existing Walter
-samples are style references, not accepted top-down directional exports.
+renderer/art migration and new-view verification remain pending. On 2026-10-30
+Bader confirmed the generated smooth chibi look for **every asset**, including
+characters/portraits, maps, lobby/RV, bombs/flames, pickups and UI. Follow the
+[shared smooth direction](docs/art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30)
+and [asset checklist](docs/art/ASSETS.md). Walter's
+[grounded breathing/blinking idle](docs/art/WALTER_IDLE_ANIMATION.md) is integrated; matching artwork
+for the other groups, mixed-asset acceptance and browser/performance checks remain pending.
 
 The default Rel3c client now provides nickname entry, Quick play, private lobby
 creation, joining by code, a shared roster and chat. An experimental authoritative
@@ -88,11 +93,26 @@ final examples. See the [match display record](docs/technical/MATCH_DISPLAY.md).
 Walter's old runtime and v1–v4 review sheets were removed from active use at
 Bader's request on 2026-10-27. The newer
 [cartoon southeast idle sample](assets/source/players/walter-cartoon-se-idle-v3/SOURCE.md)
-is a style/proportion reference; top-down up/right/down/left samples need review
-before animation production. The earlier
+is a style/proportion reference. New
+[up/right/down/left idle samples](assets/source/players/walter-topdown-idle-v1/SOURCE.md)
+are prepared for top-down camera/style review before animation production. The earlier
 [missing turnaround record](assets/source/players/walter-turnaround-v1/SOURCE.md)
-remains an archival handoff. Walter uses the colored placeholder in live,
-fixture and replay views. Recoverable old exports remain under
+remains an archival handoff. Walter now uses the
+[animated smooth idle sheet](docs/art/WALTER_IDLE_ANIMATION.md) in live, fixture and replay
+arena views. Preview each facing at
+**http://127.0.0.1:5173/?art=walter-neckmask-v6&pose=idle&facing=down**
+(change `facing` to `up`, `right`, `down` or `left`). The neck-mask v6 sheet has six breathing/blinking poses
+per direction at 4× source density, plus continuous grounded upper-body motion.
+Gus's original [napkin/glasses idle promotion and complete walks](assets/source/players/gus-runtime-v1/SOURCE.md)
+are recorded in the earlier package. His walk stays installed; the new parade-rest
+set below replaces that eight-frame idle using the existing fixture/live/replay clocks; native browser/performance acceptance
+remains pending. The other four characters have a new
+[Gus-matched top-down walk review set](assets/source/players/roster-topdown-walk-v2/SOURCE.md).
+The rebuilt walks are installed for all characters; Walter uses his new walk
+during movement and keeps the selected breathing idle at rest. Jesse, Mike and
+Hank initially received matching static neutral stands; Mike and Hank's unique idle behaviors
+remain Open. Add `pose=walk` to the Walter preview URL to inspect its new walk.
+A [standalone animated preview](http://127.0.0.1:5173/assets/review/walter-neckmask-idle-v6/down-large.webp) shows the front-facing idle loop. Recoverable old exports remain under
 `assets/source/players/walter-retired-2026-10-27/`; old Walter review URLs are disabled.
 
 The approved fonts are used by the fixture. Add **`typography=sample`** to
@@ -208,3 +228,26 @@ npx tsx --test tests/contracts/common.test.ts
 
 See [CONTRACT_CHECKS.md](docs/technical/CONTRACT_CHECKS.md) for helper scope,
 fixtures, check evidence, and the handoff for future approved event schemas.
+
+Jesse's selected [restless idle and three fidgets](assets/source/players/jesse-idle-fidgets-v1/SOURCE.md)
+are installed under `public/assets/players/jesse/`: weight shifts/toe taps,
+beanie/collar tug, “Yo” hand flick and silver flip-phone check in four directions.
+Fidgets play intermittently while idle and stop on movement/turning; visual and
+native browser acceptance remain pending. Mike/Hank's unique idles remain Open.
+
+Walter also has a [purity-check idle fidget](assets/source/players/walter-purity-idle-v1/SOURCE.md)
+under `public/assets/players/walter_white/idle-purity.png`: flask/dropper, vapor
+puff, three wrist circles, inspection/nod and stow in all four directions.
+His selected breathing loop and walk are retained; the fidget stops on movement
+or turning. Native visual/browser/performance acceptance remains pending.
+
+Gus now uses [parade rest and three service fidgets](assets/source/players/gus-parade-idle-v2/SOURCE.md)
+under `public/assets/players/gus/`: blue tie/nametag check, invisible-counter cloth
+wipe/fold/stow, and the warm smile that vanishes on facing forward. Four-direction
+animated previews and preserved earlier art are linked in the source record.
+Movement interrupts a fidget. Native visual/browser/performance review is pending.
+
+Gus's up/down idle views have a [camera correction comparison](public/assets/review/gus-parade-idle-camera-v3/camera-comparison.png)
+matching the elevated left/right reference; the top row is before and bottom
+after, with columns up/right/down/left. Source records and pending native review
+are in the [camera revision](assets/source/players/gus-parade-idle-v2/camera-match-v3/SOURCE.md).
