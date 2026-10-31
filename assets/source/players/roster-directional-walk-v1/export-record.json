@@ -1,0 +1,3073 @@
+{
+  "method": "Twelve independently generated 3x2 directional atlases, conservative alpha <=8 cleanup, shared initial scale per facing, Lanczos resampling and uniform whole-pose crown width/top registration to that facing's first frame. South-facing row copied without pixel changes. No mirrored directions, drawing, isolated head compositing or synthetic poses.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "crownBandHeightRaster": 60,
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "rows": [
+    {
+      "character": "jesse",
+      "direction": "up",
+      "source": "assets/source/players/roster-directional-walk-v1/jesse-up-attempt-1.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceSha256": "b79fdead9a716e9afb3dc651338809bb4d018511f2fe212ebb4f219d41c43eae",
+      "baseScale": 0.2902208201892745,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 75,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            341,
+            768
+          ],
+          "sourceBoundsAbove8": [
+            29,
+            83,
+            302,
+            717
+          ],
+          "column": 0,
+          "rasterBounds": [
+            56,
+            40,
+            135,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "pixelSha256": "84ecfa284ebac6bdc53adbb9717917ac8c2a3e56b785bdd1028bba357b8fa489"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            341,
+            0,
+            682,
+            768
+          ],
+          "sourceBoundsAbove8": [
+            39,
+            83,
+            304,
+            689
+          ],
+          "column": 1,
+          "rasterBounds": [
+            55,
+            38,
+            136,
+            214
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 77,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 0.9769480519480518,
+          "offsetRaster": [
+            2,
+            1
+          ],
+          "pixelSha256": "3a4c313adef2da8f81123aacd243f25a5950e24ddb40af1cd41316afddbf6de9"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            682,
+            0,
+            1024,
+            768
+          ],
+          "sourceBoundsAbove8": [
+            39,
+            83,
+            314,
+            708
+          ],
+          "column": 2,
+          "rasterBounds": [
+            56,
+            37,
+            140,
+            218
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 77,
+            "centerXRaster": 94.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 0.9769480519480518,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "pixelSha256": "24ff65c2a0355bd02cab3e2441d3b6c9bd160eee0ce302adf3b1b6c7d19147d1"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            768,
+            341,
+            1536
+          ],
+          "sourceBoundsAbove8": [
+            38,
+            51,
+            315,
+            676
+          ],
+          "column": 3,
+          "rasterBounds": [
+            57,
+            37,
+            140,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 94.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 0.9868421052631579,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "pixelSha256": "a128af7bd1dbf626216d13e700958db7f4f4a815b46746a92958491a2bd1bad2"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            341,
+            768,
+            682,
+            1536
+          ],
+          "sourceBoundsAbove8": [
+            39,
+            51,
+            304,
+            658
+          ],
+          "column": 4,
+          "rasterBounds": [
+            55,
+            38,
+            136,
+            214
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 77,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 0.9769480519480518,
+          "offsetRaster": [
+            2,
+            1
+          ],
+          "pixelSha256": "0d243ccf857cbf02636cdccc17adcb8fa193e2f96d3172fe29ee5c1580dfbe96"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            682,
+            768,
+            1024,
+            1536
+          ],
+          "sourceBoundsAbove8": [
+            29,
+            51,
+            304,
+            674
+          ],
+          "column": 5,
+          "rasterBounds": [
+            52,
+            38,
+            136,
+            219
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 77,
+            "centerXRaster": 97.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 75,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 0.9769480519480518,
+          "offsetRaster": [
+            0,
+            1
+          ],
+          "pixelSha256": "dd700c8c33de74b3eb891604f401d04bf6d03137f7b3fcfeb42a1301b1a4a348"
+        }
+      ]
+    },
+    {
+      "character": "jesse",
+      "direction": "right",
+      "source": "assets/source/players/roster-directional-walk-v1/jesse-right-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "8167fdc9d3ef24d7d9a57cfe5e3af359e02c0bb4d64c8335aab36ca4fe0ddd18",
+      "baseScale": 0.3724696356275304,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 88,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            505
+          ],
+          "sourceBoundsAbove8": [
+            208,
+            5,
+            476,
+            496
+          ],
+          "column": 0,
+          "rasterBounds": [
+            40,
+            39,
+            140,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 102.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -6,
+            -1
+          ],
+          "pixelSha256": "5231de9755dcce6b292b39756ab88c2b1c5be0babb9636052bb85fe6c6eebbdd"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            505
+          ],
+          "sourceBoundsAbove8": [
+            154,
+            5,
+            389,
+            499
+          ],
+          "column": 1,
+          "rasterBounds": [
+            52,
+            40,
+            140,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "pixelSha256": "9267ae8efd04fe91b550df642e971554a69d8bc8fbc188a23f0045d8563b87a5"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            505
+          ],
+          "sourceBoundsAbove8": [
+            53,
+            8,
+            323,
+            498
+          ],
+          "column": 2,
+          "rasterBounds": [
+            39,
+            40,
+            140,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 102.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -6,
+            0
+          ],
+          "pixelSha256": "4877ac767e3a9be6a105290a152615443733aa5a8bb586796c43d0e6d0ed6454"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            505,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            185,
+            8,
+            481,
+            487
+          ],
+          "column": 3,
+          "rasterBounds": [
+            31,
+            37,
+            148,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 87,
+            "centerXRaster": 102.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0135172413793105,
+          "offsetRaster": [
+            -8,
+            -1
+          ],
+          "pixelSha256": "bdbfb3a334ec7402d637e4e616fe562c9b27854fb9b95e30255438a73e17cba3"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            505,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            142,
+            7,
+            384,
+            497
+          ],
+          "column": 4,
+          "rasterBounds": [
+            46,
+            37,
+            143,
+            227
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 87,
+            "centerXRaster": 97.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0135172413793105,
+          "offsetRaster": [
+            -3,
+            -1
+          ],
+          "pixelSha256": "55710b868ae5fafed9d2a9a4dd62646a9e2b51933f1ed527391e8c495ca0bcb8"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            505,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            63,
+            9,
+            333,
+            488
+          ],
+          "column": 5,
+          "rasterBounds": [
+            40,
+            37,
+            147,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 87,
+            "centerXRaster": 98.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0114942528735633,
+          "offsetRaster": [
+            -3,
+            -1
+          ],
+          "pixelSha256": "ca433351e82199251b871fd2a68bbb2849e068f5b1ee84916db7af7aa4f809e1"
+        }
+      ]
+    },
+    {
+      "character": "jesse",
+      "direction": "left",
+      "source": "assets/source/players/roster-directional-walk-v1/jesse-left-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "3e1522f06c7e8b7931bc3bd547fbd972195e20f547bc76eff95404174eff235c",
+      "baseScale": 0.3873684210526316,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 88,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            201,
+            25,
+            453,
+            496
+          ],
+          "column": 0,
+          "rasterBounds": [
+            50,
+            39,
+            148,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            3,
+            -1
+          ],
+          "pixelSha256": "ccc366797e50a1b2aa99e3d3500a757871c05626e9fc86ee28e37f92ff71dfc0"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            132,
+            25,
+            365,
+            498
+          ],
+          "column": 1,
+          "rasterBounds": [
+            51,
+            39,
+            141,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "pixelSha256": "02f998018fc1a7ca7584d5ef6afcc010ea881e24c03c0b0d2ff27df2472db129"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            83,
+            26,
+            326,
+            498
+          ],
+          "column": 2,
+          "rasterBounds": [
+            51,
+            40,
+            145,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 94.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            2,
+            0
+          ],
+          "pixelSha256": "d29e3f3d054ea50d37dc1be2568da1b57d955ff3ce26fc64fb765719b65b5036"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            195,
+            10,
+            467,
+            469
+          ],
+          "column": 3,
+          "rasterBounds": [
+            48,
+            40,
+            153,
+            218
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 91.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            5,
+            0
+          ],
+          "pixelSha256": "aabcf81085695e3f2d391f6827e2a291b9995a73794e24ac92a51ca790e72f04"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            132,
+            10,
+            369,
+            485
+          ],
+          "column": 4,
+          "rasterBounds": [
+            48,
+            37,
+            145,
+            225
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 89,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 0.9927191011235955,
+          "offsetRaster": [
+            1,
+            0
+          ],
+          "pixelSha256": "1c7cf8f9b7d070e1f9396a69c365c9f59deaf872acec585cc7ced99345693011"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            83,
+            9,
+            337,
+            477
+          ],
+          "column": 5,
+          "rasterBounds": [
+            51,
+            39,
+            149,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 92.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 88,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            -1
+          ],
+          "pixelSha256": "f0a2d12768c4f33af91ed42a661181cb4c991013b4ed7d5a913f1822cb722c72"
+        }
+      ]
+    },
+    {
+      "character": "jesse",
+      "direction": "down",
+      "preservedSource": "public/assets/review/roster-south-walk-v1/jesse-walk.png",
+      "sourceSha256": "87785b35be57d141dcc6aee1f812ae46a2ae045edd0adecac38b19ba83788d84",
+      "frameHashes": [
+        "64be47bebfc261ba23763aae664c9d27a0e1e50926c857e5e62a607caa2dc6f5",
+        "64c3cec705e5dc6f569a0158d6dd90d2b87b50ddce4564daab9c9ea77dff430b",
+        "b0a4b6214a2ba180af7793744d11e1dee260401033fbcac9f8449303df820015",
+        "2b99bbd69bb1cbf2443d5050119ac1428e280aa2cce5d6198f10e5a14d830d63",
+        "b8e025dcef1cb7ce15934e36f8e369f9d2701c305c997d4cc788694b411e44bd",
+        "fff428d8d0d80c30dac7fda84e94837ade65a2b0a81b6c2cd3f62d0b63a57011"
+      ]
+    },
+    {
+      "character": "mike",
+      "direction": "up",
+      "source": "assets/source/players/roster-directional-walk-v1/mike-up.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "8a17af93a4e4b1a18949f272c7b88bc957a771956a1710ec1c05f54dd6795890",
+      "baseScale": 0.39913232104121477,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 85,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            227,
+            33,
+            448,
+            494
+          ],
+          "column": 0,
+          "rasterBounds": [
+            52,
+            39,
+            140,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "pixelSha256": "c0d951a5053d3db2cb940e38e4d530cea789e28757aa6b4d30361c3e55f3d0e2"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            146,
+            33,
+            364,
+            486
+          ],
+          "column": 1,
+          "rasterBounds": [
+            52,
+            39,
+            139,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "pixelSha256": "dd74ad6c643ebf94c99b4c70e388174fb3307c7f358b082cceaf0e540c4dd81d"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            67,
+            33,
+            290,
+            491
+          ],
+          "column": 2,
+          "rasterBounds": [
+            53,
+            39,
+            142,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 94.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            2,
+            -1
+          ],
+          "pixelSha256": "29bef1781e0b2e05b17d60db438dc7d67d0e346f944d4f2e5edce96bae76cfb7"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            217,
+            22,
+            447,
+            480
+          ],
+          "column": 3,
+          "rasterBounds": [
+            48,
+            39,
+            140,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 97.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "cf0c3b491c3843451aacb05ee84683f1a1beb7e6067f9fce60212891d09f89bb"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            144,
+            23,
+            364,
+            474
+          ],
+          "column": 4,
+          "rasterBounds": [
+            52,
+            40,
+            140,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 96.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "pixelSha256": "ea91a4f1c1895f42e05a2d94f573e92ff60965cb6bab6f3ea51c89af9ec55624"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            58,
+            22,
+            283,
+            478
+          ],
+          "column": 5,
+          "rasterBounds": [
+            49,
+            39,
+            139,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 97.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "9b3ae672a695a73c9abef87fa451463a3e310a23a6be041dee73ee8bc83592ca"
+        }
+      ]
+    },
+    {
+      "character": "mike",
+      "direction": "right",
+      "source": "assets/source/players/roster-directional-walk-v1/mike-right-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "12bbe3816776f0bed12ed685005cd6fd3f411639fb63bb3fa18e3e1ce1989c3c",
+      "baseScale": 0.3709677419354839,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 80,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            190,
+            6,
+            488,
+            500
+          ],
+          "column": 0,
+          "rasterBounds": [
+            32,
+            39,
+            143,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 104.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -8,
+            -1
+          ],
+          "pixelSha256": "5aae4992b0b7ac950c7f5bfcde7d09e3efdf28426186ff05fe98b7d47d2b356d"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            131,
+            6,
+            366,
+            502
+          ],
+          "column": 1,
+          "rasterBounds": [
+            47,
+            37,
+            139,
+            227
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 98.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0075949367088608,
+          "offsetRaster": [
+            -3,
+            -1
+          ],
+          "pixelSha256": "a8d606d42798a02652da08a7e3b91ae1abf6fea57c615172c0eee5b36f0fbf86"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            16,
+            6,
+            288,
+            500
+          ],
+          "column": 2,
+          "rasterBounds": [
+            38,
+            39,
+            139,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 103.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -7,
+            -1
+          ],
+          "pixelSha256": "526ae1d69eb2bc31b568cae311830a4ee0ec6883159ec5372c2a066651ea9e2b"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            185,
+            10,
+            505,
+            499
+          ],
+          "column": 3,
+          "rasterBounds": [
+            30,
+            40,
+            149,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 102.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -6,
+            0
+          ],
+          "pixelSha256": "60476cc12b5e705be841aef25612b09b98ecaacd59c108f1ffda50b8eb37e78a"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            134,
+            10,
+            370,
+            502
+          ],
+          "column": 4,
+          "rasterBounds": [
+            49,
+            40,
+            137,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -3,
+            0
+          ],
+          "pixelSha256": "c5a56e7599f3ca5dc88a502cb22c87e0020397b42b159aa3a55c9593fc16b9fb"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            1,
+            9,
+            308,
+            498
+          ],
+          "column": 5,
+          "rasterBounds": [
+            32,
+            39,
+            146,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 103.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -7,
+            -1
+          ],
+          "pixelSha256": "7268c6c4adbac6b9efc5fae125c1c1388c4d0733090214f5e653e6eba884e512"
+        }
+      ]
+    },
+    {
+      "character": "mike",
+      "direction": "left",
+      "source": "assets/source/players/roster-directional-walk-v1/mike-left-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "9eca12cf5a520b061cf69daaea84209fa0191414ad5c3ce7e3c10cfd54f3ec58",
+      "baseScale": 0.4,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 84,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            175,
+            27,
+            425,
+            480
+          ],
+          "column": 0,
+          "rasterBounds": [
+            53,
+            40,
+            153,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 89.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            7,
+            0
+          ],
+          "pixelSha256": "a5dc817e5f454de544a19c614b345a86d46b7b8322113496ba0ecce2db203f55"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            144,
+            27,
+            374,
+            485
+          ],
+          "column": 1,
+          "rasterBounds": [
+            53,
+            40,
+            145,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            3,
+            0
+          ],
+          "pixelSha256": "3c73b7282b0cbb073a73ef6ed9cb22b11622d2b4d0aae93701f32cba62b8f509"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            110,
+            26,
+            349,
+            486
+          ],
+          "column": 2,
+          "rasterBounds": [
+            53,
+            40,
+            149,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 91.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            5,
+            0
+          ],
+          "pixelSha256": "9a774803ea310b9cc4c0ca88757801684773fc50b0a839cd4b432f20c0d785b4"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            173,
+            22,
+            446,
+            468
+          ],
+          "column": 3,
+          "rasterBounds": [
+            53,
+            39,
+            162,
+            217
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 84.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            12,
+            -1
+          ],
+          "pixelSha256": "1b08c8ff23da2c12edefc65d9d4850671409c86acaa2ff788b74a83404391810"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            142,
+            22,
+            355,
+            482
+          ],
+          "column": 4,
+          "rasterBounds": [
+            53,
+            39,
+            138,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "pixelSha256": "ee73ce10cbaddfaeb9d9df3ad95525f28b6df27083af49d910319cd5e62c164f"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            114,
+            22,
+            368,
+            480
+          ],
+          "column": 5,
+          "rasterBounds": [
+            50,
+            37,
+            157,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 88.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 0.9921882352941177,
+          "offsetRaster": [
+            8,
+            0
+          ],
+          "pixelSha256": "548e33f5d9fdfdcbf50483f0eff6e8454c615ce50c2de0bc44f5d2b3170fa3b5"
+        }
+      ]
+    },
+    {
+      "character": "mike",
+      "direction": "down",
+      "preservedSource": "public/assets/review/roster-south-walk-v1/mike-walk.png",
+      "sourceSha256": "01f1dfc2489a9e2f9365279ab6f5aa7b22b55ed923ba1e910f1c7c5aa2e64d0d",
+      "frameHashes": [
+        "3ecb88a7da61659cfd0c66720dff626b9bd08f268cfcd279b64fad7372678d62",
+        "785fb6fa9dacd712f9fba49065c6ebf6229967c0d60369557af786e076b34bcb",
+        "f2624e7183a3f67bc4bd92fa6256b16ba0fb135058acc640e4bf6d21912790b7",
+        "ef3e8e4d45cb7af4517ffc198d2741bbfc15e27acaaa52b1ed09c87cb3b31d06",
+        "cddd8f067acc79521588d0ab5613676a6aec0441f9c9dc6558db55d33bdfbe59",
+        "f0eac6138def0e539ee867e4dbb7628aa6e04284855736a5b300017f13b04caa"
+      ]
+    },
+    {
+      "character": "hank",
+      "direction": "up",
+      "source": "assets/source/players/roster-directional-walk-v1/hank-up.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "3eace89482a4d9f27eb860701f100f517a7de2c17cf039d323b39556e7ef4e81",
+      "baseScale": 0.37782340862423,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 86,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            211,
+            10,
+            493,
+            495
+          ],
+          "column": 0,
+          "rasterBounds": [
+            42,
+            39,
+            149,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "pixelSha256": "3b63378cdec26fa905216f4c9dc7b62f41f28a3c81704fad12345b6d3d3bd829"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            122,
+            10,
+            392,
+            478
+          ],
+          "column": 1,
+          "rasterBounds": [
+            45,
+            40,
+            147,
+            217
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "pixelSha256": "330fdb8c2e287cae7117126c38405e04af92a7bd04daf312a5bae24b72783581"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            31,
+            10,
+            299,
+            485
+          ],
+          "column": 2,
+          "rasterBounds": [
+            44,
+            37,
+            151,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 93.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.011764705882353,
+          "offsetRaster": [
+            1,
+            -1
+          ],
+          "pixelSha256": "9920484a79b771bc17f74d9bed806691e7ea373be2c65a29dacac65a95cddcef"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            208,
+            10,
+            483,
+            493
+          ],
+          "column": 3,
+          "rasterBounds": [
+            41,
+            40,
+            145,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -3,
+            0
+          ],
+          "pixelSha256": "f66755d7908b17b5e1511112ff7d5145abda41b0cc4b995fc08e5615a3ca26d8"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            122,
+            10,
+            392,
+            466
+          ],
+          "column": 4,
+          "rasterBounds": [
+            45,
+            40,
+            147,
+            212
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "pixelSha256": "342f808f886e4be0f5137d0938bdad5e3049cc2ae13ce26851fac9c1e1cbfb1a"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            21,
+            10,
+            293,
+            497
+          ],
+          "column": 5,
+          "rasterBounds": [
+            43,
+            40,
+            146,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 97.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 86,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -1,
+            0
+          ],
+          "pixelSha256": "ab89ce88a92e5c211a2303880ff31c746daa68aa5cd2159d7fc0ff26ef41aae6"
+        }
+      ]
+    },
+    {
+      "character": "hank",
+      "direction": "right",
+      "source": "assets/source/players/roster-directional-walk-v1/hank-right-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "5bd2f3b42609229236fd29cfeaf6329e73e6d0582514cfb79d41d0b5b89fab57",
+      "baseScale": 0.37627811860940696,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 81,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            140,
+            13,
+            461,
+            497
+          ],
+          "column": 0,
+          "rasterBounds": [
+            31,
+            39,
+            152,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 100.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -4,
+            -1
+          ],
+          "pixelSha256": "a81665b5e8bfa026a661a5bf381345539c9da077577bc133c5400d26464bfe07"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            154,
+            13,
+            390,
+            497
+          ],
+          "column": 1,
+          "rasterBounds": [
+            45,
+            37,
+            140,
+            226
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 98.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0125,
+          "offsetRaster": [
+            -4,
+            -1
+          ],
+          "pixelSha256": "9165dbdffb02e22839b95ea06e2385c1ae5838d7a99c22bddb0217b5ca943f58"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            85,
+            12,
+            383,
+            491
+          ],
+          "column": 2,
+          "rasterBounds": [
+            32,
+            37,
+            150,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 100.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0125,
+          "offsetRaster": [
+            -6,
+            -1
+          ],
+          "pixelSha256": "191a2168165bf95d0b231224fa80c720c75faef9bc1363f688c8c14871fbcf5f"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            125,
+            7,
+            469,
+            493
+          ],
+          "column": 3,
+          "rasterBounds": [
+            27,
+            37,
+            162,
+            227
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0125,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "96b6614d6c9b5199625b84e64364c824f218b182745d8e5092f7fe5707f9ccdc"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            142,
+            7,
+            390,
+            496
+          ],
+          "column": 4,
+          "rasterBounds": [
+            41,
+            37,
+            141,
+            228
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 100.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0135124999999998,
+          "offsetRaster": [
+            -6,
+            -1
+          ],
+          "pixelSha256": "4775a2cecd3f2af8d44e3139c382f693081caf9d7dd0eaa6b8753e34a2ba2d7f"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            79,
+            7,
+            403,
+            493
+          ],
+          "column": 5,
+          "rasterBounds": [
+            25,
+            37,
+            153,
+            227
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 102.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0125,
+          "offsetRaster": [
+            -8,
+            -1
+          ],
+          "pixelSha256": "32c2102fce4582fd016bdf2a8a7091887b550daa227dd0ea9ba5c4a1ff84488f"
+        }
+      ]
+    },
+    {
+      "character": "hank",
+      "direction": "left",
+      "source": "assets/source/players/roster-directional-walk-v1/hank-left-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "c58959c87cf94018c60ca09f4aa6f0a5c1fdbae808b8b74d2825caac3e8ae35d",
+      "baseScale": 0.3881856540084388,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 84,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            163,
+            21,
+            477,
+            492
+          ],
+          "column": 0,
+          "rasterBounds": [
+            47,
+            39,
+            169,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 84.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            12,
+            -1
+          ],
+          "pixelSha256": "3fd8c99c26c254685afb3fbf5588b52d604fabffc592f220a8b71a17b054ed4e"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            125,
+            20,
+            372,
+            494
+          ],
+          "column": 1,
+          "rasterBounds": [
+            51,
+            39,
+            147,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            3,
+            -1
+          ],
+          "pixelSha256": "2ad02d9d8f754a6efe18c5461da39c69c48ee1ff661219f3082a24151e55e822"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            90,
+            19,
+            395,
+            489
+          ],
+          "column": 2,
+          "rasterBounds": [
+            45,
+            36,
+            169,
+            225
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 85.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0120481927710843,
+          "offsetRaster": [
+            10,
+            -2
+          ],
+          "pixelSha256": "65b7be4fbb1192e986d49b0de3afedb8190ac43a39dddf91bec6504d49a6b595"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            173,
+            12,
+            481,
+            467
+          ],
+          "column": 3,
+          "rasterBounds": [
+            51,
+            40,
+            171,
+            217
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 81.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            15,
+            0
+          ],
+          "pixelSha256": "13b25e2a78482802c7ae0b91cc17cf5092b4a928256ce41651816bbc9462cf4e"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            125,
+            12,
+            390,
+            479
+          ],
+          "column": 4,
+          "rasterBounds": [
+            51,
+            40,
+            154,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 89.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            7,
+            0
+          ],
+          "pixelSha256": "83621998ad1d0ecb7a205c1de217222558f932f54cb78383ef0794cd74b2a466"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            99,
+            11,
+            401,
+            471
+          ],
+          "column": 5,
+          "rasterBounds": [
+            48,
+            37,
+            171,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 83,
+            "centerXRaster": 81.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0120481927710843,
+          "offsetRaster": [
+            13,
+            -1
+          ],
+          "pixelSha256": "eb4d5bbb2bde95a554d882d58f779a18113f97b15a5e4b5845e99285b1ad6cb7"
+        }
+      ]
+    },
+    {
+      "character": "hank",
+      "direction": "down",
+      "preservedSource": "public/assets/review/roster-south-walk-v1/hank-walk.png",
+      "sourceSha256": "5b01cf20cf2557d56cd1da3e79145d6c74322fba8cb559170a82536d0d355c3a",
+      "frameHashes": [
+        "6fb4146fbcb6b81723408e3fc3b82ee7e4b507424d758798c1ef28ff85fb90ea",
+        "5c18e5f05579193b1bdb1a93fd1fe62197e5d53dced1fa6ab16505a85a5990f8",
+        "eb4ce1cde27ec96f7b17b71c8ca58b93c035e9315c9046639d6873cc3b80c7a5",
+        "80e1a7812ec57ab1797f44fe597ccd2d76173a49daa754b749b7ce7be31b172a",
+        "a0390c1c53352f5babf0481f7591bed94fe692907f7d9c14cb1cee74786b6bcb",
+        "76a8f1ee5ce4d2f677e01699ac22bcae9f8a86cef39128d07a3c17d66d8dd304"
+      ]
+    },
+    {
+      "character": "gus",
+      "direction": "up",
+      "source": "assets/source/players/roster-directional-walk-v1/gus-up.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "36b7172a338f0a21415d66f0063613a3c3d5824abb2645b21c7067eabe8586fa",
+      "baseScale": 0.3873684210526316,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 82,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            213,
+            17,
+            446,
+            489
+          ],
+          "column": 0,
+          "rasterBounds": [
+            53,
+            39,
+            143,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 94.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            2,
+            -1
+          ],
+          "pixelSha256": "36e9f6d451655d2f360082ae889271a9e537415bbe49c0c0cef2ee04adc9073d"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            152,
+            17,
+            365,
+            481
+          ],
+          "column": 1,
+          "rasterBounds": [
+            55,
+            39,
+            138,
+            219
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 95.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            1,
+            -1
+          ],
+          "pixelSha256": "48d852590b3c99c4206d9d3ce1489f010a84f22bb0d9c9cb10bc7eb4371b2d42"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            82,
+            17,
+            306,
+            489
+          ],
+          "column": 2,
+          "rasterBounds": [
+            55,
+            39,
+            142,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            3,
+            -1
+          ],
+          "pixelSha256": "3510a07c9bacd86a3279cef69fd6cee18615ef841d36c6b865fb7e718b53cbb8"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            196,
+            13,
+            431,
+            488
+          ],
+          "column": 3,
+          "rasterBounds": [
+            43,
+            37,
+            140,
+            228
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 99.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0123456790123457,
+          "offsetRaster": [
+            -5,
+            -1
+          ],
+          "pixelSha256": "09c6004272523c4749bd76b1a555be067e7c74629e78e6a83d04e87f6f9db680"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            147,
+            13,
+            365,
+            468
+          ],
+          "column": 4,
+          "rasterBounds": [
+            50,
+            37,
+            140,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 96.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0123456790123457,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "4a8bbe675ee12ef0244f927f2020cbc461bcda87ea3d8b20a994ff8113e57a8a"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            64,
+            13,
+            295,
+            482
+          ],
+          "column": 5,
+          "rasterBounds": [
+            45,
+            37,
+            140,
+            226
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 81,
+            "centerXRaster": 98.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 82,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0123456790123457,
+          "offsetRaster": [
+            -4,
+            -1
+          ],
+          "pixelSha256": "7c4ad76d76e94002f8702d5a617d0e4de43697ad6e712cd90085af9de554f53a"
+        }
+      ]
+    },
+    {
+      "character": "gus",
+      "direction": "right",
+      "source": "assets/source/players/roster-directional-walk-v1/gus-right-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "69779cc43a86902c6c01413ed52fda8805b58cfacbb3bb828a54666063722f36",
+      "baseScale": 0.3873684210526316,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 79,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            189,
+            14,
+            449,
+            485
+          ],
+          "column": 0,
+          "rasterBounds": [
+            41,
+            40,
+            142,
+            222
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 100.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -4,
+            0
+          ],
+          "pixelSha256": "c682f8ac63e659e7acaa49f2a26bce81bb34044305dbcb5fa6ced838e4f01ff2"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            150,
+            14,
+            368,
+            489
+          ],
+          "column": 1,
+          "rasterBounds": [
+            52,
+            39,
+            136,
+            223
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 97.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "53434d4478b78a929ee70ac102828cca8ba35d15a38398c5de250ad6c239f707"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            65,
+            14,
+            325,
+            485
+          ],
+          "column": 2,
+          "rasterBounds": [
+            40,
+            37,
+            144,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 0.9855250000000001,
+          "offsetRaster": [
+            -2,
+            0
+          ],
+          "pixelSha256": "2b5b83dc1421c885a0efa4057652d93a3f87f1c3802371b8957f7d01ece4ea1c"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            178,
+            14,
+            469,
+            482
+          ],
+          "column": 3,
+          "rasterBounds": [
+            34,
+            37,
+            151,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 99.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 0.9875,
+          "offsetRaster": [
+            -2,
+            0
+          ],
+          "pixelSha256": "f49aaa6185828bdd2dc570ea815229d99fe91ecd00f0f5bcfae0960315e4a088"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            141,
+            14,
+            367,
+            489
+          ],
+          "column": 4,
+          "rasterBounds": [
+            47,
+            37,
+            139,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 80,
+            "centerXRaster": 100.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 96.5
+          },
+          "uniformCrownScale": 0.9875,
+          "offsetRaster": [
+            -2,
+            0
+          ],
+          "pixelSha256": "baeb311115ebd0bba05b95a03ac12bb7f9a9cd13cc0be769dbad5a5083d5313e"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            56,
+            14,
+            326,
+            481
+          ],
+          "column": 5,
+          "rasterBounds": [
+            39,
+            40,
+            144,
+            221
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 99.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 79,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -4,
+            0
+          ],
+          "pixelSha256": "b2961994e831936a415eaed2c79ccd5bb58cd33861fdb1020f5cc95014202aa6"
+        }
+      ]
+    },
+    {
+      "character": "gus",
+      "direction": "left",
+      "source": "assets/source/players/roster-directional-walk-v1/gus-left-attempt-1.png",
+      "sourceSize": [
+        1536,
+        1024
+      ],
+      "sourceSha256": "2fb36a8a4b1942453acb7868d9c6d833d7a0cc6fd50709dffa933950aa79f8af",
+      "baseScale": 0.3687374749498998,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 85,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "sourceCell": 0,
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            192,
+            7,
+            464,
+            506
+          ],
+          "column": 0,
+          "rasterBounds": [
+            50,
+            40,
+            150,
+            224
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 91.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "pixelSha256": "e849330c31b4a89ccc89156a9d86b7bcfd7e087f48e2267592f5ea33b48208b3"
+        },
+        {
+          "sourceCell": 1,
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            146,
+            7,
+            380,
+            504
+          ],
+          "column": 1,
+          "rasterBounds": [
+            49,
+            37,
+            142,
+            228
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0139285714285713,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "ca0f2075ba0a9c979258ce5ef96417424d56027ca17614355e5cdec9be57b4ea"
+        },
+        {
+          "sourceCell": 2,
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            128,
+            7,
+            400,
+            496
+          ],
+          "column": 2,
+          "rasterBounds": [
+            50,
+            40,
+            150,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 91.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "pixelSha256": "a33b3e934f9d8f8673c6c54c99ac6f4232ab69c7e1fd97342fd8afaff4a223ef"
+        },
+        {
+          "sourceCell": 3,
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            190,
+            7,
+            466,
+            494
+          ],
+          "column": 3,
+          "rasterBounds": [
+            49,
+            40,
+            151,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 91.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "pixelSha256": "88016c15c9c22dc3025ed155061dbda97066236a84e4b15b74f5529840b3ea82"
+        },
+        {
+          "sourceCell": 4,
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            146,
+            6,
+            380,
+            497
+          ],
+          "column": 4,
+          "rasterBounds": [
+            49,
+            37,
+            142,
+            226
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 84,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0139285714285713,
+          "offsetRaster": [
+            -2,
+            -1
+          ],
+          "pixelSha256": "c2ba471a330f1d8117cf451f04e276733db456131faf7409d2b75f5b5e28d6dd"
+        },
+        {
+          "sourceCell": 5,
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            128,
+            6,
+            400,
+            498
+          ],
+          "column": 5,
+          "rasterBounds": [
+            50,
+            39,
+            150,
+            220
+          ],
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 91.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 85,
+            "centerXRaster": 95.5
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            -1
+          ],
+          "pixelSha256": "58a7dc92a1d8c4c5828dc1861b5dc237cc585db197e03e76bea3ca0302872240"
+        }
+      ]
+    },
+    {
+      "character": "gus",
+      "direction": "down",
+      "preservedSource": "public/assets/review/roster-south-walk-v1/gus-walk.png",
+      "sourceSha256": "92346836c0689b2099a3e0d7ba4c99a124bf7cc0db7833b08155d9b873f9940e",
+      "frameHashes": [
+        "d79da05c4e51c9817aed1f55f045e8868352163534fbbbc4f49dcd019229efe3",
+        "4a9f9b64ab8e78c2a4aa281138003e4e50dad813cd90f1760c2513301d4141e7",
+        "ea6a9584674fb99159e2968698d44caade05989c019ee1b7ed1e080f539ec64a",
+        "c0e996427fce00569b549af5fc9653dd8320002832ca618581bb19ef3dc711c7",
+        "b021bf2cdf8809c03805cd7ebf9ee5b80138261a9a46791a71c95f0a92336972",
+        "4b823ae50284ad4236fce8b2e41cb200676c7e25d89fda160b3d2e0680ec3f51"
+      ]
+    }
+  ],
+  "outputs": {
+    "public/assets/review/roster-directional-walk-v1/jesse/up.webp": "1e739ea6ce79e5178d468ae5f925b312551cc0f39aabab65cf74071babfa1f4b",
+    "public/assets/review/roster-directional-walk-v1/jesse/right.webp": "42a7be454a1cf85842f294dea0a65ad803edde6b4a6549521431054e84f44d7b",
+    "public/assets/review/roster-directional-walk-v1/jesse/down.webp": "d0e932ac974ff6ee8acea6dd2473addf170c8b429f9921d4115718d93aa89dcf",
+    "public/assets/review/roster-directional-walk-v1/jesse/left.webp": "a27359817fb2068a22314e45a8e5ed5b942c2fb00b8b8cde0e0190707c337a2c",
+    "public/assets/review/roster-directional-walk-v1/jesse/walk.png": "b454da02898b264b3f6c53499ac2446cf30b07a9c376041aed15a24c66fb92b0",
+    "public/assets/review/roster-directional-walk-v1/jesse/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-directional-walk-v1/jesse/preview.webp": "7836c53955f6446d9403357a3e3821cfde982c5bf7dbc577971d80c1525809df",
+    "public/assets/review/roster-directional-walk-v1/mike/up.webp": "9ed53412d540550ff6006a4f5bc6391b777d0e0d80c163bd40514ba34e40fe53",
+    "public/assets/review/roster-directional-walk-v1/mike/right.webp": "6f3ce458c8a9a00cd3ccb681dedd002be926049220b153a8ada2f9658d51c4b1",
+    "public/assets/review/roster-directional-walk-v1/mike/down.webp": "d831b9c4fa5de5ad9fce110df031263e1e98df97f957ae8ce2c660331fe8ad97",
+    "public/assets/review/roster-directional-walk-v1/mike/left.webp": "3cf5d5abbd82cab40d635d6347e057f406fc83b37b8b4b0550a301844d1550f7",
+    "public/assets/review/roster-directional-walk-v1/mike/walk.png": "b758c06fce8fecb5a00d91aaf072e28e63af5381954cccd019c4ca72e6db5ec7",
+    "public/assets/review/roster-directional-walk-v1/mike/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-directional-walk-v1/mike/preview.webp": "90c075a65295dfbce314a4d22ce0ef904bc11e0be355288f72f2a71fefb98bcf",
+    "public/assets/review/roster-directional-walk-v1/hank/up.webp": "13fdfc64c534ab8bb038d6b68ece734f731cde9bb13224f2f43c1e4220887804",
+    "public/assets/review/roster-directional-walk-v1/hank/right.webp": "838b1685d3a77bb8108a71255ec6b1ffa61032e4c5681754cda3e72e731dd366",
+    "public/assets/review/roster-directional-walk-v1/hank/down.webp": "1d36514de79fa0375dcd4c7bea16b5e54ea69d192bdd8117b0e4961c6cb441eb",
+    "public/assets/review/roster-directional-walk-v1/hank/left.webp": "469e9e0d6480cd11e6392dab6ff05aa673e377d78c6eea99e0b60ab4140d50a0",
+    "public/assets/review/roster-directional-walk-v1/hank/walk.png": "07f6f691f48ee30704a91a636e0690888b37b149656a67c172bc8d68ef9954b6",
+    "public/assets/review/roster-directional-walk-v1/hank/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-directional-walk-v1/hank/preview.webp": "f3904220311d8cf1c78b248aa51a581e3d14f10cbd47d2ec70cb8072874e7ffd",
+    "public/assets/review/roster-directional-walk-v1/gus/up.webp": "f1b9e39e7d5ed3f1953dec87d42464ec4f444b11374d0988048f717cd8f3d2fe",
+    "public/assets/review/roster-directional-walk-v1/gus/right.webp": "063e07c33f30ec2d468e075f12655f71291c73ea9242fdd724a83b38574560e0",
+    "public/assets/review/roster-directional-walk-v1/gus/down.webp": "8416765098a5b1e80a0b54beb2571a39ff3572879d6052c1a6fb1aa4081a671a",
+    "public/assets/review/roster-directional-walk-v1/gus/left.webp": "022e4c55821193603c3f56d46b470281d531c536813884a27b1e031362a7da82",
+    "public/assets/review/roster-directional-walk-v1/gus/walk.png": "b352d6bcfd5fb7c2a716c1dc0ae0e649970aa972d1cdbccac473c0122ca49313",
+    "public/assets/review/roster-directional-walk-v1/gus/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b",
+    "public/assets/review/roster-directional-walk-v1/gus/preview.webp": "73ec41419b5ac9a0a361c2fdd1f39c5858c99a6d9bea624b2e68a7acbc7089c6",
+    "public/assets/review/roster-directional-walk-v1/up.webp": "b7a97bb5e3a31c6325d6c9d85e22f9fe3f9ad8a0590d423bbba4f63328b460bb",
+    "public/assets/review/roster-directional-walk-v1/up-contact.png": "73c0441bcf005f696ebc45394c7d3abc81e3d237ddffebe2caf4eed504dcb96a",
+    "public/assets/review/roster-directional-walk-v1/right.webp": "446fa3af63050b797e56ea324e7456c8c7c527328770977bf3334d8e7183f7b0",
+    "public/assets/review/roster-directional-walk-v1/right-contact.png": "bfdab01408f5cbee01a57b68a7e56a3eeb2d0dc0836ae2656be02d48568320a3",
+    "public/assets/review/roster-directional-walk-v1/left.webp": "0148bf9e59a6bfb99b025bbbaf6ac385aab0b9d2d87779f4ada934f585d38b57",
+    "public/assets/review/roster-directional-walk-v1/left-contact.png": "dd8fd28fc550634cd08bccdb77986ce50c33ed53e823a6fd2818b363825184b0",
+    "public/assets/review/roster-directional-walk-v1/preview.webp": "144e90656a0102ee7ad3734874781328235770c77996dbb062ff880fdb6bf0f2"
+  },
+  "limits": "Within-facing crown metrics check scale/position, not identical head pixels or anatomical gait quality. Cross-facing proportions, native motion/foot contact, idle facings, game integration and browser/performance acceptance remain pending."
+}
