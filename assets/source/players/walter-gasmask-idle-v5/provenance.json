@@ -1,0 +1,41 @@
+{
+  "createdOn": "2026-10-30",
+  "owner": "Bader",
+  "request": "Add the gas mask to the character; cosmetic Walter appearance only.",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "references": {
+    "assets/source/players/walter-idle-animated-v4/down.png": "f36dd23742e19a6b418077a08f6f339033b01ad5f9903e25f1fda68e04121090",
+    "assets/source/players/walter-idle-animated-v4/left.png": "e8a522e506004d381794314ac6c10d30e6c62c140e030ca7769b25a7ee1a5088",
+    "assets/source/players/walter-idle-animated-v4/right.png": "93343e4283f5dd775f5be794527ad9de1f0f4c2e4b98e3af2851ebe4ea13d1c8",
+    "assets/source/players/walter-idle-animated-v4/up.png": "f5551f58079b7d47c270d67c380e1b8d16a421ad2da546b5f1b9804ec0924833"
+  },
+  "referenceRoles": "Each v4 direction is the edit target; selected v5 down.png is the mask-design reference for up/right/left.",
+  "prompts": {
+    "down-prompt.txt": "d82eea861e3c40be2a8e704b1910d114384e51654ea98dd2126b606c104a20f3",
+    "left-prompt.txt": "a4c0d82aa56116d3c366311b836bed386540555555ca3f20b6e58f2d9d4906ed",
+    "right-prompt.txt": "4a6297d414663ec578ada634b070fa384fbf05688c591531399884638be73e46",
+    "up-prompt.txt": "debe60958a3c6210552b6ca9d2bc885e0bb3151c6717c51ef089bf7bf54b7c7a"
+  },
+  "generated": {
+    "down.png": {
+      "sha256": "180a408ec688b83865814f6d8135d4a1e47501eddfea71e5a101e8523d1d0fd6",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-e6e8d394-8011-4d8a-a7c3-5b3876c22929.png"
+    },
+    "up.png": {
+      "sha256": "3ce99d0085e1c2e9ccb55235e138c2670c35cb8674e65aa15a0094b9f4cc3f2d",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-84121442-b995-492d-9732-128f1f0385d2.png"
+    },
+    "right.png": {
+      "sha256": "1b190af306e6bc6793913c532336d7ed946a5fc2f369eff4a3605ce084b2baab",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-5bfb8ad2-1ccb-4186-9292-99ba84954cf6.png"
+    },
+    "left.png": {
+      "sha256": "277bf78b056d57731035be9dccb9968606bf1d8b1372f20ada6f76b0ab265677",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-7ce7efc0-b171-4133-9762-65d300bd6de9.png"
+    }
+  },
+  "preparation": "Generated originals copied unchanged. Mechanical crop, alpha cleanup, Lanczos packing and review rendering are recorded in export-record.json."
+}

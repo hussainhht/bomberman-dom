@@ -1,0 +1,103 @@
+{
+  "checkedOn": "2026-10-30",
+  "method": "Read-only Pillow; alpha > 8 silhouette measurement; no raster processing.",
+  "status": "Source review candidates, not common-box runtime sheets.",
+  "images": [
+    {
+      "direction": "left",
+      "file": "left.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        148,
+        236,
+        766,
+        1459
+      ],
+      "silhouetteWidth": 618,
+      "silhouetteHeight": 1223,
+      "heightWidthRatio": 1.9789644012944985,
+      "hasVisibleMargin": true,
+      "sha256": "1e664cc5f60b00a56a513b8afe2d7b0d89edebf88ebb0dd39bf55b5fba8dfe58"
+    },
+    {
+      "direction": "right",
+      "file": "right.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        189,
+        271,
+        737,
+        1468
+      ],
+      "silhouetteWidth": 548,
+      "silhouetteHeight": 1197,
+      "heightWidthRatio": 2.184306569343066,
+      "hasVisibleMargin": true,
+      "sha256": "c2394b0439c9d4f884cc69071606fd218f120d093038be514265952a80122bb7"
+    },
+    {
+      "direction": "up",
+      "file": "up.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        148,
+        227,
+        739,
+        1388
+      ],
+      "silhouetteWidth": 591,
+      "silhouetteHeight": 1161,
+      "heightWidthRatio": 1.9644670050761421,
+      "hasVisibleMargin": true,
+      "sha256": "593c31c27675308397c44da574d8774001db822a0f92083da9f4ee7ad3a698f1"
+    },
+    {
+      "direction": "down",
+      "file": "down.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        155,
+        227,
+        729,
+        1405
+      ],
+      "silhouetteWidth": 574,
+      "silhouetteHeight": 1178,
+      "heightWidthRatio": 2.052264808362369,
+      "hasVisibleMargin": true,
+      "sha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374"
+    }
+  ]
+}

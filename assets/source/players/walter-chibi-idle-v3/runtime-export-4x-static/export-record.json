@@ -1,0 +1,276 @@
+{
+  "method": "Direct 4x-density export from original atlas; source alpha <=8 removed before Lanczos, full resampled alpha preserved; shared uniform scale; boot span centered at raster x=96 within 0.5px, bottom y=224; CSS frame/anchor remain 48x64 and 24/56; no stretching, upscaling from 1x, palette quantization or pose synthesis.",
+  "alphaThresholdBeforeResize": 8,
+  "alphaThresholdAfterResize": 0,
+  "sharedScale": 0.2857142857142857,
+  "sourcePixelRatio": 4,
+  "frameBox": [
+    48,
+    64
+  ],
+  "anchor": [
+    24,
+    56
+  ],
+  "rows": [
+    {
+      "direction": "up",
+      "row": 0,
+      "source": "assets/source/players/walter-chibi-idle-v3/atlas.png",
+      "sourceSha256": "7e1f2fd30d5d50ef1b668d923b59e192eca0ec181070b9cbbc7f7f46404c826c",
+      "atlasSize": [
+        1086,
+        1448
+      ],
+      "sourceRegion": [
+        0,
+        0,
+        543,
+        724
+      ],
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceFullAlphaBounds": [
+        144,
+        42,
+        529,
+        693
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        149,
+        45,
+        458,
+        691
+      ],
+      "sourceHeightWidthRatio": 2.0906148867313914,
+      "resizedSizeBeforeTrim": [
+        88,
+        185
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        88,
+        185
+      ],
+      "frameAlphaBounds": [
+        52,
+        39,
+        140,
+        224
+      ],
+      "frameAlphaBoundsCss": [
+        13.0,
+        9.75,
+        35.0,
+        56.0
+      ],
+      "frameHeightWidthRatio": 2.102272727272727,
+      "bootSpanCenterX": 96.0,
+      "bootSpanCenterXCss": 24.0,
+      "footBaselineYExclusive": 224,
+      "footBaselineYExclusiveCss": 56,
+      "framePixelSha256": "39b4d01a904b8199d7351e431e2f95acfd34cc9e6bcaec181ea8136ea91810d9"
+    },
+    {
+      "direction": "right",
+      "row": 1,
+      "source": "assets/source/players/walter-chibi-idle-v3/atlas.png",
+      "sourceSha256": "7e1f2fd30d5d50ef1b668d923b59e192eca0ec181070b9cbbc7f7f46404c826c",
+      "atlasSize": [
+        1086,
+        1448
+      ],
+      "sourceRegion": [
+        543,
+        0,
+        1086,
+        724
+      ],
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceFullAlphaBounds": [
+        100,
+        45,
+        513,
+        712
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        104,
+        47,
+        405,
+        710
+      ],
+      "sourceHeightWidthRatio": 2.20265780730897,
+      "resizedSizeBeforeTrim": [
+        86,
+        189
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        86,
+        189
+      ],
+      "frameAlphaBounds": [
+        48,
+        35,
+        134,
+        224
+      ],
+      "frameAlphaBoundsCss": [
+        12.0,
+        8.75,
+        33.5,
+        56.0
+      ],
+      "frameHeightWidthRatio": 2.197674418604651,
+      "bootSpanCenterX": 96.5,
+      "bootSpanCenterXCss": 24.125,
+      "footBaselineYExclusive": 224,
+      "footBaselineYExclusiveCss": 56,
+      "framePixelSha256": "134517742174dd288270943bc92eac5ca09c702924df47660f36c8691b8aaab3"
+    },
+    {
+      "direction": "down",
+      "row": 2,
+      "source": "assets/source/players/walter-chibi-idle-v3/atlas.png",
+      "sourceSha256": "7e1f2fd30d5d50ef1b668d923b59e192eca0ec181070b9cbbc7f7f46404c826c",
+      "atlasSize": [
+        1086,
+        1448
+      ],
+      "sourceRegion": [
+        0,
+        724,
+        543,
+        1448
+      ],
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceFullAlphaBounds": [
+        82,
+        8,
+        519,
+        684
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        148,
+        11,
+        458,
+        662
+      ],
+      "sourceHeightWidthRatio": 2.1,
+      "resizedSizeBeforeTrim": [
+        89,
+        186
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        89,
+        186
+      ],
+      "frameAlphaBounds": [
+        52,
+        38,
+        141,
+        224
+      ],
+      "frameAlphaBoundsCss": [
+        13.0,
+        9.5,
+        35.25,
+        56.0
+      ],
+      "frameHeightWidthRatio": 2.0898876404494384,
+      "bootSpanCenterX": 96.5,
+      "bootSpanCenterXCss": 24.125,
+      "footBaselineYExclusive": 224,
+      "footBaselineYExclusiveCss": 56,
+      "framePixelSha256": "d8c9720662e43fac92ee9acadb402bfebf7272fdc3e0490f70635ee73f5249c5"
+    },
+    {
+      "direction": "left",
+      "row": 3,
+      "source": "assets/source/players/walter-chibi-idle-v3/atlas.png",
+      "sourceSha256": "7e1f2fd30d5d50ef1b668d923b59e192eca0ec181070b9cbbc7f7f46404c826c",
+      "atlasSize": [
+        1086,
+        1448
+      ],
+      "sourceRegion": [
+        543,
+        724,
+        1086,
+        1448
+      ],
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceFullAlphaBounds": [
+        21,
+        10,
+        519,
+        688
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        76,
+        13,
+        395,
+        685
+      ],
+      "sourceHeightWidthRatio": 2.1065830721003134,
+      "resizedSizeBeforeTrim": [
+        91,
+        192
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        91,
+        192
+      ],
+      "frameAlphaBounds": [
+        52,
+        32,
+        143,
+        224
+      ],
+      "frameAlphaBoundsCss": [
+        13.0,
+        8.0,
+        35.75,
+        56.0
+      ],
+      "frameHeightWidthRatio": 2.10989010989011,
+      "bootSpanCenterX": 95.5,
+      "bootSpanCenterXCss": 23.875,
+      "footBaselineYExclusive": 224,
+      "footBaselineYExclusiveCss": 56,
+      "framePixelSha256": "d84fca19ce5246f99dc2c72efe31a55df1e817f276a2abf9e2e94764543f2fac"
+    }
+  ],
+  "rasterFrameBox": [
+    192,
+    256
+  ],
+  "rasterAnchor": [
+    96,
+    224
+  ],
+  "sourceLayout": "2 columns x 2 rows: up, right / down, left; repacked into one column and four rows",
+  "outputs": {
+    "public/assets/players/walter_white/idle.png": "3354dee04fb3f888eff94dbc48ab5d869fa7af723fed9b006aa2892e6c5cc11f",
+    "public/assets/players/walter_white/sprite.json": "f898c0a848e30ce494bcb547da9cc9e182e07d8a0801e49eeeed41937f1f7b67",
+    "assets/source/players/walter-chibi-idle-v3/preview-metadata.json": "f898c0a848e30ce494bcb547da9cc9e182e07d8a0801e49eeeed41937f1f7b67"
+  },
+  "limits": "Static idle only. Source ratios approximate 1:2; exact camera/reference acceptance and Chrome/Firefox jitter/frame-drop qualification remain pending. Walk and portrait are not delivered."
+}

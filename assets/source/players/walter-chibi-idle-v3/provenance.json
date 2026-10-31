@@ -1,0 +1,46 @@
+{
+  "createdOn": "2026-10-30",
+  "owner": "Bader",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "referenceImagesInOrder": [
+    {
+      "path": "assets/source/players/walter-chibi-topdown-v1/up.png",
+      "sha256": "593c31c27675308397c44da574d8774001db822a0f92083da9f4ee7ad3a698f1"
+    },
+    {
+      "path": "assets/source/players/walter-chibi-topdown-v2/right.png",
+      "sha256": "bfdce274498da9e46f4cb0767e09b45a2eeebdd3262f2df8330dfd6ccf472983"
+    },
+    {
+      "path": "assets/source/players/walter-chibi-topdown-v1/down.png",
+      "sha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374"
+    },
+    {
+      "path": "assets/source/players/walter-chibi-topdown-v2/left.png",
+      "sha256": "a0a7226a6c116b1a25ec769828c1e7610926b6c7750ca20aeaca71ee09c6e8c7"
+    }
+  ],
+  "generation": {
+    "prompt": "prompt.txt",
+    "promptSha256": "638f6c5548c4cfcd96bbe7b1b71399db2f3daca8a09ed2c5527149c96e11c330",
+    "output": "atlas-attempt-1.png",
+    "sha256": "8aaceb21751d1b378cd7a5fb255d648160c32b99206111ba441d09205a3524ea",
+    "originalFilename": "exec-d29e3457-3323-40a2-8df8-74f23f3c75a2.png"
+  },
+  "refinement": {
+    "prompt": "refinement-prompt.txt",
+    "promptSha256": "8924913f11ab5a7b0a0c96b59e397198fcc4530ae0c77123d60ac3eae2923357",
+    "editTarget": "atlas-attempt-1.png",
+    "output": "atlas.png",
+    "sha256": "7e1f2fd30d5d50ef1b668d923b59e192eca0ec181070b9cbbc7f7f46404c826c",
+    "originalFilename": "exec-f9f095e7-4c9c-4c31-98c4-f0f65ea185b9.png"
+  },
+  "selection": "Refined front/back source proportions; new smooth four-cardinal idle set. Exact anatomy/camera and browser acceptance remain pending.",
+  "previousRuntimeExport": {
+    "idle": "assets/source/players/walter-chibi-topdown-v2/runtime-export/idle.png",
+    "sha256": "f04a2462eb53a2a34dd8cadb2ec744e028fcdb5e9e0f36bbef11b16390bf9b5d"
+  }
+}

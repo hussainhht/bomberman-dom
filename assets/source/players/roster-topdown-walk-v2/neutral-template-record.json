@@ -1,0 +1,46 @@
+{
+  "method": "Unmodified neutral frame packing only",
+  "inputs": [
+    {
+      "source": "public/assets/review/gus-napkin-idle-v1/up-neutral.png",
+      "sha256": "25003f5dfd23887776b2d0b21bf27720618d95845dad0ff152eba006f0570699",
+      "region": [
+        0,
+        0,
+        192,
+        256
+      ]
+    },
+    {
+      "source": "public/assets/review/gus-napkin-idle-v1/right-neutral.png",
+      "sha256": "190fb8c18a3f425c37d4ac1aa5e1b08659860ac6de972a657f1d6c6fa192e9b4",
+      "region": [
+        192,
+        0,
+        384,
+        256
+      ]
+    },
+    {
+      "source": "public/assets/review/gus-napkin-idle-v1/down-neutral.png",
+      "sha256": "8900cabe2076dc4d0feede0188d272802fe12f6206e65e0771d5d9f509a31844",
+      "region": [
+        0,
+        256,
+        192,
+        512
+      ]
+    },
+    {
+      "source": "public/assets/review/gus-napkin-idle-v1/left-neutral.png",
+      "sha256": "4636bb299d1500f45523868829e4db3fe10f4c1500af227711dae419e795a52a",
+      "region": [
+        192,
+        256,
+        384,
+        512
+      ]
+    }
+  ],
+  "outputSha256": "4cbb2e72c30cc4829f7d68d3a0653eee7d270e5c24f54018ad63e5987666ec57"
+}

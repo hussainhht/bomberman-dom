@@ -1,0 +1,55 @@
+{
+  "checkedOn": "2026-10-30",
+  "method": "Read-only Pillow; visible bounds alpha > 8. No image manipulation.",
+  "status": "Slight-head-reduction review candidates; requested head percentage is prompt guidance, not an exact measured edit.",
+  "images": [
+    {
+      "direction": "left",
+      "file": "left.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        181,
+        251,
+        728,
+        1442
+      ],
+      "silhouetteWidth": 547,
+      "silhouetteHeight": 1191,
+      "heightWidthRatio": 2.177330895795247,
+      "hasVisibleMargin": true,
+      "sha256": "a0a7226a6c116b1a25ec769828c1e7610926b6c7750ca20aeaca71ee09c6e8c7"
+    },
+    {
+      "direction": "right",
+      "file": "right.png",
+      "size": [
+        887,
+        1774
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "boundsAtAlphaAbove8": [
+        200,
+        273,
+        717,
+        1471
+      ],
+      "silhouetteWidth": 517,
+      "silhouetteHeight": 1198,
+      "heightWidthRatio": 2.3172147001934236,
+      "hasVisibleMargin": true,
+      "sha256": "bfdce274498da9e46f4cb0767e09b45a2eeebdd3262f2df8330dfd6ccf472983"
+    }
+  ]
+}

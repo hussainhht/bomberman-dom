@@ -1,0 +1,193 @@
+{
+  "method": "Alpha <=8 removed before/after Lanczos; shared uniform scale; lower-fifth boot span centered at x=24 within 0.5px rounding, bottom at y=56 exclusive; no stretching, mirroring, palette quantization or pose synthesis.",
+  "alphaThreshold": 8,
+  "sharedScale": 0.04006677796327212,
+  "frameBox": [
+    48,
+    64
+  ],
+  "anchor": [
+    24,
+    56
+  ],
+  "rows": [
+    {
+      "direction": "up",
+      "row": 0,
+      "source": "assets/source/players/walter-chibi-topdown-v1/up.png",
+      "sourceSha256": "593c31c27675308397c44da574d8774001db822a0f92083da9f4ee7ad3a698f1",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceFullAlphaBounds": [
+        57,
+        88,
+        744,
+        1492
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        148,
+        227,
+        739,
+        1388
+      ],
+      "sourceHeightWidthRatio": 1.9644670050761421,
+      "resizedSizeBeforeTrim": [
+        24,
+        47
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        24,
+        47
+      ],
+      "frameAlphaBounds": [
+        12,
+        9,
+        36,
+        56
+      ],
+      "frameHeightWidthRatio": 1.9583333333333333,
+      "bootSpanCenterX": 24.0,
+      "footBaselineYExclusive": 56,
+      "framePixelSha256": "4790184ea6aaf3315e0d7e289a4430df1d5e9d862759ce399321b6f83d2a0d6f"
+    },
+    {
+      "direction": "right",
+      "row": 1,
+      "source": "assets/source/players/walter-chibi-topdown-v2/right.png",
+      "sourceSha256": "bfdce274498da9e46f4cb0767e09b45a2eeebdd3262f2df8330dfd6ccf472983",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceFullAlphaBounds": [
+        198,
+        104,
+        847,
+        1651
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        200,
+        273,
+        717,
+        1471
+      ],
+      "sourceHeightWidthRatio": 2.3172147001934236,
+      "resizedSizeBeforeTrim": [
+        21,
+        48
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        21,
+        48
+      ],
+      "frameAlphaBounds": [
+        12,
+        8,
+        33,
+        56
+      ],
+      "frameHeightWidthRatio": 2.2857142857142856,
+      "bootSpanCenterX": 24.5,
+      "footBaselineYExclusive": 56,
+      "framePixelSha256": "75e105f9f120b2cddd4f01b6d3e0d15934e577e2e655d2e1190e5e89e20226b5"
+    },
+    {
+      "direction": "down",
+      "row": 2,
+      "source": "assets/source/players/walter-chibi-topdown-v1/down.png",
+      "sourceSha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceFullAlphaBounds": [
+        152,
+        224,
+        857,
+        1482
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        155,
+        227,
+        729,
+        1405
+      ],
+      "sourceHeightWidthRatio": 2.052264808362369,
+      "resizedSizeBeforeTrim": [
+        23,
+        47
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        23,
+        47
+      ],
+      "frameAlphaBounds": [
+        12,
+        9,
+        35,
+        56
+      ],
+      "frameHeightWidthRatio": 2.0434782608695654,
+      "bootSpanCenterX": 23.5,
+      "footBaselineYExclusive": 56,
+      "framePixelSha256": "7afb9f165e9d0e974cf66fd8d951f8738c911b12ab14abeb10d13cda14022dea"
+    },
+    {
+      "direction": "left",
+      "row": 3,
+      "source": "assets/source/players/walter-chibi-topdown-v2/left.png",
+      "sourceSha256": "a0a7226a6c116b1a25ec769828c1e7610926b6c7750ca20aeaca71ee09c6e8c7",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceFullAlphaBounds": [
+        179,
+        249,
+        859,
+        1524
+      ],
+      "sourceBoundsAtAlphaAbove8": [
+        181,
+        251,
+        728,
+        1442
+      ],
+      "sourceHeightWidthRatio": 2.177330895795247,
+      "resizedSizeBeforeTrim": [
+        22,
+        48
+      ],
+      "resizedBoundsBeforeTrim": [
+        0,
+        0,
+        22,
+        48
+      ],
+      "frameAlphaBounds": [
+        14,
+        8,
+        36,
+        56
+      ],
+      "frameHeightWidthRatio": 2.1818181818181817,
+      "bootSpanCenterX": 24.5,
+      "footBaselineYExclusive": 56,
+      "framePixelSha256": "c638eda2b31de3886a7940da503a743d4d4caaebe9f14a65c093d76af7d3c5be"
+    }
+  ],
+  "outputs": {
+    "public/assets/players/walter_white/idle.png": "f04a2462eb53a2a34dd8cadb2ec744e028fcdb5e9e0f36bbef11b16390bf9b5d",
+    "public/assets/players/walter_white/sprite.json": "716bee41d27865323f9c121c03091f3ddf6fed6d0d43a3d8b9e99ad4eb3fbb88",
+    "assets/source/players/walter-chibi-topdown-v2/preview-metadata.json": "716bee41d27865323f9c121c03091f3ddf6fed6d0d43a3d8b9e99ad4eb3fbb88"
+  },
+  "limits": "Static idle only. Source ratios approximate 1:2; exact camera/reference acceptance and Chrome/Firefox jitter/frame-drop qualification remain pending. Walk and portrait are not delivered."
+}

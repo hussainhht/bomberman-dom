@@ -1,0 +1,26 @@
+{
+  "checkedOn": "2026-10-30",
+  "file": "down.png",
+  "size": [
+    887,
+    1774
+  ],
+  "mode": "RGBA",
+  "alphaRange": [
+    0,
+    255
+  ],
+  "boundsAtAlphaAbove8": [
+    155,
+    227,
+    729,
+    1405
+  ],
+  "silhouetteWidth": 574,
+  "silhouetteHeight": 1178,
+  "widthHeightRatio": 0.4872665534804754,
+  "heightWidthRatio": 2.052264808362369,
+  "hasVisibleMargin": true,
+  "sha256": "35f3897fd0acda6dc7ddd8824b437a94bd14e836ed482c27e167357eba88b374",
+  "method": "Read-only Pillow; no pixel processing; alpha > 8 bounds exclude faint fringe."
+}
