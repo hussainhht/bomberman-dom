@@ -1,0 +1,162 @@
+[
+  {
+    "file": "base-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-baccde22-88da-448a-a2a9-6666256208be.png",
+    "prompt": "base-down-prompt.txt",
+    "reference": "references/down-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "a0b947f04e86d1fe765ab0ca1e82b934f7501f076c0aaf685f0bfd3fbcb3fe92",
+    "promptSha256": "dcb84224a98c303a65e5df32c34b6319abea3d11111d9aa5c5752fdd189be597",
+    "referenceSha256": "9aaec912cbcf5edb25305b4ad7ce020423da48f75a127f5fa140818f31f44c3a"
+  },
+  {
+    "file": "base-right.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-23e239a4-f5b2-44d0-b2c3-c9fe4887541c.png",
+    "prompt": "base-right-prompt.txt",
+    "reference": "references/right-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "c5617176f887092cfa552b00844439c192cabd6de9a488ec4e49d85cc211ad3f",
+    "promptSha256": "86e9022ac65ed1eebb1845a7c7300360a608b00d48700f2f83533386fa9ec8f1",
+    "referenceSha256": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+  },
+  {
+    "file": "base-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-fde3b2b0-65fd-4b04-9252-9e2e6ab8a129.png",
+    "prompt": "base-up-prompt.txt",
+    "reference": "references/up-source.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "4ca5c71e9b9a1dc3b2750cefd09c447b1655821fd2241fbb12bd0b58b9d4b543",
+    "promptSha256": "137b208729b26953dc9de284ae32aafa9bb03142a750522f8a65f394d51c1d4e",
+    "referenceSha256": "c398ed19c65bb485174a1d11d404ccde36f6199fb99660fccc9c5bbcaacc35a3"
+  },
+  {
+    "file": "tie-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-ed580c1c-c777-4fc3-8bd6-beeafe4a2698.png",
+    "prompt": "tie-down-prompt.txt",
+    "reference": "references/down-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "df4d92f577646b68b702dee20698eff5478476d0ceb4cece36f62ff287a7a89a",
+    "promptSha256": "f552704b348209eddb4d7d535b34dfc0c2f9fa2a5eb10d87f65a98268c9fab14",
+    "referenceSha256": "ca01ee3d6a2962eca5eddb7ef6252dcc60a848251327c8c129964001cb54137f"
+  },
+  {
+    "file": "wipe-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-59164231-0fe0-4c5e-a5b4-8e34de546915.png",
+    "prompt": "wipe-down-prompt.txt",
+    "reference": "references/down-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "60406e00d2d1a3e9a40b834be6758c07fa0441eb9ed394db187073d79ccbfae9",
+    "promptSha256": "7f83448acf9a5b7353c0cadb6cac719a965e1c0a6092ec60c2c444d83d5b3f6a",
+    "referenceSha256": "ca01ee3d6a2962eca5eddb7ef6252dcc60a848251327c8c129964001cb54137f"
+  },
+  {
+    "file": "smile-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-c5debaf4-1f80-46ea-ae1b-3424e1f2bc36.png",
+    "prompt": "smile-down-prompt.txt",
+    "reference": "references/down-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "36e3027fe3493fd37dc2f0b8641424f2013dcc4d6460e555179fcad2381b67ca",
+    "promptSha256": "2a0b200062f70eaf40dd11426d6b9f7584edbfc0109182af24a28119f0984e21",
+    "referenceSha256": "ca01ee3d6a2962eca5eddb7ef6252dcc60a848251327c8c129964001cb54137f"
+  },
+  {
+    "file": "tie-right.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-7aeead02-e34f-456a-89bb-9925655d64d0.png",
+    "prompt": "tie-right-prompt.txt",
+    "reference": "references/right-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+    "promptSha256": "c6e9f3cb4c692f5d533fe31182b691c625ef46296659e86e40f8a3021d17f7e2",
+    "referenceSha256": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+  },
+  {
+    "file": "wipe-right.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-be91cd58-f1a0-4a04-b8e1-4ec9380a5a44.png",
+    "prompt": "wipe-right-prompt.txt",
+    "reference": "references/right-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+    "promptSha256": "8e74e2feafcd6bde099b5572b3ada818b76181fc7344d0f4de9d96f623ec9f4a",
+    "referenceSha256": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+  },
+  {
+    "file": "smile-right.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-6480b813-5e45-4899-ab4c-a1372c19b1e8.png",
+    "prompt": "smile-right-prompt.txt",
+    "reference": "references/right-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+    "promptSha256": "7bc2cb762ce88746b0ae1d38515dac752c7852a00bc5922efc8c002473cf75b5",
+    "referenceSha256": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+  },
+  {
+    "file": "tie-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-fcccd082-84a5-4908-b517-216aaff53262.png",
+    "prompt": "tie-up-prompt.txt",
+    "reference": "references/up-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "ee5ca8bd65a94fb193d915e0a467462bb31949f494312457183f4304c573d82b",
+    "promptSha256": "e04c218600dee4e090ffa072b2f8b202147f6a9d0cef05e4447cba23aee3f17e",
+    "referenceSha256": "4b132a3daa9633bf0b0e864fc1d82e35a5b97babf1b2b8f9bd8ab5e2d81aa090"
+  },
+  {
+    "file": "wipe-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f18f7881-cfdf-4731-b737-42785cc2e126.png",
+    "prompt": "wipe-up-prompt.txt",
+    "reference": "references/up-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "88f8ce544b3180d5ba5fcf593e5b0ee0f194025a91f867187e3fc3154e805c92",
+    "promptSha256": "5798df39ce2af69b7afb3e403a6177320cd407bc86aa40fdcb3d0535f265752b",
+    "referenceSha256": "4b132a3daa9633bf0b0e864fc1d82e35a5b97babf1b2b8f9bd8ab5e2d81aa090"
+  },
+  {
+    "file": "smile-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-e01f28aa-f329-4200-b61e-436b80bb4758.png",
+    "prompt": "smile-up-prompt.txt",
+    "reference": "references/up-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "a9e605aa43d6b588cbe42c8e3597757bd3b4368a13738f2f3ea6fde30aba5c13",
+    "promptSha256": "43edb6ecf82a6c08c16a598ab50e3f208f4861c059d721e9a18c13bedd0c5c2f",
+    "referenceSha256": "4b132a3daa9633bf0b0e864fc1d82e35a5b97babf1b2b8f9bd8ab5e2d81aa090"
+  },
+  {
+    "file": "smile-up-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-71b365b3-b78d-48c4-90a2-1cd24ebec8c7.png",
+    "prompt": "smile-up-v2-prompt.txt",
+    "reference": "references/up-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "8848d1fb3b2118f03ae9a1565d3b96bbd3e555806bbb90da42884dca6a22924a",
+    "promptSha256": "399369c3e39dae2b46919543cc8ee9b3764a1636769a1e79a90a5ed756a415dc",
+    "referenceSha256": "4b132a3daa9633bf0b0e864fc1d82e35a5b97babf1b2b8f9bd8ab5e2d81aa090"
+  },
+  {
+    "file": "right-wipe-reach.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-7ad66c0c-e4c1-4b35-b399-d3f5d9c6d07b.png",
+    "prompt": "right-wipe-reach-prompt.txt",
+    "reference": "references/right-wipe-reach.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "2ac15c4c6e14a3a8c50754b64fe7168c70c3d8415aee46723a16b86b8d7847fd",
+    "promptSha256": "d36aa7443455fbddeb8493a9c6ce8fde8b68340b5d98985f93aaee76e417b810",
+    "referenceSha256": "86760c8df2a0a6be876c8b83887df1c9ab3efa8f6bad8d49a615343b174a6080"
+  },
+  {
+    "file": "wipe-up-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-9567b0fc-2e0b-4971-94a4-7dd0f8b11f81.png",
+    "prompt": "wipe-up-v2-prompt.txt",
+    "reference": "references/up-parade.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "470943fe2859c529a7c49554dce2b47b618d469c49882fe52a804920d71a4dae",
+    "promptSha256": "c94133eb8e60826478d922cb8f45ead7ebf807ea066e21ecdd1871da5497ebf5",
+    "referenceSha256": "4b132a3daa9633bf0b0e864fc1d82e35a5b97babf1b2b8f9bd8ab5e2d81aa090"
+  },
+  {
+    "file": "up-cloth-draw.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-e9f18e0f-283a-43f9-aa12-810caf4d3603.png",
+    "prompt": "up-cloth-draw-prompt.txt",
+    "reference": "references/up-wipe-right-arm.png",
+    "tool": "image_gen.imagegen",
+    "sha256": "fb79f81e7775f1429a7c3f5a8cf2dbffc0f90794df1630b6304d35eb412a6fc2",
+    "promptSha256": "5825b946a9c9acc136508d2c09e2b06b7589a63e6d6ae812165bc88bd8aba38b",
+    "referenceSha256": "d9c03f9d2142cc77fe7a35d25274a065abba2be793176f29a1425e2e7df2a312"
+  }
+]

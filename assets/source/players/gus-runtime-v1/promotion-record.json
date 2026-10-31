@@ -1,0 +1,20 @@
+{
+  "recordedDate": "2026-10-31",
+  "requestedBy": "Bader",
+  "sources": {
+    "public/assets/review/gus-napkin-idle-v1/idle.png": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "public/assets/review/gus-topdown-walk-v3/walk.png": "3dc7fae10a9b05b862129873a0e0193050a2bdd9c729885d6df3f405b0591fea"
+  },
+  "previous": {
+    "idle.png": "65216bb88e50779a0297b23ecc0dcd671b15f6cca8c9ae338df21df7689e509a",
+    "portrait.png": "eb83a56f121343644832b5002202614e66e03561ca5a9ed9ba93e06ebc544d8d",
+    "sprite.json": "658b9c23d1540366aa548c550ced96bac800676c0032b168f7f142944f4da2a5",
+    "walk.png": "d2bf3df8f5338e399f64308e243f7ff9135eabcdec4dcc64d0c115012d4ecaec"
+  },
+  "outputs": {
+    "public/assets/players/gus/idle.png": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "public/assets/players/gus/walk.png": "3dc7fae10a9b05b862129873a0e0193050a2bdd9c729885d6df3f405b0591fea",
+    "public/assets/players/gus/sprite.json": "5fb379a83ec2c3f6c8aceb6c10ce8256965223add1645318d995320f7a2dd20b"
+  },
+  "portrait": "Existing placeholder preserved; no new portrait requested."
+}

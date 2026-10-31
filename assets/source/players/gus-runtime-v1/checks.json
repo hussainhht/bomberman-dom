@@ -1,0 +1,12 @@
+{
+  "recordedDate": "2026-10-31",
+  "status": "passed",
+  "promotionBytesAndCombinedMetadataVerified": true,
+  "previousPlaceholdersPreserved": true,
+  "focusedClientTests": 42,
+  "typeCheck": "passed",
+  "productionBuild": "passed",
+  "fixtureLiveReplayEightFrameTiming": "tested",
+  "nativeBrowserAvailable": false,
+  "portrait": "unchanged"
+}

@@ -1,0 +1,66 @@
+{
+  "smile-up": {
+    "file": "camera-match-v3/smile-up.png",
+    "overrides": {
+      "2": {
+        "file": "camera-match-v3/smile-up.png",
+        "grid": [
+          3,
+          2
+        ],
+        "cell": 1
+      }
+    }
+  },
+  "wipe-up": {
+    "file": "camera-match-v3/wipe-up.png"
+  },
+  "wipe-right": {
+    "overrides": {
+      "4": {
+        "file": "right-wipe-reach.png",
+        "grid": [
+          1,
+          1
+        ],
+        "cell": 0
+      }
+    }
+  },
+  "base-up": {
+    "file": "camera-match-v3/base-up.png"
+  },
+  "base-down": {
+    "file": "camera-match-v3/base-down-v2.png"
+  },
+  "tie-up": {
+    "file": "camera-match-v3/tie-up.png"
+  },
+  "tie-down": {
+    "file": "camera-match-v3/tie-down.png",
+    "overrides": {
+      "3": {
+        "file": "camera-match-v3/tie-down-no-prop.png",
+        "grid": [
+          2,
+          1
+        ],
+        "cell": 0
+      },
+      "4": {
+        "file": "camera-match-v3/tie-down-no-prop.png",
+        "grid": [
+          2,
+          1
+        ],
+        "cell": 1
+      }
+    }
+  },
+  "wipe-down": {
+    "file": "camera-match-v3/wipe-down.png"
+  },
+  "smile-down": {
+    "file": "camera-match-v3/smile-down.png"
+  }
+}
