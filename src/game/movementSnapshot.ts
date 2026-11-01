@@ -1,4 +1,7 @@
 /**
+ * Comments added by AI for documentation purposes....
+ * 
+ * 
  * Movement part of one player's record in a match snapshot.
  *
  * Every field name here is PROPOSED, pending agreement with Bader (display,

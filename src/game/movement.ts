@@ -1,4 +1,6 @@
 /**
+ * Comments added by AI for documentation purposes....
+ * 
  * Authoritative movement and collision for one player body (task B2).
  *
  * Pure, synchronous and deterministic: no DOM, sockets, clocks, randomness or
