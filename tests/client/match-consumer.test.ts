@@ -79,6 +79,81 @@ function createSampleStartPayload(): GameStartPayload {
   };
 }
 
+test("remote walk follows the paced match clock, then stops on underrun and at rest", () => {
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter" });
+  const start = createSampleStartPayload();
+  consumer.applyGameStart("match-walk", 0, 0, 0, start);
+  const remote = () => {
+    const player = consumer.getSceneEntities().find(p => p.id === "player-jesse");
+    assert.ok(player?.kind === "player");
+    return player;
+  };
+  assert.equal(remote()?.moving, false);
+
+  // Feed received snapshots and frame deltas, as the live rAF loop does. The
+  // browser may have been open for minutes; only match-relative time is used.
+  const frames = new Set<number | undefined>();
+  let previousX = 11.5;
+  for (let step = 1; step <= 8; step++) {
+    const players = structuredClone(start.state.players);
+    players["player-jesse"]!.x -= step * 0.15;
+    consumer.applyGameUpdate("match-walk", step, step * 3, step * 50, { state: { players } });
+    consumer.advancePresentation(16);
+    const player = remote();
+    assert.ok(player?.kind === "player");
+    assert.equal(player.moving, true);
+    assert.equal(player.facing, "left");
+    assert.ok(player.x < previousX);
+    previousX = player.x;
+    frames.add(player.frame);
+    consumer.advancePresentation(16);
+    assert.equal(remote()?.moving, true);
+    consumer.advancePresentation(18);
+  }
+  assert.ok(frames.size >= 3, "remote walk advances through multiple sprite frames");
+
+  const lastX = remote()?.x;
+  consumer.advancePresentation(5000);
+  assert.equal(remote()?.x, lastX);
+  assert.equal(remote()?.moving, false, "no walking while held at the latest sample");
+
+  const stopped = structuredClone(start.state.players);
+  stopped["player-jesse"]!.x -= 8 * 0.15;
+  consumer.applyGameUpdate("match-walk", 9, 27, 450, { state: { players: stopped } });
+  consumer.advancePresentation(16);
+  assert.equal(remote()?.moving, false, "identical authoritative positions stay idle");
+
+  consumer.clear();
+  consumer.applyGameStart("match-next", 0, 0, 0, start);
+  assert.equal(remote()?.x, 11.5);
+  assert.equal(remote()?.moving, false, "a new match clears display time and samples");
+});
+
+test("early snapshot delivery does not advance remote display ahead of frame time", () => {
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter" });
+  const start = createSampleStartPayload();
+  consumer.applyGameStart("match-jitter", 0, 0, 0, start);
+  const update = (seq: number, time: number) => {
+    const players = structuredClone(start.state.players);
+    players["player-jesse"]!.x -= time * 0.003;
+    consumer.applyGameUpdate("match-jitter", seq, seq * 3, time, { state: { players } });
+  };
+  const x = () => consumer.getSceneEntities().find(p => p.id === "player-jesse")!.x;
+  update(1, 50);
+  consumer.advancePresentation(16);
+  consumer.advancePresentation(16);
+  const before = x();
+  update(2, 100); // This packet arrives early, before the first interval finishes.
+  assert.equal(x(), before, "packet arrival alone must not advance display time");
+  consumer.advancePresentation(16);
+  assert.ok(Math.abs(before - x() - 0.048) < 1e-6);
+  consumer.advancePresentation(16);
+  assert.ok(Math.abs(before - x() - 0.096) < 1e-6, "crossing a snapshot boundary stays smooth");
+  update(3, 2000); // A long stall outlives the retained interpolation history.
+  assert.ok(Number.isFinite(x()));
+  assert.ok(x() < before - 1, "long stalls recover onto the retained timeline");
+});
+
 test("applyGameStart initializes map, players, and prediction/interpolation baselines", () => {
   const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter" });
   const startPayload = createSampleStartPayload();

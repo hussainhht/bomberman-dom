@@ -18,7 +18,6 @@ import { playerIdleFrame, walterIdleOffsetY } from "./player-animation.js";
 import {
   LocalMovementPredictor,
   RemotePlayerInterpolator,
-  DEFAULT_REMOTE_BUFFER_MS,
 } from "./movement-sync.js";
 import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js";
 import type { FixtureBomb, FixtureFlame, FixturePickup } from "./combat-fixture.js";
@@ -158,6 +157,8 @@ export class AuthoritativeMatchConsumer {
   private lastSeq = -1;
   private lastTick = 0;
   private matchTimeMs = 0;
+  private presentationTimeMs = 0;
+  private presentationStarted = false;
   private captureIncomplete = false;
   private isFinished = false;
 
@@ -196,6 +197,9 @@ export class AuthoritativeMatchConsumer {
     this.lastSeq = seq;
     this.lastTick = tick;
     this.matchTimeMs = matchTimeMs;
+    this.presentationTimeMs = Math.max(0, matchTimeMs - this.remoteInterpolator.bufferMs);
+    this.presentationStarted = false;
+    this.remoteInterpolator.clear();
     this.captureIncomplete = false;
     this.isFinished = false;
     this.outcome = null;
@@ -282,6 +286,13 @@ export class AuthoritativeMatchConsumer {
     this.lastSeq = seq;
     this.lastTick = tick;
     this.matchTimeMs = Math.max(this.matchTimeMs, matchTimeMs);
+    // Anchor once, then advance only by frame elapsed time. Re-anchoring every
+    // packet turns early/batched delivery into a visible jump in remote motion.
+    // Rebase after a long stall rather than sampling history already evicted.
+    if (!this.presentationStarted || this.matchTimeMs - this.presentationTimeMs > this.remoteInterpolator.maxRetainedHistoryMs) {
+      this.presentationTimeMs = Math.max(0, this.matchTimeMs - this.remoteInterpolator.bufferMs);
+      this.presentationStarted = true;
+    }
 
     // Atomically replace dynamic entities
     this.applyStatePayload(payload.state, matchTimeMs);
@@ -446,14 +457,25 @@ export class AuthoritativeMatchConsumer {
   }
 
   /**
+   * Pace remote display on the match timeline using frame elapsed time. Browser
+   * uptime has a different origin and must never be used as a match timestamp.
+   * Stop at the newest confirmed sample when delivery stalls.
+   */
+  advancePresentation(elapsedMs: number): void {
+    if (this.isFinished || !Number.isFinite(elapsedMs) || elapsedMs <= 0) return;
+    this.presentationTimeMs = Math.min(this.matchTimeMs, this.presentationTimeMs + elapsedMs);
+  }
+
+  /**
    * Assembles the complete list of scene entities for DOM/CSS rendering.
+   * An explicit presentationTimeMs is elapsed match time, not browser uptime.
    */
   getSceneEntities(presentationTimeMs?: number): FixtureEntity[] {
     const entities: FixtureEntity[] = [];
     this.jesseIdle.retain(Array.from(this.players.keys()));
     this.walterIdle.retain(Array.from(this.players.keys()));
     this.gusIdle.retain(Array.from(this.players.keys()));
-    const pTime = presentationTimeMs ?? Math.max(0, this.matchTimeMs - DEFAULT_REMOTE_BUFFER_MS);
+    const pTime = presentationTimeMs ?? this.presentationTimeMs;
 
     // 1. Solid Walls
     for (const key of this.walls) {
@@ -633,6 +655,8 @@ export class AuthoritativeMatchConsumer {
     this.lastSeq = -1;
     this.lastTick = 0;
     this.matchTimeMs = 0;
+    this.presentationTimeMs = 0;
+    this.presentationStarted = false;
     this.captureIncomplete = false;
     this.isFinished = false;
     this.outcome = null;

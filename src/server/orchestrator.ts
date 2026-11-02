@@ -45,6 +45,8 @@ export interface ServerRoom {
   matchTick: number;
   matchSeq: number;
   queuedInputs: MatchInput[];
+  // Confirmed route since the previous publication, not just the latest tick.
+  movementPaths: Map<string, { x: number; y: number }[]>;
   pendingBombRequests: Map<string, { socket: WebSocket; requestId: string }>;
   chatCounter: number;
   expiryTimer?: NodeJS.Timeout | undefined;
@@ -348,6 +350,7 @@ export class GameOrchestrator {
         matchTick: 0,
         matchSeq: 0,
         queuedInputs: [],
+        movementPaths: new Map(),
         pendingBombRequests: new Map(),
         chatCounter: 0,
       };
@@ -444,6 +447,7 @@ export class GameOrchestrator {
       matchTick: 0,
       matchSeq: 0,
       queuedInputs: [],
+      movementPaths: new Map(),
       pendingBombRequests: new Map(),
       chatCounter: 0,
       rematchEligiblePlayerIds: finishedRoom.rematchEligiblePlayerIds ? [...finishedRoom.rematchEligiblePlayerIds] : undefined,
@@ -585,6 +589,7 @@ export class GameOrchestrator {
     room.phase = "playing";
     room.matchTick = 0;
     room.matchSeq = 1;
+    room.movementPaths.clear();
 
     const matchId = `match_${randomUUID()}`;
     const match = createMatch({
@@ -634,6 +639,18 @@ export class GameOrchestrator {
       tick: room.matchTick,
       inputs,
     });
+    for (const [id, player] of Object.entries(stepResult.state.players)) {
+      const previous = room.match.players[id]!;
+      let path = room.movementPaths.get(id);
+      if (!path) {
+        path = [{ x: previous.x, y: previous.y }];
+        room.movementPaths.set(id, path);
+      }
+      for (const point of player.path ?? []) {
+        const last = path[path.length - 1]!;
+        if (last.x !== point.x || last.y !== point.y) path.push({ ...point });
+      }
+    }
     room.match = stepResult.state;
 
     // Send bomb request results
@@ -667,6 +684,10 @@ export class GameOrchestrator {
     if (shouldPublish) {
       room.matchSeq++;
       const snapshot = getMatchSnapshot(room.match);
+      for (const [id, player] of Object.entries(snapshot.players)) {
+        player.path = room.movementPaths.get(id) ?? [{ x: player.x, y: player.y }];
+      }
+      room.movementPaths.clear();
 
       if (isMatchEnded) {
         if (room.matchTimer) {

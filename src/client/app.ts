@@ -148,7 +148,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         if (currentScreen === "arena" || currentScreen === "results") {
           movementPredictor.updateLocal(dt, matchConsumer.getCollisionQuery());
 
-          const entities = matchConsumer.getSceneEntities(now);
+          matchConsumer.advancePresentation(dt);
+          const entities = matchConsumer.getSceneEntities();
           if (entities.length > 0) {
             context.actions.syncSceneEntities(entities);
           }
