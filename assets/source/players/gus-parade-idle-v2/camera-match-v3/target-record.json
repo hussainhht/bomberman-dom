@@ -1,0 +1,114 @@
+[
+  {
+    "state": "base",
+    "direction": "up",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle.png",
+    "sourceSha256": "e3de0c983790cdba5ce3aa379488b2d7c1c772fd395ed9523948d7c614deea6e",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/base-up.png",
+    "grid": [
+      2,
+      2
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "5c15902a6b8819f90c94b5ed2f8703600cc9bd5618b6f055a9575d1a8fde4991"
+  },
+  {
+    "state": "base",
+    "direction": "down",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle.png",
+    "sourceSha256": "e3de0c983790cdba5ce3aa379488b2d7c1c772fd395ed9523948d7c614deea6e",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/base-down.png",
+    "grid": [
+      2,
+      2
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "679d5fbdc78ab949986f563643a095df20bc9492a61b660840735e0afdaf87ae"
+  },
+  {
+    "state": "tie",
+    "direction": "up",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle-tie.png",
+    "sourceSha256": "93b3e49c5acd27b3d249655fe441ce116c76b76fb45681a6a34ca65d17dfb8c3",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/tie-up.png",
+    "grid": [
+      4,
+      2
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "ecc7de92491ae362b1db24c90eed264c972da6840541c47cc1977ea7a3832066"
+  },
+  {
+    "state": "tie",
+    "direction": "down",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle-tie.png",
+    "sourceSha256": "93b3e49c5acd27b3d249655fe441ce116c76b76fb45681a6a34ca65d17dfb8c3",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/tie-down.png",
+    "grid": [
+      4,
+      2
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "d458386e84a7eb91c413302332f0f1f4a73a6ca1a15930e133c9580546b04636"
+  },
+  {
+    "state": "wipe",
+    "direction": "up",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle-wipe.png",
+    "sourceSha256": "db3492623481998e29a2e0e494445ee4a447694d3c99cbe86060d77b50abe7e0",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/wipe-up.png",
+    "grid": [
+      4,
+      3
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "948763050f8c6135ce39a7f67e2e78d28f75d3e059e6681ef07384bb0e26cdc9"
+  },
+  {
+    "state": "wipe",
+    "direction": "down",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle-wipe.png",
+    "sourceSha256": "db3492623481998e29a2e0e494445ee4a447694d3c99cbe86060d77b50abe7e0",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/wipe-down.png",
+    "grid": [
+      4,
+      3
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "255c841d61c7b3e55d68a670e9c307f295989ef36debccef2f2a270bd74ac3c6"
+  },
+  {
+    "state": "smile",
+    "direction": "up",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle-smile.png",
+    "sourceSha256": "3683d008a80b1251073cbfd7add7a3675801b40dc240ccbeccfea51be12910fe",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/smile-up.png",
+    "grid": [
+      3,
+      2
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "6a6544fe5e9bc6ec7daaf80a6503f3c0e122b53d4941e079a5a6fc4bc2b6874b"
+  },
+  {
+    "state": "smile",
+    "direction": "down",
+    "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/previous-runtime/idle-smile.png",
+    "sourceSha256": "3683d008a80b1251073cbfd7add7a3675801b40dc240ccbeccfea51be12910fe",
+    "target": "assets/source/players/gus-parade-idle-v2/camera-match-v3/targets/smile-down.png",
+    "grid": [
+      3,
+      2
+    ],
+    "sourcePixelRatio": 4,
+    "targetResampling": 2,
+    "sha256": "ae4161ccd7beab79c817e910d15bce828f308a226a60a2d6f649687266b5bae7"
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "smile-up": {
+    "file": "smile-up-v2.png"
+  },
+  "wipe-up": {
+    "file": "wipe-up-v2.png",
+    "overrides": {
+      "1": {
+        "file": "up-cloth-draw.png",
+        "grid": [
+          1,
+          1
+        ],
+        "cell": 0
+      }
+    }
+  },
+  "wipe-right": {
+    "overrides": {
+      "4": {
+        "file": "right-wipe-reach.png",
+        "grid": [
+          1,
+          1
+        ],
+        "cell": 0
+      }
+    }
+  },
+  "base-up": {
+    "overrides": {
+      "1": {
+        "file": "base-up.png",
+        "grid": [
+          2,
+          2
+        ],
+        "cell": 2
+      }
+    }
+  }
+}
