@@ -1,0 +1,1257 @@
+{
+  "method": "Independently generated directional atlases/half-cycle strips, selected whole-body cells; alpha <=8 cleanup, shared initial scale per facing, Lanczos resampling and uniform whole-pose crown width/top/center registration. No head compositing, body warping, mirrors or synthesized poses.",
+  "frameBoxCss": [
+    48,
+    64
+  ],
+  "frameBoxRaster": [
+    192,
+    256
+  ],
+  "sourcePixelRatio": 4,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "crownBandHeightRaster": 32,
+  "frameDurationMs": 120,
+  "cycleDurationMs": 720,
+  "rows": [
+    {
+      "direction": "up",
+      "baseScale": 0.4017467248908297,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 76,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+          "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 0,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            166,
+            23,
+            398,
+            481
+          ],
+          "column": 0,
+          "intendedPose": "contact_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 97.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -1,
+            -1
+          ],
+          "rasterBounds": [
+            48,
+            39,
+            141,
+            223
+          ],
+          "pixelSha256": "efc69112690612cee38d0142f1b4318a3240b5ec55d450ff3284335597ef05bf"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+          "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 1,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            144,
+            23,
+            369,
+            473
+          ],
+          "column": 1,
+          "intendedPose": "weight_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "rasterBounds": [
+            51,
+            39,
+            141,
+            220
+          ],
+          "pixelSha256": "a9146ce0e89f79b615994ef359e65c48ff30a39a0d3b8ae8c799e43eaf699447"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+          "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 2,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            108,
+            23,
+            338,
+            472
+          ],
+          "column": 2,
+          "intendedPose": "passing_to_b",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 97.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -1,
+            -1
+          ],
+          "rasterBounds": [
+            49,
+            39,
+            141,
+            219
+          ],
+          "pixelSha256": "6cf0b56d571f0fa2c6ecde57d37c943d1b6b5ddf5b093673be61250ddeeef025"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+          "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 3,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            170,
+            19,
+            409,
+            475
+          ],
+          "column": 3,
+          "intendedPose": "contact_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 95.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            1,
+            0
+          ],
+          "rasterBounds": [
+            49,
+            40,
+            145,
+            223
+          ],
+          "pixelSha256": "aac1ea1a86ccd38f924b379fe44d601d1fa880eda6b69816e5d1eb5e2001fef1"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+          "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 4,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            144,
+            19,
+            370,
+            467
+          ],
+          "column": 4,
+          "intendedPose": "weight_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 95.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            1,
+            0
+          ],
+          "rasterBounds": [
+            51,
+            40,
+            142,
+            220
+          ],
+          "pixelSha256": "dfe5d13efa2f7c72e3de9fb27cdf748f4135b0e247cf8da3cc6e2eec591c0f9d"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+          "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 5,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            113,
+            19,
+            346,
+            467
+          ],
+          "column": 5,
+          "intendedPose": "passing_to_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 77,
+            "centerXRaster": 94.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 76,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 0.986025974025974,
+          "offsetRaster": [
+            3,
+            0
+          ],
+          "rasterBounds": [
+            49,
+            37,
+            146,
+            219
+          ],
+          "pixelSha256": "0991b33dc8aa48dcb43c5412208b31e5fcac058723876979b0bbc3a085caa7ff"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "baseScale": 0.27921092564491656,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 96,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/right-arm-corrected-v2.png",
+          "sourceSha256": "74f88a5f839572e98dc1d64bfe0a70c387cb3869d763beee2ece426029256aa3",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "sourceCell": 0,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            724,
+            724
+          ],
+          "sourceBoundsAbove8": [
+            213,
+            16,
+            685,
+            656
+          ],
+          "column": 0,
+          "intendedPose": "contact_a",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 92.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "rasterBounds": [
+            34,
+            40,
+            166,
+            219
+          ],
+          "pixelSha256": "5649c34acd0980b0aca1ce4260095a106264854557c0591cda45d8e4368f1732"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-a.png",
+          "sourceSha256": "4e01b2a939502ba1860e97563f746821c3a13a81cd021dc655f53cfdc755c290",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "sourceCell": 1,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            724,
+            0,
+            1448,
+            724
+          ],
+          "sourceBoundsAbove8": [
+            180,
+            17,
+            570,
+            676
+          ],
+          "column": 1,
+          "intendedPose": "weight_a",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 92.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            4,
+            0
+          ],
+          "rasterBounds": [
+            45,
+            40,
+            154,
+            224
+          ],
+          "pixelSha256": "6d2bda4ffb3f171d756862c02d66de3f625c42bcf474daf7b1bc4f042a2f1159"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-a.png",
+          "sourceSha256": "4e01b2a939502ba1860e97563f746821c3a13a81cd021dc655f53cfdc755c290",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "sourceCell": 2,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            1448,
+            0,
+            2172,
+            724
+          ],
+          "sourceBoundsAbove8": [
+            84,
+            17,
+            517,
+            673
+          ],
+          "column": 2,
+          "intendedPose": "passing_to_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            3,
+            0
+          ],
+          "rasterBounds": [
+            38,
+            40,
+            159,
+            223
+          ],
+          "pixelSha256": "f140cbd72227b4523e3c6338173e8fe2e842c037234662a3f473984c6955d360"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-b.png",
+          "sourceSha256": "2c14af6998a77c575ee3f74293fba25ec041d1fe851a8bbefa360e800b63610a",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "sourceCell": 0,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            724,
+            724
+          ],
+          "sourceBoundsAbove8": [
+            242,
+            15,
+            716,
+            644
+          ],
+          "column": 3,
+          "intendedPose": "contact_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 95,
+            "centerXRaster": 93.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0074947368421052,
+          "offsetRaster": [
+            2,
+            -1
+          ],
+          "rasterBounds": [
+            30,
+            37,
+            167,
+            219
+          ],
+          "pixelSha256": "b569c4d867ad5d77e722f92d81c6fa3dd868af4b7fe6e16c3527e332243fcbc5"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-b.png",
+          "sourceSha256": "2c14af6998a77c575ee3f74293fba25ec041d1fe851a8bbefa360e800b63610a",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "sourceCell": 1,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            724,
+            0,
+            1448,
+            724
+          ],
+          "sourceBoundsAbove8": [
+            167,
+            15,
+            583,
+            665
+          ],
+          "column": 4,
+          "intendedPose": "weight_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "rasterBounds": [
+            38,
+            40,
+            154,
+            221
+          ],
+          "pixelSha256": "7c8190b4d04d62e87491e8462ea3b6cdccae017eebf65a5f754b5b174b614ee0"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-b.png",
+          "sourceSha256": "2c14af6998a77c575ee3f74293fba25ec041d1fe851a8bbefa360e800b63610a",
+          "sourceSize": [
+            2172,
+            724
+          ],
+          "sourceCell": 2,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            1448,
+            0,
+            2172,
+            724
+          ],
+          "sourceBoundsAbove8": [
+            57,
+            15,
+            489,
+            669
+          ],
+          "column": 5,
+          "intendedPose": "passing_to_a",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 93.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 96,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            3,
+            0
+          ],
+          "rasterBounds": [
+            38,
+            40,
+            159,
+            223
+          ],
+          "pixelSha256": "dfcc8ef7cc283f2e99b6de05dbf5e3e657bc92b349d4f015724af64dd516c14e"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "baseScale": 0.3770491803278688,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 78,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+          "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 0,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            229,
+            8,
+            489,
+            496
+          ],
+          "column": 0,
+          "intendedPose": "contact_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 97.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -1,
+            -1
+          ],
+          "rasterBounds": [
+            46,
+            39,
+            144,
+            223
+          ],
+          "pixelSha256": "44fb2288cfc0b816de3ac723bcd4e30a3ccd40171f9e264cbf0da363888d46c7"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+          "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 1,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            127,
+            8,
+            384,
+            496
+          ],
+          "column": 1,
+          "intendedPose": "weight_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "rasterBounds": [
+            47,
+            39,
+            144,
+            223
+          ],
+          "pixelSha256": "652df853f60cb3d1fe29254f18cf5c81dc5a7409c551b4a07c8034180bd4998a"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+          "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 2,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            23,
+            8,
+            280,
+            476
+          ],
+          "column": 2,
+          "intendedPose": "passing_to_b",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "rasterBounds": [
+            47,
+            39,
+            144,
+            215
+          ],
+          "pixelSha256": "fd469f480a00e1c9f6ddffaa01b9d90b737924e9ee161aa7c522e9e1367f5ca9"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+          "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 3,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            232,
+            6,
+            489,
+            493
+          ],
+          "column": 3,
+          "intendedPose": "contact_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            0
+          ],
+          "rasterBounds": [
+            47,
+            40,
+            144,
+            224
+          ],
+          "pixelSha256": "9f68dd13f3e0663bf3a7ce4fe6ba429207d3ba64b331bb44c25120d4071d6747"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+          "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 4,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            127,
+            5,
+            384,
+            493
+          ],
+          "column": 4,
+          "intendedPose": "weight_b",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "rasterBounds": [
+            47,
+            39,
+            144,
+            223
+          ],
+          "pixelSha256": "748a25ae1c358770c535d3e2f79d7bbedc2f84c21f34096f42276a05f5adb563"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+          "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 5,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            23,
+            6,
+            281,
+            474
+          ],
+          "column": 5,
+          "intendedPose": "passing_to_a",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 77,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 78,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0129870129870129,
+          "offsetRaster": [
+            0,
+            -1
+          ],
+          "rasterBounds": [
+            45,
+            37,
+            148,
+            220
+          ],
+          "pixelSha256": "7c9888ecd053aa698e730824bf594ea8e6e4e0a8daa63a85b3e91f31236e80ec"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "baseScale": 0.38095238095238093,
+      "crownReference": {
+        "topRaster": 40,
+        "upperCrownWidthRaster": 92,
+        "centerXRaster": 96
+      },
+      "frames": [
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 0,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            133,
+            14,
+            476,
+            497
+          ],
+          "column": 0,
+          "intendedPose": "contact_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 88.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            8,
+            -1
+          ],
+          "rasterBounds": [
+            38,
+            39,
+            169,
+            223
+          ],
+          "pixelSha256": "c0fe334efd9d7a56ccccdb5288969696cf87f8d27c458069a783858a9c2038cb"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 1,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            105,
+            15,
+            382,
+            496
+          ],
+          "column": 1,
+          "intendedPose": "weight_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 101.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -5,
+            -1
+          ],
+          "rasterBounds": [
+            38,
+            39,
+            144,
+            222
+          ],
+          "pixelSha256": "7fd9112ebc4f475a86300a9d8df6cece5455e0446ab2ad359eb75ed625471445"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 2,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceBoundsAbove8": [
+            93,
+            13,
+            388,
+            494
+          ],
+          "column": 2,
+          "intendedPose": "passing_to_b",
+          "sourceCrown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 91,
+            "centerXRaster": 97.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.010989010989011,
+          "offsetRaster": [
+            -3,
+            -1
+          ],
+          "rasterBounds": [
+            35,
+            37,
+            153,
+            227
+          ],
+          "pixelSha256": "456ca08ee22ea249d30aad780e74e0968632e494a39e263124c7e08c3882e7c4"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 3,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            0,
+            512,
+            512,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            129,
+            1,
+            448,
+            454
+          ],
+          "column": 3,
+          "intendedPose": "contact_b",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 95.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            1,
+            -1
+          ],
+          "rasterBounds": [
+            36,
+            39,
+            158,
+            212
+          ],
+          "pixelSha256": "8b3af297234793a653cfe649ea093154f9516cacbd58603514ef980f3cd4e029"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 4,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            512,
+            512,
+            1024,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            102,
+            1,
+            383,
+            484
+          ],
+          "column": 4,
+          "intendedPose": "weight_b",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 100.0
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 1.0,
+          "offsetRaster": [
+            -4,
+            -1
+          ],
+          "rasterBounds": [
+            38,
+            39,
+            145,
+            223
+          ],
+          "pixelSha256": "fe88b2aad835845134df6a91dd4f312516181240169c4bfa9a4ec67ffeab38a0"
+        },
+        {
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+          "sourceSize": [
+            1536,
+            1024
+          ],
+          "sourceCell": 5,
+          "sourceGrid": [
+            3,
+            2
+          ],
+          "sourceRegion": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "sourceBoundsAbove8": [
+            91,
+            1,
+            397,
+            479
+          ],
+          "column": 5,
+          "intendedPose": "passing_to_a",
+          "sourceCrown": {
+            "topRaster": 41,
+            "upperCrownWidthRaster": 93,
+            "centerXRaster": 95.5
+          },
+          "crown": {
+            "topRaster": 40,
+            "upperCrownWidthRaster": 92,
+            "centerXRaster": 96.0
+          },
+          "uniformCrownScale": 0.989247311827957,
+          "offsetRaster": [
+            1,
+            0
+          ],
+          "rasterBounds": [
+            35,
+            37,
+            156,
+            222
+          ],
+          "pixelSha256": "986dbbdd004a93263a0cae669429caa8a46f39b58c3e78b153b2c6f1b6647266"
+        }
+      ]
+    }
+  ],
+  "outputs": {
+    "public/assets/review/gus-topdown-walk-v1/up.webp": "31075ea1e6aa04aa41e5407a0175cad0380f30b92568ffa56527260d6d7b21a2",
+    "public/assets/review/gus-topdown-walk-v1/right.webp": "25bbaab98287ab1da33fc27b80f9176340464450d6432429f07052b69665074e",
+    "public/assets/review/gus-topdown-walk-v1/down.webp": "1beeeaec50fc401273dde8c195639befdafefadfe70aea6d38188918b1abc595",
+    "public/assets/review/gus-topdown-walk-v1/left.webp": "d24efbbef04ad44078807b1f52a054bfc572c7ff3761dfd08bbab61946a1aa8d",
+    "public/assets/review/gus-topdown-walk-v1/preview.webp": "afcedc9c462d220ea82a2a4ddb416decdb57b939becc44522150a9bb8cdff251",
+    "public/assets/review/gus-topdown-walk-v1/walk.png": "5e8996021706a73b1fc32bbbc63e0f97f8803c526fa037ee7248fff9c741d271",
+    "public/assets/review/gus-topdown-walk-v1/sprite.json": "69bc64da58d9f8d656b4b8a702cf4da5cc37d723cfc1b560961b3d18ac228f3b"
+  },
+  "limits": "Crown registration and distinct pixel cells do not prove identical head pixels, correct anatomical phases, natural foot contact or a smooth last-to-first loop. Native motion, cross-facing/idle proportions, game/replay integration and browser/performance acceptance remain pending."
+}

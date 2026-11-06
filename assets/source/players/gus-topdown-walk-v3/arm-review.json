@@ -1,0 +1,101 @@
+{
+  "recordedDate": "2026-10-31",
+  "approvedBy": "Bader",
+  "rightWalkVisualAcceptance": "perfect, in current conversation",
+  "requestedChange": "Use the exact horizontal mirror of the approved right animation for left.",
+  "operation": "Pillow FLIP_LEFT_RIGHT applied to each final registered right frame; no resizing or time reversal; no new generation.",
+  "rightPixelsUnchanged": true,
+  "directions": [
+    {
+      "direction": "right",
+      "status": "user-approved source",
+      "frames": [
+        {
+          "column": 0,
+          "pixelSha256": "5f9ab3895edd150529de66b681a619832fe2e196a5cc590458ad9399ad70cb92"
+        },
+        {
+          "column": 1,
+          "pixelSha256": "76b615409cce13d93044e25bd095515276790472723cba0390ba7ea9f19da3ac"
+        },
+        {
+          "column": 2,
+          "pixelSha256": "a1044c555aae288e00024199a83768261824b7d2a3d4ef833e5ddb2bf1fd9daa"
+        },
+        {
+          "column": 3,
+          "pixelSha256": "cb84269d3ef1b69c7dce88b88d1d637060fc6861b0e85a28ab5a50afa62ddb8c"
+        },
+        {
+          "column": 4,
+          "pixelSha256": "21c679fd84e2284ca4c00f307fb605da3def38e56ec2319b5823d5c59d18a488"
+        },
+        {
+          "column": 5,
+          "pixelSha256": "068c8d2c29f25b3f0c020537bccccc659515858fdf4c6dfdc51f4b6d512f45a3"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "status": "exact pixel mirror of approved source",
+      "frames": [
+        {
+          "column": 0,
+          "pixelSha256": "51de8266b04a8f0615852d8d9d7cdf617dce0aae49c31ff6cba9155e397aae38",
+          "mirroredFrom": {
+            "direction": "right",
+            "column": 0,
+            "pixelSha256": "5f9ab3895edd150529de66b681a619832fe2e196a5cc590458ad9399ad70cb92"
+          }
+        },
+        {
+          "column": 1,
+          "pixelSha256": "7ee40191d839bc4be27b115ee7f128b89fb60733338c34e06e142f91fae4e3d6",
+          "mirroredFrom": {
+            "direction": "right",
+            "column": 1,
+            "pixelSha256": "76b615409cce13d93044e25bd095515276790472723cba0390ba7ea9f19da3ac"
+          }
+        },
+        {
+          "column": 2,
+          "pixelSha256": "64c2af81a8a305abc0b107af6968265e2f67d3aca7b6d93ef9a346ffbfc330e0",
+          "mirroredFrom": {
+            "direction": "right",
+            "column": 2,
+            "pixelSha256": "a1044c555aae288e00024199a83768261824b7d2a3d4ef833e5ddb2bf1fd9daa"
+          }
+        },
+        {
+          "column": 3,
+          "pixelSha256": "1d8defd2ae110cc864bf4d46475892efeea0bd5cb0857321cd77f9c11bf6f0f3",
+          "mirroredFrom": {
+            "direction": "right",
+            "column": 3,
+            "pixelSha256": "cb84269d3ef1b69c7dce88b88d1d637060fc6861b0e85a28ab5a50afa62ddb8c"
+          }
+        },
+        {
+          "column": 4,
+          "pixelSha256": "ae770824130bc1081848233a567d1308350acb854a42a58dd65c76250d0c7fd1",
+          "mirroredFrom": {
+            "direction": "right",
+            "column": 4,
+            "pixelSha256": "21c679fd84e2284ca4c00f307fb605da3def38e56ec2319b5823d5c59d18a488"
+          }
+        },
+        {
+          "column": 5,
+          "pixelSha256": "c12469d076996b3a27d2ae9897d99dc7274f5b36130b8c2624eb853e1ee24fe3",
+          "mirroredFrom": {
+            "direction": "right",
+            "column": 5,
+            "pixelSha256": "068c8d2c29f25b3f0c020537bccccc659515858fdf4c6dfdc51f4b6d512f45a3"
+          }
+        }
+      ]
+    }
+  ],
+  "historicalReview": "arm-review-before-left-mirror.json"
+}
