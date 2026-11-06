@@ -1,5 +1,15 @@
 # Hussain networking and lobby handoff
 
+**2026-11-06 default-product integration:** `/ws` now publishes the existing
+lobby position shape and validates `lobby:move` through a registry adapter to the
+same movement stepper used by this preview. It also answers the existing clock
+exchange. The main Rel3c client renders a top-down tile world with real character
+sprites and collision-aware cosmetic boarding, then enters the real arena on
+`game:start`. Rooms remain independently owned by their original transports;
+no new socket stack or match simulation was added. See
+[current architecture and checks](INTERACTIVE_LOBBY.md). Historical preview
+projection/token/art notes below do not describe the new default scene.
+
 **2026-10-30 style update:** Both map sets, decoration, Los Pollos and the RV
 must match the [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
 The earlier pixel/isometric source prompts and labelled lobby/RV samples below
@@ -98,11 +108,11 @@ These are **Provisional implementation settings**, not Approved team choices.
 
 | Setting | Current value / replacement point |
 | --- | --- |
-| Gathering bounds | Empty 12 × 8 tile rectangle; no restaurant/RV collision objects. `DEFAULT_LOBBY_MOTION` / `trackConnections(...,{lobbyMotion})` |
+| Gathering bounds | Preview: empty 12 × 8 bounds, preserving the historical sample scene. Default product: shared `src/shared/lobby-world.ts` furniture/wall/RV footprints supplied through the same engine's geometry adapter |
 | Speed and bodies | 3 tiles/s; reuse Qasim's existing `movePlayer`, its 0.7-tile body and collision handling. Players pass through each other; no combat rules added |
 | Timeline | 50-ms steps/publication opportunities (20/s); at most five retained catch-up steps; older lobby elapsed time is discarded rather than teleported. Separate from combat's Approved 60-step driver |
 | Queued inputs | 16 per member; oldest pending movement is coalesced/settled. Per-room counters, receipt-time application, 100-ms client refresh and 500-ms stale stop. No client time/distance accepted |
-| Initial sample positions | `(1.5 + admissionIndex × 2, 3.5)` tile centres, only for newly admitted lobby members; no combat start/corner policy changed |
+| Initial sample positions | Preview keeps `(1.5 + admissionIndex × 2, 3.5)`. Default product uses shared `LOBBY_SPAWNS`: x = 1.5 / 3.5 / 4.5 / 6.5, y = 5.5. Combat corners are unchanged |
 | Scene projection | `DEFAULT_LOBBY_LAYOUT`: origin 20% / 42%, projected width 58%, height 43%; replace with `effects.layout` |
 | Cosmetic door / exit | Door target 82% / 65%; RV travel 230% of its own width; configurable via `LobbyLayout` |
 | RV box | CSS custom properties `--lobby-rv-left/top/width/height`, defaults 66% / 45% / 29% / 31%. Sample door mask: left 50%, top 42%, width 8%, height 35% of box. Final foreground layers are missing |

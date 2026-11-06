@@ -1,5 +1,16 @@
 # Lobby discovery and codes
 
+**2026-11-06 implementation update:** The default `/` application now integrates
+the interactive tile scene, existing animated characters, server-owned walking
+and collision, and the final-three-second boarding/departure into the existing
+real arena over `/ws`. Geometry and the simple DOM/CSS RV remain provisional.
+The current default ten-second countdown at two players is preserved; this does
+not silently adopt or unify the preview's separate provisional wait policy.
+Default character selection/host setting controls are still separate unfinished
+work; existing preview controls remain available. See the
+[implementation and evidence](../technical/INTERACTIVE_LOBBY.md) for scope and
+performance limits. Older status paragraphs below retain their decision-history context.
+
 **Updated:** 2026-10-16.
 
 **Visual revision — 2026-10-29:** Bader selected the shared

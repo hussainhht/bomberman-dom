@@ -1,0 +1,61 @@
+/* Top-down ground, raised camera-facing objects. Heights are presentation only. */
+.lobby-world-column { min-width: 0; padding: 12px 18px 0; border-right: 1px solid var(--steel-light); }
+.lobby-world-column .column-heading { margin: 0 0 12px; font-size: 12px; }
+.lobby-world-panel { display: flex; flex-direction: column; align-items: center; }
+.pollos-world { width: 672px; height: 448px; position: relative; isolation: isolate; overflow: hidden; outline: 1px solid #434b42; background: #ac9e72; border-radius: 8px; box-shadow: 0 6px 18px #0006; cursor: crosshair; }
+.pollos-world:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.pollos-floor { position: absolute; inset: 0; }
+.pollos-tile { position: absolute; top: 0; left: 0; width: 56px; height: 56px; box-sizing: border-box; }
+.pollos-tile-restaurant { background: linear-gradient(135deg, #eee0ad, #d9c894); border: 1px solid #a8986c40; box-shadow: inset 1px 1px #fff3; }
+.pollos-tile-restaurant:nth-child(even) { background: linear-gradient(135deg, #e5d39d, #d7c58b); }
+.pollos-tile-parking { background: #52564c; border: 1px solid #c0b5850d; }
+.pollos-tile-approach { background: repeating-linear-gradient(90deg, #d2bf6c 0 4px, #595c4c 4px 18px); border-top: 9px solid #52564c; border-bottom: 9px solid #52564c; }
+.pollos-sign { position: absolute; top: 3px; left: 102px; z-index: 101; display: flex; gap: 10px; align-items: center; color: #fff0a9; font: 700 14px "Black Ops One", system-ui; text-shadow: 0 2px #561d13; pointer-events: none; }
+.pollos-sign-icon { border: 2px solid #f5c400; padding: 4px; border-radius: 50%; color: #f5c400; font-size: 11px; background: #962e23; }
+.pollos-parking-label { position: absolute; right: 25px; bottom: 30px; color: #d5d4ab; font-size: 12px; letter-spacing: 4px; transform: rotate(-90deg); transform-origin: right bottom; pointer-events: none; }
+.pollos-object { position: absolute; pointer-events: none; filter: drop-shadow(3px 6px 3px #1b201936); }
+.pollos-object-top { position: absolute; inset: 0; transform: translateY(calc(-1 * var(--object-height))); border: 2px solid #483f2b; background: #ad8c54; border-radius: 5px; box-shadow: inset 2px 2px #fff5; box-sizing: border-box; }
+.pollos-object-front { position: absolute; bottom: 0; left: 0; right: 0; height: var(--object-height); background: linear-gradient(#906b3d, #614e30); border: 2px solid #483f2b; border-top: 0; border-radius: 0 0 5px 5px; box-sizing: border-box; }
+.pollos-wall .pollos-object-top { background: #d7bc6e; border-radius: 0; border-color: #9b7e43; }
+.pollos-wall .pollos-object-front { background: linear-gradient(#e4cc8a 0 36%, #a53c2e 38% 68%, #c8b273 70%); border-radius: 0; border-color: #9b7e43; }
+.pollos-counter .pollos-object-top { background: linear-gradient(135deg, #f5edcd, #c9c5ac); text-align: center; padding-top: 15px; color: #723323; font-size: 11px; font-weight: 800; letter-spacing: 3px; }
+.pollos-counter .pollos-object-front { background: repeating-linear-gradient(90deg, #9b392b 0 48px, #742a20 49px 51px); border-color: #5f382a; }
+.pollos-table .pollos-object-top { inset: 5px; border-radius: 12px; background: radial-gradient(ellipse at 30% 20%, #e9bf6f, #b97d38); }
+.pollos-table .pollos-object-front { left: 6px; right: 6px; bottom: 5px; border-radius: 0 0 12px 12px; }
+.pollos-table .pollos-object-top::after { content: ""; position: absolute; top: 10px; left: 13px; width: 14px; height: 14px; border: 3px solid #f4e5c6; border-radius: 50%; background: #ac6648; box-shadow: 13px 6px 0 -3px #7f2825; }
+.pollos-chair .pollos-object-top { inset: 10px 5px; background: #b74c35; border-radius: 6px; border-color: #6c382b; box-shadow: inset 0 -7px #792f26; }
+.pollos-chair .pollos-object-front { left: 6px; right: 6px; bottom: 10px; background: #792f26; border-color: #6c382b; }
+.pollos-plant .pollos-object-front { left: 16px; right: 16px; height: 22px; border-radius: 0 0 8px 8px; background: #a95636; }
+.pollos-plant .pollos-object-top { inset: 4px; border-radius: 50%; background: radial-gradient(ellipse at 32% 30%, #8baf60, #3c633e 65%, #2e4c30); border-color: #345235; }
+.pollos-rv { filter: drop-shadow(4px 10px 4px #1118); will-change: transform; }
+.pollos-rv .pollos-object-top { background: linear-gradient(135deg, #f2e1ac, #c8bf91); border: 3px solid #414638; border-radius: 14px 26px 10px 10px; overflow: hidden; }
+.pollos-rv .pollos-object-front { height: 46px; background: linear-gradient(#e0d3a3 0 38%, #916444 39% 51%, #79825b 52%); border: 3px solid #414638; border-top: 0; border-radius: 0 0 10px 10px; }
+.pollos-rv-roof { position: absolute; left: 18px; top: 16px; width: 72px; height: 65px; border: 2px solid #aa9d78; border-radius: 9px; background: repeating-linear-gradient(0deg, #d7cba5 0 5px, #9b9a80 6px 8px); box-shadow: 3px 6px 0 #0002; }
+.pollos-rv-cab { position: absolute; right: 9px; top: 22px; width: 36px; height: 80px; border-radius: 8px 17px 8px 8px; border: 3px solid #424e43; background: linear-gradient(110deg, #92b7ad, #345655); box-shadow: inset 4px 2px #d3e3c355; }
+.pollos-rv-label { position: absolute; left: 13px; right: 12px; bottom: 29px; font-size: 9px; letter-spacing: 1px; font-weight: 800; color: #575a41; }
+.pollos-rv-entry { position: absolute; bottom: 0; left: 66px; width: 35px; height: 55px; border: 3px solid #414638; border-bottom: 3px solid #c4b783; background: linear-gradient(#22271e 65%, #766650 66% 78%, #b0a07a 79%); box-sizing: border-box; }
+.pollos-rv-door-panel { position: absolute; bottom: 0; left: 101px; width: 23px; height: 55px; background: #dfd1a2; border: 2px solid #545743; transform: skewY(13deg); transform-origin: left bottom; box-sizing: border-box; }
+.pollos-rv-wheel { position: absolute; bottom: -6px; width: 23px; height: 30px; background: #2a302b; border: 4px solid #373d34; border-radius: 6px; box-sizing: border-box; }
+.pollos-rv-wheel.rear { left: 13px; } .pollos-rv-wheel.front { right: 13px; }
+.pollos-avatar { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.pollos-avatar-shadow { position: absolute; left: -15px; top: -5px; width: 30px; height: 12px; border-radius: 50%; background: #302c2659; }
+.pollos-avatar-sprite { position: absolute; background-repeat: no-repeat; image-rendering: auto; }
+.pollos-sprite-walter { background-image: url("/assets/players/walter_white/idle.png"); }
+.pollos-sprite-walter.walking { background-image: url("/assets/players/walter_white/walk.png"); }
+.pollos-sprite-jesse { background-image: url("/assets/players/jesse/idle.png"); }
+.pollos-sprite-jesse.walking { background-image: url("/assets/players/jesse/walk.png"); }
+.pollos-sprite-mike { background-image: url("/assets/players/mike/idle.png"); }
+.pollos-sprite-mike.walking { background-image: url("/assets/players/mike/walk.png"); }
+.pollos-sprite-hank { background-image: url("/assets/players/hank/idle.png"); }
+.pollos-sprite-hank.walking { background-image: url("/assets/players/hank/walk.png"); }
+.pollos-sprite-gus { background-image: url("/assets/players/gus/idle.png"); }
+.pollos-sprite-gus.walking { background-image: url("/assets/players/gus/walk.png"); }
+.pollos-avatar-name { position: absolute; top: -75px; left: 0; transform: translateX(-50%); max-width: 175px; white-space: nowrap; background: #272c28e8; border: 1px solid #dbcb9b77; border-radius: 4px; padding: 3px 5px; color: #f8edc7; font-size: 10px; line-height: 13px; }
+.pollos-avatar.is-local .pollos-avatar-name { border-color: var(--cyan); color: #bafaff; }
+.pollos-avatar.is-local .pollos-avatar-shadow { outline: 1px solid #00f0ffb3; }
+.pollos-help { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .pollos-world[data-stage="boarding"] .pollos-avatar, .pollos-world[data-stage="departing"] .pollos-avatar { visibility: hidden; }
+  .pollos-world[data-stage="departing"] .pollos-rv { visibility: hidden; }
+  .rv-departure-cue { animation: none; }
+}

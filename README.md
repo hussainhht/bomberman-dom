@@ -21,13 +21,21 @@ match loop and replay components also exist, alongside the local arena/art
 fixtures. Complete multiplayer, rules, browser and performance qualification and
 final artwork remain pending. Decision approval does not mean verification.
 
+The default lobby now has a [tile-based interactive Los Pollos world](docs/technical/INTERACTIVE_LOBBY.md),
+real animated character sprites, server-owned walking/collision over `/ws`, and
+shared-deadline RV boarding/departure into the existing real arena. Chat, room
+codes/Copy, Host labels, countdown and Leave remain available. The layout and
+DOM/CSS RV are provisional. Full performance and cross-machine qualification
+remain pending; the implementation record separates current checks from those gates.
+
 Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
 room revisions, host controls, server-owned lobby walking and Los Pollos/RV art
 samples. Open **http://127.0.0.1:5173/?client=lobby** to review that UI. It uses
 `/ws/lobby`; the default arena client uses `/ws`. Each socket has one protocol
 handler and simulation owner. Both run with the normal startup commands. Rooms
-are separate between these development clients; combining their wire formats
-and completing gameplay/browser qualification remain pending. See the
+are separate between these development clients; both now reuse the same lobby
+movement engine, while the default client retains the real arena. Other preview
+wire formats/host controls and complete qualification remain separate. See the
 [networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
 [UI checks](docs/technical/UI_CHECKS.md) for the preview's earlier evidence.
 

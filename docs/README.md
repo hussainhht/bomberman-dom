@@ -1,5 +1,11 @@
 # Project documentation
 
+**2026-11-06 default lobby integration:** The main `/ws` application now has the
+tile-based Los Pollos world, animated characters, authoritative walking/collision,
+and shared-deadline RV departure into the real arena. See
+[implementation, checks and remaining limits](technical/INTERACTIVE_LOBBY.md).
+The preview remains available with separate rooms and its existing controls.
+
 **Current visual direction — 2026-10-30:** Bader confirmed the generated
 [smooth illustrated chibi look for every asset](art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30),
 with the retained [top-down presentation](art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).

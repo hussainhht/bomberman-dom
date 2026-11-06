@@ -21,6 +21,8 @@ import { keyboardScope, timeoutScheduler } from "./input/rel3c.js";
 import type { FixtureEntity } from "./arena/fixture.js";
 import { createEntryScreen } from "./screens/entry.js";
 import { createLobbyScreen } from "./screens/lobby.js";
+import { LobbyPresenter, type LobbyAvatar } from "./screens/lobby-presentation.js";
+import { departurePresentation } from "./screens/lobby-scene.js";
 import { createArenaScreen } from "./screens/arena.js";
 
 import {
@@ -91,7 +93,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         destination: initialDest,
         scheduler: timeoutScheduler,
         onStatus: status => {
-          movementPredictor.recordInput(status.inputSeq, status.direction);
+          if (status.combat) movementPredictor.recordInput(status.inputSeq, status.direction);
         },
       });
 
@@ -105,6 +107,22 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           onLocalError: err => console.warn("Movement intention local warning:", err),
         });
         inputController.replaceDestination(dest);
+      };
+      let currentLobbyId: string | null = null;
+      const lobbyPresenter = new LobbyPresenter();
+      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let lobbyInputFrozen = false;
+      let previousAvatars: readonly LobbyAvatar[] = [];
+      const setupLobbyInput = (roomId: string) => {
+        if (currentLobbyId === roomId) return;
+        currentLobbyId = roomId;
+        inputController.replaceDestination({ contextId: roomId, combat: false,
+          usable: () => {
+            const state = sessionController.getState();
+            return connection.getStatus() === "open" && state.roomId === roomId && (state.screen === "waiting" || state.screen === "countdown") &&
+              departurePresentation({ phase: state.screen === "countdown" ? "countdown" : "waiting", deadlineMs: state.countdownEndsAtMs }, sessionController.getServerTimeMs()).stage === "gathering";
+          }, commands: { move: (direction, seq) => sessionController.sendLobbyMovement(direction, seq), bomb() {} },
+        });
       };
 
       // 3. Setup Session Controller
@@ -120,10 +138,17 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             context.actions.setOutcome(matchConsumer.getOutcome());
           }
           if (state.screen === "arena" && state.matchId) {
+            currentLobbyId = null;
+            lobbyPresenter.clear();
             setupInputDestination(state.matchId);
+          } else if ((state.screen === "waiting" || state.screen === "countdown") && state.roomId) {
+            currentMatchId = null;
+            setupLobbyInput(state.roomId);
           } else if (state.screen !== "arena") {
-            if (currentMatchId !== null) {
+            if (currentMatchId !== null || currentLobbyId !== null) {
               currentMatchId = null;
+              currentLobbyId = null;
+              lobbyPresenter.clear();
               inputController.replaceDestination(initialDest);
             }
           }
@@ -145,6 +170,24 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         lastTime = now;
 
         const currentScreen = sessionController.getState().screen;
+        if (currentScreen === "waiting" || currentScreen === "countdown") {
+          const state = sessionController.getState();
+          const serverNow = sessionController.getServerTimeMs();
+          if (state.roomId && serverNow !== null) {
+            const phase = currentScreen === "countdown" ? "countdown" : "waiting";
+            const frozen = departurePresentation({ phase, deadlineMs: state.countdownEndsAtMs }, serverNow).stage !== "gathering";
+            if (frozen && !lobbyInputFrozen) inputController.reset();
+            lobbyInputFrozen = frozen;
+            const avatars = lobbyPresenter.sample({ roomId: state.roomId,
+              lobby: state.lobby, players: state.players, localPlayerId: state.playerId, phase, deadlineMs: state.countdownEndsAtMs,
+              snapshotTimeMs: state.lobbyServerTimeMs, nowMs: serverNow, reducedMotion: motionPreference.matches,
+            });
+            if (frozen || avatars.length !== previousAvatars.length || avatars.some((avatar, index) => avatar !== previousAvatars[index])) {
+              context.actions.showLobbyFrame({ time: serverNow, avatars });
+              previousAvatars = avatars;
+            }
+          }
+        }
         if (currentScreen === "arena" || currentScreen === "results") {
           const map = matchConsumer.getMapPresentation();
           if (context.state.arenaMap.settingId !== map.settingId
@@ -180,6 +223,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         cancelAnimationFrame(frameHandle);
         inputController.dispose();
         sessionController.dispose();
+        connection.dispose();
       });
 
       // 6. User commands passed down to screens
@@ -195,6 +239,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         leaveRoom: () => sessionController.leaveRoom(),
         sendChat: (text: string) => sessionController.sendChatMessage(text),
         setChatDraft: (draft: string) => context.actions.setChatDraft(draft),
+        input: keyboardScope(inputController),
       };
 
       const arenaCommands = {

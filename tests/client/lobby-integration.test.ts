@@ -4,8 +4,8 @@ import { createApplication } from "../../src/server/application.js";
 import { createConnection } from "../../src/client/network/connection.js";
 import { ClientSessionController, type ClientSessionState } from "../../src/client/session/lifecycle.js";
 
-async function fixture(t: TestContext) {
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { countdownDurationMs: 60_000 } });
+async function fixture(t: TestContext, countdownDurationMs = 60_000) {
+  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { countdownDurationMs } });
   const address = await app.listen({ host: "127.0.0.1", port: 0 });
   const clients: ClientSessionController[] = [];
   t.after(async () => {
@@ -17,10 +17,10 @@ async function fixture(t: TestContext) {
     const listeners = new Set<() => void>();
     const controller = new ClientSessionController({ connection, onStateChange: () => { for (const listener of listeners) listener(); } });
     clients.push(controller);
-    function until(predicate: (state: Readonly<ClientSessionState>) => boolean): Promise<Readonly<ClientSessionState>> {
+    function until(predicate: (state: Readonly<ClientSessionState>) => boolean, timeoutMs = 2000): Promise<Readonly<ClientSessionState>> {
       if (predicate(controller.getState())) return Promise.resolve(controller.getState());
       return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => { listeners.delete(check); reject(new Error(`Timed out: ${JSON.stringify(controller.getState())}`)); }, 2000);
+        const timer = setTimeout(() => { listeners.delete(check); reject(new Error(`Timed out: ${JSON.stringify(controller.getState())}`)); }, timeoutMs);
         const check = () => {
           const state = controller.getState();
           if (predicate(state)) { clearTimeout(timer); listeners.delete(check); resolve(state); }
@@ -32,8 +32,70 @@ async function fixture(t: TestContext) {
     await until(state => state.connectionStatus === "open");
     return { controller, until };
   }
-  return { connect };
+  return { connect, app };
 }
+
+test("default /ws shares four lobby avatars, accepts intentions only, stops stale input and removes departures", { timeout: 10000 }, async t => {
+  const { connect, app } = await fixture(t);
+  const host = await connect(); host.controller.createLobby("Host");
+  const first = await host.until(state => state.lobby !== null);
+  const id = first.playerId!, roomId = first.roomId!, code = first.roomCode!;
+  const guests = [];
+  for (let i = 0; i < 3; i++) {
+    const guest = await connect(); guest.controller.joinByCode(`Guest ${i}`, code); guests.push(guest);
+    await guest.until(state => state.players.length === i + 2);
+  }
+  await host.until(state => state.players.length === 4);
+  host.controller.sendLobbyMovement("right", 1);
+  const moved = await host.until(state => state.lobby!.positions[id]!.x > 1.5);
+  const shared = await guests[0]!.until(state => state.lobby!.positions[id]!.settledInputSeq === 1);
+  assert.deepEqual(shared.lobby, moved.lobby);
+  host.controller.sendLobbyMovement("none", 2);
+  const stopped = await host.until(state => state.lobby!.positions[id]!.settledInputSeq === 2);
+  const stopX = stopped.lobby!.positions[id]!.x;
+  const connection = host.controller.getConnection();
+  connection.send({ protocolVersion: 1, type: "lobby:move", roomId, requestId: "req_9991", payload: { direction: "right", inputSeq: 2 } });
+  connection.send({ protocolVersion: 1, type: "lobby:move", roomId, requestId: "req_9992", payload: { direction: "right", inputSeq: 999, x: 10, y: 2 } });
+  connection.send({ protocolVersion: 1, type: "lobby:move", roomId, requestId: "req_9993", payload: { direction: "diagonal", inputSeq: 999 } });
+  connection.send({ protocolVersion: 1, type: "lobby:move", roomId: "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", requestId: "req_9994", payload: { direction: "right", inputSeq: 999 } });
+  await new Promise(resolve => setTimeout(resolve, 150));
+  assert.equal(app.orchestrator!.getRooms().get(roomId)!.lobby!.positions[id]!.x, stopX);
+  assert.equal(app.orchestrator!.getRooms().get(roomId)!.lobby!.positions[id]!.settledInputSeq, 2);
+  host.controller.sendLobbyMovement("right", 3);
+  const timedOut = await host.until(state => state.lobby!.positions[id]!.settledInputSeq === 3 && state.lobby!.positions[id]!.direction === "none");
+  assert.ok(timedOut.lobby!.positions[id]!.x > stopX);
+  for (const guest of guests) guest.controller.leaveRoom();
+  const cancelled = await host.until(state => state.screen === "waiting" && state.players.length === 1);
+  assert.equal(Object.keys(cancelled.lobby!.positions).length, 1);
+  assert.equal(cancelled.lobby!.positions[id]!.direction, "none");
+  host.controller.leaveRoom();
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.equal(app.orchestrator!.getRooms().size, 0);
+});
+
+test("boarding and departing accept late joins, reject walking and start the real four-player match on the original deadline", { timeout: 7000 }, async t => {
+  const { connect, app } = await fixture(t, 3600);
+  const host = await connect(); host.controller.createLobby("Host");
+  const first = await host.until(state => state.lobby !== null);
+  const friend = await connect(); friend.controller.joinByCode("Friend", first.roomCode!);
+  const countdown = await host.until(state => state.screen === "countdown");
+  const deadline = countdown.countdownEndsAtMs!;
+  await host.until(state => state.countdownRemainingMs !== null && state.countdownRemainingMs < 2950);
+  const boardingJoin = await connect(); boardingJoin.controller.joinByCode("Boarding", first.roomCode!);
+  await boardingJoin.until(state => state.players.length === 3);
+  const position = host.controller.getState().lobby!.positions[first.playerId!]!;
+  host.controller.getConnection().send({ protocolVersion: 1, type: "lobby:move", roomId: first.roomId, requestId: "req_999", payload: { direction: "right", inputSeq: 999 } });
+  await host.until(state => state.countdownRemainingMs !== null && state.countdownRemainingMs < 900, 4000);
+  const departureJoin = await connect(); departureJoin.controller.joinByCode("Departing", first.roomCode!);
+  const late = await departureJoin.until(state => state.players.length === 4);
+  assert.equal(late.countdownEndsAtMs, deadline);
+  assert.deepEqual(host.controller.getState().lobby!.positions[first.playerId!]!, position);
+  for (const client of [host, friend, boardingJoin, departureJoin]) await client.until(state => state.screen === "arena");
+  const room = app.orchestrator!.getRooms().get(first.roomId!)!;
+  assert.equal(room.lobby, undefined);
+  assert.equal(Object.keys(room.match!.players).length, 4);
+  assert.ok(Date.now() >= deadline && Date.now() - deadline < 1000);
+});
 
 test("Quick play applies the real server roster and keeps confirmed room membership", { timeout: 5000 }, async t => {
   const { connect } = await fixture(t);

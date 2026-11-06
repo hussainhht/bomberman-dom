@@ -123,13 +123,14 @@ test("clientAppSchema actions update state reactively", () => {
   app.dispose();
 });
 
-test("ClientSessionController handles join, room:update, chat, and leaveRoom cleanly", () => {
+test("ClientSessionController handles join, room:update, chat, and leaveRoom cleanly", t => {
   const connection = createMockConnection();
   connection.connect();
   const ws = MockWebSocket.instances[MockWebSocket.instances.length - 1]!;
   ws.simulateOpen();
 
   const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
 
   // 1. Join quick play
   assert.equal(controller.joinQuickPlay("   "), false, "Empty nickname must be rejected");
@@ -137,8 +138,9 @@ test("ClientSessionController handles join, room:update, chat, and leaveRoom cle
 
   const joinSuccess = controller.joinQuickPlay("Jesse");
   assert.equal(joinSuccess, true);
-  assert.equal(ws.sentData.length, 1);
-  const sentJoin = JSON.parse(ws.sentData[0]!);
+  const joins = ws.sentData.map(text => JSON.parse(text)).filter(message => message.type === "player:join");
+  assert.equal(joins.length, 1);
+  const sentJoin = joins[0]!;
   assert.equal(sentJoin.type, "player:join");
   assert.equal(sentJoin.payload.nickname, "Jesse");
   assert.equal(sentJoin.payload.mode, "quick_play");
@@ -239,13 +241,14 @@ test("ClientSessionController handles join, room:update, chat, and leaveRoom cle
   controller.dispose();
 });
 
-test("ClientSessionController joinByCode validates 6-letter room code", () => {
+test("ClientSessionController joinByCode validates 6-letter room code", t => {
   const connection = createMockConnection();
   connection.connect();
   const ws = MockWebSocket.instances[MockWebSocket.instances.length - 1]!;
   ws.simulateOpen();
 
   const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
 
   assert.equal(controller.joinByCode("Walter", "ABC"), false, "Short room code must be rejected");
   assert.equal(controller.joinByCode("Walter", "TOOLONG"), false, "Long room code must be rejected");

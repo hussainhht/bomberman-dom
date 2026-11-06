@@ -1,44 +1,58 @@
 import { movePlayer } from "../game/movement.js";
-import type { LobbyMoveRequest, LobbyPosition } from "../shared/protocol/lobby-movement.js";
-import type { Room } from "../shared/types.js";
+import type { LobbyMoveRequest, LobbyPosition, LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { getRoom } from "./rooms.js";
+import { LOBBY_COLUMNS, LOBBY_ROWS } from "../shared/lobby-world.js";
 
-// User-authorized PROVISIONAL settings (2026-10-27). This empty gathering area
-// is not a combat layout. Replace these settings after the team scene review.
-export const DEFAULT_LOBBY_MOTION = Object.freeze({ columns: 12, rows: 8, speed: 3, stepMs: 50, maxCatchUpSteps: 5, queueLimit: 16 });
+// User-authorized provisional gathering geometry/tuning, separate from combat.
+export const DEFAULT_LOBBY_MOTION = Object.freeze({ columns: LOBBY_COLUMNS, rows: LOBBY_ROWS, speed: 3, stepMs: 50, maxCatchUpSteps: 5, queueLimit: 16 });
 export type LobbyMotionConfig = { columns: number; rows: number; speed: number; stepMs: number; maxCatchUpSteps: number; queueLimit: number };
 type Intent = LobbyMoveRequest["payload"] & { receivedAtMs: number };
 type Member = { position: LobbyPosition; acceptedSeq: number; receivedAtMs: number; queue: Intent[] };
-type Scene = { room: Room; atMs: number; members: Map<string, Member>; countdownDeadlineMs: number | null };
+export interface MovementRoom { id: string; phase: string; players: readonly { id: string }[]; lobby?: LobbyPositions }
+type Scene<R> = { room: R; atMs: number; members: Map<string, Member>; countdownDeadlineMs: number | null };
 
-export function lobbyWalkingAllowed(room: Room, nowMs: number): boolean {
+export function lobbyWalkingAllowed(room: { phase: string; deadlineMs: number | null }, nowMs: number): boolean {
   return room.phase === "waiting" || (room.phase === "countdown" && room.deadlineMs !== null && nowMs < room.deadlineMs - 3000);
 }
 
 export function createLobbyMovement(settings: LobbyMotionConfig = DEFAULT_LOBBY_MOTION) {
+  // The historical preview retains its empty bounds and sample slots; applying
+  // furniture to its old isometric background would create invisible blockers.
+  return createLobbyStepper(settings, { getRoom, deadline: room => room.deadlineMs,
+    isSolid: () => false, spawn: index => ({ x: 1.5 + index * 2, y: 3.5 }),
+  });
+}
+
+// Registry adapter keeps the preview and the real-game orchestrator on the same
+// sequenced movement engine without transferring ownership of either room store.
+export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotionConfig, registry: {
+  getRoom(id: string): R | undefined; deadline(room: R): number | null;
+  isSolid(x: number, y: number): boolean; spawn(index: number): { x: number; y: number };
+}) {
   const config = Object.freeze({ ...settings });
   if (![config.columns, config.rows, config.queueLimit, config.maxCatchUpSteps].every(value => Number.isSafeInteger(value) && value > 0) ||
     config.columns < 10 || config.rows < 4 || config.columns > 64 || config.rows > 64 ||
     !Number.isFinite(config.speed) || config.speed <= 0 || !Number.isFinite(config.stepMs) || config.stepMs <= 0)
     throw new Error("Invalid lobby movement configuration");
-  const scenes = new Map<string, Scene>();
-  function sync(room: Room, nowMs: number): void {
-    if (getRoom(room.id) !== room || room.players.length === 0 || (room.phase !== "waiting" && room.phase !== "countdown")) { scenes.delete(room.id); delete room.lobby; return; }
+  const scenes = new Map<string, Scene<R>>();
+  const allowed = (room: R, nowMs: number) => lobbyWalkingAllowed({ phase: room.phase, deadlineMs: registry.deadline(room) }, nowMs);
+  function sync(room: R, nowMs: number): void {
+    if (registry.getRoom(room.id) !== room || room.players.length === 0 || (room.phase !== "waiting" && room.phase !== "countdown")) { scenes.delete(room.id); delete room.lobby; return; }
     let scene = scenes.get(room.id);
     if (!scene) { scene = { room, atMs: nowMs, members: new Map(), countdownDeadlineMs: null }; scenes.set(room.id, scene); }
-    const deadline = room.phase === "countdown" ? room.deadlineMs : null;
+    const deadline = room.phase === "countdown" ? registry.deadline(room) : null;
     if (scene.countdownDeadlineMs !== null && deadline !== scene.countdownDeadlineMs) { stop(scene); scene.atMs = nowMs; }
     scene.countdownDeadlineMs = deadline;
     for (const id of scene.members.keys()) if (!room.players.some(player => player.id === id)) scene.members.delete(id);
     room.players.forEach((player, index) => {
       if (!scene!.members.has(player.id)) scene!.members.set(player.id, {
-        position: { x: 1.5 + index * 2, y: 3.5, direction: "none", settledInputSeq: 0 },
+        position: { ...registry.spawn(index), direction: "none", settledInputSeq: 0 },
         acceptedSeq: 0, receivedAtMs: nowMs, queue: [],
       });
     });
     room.lobby = { columns: config.columns, rows: config.rows, positions: Object.fromEntries([...scene.members].map(([id, member]) => [id, { ...member.position }])) };
   }
-  function stop(scene: Scene) {
+  function stop(scene: Scene<R>) {
     for (const member of scene.members.values()) {
       member.position.direction = "none";
       member.position.settledInputSeq = member.acceptedSeq;
@@ -48,8 +62,8 @@ export function createLobbyMovement(settings: LobbyMotionConfig = DEFAULT_LOBBY_
   return {
     sync,
     submit(playerId: string, message: LobbyMoveRequest, receivedAtMs: number): boolean {
-      const room = getRoom(message.roomId);
-      if (!room || !room.players.some(player => player.id === playerId) || !lobbyWalkingAllowed(room, receivedAtMs)) return false;
+      const room = registry.getRoom(message.roomId);
+      if (!room || !room.players.some(player => player.id === playerId) || !allowed(room, receivedAtMs)) return false;
       sync(room, receivedAtMs);
       const member = scenes.get(room.id)!.members.get(playerId)!;
       if (message.payload.inputSeq <= member.acceptedSeq) return false;
@@ -57,15 +71,20 @@ export function createLobbyMovement(settings: LobbyMotionConfig = DEFAULT_LOBBY_
       member.acceptedSeq = message.payload.inputSeq;
       member.receivedAtMs = receivedAtMs;
       member.queue.push({ ...message.payload, receivedAtMs });
+      if (message.payload.direction === "none") {
+        member.queue.length = 0;
+        member.position.direction = "none";
+        member.position.settledInputSeq = member.acceptedSeq;
+      }
       return true;
     },
-    advance(nowMs: number): Room[] {
-      const changed: Room[] = [];
+    advance(nowMs: number): R[] {
+      const changed: R[] = [];
       for (const [roomId, scene] of scenes) {
-        const room = getRoom(roomId);
+        const room = registry.getRoom(roomId);
         if (!room || room !== scene.room || (room.phase !== "waiting" && room.phase !== "countdown")) { scenes.delete(roomId); if (room) delete room.lobby; continue; }
         const before = JSON.stringify(room.lobby);
-        if (!lobbyWalkingAllowed(room, nowMs)) { stop(scene); scene.atMs = nowMs; }
+        if (!allowed(room, nowMs)) { stop(scene); scene.atMs = nowMs; }
         else {
           scene.atMs = Math.max(scene.atMs, nowMs - config.stepMs * config.maxCatchUpSteps);
           while (scene.atMs + config.stepMs <= nowMs) {
@@ -81,7 +100,7 @@ export function createLobbyMovement(settings: LobbyMotionConfig = DEFAULT_LOBBY_
               const moved = movePlayer({
                 movement: { x: member.position.x, y: member.position.y, bombExitCells: [] },
                 direction: member.position.direction, speed: config.speed, elapsedMs,
-                collision: { isSolid: (x, y) => x < 0 || y < 0 || x >= config.columns || y >= config.rows, hasBomb: () => false },
+                collision: { isSolid: (x, y) => x < 0 || y < 0 || x >= config.columns || y >= config.rows || registry.isSolid(x, y), hasBomb: () => false },
               });
               member.position.x = moved.movement.x; member.position.y = moved.movement.y;
             }
@@ -99,6 +118,7 @@ export function createLobbyMovement(settings: LobbyMotionConfig = DEFAULT_LOBBY_
       return next;
     },
     get size() { return scenes.size; },
+    forget(roomId: string): void { const scene = scenes.get(roomId); if (scene) delete scene.room.lobby; scenes.delete(roomId); },
     dispose(): void { for (const scene of scenes.values()) delete scene.room.lobby; scenes.clear(); },
   };
 }

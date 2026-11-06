@@ -84,6 +84,27 @@ function createMockDestination(contextId?: string) {
   };
 }
 
+test("lobby revisions reject stale, foreign and malformed positions without consuming a newer valid update", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const ws = MockWebSocket.instances.at(-1)!; ws.simulateOpen();
+  const id = "11111111-1111-4111-8111-111111111111", roomId = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  controller.setIdentity(id, "Gus"); controller.transitionScreen("waiting", { roomId });
+  const update = (revision: number, x: number, targetRoom = roomId) => ws.simulateMessage(JSON.stringify({
+    protocolVersion: 1, type: "room:update", roomId: targetRoom, revision, serverTimeMs: 5000,
+    payload: { phase: "waiting", roomCode: "KQMPTR", hostPlayerId: id, players: { [id]: { nickname: "Gus", characterId: "gus_fring" } },
+      lobby: { columns: 12, rows: 8, positions: { [id]: { x, y: 5.5, direction: "none", settledInputSeq: 0 } } } },
+  }));
+  update(2, 1.5); assert.equal(controller.getState().lobby!.positions[id]!.x, 1.5);
+  assert.equal(controller.getState().players[0]!.appearance, "gus");
+  update(1, 8); update(3, 999); update(999, 8, "room_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+  assert.equal(controller.getState().lobby!.positions[id]!.x, 1.5);
+  update(3, 3.5); assert.equal(controller.getState().lobby!.positions[id]!.x, 3.5);
+  controller.leaveRoom(); update(4, 4.5); assert.equal(controller.getState().lobby, null);
+});
+
 test("session controller initializes with entry screen and reflects connection status", () => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });

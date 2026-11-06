@@ -157,7 +157,7 @@ button, input { line-height: 1.35; }
 #chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4em; }
 #chat-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #chat-input { min-height: 2.5em; font-size: 1em; padding: .5em .6em; }
-#chat-send { min-height: 2.5em; font-size: .9em; color: var(--color-hazard-dark); background: var(--color-hazard-yellow); border-color: var(--color-hazard-yellow); }
+#chat-send { min-height: 2.5em; margin: 0; font-size: .9em; color: var(--color-hazard-dark); background: var(--color-hazard-yellow); border-color: var(--color-hazard-yellow); }
 #chat-feedback { min-height: 1.4em; font-size: .6em; color: #bacbd2; }
 #chat-feedback:empty { display: none; }
 .lobby-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .75em; }

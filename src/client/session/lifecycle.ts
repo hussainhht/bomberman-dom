@@ -12,6 +12,10 @@ import type { LocalMovementPredictor, RemotePlayerInterpolator } from "../arena/
 import type { AuthoritativeMatchConsumer } from "../arena/match-consumer.js";
 import type { CommonMessage } from "../../shared/protocol/common.js";
 import { createRequestIdAllocator, type RequestIdAllocator } from "../input/boundary.js";
+import { createClockSync } from "../network/clock.js";
+import { createClockPingMessage, isClockPongMessage } from "../../shared/protocol/clock.js";
+import { createLobbyMove, readLobbyPositions, type LobbyPositions } from "../../shared/protocol/lobby-movement.js";
+import type { MoveDirection } from "../../shared/protocol/game.js";
 
 export type ScreenId =
   | "entry"
@@ -46,6 +50,10 @@ export interface ClientSessionState {
   roomCode: string | null;
   players: RoomPlayerSummary[];
   countdownRemainingMs: number | null;
+  countdownEndsAtMs: number | null;
+  lobby: LobbyPositions | null;
+  lobbyServerTimeMs: number | null;
+  visibility: "public" | "private";
   chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
@@ -98,13 +106,27 @@ export class ClientSessionController {
     roomCode: null,
     players: [],
     countdownRemainingMs: null,
+    countdownEndsAtMs: null,
+    lobby: null,
+    lobbyServerTimeMs: null,
+    visibility: "public",
     chatMessages: [],
     matchId: null,
     isHost: false,
     error: null,
   };
 
-  private countdownTimer: any = null;
+  private countdownTimer: ReturnType<typeof setInterval> | null = null;
+  private roomRevision = -1;
+  private roomRevisionId: string | null = null;
+  private serverAnchor: { serverMs: number; browserMs: number } | null = null;
+  private clock = createClockSync({
+    now: () => performance.now(),
+    probe: () => {
+      const requestId = this.requestIdAllocator.next();
+      return this.connection.send(createClockPingMessage(requestId)).ok ? { ok: true, requestId } : { ok: false };
+    },
+  });
 
   private startCountdownTimer(remainingMs: number): void {
     this.clearCountdownTimer();
@@ -114,14 +136,16 @@ export class ClientSessionController {
         this.clearCountdownTimer();
         return;
       }
-      const remaining = Math.max(0, endsAt - Date.now());
+      const remaining = Math.max(0, this.state.countdownEndsAtMs !== null
+        ? this.state.countdownEndsAtMs - (this.getServerTimeMs() ?? endsAt) : endsAt - Date.now());
       this.updateState({ countdownRemainingMs: remaining });
       if (remaining <= 0) {
         this.clearCountdownTimer();
       }
     }, 250);
-    if (typeof this.countdownTimer?.unref === "function") {
-      this.countdownTimer.unref();
+    const timer: unknown = this.countdownTimer;
+    if (timer && typeof timer === "object" && "unref" in timer && typeof timer.unref === "function") {
+      timer.unref();
     }
   }
 
@@ -159,6 +183,8 @@ export class ClientSessionController {
       if (this.disposed) return;
 
       if (event.kind === "status") {
+        if (event.status === "open") this.clock.start();
+        else { this.clock.stop(); this.inputController?.reset(); }
         this.updateState({ connectionStatus: event.status });
       } else if (event.kind === "message") {
         this.handleMessage(event.message);
@@ -166,12 +192,17 @@ export class ClientSessionController {
         this.updateState({ error: `Protocol validation error (${event.direction})` });
       }
     });
+    if (conn.getStatus() === "open") this.clock.start();
   }
 
   /**
    * Internal message dispatcher filtering by current room/match context.
    */
   private handleMessage(message: CommonMessage): void {
+    if (isClockPongMessage(message)) {
+      this.clock.receive(message.requestId, message.payload.receivedAtMs, message.payload.sentAtMs, performance.now());
+      return;
+    }
     const raw = message as unknown as {
       type?: string;
       matchId?: string;
@@ -217,6 +248,8 @@ export class ClientSessionController {
         phase?: "waiting" | "countdown";
         countdownEndsAtMs?: number | null;
         countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
+        lobby?: unknown;
+        visibility?: "public" | "private";
         players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
           | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
       } | undefined;
@@ -225,6 +258,14 @@ export class ClientSessionController {
         const roomId = raw.roomId ?? payload.roomId ?? this.state.roomId;
         // A publication cannot establish membership or revive a departed room.
         if (!this.state.roomId || roomId !== this.state.roomId) return;
+        if (this.roomRevisionId !== roomId) { this.roomRevisionId = roomId; this.roomRevision = -1; }
+        if (message.revision !== undefined && (typeof message.revision !== "number" || !Number.isSafeInteger(message.revision) || message.revision <= this.roomRevision)) return;
+        if (message.revision === undefined && this.roomRevision >= 0) return;
+        const ids = Array.isArray(payload.players) ? payload.players.map(p => p.id) : Object.keys(payload.players ?? {});
+        const lobby = payload.lobby === undefined ? null : readLobbyPositions(payload.lobby, ids);
+        if (payload.lobby !== undefined && !lobby) return;
+        if (typeof message.revision === "number") this.roomRevision = message.revision;
+        if (typeof message.serverTimeMs === "number") this.serverAnchor = { serverMs: message.serverTimeMs, browserMs: performance.now() };
         const roomCode = payload.roomCode ?? this.state.roomCode;
         const phase = payload.phase ?? "waiting";
         const appearances: Array<"walter" | "jesse" | "hank" | "gus" | "mike"> = ["walter", "jesse", "mike", "hank", "gus"];
@@ -258,16 +299,22 @@ export class ClientSessionController {
           ? players.some(p => p.id === this.state.playerId && p.isHost)
           : this.state.isHost;
 
+        const deadline = phase === "countdown" ? payload.countdownEndsAtMs ?? payload.countdown?.deadlineServerTimeMs ?? null : null;
+        const deadlineChanged = deadline !== this.state.countdownEndsAtMs;
         this.updateState({
           roomId,
           roomCode,
           players,
           countdownRemainingMs,
+          countdownEndsAtMs: deadline,
+          lobby: lobby ?? null,
+          lobbyServerTimeMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : null,
+          visibility: payload.visibility ?? this.state.visibility,
           isHost: isLocalHost,
           error: null,
         });
 
-        if (phase === "countdown" && countdownRemainingMs !== null && countdownRemainingMs > 0) {
+        if (phase === "countdown" && countdownRemainingMs !== null && countdownRemainingMs > 0 && (deadlineChanged || this.countdownTimer === null)) {
           this.startCountdownTimer(countdownRemainingMs);
         } else if (phase !== "countdown") {
           this.clearCountdownTimer();
@@ -388,6 +435,10 @@ export class ClientSessionController {
    */
   replaceConnection(newConnection: BrowserConnection): void {
     if (this.disposed) return;
+    this.clock.stop();
+    this.serverAnchor = null;
+    this.roomRevision = -1;
+    this.roomRevisionId = null;
 
     if (this.unsubscribeConnection) {
       this.unsubscribeConnection();
@@ -441,6 +492,10 @@ export class ClientSessionController {
       isHost: false,
       players: [],
       countdownRemainingMs: null,
+      countdownEndsAtMs: null,
+      lobby: null,
+      lobbyServerTimeMs: null,
+      chatMessages: [],
       error: null,
     });
   }
@@ -581,6 +636,17 @@ export class ClientSessionController {
     return { ...this.state };
   }
 
+  getServerTimeMs(): number | null {
+    return this.clock.serverTime() ?? (this.serverAnchor ? this.serverAnchor.serverMs + performance.now() - this.serverAnchor.browserMs : null);
+  }
+
+  sendLobbyMovement(direction: MoveDirection, inputSeq: number): void {
+    if (!this.state.roomId || (this.state.screen !== "waiting" && this.state.screen !== "countdown")) return;
+    const now = this.getServerTimeMs();
+    if (this.state.countdownEndsAtMs !== null && now !== null && now >= this.state.countdownEndsAtMs - 3000) return;
+    this.connection.send(createLobbyMove(this.state.roomId, inputSeq, direction, this.requestIdAllocator.next()));
+  }
+
   getConnection(): BrowserConnection {
     return this.connection;
   }
@@ -600,6 +666,7 @@ export class ClientSessionController {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.clock.stop();
     this.clearCountdownTimer();
 
     if (this.unsubscribeConnection) {

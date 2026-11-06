@@ -16,6 +16,10 @@ import type { WebSocket, WebSocketServer } from "ws";
 import { randomUUID } from "node:crypto";
 import { parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
 import { createMatch, stepMatch, getMatchSnapshot, type MatchState, type MatchInput } from "../game/match.js";
+import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "./lobby-movement.js";
+import { isLobbyMove, type LobbyPositions } from "../shared/protocol/lobby-movement.js";
+import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/clock.js";
+import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
 
 export interface ConnectedClient {
   socket: WebSocket;
@@ -38,6 +42,7 @@ export interface ServerRoom {
   phase: "waiting" | "countdown" | "playing" | "results";
   revision: number;
   players: ServerRoomPlayer[];
+  lobby?: LobbyPositions;
   countdownTimer?: NodeJS.Timeout | undefined;
   countdownEndsAtMs?: number | undefined;
   match?: MatchState | undefined;
@@ -82,6 +87,11 @@ export class GameOrchestrator {
   private stepIntervalMs: number;
   private publishIntervalTicks: number;
   private finishedRoomExpiryMs: number;
+  private lobbyMovement = createLobbyStepper<ServerRoom>(DEFAULT_LOBBY_MOTION, {
+    getRoom: id => this.rooms.get(id), deadline: room => room.countdownEndsAtMs ?? null,
+    isSolid: isLobbySolid, spawn: index => LOBBY_SPAWNS[index % LOBBY_SPAWNS.length]!,
+  });
+  private lobbyTimer: ReturnType<typeof setInterval>;
 
   constructor(wss: WebSocketServer, options: OrchestratorOptions = {}) {
     this.wss = wss;
@@ -91,6 +101,10 @@ export class GameOrchestrator {
     this.finishedRoomExpiryMs = options.finishedRoomExpiryMs ?? 60_000;
 
     this.bindServer();
+    this.lobbyTimer = setInterval(() => {
+      for (const room of this.lobbyMovement.advance(Date.now())) this.publishRoomUpdate(room);
+    }, DEFAULT_LOBBY_MOTION.stepMs);
+    this.lobbyTimer.unref();
   }
 
   private bindServer(): void {
@@ -168,7 +182,14 @@ export class GameOrchestrator {
     const msg = parse.message;
     const requestId = typeof msg.requestId === "string" ? msg.requestId : null;
 
-    if (msg.type === "player:join") {
+    if (isClockPingMessage(msg)) {
+      const receivedAtMs = Date.now();
+      this.send(client.socket, createClockPongMessage(msg.requestId, receivedAtMs, Date.now()));
+    } else if (msg.type === "lobby:move") {
+      if (isLobbyMove(msg) && client.playerId && client.roomId === msg.roomId) {
+        this.lobbyMovement.submit(client.playerId, msg, Date.now());
+      }
+    } else if (msg.type === "player:join") {
       this.handlePlayerJoin(client, msg, requestId);
     } else if (msg.type === "chat:send") {
       this.handleChatSend(client, msg, requestId);
@@ -460,6 +481,8 @@ export class GameOrchestrator {
   }
 
   private publishRoomUpdate(room: ServerRoom): void {
+    this.lobbyMovement.sync(room, Date.now());
+    room.revision++;
     const playersObj: Record<string, { nickname: string; characterId: string }> = {};
     for (const p of room.players) {
       playersObj[p.id] = { nickname: p.nickname, characterId: p.characterId };
@@ -479,6 +502,8 @@ export class GameOrchestrator {
         playerCount: room.players.length,
         maxPlayers: 4,
         countdownEndsAtMs: room.countdownEndsAtMs ?? null,
+        visibility: room.visibility,
+        ...(room.lobby ? { lobby: room.lobby } : {}),
       },
     });
   }
@@ -587,6 +612,7 @@ export class GameOrchestrator {
     }
 
     room.phase = "playing";
+    this.lobbyMovement.forget(room.id);
     room.matchTick = 0;
     room.matchSeq = 1;
     room.movementPaths.clear();
@@ -743,6 +769,7 @@ export class GameOrchestrator {
       }
     }
     this.rooms.delete(room.id);
+    this.lobbyMovement.forget(room.id);
     this.roomByCode.delete(room.code);
   }
 
@@ -767,6 +794,7 @@ export class GameOrchestrator {
         if (room.matchTimer) clearInterval(room.matchTimer);
         if (room.expiryTimer) clearTimeout(room.expiryTimer);
         this.rooms.delete(room.id);
+        this.lobbyMovement.forget(room.id);
         this.roomByCode.delete(room.code);
       } else {
         if (room.phase === "countdown" && room.players.length < 2) {
@@ -788,6 +816,8 @@ export class GameOrchestrator {
   }
 
   public dispose(): void {
+    clearInterval(this.lobbyTimer);
+    this.lobbyMovement.dispose();
     for (const room of this.rooms.values()) {
       if (room.countdownTimer) clearTimeout(room.countdownTimer);
       if (room.matchTimer) clearInterval(room.matchTimer);
