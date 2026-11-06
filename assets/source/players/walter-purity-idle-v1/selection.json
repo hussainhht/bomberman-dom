@@ -1,0 +1,93 @@
+{
+  "up": {
+    "file": "up-v2.png"
+  },
+  "down": {
+    "overrides": {
+      "6": {
+        "file": "down-swirl-v2.png",
+        "grid": [
+          4,
+          1
+        ],
+        "cell": 0
+      },
+      "7": {
+        "file": "down-swirl-v2.png",
+        "grid": [
+          4,
+          1
+        ],
+        "cell": 1
+      },
+      "8": {
+        "file": "down-swirl-v2.png",
+        "grid": [
+          4,
+          1
+        ],
+        "cell": 2
+      },
+      "9": {
+        "file": "down-swirl-v2.png",
+        "grid": [
+          4,
+          1
+        ],
+        "cell": 3
+      }
+    }
+  },
+  "right": {
+    "overrides": {
+      "1": {
+        "file": "right-pocket-v2.png",
+        "grid": [
+          1,
+          1
+        ],
+        "cell": 0
+      },
+      "5": {
+        "file": "right.png",
+        "grid": [
+          4,
+          4
+        ],
+        "cell": 6
+      },
+      "14": {
+        "file": "right-pocket-v2.png",
+        "grid": [
+          1,
+          1
+        ],
+        "cell": 0
+      },
+      "10": {
+        "file": "right-inspect-v2.png",
+        "grid": [
+          3,
+          1
+        ],
+        "cell": 0
+      },
+      "11": {
+        "file": "right-inspect-v2.png",
+        "grid": [
+          3,
+          1
+        ],
+        "cell": 1
+      },
+      "12": {
+        "file": "right-inspect-v2.png",
+        "grid": [
+          3,
+          1
+        ],
+        "cell": 2
+      }
+    }
+  }
+}
