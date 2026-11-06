@@ -1,0 +1,44 @@
+[
+  {
+    "direction": "up",
+    "file": "references/up.png",
+    "source": "assets/source/players/roster-topdown-walk-v2/jesse-neutral.png",
+    "region": [
+      0,
+      0,
+      543,
+      724
+    ],
+    "sourceSha256": "bf910cb822cb97472d4bc6da731e3cfafd90d9577fb524f6f187234b29e56fbf",
+    "sha256": "53d141f1c6f290ac0dabcec6842d87f412f6eb8780566327b21c4a5813b75e1c",
+    "method": "Unmodified neutral source-cell crop."
+  },
+  {
+    "direction": "right",
+    "file": "references/right.png",
+    "source": "assets/source/players/roster-topdown-walk-v2/jesse-neutral.png",
+    "region": [
+      543,
+      0,
+      1086,
+      724
+    ],
+    "sourceSha256": "bf910cb822cb97472d4bc6da731e3cfafd90d9577fb524f6f187234b29e56fbf",
+    "sha256": "731940dd40cccc88c0260c87969e40f995811795c8bf1b6f1e768cce290c0ecf",
+    "method": "Unmodified neutral source-cell crop."
+  },
+  {
+    "direction": "down",
+    "file": "references/down.png",
+    "source": "assets/source/players/roster-topdown-walk-v2/jesse-neutral.png",
+    "region": [
+      0,
+      724,
+      543,
+      1448
+    ],
+    "sourceSha256": "bf910cb822cb97472d4bc6da731e3cfafd90d9577fb524f6f187234b29e56fbf",
+    "sha256": "1525f60d89d52cb354ebc4704e666bf694a5be733f22c63a12285fa5601ca011",
+    "method": "Unmodified neutral source-cell crop."
+  }
+]
