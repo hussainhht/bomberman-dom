@@ -1,0 +1,13 @@
+{
+  "file": "references/walter.png",
+  "source": "assets/source/players/walter-neckmask-idle-v6/right.png",
+  "sourceRegion": [
+    0,
+    0,
+    362,
+    724
+  ],
+  "sourceSha256": "518e019a8028076edf9d7f617f282482d0c26dc810c6672e43c7977a9f812492",
+  "referenceSha256": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c",
+  "method": "Unmodified first neutral cell crop only."
+}

@@ -1,0 +1,280 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "recordedDate": "2026-10-31",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "character": "walter_white",
+      "direction": "right",
+      "file": "walter_white-right.png",
+      "prompt": "prompts/walter_white-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-b0fcd157-3884-4d2f-acc3-07fb248b5f9c.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png",
+        "assets/source/players/roster-topdown-walk-v2/references/walter.png"
+      ],
+      "sourceSha256": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a",
+      "promptSha256": "f96dcd6d150b65959fc51793296814a5fa04c37fc62432c2db6fd170a670debe",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png": "49aed51da5d64b0ca0cb6b6682d3d203cfafe9ca11dcf1aabeee679d904cfa70",
+        "assets/source/players/roster-topdown-walk-v2/references/walter.png": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c"
+      }
+    },
+    {
+      "character": "jesse",
+      "direction": "right",
+      "file": "jesse-right.png",
+      "prompt": "prompts/jesse-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-70603831-9977-450d-b9d0-c5a522eece13.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/jesse.png"
+      ],
+      "sourceSha256": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef",
+      "promptSha256": "c5258380f02616a63eb4480a438b46edfca8df44d245e69ba452a80e8269dbb1",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png": "49aed51da5d64b0ca0cb6b6682d3d203cfafe9ca11dcf1aabeee679d904cfa70",
+        "assets/source/players/roster-south-chibi-v1/jesse.png": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e"
+      }
+    },
+    {
+      "character": "mike",
+      "direction": "right",
+      "file": "mike-right.png",
+      "prompt": "prompts/mike-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-61a34163-cf92-4650-acf6-07cd54bda482.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/mike.png"
+      ],
+      "sourceSha256": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971",
+      "promptSha256": "33ea356879f1e00cc4b0c178d8dd3db98d5c3df1f91be6b726460e5f64b3e3dd",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png": "49aed51da5d64b0ca0cb6b6682d3d203cfafe9ca11dcf1aabeee679d904cfa70",
+        "assets/source/players/roster-south-chibi-v1/mike.png": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c"
+      }
+    },
+    {
+      "character": "hank",
+      "direction": "right",
+      "file": "hank-right.png",
+      "prompt": "prompts/hank-right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-c1980bf5-9f22-44ff-902c-4a17be156482.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/hank.png"
+      ],
+      "sourceSha256": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba",
+      "promptSha256": "54740eafbaac9f87a73e48c5e3783896ad6bee13a839592c1495db4a6a659308",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v3/right-attempt-1.png": "49aed51da5d64b0ca0cb6b6682d3d203cfafe9ca11dcf1aabeee679d904cfa70",
+        "assets/source/players/roster-south-chibi-v1/hank.png": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06"
+      }
+    },
+    {
+      "character": "walter_white",
+      "direction": "up",
+      "file": "walter_white-up.png",
+      "prompt": "prompts/walter_white-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-e4af9dd7-9d6e-4ad6-95a8-6b2b21ab209b.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+        "assets/source/players/roster-topdown-walk-v2/references/walter.png",
+        "assets/source/players/roster-topdown-walk-v2/walter_white-right.png"
+      ],
+      "sourceSha256": "656ebd39d403990464cf060570dcbb6eec71eebac7402741e3a18fbf1e515e45",
+      "promptSha256": "dcf80597403253ee75c8c854022e401cd9eefdae9d4d9ad8de431e9837baeaaa",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+        "assets/source/players/roster-topdown-walk-v2/references/walter.png": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c",
+        "assets/source/players/roster-topdown-walk-v2/walter_white-right.png": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a"
+      }
+    },
+    {
+      "character": "walter_white",
+      "direction": "down",
+      "file": "walter_white-down.png",
+      "prompt": "prompts/walter_white-down.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-db52f115-c77c-4f59-ba7e-c27ee78e1d16.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+        "assets/source/players/roster-topdown-walk-v2/references/walter.png",
+        "assets/source/players/roster-topdown-walk-v2/walter_white-right.png"
+      ],
+      "sourceSha256": "37ee113608e66d4e8d49589547a45aae7082a5f9cbd24cc93971a16fa13b8f54",
+      "promptSha256": "4162d628208d505aff3a0debce87cac337050550a420ed210880cad653a34395",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+        "assets/source/players/roster-topdown-walk-v2/references/walter.png": "13af4076c85046c2b94d8f16297c966b8dde0fd7b5d46807525c93ffe7cf447c",
+        "assets/source/players/roster-topdown-walk-v2/walter_white-right.png": "8fd31f7d2f72551d47361ce859e26e2d36e02fb927db43872bdd2b201f5a146a"
+      }
+    },
+    {
+      "character": "jesse",
+      "direction": "up",
+      "file": "jesse-up.png",
+      "prompt": "prompts/jesse-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-6183adc6-9d46-4cab-b577-654b64a692fa.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/jesse.png",
+        "assets/source/players/roster-topdown-walk-v2/jesse-right.png"
+      ],
+      "sourceSha256": "54334b05566732676ac1eef6a28a85420c2d8dc1f847d56542c3937dd4f9a856",
+      "promptSha256": "88a9001be04af9147ef0ab8216d408b16389c211a8407a3ae78fef64a7b3cc54",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+        "assets/source/players/roster-south-chibi-v1/jesse.png": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e",
+        "assets/source/players/roster-topdown-walk-v2/jesse-right.png": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef"
+      }
+    },
+    {
+      "character": "jesse",
+      "direction": "down",
+      "file": "jesse-down.png",
+      "prompt": "prompts/jesse-down.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-a9a19e83-ebd2-454e-bf68-b830631af634.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/jesse.png",
+        "assets/source/players/roster-topdown-walk-v2/jesse-right.png"
+      ],
+      "sourceSha256": "fc61e994de1877e4c2355ca4a638b4876eedf0775ce0a572ab6d6aa24f72fcdf",
+      "promptSha256": "67ee2def5af98fa8ba2fe8f3e47760b5c028e4af079ebb4e68128ea1ba15fc00",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+        "assets/source/players/roster-south-chibi-v1/jesse.png": "86aad57cb93e1be3195fb67b9872bd834bd4b7af0b78aebacc57a05fab0e011e",
+        "assets/source/players/roster-topdown-walk-v2/jesse-right.png": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef"
+      }
+    },
+    {
+      "character": "mike",
+      "direction": "up",
+      "file": "mike-up.png",
+      "prompt": "prompts/mike-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-b523050c-bd10-4ec4-b2ca-1206b6a47806.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/mike.png",
+        "assets/source/players/roster-topdown-walk-v2/mike-right.png"
+      ],
+      "sourceSha256": "f9ad7086686cbb2ca05bff4cda7542503f87b7d6ccef5c5a2606fde4c0611836",
+      "promptSha256": "67dea99aa8f277238dae24971953761fe449d7c06fdc4d1bf57356239099c9f7",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+        "assets/source/players/roster-south-chibi-v1/mike.png": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c",
+        "assets/source/players/roster-topdown-walk-v2/mike-right.png": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971"
+      }
+    },
+    {
+      "character": "mike",
+      "direction": "down",
+      "file": "mike-down.png",
+      "prompt": "prompts/mike-down.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-bbcee464-77b4-4c4b-8e18-6f80e435bde2.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/mike.png",
+        "assets/source/players/roster-topdown-walk-v2/mike-right.png"
+      ],
+      "sourceSha256": "20ad9578e611904caec8928e1a8b39a4c6b9d88174441f16766948c535ba97a8",
+      "promptSha256": "f008a9909a4ea8961ebdfe0da04e27fef1f925c00f3b0129e15a06ea5a2fd35a",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+        "assets/source/players/roster-south-chibi-v1/mike.png": "f2920bc24ceee2365541a384e7a93d00e3f2c0dee79a08cf79314d1228231a9c",
+        "assets/source/players/roster-topdown-walk-v2/mike-right.png": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971"
+      }
+    },
+    {
+      "character": "hank",
+      "direction": "up",
+      "file": "hank-up.png",
+      "prompt": "prompts/hank-up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-1396d313-b0fb-4980-9e9c-000f9828186a.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/hank.png",
+        "assets/source/players/roster-topdown-walk-v2/hank-right.png"
+      ],
+      "sourceSha256": "74e0a5f4bd2c4da32a2033758bd5018aff5bd61d78dd7a6431a8197051fca391",
+      "promptSha256": "36986c6cba6ae865d4fb312400a557d1c85ad7b69a308957e1eab58417dd1110",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+        "assets/source/players/roster-south-chibi-v1/hank.png": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06",
+        "assets/source/players/roster-topdown-walk-v2/hank-right.png": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba"
+      }
+    },
+    {
+      "character": "hank",
+      "direction": "down",
+      "file": "hank-down.png",
+      "prompt": "prompts/hank-down.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-0a8809b3-0109-44d6-b39c-f3bb70b0032f.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+        "assets/source/players/roster-south-chibi-v1/hank.png",
+        "assets/source/players/roster-topdown-walk-v2/hank-right.png"
+      ],
+      "sourceSha256": "447a28ebfd532e5978594f88b20a86de5b501703afff84c9948b62c37d3a78ba",
+      "promptSha256": "cb91ad9dd545b0ddd2e37f0a97d50de8d9957a8f37b1859e557f4a107461a517",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+        "assets/source/players/roster-south-chibi-v1/hank.png": "3e590cdc168fbc59276f9c0545607029b9d719b63738c1775f1ab9c74bb41e06",
+        "assets/source/players/roster-topdown-walk-v2/hank-right.png": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba"
+      }
+    },
+    {
+      "character": "jesse",
+      "direction": "neutral",
+      "file": "jesse-neutral.png",
+      "prompt": "prompts/jesse-neutral.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-a7052a2d-14c4-4db3-a57a-f37f48b8cf3a.png",
+      "references": [
+        "assets/source/players/roster-topdown-walk-v2/references/gus-neutral-four-directions.png",
+        "assets/source/players/roster-topdown-walk-v2/jesse-right.png"
+      ],
+      "sourceSha256": "bf910cb822cb97472d4bc6da731e3cfafd90d9577fb524f6f187234b29e56fbf",
+      "promptSha256": "3f961a45ba9d443cf7c81143247fe32db438f5442c854cb0e50f12077352e30a",
+      "referenceSha256": {
+        "assets/source/players/roster-topdown-walk-v2/references/gus-neutral-four-directions.png": "4cbb2e72c30cc4829f7d68d3a0653eee7d270e5c24f54018ad63e5987666ec57",
+        "assets/source/players/roster-topdown-walk-v2/jesse-right.png": "8b679610a6525a31916ac452a854079ccb2273d8934266e7153d25ec7655b1ef"
+      }
+    },
+    {
+      "character": "mike",
+      "direction": "neutral",
+      "file": "mike-neutral.png",
+      "prompt": "prompts/mike-neutral.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-2e693ac8-3449-4feb-b75c-158d1eb86d02.png",
+      "references": [
+        "assets/source/players/roster-topdown-walk-v2/references/gus-neutral-four-directions.png",
+        "assets/source/players/roster-topdown-walk-v2/mike-right.png"
+      ],
+      "sourceSha256": "ce94df1c75d4087ea7097d4c021081ae355fc973d241e7ccf758421a29b6d28f",
+      "promptSha256": "0f61d893a57ac96c6383493d109dd306238fc61092268752e091b0fdc759f0e4",
+      "referenceSha256": {
+        "assets/source/players/roster-topdown-walk-v2/references/gus-neutral-four-directions.png": "4cbb2e72c30cc4829f7d68d3a0653eee7d270e5c24f54018ad63e5987666ec57",
+        "assets/source/players/roster-topdown-walk-v2/mike-right.png": "4c797e0d6f514a44ec5b88f0a09621659b919ff1939172898b18226ef5d88971"
+      }
+    },
+    {
+      "character": "hank",
+      "direction": "neutral",
+      "file": "hank-neutral.png",
+      "prompt": "prompts/hank-neutral.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-6c131af2-b2ea-41fa-addd-50985baac036.png",
+      "references": [
+        "assets/source/players/roster-topdown-walk-v2/references/gus-neutral-four-directions.png",
+        "assets/source/players/roster-topdown-walk-v2/hank-right.png"
+      ],
+      "sourceSha256": "4e61f13ae2b30c18fe1f2a753f9e3c248e8de5e18fcb7a45a02ab47daefb1686",
+      "promptSha256": "7d1aff56bbde887fe4a9c82d96c3b22e9bfa76890143da17d3471aadc07c760e",
+      "referenceSha256": {
+        "assets/source/players/roster-topdown-walk-v2/references/gus-neutral-four-directions.png": "4cbb2e72c30cc4829f7d68d3a0653eee7d270e5c24f54018ad63e5987666ec57",
+        "assets/source/players/roster-topdown-walk-v2/hank-right.png": "6555e23ce6fd53877ffca80e0c616b5ed54b13696b4ce3c5ebe8e033dce7e7ba"
+      }
+    }
+  ]
+}

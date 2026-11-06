@@ -1,0 +1,35 @@
+{
+  "recordedDate": "2026-10-31",
+  "environment": {
+    "python": "3.13.5",
+    "pillow": "11.3.0",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+  },
+  "tool": "built-in image_gen.imagegen",
+  "generatedCalls": 10,
+  "sourceAndPromptHashesVerified": true,
+  "toolCopiesVerified": true,
+  "rasterCells": 96,
+  "mirroredCells": 24,
+  "swirlCycles": 3,
+  "decodedWebpFrames": 118,
+  "verifiedTimelineSamples": 120,
+  "durationMs": 4610,
+  "fixedScalpWidth": true,
+  "soleAnchorRegistration": true,
+  "exactLeftReflection": true,
+  "baseIdleAndWalkPreserved": true,
+  "focusedTestsPassed": 54,
+  "typecheck": "passed",
+  "build": "passed (114 modules)",
+  "diffCheck": "passed",
+  "visualReview": "Decoded final keyframes inspected for top-down facings, hand continuity, two arms, one flask and rear hood. Native motion not verified.",
+  "browser": "No browser is available; Chrome/Firefox transition, motion and performance qualification pending.",
+  "commands": [
+    "python3 scripts/art/export-walter-purity-idle.py --check",
+    "npm run check",
+    "node --import tsx --test --test-reporter=dot tests/client/walter-purity-idle.test.ts tests/client/player-animation.test.ts tests/client/jesse-idle.test.ts tests/client/gus-animation.test.ts tests/client/roster-sprites.test.ts tests/client/replay.test.ts tests/client/match-consumer.test.ts tests/client/art-review.test.ts",
+    "npm run build",
+    "git diff --check"
+  ]
+}

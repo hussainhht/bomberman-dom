@@ -1,0 +1,2846 @@
+{
+  "recordedDate": "2026-10-31",
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "sourceFramesPerFacing": 16,
+  "sourceFrameOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    6,
+    7,
+    8,
+    9,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "swirlCycles": 3,
+  "cycleDurationMs": 4610,
+  "method": "Generated whole poses; column-local clear-gutter cuts and whole-body component bounding-box extraction, alpha<=8 cleanup, Lanczos whole-pose scalp-width registration to prior idle, then rigid sole-bottom registration to the same idle anchor. Measurement-only skin-color component excludes vapor/glass. No head compositing or drawing. Left mirrors final right. Four generated swirl phases repeat three times in the packed timeline.",
+  "rows": [
+    {
+      "direction": "up",
+      "frames": [
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 0,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            308,
+            318
+          ],
+          "componentBounds": [
+            129,
+            27,
+            275,
+            292
+          ],
+          "extractionTrim": [
+            125,
+            23,
+            279,
+            296
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            151,
+            270
+          ],
+          "initialScale": 0.6891385767790262,
+          "uniformScalpScale": 0.9722222222222222,
+          "translation": [
+            4,
+            -1
+          ],
+          "scalp": {
+            "topRaster": 47,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            5
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            45,
+            42,
+            148,
+            224
+          ],
+          "pixelSha256": "6fe1ac1457b1121ef43c60ab4b5b0cd82d32ab14bf918fd2a034f05ef27e00bb"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 1,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            308,
+            0,
+            616,
+            318
+          ],
+          "componentBounds": [
+            88,
+            27,
+            246,
+            292
+          ],
+          "extractionTrim": [
+            84,
+            23,
+            250,
+            296
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            162,
+            270
+          ],
+          "initialScale": 0.6891385767790262,
+          "uniformScalpScale": 0.958904109589041,
+          "translation": [
+            0,
+            0
+          ],
+          "scalp": {
+            "topRaster": 49,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            7
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            37,
+            43,
+            146,
+            224
+          ],
+          "pixelSha256": "6abe8a16db65dc997e8a6909660aec18d4604e3eec9b46a21a88a88276b86401"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 2,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            616,
+            0,
+            924,
+            318
+          ],
+          "componentBounds": [
+            42,
+            27,
+            221,
+            292
+          ],
+          "extractionTrim": [
+            38,
+            23,
+            225,
+            296
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            183,
+            270
+          ],
+          "initialScale": 0.6891385767790262,
+          "uniformScalpScale": 0.9459459459459459,
+          "translation": [
+            2,
+            1
+          ],
+          "scalp": {
+            "topRaster": 51,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            9
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            32,
+            46,
+            154,
+            224
+          ],
+          "pixelSha256": "9440a20ef7ff30fd9d4cc1f5924b317ec8623007c6d6dacd9540900f724d79ce"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 3,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            924,
+            0,
+            1233,
+            318
+          ],
+          "componentBounds": [
+            13,
+            27,
+            181,
+            292
+          ],
+          "extractionTrim": [
+            9,
+            23,
+            185,
+            296
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            173,
+            270
+          ],
+          "initialScale": 0.6917293233082706,
+          "uniformScalpScale": 0.9459459459459459,
+          "translation": [
+            -1,
+            1
+          ],
+          "scalp": {
+            "topRaster": 51,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            9
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            32,
+            45,
+            148,
+            224
+          ],
+          "pixelSha256": "cbf86cfba652cd6ca329a9fcca9ad0bffb2a26fa917f7b4cf526d87260fc7fb0"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 4,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            318,
+            308,
+            637
+          ],
+          "componentBounds": [
+            99,
+            12,
+            279,
+            289
+          ],
+          "extractionTrim": [
+            95,
+            8,
+            283,
+            293
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            185,
+            281
+          ],
+          "initialScale": 0.6618705035971223,
+          "uniformScalpScale": 1.0,
+          "translation": [
+            -9,
+            -9
+          ],
+          "scalp": {
+            "topRaster": 51,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            9
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            27,
+            40,
+            147,
+            224
+          ],
+          "pixelSha256": "66e82683ec270608bfaf29b6ff06aee5ac43e91c88a5e337abc721bbca600212"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 5,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            308,
+            318,
+            616,
+            637
+          ],
+          "componentBounds": [
+            74,
+            22,
+            254,
+            289
+          ],
+          "extractionTrim": [
+            70,
+            18,
+            258,
+            293
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            185,
+            272
+          ],
+          "initialScale": 0.6865671641791045,
+          "uniformScalpScale": 0.958904109589041,
+          "translation": [
+            1,
+            1
+          ],
+          "scalp": {
+            "topRaster": 48,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            6
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            30,
+            43,
+            155,
+            224
+          ],
+          "pixelSha256": "3d70d7ef42c348d896b566e797f25a5f05247a4b0d1eee66dea4791d46139408"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 6,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            616,
+            318,
+            924,
+            637
+          ],
+          "componentBounds": [
+            38,
+            23,
+            213,
+            289
+          ],
+          "extractionTrim": [
+            34,
+            19,
+            217,
+            293
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            180,
+            271
+          ],
+          "initialScale": 0.6865671641791045,
+          "uniformScalpScale": 0.958904109589041,
+          "translation": [
+            -4,
+            0
+          ],
+          "scalp": {
+            "topRaster": 49,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            7
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            27,
+            43,
+            148,
+            224
+          ],
+          "pixelSha256": "6dc09a868a4d628b5167fedb3e0911538bfb7a7bba1a7d5212e5b7d41b23a014"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 7,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            924,
+            318,
+            1233,
+            637
+          ],
+          "componentBounds": [
+            6,
+            23,
+            183,
+            289
+          ],
+          "extractionTrim": [
+            2,
+            19,
+            187,
+            293
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            181,
+            270
+          ],
+          "initialScale": 0.6891385767790262,
+          "uniformScalpScale": 0.9459459459459459,
+          "translation": [
+            -1,
+            1
+          ],
+          "scalp": {
+            "topRaster": 51,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            9
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            29,
+            45,
+            150,
+            224
+          ],
+          "pixelSha256": "6c480ed974c396dc4c8d26f589b9a187eadbd98b6827d637f1e90393af4dc57f"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 8,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            637,
+            308,
+            956
+          ],
+          "componentBounds": [
+            100,
+            18,
+            282,
+            285
+          ],
+          "extractionTrim": [
+            96,
+            14,
+            286,
+            289
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            187,
+            271
+          ],
+          "initialScale": 0.6865671641791045,
+          "uniformScalpScale": 0.958904109589041,
+          "translation": [
+            -5,
+            0
+          ],
+          "scalp": {
+            "topRaster": 49,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            7
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            25,
+            43,
+            150,
+            224
+          ],
+          "pixelSha256": "a9c130159ad8881e6112f102a5bc9be71094123fc4fefd8c45c345f074406493"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 9,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            308,
+            637,
+            616,
+            956
+          ],
+          "componentBounds": [
+            71,
+            19,
+            250,
+            285
+          ],
+          "extractionTrim": [
+            67,
+            15,
+            254,
+            289
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            183,
+            270
+          ],
+          "initialScale": 0.6891385767790262,
+          "uniformScalpScale": 0.97125,
+          "translation": [
+            -4,
+            0
+          ],
+          "scalp": {
+            "topRaster": 46,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            4
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            28,
+            42,
+            149,
+            224
+          ],
+          "pixelSha256": "ece8790cde1081e0734ca2460faed961d2c268fdc94ae4918195fac009623b05"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 10,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            616,
+            637,
+            924,
+            956
+          ],
+          "componentBounds": [
+            45,
+            21,
+            214,
+            285
+          ],
+          "extractionTrim": [
+            41,
+            17,
+            218,
+            289
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            173,
+            268
+          ],
+          "initialScale": 0.696969696969697,
+          "uniformScalpScale": 0.958904109589041,
+          "translation": [
+            -1,
+            1
+          ],
+          "scalp": {
+            "topRaster": 48,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            6
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            32,
+            43,
+            150,
+            224
+          ],
+          "pixelSha256": "3321ffddd44f373c845d27b8f6971a30f6e41419efb48ad33b9a25cbe0a31188"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 11,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            924,
+            637,
+            1233,
+            956
+          ],
+          "componentBounds": [
+            10,
+            18,
+            194,
+            285
+          ],
+          "extractionTrim": [
+            6,
+            14,
+            198,
+            289
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            189,
+            271
+          ],
+          "initialScale": 0.6865671641791045,
+          "uniformScalpScale": 0.9859154929577465,
+          "translation": [
+            -3,
+            -1
+          ],
+          "scalp": {
+            "topRaster": 44,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            2
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            26,
+            38,
+            157,
+            224
+          ],
+          "pixelSha256": "c9f2a629125cbbef6a71996ba96dbaa2b3c300feeb02ceea279c26d90d27972f"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 12,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            956,
+            308,
+            1275
+          ],
+          "componentBounds": [
+            104,
+            12,
+            283,
+            280
+          ],
+          "extractionTrim": [
+            100,
+            8,
+            287,
+            284
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            183,
+            273
+          ],
+          "initialScale": 0.6840148698884758,
+          "uniformScalpScale": 0.958904109589041,
+          "translation": [
+            -3,
+            0
+          ],
+          "scalp": {
+            "topRaster": 49,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            7
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            27,
+            43,
+            150,
+            224
+          ],
+          "pixelSha256": "44ca53d5ecb00aa4aefdae7eb4b6d6675f09b288e9abacb4a73d23d6db95e0c9"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 13,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            308,
+            956,
+            616,
+            1275
+          ],
+          "componentBounds": [
+            73,
+            13,
+            248,
+            280
+          ],
+          "extractionTrim": [
+            69,
+            9,
+            252,
+            284
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            181,
+            271
+          ],
+          "initialScale": 0.6891385767790262,
+          "uniformScalpScale": 0.9722222222222222,
+          "translation": [
+            -3,
+            0
+          ],
+          "scalp": {
+            "topRaster": 46,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            4
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            29,
+            42,
+            151,
+            224
+          ],
+          "pixelSha256": "dad0576245c4defc29e2022a460a07ee600ce32ef3632561d1fe54e1d18f4a73"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 14,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            616,
+            956,
+            924,
+            1275
+          ],
+          "componentBounds": [
+            54,
+            11,
+            221,
+            280
+          ],
+          "extractionTrim": [
+            50,
+            7,
+            225,
+            284
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            172,
+            274
+          ],
+          "initialScale": 0.6814814814814815,
+          "uniformScalpScale": 0.9722222222222222,
+          "translation": [
+            0,
+            0
+          ],
+          "scalp": {
+            "topRaster": 46,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            4
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            37,
+            42,
+            149,
+            224
+          ],
+          "pixelSha256": "913f5301d9dc76e3eccefc4bf1e23ca51ede7c98eb9546cf19fe2471a6349139"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/up-v2.png",
+          "sourceSha256": "c54569f8f800156e3c7c6f399870debac229316ec74ba949105f714803e4c990",
+          "sourceCell": 15,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            924,
+            956,
+            1233,
+            1275
+          ],
+          "componentBounds": [
+            29,
+            12,
+            181,
+            280
+          ],
+          "extractionTrim": [
+            25,
+            8,
+            185,
+            284
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            156,
+            272
+          ],
+          "initialScale": 0.6840148698884758,
+          "uniformScalpScale": 0.9459459459459459,
+          "translation": [
+            5,
+            1
+          ],
+          "scalp": {
+            "topRaster": 51,
+            "widthRaster": 70,
+            "centerXRaster": 96.0
+          },
+          "groundTranslationRaster": [
+            0,
+            9
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            44,
+            46,
+            148,
+            224
+          ],
+          "pixelSha256": "4ca73c90baa127a9a373ac798e995796e875b72662b5a6e742dc8bed79acded8"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "frames": [
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 0,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            328,
+            299
+          ],
+          "componentBounds": [
+            74,
+            6,
+            234,
+            298
+          ],
+          "extractionTrim": [
+            70,
+            2,
+            238,
+            299
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            165,
+            296
+          ],
+          "initialScale": 0.6301369863013698,
+          "uniformScalpScale": 0.9166666666666666,
+          "translation": [
+            4,
+            4
+          ],
+          "scalp": {
+            "topRaster": 55,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            12
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            43,
+            50,
+            140,
+            224
+          ],
+          "pixelSha256": "9dbd50b6d9d39f0b358f16d24bb22840e75421a0837650207e5a387c38b4767c"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right-pocket-v2.png",
+          "sourceSha256": "77d85ab61d87a3999e842cfc699fbf518a62e903b46f2ae74d096dc2755e3a57",
+          "sourceCell": 0,
+          "sourceGrid": [
+            1,
+            1
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            1313,
+            1198
+          ],
+          "componentBounds": [
+            294,
+            25,
+            942,
+            1178
+          ],
+          "extractionTrim": [
+            290,
+            21,
+            946,
+            1182
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            653,
+            1157
+          ],
+          "initialScale": 0.15944540727902945,
+          "uniformScalpScale": 0.8953488372093024,
+          "translation": [
+            5,
+            5
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            54,
+            139,
+            224
+          ],
+          "pixelSha256": "a3a12c51bcffb8735e9bb37aba38ed461af1b092c76c42bd56360e5cb224784d"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 2,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            656,
+            0,
+            984,
+            299
+          ],
+          "componentBounds": [
+            80,
+            6,
+            285,
+            297
+          ],
+          "extractionTrim": [
+            76,
+            2,
+            289,
+            299
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            210,
+            296
+          ],
+          "initialScale": 0.6301369863013698,
+          "uniformScalpScale": 0.927710843373494,
+          "translation": [
+            15,
+            3
+          ],
+          "scalp": {
+            "topRaster": 54,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            11
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            41,
+            51,
+            167,
+            224
+          ],
+          "pixelSha256": "51f8e5d31c4f5a09b3158d78a484df7c77bee71a085c66c8967e1e86b8f72b93"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 3,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            984,
+            0,
+            1312,
+            299
+          ],
+          "componentBounds": [
+            84,
+            6,
+            290,
+            298
+          ],
+          "extractionTrim": [
+            80,
+            2,
+            294,
+            299
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            210,
+            296
+          ],
+          "initialScale": 0.6301369863013698,
+          "uniformScalpScale": 0.9166666666666666,
+          "translation": [
+            16,
+            4
+          ],
+          "scalp": {
+            "topRaster": 55,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            12
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            50,
+            166,
+            224
+          ],
+          "pixelSha256": "aec46357e578f68b58aa397ed81b370c71356edd49cfd4bb3f004aa4842f8540"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 4,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            299,
+            328,
+            599
+          ],
+          "componentBounds": [
+            75,
+            9,
+            293,
+            299
+          ],
+          "extractionTrim": [
+            71,
+            5,
+            297,
+            300
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            222,
+            295
+          ],
+          "initialScale": 0.6301369863013698,
+          "uniformScalpScale": 0.9058823529411765,
+          "translation": [
+            19,
+            4
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            41,
+            54,
+            171,
+            224
+          ],
+          "pixelSha256": "edab39de2225877472a84fd77a35f10dacce4d145483818b46d177b1551a5a49"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 6,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            656,
+            299,
+            984,
+            599
+          ],
+          "componentBounds": [
+            79,
+            8,
+            293,
+            300
+          ],
+          "extractionTrim": [
+            75,
+            4,
+            297,
+            300
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            219,
+            296
+          ],
+          "initialScale": 0.6279863481228669,
+          "uniformScalpScale": 0.9095058823529412,
+          "translation": [
+            19,
+            4
+          ],
+          "scalp": {
+            "topRaster": 57,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            14
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            52,
+            170,
+            224
+          ],
+          "pixelSha256": "5a321a642c547644b9fd2d8bcbf93bbbdb22893beb64d8228eabd486d30bd6be"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 6,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            656,
+            299,
+            984,
+            599
+          ],
+          "componentBounds": [
+            79,
+            8,
+            293,
+            300
+          ],
+          "extractionTrim": [
+            75,
+            4,
+            297,
+            300
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            219,
+            296
+          ],
+          "initialScale": 0.6279863481228669,
+          "uniformScalpScale": 0.9095058823529412,
+          "translation": [
+            19,
+            4
+          ],
+          "scalp": {
+            "topRaster": 57,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            14
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            52,
+            170,
+            224
+          ],
+          "pixelSha256": "5a321a642c547644b9fd2d8bcbf93bbbdb22893beb64d8228eabd486d30bd6be"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 7,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            984,
+            299,
+            1312,
+            599
+          ],
+          "componentBounds": [
+            85,
+            8,
+            296,
+            300
+          ],
+          "extractionTrim": [
+            81,
+            4,
+            300,
+            300
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            215,
+            296
+          ],
+          "initialScale": 0.6279863481228669,
+          "uniformScalpScale": 0.903164705882353,
+          "translation": [
+            20,
+            4
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            44,
+            54,
+            167,
+            224
+          ],
+          "pixelSha256": "9bb5f531d73513f6f906be8478af57e49e2063ca35974a626125a89b828a6965"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 8,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            599,
+            328,
+            899
+          ],
+          "componentBounds": [
+            74,
+            8,
+            266,
+            299
+          ],
+          "extractionTrim": [
+            70,
+            4,
+            270,
+            300
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            197,
+            295
+          ],
+          "initialScale": 0.6323024054982818,
+          "uniformScalpScale": 0.8926627906976744,
+          "translation": [
+            14,
+            5
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            43,
+            54,
+            156,
+            224
+          ],
+          "pixelSha256": "e0c263d08ca04783827ae8ceb0e981b8c29aff92f53cd2d3302ebd45b3ac3fdc"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 9,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            328,
+            599,
+            656,
+            899
+          ],
+          "componentBounds": [
+            94,
+            9,
+            300,
+            299
+          ],
+          "extractionTrim": [
+            90,
+            5,
+            304,
+            300
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            210,
+            295
+          ],
+          "initialScale": 0.6323024054982818,
+          "uniformScalpScale": 0.8953488372093024,
+          "translation": [
+            18,
+            5
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            43,
+            54,
+            165,
+            224
+          ],
+          "pixelSha256": "b10a15eaec2a95d878b8c5cad2b42dbe6e4058d8a430a45bb7281c64202492eb"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right-inspect-v2.png",
+          "sourceSha256": "9d4ff7164ebea7aaab53100ba82398bafb18fead8f7a0f76acd459b2b161c57f",
+          "sourceCell": 0,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            724,
+            724
+          ],
+          "componentBounds": [
+            211,
+            15,
+            680,
+            683
+          ],
+          "extractionTrim": [
+            207,
+            11,
+            684,
+            687
+          ],
+          "alphaBounds": [
+            3,
+            4,
+            474,
+            673
+          ],
+          "initialScale": 0.2750373692077728,
+          "uniformScalpScale": 0.9605750000000001,
+          "translation": [
+            16,
+            2
+          ],
+          "scalp": {
+            "topRaster": 47,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            4
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            43,
+            42,
+            173,
+            224
+          ],
+          "pixelSha256": "65ab0d06d3f9e8ada9377f8d25f20706d2b4a8ca14793819bd382e9a35a15e07"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right-inspect-v2.png",
+          "sourceSha256": "9d4ff7164ebea7aaab53100ba82398bafb18fead8f7a0f76acd459b2b161c57f",
+          "sourceCell": 1,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            724,
+            0,
+            1448,
+            724
+          ],
+          "componentBounds": [
+            147,
+            21,
+            609,
+            683
+          ],
+          "extractionTrim": [
+            143,
+            17,
+            613,
+            687
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            467,
+            667
+          ],
+          "initialScale": 0.27710843373493976,
+          "uniformScalpScale": 0.9746835443037974,
+          "translation": [
+            16,
+            1
+          ],
+          "scalp": {
+            "topRaster": 45,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            2
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            45,
+            40,
+            174,
+            224
+          ],
+          "pixelSha256": "471570b846e316fb5f7124964165f09029f27d21daef267ba17765c14de4a475"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right-inspect-v2.png",
+          "sourceSha256": "9d4ff7164ebea7aaab53100ba82398bafb18fead8f7a0f76acd459b2b161c57f",
+          "sourceCell": 2,
+          "sourceGrid": [
+            3,
+            1
+          ],
+          "sourceRegion": [
+            1448,
+            0,
+            2172,
+            724
+          ],
+          "componentBounds": [
+            87,
+            17,
+            554,
+            683
+          ],
+          "extractionTrim": [
+            83,
+            13,
+            558,
+            687
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            471,
+            671
+          ],
+          "initialScale": 0.27586206896551724,
+          "uniformScalpScale": 0.9746835443037974,
+          "translation": [
+            16,
+            1
+          ],
+          "scalp": {
+            "topRaster": 45,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            2
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            44,
+            40,
+            174,
+            224
+          ],
+          "pixelSha256": "e9f4afaae31881db0776f2eb608df24a09d6efb10d042af1f4d1b160ee472481"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 13,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            328,
+            899,
+            656,
+            1199
+          ],
+          "componentBounds": [
+            93,
+            5,
+            291,
+            295
+          ],
+          "extractionTrim": [
+            89,
+            1,
+            295,
+            299
+          ],
+          "alphaBounds": [
+            4,
+            2,
+            203,
+            294
+          ],
+          "initialScale": 0.6301369863013698,
+          "uniformScalpScale": 0.9058823529411765,
+          "translation": [
+            14,
+            3
+          ],
+          "scalp": {
+            "topRaster": 60,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            17
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            55,
+            160,
+            224
+          ],
+          "pixelSha256": "afbf505492e3141d4c35d51f60eb42386984efb528a50cf120d8afeca7cf28d8"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right-pocket-v2.png",
+          "sourceSha256": "77d85ab61d87a3999e842cfc699fbf518a62e903b46f2ae74d096dc2755e3a57",
+          "sourceCell": 0,
+          "sourceGrid": [
+            1,
+            1
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            1313,
+            1198
+          ],
+          "componentBounds": [
+            294,
+            25,
+            942,
+            1178
+          ],
+          "extractionTrim": [
+            290,
+            21,
+            946,
+            1182
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            653,
+            1157
+          ],
+          "initialScale": 0.15944540727902945,
+          "uniformScalpScale": 0.8953488372093024,
+          "translation": [
+            5,
+            5
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            54,
+            139,
+            224
+          ],
+          "pixelSha256": "a3a12c51bcffb8735e9bb37aba38ed461af1b092c76c42bd56360e5cb224784d"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/right.png",
+          "sourceSha256": "f230b8a45d768cbf361a419ed92250c77593ccbbec1321d6fad578c9585b3a2c",
+          "sourceCell": 15,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            984,
+            899,
+            1312,
+            1199
+          ],
+          "componentBounds": [
+            85,
+            5,
+            245,
+            295
+          ],
+          "extractionTrim": [
+            81,
+            1,
+            249,
+            299
+          ],
+          "alphaBounds": [
+            3,
+            1,
+            165,
+            295
+          ],
+          "initialScale": 0.6258503401360545,
+          "uniformScalpScale": 0.9058823529411765,
+          "translation": [
+            4,
+            3
+          ],
+          "scalp": {
+            "topRaster": 60,
+            "widthRaster": 77,
+            "centerXRaster": 91.5
+          },
+          "groundTranslationRaster": [
+            0,
+            17
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            55,
+            139,
+            224
+          ],
+          "pixelSha256": "4233cc50ec4713b5433345c2ed3cf83ea425cb0854d0d20517206733d0879bcb"
+        }
+      ]
+    },
+    {
+      "direction": "down",
+      "frames": [
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 0,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            306,
+            320
+          ],
+          "componentBounds": [
+            57,
+            7,
+            233,
+            299
+          ],
+          "extractionTrim": [
+            53,
+            3,
+            237,
+            303
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            181,
+            296
+          ],
+          "initialScale": 0.6301369863013698,
+          "uniformScalpScale": 0.9090909090909091,
+          "translation": [
+            9,
+            3
+          ],
+          "scalp": {
+            "topRaster": 58,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            15
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            43,
+            52,
+            150,
+            224
+          ],
+          "pixelSha256": "51d5a27941ba1e7ea7b190e49b0fb0c537ec176f7274ac9b6fda769e4acfc060"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 1,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            306,
+            0,
+            613,
+            320
+          ],
+          "componentBounds": [
+            33,
+            7,
+            234,
+            299
+          ],
+          "extractionTrim": [
+            29,
+            3,
+            238,
+            303
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            206,
+            298
+          ],
+          "initialScale": 0.6237288135593221,
+          "uniformScalpScale": 0.9210526315789473,
+          "translation": [
+            5,
+            3
+          ],
+          "scalp": {
+            "topRaster": 56,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            13
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            32,
+            51,
+            154,
+            224
+          ],
+          "pixelSha256": "f885c5429c66065bbe1e61c77b52bc12de78b6af8c14e9763f336193aeb37f76"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 2,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            613,
+            0,
+            919,
+            320
+          ],
+          "componentBounds": [
+            34,
+            6,
+            230,
+            299
+          ],
+          "extractionTrim": [
+            30,
+            2,
+            234,
+            303
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            201,
+            297
+          ],
+          "initialScale": 0.6258503401360545,
+          "uniformScalpScale": 0.9210526315789473,
+          "translation": [
+            2,
+            3
+          ],
+          "scalp": {
+            "topRaster": 55,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            12
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            31,
+            50,
+            149,
+            224
+          ],
+          "pixelSha256": "4fe994f6c2a2cf12e148176925cc0985cdb021725674d1c754875a62eb02e560"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 3,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            919,
+            0,
+            1226,
+            320
+          ],
+          "componentBounds": [
+            47,
+            6,
+            242,
+            299
+          ],
+          "extractionTrim": [
+            43,
+            2,
+            246,
+            303
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            200,
+            297
+          ],
+          "initialScale": 0.6258503401360545,
+          "uniformScalpScale": 0.9210526315789473,
+          "translation": [
+            2,
+            3
+          ],
+          "scalp": {
+            "topRaster": 55,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            12
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            31,
+            50,
+            149,
+            224
+          ],
+          "pixelSha256": "8980e337a34dafd0e05584d652f27bde03a71f62abeb9e816b87754a28c3b897"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 4,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            320,
+            306,
+            641
+          ],
+          "componentBounds": [
+            37,
+            4,
+            230,
+            299
+          ],
+          "extractionTrim": [
+            33,
+            0,
+            234,
+            303
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            198,
+            300
+          ],
+          "initialScale": 0.6195286195286195,
+          "uniformScalpScale": 0.9210526315789473,
+          "translation": [
+            2,
+            3
+          ],
+          "scalp": {
+            "topRaster": 55,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            12
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            32,
+            50,
+            148,
+            224
+          ],
+          "pixelSha256": "8ebd31c80d113d484a9db2f3b171dec520f708abf1ccbd9b46ffe61c3e655917"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 5,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            306,
+            320,
+            613,
+            641
+          ],
+          "componentBounds": [
+            33,
+            5,
+            235,
+            299
+          ],
+          "extractionTrim": [
+            29,
+            1,
+            239,
+            303
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            207,
+            299
+          ],
+          "initialScale": 0.6216216216216216,
+          "uniformScalpScale": 0.9296,
+          "translation": [
+            5,
+            2
+          ],
+          "scalp": {
+            "topRaster": 54,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            11
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            32,
+            48,
+            155,
+            224
+          ],
+          "pixelSha256": "280de01f69e06a395e318d959c25446de4139e2816fbaccf3c5ba27cba56ddc4"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down-swirl-v2.png",
+          "sourceSha256": "eb110c7b13b72de13b032c39c536bf8c288c239c25720be533dca315876addc9",
+          "sourceCell": 0,
+          "sourceGrid": [
+            4,
+            1
+          ],
+          "sourceRegion": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "componentBounds": [
+            6,
+            9,
+            457,
+            650
+          ],
+          "extractionTrim": [
+            2,
+            5,
+            461,
+            654
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            455,
+            645
+          ],
+          "initialScale": 0.2866043613707165,
+          "uniformScalpScale": 0.9081818181818182,
+          "translation": [
+            13,
+            3
+          ],
+          "scalp": {
+            "topRaster": 60,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            17
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            39,
+            54,
+            159,
+            224
+          ],
+          "pixelSha256": "90bbd9c718d7304e9e57683f6f43988343ab79a3f064b5d34a972efdbe3e013e"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down-swirl-v2.png",
+          "sourceSha256": "eb110c7b13b72de13b032c39c536bf8c288c239c25720be533dca315876addc9",
+          "sourceCell": 1,
+          "sourceGrid": [
+            4,
+            1
+          ],
+          "sourceRegion": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "componentBounds": [
+            32,
+            9,
+            513,
+            650
+          ],
+          "extractionTrim": [
+            28,
+            5,
+            517,
+            654
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            486,
+            645
+          ],
+          "initialScale": 0.2866043613707165,
+          "uniformScalpScale": 0.9090909090909091,
+          "translation": [
+            16,
+            3
+          ],
+          "scalp": {
+            "topRaster": 58,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            15
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            38,
+            52,
+            169,
+            224
+          ],
+          "pixelSha256": "7b117ae205d641900988e1024fa032c1b2682aee70810af487e912856c310c9a"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down-swirl-v2.png",
+          "sourceSha256": "eb110c7b13b72de13b032c39c536bf8c288c239c25720be533dca315876addc9",
+          "sourceCell": 2,
+          "sourceGrid": [
+            4,
+            1
+          ],
+          "sourceRegion": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "componentBounds": [
+            51,
+            9,
+            526,
+            650
+          ],
+          "extractionTrim": [
+            47,
+            5,
+            530,
+            654
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            479,
+            645
+          ],
+          "initialScale": 0.2866043613707165,
+          "uniformScalpScale": 0.8992307692307693,
+          "translation": [
+            16,
+            4
+          ],
+          "scalp": {
+            "topRaster": 59,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            16
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            39,
+            54,
+            166,
+            224
+          ],
+          "pixelSha256": "25ebe9c9de67b3e52075e673e70c4eb3dc968ea94e524913ccc71ac529fd9bf2"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down-swirl-v2.png",
+          "sourceSha256": "eb110c7b13b72de13b032c39c536bf8c288c239c25720be533dca315876addc9",
+          "sourceCell": 3,
+          "sourceGrid": [
+            4,
+            1
+          ],
+          "sourceRegion": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "componentBounds": [
+            85,
+            8,
+            525,
+            650
+          ],
+          "extractionTrim": [
+            81,
+            4,
+            529,
+            654
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            445,
+            646
+          ],
+          "initialScale": 0.28615863141524106,
+          "uniformScalpScale": 0.9090909090909091,
+          "translation": [
+            11,
+            3
+          ],
+          "scalp": {
+            "topRaster": 58,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            15
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            39,
+            52,
+            158,
+            224
+          ],
+          "pixelSha256": "d465790afb41eb68276bf5a59c73704366ce2d0453c3b733d8f16bfaa98093cb"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 10,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            613,
+            641,
+            919,
+            962
+          ],
+          "componentBounds": [
+            48,
+            5,
+            277,
+            299
+          ],
+          "extractionTrim": [
+            44,
+            1,
+            281,
+            303
+          ],
+          "alphaBounds": [
+            4,
+            4,
+            233,
+            299
+          ],
+          "initialScale": 0.6237288135593221,
+          "uniformScalpScale": 0.9722222222222222,
+          "translation": [
+            20,
+            1
+          ],
+          "scalp": {
+            "topRaster": 46,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            3
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            41,
+            42,
+            185,
+            224
+          ],
+          "pixelSha256": "5eb385120de64a5b64afff1a98d64601e324209fda0c0b84191ec2d0659fda75"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 11,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            919,
+            641,
+            1226,
+            962
+          ],
+          "componentBounds": [
+            57,
+            7,
+            283,
+            299
+          ],
+          "extractionTrim": [
+            53,
+            3,
+            287,
+            303
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            230,
+            297
+          ],
+          "initialScale": 0.6258503401360545,
+          "uniformScalpScale": 0.9333333333333333,
+          "translation": [
+            21,
+            2
+          ],
+          "scalp": {
+            "topRaster": 54,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            11
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            42,
+            48,
+            179,
+            224
+          ],
+          "pixelSha256": "669d4e52e06e10f443414a85d7e170fb4b0d53e6287fce67e2e8d85b3e665665"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 12,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            0,
+            962,
+            306,
+            1283
+          ],
+          "componentBounds": [
+            51,
+            3,
+            282,
+            300
+          ],
+          "extractionTrim": [
+            47,
+            0,
+            286,
+            304
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            236,
+            300
+          ],
+          "initialScale": 0.6195286195286195,
+          "uniformScalpScale": 0.9192105263157895,
+          "translation": [
+            22,
+            3
+          ],
+          "scalp": {
+            "topRaster": 56,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            13
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            43,
+            50,
+            177,
+            224
+          ],
+          "pixelSha256": "a2b29f35ab16c5a5c5a9f706ab59a21387e2a4f24de759466279da3e8f58a1d9"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 13,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            306,
+            962,
+            613,
+            1283
+          ],
+          "componentBounds": [
+            42,
+            4,
+            232,
+            300
+          ],
+          "extractionTrim": [
+            38,
+            0,
+            236,
+            304
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            194,
+            300
+          ],
+          "initialScale": 0.6195286195286195,
+          "uniformScalpScale": 0.9333333333333333,
+          "translation": [
+            4,
+            2
+          ],
+          "scalp": {
+            "topRaster": 54,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            11
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            36,
+            48,
+            151,
+            224
+          ],
+          "pixelSha256": "f9f0cbc7ed7733fc12b41a52493cd84cacb714330bc54c51ed1d3e1025a75fba"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 14,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            613,
+            962,
+            919,
+            1283
+          ],
+          "componentBounds": [
+            39,
+            3,
+            238,
+            300
+          ],
+          "extractionTrim": [
+            35,
+            0,
+            242,
+            304
+          ],
+          "alphaBounds": [
+            3,
+            3,
+            204,
+            300
+          ],
+          "initialScale": 0.6195286195286195,
+          "uniformScalpScale": 0.9145454545454546,
+          "translation": [
+            6,
+            3
+          ],
+          "scalp": {
+            "topRaster": 57,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            14
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            34,
+            51,
+            153,
+            224
+          ],
+          "pixelSha256": "864635595eb24ece718ff121ec931f07efa3bf9cd5956a45d9c3a2b482181702"
+        },
+        {
+          "source": "assets/source/players/walter-purity-idle-v1/down.png",
+          "sourceSha256": "d77ac2254d5cd7c1f549ccbce3a5a32a15f7809e77e7c969c3fc337b0442fbc2",
+          "sourceCell": 15,
+          "sourceGrid": [
+            4,
+            4
+          ],
+          "sourceRegion": [
+            919,
+            962,
+            1226,
+            1283
+          ],
+          "componentBounds": [
+            60,
+            3,
+            254,
+            300
+          ],
+          "extractionTrim": [
+            56,
+            0,
+            258,
+            304
+          ],
+          "alphaBounds": [
+            4,
+            3,
+            200,
+            300
+          ],
+          "initialScale": 0.6195286195286195,
+          "uniformScalpScale": 0.9192105263157895,
+          "translation": [
+            10,
+            3
+          ],
+          "scalp": {
+            "topRaster": 56,
+            "widthRaster": 70,
+            "centerXRaster": 97.0
+          },
+          "groundTranslationRaster": [
+            0,
+            13
+          ],
+          "soleBottomRaster": 224,
+          "rasterBounds": [
+            40,
+            50,
+            154,
+            224
+          ],
+          "pixelSha256": "c7a95ed154afb18effd6594a440141f6d3fcc39913dc377f2628196f20bd9418"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "frames": [
+        {
+          "sourceCell": 0,
+          "mirroredFrom": "right",
+          "pixelSha256": "5ae3514c61a2eb2be32383a0851f9281be9ad4ccb0edb21d6845144e5a985ead"
+        },
+        {
+          "sourceCell": 1,
+          "mirroredFrom": "right",
+          "pixelSha256": "e062d35c2e34c97ef5454c33ca588c2265a693a48be4a7c056a5c8273fd005fd"
+        },
+        {
+          "sourceCell": 2,
+          "mirroredFrom": "right",
+          "pixelSha256": "d5d21f20c2c8ad966c07725bfffbb08b4e1cfb071ee1375e0c132846545ce607"
+        },
+        {
+          "sourceCell": 3,
+          "mirroredFrom": "right",
+          "pixelSha256": "56a3835c3388dfca637b0da1b9ebe9f6a85e92c81dcd567870dbf09a7a0b9b4b"
+        },
+        {
+          "sourceCell": 4,
+          "mirroredFrom": "right",
+          "pixelSha256": "cea7c78b5ecbe0c14a82c12a6e3172079bafca800c1037914297683349079f17"
+        },
+        {
+          "sourceCell": 5,
+          "mirroredFrom": "right",
+          "pixelSha256": "311b615d0f2d17d3589f135f315f8d616414e764c0a568865463db51d5d70294"
+        },
+        {
+          "sourceCell": 6,
+          "mirroredFrom": "right",
+          "pixelSha256": "311b615d0f2d17d3589f135f315f8d616414e764c0a568865463db51d5d70294"
+        },
+        {
+          "sourceCell": 7,
+          "mirroredFrom": "right",
+          "pixelSha256": "b9b3cf43595361420e3e0d94899d613b9b9704a4d500416dcffdf19c32dafa2e"
+        },
+        {
+          "sourceCell": 8,
+          "mirroredFrom": "right",
+          "pixelSha256": "3864d44b21a94137566455823fe3c60419e80dc12eda2ee23a8583c3d768fb8f"
+        },
+        {
+          "sourceCell": 9,
+          "mirroredFrom": "right",
+          "pixelSha256": "125a113dda7a773450f2383031984354d28c4c9e27ce23406a67936ab2df23da"
+        },
+        {
+          "sourceCell": 10,
+          "mirroredFrom": "right",
+          "pixelSha256": "7e9c1b4c410b6605de54bf15c1d6dbcbc6eba3d6ee08c7317d589fea1741e6e4"
+        },
+        {
+          "sourceCell": 11,
+          "mirroredFrom": "right",
+          "pixelSha256": "7ea70b3ee900a5aa181c39af4b3b61cdc860a8eb8c6fd7b5363368168cb54f47"
+        },
+        {
+          "sourceCell": 12,
+          "mirroredFrom": "right",
+          "pixelSha256": "f89371b5fdeb90008475a7c7848d4f99594271abc88f4e66cfdb378d9e234542"
+        },
+        {
+          "sourceCell": 13,
+          "mirroredFrom": "right",
+          "pixelSha256": "ab04f7c554049a001a89eeb06db6be4ab585bea318ad8ba869a05cea867aa353"
+        },
+        {
+          "sourceCell": 14,
+          "mirroredFrom": "right",
+          "pixelSha256": "e062d35c2e34c97ef5454c33ca588c2265a693a48be4a7c056a5c8273fd005fd"
+        },
+        {
+          "sourceCell": 15,
+          "mirroredFrom": "right",
+          "pixelSha256": "b206e927ab35b1d81574bcea2e9105b4a2e141ca1c1891c64455d75d0bcbe13f"
+        }
+      ]
+    }
+  ],
+  "preserved": {
+    "idle.png": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "walk.png": "f08988a8a84a457c65f3a01b60991e144c811b39b02db27c57362c8f5b65da80"
+  },
+  "outputs": {
+    "public/assets/review/walter-purity-idle-v1/up.webp": "6ef44bd3ab903978b97e9e920660138ba90278d4c69726ff164ef8f598a5fa78",
+    "public/assets/review/walter-purity-idle-v1/right.webp": "e6a27fb4bbc135e53d29eabfc66d5a8c026b0c0f4f436f8e706d1ca83726d85a",
+    "public/assets/review/walter-purity-idle-v1/down.webp": "ecd49335ec2512db24e67e8693a488e57d42708723395499f053e30811f496d8",
+    "public/assets/review/walter-purity-idle-v1/left.webp": "ab5ead589c3a84259a4f750584a5376eadae7316920d64527cbb3e06d9bf5241",
+    "public/assets/players/walter_white/idle-purity.png": "cf3e56b58a2c55c9ce95421bf14f49503534685439c6a746c57abb63bad9cd2e",
+    "public/assets/review/walter-purity-idle-v1/idle-purity.png": "cf3e56b58a2c55c9ce95421bf14f49503534685439c6a746c57abb63bad9cd2e",
+    "public/assets/review/walter-purity-idle-v1/contact.png": "2879ddc3cf86816cafd59589537c8531ef49af21a82059bf35dc96b2a946b587",
+    "public/assets/review/walter-purity-idle-v1/preview.webp": "4f0b503a6d69698dabf0fa3f4eaf57a0e6374f3fadfc2476a98c522ff28080d2",
+    "public/assets/players/walter_white/sprite.json": "e009b1a7dc2b60cb35bb8b92effc4ee72c821b5a9e54b8ac429cf13b536d19fc",
+    "public/assets/review/walter-purity-idle-v1/sprite.json": "e009b1a7dc2b60cb35bb8b92effc4ee72c821b5a9e54b8ac429cf13b536d19fc"
+  },
+  "limits": "Scale/crop/encoding checks do not prove anatomy, identical scalp pixels or native browser motion/performance acceptance."
+}

@@ -1,0 +1,38 @@
+{
+  "up": {
+    "file": "../mike-up.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "right": {
+    "file": "../mike-right.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "down": {
+    "file": "../mike-down.png",
+    "cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "left": {
+    "mirrorOf": "right"
+  }
+}

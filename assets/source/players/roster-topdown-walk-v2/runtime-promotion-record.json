@@ -1,0 +1,486 @@
+{
+  "recordedDate": "2026-10-31",
+  "requestedBy": "Bader",
+  "method": "Install rebuilt walk PNGs unchanged; preserve Walter breathing idle; pack generated static neutral standing views for Jesse/Mike/Hank at matching head scale and planted soles.",
+  "characters": [
+    {
+      "character": "walter_white",
+      "walkSource": "public/assets/review/roster-topdown-walk-v2/walter_white/walk.png",
+      "walkSourceSha256": "f08988a8a84a457c65f3a01b60991e144c811b39b02db27c57362c8f5b65da80",
+      "idle": "Previously selected breathing/blinking PNG and idleMotion retained byte-for-byte.",
+      "previous": {
+        "idle.png": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+        "sprite.json": "c630ba45f254ddb6c33120026d41f5e23d853b16109e6b6c38a594c69b8ce6cd"
+      }
+    },
+    {
+      "character": "jesse",
+      "walkSource": "public/assets/review/roster-topdown-walk-v2/jesse/walk.png",
+      "walkSourceSha256": "7605c3f907627bd9b2e9c23283196ce4cdf652ec630852df75646c4a51eaab28",
+      "idle": {
+        "source": "assets/source/players/roster-topdown-walk-v2/jesse-neutral.png",
+        "sourceSha256": "bf910cb822cb97472d4bc6da731e3cfafd90d9577fb524f6f187234b29e56fbf",
+        "frames": [
+          {
+            "direction": "up",
+            "sourceRegion": [
+              0,
+              0,
+              543,
+              724
+            ],
+            "sourceBounds": [
+              147,
+              107,
+              426,
+              669
+            ],
+            "initialScale": 0.3274021352313167,
+            "headScaleFactor": 1.0135135135135136,
+            "soleTranslationRaster": [
+              -1,
+              -4
+            ],
+            "crown": {
+              "topRaster": 36,
+              "upperCrownWidthRaster": 75,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              47,
+              33,
+              145,
+              224
+            ],
+            "pixelSha256": "0f8def6fb9ced52e80b95ff4411b02333287869b894439786f5c3e4c4e61c616"
+          },
+          {
+            "direction": "right",
+            "sourceRegion": [
+              543,
+              0,
+              1086,
+              724
+            ],
+            "sourceBounds": [
+              146,
+              108,
+              436,
+              682
+            ],
+            "initialScale": 0.3205574912891986,
+            "headScaleFactor": 0.9540229885057471,
+            "soleTranslationRaster": [
+              -1,
+              7
+            ],
+            "crown": {
+              "topRaster": 47,
+              "upperCrownWidthRaster": 83,
+              "centerXRaster": 94.5
+            },
+            "rasterBounds": [
+              49,
+              44,
+              143,
+              224
+            ],
+            "pixelSha256": "dae3a2598462f94b8c00fd5076469a5bd05ed8d69455ab54c698b91956490437"
+          },
+          {
+            "direction": "down",
+            "sourceRegion": [
+              0,
+              724,
+              543,
+              1448
+            ],
+            "sourceBounds": [
+              150,
+              96,
+              423,
+              636
+            ],
+            "initialScale": 0.34074074074074073,
+            "headScaleFactor": 1.0,
+            "soleTranslationRaster": [
+              -2,
+              1
+            ],
+            "crown": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 79,
+              "centerXRaster": 94.5
+            },
+            "rasterBounds": [
+              49,
+              40,
+              142,
+              224
+            ],
+            "pixelSha256": "9ef809ff12ca0db58dffac8b57d8e1923646d7195e77b45285b91108ef92ea36"
+          },
+          {
+            "direction": "left",
+            "sourceRegion": [
+              543,
+              724,
+              1086,
+              1448
+            ],
+            "sourceBounds": [
+              153,
+              98,
+              431,
+              663
+            ],
+            "initialScale": 0.3256637168141593,
+            "headScaleFactor": 0.9651162790697675,
+            "soleTranslationRaster": [
+              4,
+              5
+            ],
+            "crown": {
+              "topRaster": 45,
+              "upperCrownWidthRaster": 83,
+              "centerXRaster": 99.5
+            },
+            "rasterBounds": [
+              52,
+              42,
+              144,
+              224
+            ],
+            "pixelSha256": "1f5913eca35a1d1a3efc5154882bdb2d13ed3485aacd03029b99dfe52f263a24"
+          }
+        ]
+      },
+      "previous": {
+        "idle.png": "20ae36b6b3c569f441897134ff23c6a33445287f55a9a6b489f10ad3cbd73b1b",
+        "portrait.png": "c8e407fab112ee293dab287171d70029f06651100376e32974a51f6cbaecd39f",
+        "sprite.json": "658b9c23d1540366aa548c550ced96bac800676c0032b168f7f142944f4da2a5",
+        "walk.png": "a31057ce7b3579b94a10c36f741765f653a50305f409cc9104e91ac0f7843ca4"
+      }
+    },
+    {
+      "character": "mike",
+      "walkSource": "public/assets/review/roster-topdown-walk-v2/mike/walk.png",
+      "walkSourceSha256": "54d269fc1e16d1bd0837db3305802c94828e84c2c0081af0a93ad7fd1469bd50",
+      "idle": {
+        "source": "assets/source/players/roster-topdown-walk-v2/mike-neutral.png",
+        "sourceSha256": "ce94df1c75d4087ea7097d4c021081ae355fc973d241e7ccf758421a29b6d28f",
+        "frames": [
+          {
+            "direction": "up",
+            "sourceRegion": [
+              0,
+              0,
+              543,
+              724
+            ],
+            "sourceBounds": [
+              162,
+              129,
+              410,
+              650
+            ],
+            "initialScale": 0.3531669865642994,
+            "headScaleFactor": 0.9864864864864865,
+            "soleTranslationRaster": [
+              0,
+              0
+            ],
+            "crown": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 96.5
+            },
+            "rasterBounds": [
+              51,
+              37,
+              142,
+              224
+            ],
+            "pixelSha256": "26a934e5ee869f9cca418d74ca537c668bd2acdbec000df5f1df55e649238c44"
+          },
+          {
+            "direction": "right",
+            "sourceRegion": [
+              543,
+              0,
+              1086,
+              724
+            ],
+            "sourceBounds": [
+              152,
+              127,
+              424,
+              655
+            ],
+            "initialScale": 0.3484848484848485,
+            "headScaleFactor": 0.9392941176470588,
+            "soleTranslationRaster": [
+              -4,
+              11
+            ],
+            "crown": {
+              "topRaster": 51,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 92.0
+            },
+            "rasterBounds": [
+              49,
+              48,
+              140,
+              224
+            ],
+            "pixelSha256": "1bad3bff3d71a6ed26407a2b4863a758bf8e4536091d1315658d0c253b3489cd"
+          },
+          {
+            "direction": "down",
+            "sourceRegion": [
+              0,
+              724,
+              543,
+              1448
+            ],
+            "sourceBounds": [
+              160,
+              71,
+              415,
+              592
+            ],
+            "initialScale": 0.3531669865642994,
+            "headScaleFactor": 1.0273972602739727,
+            "soleTranslationRaster": [
+              -1,
+              -7
+            ],
+            "crown": {
+              "topRaster": 33,
+              "upperCrownWidthRaster": 75,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              47,
+              30,
+              144,
+              224
+            ],
+            "pixelSha256": "bdaf6fecb2f53d914264a8a84b49b196e1f9832848e434760c6b9423dc17ec30"
+          },
+          {
+            "direction": "left",
+            "sourceRegion": [
+              543,
+              724,
+              1086,
+              1448
+            ],
+            "sourceBounds": [
+              138,
+              74,
+              411,
+              603
+            ],
+            "initialScale": 0.34782608695652173,
+            "headScaleFactor": 0.9392941176470588,
+            "soleTranslationRaster": [
+              5,
+              12
+            ],
+            "crown": {
+              "topRaster": 52,
+              "upperCrownWidthRaster": 80,
+              "centerXRaster": 101.0
+            },
+            "rasterBounds": [
+              53,
+              49,
+              143,
+              224
+            ],
+            "pixelSha256": "7aa4cb8c5065f1adb0a7584e615e683b158f23f621c3a93f742361e6fc0746d1"
+          }
+        ]
+      },
+      "previous": {
+        "idle.png": "2e1684ff1141322774a96ba80f21837f357c06063fb7468ceb36f7ce52c4fc53",
+        "portrait.png": "3613ea336f8b59ac481de62652e79991215a7ec4d69408e1a43315b931d23805",
+        "sprite.json": "658b9c23d1540366aa548c550ced96bac800676c0032b168f7f142944f4da2a5",
+        "walk.png": "6cd801fcf32844426303ceb44aae87e91a19f7054d899c6cd60fb2ad99cb4277"
+      }
+    },
+    {
+      "character": "hank",
+      "walkSource": "public/assets/review/roster-topdown-walk-v2/hank/walk.png",
+      "walkSourceSha256": "bf4e06b1d698aa46b93003981cc3f76ff77d2e49e4b7ac2de20dbce7d556fa0a",
+      "idle": {
+        "source": "assets/source/players/roster-topdown-walk-v2/hank-neutral.png",
+        "sourceSha256": "4e61f13ae2b30c18fe1f2a753f9e3c248e8de5e18fcb7a45a02ab47daefb1686",
+        "frames": [
+          {
+            "direction": "up",
+            "sourceRegion": [
+              0,
+              0,
+              543,
+              724
+            ],
+            "sourceBounds": [
+              141,
+              145,
+              430,
+              689
+            ],
+            "initialScale": 0.3382352941176471,
+            "headScaleFactor": 1.0684931506849316,
+            "soleTranslationRaster": [
+              0,
+              -15
+            ],
+            "crown": {
+              "topRaster": 25,
+              "upperCrownWidthRaster": 78,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              22,
+              150,
+              224
+            ],
+            "pixelSha256": "b49587ee4940f94c5d0823f4050d3b2acfdd50931a6bf3ce83aec01048d0bb69"
+          },
+          {
+            "direction": "right",
+            "sourceRegion": [
+              543,
+              0,
+              1086,
+              724
+            ],
+            "sourceBounds": [
+              138,
+              150,
+              427,
+              705
+            ],
+            "initialScale": 0.33153153153153153,
+            "headScaleFactor": 0.8926091954022989,
+            "soleTranslationRaster": [
+              -2,
+              17
+            ],
+            "crown": {
+              "topRaster": 57,
+              "upperCrownWidthRaster": 79,
+              "centerXRaster": 93.5
+            },
+            "rasterBounds": [
+              50,
+              54,
+              141,
+              224
+            ],
+            "pixelSha256": "9744ce1bec5d12f4659bff07da283c07f839d9f9e7d4c9d15f7d27000a9d10e1"
+          },
+          {
+            "direction": "down",
+            "sourceRegion": [
+              0,
+              724,
+              543,
+              1448
+            ],
+            "sourceBounds": [
+              137,
+              109,
+              442,
+              645
+            ],
+            "initialScale": 0.34328358208955223,
+            "headScaleFactor": 0.948051948051948,
+            "soleTranslationRaster": [
+              -1,
+              7
+            ],
+            "crown": {
+              "topRaster": 47,
+              "upperCrownWidthRaster": 73,
+              "centerXRaster": 95.5
+            },
+            "rasterBounds": [
+              43,
+              46,
+              148,
+              224
+            ],
+            "pixelSha256": "d660fb6a24ec088d1f98870fd967457f1c66ec1f1365b7f60df2e4c351f45bc2"
+          },
+          {
+            "direction": "left",
+            "sourceRegion": [
+              543,
+              724,
+              1086,
+              1448
+            ],
+            "sourceBounds": [
+              133,
+              113,
+              424,
+              661
+            ],
+            "initialScale": 0.3357664233576642,
+            "headScaleFactor": 0.8926091954022989,
+            "soleTranslationRaster": [
+              2,
+              17
+            ],
+            "crown": {
+              "topRaster": 57,
+              "upperCrownWidthRaster": 79,
+              "centerXRaster": 97.5
+            },
+            "rasterBounds": [
+              49,
+              54,
+              142,
+              224
+            ],
+            "pixelSha256": "ae7006300a45dedeecebb84b01d680a889ce4a22b99a094acaa175b25bfa68eb"
+          }
+        ]
+      },
+      "previous": {
+        "idle.png": "6ffcf1284228e60ab02b89fa21f5b0dee225874c2876b85a007df654b23cb51d",
+        "portrait.png": "29af69af0c2fdbe63e22d5abeeb23a5bccc74f61bc8af1750a102035f1fda3a5",
+        "sprite.json": "658b9c23d1540366aa548c550ced96bac800676c0032b168f7f142944f4da2a5",
+        "walk.png": "54471183b0d9f41da398c9ff29ef87af5c73580af74a9dc6184082d31eb4c142"
+      }
+    }
+  ],
+  "outputs": {
+    "public/assets/players/walter_white/idle.png": "954d67d2c57f72035728e2ce38d7f6d23925147033a3c8e3868be390329709db",
+    "public/assets/players/walter_white/walk.png": "f08988a8a84a457c65f3a01b60991e144c811b39b02db27c57362c8f5b65da80",
+    "public/assets/players/walter_white/sprite.json": "b4244adbaf82a8376409d1a32415b6cffe14825eb0218c0ba9bf75e2c3993297",
+    "assets/source/players/roster-topdown-walk-v2/walter_white/runtime-metadata.json": "b4244adbaf82a8376409d1a32415b6cffe14825eb0218c0ba9bf75e2c3993297",
+    "public/assets/players/jesse/idle.png": "7547cbde094812d08bc61fc3a9481fe089a64dbeccb7e2f45ff2a105460ab084",
+    "public/assets/review/roster-topdown-walk-v2/jesse/idle-neutral.png": "7547cbde094812d08bc61fc3a9481fe089a64dbeccb7e2f45ff2a105460ab084",
+    "public/assets/players/jesse/walk.png": "7605c3f907627bd9b2e9c23283196ce4cdf652ec630852df75646c4a51eaab28",
+    "public/assets/players/jesse/sprite.json": "6053c4902b8d544180e279af63fc7b1a3e322bb1f60f0daf5b6e9a92ed86644a",
+    "assets/source/players/roster-topdown-walk-v2/jesse/runtime-metadata.json": "6053c4902b8d544180e279af63fc7b1a3e322bb1f60f0daf5b6e9a92ed86644a",
+    "public/assets/players/mike/idle.png": "71f8fc35045cae273a7126b93d863d7b3f9fd6547da1f87feb98623642d8edf0",
+    "public/assets/review/roster-topdown-walk-v2/mike/idle-neutral.png": "71f8fc35045cae273a7126b93d863d7b3f9fd6547da1f87feb98623642d8edf0",
+    "public/assets/players/mike/walk.png": "54d269fc1e16d1bd0837db3305802c94828e84c2c0081af0a93ad7fd1469bd50",
+    "public/assets/players/mike/sprite.json": "6053c4902b8d544180e279af63fc7b1a3e322bb1f60f0daf5b6e9a92ed86644a",
+    "assets/source/players/roster-topdown-walk-v2/mike/runtime-metadata.json": "6053c4902b8d544180e279af63fc7b1a3e322bb1f60f0daf5b6e9a92ed86644a",
+    "public/assets/players/hank/idle.png": "4ef1ec6aba3f02df11eb1f516801fa47f02cc9165c9aff774af42a1c43ce35f0",
+    "public/assets/review/roster-topdown-walk-v2/hank/idle-neutral.png": "4ef1ec6aba3f02df11eb1f516801fa47f02cc9165c9aff774af42a1c43ce35f0",
+    "public/assets/players/hank/walk.png": "bf4e06b1d698aa46b93003981cc3f76ff77d2e49e4b7ac2de20dbce7d556fa0a",
+    "public/assets/players/hank/sprite.json": "6053c4902b8d544180e279af63fc7b1a3e322bb1f60f0daf5b6e9a92ed86644a",
+    "assets/source/players/roster-topdown-walk-v2/hank/runtime-metadata.json": "6053c4902b8d544180e279af63fc7b1a3e322bb1f60f0daf5b6e9a92ed86644a"
+  },
+  "limits": "Static neutral idles are placeholders for still-unselected character-specific behaviors; native transitions/camera matching and browser/performance qualification remain pending."
+}

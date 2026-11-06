@@ -1,0 +1,11 @@
+{
+  "status": "historical failed photo-reference attempts; no outputs from these two calls; successful selected cartoon edits recorded separately in provenance.json",
+  "tool": "built-in image_gen.imagegen",
+  "files": {
+    "image.png": "a6339a280d36397df61d381d1dce19494017e9a8332a6b5228c6ce5620ecde54",
+    "assets/source/players/walter-idle-animated-v4/down.png": "f36dd23742e19a6b418077a08f6f339033b01ad5f9903e25f1fda68e04121090",
+    "assets/source/players/walter-neckmask-idle-v6/references/user-mask-reference.png": "a6339a280d36397df61d381d1dce19494017e9a8332a6b5228c6ce5620ecde54",
+    "assets/source/players/walter-neckmask-idle-v6/down-prompt.txt": "b24f6461303f4445b13e601d560d7461eb4b486a300279b8e4585b3e97701cc2",
+    "assets/source/players/walter-neckmask-idle-v6/down-retry-prompt.txt": "352455fc557175c420127ff2ca9fc7607f09c187ea3e572c13f9c7fb8a9d6e12"
+  }
+}

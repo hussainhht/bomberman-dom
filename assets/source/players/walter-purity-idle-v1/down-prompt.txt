@@ -1,0 +1,24 @@
+Use case: identity-preserve. Asset: Walter White cosmetic idle fidget, elevated TOP-DOWN smooth chibi game sprites, match supplied neutral character identity/camera.
+IDENTITY: bald warm-toned scalp, rectangular black glasses, brown goatee, bright YELLOW hazmat coverall with folded hood behind neck, BLACK gloves and boots, grey respirator with TWO pink/magenta filters hanging BELOW beard on chest (not worn over face). Keep all these existing details; same small compact chibi body. Visible broad scalp crown, shoulder tops and shoe tops; foreshortened torso/legs. No eye-level camera.
+LAYOUT: EXACTLY FOUR COLUMNS by FOUR ROWS, SIXTEEN full-body chronological poses, row-major order. Same orientation and skull diameter in every cell. Large clean transparent margins and gutters. No cropping of scalp, boots, hands, props or vapor. No grid or labels. Consistent two planted boots at same spot and same head size. Slight inspection tilt/nod okay without changing skull size; no traveling, head squash, scaling or zoom.
+PROPS: ONE SMALL transparent conical Erlenmeyer flask (wide triangular body, flat bottom, NARROW cylindrical neck) containing softly luminous PALE BLUE liquid, and ONE small glass eye dropper with black rubber bulb and clear reagent, held by the OTHER hand. No beaker, test tube, bottle, syringe, extra equipment or pouch floating separately. Same hand holds flask through every pose; other hand operates dropper then puts it away. Neither glassware nor glove changes hands between frames.
+EXACT STORY POSES:
+1 neutral, arms resting, empty hands, props stowed.
+2 one hand draws the small flask from a coverall pocket to waist.
+3 holding hand steadies flask at chest; OTHER hand holds loaded dropper directly above narrow flask mouth.
+4 a single clear droplet descends from dropper tip into mouth; flask hand stays steady, small first wisp.
+5 compact pale-blue/white VAPOR PUFF rises out of the FLASK NECK. Soft billow, no explosion, flame, sparks, comic marks or full-screen fog. Puff sits beside/below face, never hides scalp, glasses or face.
+6 dropper goes back into pocket, vapor dissipates; same holding hand keeps flask.
+7 practiced SWIRL phase A: flask at upper part of small wrist circle, liquid slightly banks.
+8 SWIRL phase B: same flask/hand a little to screen right around circle, wrist rotates smoothly.
+9 SWIRL phase C: same flask/hand a little lower around circle, liquid banks opposite.
+10 SWIRL phase D: same flask/hand a little to screen left around circle. These four poses will repeat three times. Elbow nearly still, gentle wrist circles, no throwing, detached hand or motion trails.
+11 lift flask toward eye level.
+12 hold flask against light, look carefully at liquid meniscus, subtle HEAD TILT without resizing skull.
+13 tiny SATISFIED NOD, restrained mouth change, flask still at eye level, same hand.
+14 lower flask toward waist.
+15 stow flask into same pocket.
+16 return to EXACT neutral resting stance, empty hands.
+ANATOMY: exactly TWO shoulders and TWO arms; black-gloved hands remain attached. Raised arms REPLACE their down position, never keep duplicate dangling hands, sleeves, ghost arms or extra fists. ONE flask and at most ONE dropper per pose; dropper absent after stowing. Left/right body overlap natural. Maintain smooth dark contours, rounded forms, clean cel shading and anti-aliased alpha.
+Transparent background only: no floor, shadow, aura, haze outside brief vapor, scenery, speech bubbles, text, watermark, panels, numbers, diagram arrows or speed lines. Show reaction visually without scientific labels.
+FACING AND HAND CONTINUITY: Faces SCREEN DOWN toward viewer in ALL sixteen poses. Flask is in Walt's LEFT hand (SCREEN RIGHT); dropper in RIGHT hand (SCREEN LEFT). Keep that exact hand assignment in every pose. Both eyes readable when facing down.
