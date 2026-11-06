@@ -1,0 +1,41 @@
+{
+  "assetFormatVersion": 1,
+  "frameWidthPx": 48,
+  "frameHeightPx": 64,
+  "sourcePixelRatio": 4,
+  "anchorPx": {
+    "x": 24,
+    "y": 56
+  },
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "idleMotion": {
+    "breathPeriodMs": 1585.0,
+    "breathTravelPx": 2.8,
+    "upperPivotYPx": 47,
+    "feetStartYPx": 46,
+    "referenceTopYPx": 10,
+    "widthExpansion": 0.025,
+    "leanDeg": 0.35
+  },
+  "sheets": {
+    "idle": {
+      "file": "idle.png",
+      "columns": 6,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        900,
+        600,
+        900,
+        70,
+        100,
+        600
+      ]
+    }
+  }
+}

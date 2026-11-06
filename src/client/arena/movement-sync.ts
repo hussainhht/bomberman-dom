@@ -462,8 +462,12 @@ export class RemotePlayerInterpolator {
       }
     }
 
-    const dx = s1.x - s0.x;
-    const dy = s1.y - s0.y;
+    const timeSpan = s1.matchTimeMs - s0.matchTimeMs;
+    if (timeSpan <= 0) return { moving: false };
+    const t = (presentationTimeMs - s0.matchTimeMs) / timeSpan;
+    const segment = s1.path && s1.path.length >= 2 ? pathSegmentAt(s1.path, t) : null;
+    const dx = segment ? segment.to.x - segment.from.x : s1.x - s0.x;
+    const dy = segment ? segment.to.y - segment.from.y : s1.y - s0.y;
     const distSq = dx * dx + dy * dy;
     if (distSq < 0.0001) {
       return { moving: false };
@@ -507,6 +511,17 @@ function interpolateAlongPath(path: readonly Point[], t: number): Point {
   if (path.length === 1 || t <= 0) return { x: path[0]!.x, y: path[0]!.y };
   if (t >= 1) return { x: path[path.length - 1]!.x, y: path[path.length - 1]!.y };
 
+  const segment = pathSegmentAt(path, t);
+  return segment ? {
+    x: segment.from.x + segment.fraction * (segment.to.x - segment.from.x),
+    y: segment.from.y + segment.fraction * (segment.to.y - segment.from.y),
+  } : { ...path[0]! };
+}
+
+// Position and animation use the same segment at a turn, including routes whose
+// final displacement is zero. Ignore repeated waypoints from stationary steps.
+function pathSegmentAt(path: readonly Point[], t: number): { from: Point; to: Point; fraction: number } | null {
+
   // Calculate segment lengths
   let totalLength = 0;
   const segmentLengths: number[] = [];
@@ -518,7 +533,7 @@ function interpolateAlongPath(path: readonly Point[], t: number): Point {
   }
 
   if (totalLength <= 1e-6) {
-    return { x: path[0]!.x, y: path[0]!.y };
+    return null;
   }
 
   const targetDist = t * totalLength;
@@ -526,17 +541,14 @@ function interpolateAlongPath(path: readonly Point[], t: number): Point {
 
   for (let i = 0; i < segmentLengths.length; i++) {
     const segLen = segmentLengths[i]!;
-    if (accumulated + segLen >= targetDist) {
+    if (segLen > 0 && accumulated + segLen >= targetDist) {
       const segT = (targetDist - accumulated) / segLen;
       const p0 = path[i]!;
       const p1 = path[i + 1]!;
-      return {
-        x: p0.x + segT * (p1.x - p0.x),
-        y: p0.y + segT * (p1.y - p0.y),
-      };
+      return { from: p0, to: p1, fraction: segT };
     }
     accumulated += segLen;
   }
 
-  return { x: path[path.length - 1]!.x, y: path[path.length - 1]!.y };
+  return null;
 }

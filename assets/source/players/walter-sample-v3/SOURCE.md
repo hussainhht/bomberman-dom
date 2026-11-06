@@ -1,5 +1,13 @@
 # Walter v3 source record
 
+> **2026-10-30 style supersession:** This is a historical pixel-art source/review
+> record. New artwork for every asset must follow the
+> [smooth generated chibi style](../../../../docs/art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+> Preserve original prompts, pixels, hashes and dated results below as
+> provenance; their pixel sampling, palette reduction and isometric briefs
+> are not current production instructions. Matching smooth exports and
+> browser/performance review remain separate work.
+
 Prepared 2026-10-15–16. Owner: Bader. Approved frame-count revision: 2026-10-15.
 Candidate only; reference/style and team acceptance remain pending. No other
 character, portrait, outfit or gameplay was generated/implemented.

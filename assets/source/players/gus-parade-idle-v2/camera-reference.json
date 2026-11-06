@@ -1,0 +1,18 @@
+{
+  "requestedBy": "Bader",
+  "recordedDate": "2026-10-31",
+  "reason": "Match up/down camera pitch and physical crown scale to existing left/right idle set.",
+  "cameraTemplate": "camera-match-v3/references/side-camera.png",
+  "directions": {
+    "up": {
+      "topRaster": 40,
+      "upperCrownWidthRaster": 84,
+      "centerXRaster": 96
+    },
+    "down": {
+      "topRaster": 40,
+      "upperCrownWidthRaster": 84,
+      "centerXRaster": 96
+    }
+  }
+}

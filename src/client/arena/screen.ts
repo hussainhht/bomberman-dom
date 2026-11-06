@@ -1,3 +1,9 @@
+import { createDesertTerrain } from './desert-terrain.js';
+import { piecesPreview } from './map-pieces.js';
+import { hitboxShortcut, hitboxStyle } from "./hitboxes.js";
+import { gusIdleClass } from "./gus-parade-idle.js";
+import { walterIdleClass } from "./walter-purity-idle.js";
+import { jesseIdleClass } from "./jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span } from "Rel3c";
 import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "./geometry.js";
 import { createMatchClock, createMatchTools } from "./match-tools.js";
@@ -6,6 +12,7 @@ import { PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
 import type { FixturePlayer } from "./fixture.js";
 import { fixtureSchema, type FixtureContext } from "./state.js";
 import { artAppearance, artBackground, artBackgroundSize } from "./art-review.js";
+import { idleSpriteTransform, isWalterIdle } from "./player-animation.js";
 import type { InputFixture } from "./input-fixture.js";
 import { replayStore } from "../replay/store.js";
 import { ReplayPlayer } from "../replay/player.js";
@@ -22,6 +29,10 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
   typographySample?: boolean;
 }) {
   const { bind, derive, keyed } = context;
+  const piecesMap = piecesPreview();
+  const terrain = createDesertTerrain(context, state => ({
+    settingId:'super_meth_lab', columns:13, rows:11, entities:state.scene.entities,
+  }));
   const fit = context.computed(state => {
     const { width, height } = state.layout;
     const small = width < 1024 || height < 576;
@@ -140,6 +151,11 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
     button({ class: "match-toggle", type: "button", onClick: () => context.actions.toggleMatchSamples(),
       "aria-pressed": derive(state => String(state.matchSample.enabled)) },
       derive(state => state.matchSample.enabled ? "Hide match samples" : "Show match samples")),
+    piecesMap ? div({ class: "map-pieces-tools" },
+      button({ type: "button", onClick: () => context.actions.randomPiecesLayout(piecesMap) }, "Random layout"),
+      element("a", { href: `/?fixture=arena&mapArt=${piecesMap}${new URLSearchParams(window.location.search).get("grid") === "1" ? "" : "&grid=1"}` },
+        "Toggle grid"),
+    ) : null,
     typographySample ? element("section", { class: "typography-sample", "aria-label": "Development typography sample" },
       p({ class: "typography-caption" }, "Development typography sample"),
       div({ class: "timer-samples" },
@@ -151,7 +167,8 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
       p({ class: "typography-caption" }, "Fixed text only · no match clock"),
     ) : null,
     element("section", {
-      class: "arena", tabIndex: 0, ...input.scope,
+      class: terrain.className, tabIndex: 0, ...input.scope,
+      onKey: hitboxShortcut(() => context.actions.toggleHitboxes(), input.scope.onKey),
       "aria-label": "13 by 11 development arena", "aria-describedby": "input-help",
     },
       div({ class: "arena-caption" },
@@ -163,6 +180,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
           p(span({ class: "swatch corner" }), "Corner marker"),
         ),
       ),
+      terrain.view,
       div({ class: "floor-layer", "aria-hidden": "true" },
         keyed(bind.scene.cells, cell => cell.id, cell => div({
           class: cell.derive(() => `tile${cell.value.corner ? " corner" : ""}`),
@@ -193,16 +211,17 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
             div({ class: "player-shadow", "aria-hidden": "true" }),
             div({
               class: entity.derive(() => {
+                const upper = isWalterIdle(entity.value as FixturePlayer) && review()?.pose !== "walk" ? " walter-idle-upper" : "";
                 if (review()) {
-                  return `player-body ${artAppearance(review()!.version)}-review-sprite review-${review()!.version} review-${review()!.pose}`;
+                  return `player-body ${artAppearance(review()!.version)}-review-sprite review-${review()!.version} review-${review()!.pose}${upper}`;
                 }
                 const p = entity.value as FixturePlayer;
-                if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                 const isMoving = Boolean(p.moving);
-                return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+                return `player-body player-sprite ${isMoving ? "walk" : "idle"}${jesseIdleClass(p)}${walterIdleClass(p)}${gusIdleClass(p)}${upper}`;
               }),
               "aria-hidden": "true",
               style: {
+                "--idle-breath-transform": entity.derive(() => idleSpriteTransform(entity.value as FixturePlayer)),
                 backgroundPosition: entity.derive(() => {
                   if (review()) return artBackground(review()!);
                   return getPlayerSpritePosition(entity.value as FixturePlayer);
@@ -210,11 +229,26 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
                 backgroundSize: entity.derive(() => review() ? artBackgroundSize(review()!) : null),
               },
             }),
+            div({ class: "player-body walter-idle-feet", "aria-hidden": "true", style: {
+              display: entity.derive(() => isWalterIdle(entity.value as FixturePlayer) && review()?.pose !== "walk" ? "block" : "none"),
+              backgroundPosition: entity.derive(() => getPlayerSpritePosition({
+                facing: review()?.facing ?? (entity.value as FixturePlayer).facing,
+              })),
+            } }),
             div({ class: "ground-anchor", "aria-hidden": "true" }),
           ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
             : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"
               ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "flame" ? "!" : "B")));
         }),
+      ),
+      div({ class: "hitbox-layer", "aria-hidden": "true", style: {
+        display: derive(state => state.debugHitboxes ? "block" : "none"),
+      } },
+        keyed(derive(state => state.scene.entities), entity => entity.id, entity => div({
+          class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
+          "data-hitbox": entity.item.id,
+          style: entity.derive(() => hitboxStyle(entity.value)),
+        })),
       ),
       div({ class: "label-layer" },
         keyed(players, player => player.id, player => {
@@ -246,7 +280,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
       context.when(bind.combat.enabled, child => createCombatTools(child), () => div({ class: "input-tools" },
         p({ class: "eyebrow" }, "DEVELOPMENT INPUT FIXTURE"),
         element("h2", "Mock intentions"),
-        p({ id: "input-help", class: "fixture-notice" }, "Click the arena. WASD / arrows: direction. Space: bomb intention."),
+        p({ id: "input-help", class: "fixture-notice" }, "Click the arena. WASD / arrows: direction. Space: bomb intention. H: Toggle hitboxes."),
         p({ class: "input-direction" }, "Direction: ", bind.input.direction),
         p({ class: "input-status" }, derive(state => `Input target ${state.input.destination} · ${state.input.focused ? "focused" : "unfocused"} · seq ${state.input.inputSeq}`)),
         p({ class: "input-counts" },

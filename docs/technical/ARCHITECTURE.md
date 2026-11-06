@@ -199,8 +199,33 @@ These setup selections implement that request; they do not approve game schemas.
 | Node.js | 24.21.0 | `.nvmrc`; `package.json` supports 24.x |
 | npm | 11.16.0 | `package.json` engines/packageManager |
 | Vite | 8.3.4 | `package.json` and `package-lock.json` |
-| Rel3c 0.1.0 | `d8ae13c89a26c182040cc98d7f7a43543b5d3be4` | Full Git SHA in `package.json` and `package-lock.json`; keyboard reset fix adopted 2026-10-15 below |
+| Rel3c 0.1.0 | `d67b47759843bae998599505c12cc1b64350e8e0` | Full Git SHA in `package.json` and `package-lock.json`; published recorder fix adopted 2026-11-01 below |
 | ws | 8.22.0 | `package.json` and `package-lock.json`; checks in the compression section |
+
+### Published recorder fix adoption — 2026-11-01
+
+**Selected by Bader:** Adopt the published Rel3c GitHub update in this game;
+publish no new framework branch. **Reason:** Recording size accounting traversed
+and serialized accumulated history on every update, causing progressive lag.
+The exact published revision is
+[`d67b47759843bae998599505c12cc1b64350e8e0`](https://github.com/l3acler/Rel3c/commit/d67b47759843bae998599505c12cc1b64350e8e0).
+It retains public API/format/limits and introduces incremental recorder accounting
+and cached status. Its public guide and package exports were inspected. npm installs
+it from GitHub; no installed runtime is patched and no sibling dependency is used.
+Only Rel3c changes in the package/lockfile; existing work remains intact.
+
+**Verification:** `npm run check`, `npm test` (671 tests), `npm run build` and
+`git diff --check` passed against the installed revision. The game's 1,200-update
+headless benchmark now stays near 1 ms/update; workload/results and limits are
+recorded in [REPLAY.md](REPLAY.md#installed-recorder-performance-check--2026-11-01).
+Checks ran on Node 26.3.0/npm 11.16.0; selected Node 24 and actual browser
+paint/input/frame-rate qualification remain pending.
+
+**Known compatibility limit:** Published main branches before the separately
+adopted fallback-key reset fix below; this revision does **not** contain that fix.
+The fallback `Unidentified`/empty-code multi-key reset edge case is therefore an
+upstream follow-up. Ordinary game tests do not establish that browser edge case
+is resolved. No combined unpublished revision is used as a dependency.
 
 **Keyboard reset fix, 2026-10-15:** Bader explicitly approved applying,
 publishing, and adopting a localized framework fix after the input fixture exposed
@@ -210,7 +235,7 @@ identity; releasing one could suppress a later blur/hidden reset. The
 on `fix/unidentified-key-resets` uses key/location when code is empty or
 `Unidentified`, adds two regression tests, and updates both public guides. It
 changes no API or declaration. All 675 framework tests and `npm run smoke` passed
-under Node 24.21.0. The game installs that exact reachable commit through npm;
+under Node 24.21.0. That adoption installed the exact reachable commit through npm;
 no installed-package patch or sibling dependency is used. See the
 [keyboard implementation/evidence](KEYBOARD_INPUT.md) for game checks and remaining
 Firefox/session qualification. This approval does not settle protocol schemas.
@@ -998,7 +1023,7 @@ display/interpolation affects appearance, not authoritative results.
 | [INTERFACES.md](INTERFACES.md) and linked contract topics | Common formats, timing, ordering/recovery, Proposed message/entity fields, module signatures, and replay boundary | Bader maintains the entry point; Qasim/Hussain supply rule/transport data. Detailed decisions have one topic source |
 | [GAME_RULES.md](../product/GAME_RULES.md) | Selected provisional lobby policy, approved movement/controls, bomb/life/upgrade/outcome/departure rules, room assignment/admission, shared map rules, and planned checks; record remaining decisions as agreed | Bader approved sections 4–7 on 2026-10-10; Qasim maintains gameplay and Hussain contributes sessions under the Approved coding split; evaluator clarification remains pending for lobby timing |
 | [ASSETS.md](../art/ASSETS.md) | Confirmed Breaking Bad theme, shared style decisions, sprite owners/checklist, sizes/states, file paths, sources/credits or AI records, and status | Created; each owner maintains their groups, Bader coordinates; samples Day 4, required files Day 7 |
-| [STYLE_GUIDE.md](../art/STYLE_GUIDE.md) | Bombing Bad industrial pixel-art palette, isometric DOM presentation, top HUD, corrected pickup mapping, and generation prompts | Bader supplied direction on 2026-10-10; all three review references, sample integration, dimensions, and performance before full production |
+| [STYLE_GUIDE.md](../art/STYLE_GUIDE.md) | Bombing Bad industrial palette, smooth 2D sprites, top-down DOM presentation, top HUD, corrected pickup mapping, and generation prompts | Initial direction supplied on 2026-10-10; Bader approved smooth 2D/top-down revisions on 2026-10-29 and the generated smooth chibi look for every asset on 2026-10-30; renderer/art migration pending; all three review references, sample integration, dimensions, and performance before full production |
 | `docs/planning/TEST_PLAN.md` (planned) | Map PRD requirements and replay scope to manual/automated checks; record browsers/machines, four-player tests, performance evidence, failures, and fixes | Each person adds checks as features arrive; use it together on Days 11–12 |
 
 Keep these short and useful. PRD remains the product requirement reference;

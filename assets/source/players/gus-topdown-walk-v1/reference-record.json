@@ -1,0 +1,58 @@
+[
+  {
+    "direction": "up",
+    "file": "references/up-idle.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+    "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+    "sourceRegion": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "referenceSha256": "c398ed19c65bb485174a1d11d404ccde36f6199fb99660fccc9c5bbcaacc35a3",
+    "method": "Unmodified first-cell crop only; retains source alpha and pixels."
+  },
+  {
+    "direction": "right",
+    "file": "references/right-idle.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+    "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+    "sourceRegion": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "referenceSha256": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119",
+    "method": "Unmodified first-cell crop only; retains source alpha and pixels."
+  },
+  {
+    "direction": "down",
+    "file": "references/down-idle.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+    "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+    "sourceRegion": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "referenceSha256": "9aaec912cbcf5edb25305b4ad7ce020423da48f75a127f5fa140818f31f44c3a",
+    "method": "Unmodified first-cell crop only; retains source alpha and pixels."
+  },
+  {
+    "direction": "left",
+    "file": "references/left-idle.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/left-topdown-v2.png",
+    "sourceSha256": "a7dd9135f55980e4b5fecf3d2a422d185718941d52d0fb981d6bd9fb16312c11",
+    "sourceRegion": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "referenceSha256": "ea26bb36455a8ab49a7f0eebbdf373101e3776a1e60e82d38eb65a11760198f1",
+    "method": "Unmodified first-cell crop only; retains source alpha and pixels."
+  }
+]

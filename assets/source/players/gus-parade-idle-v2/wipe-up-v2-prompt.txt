@@ -1,0 +1,14 @@
+Use case: precise-object-edit. Reference is Gus Fring BACK VIEW parade-rest. Make TWELVE full-body keyframes, FOUR COLUMNS THREE ROWS, same elevated TOP-DOWN BACK view, same compact proportions, black close hair, plain yellow shirt BACK/collar/folds, black trousers/shoes. NO face, tie or nametag on back. ENTIRE body faces SCREEN UP/AWAY in ALL12. Same scalp diameter/height, planted feet and straight spine. ONE white folded cloth always belongs to SCREEN-RIGHT arm; SCREEN-LEFT arm stays behind waist until folding. Never swap cloth to left arm.
+1 rear parade rest, two hands clasped behind small of back.
+2 SCREEN-RIGHT hand draws cloth from RIGHT pocket; LEFT hand stays behind, no joined clasp anymore.
+3 SCREEN-RIGHT forearm reaches FORWARD beside RIGHT body silhouette to imaginary wiping plane IN FRONT of chest.
+4 same right hand/cloth TOP of small wrist circle just beyond RIGHT chest edge.
+5 same right hand/cloth slightly RIGHTWARD.
+6 same right hand/cloth slightly DOWNWARD.
+7 same right hand/cloth slightly LEFTWARD but stays on RIGHT HALF of body; NEVER move active sleeve/cloth to screen left.
+8 slight head-down inspection of invisible area, cloth held RIGHT side.
+9 LEFT hand moves FORWARD around torso to help RIGHT hand fold cloth in HALF IN FRONT of body; naturally mostly HIDDEN by torso from this REAR camera, with only small hand/cloth portions peeking beyond RIGHT outline.
+10 same two hands fold into QUARTERS IN FRONT of body, mostly HIDDEN, plain BACK remains unobstructed. NO white square or folding hands laid over BACK/shoulder blades.
+11 RIGHT hand pockets cloth on RIGHT hip; left arm returns behind.
+12 rear parade rest, two empty hands clasped behind small of back.
+Exactly TWO arms/hands, no duplicate resting/back-clasp hands when raised. NO counter, table, wiping surface, smudge marks or scenery; only ONE cloth and empty-air gesture. Generous transparent cell margins/gutters and full crowns/soles. Smooth antialiased alpha, NO floor/shadow/haze/grid/captions/motion lines.

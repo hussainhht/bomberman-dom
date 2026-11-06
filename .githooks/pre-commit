@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git pre-commit hook: blocks committing generated sample assets to main.
+
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+if [ "$CURRENT_BRANCH" != "main" ]; then
+  exit 0
+fi
+
+PROHIBITED_STAGED="$(git diff --cached --name-only | grep -E '^assets/source/maps/|^public/assets/arena/desert_rv/review-|^public/assets/arena/desert_rv/stone-|^assets/source/environments/legacy-samples-')"
+if [ -n "$PROHIBITED_STAGED" ]; then
+  echo "ERROR [pre-commit]: Prohibited files staged for commit on main!" >&2
+  echo "Generated art samples must be committed to no-merge/arena-art-samples, not main:" >&2
+  echo "$PROHIBITED_STAGED" >&2
+  exit 1
+fi
+
+exit 0

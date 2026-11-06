@@ -1,0 +1,176 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "recordedDate": "2026-10-31",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "direction": "up",
+      "file": "up-attempt-1.png",
+      "prompt": "prompts/up.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-85924a84-d52a-495f-a01a-cce9b15f9960.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/references/up-idle.png",
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png"
+      ],
+      "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+      "promptSha256": "41eb97c437812f34c70f547cafe4e40daf779c378131e893dc0a5907e7b5e679",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/references/up-idle.png": "c398ed19c65bb485174a1d11d404ccde36f6199fb99660fccc9c5bbcaacc35a3",
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+      }
+    },
+    {
+      "direction": "right",
+      "file": "right-attempt-1.png",
+      "prompt": "prompts/right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-7f29529b-5de6-4014-b36c-17ad774c1fec.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png"
+      ],
+      "sourceSha256": "405b22c7b3db18125937147b7dccca5e7d8db3bb14bb5e050c4a79f5857038b7",
+      "promptSha256": "6760fc8a823ff64b95cd5f72b47e97374488eed812b346b7355df8f95c79b210",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+      }
+    },
+    {
+      "direction": "down",
+      "file": "down-attempt-1.png",
+      "prompt": "prompts/down.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-acf114f1-a5b3-4003-8d7f-d1b9dad9256d.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/references/down-idle.png",
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png"
+      ],
+      "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+      "promptSha256": "79616822b4369dd0286b07f8daf24b1fe96663bf210718f5825563ae910a27fc",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/references/down-idle.png": "9aaec912cbcf5edb25305b4ad7ce020423da48f75a127f5fa140818f31f44c3a",
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+      }
+    },
+    {
+      "direction": "left",
+      "file": "left-attempt-1.png",
+      "prompt": "prompts/left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f956014c-fcbf-4840-9817-65803f65f24e.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/references/left-idle.png",
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png"
+      ],
+      "sourceSha256": "44acdedd2daa0573dcaa25b024b4ca4503acb2826deae0c55eb670ac987e8d1e",
+      "promptSha256": "3a38068154028bd70dcbdf485bf80128036114f598cf9df7d42973ab808e49f6",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/references/left-idle.png": "ea26bb36455a8ab49a7f0eebbdf373101e3776a1e60e82d38eb65a11760198f1",
+        "assets/source/players/gus-topdown-walk-v1/references/right-idle.png": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+      }
+    },
+    {
+      "direction": "right",
+      "file": "right-gait-attempt-2.png",
+      "prompt": "prompts/right-gait-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-083c5071-7b22-424e-bdee-ab68dd7cf5e4.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/right-attempt-1.png"
+      ],
+      "sourceSha256": "7d395c494f17e05b4815fcb54795f3f94fe91254b1721090defc5f1ccccf86c7",
+      "promptSha256": "8fe0c1ca79d99817df0bb57b34ed76896317618eca5d9ae37924d523560c8d78",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/right-attempt-1.png": "405b22c7b3db18125937147b7dccca5e7d8db3bb14bb5e050c4a79f5857038b7"
+      },
+      "purpose": "Full-atlas gait correction attempt; some stride repetition remained, retained as provenance."
+    },
+    {
+      "direction": "left",
+      "file": "left-gait-attempt-2.png",
+      "prompt": "prompts/left-gait-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-e039b3bb-503e-4c86-aa3b-55de075a4a62.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/left-attempt-1.png"
+      ],
+      "sourceSha256": "2a0cd80cbe1301fbe1cd47bb624c9aa7351f2d056414f4f91587a0108ff853ca",
+      "promptSha256": "790def76198f6b3d05215019d6e739f88514c91841edd6d09d47cc77c96cb536",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/left-attempt-1.png": "44acdedd2daa0573dcaa25b024b4ca4503acb2826deae0c55eb670ac987e8d1e"
+      },
+      "purpose": "Full-atlas gait correction attempt; some stride repetition remained, retained as provenance."
+    },
+    {
+      "direction": "right",
+      "file": "right-half-a.png",
+      "prompt": "prompts/right-half-a.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-6f425587-040a-4f60-b06d-dd8f5114a05c.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/right-attempt-1.png"
+      ],
+      "sourceSha256": "4e01b2a939502ba1860e97563f746821c3a13a81cd021dc655f53cfdc755c290",
+      "promptSha256": "7942d60beef7ac51600da47f5d5700f0f8ab0d6dccdf8df03146abd5d3d124d5",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/right-attempt-1.png": "405b22c7b3db18125937147b7dccca5e7d8db3bb14bb5e050c4a79f5857038b7"
+      },
+      "purpose": "Three-pose half-cycle A gait variant."
+    },
+    {
+      "direction": "right",
+      "file": "right-half-b.png",
+      "prompt": "prompts/right-half-b.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-6f05b5b4-9e0e-476f-a3ca-800827762686.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/right-attempt-1.png"
+      ],
+      "sourceSha256": "2c14af6998a77c575ee3f74293fba25ec041d1fe851a8bbefa360e800b63610a",
+      "promptSha256": "d31df71e0e506aced37633a623d189f56b1459cd492ec7207b3c23a88695ba60",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/right-attempt-1.png": "405b22c7b3db18125937147b7dccca5e7d8db3bb14bb5e050c4a79f5857038b7"
+      },
+      "purpose": "Three-pose half-cycle B gait variant."
+    },
+    {
+      "direction": "left",
+      "file": "left-half-b.png",
+      "prompt": "prompts/left-half-b.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-9a7d329a-b31d-4207-b0fb-3434f26a03fd.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/left-attempt-1.png"
+      ],
+      "sourceSha256": "25c3367e95ecadb32796e79e8ded31d0dc0f7af309d9277c4fdc07524236c313",
+      "promptSha256": "f7aa33f0b079261008642e55d6dc025fdc030980eed11fdf39b9adc4b6d46b3b",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/left-attempt-1.png": "44acdedd2daa0573dcaa25b024b4ca4503acb2826deae0c55eb670ac987e8d1e"
+      },
+      "purpose": "Three-pose half-cycle B gait variant."
+    },
+    {
+      "direction": "right",
+      "file": "right-arm-corrected-v2.png",
+      "prompt": "prompts/right-arm-correction-v2.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f2ab0409-524e-4bf7-98d1-f6cbe9f8e1dd.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/right-half-a.png"
+      ],
+      "sourceSha256": "74f88a5f839572e98dc1d64bfe0a70c387cb3869d763beee2ece426029256aa3",
+      "promptSha256": "f4885e0387f7a3e0bb921bf26f80f1ab75882f2a4fc98b6145cc180a23a87546",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/right-half-a.png": "4e01b2a939502ba1860e97563f746821c3a13a81cd021dc655f53cfdc755c290"
+      },
+      "purpose": "User-reported duplicate-arm correction, preserving elevated camera and head size."
+    },
+    {
+      "direction": "left",
+      "file": "left-arm-corrected-v2.png",
+      "prompt": "prompts/left-arm-correction-v2.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-969c136d-928b-48b3-b6f7-bb7f8428f898.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v1/left-gait-attempt-2.png"
+      ],
+      "sourceSha256": "770068aa976f09e33e71e7ef75d1284dcceaf8e6140b4523b8a64861f317cd57",
+      "promptSha256": "6658964f32cdfe08bf494aabfda6ec288c3d7fa944e1daf3d502065696842c0a",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v1/left-gait-attempt-2.png": "2a0cd80cbe1301fbe1cd47bb624c9aa7351f2d056414f4f91587a0108ff853ca"
+      },
+      "purpose": "User-reported duplicate-arm correction, preserving elevated camera and head size."
+    }
+  ]
+}

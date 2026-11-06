@@ -1,0 +1,245 @@
+{
+  "recordedDate": "2026-10-31",
+  "method": "Visual inspection of generated originals and each frame decoded from the delivered WebPs, including ordered adjacent frames and the loop seam. Not automated anatomical detection.",
+  "previousReviewRejectedByUser": true,
+  "nativePlaybackObserved": false,
+  "nearArmSequence": [
+    "back",
+    "down",
+    "forward",
+    "forward",
+    "down",
+    "back"
+  ],
+  "directions": [
+    {
+      "direction": "left",
+      "frames": [
+        {
+          "column": 0,
+          "pixelSha256": "7a3dc231d58e342bc2440e1942df65b40d40314ba128025751a952dcdd03617e",
+          "nearArm": "back",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "forward",
+          "farHandForwardVisible": true
+        },
+        {
+          "column": 1,
+          "pixelSha256": "e1fed926605e39b7af7bdde53bafe2640c0eb46dd78e6eafe019cc0ed098b165",
+          "nearArm": "down",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "down",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "75e9a82ef8fabc523f1f1c323e93a63bb87cd990816039258a17cc2e5eb87cde",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "back",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "9ebaf867ee3d23f62df6791bd85ee108569eeecac4310aa07b9ef356a52a6d33",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "back",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "e0085e7c71f68cd34d2465a3f57db1d5d3fed7781c5e18a6a41a226754238f39",
+          "nearArm": "down",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "down",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "f9b924dd126941ae1dd4e15a0baa8a39223b1c376635d5885e916c3d11e2e342",
+          "nearArm": "back",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "forward",
+          "farHandForwardVisible": true
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "frames": [
+        {
+          "column": 0,
+          "pixelSha256": "5f9ab3895edd150529de66b681a619832fe2e196a5cc590458ad9399ad70cb92",
+          "nearArm": "back",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "forward",
+          "farHandForwardVisible": true
+        },
+        {
+          "column": 1,
+          "pixelSha256": "76b615409cce13d93044e25bd095515276790472723cba0390ba7ea9f19da3ac",
+          "nearArm": "down",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "down",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "a1044c555aae288e00024199a83768261824b7d2a3d4ef833e5ddb2bf1fd9daa",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "back",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "cb84269d3ef1b69c7dce88b88d1d637060fc6861b0e85a28ab5a50afa62ddb8c",
+          "nearArm": "forward",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "back",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "21c679fd84e2284ca4c00f307fb605da3def38e56ec2319b5823d5c59d18a488",
+          "nearArm": "down",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "down",
+          "farHandForwardVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "068c8d2c29f25b3f0c020537bccccc659515858fdf4c6dfdc51f4b6d512f45a3",
+          "nearArm": "back",
+          "visibleHands": 2,
+          "farArmOccluded": false,
+          "extraThirdArmVisible": false,
+          "farArm": "forward",
+          "farHandForwardVisible": true
+        }
+      ]
+    }
+  ],
+  "requirement": "Both arms visibly swing forward/back in opposition; far arm must not remain behind/hidden at forward maximum.",
+  "farArmSequence": [
+    "forward",
+    "down",
+    "back",
+    "back",
+    "down",
+    "forward"
+  ],
+  "swingExtremeHandRegions": {
+    "method": "Skin-region centroids measured from decoded frames; near/far arm identity assigned through visual shoulder/forearm tracing. This is a position check, not an automated anatomy detector.",
+    "bodyReferenceXRaster": 96,
+    "poses": [
+      {
+        "direction": "left",
+        "column": 0,
+        "nearHandRegionCenterRaster": [
+          141.0,
+          169.2
+        ],
+        "farHandRegionCenterRaster": [
+          56.4,
+          145.8
+        ],
+        "nearArm": "back",
+        "farArm": "forward"
+      },
+      {
+        "direction": "left",
+        "column": 3,
+        "nearHandRegionCenterRaster": [
+          49.9,
+          156.9
+        ],
+        "farHandRegionCenterRaster": [
+          130.0,
+          146.3
+        ],
+        "nearArm": "forward",
+        "farArm": "back"
+      },
+      {
+        "direction": "left",
+        "column": 5,
+        "nearHandRegionCenterRaster": [
+          130.2,
+          146.9
+        ],
+        "farHandRegionCenterRaster": [
+          54.4,
+          150.7
+        ],
+        "nearArm": "back",
+        "farArm": "forward"
+      },
+      {
+        "direction": "right",
+        "column": 0,
+        "nearHandRegionCenterRaster": [
+          48.8,
+          163.9
+        ],
+        "farHandRegionCenterRaster": [
+          142.4,
+          143.9
+        ],
+        "nearArm": "back",
+        "farArm": "forward"
+      },
+      {
+        "direction": "right",
+        "column": 3,
+        "nearHandRegionCenterRaster": [
+          127.5,
+          156.4
+        ],
+        "farHandRegionCenterRaster": [
+          55.2,
+          137.8
+        ],
+        "nearArm": "forward",
+        "farArm": "back"
+      },
+      {
+        "direction": "right",
+        "column": 5,
+        "nearHandRegionCenterRaster": [
+          50.5,
+          160.1
+        ],
+        "farHandRegionCenterRaster": [
+          142.6,
+          140.5
+        ],
+        "nearArm": "back",
+        "farArm": "forward"
+      }
+    ]
+  }
+}

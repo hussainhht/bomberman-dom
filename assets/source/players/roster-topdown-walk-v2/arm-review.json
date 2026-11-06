@@ -1,0 +1,214 @@
+{
+  "recordedDate": "2026-10-31",
+  "method": "Visual inspection of all twelve original atlases and up/right/down prepared contacts; decoded output frames checked against PNGs. Not automated anatomy detection.",
+  "characters": [
+    {
+      "id": "walter_white",
+      "twoArmChainsPerGeneratedPoseObserved": true,
+      "extraThirdArmVisible": false,
+      "elevatedCameraAndCrownShoulderShoeTopsObserved": true,
+      "rearViewsHideFrontFaceBeardAndMask": true,
+      "sidePoses": [
+        {
+          "column": 0,
+          "pixelSha256": "c9a915424e366023d823fa0ebdb0f5ed15f772c49535bf82de7c5fb8f41ec57d",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        },
+        {
+          "column": 1,
+          "pixelSha256": "739e1586b887364513e2dd3e8c95773c0dd670fad9b86257389b658d1ae9d340",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "e70a37932fc04e836da3e4696d4003baf40773b73f5ba6342ce4a2de6f5801f5",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "6b789c28c6ebf310fa393b5956ebf0cca41f7ac37218feb1ce2b01a416c97605",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "742a21ff0db0ba3c96777bb2299f465266c30789d5fa3a15b1fb77ebc72982c0",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "f4216f5e622f77d842d5d3fef158bdd4b16238d101988d2f968dfce945f9b439",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        }
+      ],
+      "left": "Exact reflection; same arm swing."
+    },
+    {
+      "id": "jesse",
+      "twoArmChainsPerGeneratedPoseObserved": true,
+      "extraThirdArmVisible": false,
+      "elevatedCameraAndCrownShoulderShoeTopsObserved": true,
+      "rearViewsHideFrontFaceBeardAndMask": true,
+      "sidePoses": [
+        {
+          "column": 0,
+          "pixelSha256": "bcbd5780f01833e78040ce93cb23b159976fbb7d3500e563e1d10d97715e4143",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        },
+        {
+          "column": 1,
+          "pixelSha256": "3ae345537ed519550941dd195195b43a36c25de3647da2afa73231a3d5e40dbe",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "48ea51fe8194abb60e5c25cd815c27ef95ed1de5fb3bd5d41c399d9029c5ab9e",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "5b76c553933ec3c21aed9e71ae22add348002a2548a41fd1c7948551e2b4109c",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "3542883ba78095def6b12334ca9b7eb5005ed640d50a8ef6c6c2279c84b722b3",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "3eb88066a6c65ccc703c86799bde8796e9d3ed56845f87a206e731802d583b15",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        }
+      ],
+      "left": "Exact reflection; same arm swing."
+    },
+    {
+      "id": "mike",
+      "twoArmChainsPerGeneratedPoseObserved": true,
+      "extraThirdArmVisible": false,
+      "elevatedCameraAndCrownShoulderShoeTopsObserved": true,
+      "rearViewsHideFrontFaceBeardAndMask": true,
+      "sidePoses": [
+        {
+          "column": 0,
+          "pixelSha256": "432a459962d2da699c0fa93cbfc27f36a297a935e5225ed5116673c6d735911f",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        },
+        {
+          "column": 1,
+          "pixelSha256": "509c7eebf5968b2d933a0c69bda34015c19bbc92002dce7ea8b581466f684df6",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "10e62ab6884be88137900d5e4980b9aafcccc56ce0c29764429b7789816cbca7",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "e62d2dd06e87d91e92919964b082cf10037cabcc61c0a4a9f6fc54e71166fbcd",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "5b0736dca8637830c59923761c8e962752ab27e8c75f9b3b525eb0924f09f8fe",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "773b90fb8fdd0d248f83769de9b3175ef0d3c391952f843eae0d086a2adddad7",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        }
+      ],
+      "left": "Exact reflection; same arm swing."
+    },
+    {
+      "id": "hank",
+      "twoArmChainsPerGeneratedPoseObserved": true,
+      "extraThirdArmVisible": false,
+      "elevatedCameraAndCrownShoulderShoeTopsObserved": true,
+      "rearViewsHideFrontFaceBeardAndMask": true,
+      "sidePoses": [
+        {
+          "column": 0,
+          "pixelSha256": "c1fed5abede0c521946657febdc3450959d8a666f7b3533d2dace0781a73377b",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        },
+        {
+          "column": 1,
+          "pixelSha256": "220a4839701bc4a0a86edafb86c109c11fca0dab79dbd9424cfff9edf2512b1b",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 2,
+          "pixelSha256": "d236f38a9537b05d34066925d067ae8449b680b667e9046b614ba0201c699bc2",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 3,
+          "pixelSha256": "b9892dc910a974130a75d4fc842af9e4d7b1c74e6d9b44b8597075a306d07146",
+          "nearArm": "forward",
+          "farArm": "back",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 4,
+          "pixelSha256": "d1692529b51d6bc776188ac3e27f41d61d65cb3fa8c0520238a0468015cff505",
+          "nearArm": "down",
+          "farArm": "down",
+          "farForwardHandVisible": false
+        },
+        {
+          "column": 5,
+          "pixelSha256": "501b7385209dd1344b904dfa4b2df7a2f3de0bb64fe047a81fc2181341bdec05",
+          "nearArm": "back",
+          "farArm": "forward",
+          "farForwardHandVisible": true
+        }
+      ],
+      "left": "Exact reflection; same arm swing."
+    }
+  ]
+}

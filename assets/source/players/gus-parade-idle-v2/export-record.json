@@ -1,0 +1,5279 @@
+{
+  "recordedDate": "2026-10-31",
+  "states": {
+    "base": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-up.png",
+            "sourceSha256": "2d7383fab85db98dda416c36e12adee607d18e04253a9a272a505202eb508a13",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              543,
+              724
+            ],
+            "componentBounds": [
+              149,
+              119,
+              429,
+              646
+            ],
+            "extractionTrim": [
+              145,
+              115,
+              433,
+              650
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              285,
+              531
+            ],
+            "initialScale": 0.349146110056926,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -5,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              28,
+              150,
+              224
+            ],
+            "pixelSha256": "b24be6a4fa290d9c1544e9575102a4e1ac8c621af0fbe96d23291f7ccc72d22b"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-up.png",
+            "sourceSha256": "2d7383fab85db98dda416c36e12adee607d18e04253a9a272a505202eb508a13",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              543,
+              0,
+              1086,
+              724
+            ],
+            "componentBounds": [
+              120,
+              119,
+              399,
+              646
+            ],
+            "extractionTrim": [
+              116,
+              115,
+              403,
+              650
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              283,
+              531
+            ],
+            "initialScale": 0.349146110056926,
+            "uniformCapScale": 1.0437,
+            "translation": [
+              -4,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -10
+            ],
+            "cap": {
+              "topRaster": 30,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              44,
+              27,
+              148,
+              224
+            ],
+            "pixelSha256": "7e21d26280823c2b3c729ebdb88dc4ce9de5afb27d45848f9b802f106477526f"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-up.png",
+            "sourceSha256": "2d7383fab85db98dda416c36e12adee607d18e04253a9a272a505202eb508a13",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              0,
+              724,
+              543,
+              1448
+            ],
+            "componentBounds": [
+              149,
+              77,
+              429,
+              596
+            ],
+            "extractionTrim": [
+              145,
+              73,
+              433,
+              600
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              285,
+              524
+            ],
+            "initialScale": 0.35384615384615387,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -3,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              29,
+              150,
+              224
+            ],
+            "pixelSha256": "9f030937acc2f05551ff19daa332a52f92faaa8e4fb81cb498384b767a3115c5"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-up.png",
+            "sourceSha256": "2d7383fab85db98dda416c36e12adee607d18e04253a9a272a505202eb508a13",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              543,
+              724,
+              1086,
+              1448
+            ],
+            "componentBounds": [
+              119,
+              75,
+              399,
+              598
+            ],
+            "extractionTrim": [
+              115,
+              71,
+              403,
+              602
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              284,
+              528
+            ],
+            "initialScale": 0.3504761904761905,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -4,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              29,
+              149,
+              224
+            ],
+            "pixelSha256": "f793f28f8f37e3414b1e88f1ef4ac91748361c755118448934dc1a3bcb37c465"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/base-right.png",
+            "sourceSha256": "c5617176f887092cfa552b00844439c192cabd6de9a488ec4e49d85cc211ad3f",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              634,
+              619
+            ],
+            "componentBounds": [
+              231,
+              17,
+              522,
+              579
+            ],
+            "extractionTrim": [
+              227,
+              13,
+              526,
+              583
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              296,
+              567
+            ],
+            "initialScale": 0.3268206039076377,
+            "uniformCapScale": 1.100842105263158,
+            "translation": [
+              -10,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -21
+            ],
+            "cap": {
+              "topRaster": 19,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              16,
+              150,
+              224
+            ],
+            "pixelSha256": "60c31cdd56d0f5b09bb268045cff4cfbcb924ff2f4d44e049ea88480c94cc0d7"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/base-right.png",
+            "sourceSha256": "c5617176f887092cfa552b00844439c192cabd6de9a488ec4e49d85cc211ad3f",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              634,
+              0,
+              1269,
+              619
+            ],
+            "componentBounds": [
+              150,
+              17,
+              441,
+              579
+            ],
+            "extractionTrim": [
+              146,
+              13,
+              445,
+              583
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              296,
+              567
+            ],
+            "initialScale": 0.3262411347517731,
+            "uniformCapScale": 1.100842105263158,
+            "translation": [
+              -10,
+              -5
+            ],
+            "groundTranslationRaster": [
+              0,
+              -20
+            ],
+            "cap": {
+              "topRaster": 20,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              16,
+              150,
+              224
+            ],
+            "pixelSha256": "2592a5f038406e3094f07eea75170710fd7131bd4bab90682ff44ab7f62b53f2"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/base-right.png",
+            "sourceSha256": "c5617176f887092cfa552b00844439c192cabd6de9a488ec4e49d85cc211ad3f",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              0,
+              619,
+              634,
+              1239
+            ],
+            "componentBounds": [
+              231,
+              7,
+              522,
+              570
+            ],
+            "extractionTrim": [
+              227,
+              3,
+              526,
+              574
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              295,
+              567
+            ],
+            "initialScale": 0.3262411347517731,
+            "uniformCapScale": 1.0996363636363635,
+            "translation": [
+              -10,
+              -5
+            ],
+            "groundTranslationRaster": [
+              0,
+              -20
+            ],
+            "cap": {
+              "topRaster": 20,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              16,
+              150,
+              224
+            ],
+            "pixelSha256": "60b20aa2610cee4b8b4e239ad9655a82cb1768916e2fb4ac16526344ef8ac5ea"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/base-right.png",
+            "sourceSha256": "c5617176f887092cfa552b00844439c192cabd6de9a488ec4e49d85cc211ad3f",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              634,
+              619,
+              1269,
+              1239
+            ],
+            "componentBounds": [
+              150,
+              7,
+              441,
+              570
+            ],
+            "extractionTrim": [
+              146,
+              3,
+              445,
+              574
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              295,
+              567
+            ],
+            "initialScale": 0.3262411347517731,
+            "uniformCapScale": 1.0919999999999999,
+            "translation": [
+              -10,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -20
+            ],
+            "cap": {
+              "topRaster": 20,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              17,
+              149,
+              224
+            ],
+            "pixelSha256": "7704d923a7d2a10fd216d09a5f105691c1966f496e5b19a1050bfc35bbfb269c"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-down-v2.png",
+            "sourceSha256": "bf660d6052f3e24987217cf4808da75b4575927c64cefbf86e0833d1ebaa6124",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              543,
+              724
+            ],
+            "componentBounds": [
+              143,
+              54,
+              478,
+              668
+            ],
+            "extractionTrim": [
+              139,
+              50,
+              482,
+              672
+            ],
+            "alphaBounds": [
+              3,
+              2,
+              340,
+              618
+            ],
+            "initialScale": 0.2987012987012987,
+            "uniformCapScale": 1.059037974683544,
+            "translation": [
+              -5,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -13
+            ],
+            "cap": {
+              "topRaster": 27,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              24,
+              152,
+              224
+            ],
+            "pixelSha256": "1c1555edc96b0c68cb06b8427f73adc515b91ad9474941c68995b055fa1de3d8"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-down-v2.png",
+            "sourceSha256": "bf660d6052f3e24987217cf4808da75b4575927c64cefbf86e0833d1ebaa6124",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              543,
+              0,
+              1086,
+              724
+            ],
+            "componentBounds": [
+              60,
+              54,
+              396,
+              668
+            ],
+            "extractionTrim": [
+              56,
+              50,
+              400,
+              672
+            ],
+            "alphaBounds": [
+              4,
+              2,
+              341,
+              618
+            ],
+            "initialScale": 0.2987012987012987,
+            "uniformCapScale": 1.0654177215189873,
+            "translation": [
+              -6,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -13
+            ],
+            "cap": {
+              "topRaster": 27,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              23,
+              151,
+              224
+            ],
+            "pixelSha256": "093c4beb890df6ade451e6b02e13888204de3511c6444c63f5b369e1bbdce621"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-down-v2.png",
+            "sourceSha256": "bf660d6052f3e24987217cf4808da75b4575927c64cefbf86e0833d1ebaa6124",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              0,
+              724,
+              543,
+              1448
+            ],
+            "componentBounds": [
+              143,
+              30,
+              479,
+              644
+            ],
+            "extractionTrim": [
+              139,
+              26,
+              483,
+              648
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              341,
+              619
+            ],
+            "initialScale": 0.2991869918699187,
+            "uniformCapScale": 1.0654177215189873,
+            "translation": [
+              -6,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -14
+            ],
+            "cap": {
+              "topRaster": 26,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              23,
+              151,
+              224
+            ],
+            "pixelSha256": "a984987c3de118c42a17e97285a533aafe97bd69e3dbe5cc36cf31de77abb14e"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/base-down-v2.png",
+            "sourceSha256": "bf660d6052f3e24987217cf4808da75b4575927c64cefbf86e0833d1ebaa6124",
+            "sourceGrid": [
+              2,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              543,
+              724,
+              1086,
+              1448
+            ],
+            "componentBounds": [
+              60,
+              31,
+              396,
+              644
+            ],
+            "extractionTrim": [
+              56,
+              27,
+              400,
+              648
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              341,
+              618
+            ],
+            "initialScale": 0.2991869918699187,
+            "uniformCapScale": 1.0654177215189873,
+            "translation": [
+              -6,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -14
+            ],
+            "cap": {
+              "topRaster": 26,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              23,
+              151,
+              224
+            ],
+            "pixelSha256": "94b9f34bcde8a9c7864e08c44497d8ae8952f60f6689b0a11d43d5a42675fb54"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "column": 0,
+            "mirroredFrom": "right",
+            "pixelSha256": "ac2c82b8641585335c851fcfc884ee71739c87b874290baa7491d0204c51938f"
+          },
+          {
+            "column": 1,
+            "mirroredFrom": "right",
+            "pixelSha256": "30cc67c861ad27291e5b5725c3f2a68e353e39064d18949136ff959df4ea400f"
+          },
+          {
+            "column": 2,
+            "mirroredFrom": "right",
+            "pixelSha256": "3dddc803a84fb4d4bf89bbbf3733695fcc1f924a6db0f05649749fa25f3f551b"
+          },
+          {
+            "column": 3,
+            "mirroredFrom": "right",
+            "pixelSha256": "2b279c506bed1f7492ed9b3ccf6571e66c9ee96d9e55f18d60c603ecc637afa2"
+          }
+        ]
+      }
+    ],
+    "tie": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "componentBounds": [
+              87,
+              77,
+              297,
+              469
+            ],
+            "extractionTrim": [
+              83,
+              73,
+              301,
+              473
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              214,
+              396
+            ],
+            "initialScale": 0.46938775510204084,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -3,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              29,
+              150,
+              224
+            ],
+            "pixelSha256": "d2f186a62d67c6653fc3a4a46ba74369155696e66e84fdead50a998c69600395"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "componentBounds": [
+              83,
+              77,
+              302,
+              469
+            ],
+            "extractionTrim": [
+              79,
+              73,
+              306,
+              473
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              223,
+              396
+            ],
+            "initialScale": 0.46938775510204084,
+            "uniformCapScale": 1.059037974683544,
+            "translation": [
+              -5,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -13
+            ],
+            "cap": {
+              "topRaster": 27,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              24,
+              153,
+              224
+            ],
+            "pixelSha256": "7b63afc12d2e3d009eab4f0f9ffa82bfe9ca466956852d0d45bccfd0e3422ecf"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "componentBounds": [
+              80,
+              77,
+              303,
+              469
+            ],
+            "extractionTrim": [
+              76,
+              73,
+              307,
+              473
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              228,
+              396
+            ],
+            "initialScale": 0.46938775510204084,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -4,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -11
+            ],
+            "cap": {
+              "topRaster": 29,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              28,
+              154,
+              224
+            ],
+            "pixelSha256": "34110b298661cc770568d3e41b5e07a80c77b63999f2a271510477f920702e4c"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              1152,
+              0,
+              1536,
+              512
+            ],
+            "componentBounds": [
+              81,
+              77,
+              300,
+              468
+            ],
+            "extractionTrim": [
+              77,
+              73,
+              304,
+              472
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              223,
+              396
+            ],
+            "initialScale": 0.46938775510204084,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -5,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              28,
+              152,
+              224
+            ],
+            "pixelSha256": "f38f89eb7651b25c1592d3b3375fa11c26fbbd65f90c42b5d3890d801d988e8a"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              0,
+              512,
+              384,
+              1024
+            ],
+            "componentBounds": [
+              82,
+              57,
+              304,
+              448
+            ],
+            "extractionTrim": [
+              78,
+              53,
+              308,
+              452
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              226,
+              395
+            ],
+            "initialScale": 0.46938775510204084,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -4,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -11
+            ],
+            "cap": {
+              "topRaster": 29,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              28,
+              154,
+              224
+            ],
+            "pixelSha256": "1eb493e1c7f8c594095e62a6cf7e79ab8c4847b7db5da425154cf9f8234ff214"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "componentBounds": [
+              87,
+              57,
+              296,
+              448
+            ],
+            "extractionTrim": [
+              83,
+              53,
+              300,
+              452
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              214,
+              395
+            ],
+            "initialScale": 0.47058823529411764,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -5,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              28,
+              150,
+              224
+            ],
+            "pixelSha256": "bbc9a5096f389f17710d27e923b850cfc12a59cb0a63673b957792a060311c2b"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 6,
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "componentBounds": [
+              87,
+              57,
+              296,
+              447
+            ],
+            "extractionTrim": [
+              83,
+              53,
+              300,
+              451
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              214,
+              395
+            ],
+            "initialScale": 0.47058823529411764,
+            "uniformCapScale": 1.059037974683544,
+            "translation": [
+              -5,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -13
+            ],
+            "cap": {
+              "topRaster": 27,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              24,
+              151,
+              224
+            ],
+            "pixelSha256": "cc424475c4c50bfa7f507ba4bbce8347275a6e687b5e3ded5b412c4916c1af80"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-up.png",
+            "sourceSha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 7,
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "componentBounds": [
+              87,
+              57,
+              296,
+              447
+            ],
+            "extractionTrim": [
+              83,
+              53,
+              300,
+              451
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              214,
+              395
+            ],
+            "initialScale": 0.47058823529411764,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -5,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              28,
+              150,
+              224
+            ],
+            "pixelSha256": "19a8b46eb63e8f04ac8df65c16c3844bbaf8d29882b90c7887c4b9bab53f7579"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              401,
+              488
+            ],
+            "componentBounds": [
+              76,
+              10,
+              307,
+              477
+            ],
+            "extractionTrim": [
+              72,
+              6,
+              311,
+              481
+            ],
+            "alphaBounds": [
+              2,
+              4,
+              236,
+              472
+            ],
+            "initialScale": 0.39316239316239315,
+            "uniformCapScale": 1.1495342465753424,
+            "translation": [
+              -16,
+              -6
+            ],
+            "groundTranslationRaster": [
+              0,
+              -30
+            ],
+            "cap": {
+              "topRaster": 10,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              7,
+              150,
+              224
+            ],
+            "pixelSha256": "9b1e5a6a42f2fd4021e4c550d018f8491100dac477ffe62a80fbe8f3e3ece5e5"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              401,
+              0,
+              803,
+              488
+            ],
+            "componentBounds": [
+              77,
+              10,
+              313,
+              477
+            ],
+            "extractionTrim": [
+              73,
+              6,
+              317,
+              481
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              240,
+              471
+            ],
+            "initialScale": 0.39400428265524623,
+            "uniformCapScale": 1.1666666666666667,
+            "translation": [
+              -15,
+              -7
+            ],
+            "groundTranslationRaster": [
+              0,
+              -33
+            ],
+            "cap": {
+              "topRaster": 7,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              4,
+              153,
+              224
+            ],
+            "pixelSha256": "c9a67c4ce0729f80056ccf4535dd0337f022a7213e02fdd0b6574cfa971e26da"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              803,
+              0,
+              1204,
+              489
+            ],
+            "componentBounds": [
+              76,
+              10,
+              320,
+              477
+            ],
+            "extractionTrim": [
+              72,
+              6,
+              324,
+              481
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              249,
+              472
+            ],
+            "initialScale": 0.39316239316239315,
+            "uniformCapScale": 1.1701666666666666,
+            "translation": [
+              -14,
+              -7
+            ],
+            "groundTranslationRaster": [
+              0,
+              -34
+            ],
+            "cap": {
+              "topRaster": 6,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              3,
+              156,
+              224
+            ],
+            "pixelSha256": "58b42e92d69cfc9824534edb11891d6cda5b94942d0255d07ce36a66389cf005"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              1204,
+              0,
+              1606,
+              488
+            ],
+            "componentBounds": [
+              81,
+              11,
+              309,
+              477
+            ],
+            "extractionTrim": [
+              77,
+              7,
+              313,
+              481
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              232,
+              471
+            ],
+            "initialScale": 0.39316239316239315,
+            "uniformCapScale": 1.0747692307692307,
+            "translation": [
+              -12,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -15
+            ],
+            "cap": {
+              "topRaster": 25,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              21,
+              142,
+              224
+            ],
+            "pixelSha256": "b4c26d5356902831d72e06563eebfa95bc2cc9bdd3bf7fe154058af7e6742f5f"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              0,
+              488,
+              401,
+              979
+            ],
+            "componentBounds": [
+              76,
+              1,
+              334,
+              469
+            ],
+            "extractionTrim": [
+              72,
+              0,
+              338,
+              473
+            ],
+            "alphaBounds": [
+              4,
+              1,
+              263,
+              470
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCapScale": 1.1541369863013697,
+            "translation": [
+              -10,
+              -6
+            ],
+            "groundTranslationRaster": [
+              0,
+              -31
+            ],
+            "cap": {
+              "topRaster": 9,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              6,
+              163,
+              224
+            ],
+            "pixelSha256": "0a63e0d772cbe2568ca474d2b7969d2761a9a3d092d956a57bdc86f63c58feee"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              401,
+              488,
+              803,
+              979
+            ],
+            "componentBounds": [
+              78,
+              1,
+              335,
+              469
+            ],
+            "extractionTrim": [
+              74,
+              0,
+              339,
+              473
+            ],
+            "alphaBounds": [
+              3,
+              1,
+              262,
+              470
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCapScale": 1.1495342465753424,
+            "translation": [
+              -10,
+              -6
+            ],
+            "groundTranslationRaster": [
+              0,
+              -30
+            ],
+            "cap": {
+              "topRaster": 10,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              7,
+              162,
+              224
+            ],
+            "pixelSha256": "b7eeb91dbf7f1b3905c2a869ec606ad485727b5b4670e24b9e36fec8c9059f4a"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 6,
+            "sourceRegion": [
+              803,
+              489,
+              1204,
+              979
+            ],
+            "componentBounds": [
+              65,
+              1,
+              312,
+              468
+            ],
+            "extractionTrim": [
+              61,
+              0,
+              316,
+              472
+            ],
+            "alphaBounds": [
+              3,
+              0,
+              251,
+              469
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCapScale": 1.1506849315068493,
+            "translation": [
+              -18,
+              -7
+            ],
+            "groundTranslationRaster": [
+              0,
+              -30
+            ],
+            "cap": {
+              "topRaster": 10,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              33,
+              6,
+              150,
+              224
+            ],
+            "pixelSha256": "69c75872ab8594b23e7a9c8331e8c12cba29c58f70f72acb9c5d0b791773af7b"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/tie-right.png",
+            "sourceSha256": "29e0a154716153e1d9dc20b233a7acb152e75b4566a51bda2191e9dfaf3d9e67",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 7,
+            "sourceRegion": [
+              1204,
+              488,
+              1606,
+              979
+            ],
+            "componentBounds": [
+              76,
+              1,
+              309,
+              469
+            ],
+            "extractionTrim": [
+              72,
+              0,
+              313,
+              473
+            ],
+            "alphaBounds": [
+              3,
+              1,
+              237,
+              470
+            ],
+            "initialScale": 0.39232409381663114,
+            "uniformCapScale": 1.1483835616438356,
+            "translation": [
+              -15,
+              -6
+            ],
+            "groundTranslationRaster": [
+              0,
+              -30
+            ],
+            "cap": {
+              "topRaster": 10,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              7,
+              150,
+              224
+            ],
+            "pixelSha256": "7012f9bfe07fc08b108283a87bc95323edcf4405e700f36b6fe88a9172524486"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down.png",
+            "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              384,
+              512
+            ],
+            "componentBounds": [
+              79,
+              57,
+              311,
+              470
+            ],
+            "extractionTrim": [
+              75,
+              53,
+              315,
+              474
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              237,
+              417
+            ],
+            "initialScale": 0.4444444444444444,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -3,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              29,
+              153,
+              224
+            ],
+            "pixelSha256": "772028936504bd062a5a778403415159b09faa200c8f5fcabd4a7f401111235a"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down.png",
+            "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              384,
+              0,
+              768,
+              512
+            ],
+            "componentBounds": [
+              63,
+              57,
+              321,
+              470
+            ],
+            "extractionTrim": [
+              59,
+              53,
+              325,
+              474
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              263,
+              418
+            ],
+            "initialScale": 0.4433734939759036,
+            "uniformCapScale": 1.05,
+            "translation": [
+              -4,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -11
+            ],
+            "cap": {
+              "topRaster": 29,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              35,
+              28,
+              157,
+              224
+            ],
+            "pixelSha256": "8c1b2a10ab5ce86c507b66da39fcd8e301890d903615c860446c1b53eee0161d"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down.png",
+            "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              768,
+              0,
+              1152,
+              512
+            ],
+            "componentBounds": [
+              62,
+              57,
+              320,
+              470
+            ],
+            "extractionTrim": [
+              58,
+              53,
+              324,
+              474
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              262,
+              417
+            ],
+            "initialScale": 0.44552058111380144,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -3,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              34,
+              29,
+              158,
+              224
+            ],
+            "pixelSha256": "5ac01be1cfc030fae57045dc7c8d67d60e73694de8382c16a7438603a257aa81"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down-no-prop.png",
+            "sourceSha256": "8b23741c16efbecfdc220f80ed320b587f7f9cc86166ebf35379a33b3ed0d241",
+            "sourceGrid": [
+              2,
+              1
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              768,
+              1024
+            ],
+            "componentBounds": [
+              111,
+              99,
+              656,
+              945
+            ],
+            "extractionTrim": [
+              107,
+              95,
+              660,
+              949
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              549,
+              851
+            ],
+            "initialScale": 0.2169811320754717,
+            "uniformCapScale": 1.024390243902439,
+            "translation": [
+              -2,
+              -1
+            ],
+            "groundTranslationRaster": [
+              0,
+              -7
+            ],
+            "cap": {
+              "topRaster": 33,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              35,
+              32,
+              158,
+              224
+            ],
+            "pixelSha256": "6e4f6c6b39a1ebb899c9e1df9a1389f3d44c71022d28c65237fe45f583822ef4"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down-no-prop.png",
+            "sourceSha256": "8b23741c16efbecfdc220f80ed320b587f7f9cc86166ebf35379a33b3ed0d241",
+            "sourceGrid": [
+              2,
+              1
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              768,
+              0,
+              1536,
+              1024
+            ],
+            "componentBounds": [
+              115,
+              75,
+              685,
+              929
+            ],
+            "extractionTrim": [
+              111,
+              71,
+              689,
+              933
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              574,
+              859
+            ],
+            "initialScale": 0.21495327102803738,
+            "uniformCapScale": 1.0120481927710843,
+            "translation": [
+              2,
+              -1
+            ],
+            "groundTranslationRaster": [
+              0,
+              -4
+            ],
+            "cap": {
+              "topRaster": 36,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              34,
+              33,
+              163,
+              224
+            ],
+            "pixelSha256": "ad6cb3f7a0358b448f8701177f55ea6e1ec81ab603a8ec0b63fd7ab21fe0981e"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down.png",
+            "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              384,
+              512,
+              768,
+              1024
+            ],
+            "componentBounds": [
+              73,
+              30,
+              316,
+              442
+            ],
+            "extractionTrim": [
+              69,
+              26,
+              320,
+              446
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              248,
+              416
+            ],
+            "initialScale": 0.44660194174757284,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -2,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              38,
+              29,
+              156,
+              224
+            ],
+            "pixelSha256": "d382bbe7830df4c9e7fbab21db4e27cb2c4513cfafd602d397a75c3e1465c50b"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down.png",
+            "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 6,
+            "sourceRegion": [
+              768,
+              512,
+              1152,
+              1024
+            ],
+            "componentBounds": [
+              76,
+              30,
+              308,
+              442
+            ],
+            "extractionTrim": [
+              72,
+              26,
+              312,
+              446
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              236,
+              417
+            ],
+            "initialScale": 0.4444444444444444,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -3,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              29,
+              152,
+              224
+            ],
+            "pixelSha256": "28d51906e39fd97465d914453066584ba95641b2ffe4d5499ffc24060eb1b2f7"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/tie-down.png",
+            "sourceSha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+            "sourceGrid": [
+              4,
+              2
+            ],
+            "sourceCell": 7,
+            "sourceRegion": [
+              1152,
+              512,
+              1536,
+              1024
+            ],
+            "componentBounds": [
+              74,
+              30,
+              306,
+              442
+            ],
+            "extractionTrim": [
+              70,
+              26,
+              310,
+              446
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              236,
+              417
+            ],
+            "initialScale": 0.4444444444444444,
+            "uniformCapScale": 1.037037037037037,
+            "translation": [
+              -3,
+              -2
+            ],
+            "groundTranslationRaster": [
+              0,
+              -8
+            ],
+            "cap": {
+              "topRaster": 32,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              29,
+              153,
+              224
+            ],
+            "pixelSha256": "7ab741e521194d5568024013458dffd478816b09485b40dc27501e089f46f1f3"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "column": 0,
+            "mirroredFrom": "right",
+            "pixelSha256": "22eeda32a382d741a48ee66870657da6b767d2a7729c67cedf46d2a73559dd35"
+          },
+          {
+            "column": 1,
+            "mirroredFrom": "right",
+            "pixelSha256": "ad684c195864ac4ee5c302e563014930af01afc336a79f1b1e1f2d9830c54774"
+          },
+          {
+            "column": 2,
+            "mirroredFrom": "right",
+            "pixelSha256": "0aa8735a8955178e34c6f02e852c2aedb46ed5ff486dfcb129deacdb76f220d8"
+          },
+          {
+            "column": 3,
+            "mirroredFrom": "right",
+            "pixelSha256": "07b6436dcc45cf1a96ef7af2a0c1c372b8fd1ad704f981ebc33a937db75a3adf"
+          },
+          {
+            "column": 4,
+            "mirroredFrom": "right",
+            "pixelSha256": "bc90b032a5e1b715e2e4f6e22184a3f47596e5b38446cb18d5850c99c8a1ae41"
+          },
+          {
+            "column": 5,
+            "mirroredFrom": "right",
+            "pixelSha256": "878a276f878eaf798b6fafd846d807da5538d50fab2309db8af1d323e9f2d21a"
+          },
+          {
+            "column": 6,
+            "mirroredFrom": "right",
+            "pixelSha256": "5a818d3365d4824ea1f26afff2a2f62dc1049023dd4470c1cf32746c0f6c2de2"
+          },
+          {
+            "column": 7,
+            "mirroredFrom": "right",
+            "pixelSha256": "cb75d978aa6d365d0d26b8471435a5a9520ae331f37ca627fa06bd7656918f24"
+          }
+        ]
+      }
+    ],
+    "wipe": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              313,
+              418
+            ],
+            "componentBounds": [
+              80,
+              81,
+              257,
+              390
+            ],
+            "extractionTrim": [
+              76,
+              77,
+              261,
+              394
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              182,
+              313
+            ],
+            "initialScale": 0.5954692556634305,
+            "uniformCapScale": 0.9767441860465116,
+            "translation": [
+              2,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              3
+            ],
+            "cap": {
+              "topRaster": 43,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              40,
+              150,
+              224
+            ],
+            "pixelSha256": "727f342d3c8b72869ba1822c938e8f9b5e83f03272c993651018db1fc1b52e7f"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              313,
+              0,
+              627,
+              418
+            ],
+            "componentBounds": [
+              81,
+              81,
+              259,
+              389
+            ],
+            "extractionTrim": [
+              77,
+              77,
+              263,
+              393
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              184,
+              312
+            ],
+            "initialScale": 0.5974025974025974,
+            "uniformCapScale": 0.9722758620689654,
+            "translation": [
+              3,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              3
+            ],
+            "cap": {
+              "topRaster": 43,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              43,
+              42,
+              150,
+              224
+            ],
+            "pixelSha256": "953b7655cbfcaa49abef5463f93dc5209795cd977bb30df29acb20877d3b3e02"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              627,
+              0,
+              940,
+              418
+            ],
+            "componentBounds": [
+              81,
+              81,
+              302,
+              389
+            ],
+            "extractionTrim": [
+              77,
+              77,
+              306,
+              393
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              225,
+              312
+            ],
+            "initialScale": 0.5974025974025974,
+            "uniformCapScale": 0.9664827586206896,
+            "translation": [
+              16,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              5
+            ],
+            "cap": {
+              "topRaster": 45,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              42,
+              175,
+              224
+            ],
+            "pixelSha256": "2ea6490e1a4d13faa93e57f9397417d5582507eed961a60c47d68d57a7f805fc"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              940,
+              0,
+              1254,
+              418
+            ],
+            "componentBounds": [
+              72,
+              81,
+              302,
+              390
+            ],
+            "extractionTrim": [
+              68,
+              77,
+              306,
+              394
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              235,
+              313
+            ],
+            "initialScale": 0.5954692556634305,
+            "uniformCapScale": 0.9767441860465116,
+            "translation": [
+              17,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              2
+            ],
+            "cap": {
+              "topRaster": 42,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              40,
+              181,
+              224
+            ],
+            "pixelSha256": "802a575c027e01fbf246635db015c73ce47ae7af135826981335eecdbdbbdbdb"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              0,
+              418,
+              313,
+              836
+            ],
+            "componentBounds": [
+              79,
+              55,
+              309,
+              362
+            ],
+            "extractionTrim": [
+              75,
+              51,
+              313,
+              366
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              234,
+              312
+            ],
+            "initialScale": 0.5974025974025974,
+            "uniformCapScale": 0.9664827586206896,
+            "translation": [
+              18,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              5
+            ],
+            "cap": {
+              "topRaster": 45,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              42,
+              179,
+              224
+            ],
+            "pixelSha256": "c34fffa520a21d88460d5ecc5a1d3ddf8971663e33c8956fa35d69ea3c279bf6"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              313,
+              418,
+              627,
+              836
+            ],
+            "componentBounds": [
+              81,
+              56,
+              284,
+              362
+            ],
+            "extractionTrim": [
+              77,
+              52,
+              288,
+              366
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              207,
+              311
+            ],
+            "initialScale": 0.5993485342019544,
+            "uniformCapScale": 0.9767441860465116,
+            "translation": [
+              9,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              3
+            ],
+            "cap": {
+              "topRaster": 43,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              40,
+              165,
+              224
+            ],
+            "pixelSha256": "eca67d120b3205a1be836c2ac44bbf243f3e5ce1be1d06b8465793e7a390b53b"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 6,
+            "sourceRegion": [
+              627,
+              418,
+              940,
+              836
+            ],
+            "componentBounds": [
+              76,
+              56,
+              255,
+              363
+            ],
+            "extractionTrim": [
+              72,
+              52,
+              259,
+              367
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              184,
+              311
+            ],
+            "initialScale": 0.5993485342019544,
+            "uniformCapScale": 0.9655172413793104,
+            "translation": [
+              3,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              5
+            ],
+            "cap": {
+              "topRaster": 45,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              42,
+              150,
+              224
+            ],
+            "pixelSha256": "2c9a18eb33fccee812e9e1f6fe3e45c0afae9238d4a2b4521ad39bd448905f8e"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 7,
+            "sourceRegion": [
+              940,
+              418,
+              1254,
+              836
+            ],
+            "componentBounds": [
+              69,
+              59,
+              249,
+              362
+            ],
+            "extractionTrim": [
+              65,
+              55,
+              253,
+              366
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              184,
+              307
+            ],
+            "initialScale": 0.6052631578947368,
+            "uniformCapScale": 0.9296,
+            "translation": [
+              8,
+              2
+            ],
+            "groundTranslationRaster": [
+              0,
+              11
+            ],
+            "cap": {
+              "topRaster": 51,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              46,
+              48,
+              148,
+              224
+            ],
+            "pixelSha256": "9bff3323b81ad67f18a823d557310b424941e4c61b32afec504b91459232c06e"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 8,
+            "sourceRegion": [
+              0,
+              836,
+              313,
+              1254
+            ],
+            "componentBounds": [
+              81,
+              29,
+              258,
+              336
+            ],
+            "extractionTrim": [
+              77,
+              25,
+              262,
+              340
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              181,
+              312
+            ],
+            "initialScale": 0.5974025974025974,
+            "uniformCapScale": 0.9862588235294119,
+            "translation": [
+              1,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              1
+            ],
+            "cap": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              38,
+              150,
+              224
+            ],
+            "pixelSha256": "4ac278c3a7691505bba08feadecd73ca7469b5576329e8ede7d034a010f7a4dc"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 9,
+            "sourceRegion": [
+              313,
+              836,
+              627,
+              1254
+            ],
+            "componentBounds": [
+              81,
+              30,
+              259,
+              336
+            ],
+            "extractionTrim": [
+              77,
+              26,
+              263,
+              340
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              184,
+              310
+            ],
+            "initialScale": 0.6013071895424836,
+            "uniformCapScale": 0.9655172413793104,
+            "translation": [
+              4,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              5
+            ],
+            "cap": {
+              "topRaster": 45,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              42,
+              150,
+              224
+            ],
+            "pixelSha256": "2485eed86e7c5beeb19d3284782bae70cc43a96e084dd73087482e5dd40ccddc"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 10,
+            "sourceRegion": [
+              627,
+              836,
+              940,
+              1254
+            ],
+            "componentBounds": [
+              80,
+              30,
+              257,
+              337
+            ],
+            "extractionTrim": [
+              76,
+              26,
+              261,
+              341
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              182,
+              311
+            ],
+            "initialScale": 0.5993485342019544,
+            "uniformCapScale": 0.9655172413793104,
+            "translation": [
+              4,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              5
+            ],
+            "cap": {
+              "topRaster": 45,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              42,
+              150,
+              224
+            ],
+            "pixelSha256": "2803220be5ad14f0ce68cff2ecff930c82104e018f6f216831223876d8cd37f8"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-up.png",
+            "sourceSha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 11,
+            "sourceRegion": [
+              940,
+              836,
+              1254,
+              1254
+            ],
+            "componentBounds": [
+              74,
+              29,
+              252,
+              338
+            ],
+            "extractionTrim": [
+              70,
+              25,
+              256,
+              342
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              182,
+              314
+            ],
+            "initialScale": 0.5916398713826366,
+            "uniformCapScale": 0.9882352941176471,
+            "translation": [
+              1,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              0
+            ],
+            "cap": {
+              "topRaster": 40,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              37,
+              150,
+              224
+            ],
+            "pixelSha256": "05c39a58173ed7af597bcf81ecced36b04b60846d5db119143c141eef2296fb4"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              366,
+              357
+            ],
+            "componentBounds": [
+              99,
+              11,
+              280,
+              351
+            ],
+            "extractionTrim": [
+              95,
+              7,
+              284,
+              355
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              185,
+              345
+            ],
+            "initialScale": 0.5395894428152492,
+            "uniformCapScale": 1.0632911392405062,
+            "translation": [
+              -8,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              25,
+              149,
+              224
+            ],
+            "pixelSha256": "10428b1b0a235c391609a7a6faf09d1d6164b906c27f29b1cf7f229ed9a9f952"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              366,
+              0,
+              733,
+              357
+            ],
+            "componentBounds": [
+              88,
+              11,
+              272,
+              351
+            ],
+            "extractionTrim": [
+              84,
+              7,
+              276,
+              355
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              188,
+              345
+            ],
+            "initialScale": 0.5395894428152492,
+            "uniformCapScale": 1.0654177215189873,
+            "translation": [
+              -9,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -13
+            ],
+            "cap": {
+              "topRaster": 27,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              24,
+              148,
+              224
+            ],
+            "pixelSha256": "90a23159035e2f33b1948a3d4a726cdd02439324ab3f786d4785fb2586195d4a"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              733,
+              0,
+              1099,
+              357
+            ],
+            "componentBounds": [
+              82,
+              9,
+              319,
+              351
+            ],
+            "extractionTrim": [
+              78,
+              5,
+              323,
+              355
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              241,
+              346
+            ],
+            "initialScale": 0.5380116959064327,
+            "uniformCapScale": 1.0769230769230769,
+            "translation": [
+              7,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -16
+            ],
+            "cap": {
+              "topRaster": 24,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              22,
+              182,
+              224
+            ],
+            "pixelSha256": "6837ca7832f890926f0d053b2f500d17890ef3154a8bfadbb7a63d38e76f8b10"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              1099,
+              0,
+              1466,
+              357
+            ],
+            "componentBounds": [
+              92,
+              11,
+              294,
+              349
+            ],
+            "extractionTrim": [
+              88,
+              7,
+              298,
+              353
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              206,
+              343
+            ],
+            "initialScale": 0.5411764705882353,
+            "uniformCapScale": 1.04895,
+            "translation": [
+              0,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -11
+            ],
+            "cap": {
+              "topRaster": 29,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              28,
+              158,
+              224
+            ],
+            "pixelSha256": "be05e25bbd64efb11d86cc179ba8a5ed5b14d82e410be005e596ddb984400ec1"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/right-wipe-reach.png",
+            "sourceSha256": "2ac15c4c6e14a3a8c50754b64fe7168c70c3d8415aee46723a16b86b8d7847fd",
+            "sourceGrid": [
+              1,
+              1
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              1272,
+              1237
+            ],
+            "componentBounds": [
+              350,
+              28,
+              1083,
+              1180
+            ],
+            "extractionTrim": [
+              346,
+              24,
+              1087,
+              1184
+            ],
+            "alphaBounds": [
+              3,
+              2,
+              737,
+              1157
+            ],
+            "initialScale": 0.15930735930735931,
+            "uniformCapScale": 1.05,
+            "translation": [
+              3,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -11
+            ],
+            "cap": {
+              "topRaster": 29,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              28,
+              168,
+              224
+            ],
+            "pixelSha256": "a1011c78facc24f363400a2a6d1348f094f6f2e2f0b4afdf32e62cf7ac4ce38e"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              366,
+              357,
+              733,
+              713
+            ],
+            "componentBounds": [
+              95,
+              5,
+              282,
+              346
+            ],
+            "extractionTrim": [
+              91,
+              1,
+              286,
+              350
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              191,
+              346
+            ],
+            "initialScale": 0.5380116959064327,
+            "uniformCapScale": 1.0769230769230769,
+            "translation": [
+              -7,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -17
+            ],
+            "cap": {
+              "topRaster": 23,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              22,
+              153,
+              224
+            ],
+            "pixelSha256": "2d9e7b674d44b2e0b94f8841359827fb11de9dd9aecd35cc283d9efc26a267fb"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 6,
+            "sourceRegion": [
+              733,
+              357,
+              1099,
+              712
+            ],
+            "componentBounds": [
+              89,
+              5,
+              317,
+              347
+            ],
+            "extractionTrim": [
+              85,
+              1,
+              321,
+              351
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              233,
+              346
+            ],
+            "initialScale": 0.5380116959064327,
+            "uniformCapScale": 1.059037974683544,
+            "translation": [
+              6,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -13
+            ],
+            "cap": {
+              "topRaster": 27,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              41,
+              24,
+              176,
+              224
+            ],
+            "pixelSha256": "8d2f7e9e1b57b77cc97b8c984b9b6494aa1aca306cf711194d8b9b3b26c07adf"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 7,
+            "sourceRegion": [
+              1099,
+              357,
+              1466,
+              711
+            ],
+            "componentBounds": [
+              89,
+              5,
+              273,
+              346
+            ],
+            "extractionTrim": [
+              85,
+              1,
+              277,
+              350
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              188,
+              346
+            ],
+            "initialScale": 0.5380116959064327,
+            "uniformCapScale": 1.0120481927710843,
+            "translation": [
+              -14,
+              -1
+            ],
+            "groundTranslationRaster": [
+              0,
+              -4
+            ],
+            "cap": {
+              "topRaster": 36,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              30,
+              33,
+              135,
+              224
+            ],
+            "pixelSha256": "21ecd05aaae6afce4d90aa03e2ebd5c58d7d9519039289c0c289e15e9d553a48"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 8,
+            "sourceRegion": [
+              0,
+              713,
+              366,
+              1073
+            ],
+            "componentBounds": [
+              106,
+              1,
+              292,
+              344
+            ],
+            "extractionTrim": [
+              102,
+              0,
+              296,
+              348
+            ],
+            "alphaBounds": [
+              4,
+              0,
+              190,
+              344
+            ],
+            "initialScale": 0.5348837209302325,
+            "uniformCapScale": 1.0130602409638552,
+            "translation": [
+              -5,
+              -1
+            ],
+            "groundTranslationRaster": [
+              0,
+              -4
+            ],
+            "cap": {
+              "topRaster": 36,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              33,
+              145,
+              224
+            ],
+            "pixelSha256": "89b2b8f43e1ed79ea71a673c3c2b3731ae3dca2b9ee384c27ba1514485c7180c"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 9,
+            "sourceRegion": [
+              366,
+              713,
+              733,
+              1073
+            ],
+            "componentBounds": [
+              102,
+              1,
+              287,
+              343
+            ],
+            "extractionTrim": [
+              98,
+              0,
+              291,
+              347
+            ],
+            "alphaBounds": [
+              4,
+              0,
+              189,
+              344
+            ],
+            "initialScale": 0.5348837209302325,
+            "uniformCapScale": 1.0,
+            "translation": [
+              -7,
+              -1
+            ],
+            "groundTranslationRaster": [
+              0,
+              1
+            ],
+            "cap": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              40,
+              138,
+              224
+            ],
+            "pixelSha256": "f46b30c41a6052a46d5a5007e3839c05126988681afd4142192c82a3185348ba"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 10,
+            "sourceRegion": [
+              733,
+              712,
+              1099,
+              1073
+            ],
+            "componentBounds": [
+              83,
+              1,
+              275,
+              345
+            ],
+            "extractionTrim": [
+              79,
+              0,
+              279,
+              349
+            ],
+            "alphaBounds": [
+              3,
+              0,
+              196,
+              345
+            ],
+            "initialScale": 0.5333333333333333,
+            "uniformCapScale": 1.0558481012658227,
+            "translation": [
+              -9,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              35,
+              25,
+              149,
+              224
+            ],
+            "pixelSha256": "1d0df0b56850040b75887f1229dc3822fa2068d532116102eb5ac733505e02cd"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+            "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 11,
+            "sourceRegion": [
+              1099,
+              711,
+              1466,
+              1073
+            ],
+            "componentBounds": [
+              90,
+              1,
+              273,
+              345
+            ],
+            "extractionTrim": [
+              86,
+              0,
+              277,
+              349
+            ],
+            "alphaBounds": [
+              4,
+              1,
+              188,
+              346
+            ],
+            "initialScale": 0.5333333333333333,
+            "uniformCapScale": 1.0632911392405062,
+            "translation": [
+              -7,
+              -3
+            ],
+            "groundTranslationRaster": [
+              0,
+              -12
+            ],
+            "cap": {
+              "topRaster": 28,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              25,
+              148,
+              224
+            ],
+            "pixelSha256": "a78a0e411a2b9500f312d90c661beed16e5f47a5dd852cb21b0f61069790f6a1"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              313,
+              418
+            ],
+            "componentBounds": [
+              56,
+              56,
+              256,
+              379
+            ],
+            "extractionTrim": [
+              52,
+              52,
+              260,
+              383
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              205,
+              327
+            ],
+            "initialScale": 0.5696594427244582,
+            "uniformCapScale": 0.9230769230769231,
+            "translation": [
+              8,
+              3
+            ],
+            "groundTranslationRaster": [
+              0,
+              12
+            ],
+            "cap": {
+              "topRaster": 52,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              43,
+              49,
+              150,
+              224
+            ],
+            "pixelSha256": "46622eaee0fa8b79005658e392063ec3243bc8e734264e201b57ccc9752ce987"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              313,
+              0,
+              627,
+              418
+            ],
+            "componentBounds": [
+              57,
+              56,
+              257,
+              379
+            ],
+            "extractionTrim": [
+              53,
+              52,
+              261,
+              383
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              204,
+              327
+            ],
+            "initialScale": 0.5696594427244582,
+            "uniformCapScale": 0.9230769230769231,
+            "translation": [
+              8,
+              3
+            ],
+            "groundTranslationRaster": [
+              0,
+              12
+            ],
+            "cap": {
+              "topRaster": 52,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              43,
+              49,
+              150,
+              224
+            ],
+            "pixelSha256": "4d6a86a989b647eab39490d4bdbbf375b0dbd861da6edf81d6ec579eb1985d69"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              627,
+              0,
+              940,
+              418
+            ],
+            "componentBounds": [
+              56,
+              56,
+              256,
+              379
+            ],
+            "extractionTrim": [
+              52,
+              52,
+              260,
+              383
+            ],
+            "alphaBounds": [
+              2,
+              4,
+              205,
+              327
+            ],
+            "initialScale": 0.5696594427244582,
+            "uniformCapScale": 0.9230769230769231,
+            "translation": [
+              7,
+              3
+            ],
+            "groundTranslationRaster": [
+              0,
+              12
+            ],
+            "cap": {
+              "topRaster": 52,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              50,
+              149,
+              224
+            ],
+            "pixelSha256": "99959bfa47a014c3246f88898d8dadfd1d88e44810a8872987c78558d657834e"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              940,
+              0,
+              1254,
+              418
+            ],
+            "componentBounds": [
+              57,
+              56,
+              257,
+              379
+            ],
+            "extractionTrim": [
+              53,
+              52,
+              261,
+              383
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              205,
+              329
+            ],
+            "initialScale": 0.5661538461538461,
+            "uniformCapScale": 0.9352,
+            "translation": [
+              6,
+              2
+            ],
+            "groundTranslationRaster": [
+              0,
+              11
+            ],
+            "cap": {
+              "topRaster": 51,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              48,
+              152,
+              224
+            ],
+            "pixelSha256": "327bc40c557ac802099c53eb22eee5ffd11a961c9cca05b6272f6367182ce896"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              0,
+              418,
+              313,
+              836
+            ],
+            "componentBounds": [
+              13,
+              55,
+              256,
+              377
+            ],
+            "extractionTrim": [
+              9,
+              51,
+              260,
+              381
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              248,
+              326
+            ],
+            "initialScale": 0.5696594427244582,
+            "uniformCapScale": 0.9230769230769231,
+            "translation": [
+              -3,
+              2
+            ],
+            "groundTranslationRaster": [
+              0,
+              13
+            ],
+            "cap": {
+              "topRaster": 53,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              20,
+              50,
+              151,
+              224
+            ],
+            "pixelSha256": "b79316b50471dce9dbf6e08c0c153ee578f229f19d95ce5a6a7c4cba447cdc86"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              313,
+              418,
+              627,
+              836
+            ],
+            "componentBounds": [
+              57,
+              55,
+              257,
+              377
+            ],
+            "extractionTrim": [
+              53,
+              51,
+              261,
+              381
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              204,
+              326
+            ],
+            "initialScale": 0.5696594427244582,
+            "uniformCapScale": 0.9296,
+            "translation": [
+              7,
+              2
+            ],
+            "groundTranslationRaster": [
+              0,
+              11
+            ],
+            "cap": {
+              "topRaster": 51,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              48,
+              151,
+              224
+            ],
+            "pixelSha256": "ce59e0020deb7d9dec60b0688180d60a7c751f9d152f862476dec00629c51868"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 6,
+            "sourceRegion": [
+              627,
+              418,
+              940,
+              836
+            ],
+            "componentBounds": [
+              34,
+              55,
+              256,
+              377
+            ],
+            "extractionTrim": [
+              30,
+              51,
+              260,
+              381
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              227,
+              326
+            ],
+            "initialScale": 0.5696594427244582,
+            "uniformCapScale": 0.9230769230769231,
+            "translation": [
+              2,
+              2
+            ],
+            "groundTranslationRaster": [
+              0,
+              13
+            ],
+            "cap": {
+              "topRaster": 53,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              29,
+              50,
+              151,
+              224
+            ],
+            "pixelSha256": "eb0d1062f3851c4417c2071091cbaa7ee4b2e6d36970cb7e0f9553ef7facb034"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 7,
+            "sourceRegion": [
+              940,
+              418,
+              1254,
+              836
+            ],
+            "componentBounds": [
+              58,
+              54,
+              257,
+              377
+            ],
+            "extractionTrim": [
+              54,
+              50,
+              261,
+              381
+            ],
+            "alphaBounds": [
+              3,
+              2,
+              204,
+              327
+            ],
+            "initialScale": 0.5661538461538461,
+            "uniformCapScale": 0.9296,
+            "translation": [
+              7,
+              1
+            ],
+            "groundTranslationRaster": [
+              0,
+              12
+            ],
+            "cap": {
+              "topRaster": 52,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              49,
+              151,
+              224
+            ],
+            "pixelSha256": "e9b3cc989ffe6a7554f6bd9001f8f5bdc6b7ff0b523e8aaea9777344f5650fb9"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 8,
+            "sourceRegion": [
+              0,
+              836,
+              313,
+              1254
+            ],
+            "componentBounds": [
+              52,
+              48,
+              259,
+              368
+            ],
+            "extractionTrim": [
+              48,
+              44,
+              263,
+              372
+            ],
+            "alphaBounds": [
+              2,
+              4,
+              211,
+              324
+            ],
+            "initialScale": 0.575,
+            "uniformCapScale": 0.8936170212765957,
+            "translation": [
+              9,
+              4
+            ],
+            "groundTranslationRaster": [
+              0,
+              17
+            ],
+            "cap": {
+              "topRaster": 57,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              54,
+              151,
+              224
+            ],
+            "pixelSha256": "92af0ad3457627444dae8bfad347c57550a2cbf1f5b40d9b670ca3a40e5e7853"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 9,
+            "sourceRegion": [
+              313,
+              836,
+              627,
+              1254
+            ],
+            "componentBounds": [
+              56,
+              44,
+              260,
+              368
+            ],
+            "extractionTrim": [
+              52,
+              40,
+              264,
+              372
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              210,
+              328
+            ],
+            "initialScale": 0.5679012345679012,
+            "uniformCapScale": 0.9032258064516129,
+            "translation": [
+              9,
+              3
+            ],
+            "groundTranslationRaster": [
+              0,
+              16
+            ],
+            "cap": {
+              "topRaster": 56,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              53,
+              150,
+              224
+            ],
+            "pixelSha256": "bea9b44adfd4b3b3140d378d7b22420e7a4ce339ce6de07274f4b390afffa867"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 10,
+            "sourceRegion": [
+              627,
+              836,
+              940,
+              1254
+            ],
+            "componentBounds": [
+              53,
+              43,
+              256,
+              366
+            ],
+            "extractionTrim": [
+              49,
+              39,
+              260,
+              370
+            ],
+            "alphaBounds": [
+              2,
+              4,
+              207,
+              328
+            ],
+            "initialScale": 0.5679012345679012,
+            "uniformCapScale": 0.9333333333333333,
+            "translation": [
+              5,
+              2
+            ],
+            "groundTranslationRaster": [
+              0,
+              11
+            ],
+            "cap": {
+              "topRaster": 51,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              48,
+              151,
+              224
+            ],
+            "pixelSha256": "09e91055e75735ff6ae20dbb674fa1836110ac5a7e15f81fff240a9b77aced17"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/wipe-down.png",
+            "sourceSha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+            "sourceGrid": [
+              4,
+              3
+            ],
+            "sourceCell": 11,
+            "sourceRegion": [
+              940,
+              836,
+              1254,
+              1254
+            ],
+            "componentBounds": [
+              57,
+              43,
+              257,
+              367
+            ],
+            "extractionTrim": [
+              53,
+              39,
+              261,
+              371
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              204,
+              328
+            ],
+            "initialScale": 0.5679012345679012,
+            "uniformCapScale": 0.9230769230769231,
+            "translation": [
+              7,
+              3
+            ],
+            "groundTranslationRaster": [
+              0,
+              12
+            ],
+            "cap": {
+              "topRaster": 52,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              49,
+              149,
+              224
+            ],
+            "pixelSha256": "3cbfe97f0859ce005be793eb3fc4bd7abb5c98a4d92e8202725d9ecebe1ffa51"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "column": 0,
+            "mirroredFrom": "right",
+            "pixelSha256": "7b4d2b97b4e2f56396f41470d232c14d887cb27bdcca27d2f089f623e58eb39c"
+          },
+          {
+            "column": 1,
+            "mirroredFrom": "right",
+            "pixelSha256": "da4e4167338b0010466ba49747e87fd25ce906dcd2ce99824ada31bbefbd3d59"
+          },
+          {
+            "column": 2,
+            "mirroredFrom": "right",
+            "pixelSha256": "98cc4055360f1a572ad4e9c28cd0646194522c5639b203cae797df4828f1d3a1"
+          },
+          {
+            "column": 3,
+            "mirroredFrom": "right",
+            "pixelSha256": "b8cdd8302d4451dc60be21ecf7d96403f30e18a78f97f458b9bc929ed04eef7a"
+          },
+          {
+            "column": 4,
+            "mirroredFrom": "right",
+            "pixelSha256": "5136e3d9a6ceb7d1e66647fef72a633ed1aa15f5b56404a57972604f7c20ca93"
+          },
+          {
+            "column": 5,
+            "mirroredFrom": "right",
+            "pixelSha256": "d4587af9ccc3e450000c2b09c2411009caa3e5a851740e7421318b7ee74bd555"
+          },
+          {
+            "column": 6,
+            "mirroredFrom": "right",
+            "pixelSha256": "a8edc30bdc9f0a6540327b9081942e87b5288435266359454850530239138d70"
+          },
+          {
+            "column": 7,
+            "mirroredFrom": "right",
+            "pixelSha256": "0ccf260f20b912f1939d236bb0825b0e9240dbc99ac8280bba35bf5050d15e6f"
+          },
+          {
+            "column": 8,
+            "mirroredFrom": "right",
+            "pixelSha256": "4208fd0cbea6a677fd599f83908ce66fcf7350902c7dec0b5bd6be6e3e12f034"
+          },
+          {
+            "column": 9,
+            "mirroredFrom": "right",
+            "pixelSha256": "23f65457c2e7e9d1372b308bbf341ce50a6674da572940f777a876a9bf911769"
+          },
+          {
+            "column": 10,
+            "mirroredFrom": "right",
+            "pixelSha256": "fccdc5f969d048b5c3a59262934e85eeba250df4daf57ae595f38b60305beb89"
+          },
+          {
+            "column": 11,
+            "mirroredFrom": "right",
+            "pixelSha256": "5936717758fe9afc22c785c157cbe68cabe8aac3d2b09d1a67c1b9d0c1dd22b0"
+          }
+        ]
+      }
+    ],
+    "smile": [
+      {
+        "direction": "up",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-up.png",
+            "sourceSha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              443,
+              591
+            ],
+            "componentBounds": [
+              102,
+              76,
+              336,
+              526
+            ],
+            "extractionTrim": [
+              98,
+              72,
+              340,
+              530
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              239,
+              455
+            ],
+            "initialScale": 0.40707964601769914,
+            "uniformCapScale": 1.0812307692307692,
+            "translation": [
+              -8,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -17
+            ],
+            "cap": {
+              "topRaster": 23,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              20,
+              151,
+              224
+            ],
+            "pixelSha256": "cfab49ada257ace8c17403ba9f2545fece3486e163bc7fbb298a9fa19b46feb9"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-up.png",
+            "sourceSha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              443,
+              0,
+              886,
+              591
+            ],
+            "componentBounds": [
+              111,
+              76,
+              340,
+              526
+            ],
+            "extractionTrim": [
+              107,
+              72,
+              344,
+              530
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              234,
+              455
+            ],
+            "initialScale": 0.40707964601769914,
+            "uniformCapScale": 1.0854545454545454,
+            "translation": [
+              -4,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -18
+            ],
+            "cap": {
+              "topRaster": 22,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              19,
+              152,
+              224
+            ],
+            "pixelSha256": "9ba89245430fd84b7127d808df4cd7740750d6d5be18e31e1617906b9c00a965"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-up.png",
+            "sourceSha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              443,
+              0,
+              886,
+              591
+            ],
+            "componentBounds": [
+              111,
+              76,
+              340,
+              526
+            ],
+            "extractionTrim": [
+              107,
+              72,
+              344,
+              530
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              234,
+              455
+            ],
+            "initialScale": 0.40707964601769914,
+            "uniformCapScale": 1.0854545454545454,
+            "translation": [
+              -4,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -18
+            ],
+            "cap": {
+              "topRaster": 22,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              48,
+              19,
+              152,
+              224
+            ],
+            "pixelSha256": "9ba89245430fd84b7127d808df4cd7740750d6d5be18e31e1617906b9c00a965"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-up.png",
+            "sourceSha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              0,
+              591,
+              443,
+              1182
+            ],
+            "componentBounds": [
+              102,
+              65,
+              336,
+              515
+            ],
+            "extractionTrim": [
+              98,
+              61,
+              340,
+              519
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              239,
+              455
+            ],
+            "initialScale": 0.40707964601769914,
+            "uniformCapScale": 1.0909090909090908,
+            "translation": [
+              -9,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -19
+            ],
+            "cap": {
+              "topRaster": 21,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              18,
+              150,
+              224
+            ],
+            "pixelSha256": "f17b0144a6119a8f9a18bbf9055e5ca90f1704949a29887cc533a3b48f864928"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-up.png",
+            "sourceSha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              443,
+              591,
+              886,
+              1182
+            ],
+            "componentBounds": [
+              109,
+              72,
+              343,
+              512
+            ],
+            "extractionTrim": [
+              105,
+              68,
+              347,
+              516
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              238,
+              445
+            ],
+            "initialScale": 0.416289592760181,
+            "uniformCapScale": 1.0769230769230769,
+            "translation": [
+              -7,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -16
+            ],
+            "cap": {
+              "topRaster": 24,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              22,
+              152,
+              224
+            ],
+            "pixelSha256": "64b266fa244259dfb330f455926b39e0780c8ac293fed1575a6c03392b429f47"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-up.png",
+            "sourceSha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              886,
+              591,
+              1330,
+              1182
+            ],
+            "componentBounds": [
+              109,
+              65,
+              343,
+              515
+            ],
+            "extractionTrim": [
+              105,
+              61,
+              347,
+              519
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              240,
+              455
+            ],
+            "initialScale": 0.40707964601769914,
+            "uniformCapScale": 1.0919999999999999,
+            "translation": [
+              -9,
+              -5
+            ],
+            "groundTranslationRaster": [
+              0,
+              -19
+            ],
+            "cap": {
+              "topRaster": 21,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              41,
+              17,
+              151,
+              224
+            ],
+            "pixelSha256": "5bd01347658831927d11b676bc1f03b07a2ab34a99b79c1c6c27bbdc66d663b5"
+          }
+        ]
+      },
+      {
+        "direction": "right",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/smile-right.png",
+            "sourceSha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              512,
+              512
+            ],
+            "componentBounds": [
+              174,
+              16,
+              415,
+              488
+            ],
+            "extractionTrim": [
+              170,
+              12,
+              419,
+              492
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              245,
+              477
+            ],
+            "initialScale": 0.3881856540084388,
+            "uniformCapScale": 1.134,
+            "translation": [
+              -14,
+              -6
+            ],
+            "groundTranslationRaster": [
+              0,
+              -26
+            ],
+            "cap": {
+              "topRaster": 14,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              11,
+              151,
+              224
+            ],
+            "pixelSha256": "09c8bdbf1f6eec78a52f9431db7d14ba7afe26f64bdcad1d767c5fd46f8570f1"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/smile-right.png",
+            "sourceSha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              512,
+              0,
+              1024,
+              512
+            ],
+            "componentBounds": [
+              139,
+              15,
+              380,
+              488
+            ],
+            "extractionTrim": [
+              135,
+              11,
+              384,
+              492
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              246,
+              478
+            ],
+            "initialScale": 0.3873684210526316,
+            "uniformCapScale": 1.11888,
+            "translation": [
+              -13,
+              -5
+            ],
+            "groundTranslationRaster": [
+              0,
+              -24
+            ],
+            "cap": {
+              "topRaster": 16,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              39,
+              13,
+              150,
+              224
+            ],
+            "pixelSha256": "5a37d84d75dbcc6f0eb384cbbfee15cad7e707fcfafbb442a9a4f8f3bdba39df"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/smile-right.png",
+            "sourceSha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              1024,
+              0,
+              1536,
+              512
+            ],
+            "componentBounds": [
+              102,
+              15,
+              343,
+              488
+            ],
+            "extractionTrim": [
+              98,
+              11,
+              347,
+              492
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              246,
+              478
+            ],
+            "initialScale": 0.3881856540084388,
+            "uniformCapScale": 1.135135135135135,
+            "translation": [
+              -13,
+              -6
+            ],
+            "groundTranslationRaster": [
+              0,
+              -27
+            ],
+            "cap": {
+              "topRaster": 13,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              10,
+              152,
+              224
+            ],
+            "pixelSha256": "e6cc9f2564775685a997b911682159ede102453bc90aa317e19debdbfe7b8eee"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/smile-right.png",
+            "sourceSha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              0,
+              512,
+              512,
+              1024
+            ],
+            "componentBounds": [
+              171,
+              10,
+              418,
+              479
+            ],
+            "extractionTrim": [
+              167,
+              6,
+              422,
+              483
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              252,
+              474
+            ],
+            "initialScale": 0.39148936170212767,
+            "uniformCapScale": 1.0854545454545454,
+            "translation": [
+              -10,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -18
+            ],
+            "cap": {
+              "topRaster": 22,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              38,
+              19,
+              149,
+              224
+            ],
+            "pixelSha256": "e3767f2a280c4fc08560e2363d8f99c390f016d6a02bb73955ac951fcdaa3087"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/smile-right.png",
+            "sourceSha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              512,
+              512,
+              1024,
+              1024
+            ],
+            "componentBounds": [
+              137,
+              8,
+              383,
+              481
+            ],
+            "extractionTrim": [
+              133,
+              4,
+              387,
+              485
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              251,
+              477
+            ],
+            "initialScale": 0.3890063424947146,
+            "uniformCapScale": 1.0919999999999999,
+            "translation": [
+              -10,
+              -4
+            ],
+            "groundTranslationRaster": [
+              0,
+              -20
+            ],
+            "cap": {
+              "topRaster": 20,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              40,
+              17,
+              150,
+              224
+            ],
+            "pixelSha256": "8058ca81de77da6ce33b091713f823dfd6551d4f003c8df4bc7b344a470b0263"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/smile-right.png",
+            "sourceSha256": "465aceec34279f10a4946cdd7e848a49ec2a87ad0f1f5bbaae660fa5dfcf4f2e",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              1024,
+              512,
+              1536,
+              1024
+            ],
+            "componentBounds": [
+              102,
+              8,
+              350,
+              480
+            ],
+            "extractionTrim": [
+              98,
+              4,
+              354,
+              484
+            ],
+            "alphaBounds": [
+              4,
+              4,
+              252,
+              477
+            ],
+            "initialScale": 0.3890063424947146,
+            "uniformCapScale": 1.1074736842105264,
+            "translation": [
+              -13,
+              -5
+            ],
+            "groundTranslationRaster": [
+              0,
+              -22
+            ],
+            "cap": {
+              "topRaster": 18,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 88.0
+            },
+            "rasterBounds": [
+              38,
+              15,
+              149,
+              224
+            ],
+            "pixelSha256": "f3fcc05f1170d5436b3c4616ebb9c064870a50d25a45aa8619791bb3f6737486"
+          }
+        ]
+      },
+      {
+        "direction": "down",
+        "frames": [
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-down.png",
+            "sourceSha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 0,
+            "sourceRegion": [
+              0,
+              0,
+              443,
+              591
+            ],
+            "componentBounds": [
+              83,
+              79,
+              365,
+              553
+            ],
+            "extractionTrim": [
+              79,
+              75,
+              369,
+              557
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              286,
+              479
+            ],
+            "initialScale": 0.3865546218487395,
+            "uniformCapScale": 0.9862588235294119,
+            "translation": [
+              2,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              1
+            ],
+            "cap": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              38,
+              152,
+              224
+            ],
+            "pixelSha256": "b155256113b01a7ba528045d65d3e7036fe274793ca6a9b16d40d6bad2897210"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-down.png",
+            "sourceSha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 1,
+            "sourceRegion": [
+              443,
+              0,
+              886,
+              591
+            ],
+            "componentBounds": [
+              71,
+              78,
+              353,
+              553
+            ],
+            "extractionTrim": [
+              67,
+              74,
+              357,
+              557
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              287,
+              479
+            ],
+            "initialScale": 0.3865546218487395,
+            "uniformCapScale": 0.9767441860465116,
+            "translation": [
+              2,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              3
+            ],
+            "cap": {
+              "topRaster": 43,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              40,
+              151,
+              224
+            ],
+            "pixelSha256": "27435f05ae3fe642271b14a3253fffcbbf8b2da3fd9d9223fd3fbe54968f5093"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-down.png",
+            "sourceSha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 2,
+            "sourceRegion": [
+              886,
+              0,
+              1330,
+              591
+            ],
+            "componentBounds": [
+              69,
+              79,
+              353,
+              554
+            ],
+            "extractionTrim": [
+              65,
+              75,
+              357,
+              558
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              288,
+              479
+            ],
+            "initialScale": 0.3865546218487395,
+            "uniformCapScale": 0.9767441860465116,
+            "translation": [
+              2,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              3
+            ],
+            "cap": {
+              "topRaster": 43,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              40,
+              40,
+              152,
+              224
+            ],
+            "pixelSha256": "e399de0c14a36aed0e72f0c6ff399f41a7834175d033c04714215a8db3af76d4"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-down.png",
+            "sourceSha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 3,
+            "sourceRegion": [
+              0,
+              591,
+              443,
+              1182
+            ],
+            "componentBounds": [
+              80,
+              49,
+              362,
+              521
+            ],
+            "extractionTrim": [
+              76,
+              45,
+              366,
+              525
+            ],
+            "alphaBounds": [
+              3,
+              4,
+              286,
+              477
+            ],
+            "initialScale": 0.3890063424947146,
+            "uniformCapScale": 0.9862588235294119,
+            "translation": [
+              1,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              1
+            ],
+            "cap": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              38,
+              152,
+              224
+            ],
+            "pixelSha256": "da4cdadedc7c9aad215d6e95f64ff29be0c5a69564c40d828185df23c8e94e02"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-down.png",
+            "sourceSha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 4,
+            "sourceRegion": [
+              443,
+              591,
+              886,
+              1182
+            ],
+            "componentBounds": [
+              78,
+              51,
+              359,
+              521
+            ],
+            "extractionTrim": [
+              74,
+              47,
+              363,
+              525
+            ],
+            "alphaBounds": [
+              3,
+              3,
+              285,
+              475
+            ],
+            "initialScale": 0.3898305084745763,
+            "uniformCapScale": 0.9862588235294119,
+            "translation": [
+              1,
+              0
+            ],
+            "groundTranslationRaster": [
+              0,
+              1
+            ],
+            "cap": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              39,
+              38,
+              152,
+              224
+            ],
+            "pixelSha256": "201344ce98db238b9d3de305b28b13c704e83cd2959a9a0f88e4ca94f83604d0"
+          },
+          {
+            "source": "assets/source/players/gus-parade-idle-v2/camera-match-v3/smile-down.png",
+            "sourceSha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+            "sourceGrid": [
+              3,
+              2
+            ],
+            "sourceCell": 5,
+            "sourceRegion": [
+              886,
+              591,
+              1330,
+              1182
+            ],
+            "componentBounds": [
+              74,
+              51,
+              352,
+              521
+            ],
+            "extractionTrim": [
+              70,
+              47,
+              356,
+              525
+            ],
+            "alphaBounds": [
+              4,
+              3,
+              282,
+              475
+            ],
+            "initialScale": 0.3898305084745763,
+            "uniformCapScale": 1.0,
+            "translation": [
+              0,
+              -1
+            ],
+            "groundTranslationRaster": [
+              0,
+              1
+            ],
+            "cap": {
+              "topRaster": 41,
+              "upperCrownWidthRaster": 84,
+              "centerXRaster": 96.0
+            },
+            "rasterBounds": [
+              42,
+              40,
+              150,
+              224
+            ],
+            "pixelSha256": "77c3abce4a820b8a06ae082b2e993dfbd6647735c97808acc6c75b50547f5819"
+          }
+        ]
+      },
+      {
+        "direction": "left",
+        "frames": [
+          {
+            "column": 0,
+            "mirroredFrom": "right",
+            "pixelSha256": "5f6370a0cab1a0fb7466e94ed01008d81b3dc4fbf20cf9e232bd35b1ebe8a473"
+          },
+          {
+            "column": 1,
+            "mirroredFrom": "right",
+            "pixelSha256": "4b34fd09ce0334aff61eb5f97dfb1f5a971a139d4047f2608402d43e1aed79f0"
+          },
+          {
+            "column": 2,
+            "mirroredFrom": "right",
+            "pixelSha256": "7e144ec3b573f2989abb8e112c7978a8ad9d7eb8f1f9b314fe1878c01a26e386"
+          },
+          {
+            "column": 3,
+            "mirroredFrom": "right",
+            "pixelSha256": "2a47215f373b8923fa48ed2995478f6f8c2eff55463015767322b090976e9806"
+          },
+          {
+            "column": 4,
+            "mirroredFrom": "right",
+            "pixelSha256": "19879dd0e2dd21f31a3862ec6fb954fa5584c6a95eeeff4464084dd3b58623c0"
+          },
+          {
+            "column": 5,
+            "mirroredFrom": "right",
+            "pixelSha256": "469fca639a2e8e5734a5b75fc50ece22a1dcf4f84d7a1b7d39f5618a20cbfbe4"
+          }
+        ]
+      }
+    ]
+  },
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "method": "Generated whole poses, clear source gutters/component bounding-box extraction, alpha<=8 cleanup, Lanczos whole-pose charcoal cap-width registration to prior Gus and rigid sole registration. Cap measurement excludes skin/shirt/cloth and never recolors output. Left exactly mirrors final right. No painting, isolated heads or warped bodies.",
+  "preserved": {
+    "walk.png": "3dc7fae10a9b05b862129873a0e0193050a2bdd9c729885d6df3f405b0591fea",
+    "portrait.png": "eb83a56f121343644832b5002202614e66e03561ca5a9ed9ba93e06ebc544d8d"
+  },
+  "outputs": {
+    "public/assets/review/gus-parade-idle-v2/base-up.webp": "1f962972602058483d2d3b42966c929a60cd20f4111df02fe02dc34ce8fba0dc",
+    "public/assets/review/gus-parade-idle-v2/base-right.webp": "56ae465a24c3b93ecc7c3fab8eaecb410d237619e611644549df0cf1d807f133",
+    "public/assets/review/gus-parade-idle-v2/base-down.webp": "4e94d21637d9bc48bb121476b123461229f0b7b6a58aeedafff3b59731d7afa3",
+    "public/assets/review/gus-parade-idle-v2/base-left.webp": "46668c55f5f500e96a5ae5ea5718132d78ef6df446327c9ccce9923cbf81c034",
+    "public/assets/players/gus/idle.png": "9c2280b46637659995c6e6a2c428331de122ce49916f229f601dad71bd42a384",
+    "public/assets/review/gus-parade-idle-v2/idle.png": "9c2280b46637659995c6e6a2c428331de122ce49916f229f601dad71bd42a384",
+    "public/assets/review/gus-parade-idle-v2/base-contact.png": "9c2280b46637659995c6e6a2c428331de122ce49916f229f601dad71bd42a384",
+    "public/assets/review/gus-parade-idle-v2/base-preview.webp": "3f14d4b13c8d2c84494792ae537b0840d3fc4df4434628534d920b24c70e492b",
+    "public/assets/review/gus-parade-idle-camera-v3/base-preview.webp": "3f14d4b13c8d2c84494792ae537b0840d3fc4df4434628534d920b24c70e492b",
+    "public/assets/review/gus-parade-idle-v2/tie-up.webp": "a64619a8ab5f9869c780ca653c0b45e339f4d148ce1b2278173d3138eb3f39ac",
+    "public/assets/review/gus-parade-idle-v2/tie-right.webp": "6202a6a5a78d9fce441b3770952c25823d811afd72e2cf5a4f2feaa6572ed594",
+    "public/assets/review/gus-parade-idle-v2/tie-down.webp": "33dfc3414686953b03cc82e19c13e298d16b11e94d528cee9c7733f59045c377",
+    "public/assets/review/gus-parade-idle-v2/tie-left.webp": "18c7c42f6a2e259a7a6baf05889f4c48c89ccdb783bfcc9f046f42d76e648e08",
+    "public/assets/players/gus/idle-tie.png": "f14a81120c36939214fd97a552e98fea8be1679b3652bc860b4385e1f231696a",
+    "public/assets/review/gus-parade-idle-v2/idle-tie.png": "f14a81120c36939214fd97a552e98fea8be1679b3652bc860b4385e1f231696a",
+    "public/assets/review/gus-parade-idle-v2/tie-contact.png": "f14a81120c36939214fd97a552e98fea8be1679b3652bc860b4385e1f231696a",
+    "public/assets/review/gus-parade-idle-v2/tie-preview.webp": "6ec601b70359fde204bc33a3386895a4b2f92605a75f16045b43d97e031db220",
+    "public/assets/review/gus-parade-idle-camera-v3/tie-preview.webp": "6ec601b70359fde204bc33a3386895a4b2f92605a75f16045b43d97e031db220",
+    "public/assets/review/gus-parade-idle-v2/wipe-up.webp": "f3934259484c2d503342f58af55b2b79dfdbca956fb4f4382318489e6bacfede",
+    "public/assets/review/gus-parade-idle-v2/wipe-right.webp": "74623cbc9fe1e72840ecbfd3ada8056789242de15b5cdea9e10573e0b327d44f",
+    "public/assets/review/gus-parade-idle-v2/wipe-down.webp": "549015f7217e974860291df74825df84d2cfc0133f9c91d70e4bc67f59c06115",
+    "public/assets/review/gus-parade-idle-v2/wipe-left.webp": "e5912f451b323f81c421c71a756e89bfa4297d12216075a11b997f8757852119",
+    "public/assets/players/gus/idle-wipe.png": "b163d2acb85bb5a95c384f9ef102b3f4da8540a2fb7db402a8bb6b870be6b6d0",
+    "public/assets/review/gus-parade-idle-v2/idle-wipe.png": "b163d2acb85bb5a95c384f9ef102b3f4da8540a2fb7db402a8bb6b870be6b6d0",
+    "public/assets/review/gus-parade-idle-v2/wipe-contact.png": "b163d2acb85bb5a95c384f9ef102b3f4da8540a2fb7db402a8bb6b870be6b6d0",
+    "public/assets/review/gus-parade-idle-v2/wipe-preview.webp": "ec8d85c4b67aba191aff4cfa5fe53229fe729f5e7c7130cddc6faec23ea7cee5",
+    "public/assets/review/gus-parade-idle-camera-v3/wipe-preview.webp": "ec8d85c4b67aba191aff4cfa5fe53229fe729f5e7c7130cddc6faec23ea7cee5",
+    "public/assets/review/gus-parade-idle-v2/smile-up.webp": "d26035796dd91f39dec7ff4f75b0e26fd664703a15bab467cba1e476e027cdad",
+    "public/assets/review/gus-parade-idle-v2/smile-right.webp": "b66785b7fc49cbcf311ec4b0a862dddcf188dbf6589624406be57574f027249b",
+    "public/assets/review/gus-parade-idle-v2/smile-down.webp": "112981c298ec66bad5537876d86449808c88b0246d099b796149e2e526afec38",
+    "public/assets/review/gus-parade-idle-v2/smile-left.webp": "150d19d13aa96494b712580270b3b3bba0809790b72c185483c31aa04088a69c",
+    "public/assets/players/gus/idle-smile.png": "9e8e4f2d53055ca42313f90df670d31f8f30f89e2005706a6dbef429a20f1ea8",
+    "public/assets/review/gus-parade-idle-v2/idle-smile.png": "9e8e4f2d53055ca42313f90df670d31f8f30f89e2005706a6dbef429a20f1ea8",
+    "public/assets/review/gus-parade-idle-v2/smile-contact.png": "9e8e4f2d53055ca42313f90df670d31f8f30f89e2005706a6dbef429a20f1ea8",
+    "public/assets/review/gus-parade-idle-v2/smile-preview.webp": "fa94b2e6569897ef0c2d2b3c4b77274dce3a1fee20f4124c3576bf4843ba58fa",
+    "public/assets/review/gus-parade-idle-camera-v3/smile-preview.webp": "fa94b2e6569897ef0c2d2b3c4b77274dce3a1fee20f4124c3576bf4843ba58fa",
+    "public/assets/players/gus/sprite.json": "579dfa7239bd80339fc968cdb964a6c2c04f6fec6dddff077b936963716a0d86",
+    "public/assets/review/gus-parade-idle-v2/sprite.json": "579dfa7239bd80339fc968cdb964a6c2c04f6fec6dddff077b936963716a0d86",
+    "public/assets/review/gus-parade-idle-camera-v3/sprite.json": "579dfa7239bd80339fc968cdb964a6c2c04f6fec6dddff077b936963716a0d86",
+    "public/assets/review/gus-parade-idle-camera-v3/camera-comparison.png": "fe3dadb6896773faff55ee3a235c9575a59fe8f61232d4d503e9d619a224d81e"
+  },
+  "limits": "Cap-width and pixel/timing checks do not prove identical head pixels, anatomy or native motion/performance acceptance.",
+  "cameraCorrection": {
+    "reference": {
+      "requestedBy": "Bader",
+      "recordedDate": "2026-10-31",
+      "reason": "Match up/down camera pitch and physical crown scale to existing left/right idle set.",
+      "cameraTemplate": "camera-match-v3/references/side-camera.png",
+      "directions": {
+        "up": {
+          "topRaster": 40,
+          "upperCrownWidthRaster": 84,
+          "centerXRaster": 96
+        },
+        "down": {
+          "topRaster": 40,
+          "upperCrownWidthRaster": 84,
+          "centerXRaster": 96
+        }
+      }
+    },
+    "referenceSha256": "dcb7e9c366fce0eb4137e852a736a5dc3aaab7fb817d80ad85bea3b13fab1fa0",
+    "scope": "Regenerated up/down projection to match preserved side camera; right/left row pixels and all animation metadata retained.",
+    "comparisonRows": [
+      "before",
+      "after"
+    ],
+    "comparisonColumns": [
+      "up",
+      "right",
+      "down",
+      "left"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import type { JesseIdleVariant } from "./jesse-idle.js";
 import type { FixtureCombatEntity } from "./combat-fixture.js";
 import { cellCenter, type Point } from "./geometry.js";
 
@@ -46,6 +47,9 @@ export interface FixturePlayer extends Point {
   facing?: "up" | "right" | "down" | "left" | undefined;
   moving?: boolean | undefined;
   frame?: number | undefined;
+  idleAnimation?: JesseIdleVariant | "purity" | "tie" | "wipe" | "smile" | undefined;
+  // Cosmetic crown travel for the upper rig; soles/ground/shadow/collision stay fixed.
+  idleOffsetY?: number | undefined;
 }
 export type FixtureEntity = FixtureObstacle | FixturePlayer | FixtureCombatEntity;
 export interface FixtureScene {

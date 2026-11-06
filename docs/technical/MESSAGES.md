@@ -1389,7 +1389,7 @@ character-assignment policy, or permission to start with two players.
 The gameplay values, including the speed baseline, match approved initial
 settings. Coordinate units/anchors are Approved; exact entity schemas remain
 Proposed. This deliberately small 7 × 7
-protocol fixture does not represent the approved 13 × 11 playable-map size;
+protocol fixture does not represent the approved 15 × 13 playable-map size;
 use the approved size and chosen per-map wall list for real match fixtures.
 [GAME_RULES.md section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment)
 records Approved server-seeded corner assignment with diagonal pairs for two

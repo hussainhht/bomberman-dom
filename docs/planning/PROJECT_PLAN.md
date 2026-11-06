@@ -113,22 +113,28 @@ manual drawing is not planned. Split asset preparation between all three people:
 | Hussain (Player 3) | Super meth lab and desert with the cooking RV: floor, wall, block tiles, and agreed decoration for both |
 
 Use Bader's supplied [STYLE_GUIDE.md](../art/STYLE_GUIDE.md) for the Bombing Bad
-palette, industrial pixel art, isometric DOM presentation, and top HUD. Follow the
+palette, smooth 2D sprites, top-down DOM presentation, and top HUD. Follow the
+2026-10-30 [all-asset smooth direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30):
+the generated chibi source set is the style basis for characters/portraits,
+maps/decoration, lobby/RV, bombs/flames, pickups/pedestals, hearts and interface
+art. Each owner prepares matching smooth samples; earlier pixel-art assets and
+procedural exports remain placeholders/history, not completed production art.
+Follow the
 [approved export/animation contract](../art/ASSETS.md#7-approved-export-and-animation-contract)
 for frame sizes, anchors, sheets, and timing. Follow the
 [Approved FHD target/viewport/scaling](../art/STYLE_GUIDE.md#approved-viewport-and-scaling).
 Follow the [Approved typography](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery).
 Follow the [Approved art-sourcing/sample workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review).
 Use [Bader's confirmed character appearances](../art/ASSETS.md#characters--bader),
-select the actual shared reference, agree remaining HUD/RV sizes, and check
+use the selected smooth chibi style basis, agree remaining HUD/RV sizes, and check
 samples before full production.
 Each person checks and records their files in
 [docs/art/ASSETS.md](../art/ASSETS.md); Bader coordinates consistency and game-view
 integration. Record sources/licenses/credits or AI tools/prompts and original outputs.
 Check transparency, scale, and animation alignment together. Review the added
-isometric depth/occlusion and HUD/font work against capacity; keep the testing buffer.
+top-down migration, artwork overlap and HUD/font work against capacity; keep the testing buffer.
 
-Choose references on Days 2–3, review samples from all three groups by Day 4,
+Prepare matching smooth samples on Days 2–3, review all three groups by Day 4,
 and finish each group's required files by Day 7. Everyone continues coding with
 placeholders. Hussain's map task concerns artwork; Qasim still builds map
 generation, safe starting positions, and collisions. Both map designs follow the
@@ -148,6 +154,40 @@ continue independently; the finished multiplayer game still requires integration
 
 Replace temporary parts with real ones on Days 4 and 8. A feature is finished only
 when the real game works, not just its temporary example.
+
+### Top-down presentation migration
+
+**Direction Approved by Bader:** 2026-10-29. **Implementation status:** Partial —
+shared live/fixture/replay top-down placeholders implemented on 2026-11-01.
+[Current evidence](../technical/TOP_DOWN_ARENA.md) covers geometry and four-client
+combat/offline replay; final art, browser and performance gates remain pending.
+Follow the [view decision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
+and [export migration](../art/ASSETS.md#top-down-export-migration). Existing
+isometric source samples and browser evidence remain historical.
+
+| Work and player-visible result | Owner / reviewers | Dependencies | Observable completion |
+| --- | --- | --- | --- |
+| Build the top-down arena for live play, fixtures and replay; movement and facing agree with screen directions | Bader; Qasim and Hussain review | Coordinate conversion contract; reviewed tile/export sizes; Rel3c public APIs | All four directions align; centers/anchors agree; full 15 × 13 map, hazards, HUD/chat and RV fit retained viewport targets; stable nodes and cleanup; replay matches authority |
+| Review top-down character and equipment samples before full exports | Bader characters, Qasim equipment; all three review | Shared smooth reference; approved outfits; reviewed footprint boxes/anchors | Four cardinal facings, selected character-specific idles/six-frame walk, two-frame square-cell flames and three pickups remain readable together; metadata/alpha and Chrome/Firefox checks recorded |
+| Update both map sets and Los Pollos/RV presentation to the shared top-down view | Hussain; Bader and Qasim review | Mixed-sample reference; reviewed layout/export bounds; existing lobby timing and outside-grid RV policy | Both maps and lobby/boarding routes remain readable; no scenery hides hazards; authoritative countdown/start remains independent of animation; browser cleanup and four-player performance checked |
+
+### Smooth asset migration — 2026-10-30
+
+Bader approved the generated smooth look for every group. The style is selected;
+matching artwork delivery and mixed-sample acceptance remain work. Keep the
+existing export/animation scope and still-Open dimensions; no gameplay or new
+animation state follows from this art migration.
+
+| Task / what the player sees | Owner / reviewers | Dependencies | Observable completion |
+| --- | --- | --- | --- |
+| Prepare all five smooth characters and matching portraits | Bader / Qasim, Hussain | Generated chibi style basis, confirmed outfits, retained character exports | Recognizable coherent roster, selected character-specific cardinal idles and genuine six-pose walks, 32 × 32 matching portraits, stable anchors and loop wrap; Walter idle integrated, Gus napkin/glasses artwork prepared, remaining idle behaviors Open |
+| Replace equipment, hazards, pickups/pedestals, hearts and interface art with smooth illustrations | Qasim / Bader, Hussain | Shared smooth brief, required appearances/effects, reviewed top-down flame/pedestal boxes and other icon dimensions | Placed bomb distinct from capacity pickup; two-frame flames cover authority cells; exactly three pickups, matching pedestal, two heart images and required controls readable at all target scales |
+| Prepare smooth lab/desert floors, walls, blocks, decoration and Los Pollos/RV layers | Hussain / Bader, Qasim | Shared smooth brief, reviewed footprint/layout/vehicle bounds, approved scenery roles | Coherent illustrated materials/camera, clear wall/block distinction and escape routes, matching RV design and working boarding occlusion; earlier pixel samples retained as history |
+| Integrate and review all groups together in live, fixture and replay views | Bader coordinates; each owner integrates their area / all three | Matching samples, public Rel3c bindings, approved viewport policy | Smooth alpha and CSS sampling, coherent line weight/shading, no frame bleed/jitter, readable hazards/UI, Chrome/Firefox and measured frame/layout/paint/resource checks; dated evidence records any remaining placeholders |
+
+Keep exact wall-layout proposals and unrelated gameplay choices separate. Do not
+mark this work complete until actual browser/input/replay and performance checks
+cover the migrated view; earlier isometric checks are not substitute evidence.
 
 ### First setup task
 
@@ -214,7 +254,7 @@ remain pending; this task is not Done.
 | A4 | Days 8–10 | Add Watch replay, Play/Pause, Restart, and Back to results; play updates at the recorded pace under [POST_MATCH.md](../product/POST_MATCH.md) | A completed match can be watched, paused, resumed, and restarted, including after the server room expires or the connection ends; local results/replay survive cleanup and playback sends no game requests |
 | A5 | Days 3–4 | Draw the whole map and players; handle approved WASD/arrows, key priority, Space, and focus resets through Rel3c; send intentions through Hussain's connection code | Two real browsers show each other's movement on Day 4; chat/focus do not leave held input active; one bomb request per fresh Space press |
 | A6 | Days 5–7 | Draw bombs, explosions, power-ups, life counters, the Approved five-minute remaining-time HUD, and winner/draw results | Given authoritative game information displays correctly: bomb/flame/life changes, a 5:00 timer derived from match time, and early winner or time-expired draw with actual final lives; local zero never finalizes gameplay |
-| A7 | Days 2–7 target; re-estimate after the 2026-10-15 frame-count revision | Find or AI-generate all five confirmed Breaking Bad characters from docs/art/ASSETS.md with static idle and six walk frames per direction | Review a six-frame Walter sample before full production; then check all five character sets, sizes/anchors, source records, and actual delivery dates against the revised capacity estimate |
+| A7 | Days 2–7 target; re-estimate after frame-count and unique-idle revisions | Find or AI-generate all five confirmed Breaking Bad characters from docs/art/ASSETS.md with selected character-specific idles and six walk frames per direction; Gus napkin/glasses first, remaining unique idle behaviors Open | Review motion and mixed-asset samples, then check all character sets, sizes/anchors, source records and actual delivery dates against updated capacity |
 | A8 | Days 8–10 | Replace temporary images with final sprites and improve movement/display speed | Four players can play with readable artwork; performance measurements check the 60 FPS/no-frame-drop requirement |
 | A9 | Days 11–12 | Check the game/replay in Chrome/Firefox; measure recording cost and document client setup | Game controls, results, and replay work; recording preserves the performance target; setup instructions work from a clean checkout |
 | A10 | Day 4 placeholder review; Days 8–10 artwork integration, subject to re-estimation | Coordinate the Los Pollos character-boarding/RV departure and transition to the selected arena with Hussain | After movement tuning/schema agreement and implementation of Approved final-3,000-ms departure timing, avatars automatically enter the RV, it drives off, and server start displays the correct map/corners. Late joins, countdown cancellation, and focus/held-key cleanup pass in Chrome/Firefox; artwork/animation never gate server start |
@@ -240,7 +280,9 @@ has 24 generated walk cells plus four retained idle cells, with visible source
 gait issues still requiring review. Ten generation outputs/iterations for that
 sample demonstrate that counting distinct cells alone understates preparation.
 
-The Approved total is 140 character cells plus five portraits. After this
+The then-approved total was 140 character cells plus five portraits. Walter's
+2026-10-30 animated-idle revision adds 20 cells (new total 160 plus portraits);
+this earlier preparation estimate is historical. After this
 unaccepted Walter candidate, four characters still require **112 cells**, and
 all **five portraits** remain. Walk-cell work is three times the old two-frame
 scope (120 versus 40); overall character-cell count rises from 60 to 140.
@@ -266,7 +308,7 @@ problems in their own work.
 
 | ID | When | What they build | How to check it |
 | --- | --- | --- | --- |
-| B1 | Days 1–2 | Build 13 × 11 maps with each selected map's own fixed walls, about 70% eligible-cell random blocks, and all four reserved two-cell corner escape lanes from GAME_RULES.md section 7 | Walls match the selected layout; blocks never occupy reserved cells; all four corners pass initial-bomb escape checks per map; live clients/replay share the map |
+| B1 | Days 1–2 | Build 15 × 13 maps with each selected map's own fixed walls, about 70% eligible-cell random blocks, and all four reserved two-cell corner escape lanes from GAME_RULES.md section 7 | Walls match the selected layout; blocks never occupy reserved cells; all four corners pass initial-bomb escape checks per map; live clients/replay share the map |
 | B2 | Days 2–4 | Implement approved continuous cardinal movement, base speed, collision body, player pass-through, and bounded corner assistance from GAME_RULES.md | Rule checks cover travel distance, obstacles, player overlap, and corner alignment/distance budgets; real movement is ready to connect on Day 4 |
 | B3 | Days 5–6 | Place bombs using the approved GAME_RULES.md capacity, fuse, captured range, and per-player exit rules | Excess/duplicate bombs are rejected; timers and overlap-exit behavior pass; capacity frees on detonation |
 | B4 | Days 5–6 | Apply approved cardinal blasts, blocking, and immediate chains with one pre-explosion layout per step | Each bomb/block is processed once; changing internal bomb iteration order preserves the blast/damage result |
@@ -369,7 +411,8 @@ now sends direction-only intentions over the session socket, the server applies 
 fixed steps through Qasim's movement rules, and every member of the room receives the
 same authoritative positions; two real Chrome contexts and a Chrome plus Firefox pair
 agreed on coordinates, collisions and stop behavior. Evidence, the schemas as
-implemented, and open items (the 15 × 13 versus Approved 13 × 11 map size, join-order
+implemented, and remaining items (map-size alignment with the 15 × 13 revision
+approved on 2026-11-02, join-order
 spawns, no bombs/lives/outcomes, no prediction, no four-player or latency runs) are in
 [MOVEMENT_CHECKS.md](../technical/MOVEMENT_CHECKS.md). This does not complete C6, C7 or the
 Day 4 integration gate for bombs, display or replay.

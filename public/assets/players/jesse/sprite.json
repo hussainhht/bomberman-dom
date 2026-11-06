@@ -2,6 +2,7 @@
   "assetFormatVersion": 1,
   "frameWidthPx": 48,
   "frameHeightPx": 64,
+  "sourcePixelRatio": 4,
   "anchorPx": {
     "x": 24,
     "y": 56
@@ -15,15 +16,75 @@
   "sheets": {
     "idle": {
       "file": "idle.png",
-      "columns": 1,
+      "columns": 6,
       "rows": 4,
-      "frameDurationMs": null
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        260,
+        220,
+        260,
+        260,
+        220,
+        260
+      ]
     },
     "walk": {
       "file": "walk.png",
       "columns": 6,
       "rows": 4,
       "frameDurationMs": 120
+    },
+    "idle-beanie": {
+      "file": "idle-beanie.png",
+      "columns": 8,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        180,
+        220,
+        260,
+        220,
+        220,
+        220,
+        220,
+        220
+      ]
+    },
+    "idle-yo": {
+      "file": "idle-yo.png",
+      "columns": 6,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        200,
+        200,
+        240,
+        180,
+        200,
+        240
+      ]
+    },
+    "idle-phone": {
+      "file": "idle-phone.png",
+      "columns": 8,
+      "rows": 4,
+      "frameDurationMs": null,
+      "frameDurationsMs": [
+        200,
+        200,
+        200,
+        350,
+        1000,
+        120,
+        300,
+        300
+      ]
     }
+  },
+  "idleBehavior": {
+    "windowMs": 14000,
+    "earliestTriggerMs": 6500,
+    "triggerSpreadMs": 3000,
+    "method": "Seeded cosmetic selection per identity/window; interrupt on movement or turn."
   }
 }

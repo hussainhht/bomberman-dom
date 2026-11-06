@@ -1,0 +1,32 @@
+{
+  "recordedDate": "2026-10-31",
+  "status": "passed",
+  "generatedOriginalsVerified": 15,
+  "independentGeneratedPoses": 72,
+  "mirroredLeftPoses": 24,
+  "pngCellsChecked": 96,
+  "crownScaleAndPosition": "constant measured width/top within each facing; bounded 5% registration",
+  "sourcePromptReferenceHashesVerified": true,
+  "decodedWebpFramesComparedToPng": 186,
+  "decodedPixelsAlphaAndTiming": "exact match",
+  "visualArmCameraReview": "arm-review.json",
+  "normalFrameDurationMs": 120,
+  "slowFrameDurationMs": 360,
+  "runtimeInstalled": true,
+  "nativePlaybackVerified": false,
+  "runtimePromotionVerified": true,
+  "neutralStandingViews": 12,
+  "WalterIdlePngAndIdleMetadataPreserved": true,
+  "previousRuntimeFilesAndPortraitsPreserved": true,
+  "focusedClientTests": 42,
+  "typeCheck": "passed",
+  "productionBuild": "passed",
+  "commands": {
+    "python3 scripts/art/export-roster-topdown-walk.py --check": "passed",
+    "python3 scripts/art/promote-roster-topdown.py --check": "passed",
+    "python3 scripts/art/promote-gus-animations.py --check": "passed",
+    "npm run check": "passed",
+    "npm run build": "passed",
+    "git diff --check": "passed"
+  }
+}

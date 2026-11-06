@@ -1,9 +1,14 @@
+import { gusIdleSheet, type GusIdlePose } from "./gus-parade-idle.js";
+import { WALTER_PURITY_SHEET, type WalterIdlePose } from "./walter-purity-idle.js";
 import { createActionSchema, type ActionSchema, type ViewContext } from "Rel3c";
 import { createFixture, samplePlayers, type FixtureScene, type FixtureMode, type FixtureEntity } from "./fixture.js";
 import { fixtureEntities, type CombatStage } from "./combat-fixture.js";
 import { fixtureMatchData, initialMatchPreview, isFixtureMatchExample, matchSampleEntities, TIME_SAMPLES, type FixtureMatchExample, type FixtureMatchPreview } from "./match-fixture.js";
-import { artMetadata, type ArtFrame, type ArtReview } from "./art-review.js";
+import { artSheet, type ArtFrame, type ArtReview } from "./art-review.js";
+import { jesseIdleSheet, type JesseIdlePose } from "./jesse-idle.js";
+import { WALTER_IDLE_TRAVEL_PX } from "./player-animation.js";
 import type { Direction, InputStatus } from "../input/controller.js";
+import { isPieceMap, piecesLayout } from "./map-pieces.js";
 
 export type MockLabel = "A" | "B";
 type MockObservation = { destination: MockLabel } & (
@@ -35,6 +40,7 @@ export interface PostMatchState {
 export interface FixtureState {
   scene: FixtureScene;
   // Local presentation state only. This fixture app is not a match/replay store.
+  debugHitboxes: boolean;
   layout: { width: number; height: number };
   updated: boolean;
   fixtureMode: FixtureMode;
@@ -43,6 +49,8 @@ export interface FixtureState {
   artReview: (ArtReview & { frame: ArtFrame }) | null;
   input: InputStatus & { destination: MockLabel; moveCount: number; bombCount: number; last: string };
   postMatch: PostMatchState;
+  // Seed for the map-pieces preview's random layout button.
+  piecesSeed: number;
 }
 
 function applyMatchExample(draft: FixtureState, example: FixtureMatchExample) {
@@ -58,6 +66,7 @@ function applyMatchExample(draft: FixtureState, example: FixtureMatchExample) {
 }
 
 export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => ({
+  toggleHitboxes: action(draft => { draft.debugHitboxes = !draft.debugHitboxes; }),
   resize: action((value: unknown): value is FixtureState["layout"] => {
     if (typeof value !== "object" || value === null) return false;
     return "width" in value && typeof value.width === "number" && Number.isFinite(value.width) && value.width >= 0
@@ -115,9 +124,84 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
     if (draft.matchSample.enabled) applyMatchExample(draft, example);
   }),
   artFrame: action((value: unknown): value is ArtFrame => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 6, (draft, frame) => {
-    if (draft.artReview?.pose === "walk") {
-      if (frame >= artMetadata(draft.artReview.version).sheets.walk.columns) throw new RangeError("Frame is outside this candidate's walk sheet");
+    if (draft.artReview) {
+      const sheet = artSheet(draft.artReview.version, draft.artReview.pose);
+      if (sheet.columns === 1) return;
+      if (frame >= sheet.columns) throw new RangeError("Frame is outside this candidate's walk sheet");
       draft.artReview.frame = frame;
+    }
+  }),
+  idleFrame: action((value: unknown): value is ArtFrame => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 6, (draft, frame) => {
+    for (const entity of draft.scene.entities) {
+      if (entity.kind === "player" && entity.appearance === "walter") {
+        entity.frame = !entity.moving && !entity.eliminated ? frame : 0;
+      }
+    }
+  }),
+  gusIdleFrame: action((value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 4, (draft, frame) => {
+    for (const entity of draft.scene.entities) {
+      if (entity.kind === "player" && entity.appearance === "gus") {
+        entity.frame = !entity.moving && !entity.eliminated ? frame : 0;
+        entity.idleAnimation = "base";
+      }
+    }
+  }),
+  gusIdlePresentation: action((value: unknown): value is GusIdlePose & { id: string } => {
+    if (!value || typeof value !== "object" || !("id" in value) || typeof value.id !== "string"
+      || !("variant" in value) || !("frame" in value)) return false;
+    const variant = value.variant;
+    return (variant === "base" || variant === "tie" || variant === "wipe" || variant === "smile")
+      && typeof value.frame === "number" && Number.isInteger(value.frame)
+      && value.frame >= 0 && value.frame < gusIdleSheet(variant).columns;
+  }, (draft, value) => {
+    const player = draft.scene.entities.find(e => e.id === value.id);
+    if (player?.kind === "player" && player.appearance === "gus" && !player.moving && !player.eliminated) {
+      player.frame = value.frame;
+      player.idleAnimation = value.variant;
+    }
+  }),
+  jesseIdlePresentation: action((value: unknown): value is JesseIdlePose & { id: string } => {
+    if (!value || typeof value !== "object" || !("id" in value) || typeof value.id !== "string"
+      || !("variant" in value) || !("frame" in value)) return false;
+    const variant = value.variant;
+    return (variant === "base" || variant === "beanie" || variant === "yo" || variant === "phone")
+      && typeof value.frame === "number" && Number.isInteger(value.frame)
+      && value.frame >= 0 && value.frame < jesseIdleSheet(variant).columns;
+  }, (draft, value) => {
+    const player = draft.scene.entities.find(e => e.id === value.id);
+    if (player?.kind === "player" && player.appearance === "jesse" && !player.moving && !player.eliminated) {
+      player.frame = value.frame;
+      player.idleAnimation = value.variant;
+    }
+  }),
+  walterIdlePresentation: action((value: unknown): value is WalterIdlePose & { id: string; offsetY: number } => {
+    if (!value || typeof value !== "object" || !("id" in value) || typeof value.id !== "string"
+      || !("variant" in value) || !("frame" in value) || !("offsetY" in value)) return false;
+    return (value.variant === "base" || value.variant === "purity")
+      && typeof value.frame === "number" && Number.isInteger(value.frame) && value.frame >= 0
+      && value.frame < (value.variant === "purity" ? WALTER_PURITY_SHEET.columns : 6)
+      && typeof value.offsetY === "number" && Number.isFinite(value.offsetY)
+      && (value.variant === "purity" ? value.offsetY === 0 : value.offsetY >= -WALTER_IDLE_TRAVEL_PX && value.offsetY <= 0);
+  }, (draft, value) => {
+    const player = draft.scene.entities.find(e => e.id === value.id);
+    if (player?.kind === "player" && player.appearance === "walter" && !player.moving && !player.eliminated) {
+      player.frame = value.frame;
+      player.idleAnimation = value.variant;
+      player.idleOffsetY = value.offsetY;
+    }
+  }),
+  idleMotion: action((value: unknown): value is { frame: ArtFrame; offsetY: number } => {
+    if (!value || typeof value !== "object" || !("frame" in value) || !("offsetY" in value)) return false;
+    return typeof value.frame === "number" && Number.isInteger(value.frame) && value.frame >= 0 && value.frame < 6
+      && typeof value.offsetY === "number" && Number.isFinite(value.offsetY)
+      && value.offsetY >= -WALTER_IDLE_TRAVEL_PX && value.offsetY <= 0;
+  }, (draft, { frame, offsetY }) => {
+    for (const entity of draft.scene.entities) {
+      if (entity.kind === "player" && entity.appearance === "walter") {
+        const idle = !entity.moving && !entity.eliminated;
+        entity.frame = idle ? frame : 0;
+        entity.idleOffsetY = idle ? offsetY : 0;
+      }
     }
   }),
   inputStatus: action(isInputStatus, (draft, value) => {
@@ -179,6 +263,13 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
     draft.input.direction = "none";
     draft.input.enabled = false;
   }),
+  randomPiecesLayout: action(isPieceMap, (draft, map) => {
+    draft.piecesSeed += 1;
+    draft.combat = { enabled: false, stage: 0 };
+    draft.matchSample = initialMatchPreview(draft.fixtureMode);
+    draft.updated = false;
+    draft.scene.entities = [...piecesLayout(map, draft.piecesSeed), ...samplePlayers(false, draft.fixtureMode)];
+  }),
   openReplay: action(draft => {
     draft.postMatch.replayActive = true;
   }),
@@ -192,6 +283,7 @@ export type FixtureContext = ViewContext<FixtureState, SchemaDefinitions<typeof 
 
 export function initialFixtureState(artReview: ArtReview | null = null): FixtureState {
   return {
+    debugHitboxes: false,
     scene: createFixture(), layout: { width: 0, height: 0 }, updated: false, fixtureMode: "two",
     combat: { enabled: false, stage: 0 },
     matchSample: initialMatchPreview(),
@@ -206,5 +298,6 @@ export function initialFixtureState(artReview: ArtReview | null = null): Fixture
       replayActive: false,
       leftMatch: false,
     },
+    piecesSeed: 0,
   };
 }

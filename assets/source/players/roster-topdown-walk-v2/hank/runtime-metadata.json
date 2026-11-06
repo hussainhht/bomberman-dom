@@ -1,0 +1,30 @@
+{
+  "assetFormatVersion": 1,
+  "frameWidthPx": 48,
+  "frameHeightPx": 64,
+  "sourcePixelRatio": 4,
+  "anchorPx": {
+    "x": 24,
+    "y": 56
+  },
+  "directionRows": [
+    "up",
+    "right",
+    "down",
+    "left"
+  ],
+  "sheets": {
+    "idle": {
+      "file": "idle.png",
+      "columns": 1,
+      "rows": 4,
+      "frameDurationMs": null
+    },
+    "walk": {
+      "file": "walk.png",
+      "columns": 6,
+      "rows": 4,
+      "frameDurationMs": 120
+    }
+  }
+}

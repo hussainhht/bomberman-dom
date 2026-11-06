@@ -1,0 +1,48 @@
+{
+  "createdOn": "2026-10-30",
+  "owner": "Bader",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "request": "Match user reference: grey respirator with pink/magenta filters hanging around neck below beard.",
+  "referenceRoles": "User photo inspected for accessory colour/placement; selected generation used the unmasked v4 down cartoon as edit target and textual accessory description. Other directions used their v4 cartoon as edit target plus selected v6 down as accessory-design reference.",
+  "references": {
+    "assets/source/players/walter-idle-animated-v4/down.png": "f36dd23742e19a6b418077a08f6f339033b01ad5f9903e25f1fda68e04121090",
+    "assets/source/players/walter-idle-animated-v4/left.png": "e8a522e506004d381794314ac6c10d30e6c62c140e030ca7769b25a7ee1a5088",
+    "assets/source/players/walter-idle-animated-v4/right.png": "93343e4283f5dd775f5be794527ad9de1f0f4c2e4b98e3af2851ebe4ea13d1c8",
+    "assets/source/players/walter-idle-animated-v4/up.png": "f5551f58079b7d47c270d67c380e1b8d16a421ad2da546b5f1b9804ec0924833"
+  },
+  "userReference": {
+    "path": "assets/source/players/walter-neckmask-idle-v6/references/user-mask-reference.png",
+    "sha256": "a6339a280d36397df61d381d1dce19494017e9a8332a6b5228c6ce5620ecde54",
+    "license": "User-supplied reference; source/license unspecified; not distributed as runtime artwork."
+  },
+  "prompts": {
+    "down-prompt.txt": "b24f6461303f4445b13e601d560d7461eb4b486a300279b8e4585b3e97701cc2",
+    "down-retry-prompt.txt": "352455fc557175c420127ff2ca9fc7607f09c187ea3e572c13f9c7fb8a9d6e12",
+    "down-selected-prompt.txt": "e5a9ef3f9317668c938964f310dcc1af69c84edf7f3ca457765054e04784c0cc",
+    "left-selected-prompt.txt": "a7384ad2184479f2459adfdfe2b13b81f7187cf4c2c5efd36caa2a006c55e58d",
+    "right-selected-prompt.txt": "35091fc5f511e9aad73d2c6926bc0a1f37b5326ceb46f4341bafb722ce60f90d",
+    "up-selected-prompt.txt": "407affe4d8a93339bd33c7c271b7eab1a04f2dae5103aa8a1ce9a3cb4646afe3"
+  },
+  "generated": {
+    "up.png": {
+      "sha256": "f786a274cac7d5913677184c9b5b82df09f0c124ea1a5780b73c31457fab7f57",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-a654f9de-1693-4dba-8834-da419ada0e3d.png"
+    },
+    "right.png": {
+      "sha256": "518e019a8028076edf9d7f617f282482d0c26dc810c6672e43c7977a9f812492",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-30247d9a-2b49-4d34-909d-e41e65bc283e.png"
+    },
+    "down.png": {
+      "sha256": "8d50d5db81124decbe7859fece40359d935b5d19c9ece4ddf91f424d868cf856",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-540d99cc-13ee-4659-8bd0-461168ecdf71.png"
+    },
+    "left.png": {
+      "sha256": "6544f5b66e2effa4c0d200e4a6ada19f86051b3444b23359086c14416fa8e4e2",
+      "originalPath": "/Users/baderal3foo/.codex/generated_images/01a18c32-0d08-74e0-b0b6-782d031223c7/exec-62852238-2e8d-4712-a28a-e17be3344901.png"
+    }
+  },
+  "previousAttempts": "attempt-record.json and historical failed prompts retained; no images resulted from those photo-reference calls."
+}

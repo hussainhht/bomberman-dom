@@ -1,0 +1,72 @@
+{
+  "recordedDate": "2026-10-31",
+  "status": "passed",
+  "scope": "Generated review assets; not native browser or in-game acceptance",
+  "sheet": {
+    "format": "RGBA8/sRGB PNG",
+    "size": [
+      1152,
+      1024
+    ],
+    "frames": 24,
+    "clearMargins": true,
+    "smoothAlpha": true,
+    "sixDistinctCellsPerDirection": true
+  },
+  "crownRegistration": {
+    "withinFacingWidth": "identical measured width across six frames",
+    "topOpaqueRaster": 40,
+    "centerXRaster": 96,
+    "centerToleranceRaster": 0.5,
+    "scaleFactorsWithinFivePercent": true
+  },
+  "metadata": "48x64 design cells, density 4, anchor 24/56, up/right/down/left, six columns at 120ms",
+  "animations": {
+    "files": 5,
+    "framesPerFile": 6,
+    "frameDurationMs": 120,
+    "cycleDurationMs": 720
+  },
+  "provenance": {
+    "generatedOriginalsVerified": 11,
+    "promptAndReferenceHashes": true,
+    "unmodifiedReferenceCropsVerified": 4
+  },
+  "preservedExportPackages": [
+    "gus-napkin-idle-v1",
+    "roster-directional-walk-v1"
+  ],
+  "localSourceLinks": true,
+  "browserDiscovery": [],
+  "pending": [
+    "native-speed motion and physical gait/foot-contact review",
+    "last-to-first continuity",
+    "cross-facing proportions and idle transitions",
+    "arena/lobby/replay integration",
+    "Chrome/Firefox input, readability and performance acceptance"
+  ],
+  "commands": {
+    "python3 scripts/art/export-gus-topdown-walk.py --check": "passed",
+    "npm run check": "passed",
+    "git diff --check": "passed"
+  },
+  "sideArmReview": {
+    "record": "arm-review-v2.json",
+    "method": "visual inspection of source and exported poses",
+    "posesInspected": 12,
+    "extraArmVisible": false,
+    "notAutomatedAnatomyDetection": true
+  },
+  "unchangedCurrentWalkExports": [
+    "up.webp",
+    "down.webp",
+    "sprite.json"
+  ],
+  "unchangedRightColumns": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "recordedDate": "2026-10-31",
+  "method": "Visual inspection of full-resolution generated sources and final exported contact sheet, one pose at a time; not an automated anatomical detector or native-speed motion review.",
+  "issue": "Right-facing first pose had three arms; user also requested cleanup of left-facing overlaps.",
+  "correction": "Remove the extra rear arm in right pose 0; regenerate left arms/occlusion while retaining elevated camera and six-frame contract.",
+  "directions": [
+    {
+      "direction": "right",
+      "frames": [
+        {
+          "column": 0,
+          "source": "assets/source/players/gus-topdown-walk-v1/right-arm-corrected-v2.png",
+          "sourceCell": 0,
+          "pixelSha256": "5649c34acd0980b0aca1ce4260095a106264854557c0591cda45d8e4368f1732",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 1,
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-a.png",
+          "sourceCell": 1,
+          "pixelSha256": "6d2bda4ffb3f171d756862c02d66de3f625c42bcf474daf7b1bc4f042a2f1159",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 2,
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-a.png",
+          "sourceCell": 2,
+          "pixelSha256": "f140cbd72227b4523e3c6338173e8fe2e842c037234662a3f473984c6955d360",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 3,
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-b.png",
+          "sourceCell": 0,
+          "pixelSha256": "b569c4d867ad5d77e722f92d81c6fa3dd868af4b7fe6e16c3527e332243fcbc5",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 4,
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-b.png",
+          "sourceCell": 1,
+          "pixelSha256": "7c8190b4d04d62e87491e8462ea3b6cdccae017eebf65a5f754b5b174b614ee0",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 5,
+          "source": "assets/source/players/gus-topdown-walk-v1/right-half-b.png",
+          "sourceCell": 2,
+          "pixelSha256": "dfcc8ef7cc283f2e99b6de05dbf5e3e657bc92b349d4f015724af64dd516c14e",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "frames": [
+        {
+          "column": 0,
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceCell": 0,
+          "pixelSha256": "c0fe334efd9d7a56ccccdb5288969696cf87f8d27c458069a783858a9c2038cb",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 1,
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceCell": 1,
+          "pixelSha256": "7fd9112ebc4f475a86300a9d8df6cece5455e0446ab2ad359eb75ed625471445",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 2,
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceCell": 2,
+          "pixelSha256": "456ca08ee22ea249d30aad780e74e0968632e494a39e263124c7e08c3882e7c4",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 3,
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceCell": 3,
+          "pixelSha256": "8b3af297234793a653cfe649ea093154f9516cacbd58603514ef980f3cd4e029",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 4,
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceCell": 4,
+          "pixelSha256": "fe88b2aad835845134df6a91dd4f312516181240169c4bfa9a4ec67ffeab38a0",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        },
+        {
+          "column": 5,
+          "source": "assets/source/players/gus-topdown-walk-v1/left-arm-corrected-v2.png",
+          "sourceCell": 5,
+          "pixelSha256": "986dbbdd004a93263a0cae669429caa8a46f39b58c3e78b153b2c6f1b6647266",
+          "visibleHands": 2,
+          "duplicateExtraArmVisible": false
+        }
+      ]
+    }
+  ]
+}

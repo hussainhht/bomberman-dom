@@ -1,0 +1,36 @@
+{
+  "phone-down": {
+    "file": "phone-down.png",
+    "overrides": {
+      "5": {
+        "file": "phone-snap-down.png",
+        "grid": [
+          1,
+          1
+        ],
+        "cell": 0
+      }
+    }
+  },
+  "phone-up": {
+    "file": "phone-up-repaired.png",
+    "overrides": {
+      "1": {
+        "file": "phone-up-details.png",
+        "grid": [
+          2,
+          1
+        ],
+        "cell": 0
+      },
+      "3": {
+        "file": "phone-up-details.png",
+        "grid": [
+          2,
+          1
+        ],
+        "cell": 1
+      }
+    }
+  }
+}

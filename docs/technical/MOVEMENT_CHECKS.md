@@ -149,13 +149,13 @@ Observed in both runs:
 
 ## Limits and open items
 
-- **Map size:** Qasim's `generateMap` makes a 15 × 13 grid including the border. The
-  Approved [GAME_RULES.md section 7](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
-  and [CONVENTIONS.md](CONVENTIONS.md#approved-coordinate-units-and-anchors) say 13 × 11
-  including the border. The adapter reads the generated dimensions and does not choose;
-  Qasim and Bader should reconcile before art and layouts are fixed. The layout is a
-  placeholder pillar grid (`generic_pillars`); the room's chosen setting is only passed
-  through as `settingId`.
+- **Map size (updated 2026-11-02):** Bader now approves 15 × 13 including the
+  border in [GAME_RULES.md section 7](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
+  and [CONVENTIONS.md](CONVENTIONS.md#approved-coordinate-units-and-anchors).
+  This resolves the earlier decision mismatch with Qasim's 15 × 13 `generateMap`.
+  Shared implementation/art/replay alignment and qualification remain pending.
+  The checked layout is a placeholder pillar grid (`generic_pillars`); exact
+  per-map wall layouts remain unapproved.
 - **Spawns:** `assignSpawns` gives corners in join order. The Approved shuffled
   assignment for three and four players ([section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment))
   is not implemented in the rule module yet.
@@ -289,3 +289,46 @@ message per completed step"; and a one-shot final guard so a second finalization
 nor changes the result. The checks in the C6 task (same-step coalescing, last-step precedence,
 freeze after the end, rematch reset with no stale final state, and four clients agreeing on early
 and time-expired outcomes) have not run and are not claimed.
+
+## Remote walk display clock fix — 2026-11-01
+
+The default arena's frame loop passed browser uptime into the remote interpolator,
+which expects elapsed match time. This exhausted the interpolation buffer and
+selected idle sprites for remote players while local walking still animated.
+The consumer now owns a match-relative presentation cursor, paced by the existing
+frame loop's elapsed time with the configured 50 ms buffer. It holds at the latest
+confirmed sample on underrun and resets its cursor and samples for a new match.
+No animation messages or gameplay authority changes were added.
+
+`tests/client/match-consumer.test.ts` covers remote movement/facing, multiple walk
+frames, stopping at rest/underrun, and new-match reset. The focused consumer,
+movement-sync, player-animation and four-client combat/replay integration tests
+passed (21 tests), along with `npm run check`, `npm run build` and
+`git diff --check`, using Node 26.3.0. Browser automation reported no available
+browser connection; visual Chrome/Firefox and Node 24 qualification remain pending.
+
+## Remote movement smoothness follow-up — 2026-11-02
+
+The earlier clock fix did not check the actual paths in server publications.
+The default orchestrator published every three steps but sent only the final
+step's movement path. Remote interpolation therefore jumped over the first two
+steps, then traversed the remaining short segment. The orchestrator now collects
+the confirmed waypoints from every step since its previous publication, clears
+them after publication and at match start, and leaves deterministic rule state
+unchanged. The existing `path` field now spans the full publication interval.
+Position and walk facing use the same segment through turns and return paths.
+
+The presentation cursor also anchors once rather than jumping forward on each
+early packet; only elapsed frame time advances ordinary buffered playback.
+Long stalls beyond retained history rebase to the newest buffered timeline.
+The configured 50 ms buffer and hold-on-underrun policy are unchanged.
+
+The four-client socket/replay integration test now checks successive published
+path endpoints and bounds each interpolated quarter-interval displacement by
+the authoritative speed. Added fixtures cover early packet arrival, crossing
+snapshot boundaries, long-stall recovery and path-segment facing. All 30 focused
+consumer/interpolator/animation/orchestrator/socket integration tests passed;
+`npm run check`, `npm run build` and `git diff --check` passed on Node 26.3.0.
+Browser discovery again returned no available connection. Visual Chrome/Firefox,
+cross-machine jitter and Node 24 qualification remain pending; these automated
+checks do not establish the game's 60 FPS target.

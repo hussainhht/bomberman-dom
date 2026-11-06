@@ -1,5 +1,11 @@
 # Character asset rebuild — first review candidate
 
+> Historical pixel-art candidate — superseded for new production by Bader's
+> [2026-10-30 smooth all-asset direction](STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+> Keep these original sources, exports, prompts and dated checks as provenance.
+> New Jesse and other roster art must match the generated chibi style basis,
+> with smooth contour alpha and cardinal top-down facings.
+
 Prepared 2026-10-17. Owner: Bader. Reviewers: Bader, Qasim and Hussain.
 **Status: candidate only; roster rebuild incomplete.**
 
@@ -41,9 +47,9 @@ Checks run on Node 26.3.0, not qualification of the selected Node 24 runtime:
   not performed. A passing build/test does not establish visual acceptance.
 
 The [approved sample gate](ASSETS.md#approved-shared-art-sourcing-and-sample-review)
-requires review before full production. Pending: Bader's response on the sample
-look (current detail versus chunkier Walter-style pixel clusters), a source
-revision with reliable opposite walking phases, and mixed-asset arena review.
-Then prepare the remaining roster from the accepted reference. Mike uses the
+requires review before full production. The former pixel-cluster style question
+is superseded by the smooth all-asset decision. Prepare a new matching smooth
+Jesse source with reliable opposite walking phases and review it with the other
+asset groups; this older candidate is not the production reference. Mike uses the
 yellow button-front shirt; Walter, Hank and Gus keep their existing confirmed
 appearance descriptions. No outfit/character ability changes follow from art.

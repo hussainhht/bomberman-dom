@@ -1,0 +1,168 @@
+[
+  {
+    "file": "base-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-cc673481-5318-4266-b21d-7ab1ff7a652a.png",
+    "prompt": "prompts/base-down.txt",
+    "references": [
+      "targets/base-down.png",
+      "references/side-camera.png",
+      "references/right-source.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "7e67aade490c07f7ce9ba28afd9f0e21b42a2ffa9ff2a16dacf6e3707d44ee64",
+    "promptSha256": "bb99262d060fc6443434e86026fb61a1c9637cedd761950732336ce1fedd64eb",
+    "referenceSha256": {
+      "targets/base-down.png": "679d5fbdc78ab949986f563643a095df20bc9492a61b660840735e0afdaf87ae",
+      "references/side-camera.png": "eb7fa4562608f7a7e6e7be3916d85783d98a6fbedba626c0cd17e995cadfe5a9",
+      "references/right-source.png": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+    }
+  },
+  {
+    "file": "base-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-eec3ed33-67e0-4b87-974e-fae3beffccc9.png",
+    "prompt": "prompts/base-up.txt",
+    "references": [
+      "targets/base-up.png",
+      "references/side-camera.png",
+      "references/right-source.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "2d7383fab85db98dda416c36e12adee607d18e04253a9a272a505202eb508a13",
+    "promptSha256": "869af19253af2c8d42f47eee2470c1c19b6fcebdfee8fb825cafd502a5f3d8f5",
+    "referenceSha256": {
+      "targets/base-up.png": "5c15902a6b8819f90c94b5ed2f8703600cc9bd5618b6f055a9575d1a8fde4991",
+      "references/side-camera.png": "eb7fa4562608f7a7e6e7be3916d85783d98a6fbedba626c0cd17e995cadfe5a9",
+      "references/right-source.png": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+    }
+  },
+  {
+    "file": "tie-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-eee975ec-0a18-498c-8df1-ede320466c08.png",
+    "prompt": "prompts/tie-up.txt",
+    "references": [
+      "targets/tie-up.png",
+      "references/up-matched-base.png",
+      "references/side-camera.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "621560bf025ffbd0babe2a961074167e572c6e1616cd68616a2e751c99994206",
+    "promptSha256": "86bffd5f603b0fa677e81eef856eea998575c475d90e9a2b19f69214eaa0b5c0",
+    "referenceSha256": {
+      "targets/tie-up.png": "ecc7de92491ae362b1db24c90eed264c972da6840541c47cc1977ea7a3832066",
+      "references/up-matched-base.png": "723931e443fd349f289c9288d9118565c436c3aa50c8952baa38cd3d8a039d9a",
+      "references/side-camera.png": "eb7fa4562608f7a7e6e7be3916d85783d98a6fbedba626c0cd17e995cadfe5a9"
+    }
+  },
+  {
+    "file": "wipe-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f8a24ac4-224f-4706-ab3b-d7cdfbceaaf5.png",
+    "prompt": "prompts/wipe-up.txt",
+    "references": [
+      "targets/wipe-up.png",
+      "references/up-matched-base.png",
+      "references/side-camera.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "b1a94f86a23df41eeec14350fb6d6fcfb9875a7324c25dfee5cdcb920ebcd339",
+    "promptSha256": "32a5d972499f719535342067cc25970b144bd6a2bcc98eb4a454bfa860dc81f1",
+    "referenceSha256": {
+      "targets/wipe-up.png": "948763050f8c6135ce39a7f67e2e78d28f75d3e059e6681ef07384bb0e26cdc9",
+      "references/up-matched-base.png": "723931e443fd349f289c9288d9118565c436c3aa50c8952baa38cd3d8a039d9a",
+      "references/side-camera.png": "eb7fa4562608f7a7e6e7be3916d85783d98a6fbedba626c0cd17e995cadfe5a9"
+    }
+  },
+  {
+    "file": "smile-up.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-69765e76-4bb1-4b55-a9a8-1e174734c8ac.png",
+    "prompt": "prompts/smile-up.txt",
+    "references": [
+      "targets/smile-up.png",
+      "references/up-matched-base.png",
+      "references/side-camera.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "e7e04f1220027fba9655c7fcc3f527ee646ef99fef218a902ce5f29dc734f3c1",
+    "promptSha256": "7d37e8e87a74f84a1ab67434c650024837ad8543bc33bc4bbfbe3dd6e567b190",
+    "referenceSha256": {
+      "targets/smile-up.png": "6a6544fe5e9bc6ec7daaf80a6503f3c0e122b53d4941e079a5a6fc4bc2b6874b",
+      "references/up-matched-base.png": "723931e443fd349f289c9288d9118565c436c3aa50c8952baa38cd3d8a039d9a",
+      "references/side-camera.png": "eb7fa4562608f7a7e6e7be3916d85783d98a6fbedba626c0cd17e995cadfe5a9"
+    }
+  },
+  {
+    "file": "tie-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-b5176b7a-8348-4110-ae4f-a576c05d6067.png",
+    "prompt": "prompts/tie-down.txt",
+    "references": [
+      "targets/tie-down.png",
+      "references/down-matched-base.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "48cb7cd6355d9ef6ae67ea7217a986f5837f8239ae1e2f00035b4962ad340a3f",
+    "promptSha256": "6387def9abf18684063a6cee62c6bdb2e6aa3b931a6a3591165b9eea15a31bbc",
+    "referenceSha256": {
+      "targets/tie-down.png": "d458386e84a7eb91c413302332f0f1f4a73a6ca1a15930e133c9580546b04636",
+      "references/down-matched-base.png": "d08ca200a2c199c2eb077ea80a66eebfcfc1cdc3e7ef84d25807320cdbbf1e88"
+    }
+  },
+  {
+    "file": "wipe-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-60e74d31-c15a-45fb-b676-50ed74bc3f5b.png",
+    "prompt": "prompts/wipe-down.txt",
+    "references": [
+      "targets/wipe-down.png",
+      "references/down-matched-base.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "fb2cfde6de8d66f1d9737782c0d890517243f29624d4eb6dcbd6620248b5adcf",
+    "promptSha256": "9e635775ded6430d6a26bea20e66f9ea614ba254b2cb93e2bfa4e39096878f45",
+    "referenceSha256": {
+      "targets/wipe-down.png": "255c841d61c7b3e55d68a670e9c307f295989ef36debccef2f2a270bd74ac3c6",
+      "references/down-matched-base.png": "d08ca200a2c199c2eb077ea80a66eebfcfc1cdc3e7ef84d25807320cdbbf1e88"
+    }
+  },
+  {
+    "file": "smile-down.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-14ee5a27-4d83-4556-82fb-92200b68e31a.png",
+    "prompt": "prompts/smile-down.txt",
+    "references": [
+      "targets/smile-down.png",
+      "references/down-matched-base.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "9195aeb8b813bd727f1fbb869ed6c25bcc815fc2db957e40834453fb0873410d",
+    "promptSha256": "30b1b3148e4a98efb9c1900c417ac5bd959ea63e63bbae0bd18a917b2efd874c",
+    "referenceSha256": {
+      "targets/smile-down.png": "ae4161ccd7beab79c817e910d15bce828f308a226a60a2d6f649687266b5bae7",
+      "references/down-matched-base.png": "d08ca200a2c199c2eb077ea80a66eebfcfc1cdc3e7ef84d25807320cdbbf1e88"
+    }
+  },
+  {
+    "file": "base-down-v2.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f994ca35-2496-40e5-b8cf-d49f84d55cbb.png",
+    "prompt": "prompts/base-down-v2.txt",
+    "references": [
+      "references/down-matched-base.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "bf660d6052f3e24987217cf4808da75b4575927c64cefbf86e0833d1ebaa6124",
+    "promptSha256": "3c005d873c7c1a95cfc7de5955f2cbe64cbbeeb09dc314c3983476495290c6a5",
+    "referenceSha256": {
+      "references/down-matched-base.png": "d08ca200a2c199c2eb077ea80a66eebfcfc1cdc3e7ef84d25807320cdbbf1e88"
+    }
+  },
+  {
+    "file": "tie-down-no-prop.png",
+    "toolPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-f4077319-91bb-4a14-9972-80016ee54d03.png",
+    "prompt": "prompts/tie-down-no-prop.txt",
+    "references": [
+      "targets/tie-down-no-prop.png"
+    ],
+    "tool": "image_gen.imagegen",
+    "sha256": "8b23741c16efbecfdc220f80ed320b587f7f9cc86166ebf35379a33b3ed0d241",
+    "promptSha256": "4c50e64383d993c5e6b23b5ff8ae566d9f7da458635301703fbcdb86974ff9b6",
+    "referenceSha256": {
+      "targets/tie-down-no-prop.png": "9b46ae003e26502d3173f0ce3e6e3a6fa776fc038964d0a455534aa2c52461f5"
+    }
+  }
+]

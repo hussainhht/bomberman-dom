@@ -1,0 +1,66 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "recordedDate": "2026-10-31",
+  "transparentBackground": true,
+  "modelVersion": "not exposed",
+  "seed": "not exposed",
+  "generations": [
+    {
+      "direction": "right",
+      "file": "right-attempt-1.png",
+      "prompt": "prompts/right.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-134d1f35-ea61-4365-bb9d-872066665c17.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v2/right.png"
+      ],
+      "sourceSha256": "49aed51da5d64b0ca0cb6b6682d3d203cfafe9ca11dcf1aabeee679d904cfa70",
+      "promptSha256": "ce13f7c98a6f298bd6fe693e6d8a8a49070365abe60d337d395a18cd4d1c5674",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v2/right.png": "45bd21f1254177a55550c6d69aa90310ed601bd8e328df9eff50ef888b0dd898"
+      }
+    },
+    {
+      "direction": "left",
+      "file": "left-attempt-1.png",
+      "prompt": "prompts/left.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-317adcc1-6c90-490c-b7e1-87a6d75446bd.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v2/left.png"
+      ],
+      "sourceSha256": "f3f48c433e4ed0e3c67bef9d269c069b1be444a5df6f4dc3329b1e748b7408f5",
+      "promptSha256": "140079ef7a96e449424cf13d9086f3e9bcdcf2029930b24d61ab2d34ad1c8bb0",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v2/left.png": "6ae7d0ecf803443294d585a9035d3f5c15a4478652e0b6b59e2a7ef5ddcb9049"
+      }
+    },
+    {
+      "direction": "left",
+      "file": "left-frame-6-corrected.png",
+      "prompt": "prompts/left-frame-6-correction.txt",
+      "originalOutputPath": "/Users/baderal3foo/.codex/generated_images/01a18d87-4065-7290-a8c7-0943e0892e14/exec-df558c82-14c4-413c-a6bb-58a19fd0e7fc.png",
+      "references": [
+        "assets/source/players/gus-topdown-walk-v3/left-attempt-1.png"
+      ],
+      "sourceSha256": "48053daec948751e6b150ea5b20fa24248a3ac734f1b30af644cc8018cd28ce6",
+      "promptSha256": "48b5089e7dc3b350f1d5a1db89eae31ed94f02e99545ccbd43728588c6da3cb1",
+      "referenceSha256": {
+        "assets/source/players/gus-topdown-walk-v3/left-attempt-1.png": "f3f48c433e4ed0e3c67bef9d269c069b1be444a5df6f4dc3329b1e748b7408f5"
+      },
+      "purpose": "Reverse near/far arms only in final left pose; select only that corrected whole-body cell."
+    }
+  ],
+  "inherited": [
+    {
+      "direction": "up",
+      "source": "assets/source/players/gus-topdown-walk-v1/up-attempt-1.png",
+      "sourceSha256": "a7708fcf82de0a1ff64daee40db24bc0f9ed6d693ab7be7f241b503533cc5cd0",
+      "originalProvenance": "assets/source/players/gus-topdown-walk-v1/provenance.json"
+    },
+    {
+      "direction": "down",
+      "source": "assets/source/players/gus-topdown-walk-v1/down-attempt-1.png",
+      "sourceSha256": "fd26df65ba57ae8ab52f27f8428540b034a32435234150040cf046dba8903667",
+      "originalProvenance": "assets/source/players/gus-topdown-walk-v1/provenance.json"
+    }
+  ]
+}

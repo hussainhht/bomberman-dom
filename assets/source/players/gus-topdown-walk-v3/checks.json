@@ -1,0 +1,37 @@
+{
+  "recordedDate": "2026-10-31",
+  "status": "passed",
+  "change": "User-requested exact right-to-left horizontal mirror",
+  "reproducibleRevisions": [
+    1,
+    2,
+    3
+  ],
+  "leftPngFramesExactlyMirroredFromRight": 6,
+  "frameOrderPreserved": true,
+  "upRightDownAndMetadataUnchanged": true,
+  "normalFrameDurationMs": 120,
+  "normalCycleDurationMs": 720,
+  "slowFrameDurationMs": 360,
+  "decodedWebpFramesComparedToPng": 48,
+  "decodedFramePixelsAndAlpha": "exact match to PNG composition",
+  "clearMarginsAndSmoothAlpha": true,
+  "sourceAndPromptHashesVerified": true,
+  "newImageGenerationsForThisChange": 0,
+  "anchorCss": [
+    24,
+    56
+  ],
+  "nativePlaybackVerified": false,
+  "pending": [
+    "in-game/replay integration",
+    "browser and performance qualification"
+  ],
+  "commands": {
+    "python3 scripts/art/export-gus-topdown-walk.py --revision 1 --check": "passed",
+    "python3 scripts/art/export-gus-topdown-walk.py --revision 2 --check": "passed",
+    "python3 scripts/art/export-gus-topdown-walk.py --revision 3 --check": "passed",
+    "npm run check": "passed",
+    "git diff --check": "passed"
+  }
+}
