@@ -1,0 +1,8 @@
+Use case: precise-object-edit.
+Edit this Gus Fring LEFT-facing walk atlas. Correct ONLY THE BOTTOM-RIGHT FIGURE (cell 6). The other five figures, all heads, all legs/boots, colors, camera, scale and placement stay unchanged.
+The bottom-right currently has its LARGE NEAR ARM stretched forward LEFT and its SMALL FAR ARM sticking backward RIGHT. These are the WRONG directions for that last frame. REVERSE BOTH ARMS in that figure:
+- NEAR ARM from the large visible shoulder must swing BACK toward screen RIGHT, with its hand behind the hip on the RIGHT side of the figure.
+- FAR ARM from the opposite shoulder must swing FORWARD toward screen LEFT, with its forearm and fist clearly visible projecting LEFT beyond the front edge of the shirt/tie, at about waist height.
+Use the TOP-LEFT FIGURE'S ARM CONFIGURATION as the exact pose reference for the bottom-right arms: its near hand is back on the RIGHT and far fist reaches forward on the LEFT. Put that same two-arm configuration onto the bottom-right figure while preserving the bottom-right's existing leg/foot pose, head and body position.
+Erase the old forward NEAR arm and the old rear FAR arm when repositioning them. Final figure has exactly TWO arms/hands, never four positions or an extra sleeve. No old fist left behind. Both arms visibly trade forward/back roles across the cycle. The far forward fist must not be hidden behind torso.
+Keep 3 columns x 2 rows, transparent background, complete figures and clear margins. Preserve the elevated top-down camera and IDENTICAL head sizes. Make no other change.
