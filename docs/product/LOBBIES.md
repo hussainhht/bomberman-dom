@@ -2,6 +2,12 @@
 
 **Updated:** 2026-10-16.
 
+**Visual revision — 2026-10-29:** Bader selected the shared
+[top-down presentation](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
+for the Los Pollos/RV scene as well as combat maps. Existing scene/art samples
+need migration/review; entry, walking authority, automatic boarding and countdown
+rules below retain their current status. No new-view verification is claimed.
+
 **2026-10-27 implementation update:** Server-owned provisional walking,
 Rel3c DOM Los Pollos/RV presentation, manual-loss handling, room revisions and
 deadline wakeups are now implemented with automated/real-socket checks.

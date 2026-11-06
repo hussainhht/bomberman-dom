@@ -69,8 +69,8 @@ Agree these before map implementation. Record answers in
 | Status | Decision | Agreement or next decision | Discuss with |
 | --- | --- | --- | --- |
 | ✅ | Movement and controls | Approved by Bader on 2026-10-10: continuous cardinal movement, controls/key priority, base speed, collision body, player pass-through, and corner assistance; see [GAME_RULES.md section 4](../product/GAME_RULES.md#4-approved-movement-and-controls) | Bader + Qasim |
-| ✅ | Shared map rules and distinct layout direction | Approved on 2026-10-10: 13 × 11 including border, about 70% blocks in eligible cells, four reserved corner starts with two-cell inward clear lanes, and different fixed wall patterns per map; see [GAME_RULES.md section 7](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction) | Qasim + Bader + Hussain |
-| 📝 | Exact per-map wall layouts | Review [GAME_RULES.md section 11](../product/GAME_RULES.md#11-exact-wall-layout-recommendation): regular lab pillars and staggered desert groups; concrete 13 × 11 grids, clear corner reservations, connected fixed geometry. Bader postponed review on 2026-10-10; approval/playtesting pending | Qasim + Bader + Hussain |
+| ✅ | Shared map rules and distinct layout direction | Approved on 2026-10-10; size revised by Bader on 2026-11-02 to 15 × 13 including border, about 70% blocks in eligible cells, four reserved corner starts with two-cell inward clear lanes, and different fixed wall patterns per map; see [GAME_RULES.md section 7](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction) | Qasim + Bader + Hussain |
+| 📝 | Exact per-map wall layouts | Review [GAME_RULES.md section 11](../product/GAME_RULES.md#11-exact-wall-layout-recommendation): regular lab pillars and staggered desert groups; historical 13 × 11 grids need revision to the Approved 15 × 13 size before review; preserve clear corner reservations and connected fixed geometry. Bader postponed review on 2026-10-10; approval/playtesting pending | Qasim + Bader + Hussain |
 | ✅ | Starting-corner assignment | Approved by Bader on 2026-10-10: server-seeded assignment independent of host/character/lobby position; opposite corners for two players, shuffled distinct corners for three/four; fresh rematch assignment, stable initial mapping, and replay capture; see [GAME_RULES.md section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment); implementation/checks pending | Qasim + Hussain + Bader |
 | ✅ | Host map choice | Approved by Bader on 2026-10-10: current host chooses super meth lab or desert; server validates/publishes the setting; replaces random-only selection/forced rematch alternation in [GAME_RULES.md section 9](../product/GAME_RULES.md#9-map-selection-and-rv-decisions); lobby controls implemented/checked in [control evidence](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls); gameplay/replay pending | All three |
 | ✅ | Map defaults and lock timing | Approved by Bader on 2026-10-10: lab default for new rooms, previous setting as rematch default, and lock when ten-second countdown starts; see [section 9](../product/GAME_RULES.md#host-map-choice-and-defaults); lobby/default/lock and rematch-API checks passed in [control evidence](../technical/LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls); gameplay integration pending | All three |
@@ -136,7 +136,7 @@ measurement; label provisional values explicitly.
 | ✅ | Internal player identity lifecycle | Approved by Bader on 2026-10-10; user-directed allocation change on 2026-10-12 assigns the UUID at accepted connection before admission. Connection assignment/cleanup implemented; rematch/admission/history checks pending. See [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-internal-player-identity-lifecycle) for reason/impact and linked evidence | All three |
 | ✅ | Gameplay processing order | Approved whole-step damage, chains, pickup, and final-outcome order; server interval/catch-up are separately Approved and network publication is Approved below | All three |
 | ✅ | Basic replay scope | Latest completed match in the browser session; Watch, Play/Pause, Restart, and Back to results; see [PROJECT_PLAN.md section 8](PROJECT_PLAN.md#8-replay-scope-and-checks) | Bader |
-| ✅ | Coordinate units and anchors | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors): tile units, fractional collision-body center coordinates, integer cell indices, server center-to-cell bomb placement, and browser-only isometric projection/scaling using approved artwork anchors; schemas, implementation, and checks pending | Bader + Qasim; Hussain reviews delivery |
+| ✅ | Coordinate units and anchors | Approved by Bader on 2026-10-10 in [CONVENTIONS.md](../technical/CONVENTIONS.md#approved-coordinate-units-and-anchors): tile units, fractional collision-body center coordinates, integer cell indices, server center-to-cell bomb placement, and browser-only top-down conversion/scaling per Bader’s 2026-10-29 view revision; authoritative tile units/centers retained, revised footprint anchors and renderer checks pending | Bader + Qasim; Hussain reviews delivery |
 | ✅ | Message encoding and protocol version | Approved by Bader on 2026-10-10: [JSON text messages with version 1/type/object payload](../technical/CONVENTIONS.md#approved-message-encoding-and-protocol-version), validation before dispatch, refresh notice for unsupported versions, and invalid-message errors for malformed versions; schemas/implementation/checks pending | All three |
 | ⬜ | Message and entity data | Remaining per-event payload fields/directions; map/player/bomb/flame/pickup/outcome schemas and success data/codes. Common request outcomes, lobby admission, movement/bomb, chat, and host-setting contracts are Approved. Review the [Leave request recommendation](../technical/MESSAGES.md#leave-request-recommendation) within this existing decision: room-scoped request, unchanged already-released departure, private final feedback, and normal session closure; approval/implementation/checks pending. Shared catalog IDs are Approved | All three |
 | ✅ | Movement and bomb request contracts | Approved by Bader on 2026-10-12: [MESSAGES.md contract](../technical/MESSAGES.md#movement-and-bomb-request-recommendation), room/match-scoped held direction plus inputSeq, empty supported bomb payload, snapshot movement success confirmation, correlated rejection feedback, bomb placement results, and per-event rejection codes. Remaining snapshots/lobby geometry/resource budgets/implementation/checks pending | Hussain + Qasim + Bader |
@@ -175,20 +175,148 @@ measurement; label provisional values explicitly.
 
 ## 5. Shared artwork and screen presentation
 
+**2026-11-02 organic stone approval and full-set follow-up:** Bader approved
+the [v4 organic exterior silhouette](../../assets/source/maps/desert-north-connections-v4/SOURCE.md#subsequent-approval-and-full-set-authorization--2026-11-02),
+then authorized inner-border cleanup and direct production of the complete
+47-state set. The [full-set subject record](../../assets/source/maps/desert-stone-47-v2/SOURCE.md)
+owns the generation/export method and actual checks. This approval covers the
+organic silhouette, not every new variant or runtime/performance sign-off.
+Hussain owns artwork; Bader reviews the delivered set.
+
+**Earlier 2026-11-02 North Edge connection proof:** Bader approved the new horizontal
+North Edge strip as seamlessly tiling, and requested only the connecting NE
+corner, center and east edge in a 2×2 test. The [source record](../../assets/source/maps/desert-north-edge-repeat-v1/SOURCE.md#subsequent-visual-approval--2026-11-02)
+records this limited selection. Connecting-tile approval, full-set production
+and runtime/browser qualification remain pending.
+
+**2026-11-02 desert stone follow-up:** Bader clarified that each cell must select
+its own PNG from the sixteen cardinal connection variants, like a RuleTile.
+The [subject record](../art/ASSETS.md#desert-connected-stone-preview--2026-11-02)
+links the independent generated images, fixture/live/replay selection and
+all-state preview. Atlas cropping, replacement material and group stretching
+were initially rejected and superseded. Bader subsequently accepted the
+assembled 3×3 sample after in-game review and requested the remaining stone
+artwork; the [subject record](../art/ASSETS.md#desert-connected-stone-preview--2026-11-02)
+owns that visual approval and the 47-state artwork expansion. This updates
+the selected art reference, not collision or map rules. Independent seam/browser acceptance remains pending;
+map layouts and collisions are unchanged.
+
 Agree the brief/export settings before full asset production. Record answers in
 [ASSETS.md](../art/ASSETS.md); map collision/layout decisions also belong in GAME_RULES.md.
+
+Bader requested Walter's smooth sprite height:width ratio of 2:1 on 2026-10-29;
+the [proportion decision and v2 sample](../art/STYLE_GUIDE.md#smooth-2d-sprite-direction--2026-10-29)
+are recorded in the style guide. The generated sample is approximately 2.01:1;
+sample acceptance and runtime export remain pending.
+
+Bader also requested a more cartoonish Walter on 2026-10-29. The
+v3 sample and source record
+follow that earlier direction; the newer chibi set below now supplies the style basis.
+
+**2026-10-30 refinement:** Bader selected a chibi top-down Walter and reiterated
+the 1:2 width:height target. See the [character direction](../art/STYLE_GUIDE.md#chibi-walter-direction--2026-10-30)
+and new chibi idle set.
+Bader then requested left/right/back views; those candidates are prepared from
+the down-view reference. Bader subsequently requested the
+[chibi idle export/integration](../art/WALTER_CHIBI_IDLE.md), now prepared from
+v1 up/down and v2 profiles with common boxes/anchors, then recreated as a fresh
+smooth v3 atlas at
+Bader's request. The static idle contract remains unchanged. Cross-view proportions,
+mixed-asset acceptance, walking and browser/performance checks remain pending.
+
+**2026-10-30 all-asset confirmation:** Bader approved the generated smooth look
+for every asset group. The [subject decision](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30)
+names the chibi v1 up/down and v2 profile source set, per-asset treatment and
+export/display requirements. Reason: one coherent illustrated game. Impact:
+matching smooth replacements for the remaining roster/portraits, maps, lobby/RV,
+equipment/hazards, pickups/pedestals and UI; older pixel sources remain historical.
+Owners/reviewers remain unchanged. Mixed-asset delivery, open dimensions and
+Chrome/Firefox/performance checks remain pending in the
+[migration tasks](PROJECT_PLAN.md#smooth-asset-migration--2026-10-30).
+
+**2026-10-30 pixelation correction:** Bader reported that the recreated Walter
+sprite was still pixelated. The [density correction](../art/ASSETS.md#smooth-raster-density-correction--2026-10-30)
+retains the 48 × 64 CSS frame and 24/56 anchor, exports directly from the original
+atlas at 4× raster density, and removes forced pixelated CSS sampling. Format 1
+adds optional `sourcePixelRatio` (older assets default to 1). Owner: Bader;
+reviewers: Qasim and Hussain. Export/type/build checks are recorded; rendered
+Chrome/Firefox, DPR/zoom and performance qualification remain pending.
 
 | Status | Decision | Agreement or next decision | Discuss with |
 | --- | --- | --- | --- |
 | ✅ | Theme and asset scope/owners | Breaking Bad; five confirmed characters, two map settings, three themed pickups, and the three-person sprite split; see [ASSETS.md](../art/ASSETS.md). Detailed art/assignment/layout choices remain open below | All three; Bader coordinates |
-| ✅ | Visual style, palette, and UI direction | Bader supplied Bombing Bad industrial neo-pixel art, exact base tokens, isometric DOM presentation, 16:9 composition, and top HUD on 2026-10-10; aligned with three lives, three confirmed pickups, both maps, and existing rules in [STYLE_GUIDE.md](../art/STYLE_GUIDE.md); initial [placeholder display/checks](../technical/ARENA_DISPLAY.md) recorded; final artwork and complete visual qualification pending | All three; Bader coordinates |
-| ⬜ | Actual shared art reference | A [candidate v1 and Walter sample](../art/WALTER_SAMPLE_REVIEW.md), historical [Walter v2](../art/WALTER_V2_REVIEW.md) and separate [six-frame Walter v3](../art/WALTER_V3_REVIEW.md) and a bounded [Walter v4 three-cell refinement](../art/WALTER_V4_REVIEW.md) are prepared for review; accept the actual common reference image/file/version through the Approved sourcing/sample workflow before full production, following Bader's confirmed character appearances; fonts/style/workflow approval does not select a reference image | All three; Bader coordinates |
-| ✅ | Shared art sourcing and sample review | Approved by Bader on 2026-10-11: [ASSETS.md workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review), AI generation as primary source using one shared reference/base prompt, existing three-owner split, mixed-sample DOM review before full production, recorded provenance, and matched/licensed downloads as fallback. Implementation/reference/tools/samples/browser review pending; follow confirmed character appearances and keep HUD/RV details Open | Bader + Qasim + Hussain |
+| ✅ | Visual style, palette, and UI direction | Bader approved smooth/top-down on 2026-10-29 and confirmed the [generated smooth look for every asset](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30) on 2026-10-30. Generated chibi v1 up/down and v2 profiles supply the style basis for all characters/portraits, maps, lobby/RV, bombs/flames, pickups/pedestals, hearts and UI. Palette, 16:9/top-HUD, exports and gameplay remain selected; full artwork/renderer migration and verification remain pending | All three; Bader coordinates |
+| ⬜ | Matching mixed-asset reference pack acceptance | Style basis selected above. Prepare samples from all owners using the generated chibi sources and current smooth briefs; compare the assembled pack under the Approved mixed-sample workflow and record acceptance in ASSETS.md before full-set production. Older pixel/isometric records remain historical. Final camera consistency, open footprint/HUD/RV dimensions and visual/performance qualification remain pending | All three; Bader coordinates |
+| ✅ | Shared art sourcing and sample review | Approved by Bader on 2026-10-11: [ASSETS.md workflow](../art/ASSETS.md#approved-shared-art-sourcing-and-sample-review), AI generation as primary source using one shared reference/base prompt, existing three-owner split, mixed-sample DOM review before full production, recorded provenance, and matched/licensed downloads as fallback. Selected chibi style basis follows the 2026-10-30 confirmation; matching samples/tools/browser review pending; follow confirmed character appearances and keep HUD/RV details Open | Bader + Qasim + Hussain |
 | ✅ | Character assignment | Approved by Bader on 2026-10-10 in [ASSETS.md section 8](../art/ASSETS.md#8-approved-character-selection): automatic free-character assignment, optional lobby/countdown selection, no room duplicates, server-owned conflicts, match-start lock, and next-room preference fallback; implementation/checks pending. Visible identity uses nicknames/distinct characters with a separate Host label; P1–P4 badges are removed | Bader + Hussain |
 | ✅ | Viewport and uniform scaling | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-viewport-and-scaling), FHD 1920 × 1080 primary display/testing target, 1280 × 720 reference stage (1.5× at FHD content size), minimum 1024 × 576 available CSS space, uniform 16:9 fit up to 2×, reserved HUD/chat, and nonblocking smaller-window feedback with the whole map visible. Initial two-player [placeholder implementation/checks](../technical/ARENA_DISPLAY.md) recorded; final artwork/font, full browser/DPR, four-player, and performance qualification pending | Bader + Hussain + Qasim |
 | ✅ | UI typography and font delivery | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery), Noto Sans/Noto Sans Arabic body text, Black Ops One large fixed headings, DSEG7 Classic timer digits, self-hosted WOFF2 and usable fallback, source/license records, and Arabic/mixed-text review. [Reviewed font sources](../art/FONT_ASSETS.md) and [combined arena component evidence](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16) recorded; live/replay/full browser/performance/team acceptance remains pending | Bader + Hussain + Qasim |
-| ⬜ | Remaining HUD and RV display/export sizes | Keep Approved source frame sizes/anchors; agree other HUD icons, final card/font metrics, and exact RV placement/export bounds against the Approved stage composition before full artwork production | Bader + Qasim + Hussain |
-| ✅ | Export and animation contract | Approved by Bader on 2026-10-10; [six-frame character walk revision](../art/ASSETS.md#approved-six-frame-walk-revision) Approved on 2026-10-15 because two-frame walking looked insufficient. Four-direction static idle, fixed boxes/anchors, existing timing, other asset contracts and metadata schema remain selected; preserve v1/v2 comparison evidence. Bader requested retirement of active Walter sheets on 2026-10-27; [four-facing replacement source](../../assets/source/players/walter-turnaround-v1/SOURCE.md) is missing from this checkout and needs recovery/review before new animation production. [Walter v3 component evidence](../art/WALTER_V3_REVIEW.md), separate [v4 source/component results](../art/WALTER_V4_REVIEW.md) with residual visual findings, and a [working capacity estimate](PROJECT_PLAN.md#six-frame-production-capacity-estimate) are recorded; natural-walk/team/mixed-asset review, full browser/integration/performance acceptance remain pending | All three |
+| ⬜ | Remaining HUD and RV display/export sizes | Review replacement top-down floor/wall/flame/pedestal sizes/anchors in [ASSETS.md](../art/ASSETS.md#top-down-export-migration), plus HUD icons, card/font metrics and RV placement/export bounds against the retained stage composition before full production | Bader + Qasim + Hussain |
+| ✅ | Export and animation contract | Initial contract Approved on 2026-10-10 and [six-frame walk revision](../art/ASSETS.md#approved-six-frame-walk-revision) on 2026-10-15. Bader’s 2026-10-29 [top-down revision](../art/ASSETS.md#top-down-export-migration) retains formats, four cardinal directions, static idle, six-frame walk and timing; replacement floor/wall/flame/pedestal footprint boxes/anchors remain Open. Earlier Walter exports stay retired; smooth/cartoon southeast samples are style references, with new four-cardinal idle candidates prepared for camera/style/proportion review before animation production. Historical [v3](../art/WALTER_V3_REVIEW.md)/[v4](../art/WALTER_V4_REVIEW.md) evidence and the [capacity estimate](PROJECT_PLAN.md#six-frame-production-capacity-estimate) do not qualify the new view. Mixed-asset acceptance, full runtime migration and browser/performance checks remain pending | All three |
+
+**2026-10-30 Walter animated idle:** Bader explicitly requested slight movement,
+breathing and blinking, superseding Walter's previous static-idle scope. See
+[ASSETS.md's subject decision](../art/ASSETS.md#walter-breathingblinking-idle-revision--2026-10-30)
+and [current implementation/checks](../art/WALTER_IDLE_ANIMATION.md). Reason: a living
+2D-game idle. Impact: six poses per facing at retained 4× density/anchors,
+optional per-frame durations, shared display timing and replay freeze/restart.
+Owner: Bader; reviewers: Qasim and Hussain. Other characters keep their scope.
+Native loop polish, Chrome/Firefox, mixed-asset and performance checks remain pending.
+
+**Continuous idle bob — Bader, 2026-10-30:** Add constant slight vertical motion
+to Walter's breathing/blinking idle. [ASSETS.md](../art/ASSETS.md#walter-breathingblinking-idle-revision--2026-10-30)
+and the [implementation record](../art/WALTER_IDLE_ANIMATION.md) describe the
+display-only body transform, initial amplitude/period and replay behavior.
+Logical ground/shadow/collision stay fixed. Owner: Bader; reviewers: Qasim and
+Hussain. No new driver/network rule or character ability is introduced; actual
+browser/native-motion and performance review remain pending.
+
+**Animation quality feedback — 2026-10-30:** Bader rejected the faint idle/hover
+pass as underwhelming. The [current grounded implementation](../art/WALTER_IDLE_ANIMATION.md)
+replaces whole-body translation with a separate neutral soles layer and continuous
+upper-body breathing/lean, retaining the generated blink poses and shared clocks.
+A large front-facing preview is provided. This is implementation work under the
+existing idle request; final visual acceptance and actual browser/performance
+qualification remain pending. Owner: Bader; reviewers: Qasim and Hussain.
+
+**Walter gas mask — Bader, 2026-10-30:** Approved cosmetic appearance request;
+[ASSETS.md](../art/ASSETS.md#walter-gas-mask-appearance--2026-10-30) owns the decision.
+Bader subsequently supplied a reference and corrected the mask to a grey
+respirator with pink cartridges hanging around the neck below the beard, with
+no head harness. All four idle facings now use v6 sources, retaining blink/breathing,
+export and gameplay contracts. Owner: Bader; reviewers: Qasim and Hussain.
+Final visual acceptance and browser/performance review remain pending.
+
+**Unique character idles — recorded 2026-10-31:** Bader requested unique idle
+animations for each character and selected Gus's napkin wipe/fold/tuck followed
+by glasses adjustment first. The [subject decision](../art/ASSETS.md#approved-character-specific-idle-animations)
+supersedes the static-only restriction for the other roster members. Scope and
+Gus behavior are Approved. Jesse's restless base plus beanie/collar tug, Yo flick
+and silver flip-phone fidgets are Approved by Bader (2026-10-31), as detailed in
+[ASSETS.md](../art/ASSETS.md#approved-jesse-restless-idle-and-secondary-fidgets--2026-10-31).
+Mike/Hank's exact behaviors remain Open; Jesse visual/browser acceptance is pending.
+The Gus candidate/export record
+provides generated review files; visual acceptance, integration and browser/
+performance checks remain pending. Owner: Bader; reviewers: Qasim and Hussain.
+
+**Gus camera/walk follow-up — recorded 2026-10-31:** Bader accepted the higher
+left/right idle camera and requested top-down Gus walks in all four directions.
+The [asset source](../art/ASSETS.md#characters--bader) records that scope and the
+[current walk package](../../assets/source/players/gus-topdown-walk-v3/SOURCE.md).
+Generated review/export checks pass; final gait/proportion acceptance, game
+integration and browser/performance checks remain pending. This selects a Gus
+camera reference, not a numeric camera default for every asset.
+Bader subsequently accepted the right walk and requested its exact horizontal
+mirror for left; this Gus-specific selection is recorded in the same package.
+Bader then extended that exact per-frame mirror instruction to Walter, Jesse,
+Mike and Hank; the [subject decision](../art/ASSETS.md#approved-right-to-left-walk-mirrors--2026-10-31)
+and derived package
+record the scope, preservation checks and remaining integration/visual limits.
+Bader then requested installing finished Gus and rebuilding the other four
+walks to his top-down camera/alternating-arm reference. The
+Gus promotion record
+and [new walk-review set](../../assets/source/players/roster-topdown-walk-v2/SOURCE.md)
+record implemented presentation/artifact checks and remaining native/visual gates.
 
 ## 6. Setup details, ownership, and delivery
 
@@ -201,7 +329,7 @@ Record setup choices in [ARCHITECTURE.md](../technical/ARCHITECTURE.md), real co
 | --- | --- | --- | --- |
 | ✅ | Technology and setup approach | TypeScript ES modules (replacing JavaScript on 2026-10-11), Node.js 24 LTS, server ws/native browser WebSocket, Vite/npm, Git-pinned Rel3c, Node tests, and one in-memory server with the agreed development/deployment shape; see [ARCHITECTURE.md](../technical/ARCHITECTURE.md#confirmed-technology-and-setup). Existing runtime pins/local configuration are separately Approved below; TypeScript tooling/migration checked for existing source; hosting Open | Bader + team |
 | ✅ | Application language and strict checking | Approved by Bader on 2026-10-11: [ARCHITECTURE.md TypeScript adoption](../technical/ARCHITECTURE.md#approved-typescript-adoption), strict TypeScript for first-party client/server/shared code, tests, and executable configuration, shared types, public Rel3c declarations, and separate type checking with runtime validators retained. Existing source/tests/configuration migrated; exact tooling pins, strict checks, 65 tests, clean installation, build, and minimal Chrome/Firefox startup are recorded in ARCHITECTURE.md. Full game qualification remains pending; other file formats and stack baseline remain selected | Bader + Qasim + Hussain |
-| ✅ | Exact version pins | Approved by Bader on 2026-10-11: Node/npm/Vite/Rel3c/ws baseline in [ARCHITECTURE.md](../technical/ARCHITECTURE.md#approved-runtime-and-dependency-pins). Implemented in setup files/lockfile; clean installation and startup/transport checks passed. Bader approved publishing/adopting the localized Rel3c fallback-key reset fix on 2026-10-15; the exact updated pin and evidence are in that source. New TypeScript/declaration tooling pins and check evidence are recorded in the adoption setup; teammate review and full game qualification remain pending | Bader + team |
+| ✅ | Exact version pins | Approved by Bader on 2026-10-11: Node/npm/Vite/Rel3c/ws baseline in [ARCHITECTURE.md](../technical/ARCHITECTURE.md#approved-runtime-and-dependency-pins). Implemented in setup files/lockfile; clean installation and startup/transport checks passed. Bader approved publishing/adopting the localized Rel3c fallback-key reset fix on 2026-10-15; the historical pin and evidence are in that source. On 2026-11-01 Bader selected the published recorder fix for adoption; [current pin/checks and the missing fallback-key-fix limitation](../technical/ARCHITECTURE.md#published-recorder-fix-adoption--2026-11-01) are recorded separately. New TypeScript/declaration tooling pins and check evidence are recorded in the adoption setup; teammate review and full game qualification remain pending | Bader + team |
 | ✅ | Local runtime configuration | Approved by Bader on 2026-10-11: ports/environment, Node startup/shutdown, built serving, and Vite /ws proxies; see [runtime setup/checks](../technical/ARCHITECTURE.md#local-runtime-configuration). Merged startup routes the default arena and separate lobby preview to one handler per socket; earlier Node 24/Chrome/Firefox startup evidence applies to its recorded workload; teammate review and full game qualification remain pending | Bader + Hussain |
 | ⬜ | Hosting and deployment configuration | Select a host supporting a continuous Node process and WebSockets, then define TLS/proxy/process/environment setup and verify real deployment. Local runtime configuration and the single-origin deployment shape are separately Approved | Bader + Hussain |
 | ✅ | Coding and shared-file ownership | Approved by Bader on 2026-10-11: [ARCHITECTURE.md contract](../technical/ARCHITECTURE.md#coding-ownership-recommendation), Bader client/game/replay/root setup, Qasim rules/shared gameplay values, Hussain server/network/lobby/chat/protocol, named reviewers, coordinated shared-file edits, and each owner responsible for real integration. Capacity/task handoff/integration checks pending; sprite ownership remains Approved | All three |
@@ -211,3 +339,57 @@ Record setup choices in [ARCHITECTURE.md](../technical/ARCHITECTURE.md), real co
 
 Testing and asset preparation remain implementation tasks. Deferred bonus ideas
 do not need decisions before the initial release and are kept in PRD/ASSETS.
+
+**Walter purity-check idle — Approved by Bader, 2026-10-31:** add flask/reagent
+puff, three wrist circles, meniscus inspection, small nod and stow, retaining
+breathing between fidgets. Detailed selection, ownership and verification limits
+live in [ASSETS.md](../art/ASSETS.md#approved-walter-purity-check-idle--2026-10-31).
+Native visual/browser/performance acceptance remains pending; no game-rule change.
+
+**Gus parade-rest/service idle replacement — Approved by Bader, 2026-10-31:**
+replace the napkin/glasses loop with hands-behind-back parade rest, blue tie/
+nametag check, invisible-counter cloth wipe/fold/stow and disarming smile.
+Detailed behavior/export/ownership and pending visual/browser checks live in
+[ASSETS.md](../art/ASSETS.md#approved-gus-parade-rest-and-service-fidgets--2026-10-31).
+No new gameplay/transport/replay field or physical counter is selected.
+
+**Gus up/down camera correction — Approved by Bader, 2026-10-31:** match the
+overhead/top-down tilt of the existing side idle views, across base and three
+fidgets. Preserve side row pixels and logical axes. Detailed scope/references and
+review limits remain in [ASSETS.md](../art/ASSETS.md#approved-gus-parade-rest-and-service-fidgets--2026-10-31).
+
+### Final maps — 2026-11-06
+
+Bader selected the [map pieces](../art/MAP_PIECES.md) as the final desert and super
+meth lab art. Reason: they are the chosen look. Impact: both are `live` in matches and
+replays; the contour renderer, spline samples and arena RV are not merged. Pending:
+Firefox, live/replay and performance checks.
+
+### Desert spline sample — 2026-11-03
+
+Bader authorized a desert/RV sample using repeating fill plus a perimeter strip,
+with in-game review before expanding production. See the
+[sample scope in ASSETS.md](../art/ASSETS.md#desert-spline-artwork-experiment--2026-11-03)
+and its linked source/check record. Bader visually accepted the sample and authorized map integration on
+2026-11-03. Shared live/fixture/replay terrain rendering is implemented; native
+browser/hazard/performance qualification remains pending. Freeform gameplay collision and a production map layout have
+not been selected by this experiment.
+
+**Camera refinement — Approved by Bader, 2026-11-03:** Keep the map top-down,
+with visible tops and front faces on objects. The
+[style decision](../art/STYLE_GUIDE.md#approved-overhead-map-with-front-facing-object-depth--2026-11-03)
+owns this elevated orthogonal direction. Desert walls and crate placeholders
+are updated; grid/collision remain unchanged. Exact heights and native browser/
+hazard/performance qualification remain pending.
+
+**Outside-map blocky mountain — Authorized by Bader, 2026-11-03:** use angular
+stepped mountain scenery outside the desert arena. See the
+[asset decision](../art/ASSETS.md#desert-spline-artwork-experiment--2026-11-03)
+and linked mountain record for appearance, placement, actual checks and remaining
+native browser/performance review. This adds decoration, not gameplay elevation
+or a collider; existing map-rule ownership and layout decisions remain unchanged.
+
+**Mountain placement withdrawn — Bader, 2026-11-03:** The result did not match
+Bader’s intent. Mountain and extra sand apron removed from fixture/live/replay
+arena views. This supersedes the placement entry above; no mountain placement
+is currently accepted. Source records and the isolated study are retained.

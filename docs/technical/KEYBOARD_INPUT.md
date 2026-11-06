@@ -1,5 +1,10 @@
 # Keyboard intentions through mock commands
 
+**Map-size update — 2026-11-02:** Bader approved 15 × 13 including the border;
+see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
+Earlier 13 × 11 implementation descriptions and evidence below retain their
+original scope. Alignment and qualification at the new size remain pending.
+
 **Implemented component:** 2026-10-15, `feat/arena-display`. **Owner:** Bader.
 **Reviewers:** Hussain for session/command lifecycle and Qasim for movement meaning;
 team integration review pending. This records the independently testable part of
@@ -173,7 +178,10 @@ Confirm actual commands/allowed contexts and authoritative acceptance separately
 
 Qasim still owns authoritative movement/collision, bomb/combat validation, and
 stale-input expiry. The controller expresses logical axes without changing the
-isometric display or simulating those rules. Real two-client/server ordering,
+display or simulating those rules. The
+[2026-10-29 top-down revision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29)
+requires the control legend and character facings to match screen-cardinal routes;
+the dated checks here do not verify that renderer migration. Real two-client/server ordering,
 separate lobby/arena contexts, reconnect/no-resend behavior, full lifecycle/socket
 continuity, Firefox/native lifecycle checks and multiplayer/performance acceptance
 remain pending. Component evidence does not complete full section 4, A5 or M1.

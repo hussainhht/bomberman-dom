@@ -96,7 +96,7 @@ test("supplied samples own caller data and replace expired entities instead of r
 
 test("new frames align once to actual cell centers and use deterministic equal-depth layers", () => {
   assert.deepEqual(FRAMES.bomb, { width: 48, height: 48, anchorX: 24, anchorY: 40 });
-  assert.deepEqual(FRAMES.flame, { width: 64, height: 32, anchorX: 32, anchorY: 16 });
+  assert.deepEqual(FRAMES.flame, { width: 44, height: 44, anchorX: 22, anchorY: 22 });
   assert.deepEqual(FRAMES.pickup, { width: 32, height: 40, anchorX: 16, anchorY: 32 });
   for (const mode of ["two", "four"] as const) for (const crowded of [false, true]) for (const stage of [0, 1, 2, 3, 4] as const) {
     for (const entity of combatSample(stage, mode, crowded).entities) {

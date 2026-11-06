@@ -64,4 +64,11 @@ Desktop.ini
 # Local personal checklist removed from the repo
 /Todo.md
 
+# Generated art samples, intermediate AI outputs, and review bundles
+# (Preserved on no-merge/arena-art-samples, strictly prohibited from main)
+/assets/source/maps/
+/public/assets/arena/desert_rv/review-*/
+/public/assets/arena/desert_rv/stone-*/
+/assets/source/environments/legacy-samples-*/
+
 # Keep lockfiles, shared documentation, sprites, and editable artwork tracked.

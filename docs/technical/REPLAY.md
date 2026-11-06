@@ -1,7 +1,15 @@
 # Rel3c state, capture, and replay boundary
 
+**Map-size update — 2026-11-02:** Bader approved 15 × 13 including the border;
+see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
+Earlier 13 × 11 implementation descriptions and evidence below retain their
+original scope. Alignment and qualification at the new size remain pending.
+
 **Decision status:** Basic replay scope/state boundary are Approved; compact capture, resource limits, and partial-prefix playback are Proposed. Capture schemas and framework integration details remain Open.
-**Implementation status:** Not started; offline/browser/performance checks pending.
+**Implementation status:** Capture/player/view components exist. A
+[four-client combat test](TOP_DOWN_ARENA.md) now checks offline final-world
+reproduction from real server publications. Browser/performance and resource-limit
+qualification remain pending.
 **Owner:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). [POST_MATCH.md](../product/POST_MATCH.md)
@@ -196,3 +204,33 @@ Play/Pause/Restart/Back and complete-versus-partial promotion/cleanup across mat
 Profile busy full-five-minute captures and repeated matches, Chrome/Firefox frame intervals, p95
 encoding/application/playback work, actual memory growth, and repeated-cycle
 cleanup before validating budgets or the assignment's performance target.
+
+
+## Installed recorder performance check — 2026-11-01
+
+The user selected the published incremental-accounting Rel3c revision for the
+game; the [exact pin and compatibility limit](ARCHITECTURE.md#published-recorder-fix-adoption--2026-11-01)
+are recorded in ARCHITECTURE.md. Recording remains enabled with unchanged
+application payloads and policy; the Proposed compact capture design above was
+not adopted by this dependency update.
+
+The same headless harness was run against the installed dependency: four idle
+players on the real seeded 13 × 11 map, 60 logical rule steps/s, full authoritative
+updates at 20/s, 1,200 publications (60 simulated seconds), current capture status
+preflight plus match-schema action. Simulation and logging are outside timed
+updates. Node 26.3.0/npm 11.16.0 on macOS 27.0.1; each window contains 200 updates.
+The measured installed-revision run had no concurrent test/build benchmark.
+
+| Logical time at window end | Previous pin median / p95 ms | Recorder-fix pin median / p95 ms |
+| --- | ---: | ---: |
+| 10 s | 7.09 / 12.30 | 1.15 / 2.18 |
+| 30 s | 31.59 / 36.97 | 1.00 / 1.20 |
+| 60 s | 68.96 / 75.51 | 1.01 / 1.16 |
+
+Both retained all 1,200 records and approximately 23.69 MiB of accounted wire at
+60 s; the improvement does not come from dropping history. The installed fix
+removes the growing per-update accounting cost for this workload. The full game
+suite (671 tests) includes real-client combat and offline final-world replay.
+These are CPU/headless checks, not browser FPS or total-heap guarantees; demanding
+combat, Chrome/Firefox input/paint/layout, long recordings and Node 24 remain
+qualification work. Explicit export/import still process the complete recording.

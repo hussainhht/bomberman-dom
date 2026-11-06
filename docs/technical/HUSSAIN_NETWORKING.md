@@ -1,5 +1,17 @@
 # Hussain networking and lobby handoff
 
+**2026-10-30 style update:** Both map sets, decoration, Los Pollos and the RV
+must match the [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+The earlier pixel/isometric source prompts and labelled lobby/RV samples below
+are historical/development assets. Prepare matching smooth top-down replacements
+and body/door layers; final geometry, integration and browser checks remain pending.
+
+**2026-10-29 visual direction:** The shared view is now
+[top-down](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+The existing scene layout/art and check evidence below are implementation
+history, not accepted top-down geometry. Lobby presentation/art migration
+remains pending; session/protocol authority is unchanged by the camera decision.
+
 Updated 2026-10-27. Owner: Hussain. Reviewers: Bader (client/session integration)
 and Qasim (rules/departure/timing integration); review remains pending.
 This is an implementation record under the user's C1–C11 request, including
@@ -106,10 +118,15 @@ callback can start or delay combat. Scene scopes dispose frames, scheduled work,
 input refreshes and owner registrations. Character tokens remain placeholders;
 Bader's sprite/selection integration is still required.
 
-## Full gameplay integration boundary (opt-in; not installed in production)
+## Full gameplay integration boundary (preview adapter remains opt-in)
 
-Qasim's `createMatch`, `stepMatch` and `getMatchSnapshot` exports still do not
-exist. Do not import test fixtures into application code. The following modules
+**Current arena path — 2026-11-01:** `src/game/match.ts` now exports
+`createMatch`, `stepMatch` and `getMatchSnapshot`; the default `/ws` orchestrator
+calls these rules for combat. The separate `/ws/lobby` preview still uses the
+movement-only manager. The adapter description below concerns that preview,
+not the default arena. [Current combat/replay evidence](TOP_DOWN_ARENA.md) does
+not establish complete protocol, scheduler or browser qualification.
+Do not import test fixtures into application code. The following modules
 complete Hussain's independent data-delivery side without supplying gameplay rules:
 
 - `RulePort<Creation,State,Display,Transition,InputResult>` in `rule-session.ts`
@@ -152,8 +169,8 @@ complete Hussain's independent data-delivery side without supplying gameplay rul
 To integrate, replace the movement-only production orchestration with Qasim's
 real port in the existing single match scheduler, connect validated/deduplicated
 bomb requests and input results to that port, and use `stopRoom`/departure hooks.
-Do not run two combat drivers. The live dispatcher intentionally continues to
-reject `player:bomb` while that engine is absent. Finalize the entity codec,
+Do not run two combat drivers. The preview dispatcher continues to reject `player:bomb`; the default arena
+orchestrator accepts it through its experimental combat path. Finalize the entity codec,
 publication/backpressure/input budgets, result/recovery schemas and failure policy
 with both reviewers before enabling full gameplay. Snapshot recovery timeout and
 retry tuning is still Proposed; no new automatic retry policy was installed.

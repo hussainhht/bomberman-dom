@@ -296,3 +296,20 @@ test("clear and clearPlayer reset samples cleanly", () => {
   assert.equal(interpolator.getSampleCount("p2"), 0);
   assert.equal(interpolator.getInterpolatedPosition("p2", 0), null);
 });
+
+test("remote walking faces the current path segment through a turn and a return", () => {
+  const display = new RemotePlayerInterpolator();
+  display.addSample("remote", { matchTimeMs: 0, x: 1.5, y: 1.5 });
+  display.addSample("remote", { matchTimeMs: 100, x: 2.5, y: 2.5,
+    path: [{ x: 1.5, y: 1.5 }, { x: 1.5, y: 1.5 }, { x: 2.5, y: 1.5 }, { x: 2.5, y: 2.5 }] });
+  assert.deepEqual(display.getInterpolatedMotion("remote", 25), { moving: true, facing: "right" });
+  assert.deepEqual(display.getInterpolatedPosition("remote", 25), { x: 2, y: 1.5 });
+  assert.deepEqual(display.getInterpolatedMotion("remote", 75), { moving: true, facing: "down" });
+  assert.deepEqual(display.getInterpolatedPosition("remote", 75), { x: 2.5, y: 2 });
+  display.clear();
+  display.addSample("remote", { matchTimeMs: 0, x: 1.5, y: 1.5 });
+  display.addSample("remote", { matchTimeMs: 100, x: 1.5, y: 1.5,
+    path: [{ x: 1.5, y: 1.5 }, { x: 2.5, y: 1.5 }, { x: 1.5, y: 1.5 }] });
+  assert.deepEqual(display.getInterpolatedMotion("remote", 25), { moving: true, facing: "right" });
+  assert.deepEqual(display.getInterpolatedMotion("remote", 75), { moving: true, facing: "left" });
+});

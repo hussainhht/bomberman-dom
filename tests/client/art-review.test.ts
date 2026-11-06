@@ -14,6 +14,42 @@ test("art preview is opt-in, bounded and independent of keyboard commands", () =
   assert.deepEqual(readArtReview("?art=jesse-v1&pose=invalid&facing=invalid"), { version: "jesse-v1", pose: "idle", facing: "down" });
 });
 
+test("animated Walter uses the delivered idle metadata in every cardinal direction", () => {
+  const metadata = JSON.parse(readFileSync(new URL("../../public/assets/players/walter_white/sprite.json", import.meta.url), "utf8"));
+  assert.deepEqual(artMetadata("walter-neckmask-v6"), metadata);
+  assert.deepEqual(readArtReview("?art=walter-chibi-v2&pose=idle&facing=down"),
+    { version: "walter-neckmask-v6", pose: "idle", facing: "down" });
+  assert.deepEqual(Object.keys(metadata.sheets), ["idle", "walk", "idle-purity"]);
+  assert.deepEqual(metadata.sheets.walk, { file: "walk.png", columns: 6, rows: 4, frameDurationMs: 120 });
+  assert.deepEqual(metadata.anchorPx, { x: 24, y: 56 });
+  assert.equal(metadata.sourcePixelRatio, 4);
+  assert.equal(metadata.frameWidthPx, 48);
+  assert.equal(metadata.frameHeightPx, 64);
+  assert.deepEqual(metadata.directionRows, [...ART_DIRECTIONS]);
+  assert.deepEqual(metadata.sheets.idle, { file: "idle.png", columns: 6, rows: 4, frameDurationMs: null, frameDurationsMs: [900, 600, 900, 70, 100, 600] });
+  for (const [row, facing] of ART_DIRECTIONS.entries()) {
+    const review = readArtReview(`?art=walter-chibi-v3&pose=walk&facing=${facing}`);
+    assert.deepEqual(review, { version: "walter-neckmask-v6", pose: "walk", facing });
+    assert.ok(review);
+    assert.equal(artBackgroundSize(review), "288px 256px");
+    assert.equal(artBackground({ ...review, frame: 5 }), `-240px ${-row * 64}px`);
+    assert.equal(artFrame(2470, review.version, "idle"), 4);
+    assert.equal(artFrame(2470, review.version, "walk"), 2);
+    const app = createApp({ initialState: initialFixtureState(review), schema: fixtureSchema });
+    try {
+      app.actions.artFrame(5);
+      assert.equal(app.state.artReview?.frame, 5);
+    } finally { app.dispose(); }
+  }
+  const bytes = readFileSync(new URL("../../public/assets/players/walter_white/idle.png", import.meta.url));
+  assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  // Raster resolution is independent of the CSS frame/anchor and offsets above.
+  assert.equal(bytes.readUInt32BE(16), metadata.frameWidthPx * metadata.sheets.idle.columns * metadata.sourcePixelRatio);
+  assert.equal(bytes.readUInt32BE(20), metadata.frameHeightPx * metadata.sheets.idle.rows * metadata.sourcePixelRatio);
+  assert.equal(bytes[24], 8);
+  assert.equal(bytes[25], 6);
+});
+
 test("legacy sprite selection retains two frames and 120-ms timing", () => {
   for (const [elapsed, expected] of [[0, 0], [119.99, 0], [120, 1], [239.99, 1], [240, 0], [1560, 1], [NaN, 0], [-1, 0]] as const) {
     for (const version of ["v1", "v2"] as const) assert.equal(artFrame(elapsed, version), expected);

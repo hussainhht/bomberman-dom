@@ -28,8 +28,10 @@ export interface ClientAppState {
   chatDraft: string;
 
   // Arena & Stage
+  debugHitboxes: boolean;
   layout: { width: number; height: number };
   sceneEntities: FixtureEntity[];
+  arenaMap: { settingId: string; columns: number; rows: number };
   matchTime: string;
   outcome: AuthoritativeOutcomeRecord | null;
 
@@ -43,6 +45,7 @@ export interface ClientAppState {
 
 export function initialClientAppState(): ClientAppState {
   return {
+    debugHitboxes: false,
     screen: "entry",
     connectionStatus: "idle",
     nickname: "",
@@ -58,6 +61,7 @@ export function initialClientAppState(): ClientAppState {
     chatDraft: "",
     layout: { width: 1280, height: 720 },
     sceneEntities: [],
+    arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11 },
     matchTime: "05:00",
     outcome: null,
     postMatch: {
@@ -69,6 +73,7 @@ export function initialClientAppState(): ClientAppState {
 }
 
 export const clientAppSchema = createActionSchema<ClientAppState>()(({ action }) => ({
+  toggleHitboxes: action(draft => { draft.debugHitboxes = !draft.debugHitboxes; }),
   resize: action((val: unknown): val is ClientAppState["layout"] => {
     return typeof val === "object" && val !== null
       && "width" in val && typeof val.width === "number" && Number.isFinite(val.width)
@@ -128,6 +133,16 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     (draft, entities) => {
       draft.sceneEntities = entities.map(e => ({ ...e }));
     },
+  ),
+
+  setArenaMap: action(
+    (value: unknown): value is ClientAppState["arenaMap"] => {
+      if (typeof value !== "object" || value === null) return false;
+      const map = value as Partial<ClientAppState["arenaMap"]>;
+      return typeof map.settingId === "string" && Number.isInteger(map.columns) && Number.isInteger(map.rows)
+        && (map.columns ?? 0) > 0 && (map.rows ?? 0) > 0;
+    },
+    (draft, map) => { draft.arenaMap = { ...map }; },
   ),
 
   updateMatchTime: action((val: unknown): val is string => typeof val === "string", (draft, time) => {

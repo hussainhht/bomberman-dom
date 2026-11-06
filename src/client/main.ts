@@ -2,6 +2,7 @@ import { createLobbyPreviewApp } from "./lobby-preview.js";
 import { createClientApp } from "./app.js";
 import { createArenaFixtureApp } from "./arena/app.js";
 import "./arena/arena.css";
+import "./arena/map-pieces.css";
 import "./screens/screens.css";
 import { readArtReview } from "./arena/art-review.js";
 

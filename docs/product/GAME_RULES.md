@@ -148,8 +148,9 @@ body blocking. All movement and assistance remain server-authoritative.
 
 **Impact:** Input, rule tests, live display, and replay must follow this agreement.
 Network coordinate units/anchors are separately Approved in INTERFACES.md:
-tile units, fractional collision-body centers, and browser-only isometric
-projection. Exact map wall layouts and display smoothing remain separate
+tile units, fractional collision-body centers, and browser-only top-down
+conversion per [Bader’s 2026-10-29 visual revision](../art/STYLE_GUIDE.md#approved-top-down-presentation--2026-10-29).
+Exact map wall layouts and display smoothing remain separate
 decisions. Movement delivery timing/expiry is separately Approved
 in INTERFACES.md. Record playtest-driven changes to the
 approved starting values here with their reason and affected checks.
@@ -611,9 +612,23 @@ can have different fixed wall layouts. No maps have been implemented or
 playtested. Block density is an approved initial tuning target; exact wall-cell
 lists are proposed in section 11; section 9 proposes the RV's role.
 
+### Map-size revision — 2026-11-02
+
+**Approved by Bader:** Use **15 columns × 13 rows**, including the solid outer
+wall border, for both combat maps. This supersedes the 13 × 11 size approved on
+2026-10-10. **Reason:** Bader requested the larger map size.
+**Impact:** Update map generation, bounds, corner reservations, live/fixture/replay
+geometry and artwork composition to this size. The 70% eligible-cell block target,
+20 reserved cells and other gameplay rules remain unchanged. Exact wall layouts
+remain Proposed; section 11 retains the earlier diagrams as historical proposals.
+**Owners:** Qasim rules, Bader display/replay, Hussain artwork/transport;
+**reviewers:** all three. This change updates documentation only. Implementation
+alignment, safe-corner escape, whole-map/RV/HUD fit, multiplayer/replay agreement
+and Chrome/Firefox performance checks at the new size remain pending.
+
 | Choice | Approved decision |
 | --- | --- |
-| Grid size | 13 columns × 11 rows, including a solid outer wall border |
+| Grid size | 15 columns × 13 rows, including a solid outer wall border |
 | Fixed walls | Each map has its own predetermined wall pattern, fixed for that map across matches; the lab and desert can have different collision layouts |
 | Lab direction | Regular interior pillars and narrower corridors; settle the exact wall cells before implementation |
 | Desert direction | Staggered obstacle groups and more open routes; settle exact wall cells and the RV's role before implementation |
@@ -623,15 +638,15 @@ lists are proposed in section 11; section 9 proposes the RV's role.
 | Corner starts | Four distinct inner corner cells; keep all four corner clear areas reserved even with fewer players |
 | Clear starting area | Each spawn cell plus two cells along each inward cardinal direction stays free of walls, blocks, and obstructing decoration |
 
-For documentation, zero-based grid cell labels run from `x = 0..12` and
-`y = 0..10`. The four spawn cells and protected inward lanes are:
+For documentation, zero-based grid cell labels run from `x = 0..14` and
+`y = 0..12`. The four spawn cells and protected inward lanes are:
 
 | Corner | Spawn cell | Two-cell inward lanes |
 | --- | --- | --- |
 | Top-left | `(1, 1)` | Right: `(2, 1)`, `(3, 1)`; down: `(1, 2)`, `(1, 3)` |
-| Top-right | `(11, 1)` | Left: `(10, 1)`, `(9, 1)`; down: `(11, 2)`, `(11, 3)` |
-| Bottom-left | `(1, 9)` | Right: `(2, 9)`, `(3, 9)`; up: `(1, 8)`, `(1, 7)` |
-| Bottom-right | `(11, 9)` | Left: `(10, 9)`, `(9, 9)`; up: `(11, 8)`, `(11, 7)` |
+| Top-right | `(13, 1)` | Left: `(12, 1)`, `(11, 1)`; down: `(13, 2)`, `(13, 3)` |
+| Bottom-left | `(1, 11)` | Right: `(2, 11)`, `(3, 11)`; up: `(1, 10)`, `(1, 9)` |
+| Bottom-right | `(13, 11)` | Left: `(12, 11)`, `(11, 11)`; up: `(13, 10)`, `(13, 9)` |
 
 These are map-cell labels, not approval of the network representation/anchor for
 continuous player positions. [Section 10](#10-approved-starting-corner-assignment)
@@ -664,7 +679,7 @@ and the RV role before incorporating it into the desert layout.
 
 **Planned acceptance checks; not run:**
 
-- Both layouts are 13 × 11 with a solid border and all 20 reserved corner cells
+- Both layouts are 15 × 13 with a solid border and all 20 reserved corner cells
   clear. Check obstacle groups/decoration against those reservations.
 - Each map preserves its fixed wall list across matches. Random blocks only
   occupy eligible cells and follow the initial density target for that map.
@@ -1052,7 +1067,7 @@ viewport composition while retaining the empty bottom edge.
 The RV has no grid collider, health, destructibility, bomb blocking, pickup
 spawn, or player interaction. The desert's ordinary fixed walls still define
 its border and interior obstacles. Use a separate static DOM image through
-Rel3c, matching the shared isometric style and lighting. Keep the RV in the
+Rel3c, matching the shared smooth 2D top-down style and lighting. Keep the RV in the
 desert's required artwork, including a placeholder during integration.
 
 Exact screen offset, export box/anchor, and scenery margin remain **Open** until
@@ -1115,8 +1130,9 @@ and implemented setup. Coding ownership is Approved.
 ### Selection and lifetime
 
 Use the logical grid corners defined in section 7, in canonical order top-left,
-top-right, bottom-left, bottom-right. These names refer to the logical map, not
-projected screen directions. Start from the final eligible two-to-four-player
+top-right, bottom-left, bottom-right. These names refer to the logical map and
+align with screen corners under the selected top-down view. Start from the final
+eligible two-to-four-player
 roster in server-recorded room admission order, after due lobby transitions and
 accepted joins/departures. Never order by nickname, UUID text, character,
 client timestamp, or cosmetic boarding completion.
@@ -1182,7 +1198,13 @@ network, browser, and replay acceptance checks above have not run.
 **Review:** Bader postponed this choice on 2026-10-10; keep the proposal for later review.
 **Implementation status:** Not started; gameplay/browser/network/replay checks pending.
 
-**Recommendation:** Use the two fixed 13 × 11 wall grids below as the first
+**Size revision — 2026-11-02:** The Approved map is now 15 × 13 under
+[section 7](#7-approved-map-rules-and-layout-direction). The diagrams, coordinates,
+counts and static evidence below are historical 13 × 11 proposals. They do not
+satisfy the new size and must be revised and reviewed before production use.
+No replacement wall layout is approved by the size change.
+
+**Historical recommendation:** Use the two fixed 13 × 11 wall grids below as the first
 playable layouts. The lab has regular single-tile pillars and narrow lanes; the
 desert has fewer permanent walls, arranged in staggered two-tile groups, with a
 wider central area. Keep the approved random-block target and all four reserved

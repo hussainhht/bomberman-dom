@@ -148,7 +148,7 @@ for (const startingLives of [3, 1]) {
     assert.equal(placement.inputResults[0]?.status, "accepted");
     const bomb = Object.values(state.bombs)[0]!;
     assert.equal(bomb.ownerPlayerId, "p1");
-    assert.ok(state.players["p1"]!.bombExitAllowances?.includes(bomb.id));
+    assert.ok(state.players["p1"]!.bombExitAllowances?.includes(`${bomb.x},${bomb.y}`));
 
     // Advance every simulation interval through the real fuse deadline.
     while (state.matchTimeMs < bomb.explodeAtMs) {
@@ -364,4 +364,69 @@ test("getMatchSnapshot formats complete serializable state for consumer", () => 
   assert.ok(typeof snapshot.flames === "object");
   assert.ok(typeof snapshot.powerups === "object");
   assert.equal(snapshot.outcome, null);
+});
+
+
+function movementMatch() {
+  return createMatch({ matchId: "held-movement", blockDensity: 0,
+    roster: [{ id: "p1", nickname: "One" }, { id: "p2", nickname: "Two" }] });
+}
+
+test("combat holds movement between 100 ms refreshes at three tiles per second", () => {
+  let state = movementMatch();
+  for (let tick = 1; tick <= 60; tick++) {
+    const before = state.players.p1!.x;
+    state = stepMatch(state, { tick, inputs: tick % 6 === 1
+      ? [{ kind: "move", playerId: "p1", direction: "right", inputSeq: tick }] : [] }).state;
+    assert.ok(state.players.p1!.x > before, `continuous progress on step ${tick}`);
+  }
+  assert.ok(Math.abs(state.players.p1!.x - 4.5) < 1e-9);
+});
+
+test("movement stops immediately, turns on new input and expires without refresh", () => {
+  let state = movementMatch();
+  state = stepMatch(state, { tick: 1, inputs: [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 1 }] }).state;
+  state = stepMatch(state, { tick: 2, inputs: [{ kind: "move", playerId: "p1", direction: "down", inputSeq: 2 }] }).state;
+  assert.equal(state.players.p1!.x, 1.551);
+  assert.ok(state.players.p1!.y > 1.5);
+  const stopped = { x: state.players.p1!.x, y: state.players.p1!.y };
+  state = stepMatch(state, { tick: 3, inputs: [{ kind: "move", playerId: "p1", direction: "none", inputSeq: 3 }] }).state;
+  state = stepMatch(state, { tick: 4, inputs: [] }).state;
+  assert.deepEqual({ x: state.players.p1!.x, y: state.players.p1!.y }, stopped);
+
+  state = movementMatch();
+  for (let tick = 1; tick <= 60; tick++) {
+    state = stepMatch(state, { tick, inputs: tick === 1
+      ? [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 1 }] : [] }).state;
+    if (tick === 30) assert.equal(state.players.p1!.heldDirection, "none");
+  }
+  assert.ok(Math.abs(state.players.p1!.x - 3) < 1e-9, "only 500 ms of travel allowed");
+});
+
+test("multiple intentions cannot multiply travel and stale counters cannot restart it", () => {
+  let state = movementMatch();
+  state = stepMatch(state, { tick: 1, inputs: Array.from({ length: 20 }, (_, index) => ({
+    kind: "move" as const, playerId: "p1", direction: "right" as const, inputSeq: index + 1,
+  })) }).state;
+  assert.ok(Math.abs(state.players.p1!.x - 1.551) < 1e-9);
+  state = stepMatch(state, { tick: 2, inputs: [{ kind: "move", playerId: "p1", direction: "none", inputSeq: 21 }] }).state;
+  state = stepMatch(state, { tick: 3, inputs: [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 20 }] }).state;
+  assert.ok(Math.abs(state.players.p1!.x - 1.551) < 1e-9);
+});
+
+test("bomb placer can leave its cell continuously but cannot re-enter the bomb", () => {
+  let state = movementMatch();
+  state = stepMatch(state, { tick: 1, inputs: [{ kind: "bomb", playerId: "p1", requestId: "bomb_1" }] }).state;
+  assert.deepEqual(state.players.p1!.bombExitAllowances, ["1,1"]);
+  for (let tick = 2; tick <= 21; tick++) {
+    state = stepMatch(state, { tick, inputs: tick === 2
+      ? [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 1 }] : [] }).state;
+  }
+  assert.ok(state.players.p1!.x >= 2.49);
+  assert.deepEqual(state.players.p1!.bombExitAllowances, []);
+  for (let tick = 22; tick <= 30; tick++) {
+    state = stepMatch(state, { tick, inputs: tick === 22
+      ? [{ kind: "move", playerId: "p1", direction: "left", inputSeq: 2 }] : [] }).state;
+  }
+  assert.ok(state.players.p1!.x >= 2.35 - 1e-9);
 });

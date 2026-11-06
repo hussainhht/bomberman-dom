@@ -17,14 +17,15 @@
     "preview": "vite preview",
     "check": "tsc -p config/tsconfig.client.json && tsc -p config/tsconfig.client-tests.json && tsc -p config/tsconfig.server.json",
     "test": "tsx --test \"tests/**/*.test.ts\"",
-    "test:browser": "tsx tests/browser/multiplayer.ts"
+    "test:browser": "tsx tests/browser/multiplayer.ts",
+    "check:pieces": "tsx scripts/check-map-pieces.ts"
   },
   "repository": {
     "type": "git",
     "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
   },
   "dependencies": {
-    "Rel3c": "github:l3acler/Rel3c#d8ae13c89a26c182040cc98d7f7a43543b5d3be4",
+    "Rel3c": "github:l3acler/Rel3c#d67b47759843bae998599505c12cc1b64350e8e0",
     "ws": "8.22.0"
   },
   "devDependencies": {

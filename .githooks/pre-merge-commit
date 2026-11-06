@@ -1,0 +1,30 @@
+#!/bin/sh
+# Git pre-merge-commit hook: prevents merging sample branches or sample assets into main.
+
+TARGET_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+if [ "$TARGET_BRANCH" != "main" ]; then
+  exit 0
+fi
+
+# Check merged branch name if MERGE_HEAD exists
+if [ -f .git/MERGE_HEAD ]; then
+  MERGE_MSG="$(cat .git/MERGE_MSG 2>/dev/null)"
+  case "$MERGE_MSG" in
+    *"no-merge/"*|*"samples/"*)
+      echo "ERROR [pre-merge-commit]: Prohibited merge into main!" >&2
+      echo "Branches with prefix 'no-merge/' or 'samples/' contain experimental art assets and must never be merged into main." >&2
+      exit 1
+      ;;
+  esac
+fi
+
+# Check if any staged changes include prohibited sample paths
+PROHIBITED_STAGED="$(git diff --cached --name-only | grep -E '^assets/source/maps/|^public/assets/arena/desert_rv/review-|^public/assets/arena/desert_rv/stone-|^assets/source/environments/legacy-samples-')"
+if [ -n "$PROHIBITED_STAGED" ]; then
+  echo "ERROR [pre-merge-commit]: Prohibited files staged for merge into main!" >&2
+  echo "The following generated sample files are prohibited from main:" >&2
+  echo "$PROHIBITED_STAGED" >&2
+  exit 1
+fi
+
+exit 0

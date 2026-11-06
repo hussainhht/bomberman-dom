@@ -1,3 +1,8 @@
+import { createDesertTerrain } from '../arena/desert-terrain.js';
+import { hitboxShortcut, hitboxStyle } from "../arena/hitboxes.js";
+import { gusIdleClass } from "../arena/gus-parade-idle.js";
+import { walterIdleClass } from "../arena/walter-purity-idle.js";
+import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
 import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
@@ -9,6 +14,7 @@ import { authoritativeMatchSchema } from "../replay/match-schema.js";
 import { createReplayArenaView } from "../replay/view.js";
 import type { ChatMessageSummary } from "../session/lifecycle.js";
 import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
+import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js";
 
 export interface ArenaCommands {
   sendChat(text: string): void;
@@ -21,10 +27,12 @@ export interface ArenaCommands {
 }
 
 export interface ArenaStateProps {
+  debugHitboxes?: boolean;
   layout: { width: number; height: number };
   screen: string;
   matchTime: string;
   sceneEntities: FixtureEntity[];
+  arenaMap: {settingId:string;columns:number;rows:number};
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
   outcome: AuthoritativeOutcomeRecord | null;
@@ -55,6 +63,11 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   commands: ArenaCommands,
 ) {
   const { derive, keyed } = context;
+  const terrain = createDesertTerrain(context, state => ({
+    settingId:state.arenaMap?.settingId ?? 'super_meth_lab',
+    columns:state.arenaMap?.columns ?? 13, rows:state.arenaMap?.rows ?? 11,
+    entities:state.sceneEntities,
+  }));
 
   const fit = context.computed(state => {
     const { width, height } = state.layout;
@@ -180,11 +193,13 @@ export function createArenaScreen<TState extends ArenaStateProps>(
 
       // Interactive 13x11 Isometric Arena
       element("section", {
-        class: "arena",
+        class: terrain.className,
         tabIndex: 0,
         ...inputScope,
+        onKey: hitboxShortcut(() => context.actions.toggleHitboxes!(), inputScope.onKey),
         "aria-label": "13 by 11 Bomberman arena",
       },
+        terrain.view,
         div({ class: "floor-layer", "aria-hidden": "true" },
           ARENA_CELLS.map(cell => div({
             class: `tile${cell.corner ? " corner" : ""}`,
@@ -214,11 +229,11 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               div({
                 class: entity.derive(() => {
                   const p = entity.value as FixturePlayer;
-                  if (p.appearance === "walter") return "player-body"; // Artwork rebuild: use the existing placeholder.
                   const isMoving = Boolean(p.moving);
-                  return `player-body player-sprite ${isMoving ? "walk" : "idle"}`;
+                  return `player-body player-sprite ${isMoving ? "walk" : "idle"}${jesseIdleClass(p)}${walterIdleClass(p)}${gusIdleClass(p)}${isWalterIdle(p) ? " walter-idle-upper" : ""}`;
                 }),
                 style: {
+                  "--idle-breath-transform": entity.derive(() => idleSpriteTransform(entity.value as FixturePlayer)),
                   backgroundPosition: entity.derive(() => {
                     const p = entity.value as FixturePlayer;
                     return getPlayerSpritePosition(p);
@@ -226,6 +241,10 @@ export function createArenaScreen<TState extends ArenaStateProps>(
                 },
                 "aria-hidden": "true",
               }),
+              div({ class: "player-body walter-idle-feet", "aria-hidden": "true", style: {
+                display: entity.derive(() => isWalterIdle(entity.value as FixturePlayer) ? "block" : "none"),
+                backgroundPosition: entity.derive(() => getPlayerSpritePosition({ facing: (entity.value as FixturePlayer).facing })),
+              } }),
               div({ class: "ground-anchor", "aria-hidden": "true" }),
             ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
               : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"
@@ -233,6 +252,15 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           }),
         ),
 
+      div({ class: "hitbox-layer", "aria-hidden": "true", style: {
+        display: derive(state => state.debugHitboxes ? "block" : "none"),
+      } },
+        keyed(derive(state => state.sceneEntities), entity => entity.id, entity => div({
+          class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
+          "data-hitbox": entity.item.id,
+          style: entity.derive(() => hitboxStyle(entity.value)),
+        })),
+      ),
         div({ class: "label-layer" },
           keyed(players, player => player.id, player => {
             const placement = () => namePlacement(player.value, player.value.nameOffset);
@@ -364,7 +392,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           div({ class: "arena-help-panel" },
             element("h3", "Arena Controls"),
             p({ class: "help-line" }, "WASD / Arrows: Cardinal movement"),
-            p({ class: "help-line" }, "Space: Place authoritative bomb"),
+            p({ class: "help-line" }, "Space: Place authoritative bomb · H: Toggle hitboxes"),
             p({ class: "help-line" }, "3 Lives · Pickups increase capacity, flame range & speed"),
           ),
         ),

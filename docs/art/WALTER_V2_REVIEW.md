@@ -1,5 +1,13 @@
 # Walter candidate v2 — opposing walk review
 
+> **2026-10-30 style supersession:** This is a historical pixel-art source/review
+> record. New artwork for every asset must follow the
+> [smooth generated chibi style](STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
+> Preserve original prompts, pixels, hashes and dated results below as
+> provenance; their pixel sampling, palette reduction and isometric briefs
+> are not current production instructions. Matching smooth exports and
+> browser/performance review remain separate work.
+
 > Historical review: Walter's served sheets were retired on 2026-10-27 at Bader's
 > request. The old preview URLs below are disabled. Recoverable exports are in
 > `assets/source/players/walter-retired-2026-10-27/`; see the

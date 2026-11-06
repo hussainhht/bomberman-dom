@@ -6,13 +6,13 @@ import { ARENA, FRAMES, cellCenter, compareDepth, fitStage, framePosition, proje
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
 
 test("approved centers and anchors project without a second half-tile offset", () => {
-  assert.deepEqual(project(cellCenter(1, 1)), { x: 0, y: 48 });
+  assert.deepEqual(project(cellCenter(1, 1)), { x: 66, y: 66 });
   assert.deepEqual(framePosition({ x: 1.5, y: 1.5 }, "player"),
-    { x: ARENA.originX - 24, y: ARENA.originY - 8 });
+    { x: ARENA.originX + 42, y: ARENA.originY + 10 });
   assert.deepEqual(framePosition(cellCenter(1, 1), "floor"),
-    { x: ARENA.originX - 32, y: ARENA.originY + 32 });
-  assert.deepEqual(project({ x: 2.5, y: 1.5 }), { x: 32, y: 64 });
-  assert.deepEqual(project({ x: 1.5, y: 2.5 }), { x: -32, y: 64 });
+    { x: ARENA.originX + 44, y: ARENA.originY + 44 });
+  assert.deepEqual(project({ x: 2.5, y: 1.5 }), { x: 110, y: 66 });
+  assert.deepEqual(project({ x: 1.5, y: 2.5 }), { x: 66, y: 110 });
 });
 
 test("uniform stage fit preserves aspect ratio, caps scale, and signals small space", () => {
@@ -178,7 +178,7 @@ test("fixture mode and crowd updates retain scene keys, saved snapshots and mock
     assert.equal(crowd.length, 4);
     assert.equal(new Set(crowd.map(player => player.x + player.y)).size, 3); // Includes a depth tie.
     assert.deepEqual([...crowd].sort(compareDepth).map(player => player.id),
-      ["example-gus", "example-hank", "example-walter", "example-jesse"]);
+      ["example-gus", "example-hank", "example-jesse", "example-walter"]);
     app.actions.toggleSample();
     assert.deepEqual([...app.state.scene.entities].sort(compareDepth), [...corners.scene.entities].sort(compareDepth));
     app.actions.toggleSample();
@@ -208,5 +208,21 @@ test("corner/crowd frames keep approved ground anchors while label offsets affec
       assert.ok(Math.abs(label.startY + Math.sin(label.angle) * label.length - label.y) < 1e-9);
       assert.equal(label.length > 0, updated);
     }
+  }
+});
+
+
+test("top-down depth follows screen row rather than column or diagonal sum", () => {
+  const rear = { id: "rear", kind: "player", x: 11.5, y: 1.5 };
+  const front = { id: "front", kind: "wall", x: 1.5, y: 2.5 };
+  assert.ok(compareDepth(rear, front) < 0);
+  assert.equal(project(rear).y, project({ ...rear, x: 1.5 }).y);
+});
+
+test("square hazard footprint covers exactly its floor cell at every corner", () => {
+  for (const [column, row] of [[0, 0], [12, 0], [0, 10], [12, 10]]) {
+    const center = cellCenter(column!, row!);
+    assert.deepEqual(framePosition(center, "flame"), framePosition(center, "floor"));
+    assert.deepEqual(FRAMES.flame, FRAMES.floor);
   }
 });

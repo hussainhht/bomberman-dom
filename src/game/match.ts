@@ -10,7 +10,7 @@
 // - In-place recovery with 1,500ms protection, 3 lives, elimination.
 // - Seeded destructible blocks and 30% pickup drops with caps and nearest-center tie breaking.
 
-import { movePlayer, type Point, type MovementCollision } from "./movement-compat.js";
+import { movePlayer, type Point, type MovementCollision, type Direction } from "./movement-compat.js";
 import type {
   AuthoritativePlayerRecord,
   AuthoritativeBombRecord,
@@ -90,6 +90,8 @@ export function createPrng(seed: number) {
 
 export interface MatchPlayerState extends AuthoritativePlayerRecord {
   characterId: string;
+  heldDirection: Direction;
+  lastMovementAtMs: number;
 }
 
 export interface MatchState {
@@ -196,6 +198,8 @@ export function createMatch(options: CreateMatchOptions): MatchState {
       speedTilesPerSecond: 3,
       speedLevel: 0,
       ackSeq: 0,
+      heldDirection: "none",
+      lastMovementAtMs: 0,
       bombExitAllowances: [],
     };
   });
@@ -313,36 +317,12 @@ export function stepMatch(
         continue;
       }
 
-      // Check collision
-      const collision: MovementCollision = {
-        mapWidth: COLUMNS,
-        mapHeight: ROWS,
-        isBlocked: (col: number, row: number) =>
-          isWall(col, row) || Object.values(blocks).some((b) => b.x === col && b.y === row),
-        hasBomb: (col: number, row: number) =>
-          Object.values(bombs).some((b) => Math.floor(b.x) === col && Math.floor(b.y) === row),
-      };
-
-      const result = movePlayer({
-        movement: {
-          x: p.x,
-          y: p.y,
-          bombExitAllowances: p.bombExitAllowances ? [...p.bombExitAllowances] : [],
-        },
-        direction: input.direction,
-        speed: p.speedTilesPerSecond,
-        elapsedMs,
-        collision,
-      });
-
-      p.x = result.movement.x;
-      p.y = result.movement.y;
-      p.bombExitAllowances = result.movement.bombExitAllowances ? [...result.movement.bombExitAllowances] : [];
+      // Intentions update held control; message frequency never determines speed.
+      if (!Number.isSafeInteger(input.inputSeq) || input.inputSeq <= (p.ackSeq ?? 0)) continue;
       p.ackSeq = input.inputSeq;
-      if (input.direction !== "none") {
-        p.facing = input.direction;
-      }
-      p.path = result.path;
+      p.heldDirection = input.direction;
+      p.lastMovementAtMs = state.matchTimeMs;
+      if (input.direction !== "none") p.facing = input.direction;
 
       inputResults.push({
         kind: "move",
@@ -350,7 +330,37 @@ export function stepMatch(
         status: "accepted",
         inputSeq: input.inputSeq,
       });
-    } else if (input.kind === "bomb") {
+    }
+  }
+
+  // Advance every active player exactly once, even on steps without messages.
+  const collision: MovementCollision = {
+    mapWidth: COLUMNS,
+    mapHeight: ROWS,
+    isBlocked: (col, row) => isWall(col, row) || Object.values(blocks).some(b => b.x === col && b.y === row),
+    hasBomb: (col, row) => Object.values(bombs).some(b => Math.floor(b.x) === col && Math.floor(b.y) === row),
+  };
+  for (const p of Object.values(players)) {
+    if (p.eliminated) { p.heldDirection = "none"; continue; }
+    const expiresAtMs = p.lastMovementAtMs + 500;
+    const movementMs = Math.max(0, Math.min(elapsedMs, expiresAtMs - state.matchTimeMs));
+    const result = movePlayer({
+      movement: { x: p.x, y: p.y, bombExitAllowances: p.bombExitAllowances ?? [] },
+      direction: p.heldDirection,
+      speed: p.speedTilesPerSecond,
+      elapsedMs: movementMs,
+      collision,
+    });
+    p.x = result.movement.x;
+    p.y = result.movement.y;
+    p.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
+    p.path = result.path;
+    if (nextMatchTimeMs >= expiresAtMs) p.heldDirection = "none";
+  }
+
+  // Bomb placement uses the position after this step's movement.
+  for (const input of stepData.inputs) {
+    if (input.kind === "bomb") {
       const p = players[input.playerId];
       if (!p || p.eliminated) {
         inputResults.push({
@@ -418,8 +428,8 @@ export function stepMatch(
       for (const other of Object.values(players)) {
         if (Math.abs(other.x - (bombCellX + 0.5)) < 0.85 && Math.abs(other.y - (bombCellY + 0.5)) < 0.85) {
           if (!other.bombExitAllowances) other.bombExitAllowances = [];
-          if (!other.bombExitAllowances.includes(bombId)) {
-            other.bombExitAllowances.push(bombId);
+          if (!other.bombExitAllowances.includes(`${bombCellX},${bombCellY}`)) {
+            other.bombExitAllowances.push(`${bombCellX},${bombCellY}`);
           }
         }
       }
@@ -748,7 +758,10 @@ export function getMatchSnapshot(state: MatchState) {
   }
 
   return {
-    players: state.players,
+    players: Object.fromEntries(Object.entries(state.players).map(([id, player]) => {
+      const { heldDirection, lastMovementAtMs, ...display } = player;
+      return [id, display];
+    })),
     blocks: blocksMap,
     bombs: state.bombs,
     flames: state.flames,

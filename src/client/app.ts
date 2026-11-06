@@ -146,9 +146,15 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
         const currentScreen = sessionController.getState().screen;
         if (currentScreen === "arena" || currentScreen === "results") {
+          const map = matchConsumer.getMapPresentation();
+          if (context.state.arenaMap.settingId !== map.settingId
+            || context.state.arenaMap.columns !== map.columns || context.state.arenaMap.rows !== map.rows) {
+            context.actions.setArenaMap(map);
+          }
           movementPredictor.updateLocal(dt, matchConsumer.getCollisionQuery());
 
-          const entities = matchConsumer.getSceneEntities(now);
+          matchConsumer.advancePresentation(dt);
+          const entities = matchConsumer.getSceneEntities();
           if (entities.length > 0) {
             context.actions.syncSceneEntities(entities);
           }

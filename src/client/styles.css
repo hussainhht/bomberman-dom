@@ -70,7 +70,7 @@ button, input { line-height: 1.35; }
 .viewport-hint { display: none; }
 .entry-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.25em; min-height: 0; }
 .entry-hero { position: relative; overflow: hidden; isolation: isolate; border: 1px solid #485058; border-radius: .55em; }
-.entry-art { position: absolute; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 35% center; image-rendering: pixelated; }
+.entry-art { position: absolute; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 35% center; image-rendering: auto; }
 .entry-hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #101819 2%, #101819f0 20%, #10181940 75%); }
 .hero-copy { position: absolute; left: 1.8em; right: 1.6em; bottom: 2em; }
 .hero-copy h2 { margin: .25em 0 .3em; font-family: "Black Ops One", Impact, "Arial Black", sans-serif; font-weight: 400; font-size: 3.15em; line-height: 1.05; letter-spacing: -.015em; }
@@ -113,9 +113,9 @@ button, input { line-height: 1.35; }
 .lobby-scene-panel h3 { font-size: .95em; font-weight: 600; }
 .scene-sample-label { color: var(--color-text-muted); font-size: .6em; }
 .lobby-scene { position: relative; height: 100%; width: auto; max-width: 100%; aspect-ratio: 16 / 9; justify-self: center; min-height: 0; overflow: hidden; isolation: isolate; border: 1px solid #485058; border-radius: .25em; background: #514539; }
-.lobby-environment { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.lobby-environment { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 .lobby-rv { position: absolute; left: var(--lobby-rv-left, 66%); top: var(--lobby-rv-top, 45%); width: var(--lobby-rv-width, 29%); height: var(--lobby-rv-height, 31%); z-index: 3; }
-.lobby-rv img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.lobby-rv img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
 .lobby-rv-door { position: absolute; left: 50%; top: 42%; width: 8%; height: 35%; border: 1px solid var(--color-lab-steel-light); background: var(--color-lab-steel-dark); opacity: .85; }
 .lobby-avatar { position: absolute; z-index: 2; display: grid; justify-items: center; transform: translate(-50%, -75%); }
 .lobby-avatar-token { display: grid; place-items: center; width: 1.7em; height: 1.7em; border: 2px solid white; border-radius: .4em; color: var(--color-hazard-dark); background: var(--color-meth-cyan); font-weight: 600; box-shadow: 0 .15em .3em #0006; }
@@ -218,7 +218,7 @@ button, input { line-height: 1.35; }
   .lobby-scene[data-stage="departing"] .lobby-rv { visibility: hidden; }
 }
 /* Existing temporary map artwork fallbacks, pending final arena integration. */
-.environment-tile { display: inline-block; width: 64px; height: 64px; image-rendering: pixelated; transform: translate(-32px, -48px); }
+.environment-tile { display: inline-block; width: 64px; height: 64px; image-rendering: auto; transform: translate(-32px, -48px); }
 .environment-tile.floor { height: 32px; transform: translate(-32px, -16px); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .environment-tile.super_meth_lab { background: var(--color-lab-steel-light); border: 2px dashed var(--color-meth-cyan); }
 .environment-tile.desert_rv { background: #bd905b; border: 2px dashed var(--color-hazard-yellow); }

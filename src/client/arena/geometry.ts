@@ -1,11 +1,13 @@
 // Presentation coordinates only. Logical positions always remain in tile units.
 export const STAGE = { width: 1280, height: 720, hud: 96, chat: 288 } as const;
-export const ARENA = { width: 992, height: 624, originX: 464, originY: 120 } as const;
+// Working sample dimensions, pending mixed-art/browser review; not production exports.
+export const TILE_SIZE = 44;
+export const ARENA = { width: 992, height: 624, originX: 280, originY: 92 } as const;
 export const FRAMES = {
-  floor: { width: 64, height: 32, anchorX: 32, anchorY: 16 },
-  obstacle: { width: 64, height: 64, anchorX: 32, anchorY: 48 },
+  floor: { width: TILE_SIZE, height: TILE_SIZE, anchorX: TILE_SIZE / 2, anchorY: TILE_SIZE / 2 },
+  obstacle: { width: TILE_SIZE, height: TILE_SIZE, anchorX: TILE_SIZE / 2, anchorY: TILE_SIZE / 2 },
   bomb: { width: 48, height: 48, anchorX: 24, anchorY: 40 },
-  flame: { width: 64, height: 32, anchorX: 32, anchorY: 16 },
+  flame: { width: TILE_SIZE, height: TILE_SIZE, anchorX: TILE_SIZE / 2, anchorY: TILE_SIZE / 2 },
   pickup: { width: 32, height: 40, anchorX: 16, anchorY: 32 },
   player: { width: 48, height: 64, anchorX: 24, anchorY: 56 },
 } as const;
@@ -13,7 +15,7 @@ export const FRAMES = {
 export interface Point { x: number; y: number }
 
 export function project({ x, y }: Readonly<Point>): Point {
-  return { x: (x - y) * 32, y: (x + y) * 16 };
+  return { x: x * TILE_SIZE, y: y * TILE_SIZE };
 }
 
 export function cellCenter(column: number, row: number): Point {
@@ -50,7 +52,7 @@ export function compareDepth(
   a: Readonly<Point & { id: string; kind: string }>,
   b: Readonly<Point & { id: string; kind: string }>,
 ): number {
-  return (a.x + a.y) - (b.x + b.y)
+  return a.y - b.y
     || displayLayer(a.kind) - displayLayer(b.kind)
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
@@ -85,11 +87,22 @@ export const DIRECTION_ROWS: Record<string, number> = {
 };
 
 export function getPlayerSpritePosition(player: {
+  appearance?: string | undefined;
   facing?: "up" | "right" | "down" | "left" | undefined;
   moving?: boolean | undefined;
+  eliminated?: boolean | undefined;
   frame?: number | undefined;
+  idleAnimation?: "base" | "beanie" | "yo" | "phone" | "purity" | "tie" | "wipe" | "smile" | undefined;
 }): string {
   const row = DIRECTION_ROWS[player.facing ?? "down"] ?? 2;
-  const col = player.moving ? (player.frame ?? 0) : 0;
+  // Selected animated idles have their own sheet bounds; walks remain six frames.
+  const animate = player.appearance === "walter" || player.appearance === "gus" || player.appearance === "jesse"
+    ? !player.eliminated : player.moving;
+  const frame = player.frame ?? 0;
+  const columns = !player.moving && player.appearance === "gus"
+    ? player.idleAnimation === "wipe" ? 12 : player.idleAnimation === "tie" ? 8 : player.idleAnimation === "smile" ? 6 : 4
+    : !player.moving && player.appearance === "walter" && player.idleAnimation === "purity" ? 24
+    : !player.moving && player.appearance === "jesse" && (player.idleAnimation === "beanie" || player.idleAnimation === "phone") ? 8 : 6;
+  const col = animate && Number.isInteger(frame) && frame >= 0 && frame < columns ? frame : 0;
   return `${-col * 48}px ${-row * 64}px`;
 }
