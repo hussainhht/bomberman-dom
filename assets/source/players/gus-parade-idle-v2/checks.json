@@ -1,0 +1,37 @@
+{
+  "recordedDate": "2026-10-31",
+  "environment": {
+    "python": "3.13.5",
+    "pillow": "11.3.0",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+  },
+  "tool": "built-in image_gen.imagegen",
+  "cameraGenerationCalls": 10,
+  "sourceToolAndPromptHashesVerified": true,
+  "rasterCells": 120,
+  "mirroredCells": 30,
+  "decodedWebpFrames": 149,
+  "verifiedTimelineSamples": 150,
+  "replacedUpDownRows": 8,
+  "pixelIdenticalSideRows": 8,
+  "metadataUnchanged": true,
+  "walkAndPortraitUnchanged": true,
+  "capWidthMatchesSideReference": true,
+  "soleAlignmentAndBounds": true,
+  "focusedTestsPassed": 10,
+  "typecheck": "passed",
+  "build": "passed (115 modules)",
+  "diffCheck": "passed",
+  "visualReview": "All decoded up/down states compared with retained side camera for crown/shoulder/shoe top planes, foreshortening, anatomy/occlusion, no extra tie prop and fixed cap scale.",
+  "browser": "No browser is available; native Chrome/Firefox motion/transition/performance acceptance pending.",
+  "commands": [
+    "python3 scripts/art/export-gus-parade-idle.py --check",
+    "npm run check",
+    "node --import tsx --test --test-reporter=dot tests/client/gus-parade-idle.test.ts tests/client/gus-animation.test.ts",
+    "npm run build",
+    "git diff --check"
+  ],
+  "initialV2GenerationCalls": 16,
+  "cameraRevision": "camera-match-v3",
+  "previousChecks": "camera-match-v3/previous-checks.json"
+}

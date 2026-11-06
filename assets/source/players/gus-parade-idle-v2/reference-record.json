@@ -1,0 +1,150 @@
+[
+  {
+    "file": "references/up.png",
+    "source": "assets/source/players/gus-parade-idle-v2/previous-runtime/idle.png",
+    "region": [
+      0,
+      0,
+      192,
+      256
+    ],
+    "sourceSha256": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "originalRuntimePath": "public/assets/players/gus/idle.png",
+    "sha256": "761aa58a462b5824cc653af7f39a1bcfc909a1be184b8898762b78409522a33b"
+  },
+  {
+    "file": "references/right.png",
+    "source": "assets/source/players/gus-parade-idle-v2/previous-runtime/idle.png",
+    "region": [
+      0,
+      256,
+      192,
+      512
+    ],
+    "sourceSha256": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "originalRuntimePath": "public/assets/players/gus/idle.png",
+    "sha256": "1425bb194dbf641c9e90f4b7e5a493a2a88b34fedc64fbfcbdf6cf4f2edf531f"
+  },
+  {
+    "file": "references/down.png",
+    "source": "assets/source/players/gus-parade-idle-v2/previous-runtime/idle.png",
+    "region": [
+      0,
+      512,
+      192,
+      768
+    ],
+    "sourceSha256": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "originalRuntimePath": "public/assets/players/gus/idle.png",
+    "sha256": "cf6d9fe0ca88990b7d23760ed8ce219ac258d7f9121ff0ce4a42de86a1e0a914"
+  },
+  {
+    "file": "references/left.png",
+    "source": "assets/source/players/gus-parade-idle-v2/previous-runtime/idle.png",
+    "region": [
+      0,
+      768,
+      192,
+      1024
+    ],
+    "sourceSha256": "0be357e5fc029d21769589fd5d8c84c784298acdcf6c7d5d23863335bbdef92d",
+    "originalRuntimePath": "public/assets/players/gus/idle.png",
+    "sha256": "af34058d8954e005721920d5ff60bfef09b27059eb87cce9275e54d9d92f40f1"
+  },
+  {
+    "file": "references/down-source.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/down.png",
+    "region": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "sourceSha256": "afdc583f580d15d60f984ba9ca70e51adb44e4d3d4ff3fa557c228a40c2098cd",
+    "sha256": "9aaec912cbcf5edb25305b4ad7ce020423da48f75a127f5fa140818f31f44c3a"
+  },
+  {
+    "file": "references/right-source.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/right-topdown-stable-v3.png",
+    "region": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "sourceSha256": "5d00d783ca1b3c2815dbcccd0bdc75413226e278243f193e001c3415663a90aa",
+    "sha256": "3ba7c5a1c8742b0b95e659727394af283ca6b90e912113fdc0505972f2fa1119"
+  },
+  {
+    "file": "references/up-source.png",
+    "source": "assets/source/players/gus-napkin-idle-v1/up-attempt-1.png",
+    "region": [
+      0,
+      0,
+      384,
+      512
+    ],
+    "sourceSha256": "7532e2e3e35239d894b6ac8c0a77804922a531f20141d319f5b276d85562269f",
+    "sha256": "c398ed19c65bb485174a1d11d404ccde36f6199fb99660fccc9c5bbcaacc35a3"
+  },
+  {
+    "file": "references/down-parade.png",
+    "source": "assets/source/players/gus-parade-idle-v2/base-down.png",
+    "region": [
+      0,
+      0,
+      630,
+      623
+    ],
+    "sourceSha256": "a0b947f04e86d1fe765ab0ca1e82b934f7501f076c0aaf685f0bfd3fbcb3fe92",
+    "sha256": "ca01ee3d6a2962eca5eddb7ef6252dcc60a848251327c8c129964001cb54137f"
+  },
+  {
+    "file": "references/right-parade.png",
+    "source": "assets/source/players/gus-parade-idle-v2/base-right.png",
+    "region": [
+      0,
+      0,
+      634,
+      619
+    ],
+    "sourceSha256": "c5617176f887092cfa552b00844439c192cabd6de9a488ec4e49d85cc211ad3f",
+    "sha256": "b7017b5f3384b7ae8401d2a8f39ee7ed77d1731e14e189f80082ac1f9f40c5cd"
+  },
+  {
+    "file": "references/up-parade.png",
+    "source": "assets/source/players/gus-parade-idle-v2/base-up.png",
+    "region": [
+      0,
+      0,
+      631,
+      623
+    ],
+    "sourceSha256": "4ca5c71e9b9a1dc3b2750cefd09c447b1655821fd2241fbb12bd0b58b9d4b543",
+    "sha256": "4b132a3daa9633bf0b0e864fc1d82e35a5b97babf1b2b8f9bd8ab5e2d81aa090"
+  },
+  {
+    "file": "references/right-wipe-reach.png",
+    "source": "assets/source/players/gus-parade-idle-v2/wipe-right.png",
+    "region": [
+      0,
+      357,
+      366,
+      713
+    ],
+    "sourceSha256": "33207a068c36c313c1834dbb1116d53be4767f7a54479019321663178e042f52",
+    "sha256": "86760c8df2a0a6be876c8b83887df1c9ab3efa8f6bad8d49a615343b174a6080"
+  },
+  {
+    "file": "references/up-wipe-right-arm.png",
+    "source": "assets/source/players/gus-parade-idle-v2/wipe-up-v2.png",
+    "region": [
+      728,
+      0,
+      1092,
+      360
+    ],
+    "sourceSha256": "470943fe2859c529a7c49554dce2b47b618d469c49882fe52a804920d71a4dae",
+    "sha256": "d9c03f9d2142cc77fe7a35d25274a065abba2be793176f29a1425e2e7df2a312"
+  }
+]
