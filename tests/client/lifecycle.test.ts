@@ -22,7 +22,7 @@ function fixture(t: TestContext) {
   t.after(() => { disconnect(); globalThis.WebSocket = original; if (location) Object.defineProperty(globalThis, "location", location); else Reflect.deleteProperty(globalThis, "location"); });
   socket.receive(createPlayerConnectedMessage(me)); sendJoin("Hussain"); socket.receive(createPlayerJoinedMessage(me, source, "req_1"));
   const received: RoomServerMessage[] = []; const unsub = subscribeRoomMessages(m => received.push(m)); t.after(unsub);
-  const update = (roomId: string, revision: number, mapId: "desert_rv" | "super_meth_lab" = "super_meth_lab") => createRoomUpdateMessage({ id: roomId, code: "KQMPTR", phase: "finished", visibility: "public", mapId, hostPlayerId: me, deadlineMs: null, players: [{ id: me, nickname: "Hussain" }] }, revision);
+  const update = (roomId: string, revision: number, mapId: "desert_rv" | "super_meth_lab" = "super_meth_lab") => createRoomUpdateMessage({ id: roomId, code: "KQMPTR", phase: "finished", visibility: "public", mapId, mapSize: 15, hostPlayerId: me, deadlineMs: null, players: [{ id: me, nickname: "Hussain" }] }, revision);
   return { socket, received, update };
 }
 test("room revisions reject stale/duplicate data and reset to zero only after a correlated rematch transfer", t => {

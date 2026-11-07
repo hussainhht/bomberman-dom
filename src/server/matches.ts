@@ -85,6 +85,7 @@ export function createMatchManager(options: MatchManagerOptions) {
       matchId: createMatchId(),
       roomId: room.id,
       settingId: room.mapId,
+      mapSize: room.mapSize,
       players: room.players.map((player) => ({ id: player.id, nickname: player.nickname })),
       seed: createSeed(),
       startedAtMs: nowMs(),

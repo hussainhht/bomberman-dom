@@ -4,7 +4,7 @@ import { walterIdleClass, WalterIdleController, walterIdleAt } from "../arena/wa
 import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse-idle.js";
 import { div, element, p, span, type Child, type DeepReadonly, type ViewContext } from "Rel3c";
 import { cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
-import { PICKUP_GLYPHS, type FixturePickupType } from "../arena/combat-fixture.js";
+import { combatEntityClass, PICKUP_GLYPHS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
@@ -66,7 +66,15 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
     }
   }
 
-  // Pickups
+  // Bomb-rain warnings, then pickups
+  for (const [id, warning] of Object.entries(state.warnings ?? {})) {
+    entities.push({
+      id,
+      kind: "warning",
+      ...cellCenter(warning.x, warning.y),
+    });
+  }
+
   const pickups = state.powerups ?? (state as any).pickups ?? {};
   for (const [id, pickup] of Object.entries(pickups) as [string, any][]) {
     entities.push({
@@ -74,6 +82,7 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
       kind: "pickup",
       ...cellCenter(pickup.x, pickup.y),
       pickup: pickup.kind as FixturePickupType,
+      ...(pickup.skin ? { skin: pickup.skin as PickupSkin } : {}),
     });
   }
 
@@ -105,6 +114,7 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
       lives: player.lives,
       eliminated: player.eliminated,
       protected: player.protectedUntilMs > state.matchTimeMs,
+      poisoned: (player.poisonUntilMs ?? 0) > state.matchTimeMs,
       upgrades: {
         bombCapacity: player.bombCapacity,
         placedBombs: player.placedBombs,
@@ -210,11 +220,7 @@ export function createReplayArenaView(
         keyed(entities, entity => entity.id, entity => {
           const isPlayer = entity.value.kind === "player";
           return div({
-            class: entity.derive(() => entity.value.kind === "player"
-              ? `entity player ${entity.value.appearance}${entity.value.protected ? " protected" : ""}${entity.value.eliminated ? " eliminated" : ""}`
-              : entity.value.kind === "wall" || entity.value.kind === "block"
-                ? `entity obstacle ${entity.value.kind}`
-                : `entity combat-entity ${entity.value.kind}${entity.value.kind === "pickup" ? ` ${entity.value.pickup}` : ""}`),
+            class: entity.derive(() => combatEntityClass(entity.value)),
             "data-entity": entity.item.id,
             style: { transform: entity.derive(() => frameTransform(entity.value, entityFrame(entity.value.kind))) },
           }, isPlayer ? [
@@ -242,7 +248,7 @@ export function createReplayArenaView(
           ] : entity.value.kind === "wall" || entity.value.kind === "block"
             ? div({ class: "obstacle-shape" })
             : span({ class: "combat-glyph", "aria-hidden": "true" },
-              entity.derive(() => entity.value.kind === "pickup" ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "flame" ? "!" : "B")),
+              entity.derive(() => entity.value.kind === "pickup" ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "warning" ? "!" : entity.value.kind === "flame" ? "!" : "B")),
           );
         }),
       ),

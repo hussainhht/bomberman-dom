@@ -22,7 +22,7 @@ for (const [index, fixture] of fixtures.rejected.entries()) {
   });
 }
 test("serialization copies only public room membership and keeps snapshots independent", () => {
-  const room: Room = { id: "room_33333333-3333-4333-8333-333333333333", phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, visibility: "public", hostPlayerId: "11111111-1111-4111-8111-111111111111", deadlineMs: null, players: [
+  const room: Room = { id: "room_33333333-3333-4333-8333-333333333333", phase: "waiting", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15, visibility: "public", hostPlayerId: "11111111-1111-4111-8111-111111111111", deadlineMs: null, players: [
     { id: "11111111-1111-4111-8111-111111111111", nickname: "بدر" },
   ] };
   const message = createRoomUpdateMessage(room);

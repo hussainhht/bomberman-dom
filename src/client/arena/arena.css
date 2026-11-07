@@ -262,6 +262,27 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .bomb_capacity .combat-glyph::after { content: ""; position: absolute; right: -3px; top: -4px; width: 6px; height: 8px; background: var(--cyan); transform: rotate(20deg); }
 .flame_range .combat-glyph { background: #b34d27; color: #fff4cb; border-color: #ffe3a1; border-radius: 2px 2px 10px 10px; }
 .speed .combat-glyph { background: var(--cyan); border-color: #d2fbff; clip-path: polygon(50% 0,100% 25%,90% 80%,50% 100%,10% 80%,0 25%); }
+.pickup.bomb_capacity,
+.pickup.flame_range,
+.pickup.speed,
+.pickup.poison { background-repeat: no-repeat; background-position: center; background-size: 32px 40px; image-rendering: pixelated; }
+.pickup.bomb_capacity { background-image: url("/assets/powerups/bomb_capacity.png"); }
+.pickup.flame_range { background-image: url("/assets/powerups/flame_range.png"); }
+.pickup.speed { background-image: url("/assets/powerups/speed.png"); }
+.pickup.poison { background-image: url("/assets/powerups/poison.png"); }
+.pickup.bomb_capacity.skin-fulminated_mercury { background-image: url("/assets/powerups/fulminated_mercury.png"); }
+.pickup.bomb_capacity .combat-glyph,
+.pickup.flame_range .combat-glyph,
+.pickup.speed .combat-glyph,
+.pickup.poison .combat-glyph { color: transparent; background: none; border: none; font-size: 0; }
+.pickup.bomb_capacity .combat-glyph::after,
+.pickup.bomb_capacity::after,
+.pickup.flame_range::after,
+.pickup.speed::after,
+.pickup.poison::after { content: none; }
+.warning { width: 48px; height: 48px; }
+.warning .combat-glyph { position: absolute; left: 8px; top: 8px; width: 32px; height: 32px; border: 2px dashed var(--yellow); border-radius: 50%; background: rgba(255, 223, 119, 0.45); color: transparent; }
+.player.poisoned .player-body { outline: 3px solid #7dce6a; outline-offset: 2px; }
 .player.protected .player-body { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .player.eliminated .player-body { border-style: dashed; box-shadow: none; opacity: 0.35; filter: grayscale(1); }
 .combat-player-status { display: none; }

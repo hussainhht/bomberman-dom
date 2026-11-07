@@ -1,9 +1,10 @@
 # Top-down arena implementation and checks
 
-**Map-size update — 2026-11-02:** Bader approved 15 × 13 including the border;
+**Map-size update — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
+and 11×11 including the border, superseding the fixed 15×13 decision;
 see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
 Earlier 13 × 11 implementation descriptions and evidence below retain their
-original scope. Alignment and qualification at the new size remain pending.
+original scope. Alignment and qualification at each selected size remain pending.
 
 **Date:** 2026-11-01. **Owner:** Bader; reviewers Qasim and Hussain.
 **Status:** Shared placeholder renderer implemented; visual, artwork, browser and
@@ -131,6 +132,6 @@ After accepting the curved-terrain sample, Bader authorized adding it to the map
 The shared live/fixture/replay view now uses sand fill, connected sandstone rims
 and the smooth RV for desert presentation. Artwork follows existing fixed-wall
 cell unions, with exact-footprint clipping and safe fallback for unknown layouts.
-It does not change the current 13 × 11 match rules or resolve the pending 15 × 13
-migration. See the source and integration record
+It does not change the current 13 × 11 match rules or resolve integration with the
+selected square sizes. See the source and integration record
 for generation commands, checks and remaining native browser/performance limits.

@@ -7,8 +7,8 @@ import {
 } from "../../shared/protocol/join.js";
 import { createClockPingMessage } from "../../shared/protocol/clock.js";
 import { isRoomCode, normalizeRoomCode } from "../../shared/room-code.js";
-import { createMapChoiceMessage, createVisibilityMessage, isLobbyControlMessage, type LobbyControlMessage } from "../../shared/protocol/lobby-controls.js";
-import type { MapId, RoomVisibility } from "../../shared/constants.js";
+import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage, isLobbyControlMessage, type LobbyControlMessage } from "../../shared/protocol/lobby-controls.js";
+import type { MapId, MapSize, RoomVisibility } from "../../shared/constants.js";
 import { validateChatText, type ChatTextCode } from "../../shared/chat.js";
 import { createChatSendMessage, type ChatSendMessage } from "../../shared/protocol/chat.js";
 import { createPlayerMoveMessage, isMoveDirection, type MoveDirection, type PlayerMoveMessage } from "../../shared/protocol/game.js";
@@ -153,6 +153,7 @@ export function createRequestSender(transport: RequestTransport) {
       return { ok: true, inputSeq };
     },
     setMap: (roomId: string, mapId: MapId) => send(id => createMapChoiceMessage(roomId, mapId, id), roomId),
+    setMapSize: (roomId: string, mapSize: MapSize) => send(id => createMapSizeMessage(roomId, mapSize, id), roomId),
     setVisibility: (roomId: string, visibility: RoomVisibility) => send(id => createVisibilityMessage(roomId, visibility, id), roomId),
     settleControl(requestId: string, currentRoomId: string | undefined): boolean {
       const originalRoomId = pendingControls.get(requestId);

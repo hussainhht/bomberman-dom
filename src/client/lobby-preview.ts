@@ -7,6 +7,7 @@ import {
   sendCreateLobby,
   sendJoinByCode,
   sendMapChoice,
+  sendMapSize,
   sendVisibility,
   sendChat,
   sendMovement,
@@ -25,7 +26,7 @@ export function createLobbyPreviewApp() {
     development: import.meta.env.DEV,
     createLobby: sendCreateLobby, joinByCode: sendJoinByCode, leave: disconnect, connect,
     serverTimeMs: getServerTimeMs,
-    setMap: sendMapChoice, setVisibility: sendVisibility,
+    setMap: sendMapChoice, setMapSize: sendMapSize, setVisibility: sendVisibility,
     sendChat,
     // Movement is owned by the match panel's scope; the socket stays in the session
     // module and these callbacks carry only a direction (or a reset request).

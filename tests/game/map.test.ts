@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { MAP_SIZES } from "../../src/shared/constants.js";
 import {
   assignSpawns,
   generateMap,
@@ -8,9 +9,7 @@ import {
   INITIAL_BOMB_RANGE,
   isFixedWall,
   mapToText,
-  MAP_HEIGHT,
-  MAP_WIDTH,
-  SPAWN_CORNERS,
+  spawnCorners,
   type GameMap,
 } from "../../src/game/map.js";
 
@@ -26,51 +25,56 @@ function wallLayout(map: GameMap): boolean[][] {
   return map.tiles.map((row) => row.map((tile) => tile === "wall"));
 }
 
-test("map is 15 wide by 13 tall, indexed tiles[y][x], with a wall border", () => {
-  const map = generateMap(1);
-
-  assert.equal(map.width, MAP_WIDTH);
-  assert.equal(map.height, MAP_HEIGHT);
-  assert.equal(map.tiles.length, 13);
-  for (const row of map.tiles) assert.equal(row.length, 15);
-
-  for (let x = 0; x < MAP_WIDTH; x++) {
-    assert.equal(map.tiles[0]?.[x], "wall");
-    assert.equal(map.tiles[MAP_HEIGHT - 1]?.[x], "wall");
+test("each choice is a square grid, indexed tiles[y][x], with a wall border", () => {
+  for (const size of MAP_SIZES) {
+    const map = generateMap(1, size);
+    assert.equal(map.width, size);
+    assert.equal(map.height, size);
+    assert.equal(map.tiles.length, size);
+    for (const row of map.tiles) assert.equal(row.length, size);
+    for (let x = 0; x < size; x++) {
+      assert.equal(map.tiles[0]?.[x], "wall");
+      assert.equal(map.tiles[size - 1]?.[x], "wall");
+    }
+    for (let y = 0; y < size; y++) {
+      assert.equal(map.tiles[y]?.[0], "wall");
+      assert.equal(map.tiles[y]?.[size - 1], "wall");
+    }
   }
-  for (let y = 0; y < MAP_HEIGHT; y++) {
-    assert.equal(map.tiles[y]?.[0], "wall");
-    assert.equal(map.tiles[y]?.[MAP_WIDTH - 1], "wall");
+  assert.notDeepEqual(generateMap(1, 15).tiles, generateMap(1, 13).tiles);
+});
+
+test("walls are the border plus pillars where x and y are both even, for every seed and size", () => {
+  for (const size of MAP_SIZES) {
+    const expected = generateMap(1, size).tiles.map((row, y) => row.map((_, x) => isFixedWall(x, y, size)));
+    const border = 4 * (size - 1);
+    const pillars = expected.flat().filter(Boolean).length - border;
+    assert.equal(pillars, ((size - 3) / 2) ** 2);
+    for (const seed of SEEDS) assert.deepEqual(wallLayout(generateMap(seed, size)), expected);
   }
 });
 
-test("walls are the border plus pillars where x and y are both even, for every seed", () => {
-  const expected = generateMap(1).tiles.map((row, y) => row.map((_, x) => isFixedWall(x, y)));
-  const pillars = expected.flat().filter(Boolean).length - (2 * MAP_WIDTH + 2 * (MAP_HEIGHT - 2));
-  assert.equal(pillars, 30);
-
-  for (const seed of SEEDS) assert.deepEqual(wallLayout(generateMap(seed)), expected);
-});
-
-test("the same seed gives the same map; different seeds vary the blocks", () => {
-  assert.deepEqual(generateMap(42), generateMap(42));
-
-  const layouts = new Set(SEEDS.slice(0, 20).map((seed) => mapToText(generateMap(seed))));
-  assert.ok(layouts.size > 1);
+test("the same seed and size give the same map; different seeds vary the blocks", () => {
+  for (const size of MAP_SIZES) {
+    assert.deepEqual(generateMap(42, size), generateMap(42, size));
+    const layouts = new Set(SEEDS.slice(0, 20).map((seed) => mapToText(generateMap(seed, size))));
+    assert.ok(layouts.size > 1, `size ${size}`);
+  }
 });
 
 test("blocks appear only on non-wall cells and never on safe cells", () => {
-  const safe = getSafeCells();
-  assert.equal(safe.length, 20);
-
-  for (const seed of SEEDS) {
-    const map = generateMap(seed);
-    for (const { x, y } of safe) assert.equal(map.tiles[y]?.[x], "floor", `seed ${seed} (${x},${y})`);
-    map.tiles.forEach((row, y) =>
-      row.forEach((tile, x) => {
-        if (tile === "block") assert.equal(isFixedWall(x, y), false);
-      }),
-    );
+  for (const size of MAP_SIZES) {
+    const safe = getSafeCells(size);
+    assert.equal(new Set(safe.map(({ x, y }) => `${x},${y}`)).size, 20);
+    for (const seed of SEEDS) {
+      const map = generateMap(seed, size);
+      for (const { x, y } of safe) assert.equal(map.tiles[y]?.[x], "floor", `size ${size} seed ${seed} (${x},${y})`);
+      map.tiles.forEach((row, y) =>
+        row.forEach((tile, x) => {
+          if (tile === "block") assert.equal(isFixedWall(x, y, size), false);
+        }),
+      );
+    }
   }
 });
 
@@ -85,11 +89,15 @@ test("top-left safe area matches the documented cells", () => {
 });
 
 test("spawns use distinct corners in order and keep the given player IDs", () => {
-  assert.deepEqual(assignSpawns(ids), [
+  assert.deepEqual(assignSpawns(ids, 15), [
     { playerId: ids[0], x: 1, y: 1 },
-    { playerId: ids[1], x: 13, y: 11 },
+    { playerId: ids[1], x: 13, y: 13 },
     { playerId: ids[2], x: 13, y: 1 },
-    { playerId: ids[3], x: 1, y: 11 },
+    { playerId: ids[3], x: 1, y: 13 },
+  ]);
+  assert.deepEqual(assignSpawns(ids.slice(0, 2), 11), [
+    { playerId: ids[0], x: 1, y: 1 },
+    { playerId: ids[1], x: 9, y: 9 },
   ]);
 
   for (const count of [2, 3, 4]) {
@@ -104,11 +112,13 @@ test("spawns reject 1 or 5 players and duplicate IDs", () => {
   assert.throws(() => assignSpawns([ids[0]!, ids[0]!]), /Duplicate player IDs/);
 });
 
-test("every corner has an escape route from a first bomb, for many seeds", () => {
-  for (const seed of SEEDS) {
-    const map = generateMap(seed);
-    for (const corner of SPAWN_CORNERS) {
-      assert.ok(hasEscapeRoute(map, corner, INITIAL_BOMB_RANGE), `seed ${seed} corner (${corner.x},${corner.y})`);
+test("every corner has an escape route from a first bomb, for many seeds and each size", () => {
+  for (const size of MAP_SIZES) {
+    for (const seed of SEEDS) {
+      const map = generateMap(seed, size);
+      for (const corner of spawnCorners(size)) {
+        assert.ok(hasEscapeRoute(map, corner, INITIAL_BOMB_RANGE), `size ${size} seed ${seed} corner (${corner.x},${corner.y})`);
+      }
     }
   }
 });

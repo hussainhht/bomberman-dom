@@ -1,4 +1,5 @@
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
+import { TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 
 export interface EntryCommands {
   joinQuickPlay(nickname: string): void;
@@ -29,6 +30,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
       div({ class: "entry-header" },
         element("h1", { class: "entry-title" }, "Bombing Bad"),
         p({ class: "entry-subtitle" }, "LOS POLLOS HERMANOS · MULTIPLAYER ARENA"),
+        p({ class: "test-disclaimer" }, TESTING_DISCLAIMER),
       ),
 
       div({ class: "entry-field-group" },

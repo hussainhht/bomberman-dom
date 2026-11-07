@@ -783,6 +783,12 @@ Public/Private behavior are already Approved; this selects wire fields and feedb
 | Rejected result | Approved rejected wrapper without success data. Approved domain codes: `NOT_IN_ROOM`, `WRONG_CONTEXT`, `NOT_HOST`, `ROOM_NOT_EDITABLE`, and map-only `MAP_LOCKED` for countdown. Common malformed/authority/request-capacity codes remain separately Approved |
 | Shared setting fields | On an actual change, publish the resulting full `room:update` with its Approved next room revision. Its payload uses `mapId` and `visibility` as named above. This selects these two fields, not the remaining full-room/host/position/deadline schema |
 
+**Map size, decided 2026-10-29.** The lobby demo also accepts `room:set-map-size`
+with payload `mapSize` of exactly `15`, `13`, or `11`. The same host and waiting
+lock as `room:set-map` applies, and the published room update carries `mapSize`.
+This does not change the lab/desert `mapId` catalog above. The accepted result
+uses the lobby preview's existing empty `data` object.
+
 **Validation and races:** Register/deduplicate first. Validate fields, then
 current membership/context, current host, and phase/lock before changing state.
 Apply due lobby deadlines before authorization. If a map request is processed
@@ -1389,8 +1395,8 @@ character-assignment policy, or permission to start with two players.
 The gameplay values, including the speed baseline, match approved initial
 settings. Coordinate units/anchors are Approved; exact entity schemas remain
 Proposed. This deliberately small 7 × 7
-protocol fixture does not represent the approved 15 × 13 playable-map size;
-use the approved size and chosen per-map wall list for real match fixtures.
+protocol fixture does not represent any approved playable-map size;
+use the host-selected size and chosen per-map wall list for real match fixtures.
 [GAME_RULES.md section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment)
 records Approved server-seeded corner assignment with diagonal pairs for two
 players and shuffled distinct corners for three/four. The fixture below remains

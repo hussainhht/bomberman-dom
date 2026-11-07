@@ -606,7 +606,16 @@ establish multiplayer synchronization or performance.
 **Decision status:** Approved shared rules/direction by Bader on 2026-10-10;
 Approved selection/defaults/lock and RV scenery role in section 9; Proposed exact
 layouts in section 11; Open RV display/export.
-**Implementation status:** Not started; verification pending.
+**Map-size decision updated 2026-11-07:** Bader confirmed the pre-match host
+choice of 15×15, 13×13, or 11×11, with 15×15 as the default. This supersedes
+the fixed 15×13 revision of 2026-11-02. **Reason:** Bader chose to retain all
+three sizes from the gameplay-powerups branch during its rebase. Block density,
+reserved corner lanes, and distinct per-map wall patterns remain selected.
+Section 11's concrete grids remain Proposed and are not the layouts in use.
+**Implementation status:** The lobby movement preview generates a border-and-pillar
+fixture at the chosen square size and shows that board. The separate authoritative
+combat match and local arena fixture still use 13×11; their map-size integration,
+shared client/protocol alignment, and full gameplay checks remain pending.
 Bader clarified that different maps
 can have different fixed wall layouts. No maps have been implemented or
 playtested. Block density is an approved initial tuning target; exact wall-cell
@@ -622,13 +631,17 @@ geometry and artwork composition to this size. The 70% eligible-cell block targe
 20 reserved cells and other gameplay rules remain unchanged. Exact wall layouts
 remain Proposed; section 11 retains the earlier diagrams as historical proposals.
 **Owners:** Qasim rules, Bader display/replay, Hussain artwork/transport;
-**reviewers:** all three. This change updates documentation only. Implementation
-alignment, safe-corner escape, whole-map/RV/HUD fit, multiplayer/replay agreement
-and Chrome/Firefox performance checks at the new size remain pending.
+**reviewers:** all three. This historical decision was superseded on 2026-11-07.
+
+**Impact of the 2026-11-07 choice:** Preserve the size selector, validated room
+setting, seeded movement-map generation, and rematch size. Adapt the separate
+combat match, local fixture, live/replay display, and artwork to the selected
+size. Safe-corner escape, whole-map/RV/HUD fit, multiplayer/replay agreement,
+and Chrome/Firefox performance checks are still pending.
 
 | Choice | Approved decision |
 | --- | --- |
-| Grid size | 15 columns × 13 rows, including a solid outer wall border |
+| Grid size | Square, including a solid outer wall border. Before the countdown the host chooses 15×15, 13×13, or 11×11. New lobbies start at 15×15. The choice locks when the ten-second countdown begins, and a cancelled countdown keeps the selected size and restores editing |
 | Fixed walls | Each map has its own predetermined wall pattern, fixed for that map across matches; the lab and desert can have different collision layouts |
 | Lab direction | Regular interior pillars and narrower corridors; settle the exact wall cells before implementation |
 | Desert direction | Staggered obstacle groups and more open routes; settle exact wall cells and the RV's role before implementation |
@@ -638,15 +651,20 @@ and Chrome/Firefox performance checks at the new size remain pending.
 | Corner starts | Four distinct inner corner cells; keep all four corner clear areas reserved even with fewer players |
 | Clear starting area | Each spawn cell plus two cells along each inward cardinal direction stays free of walls, blocks, and obstructing decoration |
 
-For documentation, zero-based grid cell labels run from `x = 0..14` and
-`y = 0..12`. The four spawn cells and protected inward lanes are:
+For a chosen side length `N` (15, 13, or 11), zero-based cell labels run from
+`x = 0..N-1` and `y = 0..N-1`. The four spawn cells sit on the inner corners.
+Each protected lane is the spawn plus two cells along each inward cardinal
+direction. On the default 15×15 grid those cells are:
 
 | Corner | Spawn cell | Two-cell inward lanes |
 | --- | --- | --- |
 | Top-left | `(1, 1)` | Right: `(2, 1)`, `(3, 1)`; down: `(1, 2)`, `(1, 3)` |
-| Top-right | `(13, 1)` | Left: `(12, 1)`, `(11, 1)`; down: `(13, 2)`, `(13, 3)` |
-| Bottom-left | `(1, 11)` | Right: `(2, 11)`, `(3, 11)`; up: `(1, 10)`, `(1, 9)` |
-| Bottom-right | `(13, 11)` | Left: `(12, 11)`, `(11, 11)`; up: `(13, 10)`, `(13, 9)` |
+| Top-right | `(N-2, 1)` | Left: `(N-3, 1)`, `(N-4, 1)`; down: `(N-2, 2)`, `(N-2, 3)` |
+| Bottom-left | `(1, N-2)` | Right: `(2, N-2)`, `(3, N-2)`; up: `(1, N-3)`, `(1, N-4)` |
+| Bottom-right | `(N-2, N-2)` | Left: `(N-3, N-2)`, `(N-4, N-2)`; up: `(N-2, N-3)`, `(N-2, N-4)` |
+
+For 15×15, `N-2` is 13. For 13×13 it is 11. For 11×11 it is 9. The same twenty
+cells stay clear on every size.
 
 These are map-cell labels, not approval of the network representation/anchor for
 continuous player positions. [Section 10](#10-approved-starting-corner-assignment)
@@ -679,8 +697,8 @@ and the RV role before incorporating it into the desert layout.
 
 **Planned acceptance checks; not run:**
 
-- Both layouts are 15 × 13 with a solid border and all 20 reserved corner cells
-  clear. Check obstacle groups/decoration against those reservations.
+- Each chosen layout is 15×15, 13×13, or 11×11 with a solid border and all 20
+  reserved corner cells clear. Check obstacle groups/decoration against those reservations.
 - Each map preserves its fixed wall list across matches. Random blocks only
   occupy eligible cells and follow the initial density target for that map.
 - Equal layout/configuration/seed reproduces the same block map. Separate clients
@@ -1198,10 +1216,10 @@ network, browser, and replay acceptance checks above have not run.
 **Review:** Bader postponed this choice on 2026-10-10; keep the proposal for later review.
 **Implementation status:** Not started; gameplay/browser/network/replay checks pending.
 
-**Size revision — 2026-11-02:** The Approved map is now 15 × 13 under
-[section 7](#7-approved-map-rules-and-layout-direction). The diagrams, coordinates,
-counts and static evidence below are historical 13 × 11 proposals. They do not
-satisfy the new size and must be revised and reviewed before production use.
+**Size decision — 2026-11-07:** [Section 7](#7-approved-map-rules-and-layout-direction)
+now selects 15×15, 13×13, or 11×11. The diagrams, coordinates, counts and
+static evidence below are historical 13×11 proposals. They do not cover all
+selected sizes and must be revised and reviewed before production use.
 No replacement wall layout is approved by the size change.
 
 **Historical recommendation:** Use the two fixed 13 × 11 wall grids below as the first

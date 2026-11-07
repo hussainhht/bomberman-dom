@@ -10,8 +10,8 @@ import {
   type AppConfig,
   type DeepReadonly,
 } from "Rel3c";
-import { MAP_IDS, MAP_LABELS, MAX_PLAYERS, ROOM_VISIBILITIES } from "../../shared/constants.js";
-import type { MapId, RoomVisibility } from "../../shared/constants.js";
+import { MAP_IDS, MAP_LABELS, MAP_SIZES, MAX_PLAYERS, ROOM_VISIBILITIES } from "../../shared/constants.js";
+import type { MapId, MapSize, RoomVisibility } from "../../shared/constants.js";
 import { isPlayerId, type CommonMessage } from "../../shared/protocol/common.js";
 import { isCounterId, isRoomId } from "../../shared/protocol/common.js";
 import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
@@ -202,6 +202,7 @@ const defineActions = ({ action }: ActionBuilder<NicknameState>) => ({
       code: room.code,
       visibility: room.visibility,
       mapId: room.mapId,
+      mapSize: room.mapSize,
       phase: room.phase,
       hostPlayerId: room.hostPlayerId,
       deadlineMs: room.deadlineMs,
@@ -263,6 +264,7 @@ type EntryEffects = {
   // Estimated server session time for the countdown display; null while unknown.
   serverTimeMs?: () => number | null;
   setMap?: (roomId: string, mapId: MapId) => JoinSendResult;
+  setMapSize?: (roomId: string, mapSize: MapSize) => JoinSendResult;
   setVisibility?: (roomId: string, visibility: RoomVisibility) => JoinSendResult;
   sendChat?: (text: string) => ChatSendResult;
   // Clears the movement owner's held input/refreshes and sends a stop intention.
@@ -564,6 +566,10 @@ export function createNicknameScreen(
                     : "Public lobby",
                 ),
               ),
+              p(
+                { id: "lobby-map-size" },
+                lobby.derive((state) => `Map ${state.room!.mapSize} × ${state.room!.mapSize}`),
+              ),
                   ),
               // Membership and Host come only from the server's room:update; the
               // roster is keyed by internal player ID and shows nicknames as text.
@@ -606,6 +612,21 @@ export function createNicknameScreen(
                 { class: "lobby-options" },
                 element(
                   "div",
+                  { class: "lobby-option-group sizes", role: "group", "aria-labelledby": "lobby-map-size-label" },
+                  element("h3", { id: "lobby-map-size-label" }, "Map"),
+                  ...MAP_SIZES.map(mapSize => button({
+                    id: `lobby-map-size-${mapSize}`,
+                    type: "button",
+                    "aria-pressed": lobby.derive(state => state.room!.mapSize === mapSize),
+                    disabled: lobby.derive(state => !effects?.setMapSize || !canChooseMap(state)),
+                    onClick: () => {
+                      if (effects?.setMapSize && canChooseMap(lobby.state))
+                        reportSend(effects.setMapSize(lobby.state.room!.id, mapSize));
+                    },
+                  }, `${mapSize}×${mapSize}`)),
+                ),
+                element(
+                  "div",
                   { class: "lobby-option-group", role: "group", "aria-labelledby": "lobby-destination-label" },
                   element("h3", { id: "lobby-destination-label" }, "Destination"),
                   ...MAP_IDS.map(mapId => button({
@@ -638,8 +659,8 @@ export function createNicknameScreen(
                   if (state.room!.phase === "playing" || state.room!.phase === "finished")
                     return "Lobby options are closed for this match.";
                   if (state.room!.phase === "countdown")
-                    return isHost(state) ? "Destination locked. You can still change room visibility." : "Destination locked. Only the Host can change room visibility.";
-                  return isHost(state) ? "You are the Host. Choose the destination and room visibility." : "Only the Host can change lobby options.";
+                    return isHost(state) ? "Map size and destination are locked. You can still change room visibility." : "Map size and destination are locked. Only the Host can change room visibility.";
+                  return isHost(state) ? "You are the Host. Choose the map size, destination, and room visibility." : "Only the Host can change lobby options.";
                 })),
               ),
               element(

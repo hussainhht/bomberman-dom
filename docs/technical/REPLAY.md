@@ -1,9 +1,10 @@
 # Rel3c state, capture, and replay boundary
 
-**Map-size update — 2026-11-02:** Bader approved 15 × 13 including the border;
+**Map-size update — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
+and 11×11 including the border, superseding the fixed 15×13 decision;
 see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
 Earlier 13 × 11 implementation descriptions and evidence below retain their
-original scope. Alignment and qualification at the new size remain pending.
+original scope. Alignment and qualification at each selected size remain pending.
 
 **Decision status:** Basic replay scope/state boundary are Approved; compact capture, resource limits, and partial-prefix playback are Proposed. Capture schemas and framework integration details remain Open.
 **Implementation status:** Capture/player/view components exist. A

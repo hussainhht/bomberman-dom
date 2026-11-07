@@ -42,6 +42,7 @@ export interface FixturePlayer extends Point {
   lives: number;
   // Supplied display flags; never inferred from local damage or a timer.
   protected?: boolean;
+  poisoned?: boolean;
   eliminated?: boolean;
   upgrades?: FixtureUpgrades | undefined;
   facing?: "up" | "right" | "down" | "left" | undefined;

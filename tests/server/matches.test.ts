@@ -21,7 +21,7 @@ function fakeConnection(playerId: string) {
 }
 function room(id: string, members: [string, string][], phase: Room["phase"] = "playing"): Room {
   return {
-    id, code: "KQMPTR", visibility: "public", mapId: "super_meth_lab", hostPlayerId: members[0]![0], deadlineMs: null,
+    id, code: "KQMPTR", visibility: "public", mapId: "super_meth_lab", mapSize: 15, hostPlayerId: members[0]![0], deadlineMs: null,
     players: members.map(([playerId, nickname]) => ({ id: playerId, nickname })), phase,
   };
 }

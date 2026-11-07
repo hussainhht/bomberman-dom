@@ -133,9 +133,11 @@ function requestMeaning(
     return JSON.stringify([message.type, message.roomId ?? null, message.payload.inputSeq ?? null, message.payload.direction ?? null, isLobbyMove(message)]);
   if (message.type === "room:play-again")
     return JSON.stringify([message.type, message.roomId ?? null, isPlayAgainRequest(message)]);
-  if (message.type === "room:set-map" || message.type === "room:set-visibility")
+  if (message.type === "room:set-map" || message.type === "room:set-map-size" || message.type === "room:set-visibility")
     return JSON.stringify([message.type, message.roomId ?? null,
-      message.type === "room:set-map" ? message.payload.mapId ?? null : message.payload.visibility ?? null,
+      message.type === "room:set-map" ? message.payload.mapId ?? null
+        : message.type === "room:set-map-size" ? message.payload.mapSize ?? null
+          : message.payload.visibility ?? null,
       ["playerId", "hostPlayerId", "nickname", "host", "isHost"].some(key => Object.hasOwn(message, key) || Object.hasOwn(message.payload, key)),
     ]);
   const name =
@@ -390,7 +392,7 @@ export function handleRoomRequests(
       }
       return;
     }
-    if (message.type === "room:set-map" || message.type === "room:set-visibility") {
+    if (message.type === "room:set-map" || message.type === "room:set-map-size" || message.type === "room:set-visibility") {
       if (!requestId) {
         reject("INVALID_MESSAGE", "Lobby options require a valid request ID.");
         return;

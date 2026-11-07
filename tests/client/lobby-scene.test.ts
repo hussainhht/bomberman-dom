@@ -32,7 +32,7 @@ test("scene sampler owns one frame and one pending task; suspended/resumed clien
 test("Rel3c cancellation resets cosmetic time, expiry revokes chat, and failed/closed sessions preserve nickname and last code", t => {
   const app = createApp(createNicknameScreen(() => ({ ok: true })));
   t.after(() => app.dispose());
-  const room = { id: "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", code: "KQMPTR", mapId: "super_meth_lab" as const,
+  const room = { id: "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", code: "KQMPTR", mapId: "super_meth_lab" as const, mapSize: 15 as const,
     visibility: "public" as const, hostPlayerId: "11111111-1111-4111-8111-111111111111", phase: "countdown" as const, deadlineMs: 10_000,
     players: [{ id: "11111111-1111-4111-8111-111111111111", nickname: "Hussain" }] };
   app.actions.editNickname("Hussain"); app.actions.showRoom(room); app.actions.showSceneTime(8500);

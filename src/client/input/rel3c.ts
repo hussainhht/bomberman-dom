@@ -26,6 +26,40 @@ export const timeoutScheduler: RefreshScheduler = {
   },
 };
 
+// TESTING ONLY: one keyboard drives two seats. Remove before development.
+export function splitKeyboardScope(local: Controller, partner: Controller): { onKey: KeyboardHandler; on: NativeEvents } {
+  const seats = [local, partner];
+  return {
+    onKey(input, event) {
+      const editing = editable(event.target);
+      if (input.type !== "reset") {
+        const focused = scopeHasFocus(event) && !editing;
+        for (const controller of seats) controller.setFocused(focused);
+      }
+      if (seats.some(controller => controller.handle(input, editing))) event.preventDefault();
+    },
+    on: {
+      focusin: event => {
+        const focused = scopeHasFocus(event) && !editable(event.target);
+        for (const controller of seats) controller.setFocused(focused);
+      },
+      focusout: event => {
+        const scope = event.currentTarget;
+        const next = event.nativeEvent.relatedTarget;
+        if (!(scope instanceof Element) || !(next instanceof Node) || !scope.contains(next) || editable(next)) {
+          for (const controller of seats) controller.setFocused(false);
+        }
+      },
+      compositionstart: () => {
+        for (const controller of seats) controller.setComposing(true);
+      },
+      compositionend: () => {
+        for (const controller of seats) controller.setComposing(false);
+      },
+    },
+  };
+}
+
 export function keyboardScope(controller: Controller): { onKey: KeyboardHandler; on: NativeEvents } {
   return {
     onKey(input, event) {

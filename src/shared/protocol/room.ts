@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, isMapId, isRoomVisibility } from "../constants.js";
+import { MAX_PLAYERS, isMapId, isMapSize, isRoomVisibility } from "../constants.js";
 import { isChatHistory, copyChatEntry, type ChatEntry, type ChatMessage, type ChatResult } from "./chat.js";
 import { nicknameKey, validateNickname } from "../nickname.js";
 import type { Room } from "../types.js";
@@ -97,6 +97,7 @@ export function createRoomUpdateMessage(room: Room, revision?: number): LobbyRoo
       code: room.code,
       visibility: room.visibility,
       mapId: room.mapId,
+      mapSize: room.mapSize,
       hostPlayerId: room.hostPlayerId,
       deadlineMs: room.deadlineMs,
       ...(room.lobby ? { lobby: structuredClone(room.lobby) } : {}),
@@ -140,7 +141,7 @@ export function isPlayerLeaveMessage(
 export function isRoomUpdateMessage(
   message: CommonMessage,
 ): message is RoomUpdateMessage {
-  const { players, phase, code, visibility, mapId, hostPlayerId, deadlineMs } =
+  const { players, phase, code, visibility, mapId, mapSize, hostPlayerId, deadlineMs } =
     message.payload;
   if (
     message.type !== "room:update" ||
@@ -149,6 +150,7 @@ export function isRoomUpdateMessage(
     (code !== undefined && !isRoomCode(code)) ||
     (visibility !== undefined && !isRoomVisibility(visibility)) ||
     (mapId !== undefined && !isMapId(mapId)) ||
+    (mapSize !== undefined && !isMapSize(mapSize)) ||
     (deadlineMs !== undefined &&
       !(deadlineMs === null || isMilliseconds(deadlineMs))) ||
     (phase === "countdown" && deadlineMs === null) ||
@@ -201,6 +203,7 @@ export function isLobbyRoomUpdateMessage(
     message.payload.code !== undefined &&
     message.payload.visibility !== undefined &&
     message.payload.mapId !== undefined &&
+    message.payload.mapSize !== undefined &&
     message.payload.hostPlayerId !== undefined &&
     message.payload.deadlineMs !== undefined
   );

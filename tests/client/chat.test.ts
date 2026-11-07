@@ -12,7 +12,7 @@ import type { Room } from "../../src/shared/types.js";
 const playerId = "11111111-1111-4111-8111-111111111111";
 const roomId = "room_22222222-2222-4222-8222-222222222222";
 const otherRoomId = "room_33333333-3333-4333-8333-333333333333";
-const room: Room = { id: roomId, code: "KQMPTR", visibility: "private", mapId: "super_meth_lab", hostPlayerId: playerId, players: [{ id: playerId, nickname: "بدر_2.-" }], phase: "waiting", deadlineMs: null };
+const room: Room = { id: roomId, code: "KQMPTR", visibility: "private", mapId: "super_meth_lab", mapSize: 15, hostPlayerId: playerId, players: [{ id: playerId, nickname: "بدر_2.-" }], phase: "waiting", deadlineMs: null };
 const entry = (n: number, text = `message ${n}`): ChatEntry => ({ messageId: `chat_${n}`, playerId, nickname: "بدر_2.-", text, serverTimeMs: n });
 
 test("chat uses the shared request counter, sends intentions only, bounds pending work, and never retries", () => {

@@ -677,7 +677,7 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Setting | Selected behavior |
 | --- | --- |
 | Backend | `SERVER_HOST` defaults to `127.0.0.1`; `SERVER_PORT` defaults to 3000 and must be an integer from 1 through 65535 |
-| Vite development/preview | Loopback ports 5173/4173; strict ports; both proxy exactly `/ws` (including its query string) to the configured backend with WebSocket support |
+| Vite development/preview | Loopback ports 5173/4173; strict ports; both proxy exactly `/ws` and `/ws/lobby` (including a query string) to the configured backend with WebSocket support |
 | Environment | Process environment only; no environment file loaded. Set backend overrides consistently on backend and Vite commands. Wildcard bind addresses use loopback as the proxy target |
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
 | Startup/shutdown | Development watches the backend; built startup fails if `dist/index.html` is missing. Occupied ports fail. SIGINT/SIGTERM close HTTP connections and terminate transport sockets |

@@ -402,10 +402,13 @@ signatures before integration. Example-data checks do not require final artwork.
 | Precision           | Keep finite JavaScript numbers through simulation and JSON updates; do not round authoritative positions to cells or display pixels. Wire quantization is deferred unless measurement justifies a separately reviewed change |
 | Pixel conversion    | Only the browser converts logical coordinates into the approved top-down square grid and applies uniform display scaling; resize/scaling never changes authoritative positions, speed, collisions, or recorded coordinates     |
 
-On the approved 15 × 13 map (size revised by Bader on 2026-11-02), valid cell
-indices are `x = 0..14`, `y = 0..12`.
-The top-left start `(1, 1)` initializes the player at `(1.5, 1.5)`; the other
-corner starts become `(13.5, 1.5)`, `(1.5, 11.5)`, and `(13.5, 11.5)`.
+Lobby matches use a host-selected square grid of 15×15, 13×13, or 11×11.
+On a square map of side `N`, valid cell indices are `x = 0..N-1`, `y = 0..N-1`.
+The top-left start `(1, 1)` initializes the player at `(1.5, 1.5)`. The other
+inner corners are `(N-2, 1)`, `(1, N-2)`, and `(N-2, N-2)`, and each start
+center is that cell plus 0.5. The development top-down arena still uses the
+earlier 13 × 11 fixture, whose indices are `x = 0..12`, `y = 0..10` and whose
+other corner centers are `(11.5, 1.5)`, `(1.5, 9.5)`, and `(11.5, 9.5)`.
 This specifies positions, not which player receives which corner.
 
 The approved 0.7-tile body has half-size `0.35`: at `(1.5, 1.5)` its bounds are

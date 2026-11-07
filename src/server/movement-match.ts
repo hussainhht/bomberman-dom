@@ -1,4 +1,4 @@
-import type { MapId } from "../shared/constants.js";
+import { DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
 import { PROTOCOL_VERSION } from "../shared/protocol/common.js";
 import type { GameMapData, GamePlayers, GameStartMessage, GameUpdateMessage, MoveDirection } from "../shared/protocol/game.js";
 import { assignSpawns, generateMap, getTile } from "../game/map.js";
@@ -41,6 +41,8 @@ export type MovementMatchOptions = {
   matchId: string;
   roomId: string;
   settingId: MapId;
+  // Square grid chosen in the lobby before the countdown. Defaults to 15×15.
+  mapSize?: MapSize;
   // Final roster in room admission order (2-4 players); identity is the server UUID.
   players: readonly { id: string; nickname: string }[];
   seed: number;
@@ -65,8 +67,9 @@ type Participant = {
 
 export function createMovementMatch(options: MovementMatchOptions) {
   const { matchId, roomId, startedAtMs } = options;
-  const tiles = generateMap(options.seed);
-  const spawns = assignSpawns(options.players.map((player) => player.id));
+  const mapSize = options.mapSize ?? DEFAULT_MAP_SIZE;
+  const tiles = generateMap(options.seed, mapSize);
+  const spawns = assignSpawns(options.players.map((player) => player.id), mapSize);
   // Walls, intact blocks and anything outside the grid stop movement; the rule module
   // owns everything else (body size, sweeps, corner assistance). No bombs exist yet.
   const collision: MovementCollision = {

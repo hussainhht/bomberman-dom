@@ -8,7 +8,7 @@ import { button, div, element, input as textInput, label, p, span } from "Rel3c"
 import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "./geometry.js";
 import { createMatchClock, createMatchTools } from "./match-tools.js";
 import { createCombatTools } from "./combat-tools.js";
-import { PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
+import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
 import type { FixturePlayer } from "./fixture.js";
 import { fixtureSchema, type FixtureContext } from "./state.js";
 import { artAppearance, artBackground, artBackgroundSize } from "./art-review.js";
@@ -195,15 +195,13 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
             && entity.value.appearance === artAppearance(context.state.artReview.version)
             ? context.state.artReview : null;
           return div({
-            class: entity.derive(() => entity.value.kind === "player"
-              ? `entity player ${entity.value.appearance}${entity.value.protected ? " protected" : ""}${entity.value.eliminated ? " eliminated" : ""}`
-              : entity.value.kind === "wall" || entity.value.kind === "block" ? `entity obstacle ${entity.value.kind}`
-              : `entity combat-entity ${entity.value.kind}${entity.value.kind === "pickup" ? ` ${entity.value.pickup}` : ""}`),
+            class: entity.derive(() => combatEntityClass(entity.value)),
             "data-entity": entity.item.id,
             style: { transform: entity.derive(() => frameTransform(entity.value, entityFrame(entity.value.kind))) },
-            "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" ? entity.value.kind : null),
+            "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" || entity.value.kind === "warning" ? entity.value.kind : null),
             role: isPlayer || entity.value.kind === "wall" || entity.value.kind === "block" ? null : "img",
             "aria-label": entity.derive(() => entity.value.kind === "bomb" ? "Development placed bomb"
+              : entity.value.kind === "warning" ? "Development bomb rain warning"
               : entity.value.kind === "flame" ? "Development hazardous flame cell"
               : entity.value.kind === "pickup" ? `Development pickup: ${PICKUP_LABELS[entity.value.pickup]}` : null),
             "aria-hidden": entity.value.kind === "wall" || entity.value.kind === "block" ? "true" : null,
@@ -238,7 +236,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
             div({ class: "ground-anchor", "aria-hidden": "true" }),
           ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
             : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"
-              ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "flame" ? "!" : "B")));
+              ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "warning" ? "!" : entity.value.kind === "flame" ? "!" : "B")));
         }),
       ),
       div({ class: "hitbox-layer", "aria-hidden": "true", style: {

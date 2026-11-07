@@ -679,6 +679,38 @@
   margin-bottom: 4px;
 }
 
+.test-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 24px;
+  background: #241c10;
+  border-bottom: 1px solid var(--yellow);
+}
+
+.test-disclaimer {
+  margin: 0 0 6px;
+  color: var(--yellow);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.test-keys {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+  text-align: center;
+}
+
+.test-partner-button {
+  align-self: center;
+  margin-top: 4px;
+  min-height: 32px;
+  padding: 4px 12px;
+}
+
 @keyframes pulse-glow {
   0% { opacity: 0.8; }
   100% { opacity: 1; filter: drop-shadow(0 0 6px var(--yellow)); }

@@ -6,6 +6,7 @@ import type {
   AuthoritativePickupRecord,
   AuthoritativePlayerRecord,
   AuthoritativeTransition,
+  AuthoritativeWarningRecord,
   GameEndPayload,
   GameStartPayload,
   GameUpdatePayload,
@@ -28,6 +29,7 @@ export interface AuthoritativeMatchState {
   bombs: Record<string, AuthoritativeBombRecord>;
   flames: Record<string, AuthoritativeFlameRecord>;
   powerups: Record<string, AuthoritativePickupRecord>;
+  warnings?: Record<string, AuthoritativeWarningRecord>;
   transitions: AuthoritativeTransition[];
   outcome: AuthoritativeOutcomeRecord | null;
 }
@@ -56,6 +58,7 @@ export function createMatchStateFromStart(
     bombs: { ...(payload.state.bombs ?? {}) },
     flames: { ...(payload.state.flames ?? {}) },
     powerups: { ...(payload.state.powerups ?? {}) },
+    warnings: { ...(payload.state.warnings ?? {}) },
     transitions: [],
     outcome: payload.state.outcome ?? null,
   };
@@ -79,6 +82,7 @@ export function createInitialMatchState(): AuthoritativeMatchState {
     bombs: {},
     flames: {},
     powerups: {},
+    warnings: {},
     transitions: [],
     outcome: null,
   };
@@ -137,6 +141,8 @@ function copyPlayers(source: DeepReadonly<Record<string, AuthoritativePlayerReco
       flameRange: p.flameRange,
       speedTilesPerSecond: p.speedTilesPerSecond,
       speedLevel: p.speedLevel,
+      poisonUntilMs: p.poisonUntilMs,
+      collectedUpgrades: p.collectedUpgrades ? [...p.collectedUpgrades] : undefined,
       ackSeq: p.ackSeq,
       bombExitAllowances: p.bombExitAllowances ? [...p.bombExitAllowances] : undefined,
       path: p.path ? p.path.map(pt => ({ x: pt.x, y: pt.y })) : undefined,
@@ -190,6 +196,7 @@ export const authoritativeMatchSchema = createActionSchema<AuthoritativeMatchSta
       draft.bombs = { ...(payload.state.bombs ?? {}) };
       draft.flames = copyFlames(payload.state.flames);
       draft.powerups = { ...(payload.state.powerups ?? {}) };
+      draft.warnings = { ...(payload.state.warnings ?? {}) };
       draft.transitions = [];
       draft.outcome = payload.state.outcome ?? null;
     }),
@@ -203,6 +210,7 @@ export const authoritativeMatchSchema = createActionSchema<AuthoritativeMatchSta
       draft.bombs = { ...(payload.state.bombs ?? {}) };
       draft.flames = copyFlames(payload.state.flames);
       draft.powerups = { ...(payload.state.powerups ?? {}) };
+      draft.warnings = { ...(payload.state.warnings ?? {}) };
       draft.transitions = copyTransitions(payload.transitions);
       if (payload.state.outcome) {
         draft.outcome = payload.state.outcome;
@@ -218,6 +226,7 @@ export const authoritativeMatchSchema = createActionSchema<AuthoritativeMatchSta
       draft.bombs = { ...(payload.state.bombs ?? {}) };
       draft.flames = copyFlames(payload.state.flames);
       draft.powerups = { ...(payload.state.powerups ?? {}) };
+      draft.warnings = { ...(payload.state.warnings ?? {}) };
       draft.transitions = copyTransitions(payload.transitions);
       draft.outcome = payload.state.outcome;
     }),

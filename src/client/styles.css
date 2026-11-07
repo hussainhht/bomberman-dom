@@ -140,6 +140,7 @@ button, input { line-height: 1.35; }
 .host-badge { margin-left: auto; color: var(--color-hazard-yellow); font-size: .55em; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .lobby-options { display: grid; gap: .3em; padding: .55em .7em; }
 .lobby-option-group { display: grid; grid-template-columns: 3.9em repeat(2, minmax(0, 1fr)); gap: .3em; align-items: center; }
+.lobby-option-group.sizes { grid-template-columns: 3.9em repeat(3, minmax(0, 1fr)); }
 .lobby-option-group h3 { color: var(--color-text-muted); font-size: .55em; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
 .lobby-option-group button { min-height: 2.2em; padding: .35em .5em; font-size: .7em; font-weight: 400; }
 .lobby-option-group button[aria-pressed="true"] { border-color: #00f0ff; color: #bdfaff; background: #00f0ff12; }

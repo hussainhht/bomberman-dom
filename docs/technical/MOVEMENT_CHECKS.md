@@ -149,13 +149,13 @@ Observed in both runs:
 
 ## Limits and open items
 
-- **Map size (updated 2026-11-02):** Bader now approves 15 × 13 including the
-  border in [GAME_RULES.md section 7](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction)
-  and [CONVENTIONS.md](CONVENTIONS.md#approved-coordinate-units-and-anchors).
-  This resolves the earlier decision mismatch with Qasim's 15 × 13 `generateMap`.
-  Shared implementation/art/replay alignment and qualification remain pending.
-  The checked layout is a placeholder pillar grid (`generic_pillars`); exact
-  per-map wall layouts remain unapproved.
+- **Map size:** The host chooses 15×15, 13×13, or 11×11 before the countdown.
+  `generateMap` builds that square, including the border, and the movement board
+  shows the published columns and rows. New lobbies start at 15×15. The layout is
+  still a placeholder pillar grid (`generic_pillars`); section 11's lab and desert
+  wall lists are not in use. The room's chosen setting is passed through as
+  `settingId`. The separate top-down arena fixture and authoritative combat
+  match remain 13×11; full size integration is pending.
 - **Spawns:** `assignSpawns` gives corners in join order. The Approved shuffled
   assignment for three and four players ([section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment))
   is not implemented in the rule module yet.
