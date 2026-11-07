@@ -22,6 +22,7 @@ export const LOBBY_SPRITES: Record<Appearance, { folder: string; metadata: Sprit
 };
 export interface LobbyAvatar extends RoomPlayerSummary {
   x: number; y: number; facing: Facing; moving: boolean; boarded: boolean; local: boolean;
+  cabinProgress: number | null;
   spriteImage: string; spritePosition: string; spriteSize: string;
   frameWidth: number; frameHeight: number; anchorX: number; anchorY: number;
 }
@@ -94,14 +95,18 @@ export class LobbyPresenter {
       const motion = this.interpolation.getInterpolatedMotion(player.id, options.nowMs - this.interpolation.bufferMs);
       let facing = this.facings.get(player.id) ?? "down";
       let moving = authoritative.direction !== "none" && motion.moving;
+      let cabinProgress: number | null = null;
       if (joiningBoarding) {
         if (!this.routes.has(player.id)) this.routes.set(player.id, lobbyBoardingRoute(authoritative));
-        const routed = routePoint(this.routes.get(player.id)!, departure.boarding);
+        // Reserve the last 300 ms of the existing two-second visual boarding
+        // window for cabin travel. This changes no server route or deadline.
+        const routed = routePoint(this.routes.get(player.id)!, Math.min(1, departure.boarding / 0.85));
         point = routed.point; facing = routed.facing;
+        if (departure.boarding >= 0.85) cabinProgress = Math.min(1, (departure.boarding - 0.85) / 0.15);
         moving = departure.boarding < 1;
       }
       if (options.reducedMotion) moving = false;
-      const avatar: LobbyAvatar = { ...player, ...point, facing, moving, boarded: joiningBoarding && departure.boarding >= 1, local: player.id === options.localPlayerId,
+      const avatar: LobbyAvatar = { ...player, ...point, facing, moving, cabinProgress, boarded: joiningBoarding && departure.boarding >= 1, local: player.id === options.localPlayerId,
         ...lobbySprite(player.appearance, facing, moving, options.reducedMotion ? 0 : options.nowMs) };
       const previous = this.previous.get(player.id);
       if (previous && (Object.keys(avatar) as (keyof LobbyAvatar)[]).every(key => avatar[key] === previous[key])) return previous;

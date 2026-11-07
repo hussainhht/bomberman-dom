@@ -64,8 +64,12 @@ test("presentation interpolates only server samples, preserves facing at rest an
   assert.equal(stopped.moving, false); assert.equal(stopped.facing, "right");
   assert.equal(presenter.sample({ ...stoppedOptions, phase: "waiting", deadlineMs: null, nowMs: 6201 })[0]!.facing, "right", "cancellation preserves the last idle facing");
   assert.equal(presenter.sample({ ...next, nowMs: 8000 })[0]!.moving, true);
+  const entering = presenter.sample({ ...next, nowMs: 8800 })[0]!;
+  assert.ok(entering.cabinProgress !== null && entering.cabinProgress > 0 && entering.cabinProgress < 1);
+  assert.equal(entering.boarded, false, "the portal keeps the existing sprite visible inside the cabin before departure");
   assert.equal(presenter.sample({ ...next, nowMs: 9500 })[0]!.boarded, true);
   const restored = presenter.sample({ ...next, phase: "waiting", deadlineMs: null, nowMs: 9600 })[0]!;
   assert.equal(restored.boarded, false); assert.equal(restored.x, 3.65);
+  assert.equal(restored.cabinProgress, null, "cancellation retires the cabin mirror");
   assert.equal(presenter.sample({ ...next, nowMs: 9500, players: [...players, { ...players[0]!, id: "late", nickname: "Late", appearance: "mike" }] })[1]!.boarded, true);
 });

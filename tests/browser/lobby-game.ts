@@ -75,10 +75,16 @@ try {
   assert.equal(await host.page.evaluate<boolean>(`Promise.all(['walter_white','jesse','mike','hank','gus'].flatMap(name => ['idle','walk'].map(sheet => new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img.naturalHeight === 1024); img.onerror = () => resolve(false); img.src = '/assets/players/' + name + '/' + sheet + '.png'; })))).then(results => results.every(Boolean))`), true);
   const hostId = await host.page.locator(".pollos-avatar.is-local").getAttribute("data-player-id"); assert.ok(hostId);
   assert.equal(await host.page.locator(".pollos-tile").count(), 96);
+  assert.equal(await host.page.evaluate<boolean>(`(() => {
+    const art = [...document.querySelectorAll('#lobby-world img')];
+    return Promise.all([...new Set(art.map(img => img.src))].map(src => new Promise(resolve => {
+      const img = new Image(); img.onload = () => resolve(img.naturalWidth > 0); img.onerror = () => resolve(false); img.src = src;
+    }))).then(loaded => loaded.length >= 25 && loaded.every(Boolean));
+  })()`), true, "every actual floor and prop texture loads");
   await host.page.evaluate("window.retainedLobbyNodes = [...document.querySelectorAll('.pollos-tile, .pollos-object, .pollos-avatar')]");
   for (const size of [{ width: 1024, height: 576 }, { width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
     await host.page.setViewportSize(size);
-    await host.page.waitForFunction(`(() => { const w = document.querySelector('.pollos-world').getBoundingClientRect(), c = document.querySelector('.lobby-container').getBoundingClientRect(), input = document.querySelector('#lobby-chat-input').getBoundingClientRect(); return w.left >= 0 && w.top >= 0 && w.bottom <= innerHeight && c.bottom <= innerHeight + 1 && c.right <= innerWidth + 1 && input.left >= w.right; })()`);
+    await host.page.waitForFunction(`(() => { const w = document.querySelector('.pollos-world').getBoundingClientRect(), c = document.querySelector('.lobby-container').getBoundingClientRect(), input = document.querySelector('#lobby-chat-input').getBoundingClientRect(), label = document.querySelector('.pollos-parking-label').getBoundingClientRect(); return w.left >= 0 && w.top >= 0 && w.bottom <= innerHeight && c.bottom <= innerHeight + 1 && c.right <= innerWidth + 1 && input.left >= w.right && label.top >= w.top && label.bottom <= w.bottom && label.right <= w.right; })()`);
     await host.page.screenshot({ path: `test-results/default-lobby-${choice}-${size.width}.png`, fullPage: true });
   }
   await host.page.setViewportSize({ width: 1280, height: 720 });
@@ -152,6 +158,14 @@ try {
     await suspended.send("Page.setWebLifecycleState", { state: "frozen" });
   }
   await host.page.screenshot({ path: `test-results/default-lobby-${choice}-boarding.png`, fullPage: true });
+  await host.page.waitForFunction(`(() => {
+    const passenger = [...document.querySelectorAll('.pollos-rv-passenger')].find(node => getComputedStyle(node).visibility === 'visible');
+    if (!passenger) return false;
+    const ground = document.querySelector('[data-player-id="' + passenger.dataset.passengerId + '"]');
+    const open = document.querySelector('[data-art="door-open"]'), closed = document.querySelector('[data-art="door-closed"]');
+    return getComputedStyle(ground).opacity === '0' && getComputedStyle(open).visibility === 'visible' && getComputedStyle(closed).visibility === 'hidden';
+  })()`, undefined, { timeout: 4000 });
+  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-portal.png`, fullPage: true });
   await until(async () => await host.page.locator("#lobby-world").getAttribute("data-stage") === "departing" ? true : undefined, "departure");
   assert.equal(await host.page.locator('[data-boarded="true"]').count(), 4);
   await host.page.screenshot({ path: `test-results/default-lobby-${choice}-departure.png`, fullPage: true });
@@ -177,7 +191,7 @@ try {
   const sorted = intervals.slice(1).sort((a, b) => a - b);
   const callbackDurations = trace.flatMap(event => event !== null && typeof event === "object" && "name" in event && event.name === "FireAnimationFrame" &&
     "ph" in event && event.ph === "X" && "dur" in event && typeof event.dur === "number" ? [event.dur / 1000] : []);
-  const report = { browser: choice, version: browser.version(), clients: 4, checks: "tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/departure/real arena/bomb",
+  const report = { browser: choice, version: browser.version(), clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/bomb",
     displaySample: { samples: sorted.length, medianMs: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * .95)], over25Ms: sorted.filter(ms => ms > 25).length },
     capturedRafCallbacks: { count: callbackDurations.length, maxMs: callbackDurations.length ? Math.max(...callbackDurations) : null, scope: "individual traced callbacks, not complete frame cost" },
     performanceQualification: "2-second same-machine sample; full 60 FPS qualification and cross-machine testing remain pending", errors };

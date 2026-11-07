@@ -1,0 +1,50 @@
+{
+  "frameCssPx": [
+    220,
+    106
+  ],
+  "canvasPx": [
+    440,
+    212
+  ],
+  "suggestedTileFootprint": [
+    5,
+    2
+  ],
+  "facing": "screen-right",
+  "vehicleGroundAnchorCssPx": [
+    110,
+    103
+  ],
+  "doorThresholdCssPx": [
+    135.84,
+    89.83
+  ],
+  "cabinEndCssPx": [
+    135.84,
+    61.08
+  ],
+  "approachVisualCssPx": [
+    135.84,
+    104.46
+  ],
+  "portalClipCssPx": [
+    129.31,
+    42.35,
+    144.02,
+    89.32
+  ],
+  "stackBottomToTop": [
+    "ground-shadow",
+    "body",
+    "clipped boarding actor",
+    "door-open",
+    "foreground-occlusion"
+  ],
+  "closedStackBottomToTop": [
+    "ground-shadow",
+    "rv-closed"
+  ],
+  "anchorNote": "Coordinates are local to the 220 \u00d7 106 CSS px art frame. The server boarding route and hitboxes remain authoritative.",
+  "layerNote": "Use the separately registered door-closed leaf over body for a swapping-layer implementation. The single-image closed state matches the body and closed-leaf composite pixel for pixel."
+}

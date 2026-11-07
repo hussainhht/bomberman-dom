@@ -1,5 +1,9 @@
 # Project documentation
 
+**2026-11-07 lobby artwork integration:** The default interactive lobby now uses
+35 images from the supplied pack, including layered RV boarding. See the
+[inventory, placement, verification and limitations](technical/LOBBY_ASSET_INTEGRATION.md).
+
 **2026-11-06 default lobby integration:** The main `/ws` application now has the
 tile-based Los Pollos world, animated characters, authoritative walking/collision,
 and shared-deadline RV departure into the real arena. See
