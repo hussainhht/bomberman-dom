@@ -27,7 +27,7 @@ export const COMBAT_STAGES = [
 export type CombatStage = 0 | 1 | 2 | 3 | 4;
 
 export const PICKUP_LABELS: Record<FixturePickupType, string> = {
-  bomb_capacity: "B+ · Bomb capacity", flame_range: "R+ · Flame range", speed: "S↑ · Speed", poison: "Poison",
+  bomb_capacity: "Fulminated Mercury · Bomb capacity", flame_range: "Chili P · Flame range", speed: "Blue Crystal · Speed", poison: "Lily of the Valley · Poison",
 };
 export const PICKUP_GLYPHS: Record<FixturePickupType, string> = {
   bomb_capacity: "B+", flame_range: "R+", speed: "S↑", poison: "☠",
@@ -47,7 +47,7 @@ export function combatEntityClass(entity: {
   }
   if (entity.kind === "wall" || entity.kind === "block") return `entity obstacle ${entity.kind}`;
   if (entity.kind === "pickup" && entity.pickup) {
-    const skin = entity.skin === "fulminated_mercury" ? " skin-fulminated_mercury" : "";
+    const skin = entity.skin === "meth" ? " skin-meth" : "";
     return `entity combat-entity pickup ${entity.pickup}${skin}`;
   }
   if (entity.kind === "warning") return "entity combat-entity warning";

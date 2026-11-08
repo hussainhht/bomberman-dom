@@ -8,9 +8,8 @@
 // - Bomb fuses (3,000ms), flame lifetime (500ms), 5-minute match limit (300,000ms).
 // - Pre-explosion terrain snapshot for same-step explosions and chain reactions.
 // - In-place recovery with 1,500ms protection, 3 lives, elimination.
-// - Seeded destructible blocks and 30% pickup drops with caps and nearest-center tie breaking.
-// Provisional extras, requested in addition to those three upgrades:
-// poison debuff, one death drop, a cosmetic bomb-capacity skin, and bomb rain.
+// - Seeded destructible blocks, player-count drop rates, weighted pickups, and nearest-center tie breaking.
+// - Four finalized pickup identities; bomb rain remains a separate provisional extra.
 // Overlapping flames still remove one life. Placed bombs stay on their cell.
 
 import { movePlayer, type Point, type MovementCollision, type Direction } from "./movement-compat.js";
@@ -32,7 +31,10 @@ export const FLAME_LIFETIME_MS = 500;
 export const PROTECTION_DURATION_MS = 1500;
 export const MATCH_LIMIT_MS = 300_000; // 5 minutes
 export const POISON_DURATION_MS = 4_000;
-export const POISON_SPEED_FACTOR = 0.85;
+export const POISON_SPEED_FACTOR = 0.8;
+export const BOMB_CAPACITY_MAX = 4;
+export const FLAME_RANGE_MAX = 5;
+export const SPEED_LEVEL_MAX = 2;
 export const RAIN_INTERVAL_MS = 20_000;
 export const RAIN_WARNING_MS = 1_500;
 export const RAIN_COUNT = 3;
@@ -41,6 +43,32 @@ export const BOMB_RAIN_OWNER = "bomb_rain";
 export type UpgradeKind = "bomb_capacity" | "flame_range" | "speed";
 export type PickupKind = UpgradeKind | "poison";
 export type CapacitySkin = "meth" | "fulminated_mercury";
+
+const DROP_WEIGHTS: readonly { kind: PickupKind; weight: number }[] = [
+  { kind: "bomb_capacity", weight: 30 },
+  { kind: "flame_range", weight: 30 },
+  { kind: "speed", weight: 20 },
+  { kind: "poison", weight: 20 },
+];
+
+export function dropChanceForPlayerCount(count: number): number {
+  return count === 2 ? 0.2 : count === 3 ? 0.25 : 0.3;
+}
+
+export function chooseDropKind(players: Record<string, MatchPlayerState>, roll: number): PickupKind {
+  const living = Object.values(players).filter((player) => !player.eliminated);
+  const eligible = DROP_WEIGHTS.filter(({ kind }) => kind === "poison" || living.some((player) =>
+    kind === "bomb_capacity" ? player.bombCapacity < BOMB_CAPACITY_MAX
+      : kind === "flame_range" ? player.flameRange < FLAME_RANGE_MAX
+        : player.speedLevel < SPEED_LEVEL_MAX));
+  const total = eligible.reduce((sum, entry) => sum + entry.weight, 0);
+  let position = roll * total;
+  for (const entry of eligible) {
+    position -= entry.weight;
+    if (position < 0) return entry.kind;
+  }
+  return eligible[eligible.length - 1]!.kind;
+}
 
 export function speedFromLevel(level: number): number {
   return Math.round(3 * (1 + level * 0.15) * 100) / 100;
@@ -128,6 +156,7 @@ export interface MatchState {
   mapId: string;
   tick: number;
   matchTimeMs: number;
+  matchStartPlayerCount: number;
   map: {
     settingId: string;
     columns: number;
@@ -261,6 +290,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
     mapId,
     tick: 0,
     matchTimeMs: 0,
+    matchStartPlayerCount: options.roster.length,
     map: {
       settingId: mapId,
       columns: COLUMNS,
@@ -652,22 +682,13 @@ export function stepMatch(
         blockId: blkId,
       });
 
-      // 30% drop chance per destroyed block. The three standard kinds stay equal.
-      // A block that drops nothing can still hide a poison item.
-      if (dropPrng() < 0.3) {
-        const roll = dropPrng();
-        const kind: UpgradeKind = roll < 0.333 ? "bomb_capacity" : roll < 0.666 ? "flame_range" : "speed";
+      if (dropPrng() < dropChanceForPlayerCount(state.matchStartPlayerCount)) {
+        const kind = chooseDropKind(players, dropPrng());
         pendingDrops[blkId] = {
           blockId: blkId,
           cell: { x: blk.x, y: blk.y },
           kind,
-          skin: kind === "bomb_capacity" && bonusPrng() < 0.5 ? "fulminated_mercury" : kind === "bomb_capacity" ? "meth" : undefined,
-        };
-      } else if (bonusPrng() < 0.12) {
-        pendingDrops[blkId] = {
-          blockId: blkId,
-          cell: { x: blk.x, y: blk.y },
-          kind: "poison",
+          skin: kind === "bomb_capacity" ? "fulminated_mercury" : undefined,
         };
       }
     }
@@ -681,7 +702,6 @@ export function stepMatch(
     }
   }
 
-  const eliminatedNow: string[] = [];
   for (const p of Object.values(players)) {
     if (p.eliminated) continue;
 
@@ -702,40 +722,9 @@ export function stepMatch(
         if (p.lives <= 0) {
           p.eliminated = true;
           p.lives = 0;
-          eliminatedNow.push(p.id);
         }
       }
     }
-  }
-
-  for (const playerId of eliminatedNow.sort()) {
-    const fallen = players[playerId];
-    if (!fallen) continue;
-    const bag = fallen.collectedUpgrades ?? [];
-    if (bag.length === 0) continue;
-    const index = Math.floor(bonusPrng() * bag.length);
-    const kind = bag[index];
-    if (!kind) continue;
-    bag.splice(index, 1);
-    fallen.collectedUpgrades = bag;
-    if (kind === "bomb_capacity") fallen.bombCapacity = Math.max(1, fallen.bombCapacity - 1);
-    else if (kind === "flame_range") fallen.flameRange = Math.max(1, fallen.flameRange - 1);
-    else {
-      fallen.speedLevel = Math.max(0, fallen.speedLevel - 1);
-      fallen.speedTilesPerSecond = (fallen.poisonUntilMs ?? 0) > nextMatchTimeMs
-        ? poisonedSpeed(fallen.speedLevel)
-        : speedFromLevel(fallen.speedLevel);
-    }
-    const cell = { x: Math.floor(fallen.x), y: Math.floor(fallen.y) };
-    if (isWall(cell.x, cell.y)) continue;
-    const dropId = `death_${playerId}`;
-    if (pendingDrops[dropId] || Object.values(pendingDrops).some((drop) => drop.cell.x === cell.x && drop.cell.y === cell.y)) continue;
-    pendingDrops[dropId] = {
-      blockId: dropId,
-      cell,
-      kind,
-      skin: kind === "bomb_capacity" ? (bonusPrng() < 0.5 ? "fulminated_mercury" : "meth") : undefined,
-    };
   }
 
   // 5. Burn pickups touching flames & reveal pending drops where flames are clear
@@ -934,17 +923,17 @@ function applyPickup(
 ): UpgradeKind | null {
   if (pickup.kind === "bomb_capacity") {
     const before = collector.bombCapacity;
-    collector.bombCapacity = Math.min(5, collector.bombCapacity + 1);
+    collector.bombCapacity = Math.min(BOMB_CAPACITY_MAX, collector.bombCapacity + 1);
     return collector.bombCapacity > before ? "bomb_capacity" : null;
   }
   if (pickup.kind === "flame_range") {
     const before = collector.flameRange;
-    collector.flameRange = Math.min(6, collector.flameRange + 1);
+    collector.flameRange = Math.min(FLAME_RANGE_MAX, collector.flameRange + 1);
     return collector.flameRange > before ? "flame_range" : null;
   }
   if (pickup.kind === "speed") {
     const before = collector.speedLevel;
-    collector.speedLevel = Math.min(4, collector.speedLevel + 1);
+    collector.speedLevel = Math.min(SPEED_LEVEL_MAX, collector.speedLevel + 1);
     const poisoned = (collector.poisonUntilMs ?? 0) > matchTimeMs;
     collector.speedTilesPerSecond = poisoned ? poisonedSpeed(collector.speedLevel) : speedFromLevel(collector.speedLevel);
     return collector.speedLevel > before ? "speed" : null;

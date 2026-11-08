@@ -317,17 +317,18 @@ four lose their final life. Browser/multiplayer and replay checks remain pending
 
 ### Upgrade spawning and effects
 
-| Setting | Approved initial value |
+| Setting | Finalized powerup value (user request, 2026-11-08; supersedes initial balance) |
 | --- | --- |
-| Drop chance | 30% per destroyed block; otherwise no pickup |
-| Type distribution | Equal probability for bomb capacity, flame range, and speed, conditional on a drop |
-| Bomb capacity | +1 simultaneous bomb; maximum 5 |
-| Flame range | +1 cell in each cardinal direction; maximum 6 |
-| Speed | +15% of the original base speed per pickup, added rather than compounded; maximum four speed upgrades (+60%) |
+| Drop chance | 20% for two players, 25% for three, 30% for four, using match-start count throughout the match |
+| Type distribution | Conditional on a drop: Fulminated Mercury 30%, Chili P 30%, Blue Crystal 20%, Lily of the Valley 20%; exclude a positive upgrade only when all living players are capped and renormalize weights |
+| Bomb capacity | Fulminated Mercury: +1 simultaneous bomb; maximum 4 |
+| Flame range | Chili P: +1 cell in each cardinal direction; maximum 5 |
+| Speed | Blue Crystal: +15% of original base speed per pickup, added rather than compounded; maximum two upgrades (+30%) |
+| Poison | Lily of the Valley: 4 seconds, 20% slower movement and −1 range on bombs placed during the effect (minimum 1); another pickup refreshes duration without stacking |
 | Life-loss behavior | Retain upgrades until match end |
 
-For the approved 3 tiles/second baseline, speed pickups give 3.45, 3.9, 4.35,
-and 4.8 tiles/second. Recalculate from the chosen base speed if section 4 changes;
+For the approved 3 tiles/second baseline, speed pickups give 3.45 and 3.9
+tiles/second. Recalculate from the chosen base speed if section 4 changes;
 collision checks must remain correct at the maximum speed.
 
 The server makes one seeded drop/type decision per destroyed block, including
@@ -341,8 +342,10 @@ Each pickup has one authoritative collector. If multiple eligible players touch
 it in the same step, choose the one nearest its cell center; break an exact tie
 by stable player-ID order. This approved tie rule covers overlapping players
 under section 4's approved pass-through rule. At the upgrade cap, consume the pickup without an
-extra effect. Keep the three required effects and their confirmed artwork;
-future poison items, replacement artwork, and death drops remain excluded.
+extra effect. Positive upgrades last until elimination or match end. Bomb range is
+captured on placement. All four visible pickup types, effects, and poison expiry
+are resolved by the server and included in authoritative snapshots. New matches
+start with base stats and no active pickups. Death drops remain excluded.
 
 ### Simultaneous outcomes and departures
 

@@ -387,21 +387,22 @@ Bonus designs remain undecided.
 
 | Idea | Reference/direction | Status |
 | --- | --- | --- |
-| Lily of the Valley | Poison-themed item inspired by the “poisons the child” story reference | Named theme still undecided. A separate provisional poison pickup slows movement for 4 seconds |
-| Fulminated Mercury | Possible replacement appearance/theme for the bomb-capacity power-up, instead of the bomb with a small piece of meth | Provisional cosmetic skin only. The +1 capacity effect is unchanged and the meth sprite remains the default |
+| Lily of the Valley | Poison-themed item inspired by the “poisons the child” story reference | Finalized pickup name and effect; current `poison.png` remains provisional artwork |
+| Fulminated Mercury | Replacement appearance/theme for bomb capacity | Finalized primary pickup name and image; `fulminated_mercury.png` remains provisional artwork and `bomb_capacity.png` remains the approved fallback |
 | Ricin | Possible poison power-up; a cigarette-themed icon is a tentative visual idea | Named theme still undecided. It is not a separate item from the provisional poison pickup |
 | Methylamine barrel | Honey-labelled barrel as a possible map obstacle | Future idea; appearance, destructibility/collision behavior, owner, and timing undecided |
 
-Keep these ideas separate from the three confirmed pickups and current map assets.
-The match module now also runs a provisional playtest layer requested on 2026-10-29:
-a poison pickup that slows movement and shortens the next bomb for 4 seconds,
-one collected upgrade dropped on a fatal hit, a fulminated-mercury skin that still
-grants only +1 bomb capacity, and bomb rain that marks three open cells for 1.5 seconds
-before stationary bombs explode there. Overlapping flames still remove one life.
-This layer is not an Approved GAME_RULES change, and the production art for it is not accepted.
-The current bomb-capacity appearance remains a bomb with a small piece of meth
-until the team adopts the replacement. Its required effect remains +1 simultaneous
-bomb capacity; no extra damage or new explosion behavior has been agreed.
+The 2026-11-08 user request finalizes four pickup identities while preserving all
+existing PNGs as placeholders. CSS custom properties `--pickup-bomb-image`,
+`--pickup-bomb-fallback-image`, `--pickup-range-image`, `--pickup-speed-image`, and
+`--pickup-poison-image` allow artwork replacement without game-rule edits.
+Fulminated Mercury is the existing `bomb_capacity` kind, not another pickup.
+The earlier provisional poison and Fulminated Mercury playtest paths are now part
+of the finalized four-pickup balance. Death drops were removed. Bomb rain still
+marks three open cells for 1.5 seconds before stationary bombs explode there;
+that separate bonus remains provisional. Overlapping flames still remove one life.
+The production pickup art is not accepted. Fulminated Mercury grants only +1
+simultaneous bomb capacity; no extra damage or explosion behavior was added.
 Other bonus designs will be decided later.
 
 ## 6. File and source records

@@ -65,9 +65,9 @@ h2 { font-weight: 600; font-size: 22px; line-height: 1.3; margin: 8px 0 12px; }
 .card-upgrades { display: flex; gap: 8px; align-items: center; margin-top: 2px; font-size: 11px; line-height: 1.2; color: var(--muted); }
 .upgrade-stat { display: inline-flex; align-items: center; gap: 3px; }
 .upgrade-badge { display: inline-block; padding: 0 3px; font-size: 10px; font-weight: 700; border-radius: 2px; line-height: 1.2; }
-.bomb-badge { background: var(--yellow); color: #101214; }
-.range-badge { background: #b34d27; color: #fff4cb; }
-.speed-badge { background: var(--cyan); color: #101214; }
+.bomb-badge { background: #D4A72C; color: #101214; }
+.range-badge { background: #F06432; color: #101214; }
+.speed-badge { background: #18BDF2; color: #101214; }
 .upgrade-value { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; }
 .arena { position: absolute; top: 96px; left: 0; width: 992px; height: 624px; isolation: isolate; }
 .arena:focus-visible { outline: 2px solid var(--cyan); outline-offset: -6px; }
@@ -265,12 +265,12 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .pickup.bomb_capacity,
 .pickup.flame_range,
 .pickup.speed,
-.pickup.poison { background-repeat: no-repeat; background-position: center; background-size: 32px 40px; image-rendering: pixelated; }
-.pickup.bomb_capacity { background-image: url("/assets/powerups/bomb_capacity.png"); }
-.pickup.flame_range { background-image: url("/assets/powerups/flame_range.png"); }
-.pickup.speed { background-image: url("/assets/powerups/speed.png"); }
-.pickup.poison { background-image: url("/assets/powerups/poison.png"); }
-.pickup.bomb_capacity.skin-fulminated_mercury { background-image: url("/assets/powerups/fulminated_mercury.png"); }
+.pickup.poison { background-repeat: no-repeat; background-position: center; background-size: 32px 40px; image-rendering: auto; outline: 2px solid var(--pickup-color); outline-offset: 1px; }
+.pickup.bomb_capacity { --pickup-color: #D4A72C; background-image: var(--pickup-bomb-image, url("/assets/powerups/fulminated_mercury.png")); }
+.pickup.bomb_capacity.skin-meth { background-image: var(--pickup-bomb-fallback-image, url("/assets/powerups/bomb_capacity.png")); }
+.pickup.flame_range { --pickup-color: #F06432; background-image: var(--pickup-range-image, url("/assets/powerups/flame_range.png")); }
+.pickup.speed { --pickup-color: #18BDF2; background-image: var(--pickup-speed-image, url("/assets/powerups/speed.png")); }
+.pickup.poison { --pickup-color: #85C66C; background-image: var(--pickup-poison-image, url("/assets/powerups/poison.png")); }
 .pickup.bomb_capacity .combat-glyph,
 .pickup.flame_range .combat-glyph,
 .pickup.speed .combat-glyph,
@@ -282,7 +282,7 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .pickup.poison::after { content: none; }
 .warning { width: 48px; height: 48px; }
 .warning .combat-glyph { position: absolute; left: 8px; top: 8px; width: 32px; height: 32px; border: 2px dashed var(--yellow); border-radius: 50%; background: rgba(255, 223, 119, 0.45); color: transparent; }
-.player.poisoned .player-body { outline: 3px solid #7dce6a; outline-offset: 2px; }
+.player.poisoned .player-body { outline: 3px solid #85C66C; outline-offset: 2px; }
 .player.protected .player-body { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .player.eliminated .player-body { border-style: dashed; box-shadow: none; opacity: 0.35; filter: grayscale(1); }
 .combat-player-status { display: none; }

@@ -333,13 +333,13 @@ test("pickup collection applies bomb capacity, flame range, and speed upgrades w
   state = step.state;
   assert.equal(state.players["p1"]!.flameRange, 2);
 
-  state.players["p1"]!.bombCapacity = 5;
-  state.players["p1"]!.flameRange = 6;
-  state.players["p1"]!.speedLevel = 4;
+  state.players["p1"]!.bombCapacity = 4;
+  state.players["p1"]!.flameRange = 5;
+  state.players["p1"]!.speedLevel = 2;
   state.pickups["pick_cap"] = { id: "pick_cap", x: 2, y: 1, kind: "bomb_capacity", skin: "fulminated_mercury" };
   step = stepMatch(state, { tick: 4, inputs: [] });
   state = step.state;
-  assert.equal(state.players["p1"]!.bombCapacity, 5, "Capacity cap consumes the pickup without an extra bomb");
+  assert.equal(state.players["p1"]!.bombCapacity, 4, "Capacity cap consumes the pickup without an extra bomb");
   assert.equal(state.players["p1"]!.collectedUpgrades?.includes("bomb_capacity"), true);
 });
 
@@ -357,7 +357,7 @@ test("poison slows movement and shortens the next bomb without removing the upgr
   let step = stepMatch(state, { tick: 1, inputs: [] });
   state = step.state;
   assert.equal(state.players["p1"]!.flameRange, 3);
-  assert.equal(state.players["p1"]!.speedTilesPerSecond, 2.55);
+  assert.equal(state.players["p1"]!.speedTilesPerSecond, 2.4);
   assert.ok((state.players["p1"]!.poisonUntilMs ?? 0) > state.matchTimeMs);
 
   step = stepMatch(state, {
@@ -386,7 +386,7 @@ test("poison slows movement and shortens the next bomb without removing the upgr
   assert.equal(step.state.players["p1"]!.flameRange, 3);
 });
 
-test("a fatal hit drops one collected upgrade and overlapping flames still deal one hit", () => {
+test("a fatal hit retains final stats without a death drop and overlapping flames still deal one hit", () => {
   let state = createMatch({
     matchId: "match_death_drop",
     roster: [
@@ -406,9 +406,8 @@ test("a fatal hit drops one collected upgrade and overlapping flames still deal 
   state = step.state;
   assert.equal(state.players["p1"]!.lives, 0);
   assert.equal(state.players["p1"]!.eliminated, true);
-  assert.equal(state.players["p1"]!.bombCapacity, 1);
-  const dropped = Object.values(state.pendingDrops).find((drop) => drop.kind === "bomb_capacity");
-  assert.ok(dropped, "The lost upgrade waits until the flame leaves the cell");
+  assert.equal(state.players["p1"]!.bombCapacity, 2);
+  assert.equal(Object.keys(state.pendingDrops).length, 0);
   assert.equal(state.players["p2"]!.lives, 3);
 });
 
