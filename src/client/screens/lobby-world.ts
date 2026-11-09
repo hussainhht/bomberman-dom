@@ -2,7 +2,6 @@ import { element, type Definitions, type ViewContext } from "Rel3c";
 import { LOBBY_OBJECTS, LOBBY_TILES } from "../../shared/lobby-world.js";
 import type { LobbyAvatar } from "./lobby-presentation.js";
 import { departurePresentation } from "./lobby-scene.js";
-import type { keyboardScope } from "../input/rel3c.js";
 import { LOBBY_TILE_PX, LOBBY_DETAILS, lobbyArtPlacement, lobbyArtUrl, lobbyFloorArt, lobbyObjectArt,
   RV_BAY, RV_FRAME, RV_DEPTH, RV_PORTAL_CLIP, rvPassengerTransform } from "./lobby-art.js";
 import "./lobby-world.css";
@@ -13,12 +12,12 @@ export interface LobbyWorldState {
   lobbyAvatars: LobbyAvatar[];
 }
 export function createLobbyWorld<S extends LobbyWorldState, D extends Definitions<S>>(
-  context: ViewContext<S, D>, input: ReturnType<typeof keyboardScope>,
+  context: ViewContext<S, D>,
 ) {
   const presentation = () => departurePresentation({ phase: context.state.phase, deadlineMs: context.state.lobbyDeadlineMs }, context.state.sceneTimeMs);
   return element("section", { class: "lobby-world-panel" },
     element("div", { id: "lobby-world", class: "pollos-world", tabindex: 0, role: "group", "aria-label": "Lobby walking area. Use WASD or arrow keys.",
-      "data-stage": context.derive(() => presentation().stage), ...input },
+      "data-stage": context.derive(() => presentation().stage) },
       element("div", { class: "pollos-floor", "aria-hidden": "true" }, LOBBY_TILES.map(tile => element("div", {
         class: `pollos-tile pollos-tile-${tile.floor}`, "data-tile": tile.id, "data-solid": String(tile.solid),
         "data-art": lobbyFloorArt(tile),
@@ -89,9 +88,5 @@ export function createLobbyWorld<S extends LobbyWorldState, D extends Definition
       element("span", { class: "pollos-avatar-name", dir: "auto" }, row.derive(() => `${row.value.nickname}${row.value.local ? " · YOU" : ""}${row.value.isHost ? " · HOST" : ""}`)),
       )),
     ),
-    element("p", { class: "pollos-help", role: "status" }, context.derive(() => presentation().stage === "gathering"
-      ? "Click the floor · WASD / arrows to walk · Chat with your crew"
-      : presentation().stage === "boarding" ? "All aboard. Your crew is heading to the RV."
-        : "RV departing. Next stop: the arena.")),
   );
 }

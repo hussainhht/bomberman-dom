@@ -1,5 +1,9 @@
 # Project documentation
 
+**2026-11-09 fullscreen lobby:** The default lobby now uses a fixed playable world
+inside viewport-filling scenery, independent HUD, Host destination/visibility
+controls and acknowledged keyboard chat. See [implementation and verification](technical/FULLSCREEN_LOBBY.md).
+
 **2026-11-07 lobby artwork integration:** The default interactive lobby now uses
 35 images from the supplied pack, including layered RV boarding. See the
 [inventory, placement, verification and limitations](technical/LOBBY_ASSET_INTEGRATION.md).

@@ -20,6 +20,10 @@ import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "./lobby-movement.js";
 import { isLobbyMove, type LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/clock.js";
 import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
+import { DEFAULT_MAP_ID, type MapId } from "../shared/constants.js";
+import { isLobbyControlMessage, createLobbyControlResult } from "../shared/protocol/lobby-controls.js";
+import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
+import { createChatAllowance, type ChatAllowance } from "./chat.js";
 
 export interface ConnectedClient {
   socket: WebSocket;
@@ -27,6 +31,7 @@ export interface ConnectedClient {
   roomId: string | null;
   nickname: string | null;
   characterId: string | null;
+  chatAllowance: ChatAllowance;
 }
 
 export interface ServerRoomPlayer {
@@ -39,6 +44,7 @@ export interface ServerRoom {
   id: string;
   code: string;
   visibility: "public" | "private";
+  mapId: MapId;
   phase: "waiting" | "countdown" | "playing" | "results";
   revision: number;
   players: ServerRoomPlayer[];
@@ -115,6 +121,7 @@ export class GameOrchestrator {
         roomId: null,
         nickname: null,
         characterId: null,
+        chatAllowance: createChatAllowance(),
       };
       this.clients.set(socket, client);
 
@@ -193,6 +200,8 @@ export class GameOrchestrator {
       this.handlePlayerJoin(client, msg, requestId);
     } else if (msg.type === "chat:send") {
       this.handleChatSend(client, msg, requestId);
+    } else if (msg.type === "room:set-map" || msg.type === "room:set-visibility") {
+      this.handleLobbyControl(client, msg, requestId);
     } else if (msg.type === "player:move") {
       this.handlePlayerMove(client, msg);
     } else if (msg.type === "player:bomb") {
@@ -365,6 +374,7 @@ export class GameOrchestrator {
         id: roomId,
         code,
         visibility: mode === "create_lobby" ? "private" : "public",
+        mapId: DEFAULT_MAP_ID,
         phase: "waiting",
         revision: 0,
         players: [],
@@ -461,6 +471,7 @@ export class GameOrchestrator {
       id: roomId,
       code: code || generateRoomCode(),
       visibility: finishedRoom.visibility,
+      mapId: finishedRoom.mapId,
       phase: "waiting",
       revision: 0,
       players: [],
@@ -502,13 +513,14 @@ export class GameOrchestrator {
         maxPlayers: 4,
         countdownEndsAtMs: room.countdownEndsAtMs ?? null,
         visibility: room.visibility,
+        mapId: room.mapId,
         ...(room.lobby ? { lobby: room.lobby } : {}),
       },
     });
   }
 
   private handleChatSend(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!client.roomId || !client.playerId || !client.nickname) {
+    if (!client.roomId || !client.playerId || !client.nickname || (msg.roomId !== undefined && msg.roomId !== client.roomId)) {
       if (requestId) {
         this.sendResult(client.socket, requestId, {
           status: "rejected",
@@ -520,14 +532,14 @@ export class GameOrchestrator {
     }
 
     const payload = msg.payload as Record<string, unknown>;
-    const text = typeof payload.text === "string" ? payload.text.trim() : "";
+    const validated = validateChatText(typeof payload.text === "string" ? payload.text : "");
 
-    if (!text || text.length > 200 || Buffer.byteLength(text, "utf8") > 800) {
+    if (!validated.ok) {
       if (requestId) {
         this.sendResult(client.socket, requestId, {
           status: "rejected",
-          code: "CHAT_TEXT_INVALID",
-          message: "Chat text must be 1 to 200 characters.",
+          code: validated.code,
+          message: CHAT_TEXT_FEEDBACK[validated.code],
         });
       }
       return;
@@ -535,6 +547,11 @@ export class GameOrchestrator {
 
     const room = this.rooms.get(client.roomId);
     if (!room) return;
+    if (!client.chatAllowance.spend(performance.now())) {
+      if (requestId) this.sendResult(client.socket, requestId, { status: "rejected", code: "CHAT_RATE_LIMITED", message: "Chat is too fast. Wait a moment before sending again." });
+      return;
+    }
+    const text = validated.text;
 
     room.chatCounter++;
     const messageId = `chat_${room.chatCounter}`;
@@ -563,6 +580,28 @@ export class GameOrchestrator {
         },
       });
     }
+  }
+
+  private handleLobbyControl(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
+    if (!requestId) return;
+    const reject = (code: "INVALID_REQUEST" | "FORBIDDEN_AUTHORITY", message: string) => {
+      this.send(client.socket, createLobbyControlResult(requestId, { code, message }));
+    };
+    if (!isLobbyControlMessage(msg)) { reject("INVALID_REQUEST", "Choose a valid lobby option."); return; }
+    const room = client.roomId ? this.rooms.get(client.roomId) : undefined;
+    if (!room || msg.roomId !== room.id || room.players[0]?.id !== client.playerId) {
+      reject("FORBIDDEN_AUTHORITY", "Only the current Host can change this lobby."); return;
+    }
+    if ((room.phase !== "waiting" && room.phase !== "countdown") || (room.countdownEndsAtMs !== undefined && Date.now() >= room.countdownEndsAtMs)) {
+      reject("INVALID_REQUEST", "Lobby options are closed for this match."); return;
+    }
+    if (msg.type === "room:set-map") {
+      if (room.phase !== "waiting") { reject("INVALID_REQUEST", "Destination is locked when the countdown begins."); return; }
+      room.mapId = msg.payload.mapId;
+    } else if (msg.type === "room:set-visibility") room.visibility = msg.payload.visibility;
+    else { reject("INVALID_REQUEST", "This lobby does not support that option."); return; }
+    this.send(client.socket, createLobbyControlResult(requestId));
+    this.publishRoomUpdate(room);
   }
 
   private handlePlayerMove(client: ConnectedClient, msg: CommonMessage): void {
@@ -620,6 +659,7 @@ export class GameOrchestrator {
     const match = createMatch({
       matchId,
       roster: room.players,
+      mapId: room.mapId,
     });
     room.match = match;
 

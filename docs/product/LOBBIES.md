@@ -1,5 +1,12 @@
 # Lobby discovery and codes
 
+**2026-11-09 implementation update:** The default lobby now has fullscreen
+decorative coverage around the unchanged 12 × 8 walking area, compact HUD,
+acknowledged keyboard chat and real Host destination/visibility controls.
+The existing countdown/boarding policy and combat dimensions are retained.
+Default character selection and map-size integration remain unfinished.
+See [implementation, verification and limits](../technical/FULLSCREEN_LOBBY.md).
+
 **2026-11-06 implementation update:** The default `/` application now integrates
 the interactive tile scene, existing animated characters, server-owned walking
 and collision, and the final-three-second boarding/departure into the existing

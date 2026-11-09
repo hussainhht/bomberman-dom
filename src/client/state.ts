@@ -10,6 +10,7 @@ import type { AuthoritativeOutcomeRecord } from "./arena/match-consumer.js";
 import type { FixtureEntity } from "./arena/fixture.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
+import { DEFAULT_MAP_ID, type MapId } from "../shared/constants.js";
 
 export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
 
@@ -38,10 +39,16 @@ export interface ClientAppState {
   lobbyDeadlineMs: number | null;
   sceneTimeMs: number | null;
   visibility: "public" | "private";
+  mapId: MapId;
 
   // Chat
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
+  chatOpen: boolean;
+  chatPending: boolean;
+  chatFeedback: string | null;
+  chatPreviews: ChatMessageSummary[];
+  copyFeedback: string | null;
 
   // Arena & Stage
   debugHitboxes: boolean;
@@ -82,8 +89,14 @@ export function initialClientAppState(): ClientAppState {
     lobbyDeadlineMs: null,
     sceneTimeMs: null,
     visibility: "public",
+    mapId: DEFAULT_MAP_ID,
     chatMessages: [],
     chatDraft: "",
+    chatOpen: false,
+    chatPending: false,
+    chatFeedback: null,
+    chatPreviews: [],
+    copyFeedback: null,
     layout: { width: 1280, height: 720 },
     sceneEntities: [],
     arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11 },
@@ -123,11 +136,32 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.chatDraft = text;
   }),
 
+  setLobbyChat: action((value: unknown): value is { open?: boolean; pending?: boolean; feedback?: string | null } =>
+    typeof value === "object" && value !== null, (draft, value) => {
+    if (value.open !== undefined) draft.chatOpen = value.open;
+    if (value.pending !== undefined) draft.chatPending = value.pending;
+    if (value.feedback !== undefined) draft.chatFeedback = value.feedback;
+  }),
+  setChatPreviews: action((value: unknown): value is ChatMessageSummary[] => Array.isArray(value), (draft, messages) => {
+    draft.chatPreviews = messages.slice(-3).map(message => ({ ...message }));
+  }),
+  setCopyFeedback: action((value: unknown): value is string | null => value === null || typeof value === "string", (draft, message) => {
+    draft.copyFeedback = message;
+  }),
+
   setError: action((val: unknown): val is string | null => typeof val === "string" || val === null, (draft, err) => {
     draft.error = err;
   }),
 
   updateFromSession: action((val: unknown): val is ClientSessionState => typeof val === "object" && val !== null && "screen" in val, (draft, session) => {
+    if (draft.roomId !== session.roomId || (session.screen !== "waiting" && session.screen !== "countdown")) {
+      draft.chatOpen = false;
+      draft.chatPending = false;
+      draft.chatFeedback = null;
+      draft.chatPreviews = [];
+      draft.copyFeedback = null;
+      if (draft.roomId !== session.roomId) draft.chatDraft = "";
+    }
     draft.screen = session.screen;
     draft.connectionStatus = session.connectionStatus;
     if (session.nickname && !draft.nickname) draft.nickname = session.nickname;
@@ -141,6 +175,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     if (draft.lobbyDeadlineMs !== session.countdownEndsAtMs) draft.sceneTimeMs = null;
     draft.lobbyDeadlineMs = session.countdownEndsAtMs;
     draft.visibility = session.visibility;
+    draft.mapId = session.mapId;
     if (session.error !== undefined) {
       draft.error = session.error;
       if (session.error && draft.postMatch.rematchStatus === "pending") {

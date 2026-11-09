@@ -1,0 +1,102 @@
+/* Screen-space HUD over a single uniformly transformed DOM world. */
+.lobby-screen-wrapper { position: absolute; inset: 0; width: 100%; height: 100dvh; padding: 0; overflow: hidden; isolation: isolate; background: #46453d; }
+.lobby-camera { position: absolute; left: 0; top: 0; width: 672px; height: 448px; transform-origin: 0 0; }
+.lobby-screen-wrapper .lobby-world-panel { position: absolute; inset: 0; display: block; }
+.lobby-screen-wrapper .pollos-world { border: 0; border-radius: 0; outline: none; overflow: visible; box-shadow: none; }
+.lobby-screen-wrapper .pollos-world:focus-visible { outline: 1px solid #00f0ff66; outline-offset: 3px; }
+.lobby-screen-wrapper .pollos-floor { box-shadow: 0 5px 12px #15130c55; }
+.lobby-screen-wrapper .pollos-parking-label { right: 12px; bottom: 22px; }
+/* Isolate static scenery; walking should not repaint the decorative viewport. */
+.lobby-decorative-environment { position: absolute; overflow: hidden; contain: strict; transform: translateZ(0); pointer-events: none; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/exterior-dark.png') repeat 0 0 / 56px 56px; }
+.lobby-environment-origin { position: absolute; left: var(--world-left); top: var(--world-top); width: 672px; height: 448px; }
+.lobby-service-yard { position: absolute; left: -230px; top: 0; width: 230px; height: 448px; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/red-accent.png') repeat 0 0 / 56px 56px; border-left: 8px solid #65392d; box-shadow: inset 0 0 28px #4c2b2855; }
+.lobby-north-facade { position: absolute; top: -168px; left: -230px; width: 902px; height: 168px; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/kitchen-service.png') repeat 0 0 / 56px 56px; border-top: 12px solid #5a5d50; box-shadow: inset 0 -20px 24px #10150c44; }
+.lobby-south-curb { position: absolute; left: -230px; top: 448px; width: 902px; height: 28px; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/walls/exterior-boundary.png') repeat-x left bottom / 56px 56px; box-shadow: 0 5px 6px #191a1555; }
+.lobby-east-curb { position: absolute; left: 672px; top: 0; width: 12px; height: 448px; border-left: 5px solid #aca183; border-right: 2px solid #292d25; background: #716d5b; }
+.lobby-east-curb::after { content: ''; position: absolute; left: -5px; top: 56px; width: 12px; height: 168px; background: #46453d; border-top: 5px solid #c0a45d; border-bottom: 5px solid #c0a45d; }
+.lobby-road-markings { position: absolute; top: 514px; left: -5000px; width: 10000px; height: 3px; background: repeating-linear-gradient(90deg, #d5c087b3 0 56px, transparent 56px 112px); }
+.lobby-lane-label { position: absolute; left: 704px; top: 300px; width: 150px; font-size: 11px; letter-spacing: 3px; line-height: 1.8; color: #ddce9d80; transform: rotate(-90deg); transform-origin: top left; }
+.lobby-scenery-prop { position: absolute; max-width: none; image-rendering: auto; filter: drop-shadow(2px 4px 2px #1d1a1740); }
+.lobby-atmosphere { position: absolute; inset: 0; pointer-events: none; transform: translateZ(0); }
+.lobby-atmosphere::before, .lobby-atmosphere::after { content: ''; position: absolute; left: 0; right: 0; height: 140px; }
+.lobby-atmosphere::before { top: 0; background: linear-gradient(#10150ce0, transparent); }
+.lobby-atmosphere::after { bottom: 0; background: linear-gradient(transparent, #10150cce); }
+.lobby-hud { position: absolute; top: 16px; left: 20px; right: 20px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: start; pointer-events: none; }
+.hud-plate { pointer-events: auto; background: #171d1ee6; border: 1px solid #7d81645c; border-top: 2px solid #c0a347; padding: 10px 14px; box-shadow: 0 3px 12px #0003; }
+.lobby-hud-label { color: #b3bba9; font-size: 10px; font-weight: 600; letter-spacing: 1.4px; line-height: 1.4; }
+.lobby-hud-room { justify-self: start; min-width: 215px; }
+.lobby-code-row { display: flex; align-items: center; gap: 14px; margin: 3px 0 5px; }
+.lobby-screen-wrapper .room-code-value { color: #f5d564; font: 700 25px/1.1 ui-monospace, monospace; letter-spacing: 4px; user-select: all; }
+.lobby-screen-wrapper button, .lobby-screen-wrapper select { font: inherit; cursor: pointer; }
+.lobby-screen-wrapper button:disabled, .lobby-screen-wrapper button[aria-disabled="true"], .lobby-screen-wrapper select:disabled { opacity: .55; cursor: default; }
+.lobby-screen-wrapper button:focus-visible, .lobby-screen-wrapper select:focus-visible, .lobby-screen-wrapper summary:focus-visible, .chat-stream-box:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.lobby-hud-button { width: auto; min-height: 30px; margin: 0; padding: 4px 9px; background: #323b32; color: #e5e8d5; border: 1px solid #737b64; font-size: 11px !important; }
+.lobby-hud-button:hover { background: #495144; }
+.lobby-room-meta { display: flex; align-items: center; gap: 10px; }
+.lobby-visibility { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #c5cebd; }
+.lobby-visibility-button { border: 0; background: none; color: #91d3ca; text-decoration: underline; text-underline-offset: 3px; padding: 0; min-height: 24px; width: auto; margin: 0; font-size: 10px !important; }
+.lobby-copy-feedback { display: block; font-size: 11px; color: #a6f0d3; }
+.lobby-copy-feedback:empty { display: none; }
+.lobby-hud-status { min-width: 210px; text-align: center; border-top-color: var(--cyan); }
+.lobby-crew-count { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.lobby-crew-count > span:first-child { font: 700 22px/1.15 ui-monospace, monospace; color: #f8f2db; }
+.lobby-crew-slots { display: flex; gap: 5px; justify-content: center; margin: 6px 0; }
+.lobby-crew-slots span { width: 30px; height: 3px; background: #6c75644d; }
+.lobby-crew-slots .is-filled { background: #80d6c9; }
+.lobby-wait-state { color: #c9d2bc; font-size: 10px; letter-spacing: 1px; }
+.lobby-screen-wrapper .countdown-number { display: block; color: var(--cyan); font: 24px/1.25 "DSEG7-Classic", monospace; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.lobby-hud-destination { justify-self: end; width: 236px; }
+.lobby-destination-name { color: #f4e5b4; font-size: 15px; font-weight: 700; margin: 3px 0 7px; }
+.lobby-map-control { display: grid; gap: 4px; }
+#lobby-map-select { min-height: 30px; width: 100%; background: #282f29; color: #d8dfcc; border: 1px solid #67735d; padding: 3px 7px; font-size: 12px; }
+.lobby-footer-hud { position: absolute; bottom: 16px; left: 20px; right: 20px; display: flex; align-items: end; justify-content: space-between; gap: 16px; pointer-events: none; }
+.lobby-key-hints { display: flex; gap: 14px; align-items: center; font-size: 12px; color: #e3e5d3; text-shadow: 0 2px 4px #000; }
+.lobby-keycap { display: inline-block; padding: 3px 5px; margin-right: 4px; background: #19201ee0; border: 1px solid #a1ad8380; border-bottom-width: 2px; font: 600 11px/1 ui-monospace, monospace; color: #f4e5b4; }
+.lobby-key-hints button { padding: 0; width: auto; margin: 0; min-height: 32px; color: inherit; border: 0; background: transparent; font-size: 12px; pointer-events: auto; }
+.lobby-location { display: grid; text-align: center; color: #edcf82; text-shadow: 0 2px 5px #000; }
+.lobby-location > span { font: 16px/1.3 "Black Ops One", system-ui, sans-serif; letter-spacing: 1px; }
+.lobby-location small { font-size: 8px; letter-spacing: 3px; color: #b6c0a2; }
+.lobby-footer-actions { display: flex; gap: 15px; align-items: center; pointer-events: auto; }
+.lobby-screen-wrapper .btn-leave-lobby { width: auto; margin: 0; min-height: 34px; padding: 5px 12px; border: 1px solid #a4a48b70; color: #dedfc9; background: #19201ee0; font-size: 11px; }
+.lobby-screen-wrapper .btn-leave-lobby:hover { color: #ffbdb8; border-color: #d57b70; }
+.lobby-test-tools { font-size: 10px; color: #acb6a0; }
+.lobby-test-tools summary { cursor: pointer; }
+.lobby-test-popover { position: absolute; bottom: 48px; right: 0; width: min(360px, calc(100vw - 40px)); padding: 16px; border: 1px solid #a88f53; background: #1b211df5; display: grid; gap: 8px; font-size: 12px; line-height: 1.4; }
+.lobby-chat-preview, .lobby-chat-overlay { position: absolute; left: 20px; bottom: 66px; width: min(460px, calc(100% - 40px)); }
+.lobby-chat-preview { pointer-events: none; display: grid; gap: 3px; }
+.lobby-chat-preview[hidden] { display: none; }
+.lobby-chat-preview .chat-message-row { background: #151d1de0; width: fit-content; max-width: 100%; padding: 5px 9px; animation: lobby-message-life 7s both; }
+.lobby-screen-wrapper .chat-message-row { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.lobby-screen-wrapper .chat-sender { font-weight: 700; color: #86ded1; unicode-bidi: isolate; }
+.lobby-screen-wrapper .chat-text { color: #f1efdb; unicode-bidi: isolate; }
+.lobby-chat-overlay { background: #151c1ce8; border: 1px solid #6b7e68; border-top: 2px solid #8dd6c6; padding: 10px; box-shadow: 0 5px 24px #0004; }
+.lobby-chat-heading { display: flex; align-items: center; justify-content: space-between; color: #b7c8ab; font-size: 10px; letter-spacing: 2px; padding-bottom: 6px; }
+.lobby-screen-wrapper .chat-stream-box { display: flex; flex-direction: column; gap: 6px; height: clamp(90px, 23dvh, 240px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #77876a #19201d; padding: 6px 4px; }
+.lobby-screen-wrapper .empty-chat-notice { color: #a8bba5; font-size: 12px; margin: auto 0 0; }
+.lobby-screen-wrapper .chat-input-row { display: flex; gap: 7px; margin-top: 8px; }
+.lobby-chat-input { width: 0; flex: 1; min-height: 38px; background: #0c1614; color: #f1f5de; border: 1px solid #90d5bd; padding: 7px 10px; font-family: inherit; font-size: 14px; line-height: 1.4; }
+.lobby-chat-input:focus { outline: 2px solid #8bd9c9; outline-offset: 1px; }
+.lobby-screen-wrapper .btn-send-chat { width: auto; margin: 0; padding: 6px 12px; min-height: 38px; border: 1px solid #c4b36f; background: #e5c967; color: #1a231b; font-size: 12px; font-weight: 700; }
+#lobby-chat-feedback { margin: 8px 0 0; color: #d7d9b7; font-size: 11px; line-height: 1.4; }
+.lobby-error { position: absolute; top: 166px; left: 50%; transform: translateX(-50%); padding: 8px 14px; width: max-content; max-width: calc(100% - 32px); color: #ffd8ca; background: #542d22ed; border: 1px solid #d1956f; font-size: 12px; }
+.lobby-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes lobby-message-life { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 950px) { .lobby-location { display: none; } .lobby-hud { gap: 10px; } .lobby-hud-destination { width: 215px; } .lobby-hud-room { min-width: 190px; } .lobby-room-meta { align-items: start; flex-direction: column; gap: 0; } }
+@media (max-width: 699px) {
+  .lobby-hud { top: 10px; left: 10px; right: 10px; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hud-plate { padding: 8px 10px; }
+  .lobby-hud-room, .lobby-hud-destination { min-width: 0; width: 100%; }
+  .lobby-hud-status { grid-column: 1 / -1; grid-row: 2; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 10px; }
+  .lobby-crew-slots { display: none; } .lobby-crew-count > span:first-child { font-size: 17px; } .lobby-crew-count .lobby-hud-label { display: none; }
+  .lobby-screen-wrapper .countdown-number { margin: 0; font-size: 20px; }
+  .lobby-hud-label { font-size: 8px; } .lobby-destination-name { font-size: 12px; }
+  .lobby-screen-wrapper .room-code-value { font-size: 20px; letter-spacing: 2px; }
+  .lobby-visibility { font-size: 8px; } .lobby-visibility-button { font-size: 9px !important; }
+  .lobby-code-row { gap: 6px; } .lobby-room-meta { flex-direction: row; flex-wrap: wrap; column-gap: 5px; }
+  .lobby-footer-hud { left: 10px; right: 10px; bottom: 10px; gap: 8px; } .lobby-footer-actions { gap: 8px; }
+  .lobby-key-hints { gap: 7px; font-size: 10px; } .lobby-test-tools summary { max-width: 60px; }
+  .lobby-chat-overlay, .lobby-chat-preview { left: 10px; bottom: 60px; width: calc(100% - 20px); }
+  .lobby-error { top: 175px; }
+}
+@media (max-height: 499px) and (min-width: 700px) { .lobby-hud { top: 8px; } .hud-plate { padding: 6px 10px; } .lobby-footer-hud { bottom: 6px; } .lobby-chat-overlay, .lobby-chat-preview { bottom: 45px; } }
+@media (prefers-reduced-motion: reduce) { .lobby-chat-preview .chat-message-row { animation: none; } }

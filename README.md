@@ -30,6 +30,11 @@ now replaces the prototype environment and RV with manifest-anchored PNG layers.
 Full performance and cross-machine qualification
 remain pending; the implementation record separates current checks from those gates.
 
+The default lobby now fills the viewport with a uniformly scaled fixed world,
+decorative scenery, compact HUD, real Host destination/visibility controls and
+T/Enter/Escape keyboard chat. See the [fullscreen lobby record](docs/technical/FULLSCREEN_LOBBY.md)
+for architecture, acknowledgement/focus behavior, checks and remaining limits.
+
 Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
 room revisions, host controls, server-owned lobby walking and Los Pollos/RV art
 samples. The host chooses a 15×15, 13×13, or 11×11 map before the countdown, and

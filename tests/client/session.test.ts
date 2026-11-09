@@ -84,6 +84,57 @@ function createMockDestination(contextId?: string) {
   };
 }
 
+test("chat draft owners receive only correlated acknowledgements, retain failures, and retire late callbacks", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const ws = MockWebSocket.instances.at(-1)!; ws.simulateOpen();
+  const roomId = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  controller.transitionScreen("waiting", { roomId });
+  const outcomes: unknown[] = [];
+  assert.equal(controller.sendChatMessage("Draft", result => outcomes.push(result)), true);
+  const sent = JSON.parse(ws.sentData.at(-1)!);
+  assert.equal(controller.sendChatMessage("Draft again"), false);
+  ws.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId: "req_999", payload: { status: "accepted", data: { roomId, messageId: "chat_1" } } }));
+  assert.equal(outcomes.length, 0);
+  ws.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId: sent.requestId, payload: { status: "rejected", code: "CHAT_RATE_LIMITED", message: "Wait before sending." } }));
+  assert.deepEqual(outcomes.slice(), [{ ok: false, message: "Wait before sending." }]);
+  assert.equal(controller.sendChatMessage("Retry", result => outcomes.push(result)), true);
+  ws.simulateClose();
+  assert.deepEqual(outcomes.at(-1), { ok: false, message: "Connection lost. Your message may not have arrived." });
+  const reconnected = createMockConnection();
+  controller.replaceConnection(reconnected);
+  t.after(() => reconnected.dispose());
+  reconnected.connect();
+  const nextSocket = MockWebSocket.instances.at(-1)!; nextSocket.simulateOpen();
+  assert.equal(controller.sendChatMessage("Retired", result => outcomes.push(result)), true);
+  const retired = JSON.parse(nextSocket.sentData.at(-1)!);
+  controller.leaveRoom();
+  nextSocket.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId: retired.requestId, payload: { status: "accepted", data: { roomId, messageId: "chat_2" } } }));
+  nextSocket.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId: retired.requestId, payload: { status: "rejected", code: "CHAT_RATE_LIMITED", message: "Old room rejection" } }));
+  assert.equal(outcomes.length, 2, "room exit cancels the pending timer and callback");
+  assert.equal(controller.getState().error, null, "late chat outcomes cannot leak into the next screen");
+});
+
+test("missing chat confirmation times out without clearing the owner's draft or resending", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const ws = MockWebSocket.instances.at(-1)!; ws.simulateOpen();
+  controller.transitionScreen("waiting", { roomId: "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  const outcomes: unknown[] = [];
+  controller.sendChatMessage("Unconfirmed draft", result => outcomes.push(result));
+  t.mock.timers.tick(9999);
+  assert.equal(outcomes.length, 0);
+  t.mock.timers.tick(1);
+  assert.deepEqual(outcomes.slice(), [{ ok: false, message: "No delivery confirmation. Check history before retrying; your message may have arrived." }]);
+  assert.equal(ws.sentData.filter(text => JSON.parse(text).type === "chat:send").length, 1);
+  assert.equal(controller.sendChatMessage("Deliberate retry"), true);
+});
+
 test("lobby revisions reject stale, foreign and malformed positions without consuming a newer valid update", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });

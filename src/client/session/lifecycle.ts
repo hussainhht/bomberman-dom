@@ -16,6 +16,11 @@ import { createClockSync } from "../network/clock.js";
 import { createClockPingMessage, isClockPongMessage } from "../../shared/protocol/clock.js";
 import { createLobbyMove, readLobbyPositions, type LobbyPositions } from "../../shared/protocol/lobby-movement.js";
 import type { MoveDirection } from "../../shared/protocol/game.js";
+import { DEFAULT_MAP_ID, isMapId, type MapId, type RoomVisibility } from "../../shared/constants.js";
+import { createMapChoiceMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
+import { CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
+
+export type ChatSubmission = { ok: true } | { ok: false; message: string };
 
 export type ScreenId =
   | "entry"
@@ -54,6 +59,7 @@ export interface ClientSessionState {
   lobby: LobbyPositions | null;
   lobbyServerTimeMs: number | null;
   visibility: "public" | "private";
+  mapId: MapId;
   chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
@@ -89,6 +95,8 @@ export class ClientSessionController {
   private matchConsumer?: AuthoritativeMatchConsumer | undefined;
   private requestIdAllocator: RequestIdAllocator = createRequestIdAllocator();
   private pendingJoinRequestId: string | null = null;
+  private pendingChat: { requestId: string; roomId: string; complete?: ((result: ChatSubmission) => void) | undefined; timer: ReturnType<typeof setTimeout> } | null = null;
+  private retiredChatRequests = new Set<string>();
 
   private onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
   private onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
@@ -110,6 +118,7 @@ export class ClientSessionController {
     lobby: null,
     lobbyServerTimeMs: null,
     visibility: "public",
+    mapId: DEFAULT_MAP_ID,
     chatMessages: [],
     matchId: null,
     isHost: false,
@@ -184,7 +193,10 @@ export class ClientSessionController {
 
       if (event.kind === "status") {
         if (event.status === "open") this.clock.start();
-        else { this.clock.stop(); this.inputController?.reset(); }
+        else {
+          this.clock.stop(); this.inputController?.reset();
+          this.finishChat({ ok: false, message: "Connection lost. Your message may not have arrived." });
+        }
         this.updateState({ connectionStatus: event.status });
       } else if (event.kind === "message") {
         this.handleMessage(event.message);
@@ -212,9 +224,20 @@ export class ClientSessionController {
       matchTimeMs?: number;
       payload?: any;
     };
+    if ((raw.type === "request:result" || raw.type === "system:error") && typeof message.requestId === "string"
+      && this.retiredChatRequests.has(message.requestId)) return;
 
     if (raw.type === "request:result") {
       const payload = raw.payload as { status?: string; code?: string; message?: string; reason?: string; data?: any } | undefined;
+      const pendingChat = this.pendingChat;
+      if (pendingChat && pendingChat.requestId === message.requestId) {
+        if (payload?.status === "accepted" && payload.data?.roomId === pendingChat.roomId && typeof payload.data?.messageId === "string") {
+          this.finishChat({ ok: true });
+        } else if (payload?.status === "rejected") {
+          this.finishChat({ ok: false, message: payload.message ?? payload.code ?? "Message rejected." });
+        }
+        return;
+      }
       const isJoinResult = this.pendingJoinRequestId !== null && message.requestId === this.pendingJoinRequestId;
       if (isJoinResult) this.pendingJoinRequestId = null;
       if (payload?.status === "accepted" && isJoinResult) {
@@ -228,6 +251,7 @@ export class ClientSessionController {
             roomId: payload.data.roomId,
             roomCode,
             isHost,
+            chatMessages: payload.data.roomId === this.state.roomId ? this.state.chatMessages : [],
             error: null,
           });
           if (this.state.screen === "entry" || this.state.screen === "results") {
@@ -238,6 +262,10 @@ export class ClientSessionController {
         this.setError(payload.message ?? payload.reason ?? payload.code ?? "Request rejected");
       }
     } else if (raw.type === "system:error") {
+      if (this.pendingChat?.requestId === message.requestId) {
+        this.finishChat({ ok: false, message: raw.payload?.message ?? "Message rejected." });
+        return;
+      }
       if (message.requestId === this.pendingJoinRequestId) this.pendingJoinRequestId = null;
       this.setError(typeof raw.payload?.message === "string" ? raw.payload.message : "Server rejected the request");
     } else if (raw.type === "room:update") {
@@ -250,6 +278,7 @@ export class ClientSessionController {
         countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
         lobby?: unknown;
         visibility?: "public" | "private";
+        mapId?: unknown;
         players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
           | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
       } | undefined;
@@ -310,6 +339,7 @@ export class ClientSessionController {
           lobby: lobby ?? null,
           lobbyServerTimeMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : null,
           visibility: payload.visibility ?? this.state.visibility,
+          mapId: isMapId(payload.mapId) ? payload.mapId : this.state.mapId,
           isHost: isLocalHost,
           error: null,
         });
@@ -343,6 +373,7 @@ export class ClientSessionController {
           text: payload.text,
           timestampMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : Date.now(),
         };
+        if (this.state.chatMessages.some(message => message.id === item.id)) return;
         const nextMessages = [...this.state.chatMessages, item];
         if (nextMessages.length > 100) {
           nextMessages.splice(0, nextMessages.length - 100);
@@ -393,6 +424,7 @@ export class ClientSessionController {
    */
   transitionScreen(screen: ScreenId, context?: ScreenContext): void {
     if (this.disposed) return;
+    if (screen !== "waiting" && screen !== "countdown") this.cancelPendingChat();
 
     const oldContextId = this.activeContextId;
     const newContextId = screen === "arena"
@@ -435,6 +467,7 @@ export class ClientSessionController {
    */
   replaceConnection(newConnection: BrowserConnection): void {
     if (this.disposed) return;
+    this.cancelPendingChat();
     this.clock.stop();
     this.serverAnchor = null;
     this.roomRevision = -1;
@@ -472,6 +505,7 @@ export class ClientSessionController {
    */
   leaveMatch(): void {
     if (this.disposed) return;
+    this.cancelPendingChat();
     this.pendingJoinRequestId = null;
     this.clearCountdownTimer();
 
@@ -562,14 +596,16 @@ export class ClientSessionController {
   /**
    * Sends chat:send to the current room.
    */
-  sendChatMessage(text: string): boolean {
-    const trimmed = text.trim();
-    if (trimmed.length < 1 || trimmed.length > 200) {
+  sendChatMessage(text: string, complete?: (result: ChatSubmission) => void): boolean {
+    if (this.disposed || this.pendingChat) return false;
+    const validated = validateChatText(text);
+    if (!validated.ok) {
+      complete?.({ ok: false, message: CHAT_TEXT_FEEDBACK[validated.code] });
       return false;
     }
     const roomId = this.state.roomId;
     if (!roomId) {
-      this.setError("Cannot send chat outside a room");
+      complete?.({ ok: false, message: "Cannot send chat outside a room." });
       return false;
     }
     const requestId = this.requestIdAllocator.next();
@@ -579,15 +615,48 @@ export class ClientSessionController {
       requestId,
       roomId,
       payload: {
-        text: trimmed,
+        text: validated.text,
       },
     };
+    const timer = setTimeout(() => this.finishChat({ ok: false,
+      message: "No delivery confirmation. Check history before retrying; your message may have arrived." }), 10_000);
+    const timerHandle: unknown = timer;
+    if (timerHandle && typeof timerHandle === "object" && "unref" in timerHandle && typeof timerHandle.unref === "function") timerHandle.unref();
+    this.pendingChat = { requestId, roomId, complete, timer };
     const res = this.connection.send(message);
     if (!res.ok) {
-      this.setError(`Failed to send chat: ${res.kind}`);
+      this.finishChat({ ok: false, message: `Failed to send chat: ${res.kind}` });
       return false;
     }
     return true;
+  }
+
+  private finishChat(result: ChatSubmission): void {
+    const pending = this.pendingChat;
+    this.cancelPendingChat();
+    pending?.complete?.(result);
+    if (pending && !pending.complete && !result.ok) this.setError(result.message);
+  }
+
+  private cancelPendingChat(): void {
+    if (this.pendingChat) {
+      clearTimeout(this.pendingChat.timer);
+      this.retiredChatRequests.add(this.pendingChat.requestId);
+      if (this.retiredChatRequests.size > 32) this.retiredChatRequests.delete(this.retiredChatRequests.values().next().value!);
+    }
+    this.pendingChat = null;
+  }
+
+  setMap(mapId: MapId): void {
+    if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return;
+    const result = this.connection.send(createMapChoiceMessage(this.state.roomId, mapId, this.requestIdAllocator.next()));
+    if (!result.ok) this.setError(`Cannot change destination: ${result.kind}`);
+  }
+
+  setVisibility(visibility: RoomVisibility): void {
+    if (!this.state.roomId || !this.state.isHost || (this.state.screen !== "waiting" && this.state.screen !== "countdown")) return;
+    const result = this.connection.send(createVisibilityMessage(this.state.roomId, visibility, this.requestIdAllocator.next()));
+    if (!result.ok) this.setError(`Cannot change visibility: ${result.kind}`);
   }
 
   /**
@@ -666,6 +735,8 @@ export class ClientSessionController {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.cancelPendingChat();
+    this.retiredChatRequests.clear();
     this.clock.stop();
     this.clearCountdownTimer();
 
