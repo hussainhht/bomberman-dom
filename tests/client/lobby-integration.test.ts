@@ -47,7 +47,8 @@ test("default /ws shares four lobby avatars, accepts intentions only, stops stal
   }
   await host.until(state => state.players.length === 4);
   host.controller.sendLobbyMovement("right", 1);
-  const moved = await host.until(state => state.lobby!.positions[id]!.x > 1.5);
+  assert.equal(first.lobby!.columns, 20); assert.equal(first.lobby!.rows, 10);
+  const moved = await host.until(state => state.lobby!.positions[id]!.x > first.lobby!.positions[id]!.x);
   const shared = await guests[0]!.until(state => state.lobby!.positions[id]!.settledInputSeq === 1);
   assert.deepEqual(shared.lobby, moved.lobby);
   host.controller.sendLobbyMovement("none", 2);
@@ -95,6 +96,29 @@ test("boarding and departing accept late joins, reject walking and start the rea
   assert.equal(room.lobby, undefined);
   assert.equal(Object.keys(room.match!.players).length, 4);
   assert.ok(Date.now() >= deadline && Date.now() - deadline < 1000);
+});
+
+test("real clients share restaurant collisions and stop at the closed RV boarding gate", { timeout: 10000 }, async t => {
+  const { connect } = await fixture(t);
+  const host = await connect(); host.controller.createLobby("Host");
+  const first = await host.until(state => state.lobby !== null);
+  const guest = await connect(); guest.controller.joinByCode("Guest", first.roomCode!);
+  await guest.until(state => state.players.length === 2);
+  const id = first.playerId!;
+  let sequence = 0;
+  async function walk(direction: "down" | "right", reached: (state: Readonly<ClientSessionState>) => boolean) {
+    host.controller.sendLobbyMovement(direction, ++sequence);
+    const refresh = setInterval(() => host.controller.sendLobbyMovement(direction, ++sequence), 100);
+    try { await host.until(reached, 4000); }
+    finally { clearInterval(refresh); host.controller.sendLobbyMovement("none", ++sequence); }
+    await host.until(state => state.lobby!.positions[id]!.settledInputSeq === sequence);
+  }
+  await walk("down", state => state.lobby!.positions[id]!.y >= 5.5);
+  await walk("right", state => state.lobby!.positions[id]!.x >= 14.65 - 1e-8);
+  const stopped = host.controller.getState().lobby!.positions[id]!;
+  const shared = await guest.until(state => state.lobby!.positions[id]!.settledInputSeq === sequence);
+  assert.deepEqual(shared.lobby!.positions[id], stopped);
+  assert.ok(Math.abs(stopped.x - 14.65) < 1e-8, "the 0.7-tile body stops before the decorative exterior");
 });
 
 test("Quick play applies the real server roster and keeps confirmed room membership", { timeout: 5000 }, async t => {

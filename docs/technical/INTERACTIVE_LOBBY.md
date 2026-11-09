@@ -1,9 +1,10 @@
 # Interactive default lobby
 
-**2026-11-09 presentation update:** The fullscreen world/HUD and keyboard chat
-supersede the design-stage layout below. Default Host destination/visibility
-controls now reuse the existing contracts; geometry/countdown/boarding and
-combat dimensions remain unchanged. See [current implementation and checks](FULLSCREEN_LOBBY.md).
+**2026-11-09 redesign:** The fullscreen restaurant, HUD and keyboard chat
+supersede the design-stage layout below. The user's follow-up request authorizes
+new 20 × 10 lobby geometry and matching collisions. Countdown/boarding timing,
+combat grids and the separate preview retain their existing behavior. See
+[current implementation and checks](RESTAURANT_LOBBY.md).
 
 Implemented under the user's 2026-11-06 task. The default `/` application now
 contains the playable Los Pollos gathering scene and still enters the existing

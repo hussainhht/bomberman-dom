@@ -30,10 +30,14 @@ now replaces the prototype environment and RV with manifest-anchored PNG layers.
 Full performance and cross-machine qualification
 remain pending; the implementation record separates current checks from those gates.
 
-The default lobby now fills the viewport with a uniformly scaled fixed world,
-decorative scenery, compact HUD, real Host destination/visibility controls and
-T/Enter/Escape keyboard chat. See the [fullscreen lobby record](docs/technical/FULLSCREEN_LOBBY.md)
-for architecture, acknowledgement/focus behavior, checks and remaining limits.
+The fullscreen lobby now has a 75/25 restaurant/forecourt composition: indoor
+blue/red booths, dividers, cream tiles, a long service counter and a compact RV
+bay. Its shared 20 × 10 lobby geometry supplies authoritative furniture collision
+and exit routes; the separate preview and combat grids retain their dimensions.
+The compact HUD, Host controls and acknowledged T/Enter/Escape chat are retained.
+See the [restaurant redesign record](docs/technical/RESTAURANT_LOBBY.md) for files,
+asset reuse, browser screenshots, performance measurements and remaining limits;
+the [fullscreen record](docs/technical/FULLSCREEN_LOBBY.md) documents chat/focus ownership.
 
 Main also supplies a lobby/movement preview with clock synchronization, heartbeat,
 room revisions, host controls, server-owned lobby walking and Los Pollos/RV art

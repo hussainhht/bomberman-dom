@@ -1,5 +1,10 @@
 # Fullscreen Los Pollos lobby
 
+**Follow-up redesign:** The [restaurant redesign record](RESTAURANT_LOBBY.md)
+supersedes this record's 12 × 8 geometry, outside booths, camera margins and
+scenery composition. The chat, input, HUD and network ownership below remain
+in use. Verification here describes the earlier implementation.
+
 Implemented for the user's Option B request on 2026-11-09. This record applies
 to the default `/` client and `/ws` orchestrator. The separate `?client=lobby`
 preview retains its existing presentation and rooms.

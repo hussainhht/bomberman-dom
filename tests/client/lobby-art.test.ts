@@ -21,7 +21,7 @@ test("the supplied manifest resolves every runtime PNG at its actual export size
   for (const detail of LOBBY_DETAILS) assert.ok(lobbyArtUrl(detail.id));
 });
 
-test("registered RV layers pin the threshold and cabin passenger to the unchanged logical door", () => {
+test("registered RV layers pin the threshold and cabin passenger to the forecourt door", () => {
   assert.ok(Math.abs(RV_FRAME.left + RV_ART.doorThresholdCssPx[0]! * RV_SCALE - LOBBY_DOOR.x * LOBBY_TILE_PX) < 1e-8);
   assert.ok(Math.abs(RV_FRAME.top + RV_ART.doorThresholdCssPx[1]! * RV_SCALE - LOBBY_DOOR.y * LOBBY_TILE_PX) < 1e-8);
   assert.equal(RV_FRAME.width / RV_FRAME.height, RV_ART.frameCssPx[0]! / RV_ART.frameCssPx[1]!);

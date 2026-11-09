@@ -1,8 +1,10 @@
 # Project documentation
 
-**2026-11-09 fullscreen lobby:** The default lobby now uses a fixed playable world
-inside viewport-filling scenery, independent HUD, Host destination/visibility
-controls and acknowledged keyboard chat. See [implementation and verification](technical/FULLSCREEN_LOBBY.md).
+**2026-11-09 restaurant redesign:** The default fullscreen lobby now has indoor
+blue/red booths, dividers, a long service counter and a compact right-side RV bay.
+Shared 20 × 10 lobby geometry replaces the earlier 12 × 8 layout; the HUD, chat,
+server movement owner and countdown are retained. See
+[implementation and verification](technical/RESTAURANT_LOBBY.md).
 
 **2026-11-07 lobby artwork integration:** The default interactive lobby now uses
 35 images from the supplied pack, including layered RV boarding. See the
@@ -153,6 +155,7 @@ browser/performance qualification remain pending.
 | Technical | [LOBBY_ADMISSION_CHECKS.md](technical/LOBBY_ADMISSION_CHECKS.md) | Implemented entry paths, protocol/client/server coverage, verification evidence, and limits |
 | Technical | [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) | C5 browser connection, movement hookup to Qasim's rules, evidence, and limits |
 | Technical | [UI_CHECKS.md](technical/UI_CHECKS.md) | Entry/lobby/movement preview layout, browser interaction evidence and qualification limits |
+| Technical | [RESTAURANT_LOBBY.md](technical/RESTAURANT_LOBBY.md) | Current restaurant composition, shared collision/boarding geometry, reused artwork and browser evidence |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Technical | [FONT_INTEGRATION.md](technical/FONT_INTEGRATION.md) | Dated isolated font evidence and combined Walter/font validation with loading/fallback limits |

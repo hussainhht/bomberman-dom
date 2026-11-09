@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "../../src/client/screens/lobby-viewport.js";
-import { LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_DOOR, LOBBY_SPAWNS } from "../../src/shared/lobby-world.js";
+import { LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_RESTAURANT_COLUMNS, LOBBY_DOOR, LOBBY_SPAWNS } from "../../src/shared/lobby-world.js";
 import { LOBBY_TILE_PX } from "../../src/client/screens/lobby-art.js";
 
-test("the lobby camera fits the fixed floor and covers every viewport with decorative ground", () => {
-  assert.equal(LOBBY_COLUMNS, 12); assert.equal(LOBBY_ROWS, 8);
+test("the lobby camera fits the 75/25 restaurant composition and covers every viewport", () => {
+  assert.equal(LOBBY_COLUMNS, 20); assert.equal(LOBBY_ROWS, 10);
+  assert.equal(LOBBY_RESTAURANT_COLUMNS / LOBBY_COLUMNS, .75);
   for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080], [2560, 1080], [600, 900], [390, 844], [1024, 576]]) {
     const fit = fitLobbyViewport(width!, height!);
     assert.ok(fit.scale > 0);

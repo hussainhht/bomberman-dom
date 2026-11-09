@@ -1,26 +1,25 @@
 /* Screen-space HUD over a single uniformly transformed DOM world. */
 .lobby-screen-wrapper { position: absolute; inset: 0; width: 100%; height: 100dvh; padding: 0; overflow: hidden; isolation: isolate; background: #46453d; }
-.lobby-camera { position: absolute; left: 0; top: 0; width: 672px; height: 448px; transform-origin: 0 0; }
+.lobby-camera { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .lobby-screen-wrapper .lobby-world-panel { position: absolute; inset: 0; display: block; }
 .lobby-screen-wrapper .pollos-world { border: 0; border-radius: 0; outline: none; overflow: visible; box-shadow: none; }
 .lobby-screen-wrapper .pollos-world:focus-visible { outline: 1px solid #00f0ff66; outline-offset: 3px; }
-.lobby-screen-wrapper .pollos-floor { box-shadow: 0 5px 12px #15130c55; }
+.lobby-screen-wrapper .pollos-floor { box-shadow: 0 5px 12px #15130c35; }
 .lobby-screen-wrapper .pollos-parking-label { right: 12px; bottom: 22px; }
 /* Isolate static scenery; walking should not repaint the decorative viewport. */
 .lobby-decorative-environment { position: absolute; overflow: hidden; contain: strict; transform: translateZ(0); pointer-events: none; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/exterior-dark.png') repeat 0 0 / 56px 56px; }
-.lobby-environment-origin { position: absolute; left: var(--world-left); top: var(--world-top); width: 672px; height: 448px; }
-.lobby-service-yard { position: absolute; left: -230px; top: 0; width: 230px; height: 448px; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/red-accent.png') repeat 0 0 / 56px 56px; border-left: 8px solid #65392d; box-shadow: inset 0 0 28px #4c2b2855; }
-.lobby-north-facade { position: absolute; top: -168px; left: -230px; width: 902px; height: 168px; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/kitchen-service.png') repeat 0 0 / 56px 56px; border-top: 12px solid #5a5d50; box-shadow: inset 0 -20px 24px #10150c44; }
-.lobby-south-curb { position: absolute; left: -230px; top: 448px; width: 902px; height: 28px; background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/walls/exterior-boundary.png') repeat-x left bottom / 56px 56px; box-shadow: 0 5px 6px #191a1555; }
-.lobby-east-curb { position: absolute; left: 672px; top: 0; width: 12px; height: 448px; border-left: 5px solid #aca183; border-right: 2px solid #292d25; background: #716d5b; }
-.lobby-east-curb::after { content: ''; position: absolute; left: -5px; top: 56px; width: 12px; height: 168px; background: #46453d; border-top: 5px solid #c0a45d; border-bottom: 5px solid #c0a45d; }
-.lobby-road-markings { position: absolute; top: 514px; left: -5000px; width: 10000px; height: 3px; background: repeating-linear-gradient(90deg, #d5c087b3 0 56px, transparent 56px 112px); }
-.lobby-lane-label { position: absolute; left: 704px; top: 300px; width: 150px; font-size: 11px; letter-spacing: 3px; line-height: 1.8; color: #ddce9d80; transform: rotate(-90deg); transform-origin: top left; }
+.lobby-interior-coverage { position: absolute; inset: 0 auto 0 0; width: calc(var(--world-left) + var(--restaurant-width)); background: url('/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/tiles/cream-main.png') repeat 0 0 / 56px 56px; box-shadow: inset 0 0 35px #5b422b22; }
+.lobby-environment-origin { position: absolute; left: var(--world-left); top: var(--world-top); width: var(--world-width); height: var(--world-height); }
+.lobby-north-facade { position: absolute; top: calc(-1 * var(--world-top)); left: calc(-1 * var(--world-left)); width: calc(var(--world-left) + var(--restaurant-width)); height: var(--world-top); background: linear-gradient(#d3ccb3, #eee5ce 78%, #b7b49c); box-shadow: inset 0 -8px #9d4334, inset 0 -12px #c99d57; }
+.lobby-north-facade::after { content: ''; position: absolute; inset: 18px 0 auto; height: 2px; background: #8a806236; box-shadow: 0 28px #8a806219; }
+.lobby-south-curb { position: absolute; left: calc(-1 * var(--world-left)); top: var(--world-height); width: calc(var(--world-left) + var(--restaurant-width)); height: 15px; background: #879294; border-top: 5px solid #a44332; box-shadow: inset 0 -4px #485d6a, 0 3px 6px #191a1533; }
+.lobby-road-markings { position: absolute; top: calc(var(--world-height) - 40px); left: calc(var(--restaurant-width) + 12px); right: 12px; height: 3px; background: repeating-linear-gradient(90deg, #d5c087b3 0 36px, transparent 36px 72px); }
+.lobby-lane-label { position: absolute; left: calc(var(--restaurant-width) + 50px); top: calc(var(--world-height) - 65px); font-size: 8px; letter-spacing: 1.5px; color: #ddce9d99; }
 .lobby-scenery-prop { position: absolute; max-width: none; image-rendering: auto; filter: drop-shadow(2px 4px 2px #1d1a1740); }
 .lobby-atmosphere { position: absolute; inset: 0; pointer-events: none; transform: translateZ(0); }
-.lobby-atmosphere::before, .lobby-atmosphere::after { content: ''; position: absolute; left: 0; right: 0; height: 140px; }
-.lobby-atmosphere::before { top: 0; background: linear-gradient(#10150ce0, transparent); }
-.lobby-atmosphere::after { bottom: 0; background: linear-gradient(transparent, #10150cce); }
+.lobby-atmosphere::before, .lobby-atmosphere::after { content: ''; position: absolute; left: 0; right: 0; height: 95px; }
+.lobby-atmosphere::before { top: 0; background: linear-gradient(#10150c88, transparent); }
+.lobby-atmosphere::after { bottom: 0; background: linear-gradient(transparent, #10150ca6); }
 .lobby-hud { position: absolute; top: 16px; left: 20px; right: 20px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: start; pointer-events: none; }
 .hud-plate { pointer-events: auto; background: #171d1ee6; border: 1px solid #7d81645c; border-top: 2px solid #c0a347; padding: 10px 14px; box-shadow: 0 3px 12px #0003; }
 .lobby-hud-label { color: #b3bba9; font-size: 10px; font-weight: 600; letter-spacing: 1.4px; line-height: 1.4; }

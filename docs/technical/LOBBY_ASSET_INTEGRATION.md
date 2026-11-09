@@ -1,5 +1,10 @@
 # Lobby asset pack integration
 
+**2026-11-09 follow-up:** The [restaurant redesign](RESTAURANT_LOBBY.md) recomposes
+these preserved exports into the new lobby layout. Its shared geometry, current
+asset placement and RV proportions supersede the earlier integration below.
+The inventory and source paths remain valid; checks below are historical.
+
 Implemented 2026-11-07 under the user's asset-integration task. This changes the
 default interactive `/` lobby, using the existing Rel3c DOM renderer. It does
 not change the historical `?client=lobby` preview or approve a new logical map.

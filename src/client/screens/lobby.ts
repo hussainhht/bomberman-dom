@@ -3,7 +3,7 @@ import type { ChatMessageSummary, ChatSubmission, RoomPlayerSummary } from "../s
 import { MAP_IDS, MAP_LABELS, type MapId, type RoomVisibility, isMapId } from "../../shared/constants.js";
 import { createLobbyWorld, type LobbyWorldState } from "./lobby-world.js";
 import { createLobbyEnvironment } from "./lobby-environment.js";
-import { fitLobbyViewport } from "./lobby-viewport.js";
+import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "./lobby-viewport.js";
 import { departurePresentation } from "./lobby-scene.js";
 import { editable, type keyboardScope } from "../input/rel3c.js";
 import type { KeyboardPartnerView } from "../state.js";
@@ -147,7 +147,8 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
   },
     div({ class: "lobby-camera", style: derive(s => {
       const fit = fitLobbyViewport(s.layout.width, s.layout.height);
-      return { transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})` };
+      return { width: `${LOBBY_WORLD_WIDTH}px`, height: `${LOBBY_WORLD_HEIGHT}px`,
+        transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})` };
     }) }, createLobbyEnvironment(context), createLobbyWorld(context)),
     div({ class: "lobby-atmosphere", "aria-hidden": "true" }),
     element("header", { class: "lobby-hud" },

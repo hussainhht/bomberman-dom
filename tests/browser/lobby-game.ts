@@ -37,6 +37,8 @@ async function until<T>(read: () => T | undefined | Promise<T | undefined>, labe
 const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? "playwright";
 const automation = await import(absolutePath(modulePath) ? pathToFileURL(modulePath).href : modulePath) as Automation;
 const choice = process.argv.includes("--browser=firefox") ? "firefox" : "chromium";
+const destination = process.argv.includes("--map=super_meth_lab") ? "super_meth_lab" : "desert_rv";
+const artifact = `restaurant-lobby-${choice}-${destination}`;
 const browser = choice === "firefox" ? await automation.firefox.launch(process.env.FIREFOX_EXECUTABLE ? { executablePath: process.env.FIREFOX_EXECUTABLE } : undefined) : await automation.chromium.launch();
 const clients: Client[] = [], errors: string[] = [];
 let checkpoint = "entry";
@@ -79,7 +81,7 @@ try {
     assert.equal(await host.page.evaluate<string>("navigator.clipboard.readText()"), code);
   }
   const hostId = await host.page.locator(".pollos-avatar.is-local").getAttribute("data-player-id"); assert.ok(hostId);
-  assert.equal(await host.page.locator(".pollos-tile").count(), 96);
+  assert.equal(await host.page.locator(".pollos-tile").count(), 200);
   assert.equal(await host.page.evaluate<boolean>(`(() => {
     const art = [...document.querySelectorAll('#lobby-world img')];
     return Promise.all([...new Set(art.map(img => img.src))].map(src => new Promise(resolve => {
@@ -96,12 +98,12 @@ try {
       const m = new DOMMatrix(getComputedStyle(document.querySelector('.lobby-camera')).transform);
       return w.left >= 0 && w.top >= 0 && w.right <= innerWidth && w.bottom <= innerHeight && c.left === 0 && c.top === 0 && c.width === innerWidth && c.height === innerHeight && m.a === m.d && document.documentElement.scrollHeight === innerHeight;
     })()`);
-    await host.page.screenshot({ path: `test-results/default-lobby-${choice}-${size.width}.png`, fullPage: true });
+    await host.page.screenshot({ path: `test-results/${artifact}-${size.width}.png`, fullPage: true });
   }
   await host.page.setViewportSize({ width: 1280, height: 720 });
   checkpoint = "host settings";
-  await host.page.locator('#lobby-map-select').selectOption('desert_rv');
-  await until(() => room(host).message.payload.mapId === 'desert_rv' ? true : undefined, 'authoritative destination');
+  await host.page.locator('#lobby-map-select').selectOption(destination);
+  await until(() => room(host).message.payload.mapId === destination ? true : undefined, 'authoritative destination');
   await host.page.getByRole('button', { name: 'Make public', exact: true }).click();
   await until(() => room(host).message.payload.visibility === 'public' ? true : undefined, 'public visibility');
   await host.page.getByRole('button', { name: 'Make private', exact: true }).click();
@@ -117,7 +119,7 @@ try {
     await until(async () => await host.page.locator('.pollos-avatar.is-local').getAttribute('data-facing') === facing ? true : undefined, `facing ${facing}`);
   }
   assert.ok(room(host).lobby.positions[hostId]!.x >= 1.35);
-  await host.page.waitForFunction("window.retainedLobbyNodes.every(node => node.isConnected) && document.querySelectorAll('.pollos-tile').length === 96");
+  await host.page.waitForFunction("window.retainedLobbyNodes.every(node => node.isConnected) && document.querySelectorAll('.pollos-tile').length === 200");
   // Chat focus and the native blur reset must release held keys.
   checkpoint = "keyboard chat";
   await host.page.keyboard.down("ArrowRight"); await delay(160);
@@ -159,7 +161,7 @@ try {
   await host.page.keyboard.press('Enter');
   await host.page.waitForFunction("document.querySelector('#lobby-chat-feedback').textContent.includes('too fast')");
   assert.equal(await host.page.locator('#lobby-chat-input').inputValue(), 'Keep this rate-limited draft');
-  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-chat.png`, fullPage: true });
+  await host.page.screenshot({ path: `test-results/${artifact}-chat.png`, fullPage: true });
   await host.page.keyboard.press('Escape');
   assert.ok(await host.page.locator('.lobby-chat-preview .chat-message-row').count() <= 3);
   await until(async () => await host.page.locator('.lobby-chat-preview .chat-message-row').count() === 0 ? true : undefined, 'previews expire', 9000);
@@ -178,7 +180,7 @@ try {
   await join(guest);
   checkpoint = "shared chat";
   assert.equal(await guest.page.locator('#lobby-map-select').count(), 0, 'guest has no host controls');
-  assert.equal(room(guest).message.payload.mapId, 'desert_rv');
+  assert.equal(room(guest).message.payload.mapId, destination);
   await guest.page.keyboard.press('KeyT');
   await guest.page.waitForFunction("document.activeElement?.id === 'lobby-chat-input'");
   await guest.page.locator("#lobby-chat-input").fill("Shared crew chat <b>text</b>");
@@ -207,7 +209,7 @@ try {
   assert.equal(await host.page.locator(".pollos-avatar").count(), 4);
   const deadlines = clients.map(client => room(client).message.payload.countdownEndsAtMs);
   assert.ok(deadlines.every(deadline => deadline === deadlines[0]));
-  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-four.png`, fullPage: true });
+  await host.page.screenshot({ path: `test-results/${artifact}-four.png`, fullPage: true });
   // A composer may still have focus when the authoritative start removes the
   // whole lobby. It must not leave a native focus event in the render lane.
   await guest.page.bringToFront(); await guest.page.keyboard.press('KeyT');
@@ -222,7 +224,7 @@ try {
   // Real render workload, not a nominal FPS claim. Trace is retained for analysis.
   await host.page.bringToFront(); await host.page.locator("#lobby-world").click(); await host.page.keyboard.down("ArrowRight");
   const intervals = await host.page.evaluate<number[]>(`new Promise(resolve => { const gaps = []; let previous = performance.now(); const until = previous + 2000; function tick(now) { gaps.push(now - previous); previous = now; if (now < until) requestAnimationFrame(tick); else resolve(gaps); } requestAnimationFrame(tick); })`);
-  if (cdp) { await cdp.send("Tracing.end"); await delay(300); await writeFile(`test-results/default-lobby-${choice}-trace.json`, JSON.stringify({ traceEvents: trace })); }
+  if (cdp) { await cdp.send("Tracing.end"); await delay(300); await writeFile(`test-results/${artifact}-trace.json`, JSON.stringify({ traceEvents: trace })); }
   await until(async () => await host.page.locator("#lobby-world").getAttribute("data-stage") === "boarding" ? true : undefined, "four-player boarding");
   assert.equal(await clients[2]!.page.evaluate<string>("getComputedStyle(document.querySelector('.pollos-avatar')).visibility"), "hidden");
   let suspended: CDP | undefined;
@@ -230,7 +232,7 @@ try {
     suspended = await clients[2]!.context.newCDPSession(clients[2]!.page);
     await suspended.send("Page.setWebLifecycleState", { state: "frozen" });
   }
-  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-boarding.png`, fullPage: true });
+  await host.page.screenshot({ path: `test-results/${artifact}-boarding.png`, fullPage: true });
   await host.page.waitForFunction(`(() => {
     const passenger = [...document.querySelectorAll('.pollos-rv-passenger')].find(node => getComputedStyle(node).visibility === 'visible');
     if (!passenger) return false;
@@ -238,17 +240,17 @@ try {
     const open = document.querySelector('[data-art="door-open"]'), closed = document.querySelector('[data-art="door-closed"]');
     return getComputedStyle(ground).opacity === '0' && getComputedStyle(open).visibility === 'visible' && getComputedStyle(closed).visibility === 'hidden';
   })()`, undefined, { timeout: 4000 });
-  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-portal.png`, fullPage: true });
+  await host.page.screenshot({ path: `test-results/${artifact}-portal.png`, fullPage: true });
   await until(async () => await host.page.locator("#lobby-world").getAttribute("data-stage") === "departing" ? true : undefined, "departure");
   assert.equal(await host.page.locator('[data-boarded="true"]').count(), 4);
-  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-departure.png`, fullPage: true });
+  await host.page.screenshot({ path: `test-results/${artifact}-departure.png`, fullPage: true });
   await until(() => host.received.some(message => message.type === "game:start") ? true : undefined, "foreground arena start");
   if (suspended) await suspended.send("Page.setWebLifecycleState", { state: "active" });
   for (const client of clients) await until(() => client.received.some(message => message.type === "game:start") ? true : undefined, "real arena start / suspended client catch-up");
   await host.page.locator(".arena-screen-wrapper").waitFor();
   checkpoint = "arena";
   const start = host.received.find(message => message.type === "game:start")!;
-  assert.equal((start.payload.map as { settingId: string }).settingId, 'desert_rv', 'server starts the chosen destination');
+  assert.equal((start.payload.map as { settingId: string }).settingId, destination, 'server starts the chosen destination');
   assert.equal(clients.every(client => client.received.some(message => message.type === "game:start" && message.matchId === start.matchId)), true);
   assert.equal(host.sent.some(message => message.type === "player:move"), false, "lobby held keys cannot enter the match");
   await host.page.keyboard.up("ArrowRight");
@@ -261,15 +263,15 @@ try {
   }) ? true : undefined, "real bomb snapshot");
   await host.page.keyboard.down("ArrowRight"); await delay(180); await host.page.keyboard.up("ArrowRight");
   assert.equal(host.sent.some(message => message.type === "player:move" && message.payload.direction === "right"), true);
-  await host.page.screenshot({ path: `test-results/default-lobby-${choice}-arena.png`, fullPage: true });
+  await host.page.screenshot({ path: `test-results/${artifact}-arena.png`, fullPage: true });
   assert.deepEqual(errors, []);
   const sorted = intervals.slice(1).sort((a, b) => a - b);
   const callbackDurations = trace.flatMap(event => event !== null && typeof event === "object" && "name" in event && event.name === "FireAnimationFrame" &&
     "ph" in event && event.ph === "X" && "dur" in event && typeof event.dur === "number" ? [event.dur / 1000] : []);
-  const report = { browser: choice, version: browser.version(), clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/bomb",
+  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/bomb",
     displaySample: { samples: sorted.length, medianMs: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * .95)], over25Ms: sorted.filter(ms => ms > 25).length },
     capturedRafCallbacks: { count: callbackDurations.length, maxMs: callbackDurations.length ? Math.max(...callbackDurations) : null, scope: "individual traced callbacks, not complete frame cost" },
     performanceQualification: "2-second same-machine sample; full 60 FPS qualification and cross-machine testing remain pending", errors };
-  await writeFile(`test-results/default-lobby-${choice}.json`, JSON.stringify(report, null, 2));
+  await writeFile(`test-results/${artifact}.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
 } finally { await Promise.all(clients.map(client => client.context.close())); await browser.close(); }

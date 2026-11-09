@@ -15,7 +15,7 @@ export function lobbyWalkingAllowed(room: { phase: string; deadlineMs: number | 
   return room.phase === "waiting" || (room.phase === "countdown" && room.deadlineMs !== null && nowMs < room.deadlineMs - 3000);
 }
 
-export function createLobbyMovement(settings: LobbyMotionConfig = DEFAULT_LOBBY_MOTION) {
+export function createLobbyMovement(settings: LobbyMotionConfig = { ...DEFAULT_LOBBY_MOTION, columns: 12, rows: 8 }) {
   // The historical preview retains its empty bounds and sample slots; applying
   // furniture to its old isometric background would create invisible blockers.
   return createLobbyStepper(settings, { getRoom, deadline: room => room.deadlineMs,
