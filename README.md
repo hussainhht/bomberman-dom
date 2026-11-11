@@ -24,8 +24,10 @@ final artwork remain pending. Decision approval does not mean verification.
 The default lobby now has a [tile-based interactive Los Pollos world](docs/technical/INTERACTIVE_LOBBY.md),
 real animated character sprites, server-owned walking/collision over `/ws`, and
 shared-deadline RV boarding/departure into the existing real arena. Chat, room
-codes/Copy, Host labels, countdown and Leave remain available. The layout and
-DOM/CSS RV are provisional. Full performance and cross-machine qualification
+codes/Copy, Host labels, countdown and Leave remain available. The layout is
+provisional; the supplied [lobby asset pack](docs/technical/LOBBY_ASSET_INTEGRATION.md)
+now replaces the prototype environment and RV with manifest-anchored PNG layers.
+Full performance and cross-machine qualification
 remain pending; the implementation record separates current checks from those gates.
 
 Main also supplies a lobby/movement preview with clock synchronization, heartbeat,

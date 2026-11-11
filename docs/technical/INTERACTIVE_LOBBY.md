@@ -51,7 +51,7 @@ chairs, plant and RV use those same footprints for server collision. Dimension
 changes must update this shared map rather than independently resizing motion
 bounds. Furniture and RV colliders do not enter the combat maps.
 
-The ground stays orthogonal. Raised tops, camera-facing panels, rounded edges,
+The ground stays orthogonal. Manifest-anchored PNG furniture and wall modules,
 ground shadows and ground-Y z-index provide depth without rotating the movement
 plane. Static objects and floor nodes are constructed once per lobby screen.
 Avatar transforms and sprite positions are bound independently. The full world,
@@ -67,10 +67,12 @@ appearances come from server identity; the local player has a separate label.
 The server's current four-character assignment remains unchanged; the renderer
 also supports Mike. Character selection is a separate existing unfinished feature.
 
-The historical isometric RV PNG was inspected. The default scene instead uses
-a small provisional cream/olive DOM/CSS RV, with roof, cab, wheels and a doorway,
-to match the top-down floor. Its visual is replaceable independently of timing
-or movement. This is a functional placeholder, not accepted final smooth artwork.
+The default scene now uses the supplied cream/olive RV's registered body, closed
+leaf, open leaf, foreground jamb/step and shadow. Its threshold is pinned to the
+existing logical door. A clipped mirror of the same character frame handles the
+final 300 ms inside the cabin; the ground representation is hidden during that
+interval. The [asset integration record](LOBBY_ASSET_INTEGRATION.md) covers the
+inspected pack, unchanged footprints, scale tradeoffs and current verification.
 The preview keeps its historical sample artwork and room controls.
 
 ## Boarding and match handoff

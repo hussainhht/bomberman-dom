@@ -1,0 +1,1247 @@
+{
+  "schemaVersion": 1,
+  "workingTileSizeCssPx": 44,
+  "workingTileSizeVerified": false,
+  "textureScale": 2,
+  "assetBaseUrl": "/assets/lobby/",
+  "assets": [
+    {
+      "id": "cream-main",
+      "path": "assets/lobby/tiles/cream-main.png",
+      "group": "tiles",
+      "description": "Warm cream field",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "cream-alternate",
+      "path": "assets/lobby/tiles/cream-alternate.png",
+      "group": "tiles",
+      "description": "Cream field with soft cloudy variation",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "cream-worn",
+      "path": "assets/lobby/tiles/cream-worn.png",
+      "group": "tiles",
+      "description": "Cream field with scuffs and muted flecks",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "mustard-decorative",
+      "path": "assets/lobby/tiles/mustard-decorative.png",
+      "group": "tiles",
+      "description": "Mustard decorative inlay",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "red-accent",
+      "path": "assets/lobby/tiles/red-accent.png",
+      "group": "tiles",
+      "description": "Deep red accent inlay",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "kitchen-service",
+      "path": "assets/lobby/tiles/kitchen-service.png",
+      "group": "tiles",
+      "description": "Warm gray kitchen flooring",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "exterior-dark",
+      "path": "assets/lobby/tiles/exterior-dark.png",
+      "group": "tiles",
+      "description": "Charcoal outdoor paving",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "parking-pavement",
+      "path": "assets/lobby/tiles/parking-pavement.png",
+      "group": "tiles",
+      "description": "Olive-charcoal parking surface",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "parking-safety-stripe",
+      "path": "assets/lobby/tiles/parking-safety-stripe.png",
+      "group": "tiles",
+      "description": "Continuous periodic ochre safety stripes",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "floor-transition",
+      "path": "assets/lobby/tiles/floor-transition.png",
+      "group": "tiles",
+      "description": "Low-contrast double border band",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        0
+      ],
+      "collision": "Visual only",
+      "source": "sources/build_assets.py"
+    },
+    {
+      "id": "interior-straight",
+      "path": "assets/lobby/walls/interior-straight.png",
+      "group": "walls",
+      "description": "Repeatable north-wall strip, flat join on both ends",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/interior-straight.svg"
+    },
+    {
+      "id": "front-section",
+      "path": "assets/lobby/walls/front-section.png",
+      "group": "walls",
+      "description": "Finished front wall strip with repeatable ends",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/front-section.svg"
+    },
+    {
+      "id": "side-section",
+      "path": "assets/lobby/walls/side-section.png",
+      "group": "walls",
+      "description": "Vertical side-wall run, repeatable north to south",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        10,
+        0
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/side-section.svg"
+    },
+    {
+      "id": "corner-nw",
+      "path": "assets/lobby/walls/corner-nw.png",
+      "group": "walls",
+      "description": "Northwest inside corner, joins straight wall and side strip",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/corner-nw.svg"
+    },
+    {
+      "id": "corner-ne",
+      "path": "assets/lobby/walls/corner-ne.png",
+      "group": "walls",
+      "description": "Northeast inside corner, mirrored mating edge",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        44,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/corner-ne.svg"
+    },
+    {
+      "id": "entrance-doorway",
+      "path": "assets/lobby/walls/entrance-doorway.png",
+      "group": "walls",
+      "description": "Two-tile opening with clear transparent center",
+      "width": 176,
+      "height": 88,
+      "displayCssPx": [
+        88,
+        44
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        44,
+        42
+      ],
+      "collision": "Visual only at the existing doorway opening",
+      "source": "sources/vector/entrance-doorway.svg"
+    },
+    {
+      "id": "decorative-trim",
+      "path": "assets/lobby/walls/decorative-trim.png",
+      "group": "walls",
+      "description": "Repeating wood and gold chair rail",
+      "width": 88,
+      "height": 24,
+      "displayCssPx": [
+        44,
+        12
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        10
+      ],
+      "collision": "Visual only",
+      "source": "sources/vector/decorative-trim.svg"
+    },
+    {
+      "id": "red-yellow-accent",
+      "path": "assets/lobby/walls/red-yellow-accent.png",
+      "group": "walls",
+      "description": "Wall insert with repeating red-and-gold chevron",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/red-yellow-accent.svg"
+    },
+    {
+      "id": "kitchen-partition",
+      "path": "assets/lobby/walls/kitchen-partition.png",
+      "group": "walls",
+      "description": "Short service divider with stone cap",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/kitchen-partition.svg"
+    },
+    {
+      "id": "exterior-boundary",
+      "path": "assets/lobby/walls/exterior-boundary.png",
+      "group": "walls",
+      "description": "Outdoor low boundary wall with continuous cap",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/exterior-boundary.svg"
+    },
+    {
+      "id": "glass-panel",
+      "path": "assets/lobby/walls/glass-panel.png",
+      "group": "walls",
+      "description": "Small blue-gray glazed wall insert with wooden rails",
+      "width": 88,
+      "height": 88,
+      "displayCssPx": [
+        44,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        0,
+        42
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/glass-panel.svg"
+    },
+    {
+      "id": "dining-small",
+      "path": "assets/lobby/furniture/dining-small.png",
+      "group": "furniture",
+      "description": "Square cream and gold table with central pedestal",
+      "width": 78,
+      "height": 94,
+      "displayCssPx": [
+        39,
+        47
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        19.5,
+        45.5
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/generated/dining-small.png"
+    },
+    {
+      "id": "dining-large",
+      "path": "assets/lobby/furniture/dining-large.png",
+      "group": "furniture",
+      "description": "Double-pedestal dining table with burgundy apron",
+      "width": 164,
+      "height": 96,
+      "displayCssPx": [
+        82,
+        48
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        41,
+        45
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/dining-large.svg"
+    },
+    {
+      "id": "chair-orange",
+      "path": "assets/lobby/furniture/chair-orange.png",
+      "group": "furniture",
+      "description": "Orange stitched upholstery with warm dark frame",
+      "width": 64,
+      "height": 82,
+      "displayCssPx": [
+        32,
+        41
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        16,
+        39.5
+      ],
+      "collision": "Decorative unless the map already marks this chair solid",
+      "source": "sources/generated/chair-orange.png"
+    },
+    {
+      "id": "chair-red",
+      "path": "assets/lobby/furniture/chair-red.png",
+      "group": "furniture",
+      "description": "Red stitched upholstery with warm dark frame",
+      "width": 72,
+      "height": 88,
+      "displayCssPx": [
+        36,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        18,
+        41
+      ],
+      "collision": "Decorative unless the map already marks this chair solid",
+      "source": "sources/vector/chair-red.svg"
+    },
+    {
+      "id": "booth-red",
+      "path": "assets/lobby/furniture/booth-red.png",
+      "group": "furniture",
+      "description": "Red upholstered diner booth with cream table",
+      "width": 170,
+      "height": 138,
+      "displayCssPx": [
+        85,
+        69
+      ],
+      "suggestedTileFootprint": [
+        2,
+        2
+      ],
+      "visualAnchorCssPx": [
+        42.5,
+        67.5
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/generated/booth-red.png"
+    },
+    {
+      "id": "booth-yellow",
+      "path": "assets/lobby/furniture/booth-yellow.png",
+      "group": "furniture",
+      "description": "Mustard upholstered diner booth with cream table",
+      "width": 170,
+      "height": 138,
+      "displayCssPx": [
+        85,
+        69
+      ],
+      "suggestedTileFootprint": [
+        2,
+        2
+      ],
+      "visualAnchorCssPx": [
+        42.5,
+        67.5
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/generated/booth-yellow.png"
+    },
+    {
+      "id": "corner-seating",
+      "path": "assets/lobby/furniture/corner-seating.png",
+      "group": "furniture",
+      "description": "L-shaped upholstered seating with padded rear and right sides",
+      "width": 168,
+      "height": 144,
+      "displayCssPx": [
+        84,
+        72
+      ],
+      "suggestedTileFootprint": [
+        2,
+        2
+      ],
+      "visualAnchorCssPx": [
+        42,
+        68
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/corner-seating.svg"
+    },
+    {
+      "id": "service-counter",
+      "path": "assets/lobby/furniture/service-counter.png",
+      "group": "furniture",
+      "description": "Three-tile cream laminate and burgundy panel counter",
+      "width": 264,
+      "height": 112,
+      "displayCssPx": [
+        132,
+        56
+      ],
+      "suggestedTileFootprint": [
+        3,
+        1
+      ],
+      "visualAnchorCssPx": [
+        66,
+        54.5
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/generated/service-counter.png"
+    },
+    {
+      "id": "counter-corner",
+      "path": "assets/lobby/furniture/counter-corner.png",
+      "group": "furniture",
+      "description": "L-shaped corner counter with cream worktop",
+      "width": 176,
+      "height": 128,
+      "displayCssPx": [
+        88,
+        64
+      ],
+      "suggestedTileFootprint": [
+        2,
+        2
+      ],
+      "visualAnchorCssPx": [
+        44,
+        60
+      ],
+      "collision": "Use the map\u2019s existing L-shaped cell mask",
+      "source": "sources/vector/counter-corner.svg"
+    },
+    {
+      "id": "pos-terminal",
+      "path": "assets/lobby/furniture/pos-terminal.png",
+      "group": "furniture",
+      "description": "Cash-register base, keypad and cyan-gray screen",
+      "width": 76,
+      "height": 60,
+      "displayCssPx": [
+        38,
+        30
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        19,
+        26
+      ],
+      "collision": "Visual only; mount on counter",
+      "source": "sources/vector/pos-terminal.svg"
+    },
+    {
+      "id": "food-pickup-counter",
+      "path": "assets/lobby/furniture/food-pickup-counter.png",
+      "group": "furniture",
+      "description": "Burgundy pickup counter with recessed dark pass shelf",
+      "width": 176,
+      "height": 114,
+      "displayCssPx": [
+        88,
+        57
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        44,
+        53
+      ],
+      "collision": "Use existing map geometry",
+      "source": "sources/vector/food-pickup-counter.svg"
+    },
+    {
+      "id": "menu-display-frame",
+      "path": "assets/lobby/furniture/menu-display-frame.png",
+      "group": "furniture",
+      "description": "Text-free three-panel menu display frame",
+      "width": 176,
+      "height": 68,
+      "displayCssPx": [
+        88,
+        34
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        44,
+        32
+      ],
+      "collision": "Visual only; mount on wall",
+      "source": "sources/vector/menu-display-frame.svg"
+    },
+    {
+      "id": "restaurant-sign",
+      "path": "assets/lobby/decorations/restaurant-sign.png",
+      "group": "decorations",
+      "description": "Original chicken device and blank wordmark panel",
+      "width": 208,
+      "height": 108,
+      "displayCssPx": [
+        104,
+        54
+      ],
+      "suggestedTileFootprint": [
+        3,
+        1
+      ],
+      "visualAnchorCssPx": [
+        52,
+        50
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/restaurant-sign.svg"
+    },
+    {
+      "id": "order-here-sign",
+      "path": "assets/lobby/decorations/order-here-sign.png",
+      "group": "decorations",
+      "description": "Gold sign with downward arrow and blank label area",
+      "width": 132,
+      "height": 60,
+      "displayCssPx": [
+        66,
+        30
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        33,
+        26
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/order-here-sign.svg"
+    },
+    {
+      "id": "menu-board",
+      "path": "assets/lobby/decorations/menu-board.png",
+      "group": "decorations",
+      "description": "Three-panel menu board with decorative non-text rules",
+      "width": 176,
+      "height": 68,
+      "displayCssPx": [
+        88,
+        34
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        44,
+        32
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/menu-board.svg"
+    },
+    {
+      "id": "wall-clock",
+      "path": "assets/lobby/decorations/wall-clock.png",
+      "group": "decorations",
+      "description": "Cream-face wall clock in a burgundy frame",
+      "width": 60,
+      "height": 60,
+      "displayCssPx": [
+        30,
+        30
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        15,
+        28
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/wall-clock.svg"
+    },
+    {
+      "id": "trash-bin",
+      "path": "assets/lobby/decorations/trash-bin.png",
+      "group": "decorations",
+      "description": "Charcoal steel trash bin with gold badge",
+      "width": 56,
+      "height": 76,
+      "displayCssPx": [
+        28,
+        38
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        14,
+        35
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/trash-bin.svg"
+    },
+    {
+      "id": "potted-plant",
+      "path": "assets/lobby/decorations/potted-plant.png",
+      "group": "decorations",
+      "description": "Olive foliage in a small terra-cotta planter",
+      "width": 72,
+      "height": 92,
+      "displayCssPx": [
+        36,
+        46
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        18,
+        42
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/potted-plant.svg"
+    },
+    {
+      "id": "food-tray",
+      "path": "assets/lobby/decorations/food-tray.png",
+      "group": "decorations",
+      "description": "Red food tray with a stylized sandwich and cup",
+      "width": 76,
+      "height": 58,
+      "displayCssPx": [
+        38,
+        29
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        19,
+        25
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/food-tray.svg"
+    },
+    {
+      "id": "soda-dispenser",
+      "path": "assets/lobby/decorations/soda-dispenser.png",
+      "group": "decorations",
+      "description": "Three-tap red and charcoal drink dispenser",
+      "width": 80,
+      "height": 88,
+      "displayCssPx": [
+        40,
+        44
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        20,
+        40
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/soda-dispenser.svg"
+    },
+    {
+      "id": "condiment-station",
+      "path": "assets/lobby/decorations/condiment-station.png",
+      "group": "decorations",
+      "description": "Condiment caddy with three squeeze bottles",
+      "width": 80,
+      "height": 62,
+      "displayCssPx": [
+        40,
+        31
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        20,
+        28
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/condiment-station.svg"
+    },
+    {
+      "id": "kitchen-ventilation",
+      "path": "assets/lobby/decorations/kitchen-ventilation.png",
+      "group": "decorations",
+      "description": "Steel ventilation hood and intake slots",
+      "width": 128,
+      "height": 64,
+      "displayCssPx": [
+        64,
+        32
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        32,
+        28
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/kitchen-ventilation.svg"
+    },
+    {
+      "id": "wall-poster",
+      "path": "assets/lobby/decorations/wall-poster.png",
+      "group": "decorations",
+      "description": "Retro geometric wall poster without lettering",
+      "width": 60,
+      "height": 74,
+      "displayCssPx": [
+        30,
+        37
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        15,
+        34
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/wall-poster.svg"
+    },
+    {
+      "id": "industrial-light",
+      "path": "assets/lobby/decorations/industrial-light.png",
+      "group": "decorations",
+      "description": "Low-profile hanging fixture with warm amber bulb",
+      "width": 76,
+      "height": 52,
+      "displayCssPx": [
+        38,
+        26
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        19,
+        23
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/industrial-light.svg"
+    },
+    {
+      "id": "entrance-mat",
+      "path": "assets/lobby/decorations/entrance-mat.png",
+      "group": "decorations",
+      "description": "Low-profile burgundy ribbed entrance mat",
+      "width": 136,
+      "height": 72,
+      "displayCssPx": [
+        68,
+        36
+      ],
+      "suggestedTileFootprint": [
+        2,
+        1
+      ],
+      "visualAnchorCssPx": [
+        34,
+        33
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/entrance-mat.svg"
+    },
+    {
+      "id": "wall-grille",
+      "path": "assets/lobby/decorations/wall-grille.png",
+      "group": "decorations",
+      "description": "Compact steel service grille",
+      "width": 58,
+      "height": 50,
+      "displayCssPx": [
+        29,
+        25
+      ],
+      "suggestedTileFootprint": [
+        1,
+        1
+      ],
+      "visualAnchorCssPx": [
+        14.5,
+        21
+      ],
+      "collision": "Visual only; use the existing collision map",
+      "source": "sources/vector/wall-grille.svg"
+    },
+    {
+      "id": "body",
+      "path": "assets/lobby/rv/body.png",
+      "group": "rv",
+      "description": "Vehicle body with a dark recessed boarding opening",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/generated/rv-closed.png + sources/vector/rv-cabin-insert.svg"
+    },
+    {
+      "id": "door-closed",
+      "path": "assets/lobby/rv/door-closed.png",
+      "group": "rv",
+      "description": "Original closed leaf in the registered vehicle coordinate space",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/generated/rv-closed.png"
+    },
+    {
+      "id": "rv-closed",
+      "path": "assets/lobby/rv/rv-closed.png",
+      "group": "rv",
+      "description": "Single-image closed RV state",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/generated/rv-closed.png"
+    },
+    {
+      "id": "door-open",
+      "path": "assets/lobby/rv/door-open.png",
+      "group": "rv",
+      "description": "Hinged open leaf, composited over a clipped boarding actor",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/vector/door-open.svg"
+    },
+    {
+      "id": "foreground-occlusion",
+      "path": "assets/lobby/rv/foreground-occlusion.png",
+      "group": "rv",
+      "description": "Registered front step and right jamb; draw above the boarding actor",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/vector/foreground-occlusion.svg"
+    },
+    {
+      "id": "rv-open",
+      "path": "assets/lobby/rv/rv-open.png",
+      "group": "rv",
+      "description": "Single-image open RV state for static views",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/generated/rv-closed.png + sources/vector/rv-*.svg"
+    },
+    {
+      "id": "ground-shadow",
+      "path": "assets/lobby/rv/ground-shadow.png",
+      "group": "rv",
+      "description": "Soft contact shadow, separate from vehicle silhouette",
+      "width": 440,
+      "height": 212,
+      "displayCssPx": [
+        220,
+        106
+      ],
+      "suggestedTileFootprint": [
+        5,
+        2
+      ],
+      "visualAnchorCssPx": [
+        110,
+        103
+      ],
+      "collision": "Use existing RV collision and boarding cells",
+      "source": "sources/vector/ground-shadow.svg"
+    }
+  ],
+  "rv": {
+    "frameCssPx": [
+      220,
+      106
+    ],
+    "canvasPx": [
+      440,
+      212
+    ],
+    "suggestedTileFootprint": [
+      5,
+      2
+    ],
+    "facing": "screen-right",
+    "vehicleGroundAnchorCssPx": [
+      110,
+      103
+    ],
+    "doorThresholdCssPx": [
+      135.84,
+      89.83
+    ],
+    "cabinEndCssPx": [
+      135.84,
+      61.08
+    ],
+    "approachVisualCssPx": [
+      135.84,
+      104.46
+    ],
+    "portalClipCssPx": [
+      129.31,
+      42.35,
+      144.02,
+      89.32
+    ],
+    "stackBottomToTop": [
+      "ground-shadow",
+      "body",
+      "clipped boarding actor",
+      "door-open",
+      "foreground-occlusion"
+    ],
+    "closedStackBottomToTop": [
+      "ground-shadow",
+      "rv-closed"
+    ],
+    "anchorNote": "Coordinates are local to the 220 \u00d7 106 CSS px art frame. The server boarding route and hitboxes remain authoritative.",
+    "layerNote": "Use the separately registered door-closed leaf over body for a swapping-layer implementation. The single-image closed state matches the body and closed-leaf composite pixel for pixel."
+  }
+}
