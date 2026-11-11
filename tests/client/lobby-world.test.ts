@@ -11,10 +11,10 @@ test("all 96 tiles have explicit footprints; walls, tables, seating, counter, pl
     assert.equal(isLobbySolid(object.x, object.y), true, object.id);
   }
   for (const [point, direction, boundary] of [
-    [{ x: 1.5, y: 5.5 }, "left", 1.35], // west wall
-    [{ x: 2.5, y: 2.5 }, "down", 2.65], // table
-    [{ x: 3.5, y: 2.5 }, "up", 2.35], // counter
-    [{ x: 9.5, y: 4.5 }, "up", 4.35], // vehicle
+    [{ x: 1.5, y: 5.5 }, "left", 1.25], // west wall
+    [{ x: 2.5, y: 2.5 }, "down", 2.75], // table
+    [{ x: 3.5, y: 2.5 }, "up", 2.25], // counter
+    [{ x: 9.5, y: 4.5 }, "up", 4.25], // vehicle
   ] as const) {
     const result = movePlayer({ movement: { ...point, bombExitCells: [] }, direction, speed: 50, elapsedMs: 1000,
       collision: { isSolid: isLobbySolid, hasBomb: () => false } });

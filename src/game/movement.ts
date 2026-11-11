@@ -22,7 +22,7 @@ export type Point = { x: number; y: number };
 
 /**
  * Proposed movement state of one player.
- * - `x`, `y`: centre of the 0.7-tile body, in tile units.
+ * - `x`, `y`: centre of the movement body, in tile units.
  * - `bombExitCells`: cells holding a bomb that this player may still walk out
  *   of. An entry exists only while the body overlaps that cell; it is dropped
  *   once the body fully clears it and cannot be re-entered.
@@ -31,6 +31,10 @@ export type MovementState = {
   x: number;
   y: number;
   bombExitCells: readonly Cell[];
+  /** Last direction that advanced the player; used only for an early perpendicular turn. */
+  lastTravelDirection?: Direction;
+  lastRequestedDirection?: Direction;
+  turnBufferMs?: number;
 };
 
 /**
@@ -66,10 +70,20 @@ export type MovePlayerResult = {
   path: PathSegment[];
 };
 
-export const BODY_SIZE = 0.7;
+// Both boxes share the logical player centre. Art, shadows and head overhang
+// never enlarge the movement footprint.
+export const BODY_SIZE = 0.5;
 export const BODY_HALF_SIZE = BODY_SIZE / 2;
+export const HURTBOX_SIZE = 0.7;
+export const HURTBOX_HALF_SIZE = HURTBOX_SIZE / 2;
 export const BASE_SPEED_TILES_PER_SECOND = 3;
+// Maximum sideways distance actually travelled to clear a corridor entrance.
 export const CORNER_ASSIST_MAX_OFFSET = 0.2;
+export const SOFT_ALIGN_MAX_OFFSET = 0.16;
+export const SOFT_ALIGN_BUDGET_FRACTION = 0.2;
+export const EARLY_TURN_BUFFER_MS = 140;
+export const EARLY_TURN_MAX_APPROACH = 0.42;
+export const EARLY_TURN_LOOKAHEAD = 0.75;
 
 /** Absorbs floating-point noise when deciding which cells the body overlaps. */
 const EPSILON = 1e-9;
@@ -96,19 +110,35 @@ export function movePlayer(input: MovePlayerInput): MovePlayerResult {
 
   let pos: Point = { x: movement.x, y: movement.y };
   let exits = overlappingCells(pos, movement.bombExitCells);
+  let lastTravelDirection = movement.lastTravelDirection ?? "none";
+  let turnBufferMs = movement.turnBufferMs ?? 0;
+  if (direction === "none") { turnBufferMs = 0; lastTravelDirection = "none"; }
+  else if (movement.lastRequestedDirection !== undefined && movement.lastRequestedDirection !== "none" &&
+    direction !== movement.lastRequestedDirection) {
+    const previous = MOVES[lastTravelDirection as Exclude<Direction, "none">];
+    const requested = MOVES[direction];
+    turnBufferMs = previous && previous.axis !== requested.axis ? EARLY_TURN_BUFFER_MS : 0;
+  }
+  const finish = (): MovePlayerResult => ({
+    movement: {
+      x: pos.x, y: pos.y, bombExitCells: exits,
+      ...(movement.lastRequestedDirection !== undefined || movement.lastTravelDirection !== undefined
+        ? { lastRequestedDirection: direction, lastTravelDirection, turnBufferMs } : {}),
+    },
+    path,
+  });
+  const path: PathSegment[] = [];
 
   const budget = (speed * elapsedMs) / 1000;
   if (direction === "none" || budget <= 0) {
-    return { movement: { x: pos.x, y: pos.y, bombExitCells: exits }, path: [] };
+    return finish();
   }
 
   const blocksCell = (cellX: number, cellY: number): boolean =>
     collision.isSolid(cellX, cellY) ||
     (collision.hasBomb(cellX, cellY) && !exits.some((c) => c.x === cellX && c.y === cellY));
 
-  const path: PathSegment[] = [];
-  // `landOn` replaces the computed end value when the body is meant to finish
-  // exactly on a corridor centreline; it is only honoured if the slide was free.
+  // `landOn` finishes exactly at a safe corridor edge after a free sweep.
   const travel = (axis: Axis, sign: Sign, distance: number, landOn?: number): Slide => {
     const result = slide(axis, sign, distance, pos, blocksCell);
     const value = landOn !== undefined && !result.blocked ? landOn : result.value;
@@ -122,8 +152,37 @@ export function movePlayer(input: MovePlayerInput): MovePlayerResult {
   const { axis, sign } = MOVES[direction];
   const across: Axis = axis === "x" ? "y" : "x";
 
-  const first = travel(axis, sign, budget);
-  let remaining = Math.max(0, budget - Math.abs(first.value - startOf(movement, axis)));
+  // In a constrained lane, spend a small part of the same distance budget on
+  // recentering. No correction is made in open space or beyond the near-center band.
+  const center = Math.floor(pos[across]) + 0.5;
+  const centerOffset = center - pos[across];
+  let alignSpent = 0;
+  if (Math.abs(centerOffset) > EPSILON && Math.abs(centerOffset) <= SOFT_ALIGN_MAX_OFFSET &&
+    (cellBlocked(axis, Math.floor(pos[axis]), Math.floor(pos[across]) - 1, blocksCell) &&
+      cellBlocked(axis, Math.floor(pos[axis]), Math.floor(pos[across]) + 1, blocksCell))) {
+    const amount = Math.min(Math.abs(centerOffset), budget * SOFT_ALIGN_BUDGET_FRACTION);
+    const aligned = travel(across, centerOffset > 0 ? 1 : -1, amount);
+    alignSpent = Math.abs(aligned.value - startOf(movement, across));
+  }
+
+  const preview = slide(axis, sign, budget - alignSpent, pos, blocksCell);
+  const turnLookahead = turnBufferMs > 0
+    ? slide(axis, sign, Math.max(budget - alignSpent, EARLY_TURN_LOOKAHEAD), pos, blocksCell) : preview;
+  const previewLanes = laneRange(pos[across]);
+  const cornerTarget = turnLookahead.blocked && cellBlocked(axis, turnLookahead.enterIndex, previewLanes.lo, blocksCell)
+    ? previewLanes.hi + BODY_HALF_SIZE : previewLanes.lo + 1 - BODY_HALF_SIZE;
+  const clearableCorner = turnLookahead.blocked && previewLanes.hi - previewLanes.lo === 1 &&
+    cellBlocked(axis, turnLookahead.enterIndex, previewLanes.lo, blocksCell) !==
+      cellBlocked(axis, turnLookahead.enterIndex, previewLanes.hi, blocksCell) &&
+    Math.abs(pos[across] - cornerTarget) <= CORNER_ASSIST_MAX_OFFSET + EPSILON;
+  const priorMove = lastTravelDirection !== "none" ? MOVES[lastTravelDirection] : undefined;
+  const approachFirst = turnLookahead.blocked && turnBufferMs > 0 &&
+    (!clearableCorner || (priorMove?.sign ?? 0) * (cornerTarget - pos[across]) > 0) &&
+    lastTravelDirection !== "none" && MOVES[lastTravelDirection].axis !== axis &&
+    Math.abs(turnLookahead.value - pos[axis]) <= EARLY_TURN_LOOKAHEAD + EPSILON;
+  const first = approachFirst ? { ...turnLookahead, value: pos[axis] } : travel(axis, sign, budget - alignSpent);
+  let requestedPassageOpen = !first.blocked;
+  let remaining = Math.max(0, budget - alignSpent - Math.abs(first.value - startOf(movement, axis)));
 
   if (first.blocked && remaining > EPSILON) {
     const lanes = laneRange(pos[across]);
@@ -132,23 +191,59 @@ export function movePlayer(input: MovePlayerInput): MovePlayerResult {
       const hiBlocked = cellBlocked(axis, first.enterIndex, lanes.hi, blocksCell);
       // Assistance needs exactly one clear lane at the blocked entrance.
       if (loBlocked !== hiBlocked) {
-        const center = (loBlocked ? lanes.hi : lanes.lo) + 0.5;
-        const offset = Math.abs(pos[across] - center);
+        // Move only far enough for the movement body to clear the blocked
+        // neighbour. Full recentering adds sideways travel and feels sticky.
+        const target = loBlocked ? lanes.hi + BODY_HALF_SIZE : lanes.lo + 1 - BODY_HALF_SIZE;
+        const offset = Math.abs(pos[across] - target);
         if (offset <= CORNER_ASSIST_MAX_OFFSET + EPSILON) {
           const alignDistance = Math.min(offset, remaining);
-          const alignSign: Sign = center > pos[across] ? 1 : -1;
+          const alignSign: Sign = target > pos[across] ? 1 : -1;
           const fullyAligned = alignDistance >= offset;
-          const aligned = travel(across, alignSign, alignDistance, fullyAligned ? center : undefined);
-          remaining -= alignDistance;
+          const aligned = travel(across, alignSign, alignDistance, fullyAligned ? target : undefined);
+          remaining -= Math.abs(aligned.value - (axis === "x" ? movement.y : movement.x)) - alignSpent;
           if (!aligned.blocked && fullyAligned && remaining > EPSILON) {
+            const before = pos[axis];
             travel(axis, sign, remaining);
+            if (Math.abs(pos[axis] - before) > EPSILON) requestedPassageOpen = true;
           }
         }
       }
     }
   }
 
-  return { movement: { x: pos.x, y: pos.y, bombExitCells: exits }, path };
+  // An early perpendicular press remains the requested direction. While its
+  // entrance is closed, continue the previous heading for a short, bounded
+  // distance, probing the requested passage after each collision-safe sweep.
+  if (!requestedPassageOpen &&
+    turnBufferMs > 0 && lastTravelDirection !== "none" &&
+    MOVES[lastTravelDirection].axis !== axis && remaining > EPSILON) {
+    const prior = MOVES[lastTravelDirection];
+    const approachBudget = Math.min(remaining, speed * Math.min(turnBufferMs, elapsedMs) / 1000, EARLY_TURN_MAX_APPROACH);
+    let approached = 0;
+    while (approached + EPSILON < approachBudget) {
+      const step = Math.min(0.01, approachBudget - approached);
+      const before = pos[prior.axis];
+      travel(prior.axis, prior.sign, step);
+      const actual = Math.abs(pos[prior.axis] - before);
+      approached += actual;
+      if (actual + EPSILON < step) break;
+      const probe = slide(axis, sign, EARLY_TURN_LOOKAHEAD, pos, blocksCell);
+      if (!probe.blocked) {
+        const beforeTurn = pos[axis];
+        travel(axis, sign, remaining - approached);
+        if (Math.abs(pos[axis] - beforeTurn) > EPSILON) requestedPassageOpen = true;
+        break;
+      }
+    }
+  }
+  if (requestedPassageOpen && Math.abs(pos[axis] - startOf(movement, axis)) > EPSILON) {
+    lastTravelDirection = direction;
+    turnBufferMs = 0;
+  } else if (Math.abs(pos[across] - startOf(movement, across)) > EPSILON && turnBufferMs === 0) {
+    lastTravelDirection = direction;
+  }
+  turnBufferMs = Math.max(0, turnBufferMs - elapsedMs);
+  return finish();
 }
 
 /** Whether the body centred on `point` overlaps `cell` with positive area. */
@@ -159,6 +254,27 @@ export function bodyOverlapsCell(point: Point, cell: Cell): boolean {
     point.y + BODY_HALF_SIZE > cell.y + EPSILON &&
     point.y - BODY_HALF_SIZE < cell.y + 1 - EPSILON
   );
+}
+
+/** The preserved 0.7-tile damage footprint, independent of movement clearance. */
+export function hurtboxOverlapsCell(point: Point, cell: Cell): boolean {
+  return point.x + HURTBOX_HALF_SIZE > cell.x + EPSILON &&
+    point.x - HURTBOX_HALF_SIZE < cell.x + 1 - EPSILON &&
+    point.y + HURTBOX_HALF_SIZE > cell.y + EPSILON &&
+    point.y - HURTBOX_HALF_SIZE < cell.y + 1 - EPSILON;
+}
+
+/** Swept hurtbox contact along the server's axis-aligned movement path. */
+export function hurtboxPathTouchesCell(path: readonly Point[], cell: Cell): boolean {
+  for (let i = 0; i < path.length; i++) {
+    const from = path[i]!;
+    const to = path[i + 1] ?? from;
+    if (Math.max(from.x, to.x) + HURTBOX_HALF_SIZE > cell.x + EPSILON &&
+      Math.min(from.x, to.x) - HURTBOX_HALF_SIZE < cell.x + 1 - EPSILON &&
+      Math.max(from.y, to.y) + HURTBOX_HALF_SIZE > cell.y + EPSILON &&
+      Math.min(from.y, to.y) - HURTBOX_HALF_SIZE < cell.y + 1 - EPSILON) return true;
+  }
+  return false;
 }
 
 /**
@@ -174,8 +290,8 @@ export function grantBombExit(movement: MovementState, cell: Cell): MovementStat
 }
 
 /**
- * Cells the body overlapped (positive area) along `path`, sorted by row then
- * column. A later damage check can intersect this with active flame cells.
+ * Cells the movement body overlapped (positive area) along `path`, sorted by
+ * row then column. Damage checks use the independent swept hurtbox instead.
  */
 export function getPathCells(path: readonly PathSegment[]): Cell[] {
   const seen = new Map<string, Cell>();

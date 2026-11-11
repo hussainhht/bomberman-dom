@@ -66,7 +66,8 @@ test("four real clients share combat and reproduce the final world offline", { t
   const mover = players[3]!;
   clients[3]!.send(JSON.stringify({ protocolVersion: 1, type: "player:move", matchId: start.matchId,
     payload: { direction: "up", inputSeq: 1 } }));
-  const moved = await until(3, frame => frame.type === "game:update" && frame.payload.state.players[mover]?.y <= 9.2);
+  const moverStartY = start.payload.state.players[mover].y;
+  const moved = await until(3, frame => frame.type === "game:update" && frame.payload.state.players[mover]?.y <= moverStartY - 0.3);
   assert.equal(moved.payload.state.players[mover].x, 1.5);
   // Use real 20 Hz server publications, including their paths, as the observing
   // client's renderer does. A last-tick-only path jumps over two thirds of each

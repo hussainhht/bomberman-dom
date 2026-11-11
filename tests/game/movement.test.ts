@@ -6,6 +6,11 @@ import {
   bodyOverlapsCell,
   getPathCells,
   grantBombExit,
+  hurtboxOverlapsCell,
+  HURTBOX_SIZE,
+  BODY_SIZE,
+  EARLY_TURN_BUFFER_MS,
+  SOFT_ALIGN_MAX_OFFSET,
   movePlayer,
   type Direction,
   type MovementCollision,
@@ -56,6 +61,7 @@ const ROOM = ["#########", "#.......#", "#.......#", "#.......#", "#########"];
 const PILLARS = ["#######", "#.....#", "#.#.#.#", "#.....#", "#######"];
 const PILLARS_WITH_BLOCK = ["#######", "#.....#", "#.#.#.#", "#.#x#.#", "#.....#", "#######"];
 const PILLARS_BLOCKED_LANE = ["#######", "#.....#", "#.#x#.#", "#.....#", "#######"];
+const TURN_LANE = ["#######", "#.....#", "###.###", "#.....#", "#######"];
 
 test("clear route: 100 ms covers 0.3 tile and 1000 ms covers exactly 3 tiles", () => {
   const collision = gridCollision(ROOM);
@@ -146,17 +152,17 @@ test("walls stop the body flush against the cell edge in every direction", () =>
   const run = (direction: Exclude<Direction, "none">) =>
     movePlayer({ movement: at(4.5, 2.5), direction, speed: 3, elapsedMs: 10_000, collision }).movement;
 
-  near(run("right").x, 8 - 0.35, "right wall");
-  near(run("left").x, 1 + 0.35, "left wall");
-  near(run("up").y, 1 + 0.35, "top wall");
-  near(run("down").y, 4 - 0.35, "bottom wall");
+  near(run("right").x, 8 - 0.25, "right wall");
+  near(run("left").x, 1 + 0.25, "left wall");
+  near(run("up").y, 1 + 0.25, "top wall");
+  near(run("down").y, 4 - 0.25, "bottom wall");
   near(run("right").y, 2.5, "perpendicular position untouched");
 });
 
 test("an intact block stops the body flush against its edge", () => {
   const collision = gridCollision(["#######", "#..x..#", "#######"]);
   const result = movePlayer({ movement: at(1.5, 1.5), direction: "right", speed: 3, elapsedMs: 5000, collision });
-  near(result.movement.x, 3 - 0.35);
+  near(result.movement.x, 3 - 0.25);
   assert.deepEqual(getPathCells(result.path), [
     { x: 1, y: 1 },
     { x: 2, y: 1 },
@@ -166,15 +172,15 @@ test("an intact block stops the body flush against its edge", () => {
 test("the map bounds stop the body when the lookup treats outside cells as solid", () => {
   const collision = gridCollision(["...", "...", "..."]);
   const start = at(1.5, 1.5);
-  near(movePlayer({ movement: start, direction: "right", speed: 3, elapsedMs: 5000, collision }).movement.x, 3 - 0.35);
-  near(movePlayer({ movement: start, direction: "left", speed: 3, elapsedMs: 5000, collision }).movement.x, 0.35);
-  near(movePlayer({ movement: start, direction: "up", speed: 3, elapsedMs: 5000, collision }).movement.y, 0.35);
-  near(movePlayer({ movement: start, direction: "down", speed: 3, elapsedMs: 5000, collision }).movement.y, 3 - 0.35);
+  near(movePlayer({ movement: start, direction: "right", speed: 3, elapsedMs: 5000, collision }).movement.x, 3 - 0.25);
+  near(movePlayer({ movement: start, direction: "left", speed: 3, elapsedMs: 5000, collision }).movement.x, 0.25);
+  near(movePlayer({ movement: start, direction: "up", speed: 3, elapsedMs: 5000, collision }).movement.y, 0.25);
+  near(movePlayer({ movement: start, direction: "down", speed: 3, elapsedMs: 5000, collision }).movement.y, 3 - 0.25);
 });
 
 test("no tunnelling at high speed or with a very long elapsed time", () => {
   const collision = gridCollision(["#########", "#...#...#", "#########"]);
-  const wallFace = 4 - 0.35;
+  const wallFace = 4 - 0.25;
 
   for (const { speed, elapsedMs } of [
     { speed: 1000, elapsedMs: 1000 },
@@ -197,10 +203,10 @@ test("no tunnelling at high speed or with a very long elapsed time", () => {
 test("a single high-speed step cannot skip a one-tile block either", () => {
   const collision = gridCollision(["######", "#.x..#", "######"]);
   const result = movePlayer({ movement: at(4.5, 1.5), direction: "left", speed: 500, elapsedMs: STEP_MS, collision });
-  near(result.movement.x, 3 + 0.35);
+  near(result.movement.x, 3 + 0.25);
 });
 
-test("a one-tile corridor is passable with the 0.7 body", () => {
+test("a one-tile corridor is passable with the 0.5 movement body", () => {
   const vertical = gridCollision(["###", "#.#", "#.#", "#.#", "#.#", "###"]);
   const down = movePlayer({ movement: at(1.5, 1.5), direction: "down", speed: 3, elapsedMs: 1000, collision: vertical });
   assert.equal(down.movement.x, 1.5);
@@ -211,23 +217,22 @@ test("a one-tile corridor is passable with the 0.7 body", () => {
   assert.equal(right.movement.x, 4.5);
 });
 
-test("corner assistance: aligns toward a clear corridor within 0.2 tile, spending alignment before travel", () => {
+test("corner assistance clears a near corner within the normal travel budget", () => {
   const collision = gridCollision(PILLARS);
 
-  // Pillar (2,2) clips the left of the body; corridor column 3 is 0.2 to the right.
-  const result = movePlayer({ movement: at(3.3, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision });
+  // The 0.5 body overlaps pillar (2,2) until its centre reaches x=3.25.
+  const result = movePlayer({ movement: at(3.1, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision });
 
-  // Budget 0.6 = 0.15 to reach the pillar face + 0.2 aligning + 0.25 travelling.
-  assert.equal(result.movement.x, 3.5);
-  near(result.movement.y, 1.9);
+  // Budget 0.6 = 0.25 to reach the face + 0.15 aligning + 0.2 forward.
+  assert.equal(result.movement.x, 3.25);
+  near(result.movement.y, 1.95);
   assert.equal(result.path.length, 3);
-  near(result.path[0]!.to.y, 1.65);
-  assert.equal(result.path[0]!.to.x, 3.3);
-  assert.deepEqual(result.path[1]!.from.x, 3.3);
-  assert.equal(result.path[1]!.to.x, 3.5);
-  near(result.path[1]!.to.y, 1.65, "alignment keeps y");
-  assert.equal(result.path[2]!.from.x, 3.5);
-  near(result.path[2]!.to.y, 1.9);
+  near(result.path[0]!.to.y, 1.75);
+  assert.equal(result.path[0]!.to.x, 3.1);
+  assert.equal(result.path[1]!.to.x, 3.25);
+  near(result.path[1]!.to.y, 1.75, "alignment keeps y");
+  assert.equal(result.path[2]!.from.x, 3.25);
+  near(result.path[2]!.to.y, 1.95);
 
   const total = result.path.reduce(
     (sum, seg) => sum + Math.abs(seg.to.x - seg.from.x) + Math.abs(seg.to.y - seg.from.y),
@@ -239,69 +244,70 @@ test("corner assistance: aligns toward a clear corridor within 0.2 tile, spendin
 test("corner assistance also works horizontally and toward the other side", () => {
   const collision = gridCollision(PILLARS);
 
-  const horizontal = movePlayer({ movement: at(1.5, 1.7), direction: "right", speed: 3, elapsedMs: 200, collision });
-  assert.equal(horizontal.movement.y, 1.5);
-  near(horizontal.movement.x, 1.9);
+  const horizontal = movePlayer({ movement: at(1.5, 1.9), direction: "right", speed: 3, elapsedMs: 200, collision });
+  assert.equal(horizontal.movement.y, 1.75);
+  near(horizontal.movement.x, 1.95);
 
-  const mirrored = movePlayer({ movement: at(3.7, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision });
-  assert.equal(mirrored.movement.x, 3.5);
-  near(mirrored.movement.y, 1.9);
+  const mirrored = movePlayer({ movement: at(3.9, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision });
+  assert.equal(mirrored.movement.x, 3.75);
+  near(mirrored.movement.y, 1.95);
 });
 
-test("corner assistance: an offset beyond 0.2 stays blocked", () => {
+test("corner assistance clears a body-width catch without increasing travel", () => {
   const collision = gridCollision(PILLARS);
-  const result = movePlayer({ movement: at(3.21, 1.5), direction: "down", speed: 3, elapsedMs: 1000, collision });
-
-  assert.equal(result.movement.x, 3.21);
-  near(result.movement.y, 1.65);
+  const result = movePlayer({ movement: at(3.21, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision });
+  near(result.movement.x, 3.25);
+  near(result.movement.y, 1.5 + 0.6 - (3.25 - 3.21));
+  const distance = result.path.reduce((sum, segment) => sum + Math.abs(segment.to.x - segment.from.x) + Math.abs(segment.to.y - segment.from.y), 0);
+  near(distance, 0.6);
 });
 
 test("corner assistance never crosses an obstacle", () => {
   // Corridor lane 3 is clear at row 2 but a block waits at (3,3).
   const result = movePlayer({
-    movement: at(3.3, 1.5),
+    movement: at(3.1, 1.5),
     direction: "down",
     speed: 3,
     elapsedMs: 1000,
     collision: gridCollision(PILLARS_WITH_BLOCK),
   });
-  assert.equal(result.movement.x, 3.5);
-  near(result.movement.y, 3 - 0.35);
+  assert.equal(result.movement.x, 3.25);
+  near(result.movement.y, 3 - 0.25);
 
   // Both lanes blocked: nothing to align toward.
   const blocked = movePlayer({
-    movement: at(3.3, 1.5),
+    movement: at(3.1, 1.5),
     direction: "down",
     speed: 3,
     elapsedMs: 1000,
     collision: gridCollision(PILLARS_BLOCKED_LANE),
   });
-  assert.equal(blocked.movement.x, 3.3);
-  near(blocked.movement.y, 1.65);
+  assert.equal(blocked.movement.x, 3.1);
+  near(blocked.movement.y, 1.75);
 
   // A bomb in the destination lane blocks assistance like any obstacle.
   const bomb = movePlayer({
-    movement: at(3.3, 1.5),
+    movement: at(3.1, 1.5),
     direction: "down",
     speed: 3,
     elapsedMs: 1000,
     collision: gridCollision(["#######", "#.....#", "#.#B#.#", "#.....#", "#######"]),
   });
-  assert.equal(bomb.movement.x, 3.3);
+  assert.equal(bomb.movement.x, 3.1);
 });
 
 test("corner assistance does not add speed: a short budget only partly aligns", () => {
   const collision = gridCollision(PILLARS);
-  const result = movePlayer({ movement: at(3.3, 1.65), direction: "down", speed: 3, elapsedMs: 50, collision });
+  const result = movePlayer({ movement: at(3.05, 1.75), direction: "down", speed: 3, elapsedMs: 50, collision });
 
-  near(result.movement.x, 3.45);
-  near(result.movement.y, 1.65);
+  near(result.movement.x, 3.2);
+  near(result.movement.y, 1.75);
 });
 
 test("corner assistance stops when input stops and never applies to unobstructed travel", () => {
   const collision = gridCollision(PILLARS);
 
-  const partial = movePlayer({ movement: at(3.3, 1.65), direction: "down", speed: 3, elapsedMs: 50, collision });
+  const partial = movePlayer({ movement: at(3.05, 1.75), direction: "down", speed: 3, elapsedMs: 50, collision });
   const stopped = movePlayer({ movement: partial.movement, direction: "none", speed: 3, elapsedMs: 500, collision });
   assert.deepEqual(stopped.movement, partial.movement);
   assert.deepEqual(stopped.path, []);
@@ -309,6 +315,83 @@ test("corner assistance stops when input stops and never applies to unobstructed
   const free = movePlayer({ movement: at(1.5, 1.6), direction: "right", speed: 3, elapsedMs: 100, collision: gridCollision(ROOM) });
   assert.equal(free.movement.y, 1.6);
   assert.equal(free.movement.x, 1.8);
+});
+
+test("early perpendicular turn follows the previous heading and enters the opening", () => {
+  const collision = gridCollision(TURN_LANE);
+  let movement: MovementState = { ...at(2.95, 1.5), lastTravelDirection: "right",
+    lastRequestedDirection: "right", turnBufferMs: 0 };
+  let total = 0;
+  for (let i = 0; i < 8; i++) {
+    const result = movePlayer({ movement, direction: "down", speed: 3, elapsedMs: 25, collision });
+    total += result.path.reduce((sum, segment) => sum + Math.abs(segment.to.x - segment.from.x) + Math.abs(segment.to.y - segment.from.y), 0);
+    movement = result.movement;
+  }
+  assert.ok(movement.x >= 3.25 && movement.y > 1.5, JSON.stringify(movement));
+  assert.ok(total <= 3 * 0.2 + NEAR, "turn and approach share the distance budget");
+  assert.equal(movement.turnBufferMs, 0);
+  assert.equal(EARLY_TURN_BUFFER_MS, 140);
+});
+
+test("buffered turn is stable across different logical step sizes", () => {
+  const collision = gridCollision(TURN_LANE);
+  const initial: MovementState = { ...at(2.95, 1.5), lastTravelDirection: "right",
+    lastRequestedDirection: "right", turnBufferMs: 0 };
+  const simulate = (stepMs: number) => {
+    let movement = initial;
+    for (let elapsed = 0; elapsed < 100; elapsed += stepMs) movement = movePlayer({ movement,
+      direction: "down", speed: 3, elapsedMs: stepMs, collision }).movement;
+    return movement;
+  };
+  const fine = simulate(10);
+  const coarse = simulate(25);
+  assert.ok(Math.abs(fine.x - coarse.x) <= 0.01 + NEAR, JSON.stringify({ fine, coarse }));
+  assert.ok(Math.abs(fine.y - coarse.y) <= 0.01 + NEAR, JSON.stringify({ fine, coarse }));
+});
+
+test("an expired turn buffer stops at a closed passage; bombs do not create an opening", () => {
+  for (const rows of [TURN_LANE.map(row => row.replace("###.###", "#######")),
+    ["#######", "#.....#", "###B###", "#.....#", "#######"]]) {
+    const collision = gridCollision(rows);
+    let movement: MovementState = { ...at(2.95, 1.5), lastTravelDirection: "right",
+      lastRequestedDirection: "right", turnBufferMs: 0 };
+    for (let i = 0; i < 20; i++) movement = movePlayer({ movement, direction: "down", speed: 3,
+      elapsedMs: 25, collision }).movement;
+    assert.ok(movement.y <= 1.75 + NEAR);
+    assert.equal(movement.turnBufferMs, 0);
+    assert.ok(movement.x <= 2.95 + 3 * EARLY_TURN_BUFFER_MS / 1000 + NEAR);
+  }
+});
+
+test("releasing input discards the buffered turn and previous travel heading", () => {
+  const collision = gridCollision(TURN_LANE);
+  const initial: MovementState = { ...at(2.95, 1.5), lastTravelDirection: "right",
+    lastRequestedDirection: "right", turnBufferMs: 0 };
+  const stopped = movePlayer({ movement: initial, direction: "none", speed: 3,
+    elapsedMs: 25, collision }).movement;
+  assert.equal(stopped.lastTravelDirection, "none");
+  const next = movePlayer({ movement: stopped, direction: "down", speed: 3,
+    elapsedMs: 100, collision }).movement;
+  assert.equal(next.x, initial.x);
+  assert.equal(next.turnBufferMs, 0);
+});
+
+test("soft alignment recenters a narrow corridor smoothly at base and upgraded speed", () => {
+  const collision = gridCollision(["#######", "##.####", "##.####", "##.####", "##.####", "#######"]);
+  assert.equal(SOFT_ALIGN_MAX_OFFSET, 0.16);
+  for (const speed of [3, 3.45, 3.9, 4.8]) {
+    let movement = at(2.62, 1.5);
+    let previousX = movement.x;
+    for (let i = 0; i < 24; i++) {
+      const result = movePlayer({ movement, direction: "down", speed, elapsedMs: STEP_MS, collision });
+      movement = result.movement;
+      assert.ok(movement.x <= previousX + NEAR && movement.x >= 2.5 - NEAR);
+      assert.ok(previousX - movement.x <= speed * STEP_MS / 1000 * 0.2 + NEAR);
+      previousX = movement.x;
+    }
+    near(movement.x, 2.5);
+    assert.ok(movement.y > 1.5);
+  }
 });
 
 test("players do not block each other: bodies pass through the same space", () => {
@@ -338,14 +421,14 @@ test("bomb rule: the placer may walk out of a fresh bomb, then it blocks them", 
   assert.equal(stepped.movement.x, 1.8);
   assert.deepEqual(stepped.movement.bombExitCells, [{ x: 1, y: 1 }]);
 
-  // Body exactly touching the cell edge (x = 2.35) counts as fully clear.
-  const cleared = movePlayer({ movement: stepped.movement, direction: "right", speed: 1, elapsedMs: 550, collision });
-  near(cleared.movement.x, 2.35);
+  // Body exactly touching the cell edge (x = 2.25) counts as fully clear.
+  const cleared = movePlayer({ movement: stepped.movement, direction: "right", speed: 1, elapsedMs: 450, collision });
+  near(cleared.movement.x, 2.25);
   assert.deepEqual(cleared.movement.bombExitCells, []);
 
   // A cleared player cannot re-enter.
   const back = movePlayer({ movement: cleared.movement, direction: "left", speed: 3, elapsedMs: 5000, collision });
-  near(back.movement.x, 2.35);
+  near(back.movement.x, 2.25);
 });
 
 test("bomb rule: a player still partly inside may step back until fully clear", () => {
@@ -365,17 +448,17 @@ test("bomb rule: other players cannot enter a bomb cell and bombs ahead block", 
   const collision = gridCollision(["#########", "#B......#", "#.......#", "#########"]);
 
   const other = movePlayer({ movement: at(4.5, 1.5), direction: "left", speed: 3, elapsedMs: 5000, collision });
-  near(other.movement.x, 2.35);
+  near(other.movement.x, 2.25);
 
   // An allowance covers only its own cell, not a neighbouring bomb.
   const twoBombs = gridCollision(["#########", "#BB.....#", "#.......#", "#########"]);
   const placer = grantBombExit(at(1.5, 1.5), { x: 1, y: 1 });
   const blocked = movePlayer({ movement: placer, direction: "right", speed: 3, elapsedMs: 5000, collision: twoBombs });
-  near(blocked.movement.x, 2 - 0.35);
+  near(blocked.movement.x, 2 - 0.25);
 
   // Vertical exit: the allowance works on either axis.
   const down = movePlayer({ movement: placer, direction: "down", speed: 3, elapsedMs: 5000, collision });
-  near(down.movement.y, 3 - 0.35);
+  near(down.movement.y, 3 - 0.25);
   assert.deepEqual(down.movement.bombExitCells, []);
 });
 
@@ -383,13 +466,23 @@ test("bomb rule: only a body that overlaps the placement cell gets an allowance"
   const apart = grantBombExit(at(3.5, 1.5), { x: 1, y: 1 });
   assert.deepEqual(apart.bombExitCells, []);
 
-  // Body 1.15..1.85 touches column 2 only when x > 1.65.
+  // Body 1.25..1.75 touches column 2 only when x > 1.75.
   assert.equal(bodyOverlapsCell({ x: 1.5, y: 1.5 }, { x: 2, y: 1 }), false);
-  assert.equal(bodyOverlapsCell({ x: 1.7, y: 1.5 }, { x: 2, y: 1 }), true);
-  assert.equal(bodyOverlapsCell({ x: 1.65, y: 1.5 }, { x: 2, y: 1 }), false);
+  assert.equal(bodyOverlapsCell({ x: 1.8, y: 1.5 }, { x: 2, y: 1 }), true);
+  assert.equal(bodyOverlapsCell({ x: 1.75, y: 1.5 }, { x: 2, y: 1 }), false);
 
   const once = grantBombExit(at(1.5, 1.5), { x: 1, y: 1 });
   assert.deepEqual(grantBombExit(once, { x: 1, y: 1 }).bombExitCells, [{ x: 1, y: 1 }]);
+});
+
+test("movement and damage boxes stay centered and independent", () => {
+  assert.equal(BODY_SIZE, 0.5);
+  assert.equal(HURTBOX_SIZE, 0.7);
+  const point = { x: 2.3, y: 1.5 };
+  const cell = { x: 1, y: 1 };
+  assert.equal(bodyOverlapsCell(point, cell), false);
+  assert.equal(hurtboxOverlapsCell(point, cell), true);
+  assert.deepEqual(grantBombExit(at(point.x, point.y), cell).bombExitCells, []);
 });
 
 test("path lists exactly the traversed cells, including a blocked stop", () => {
@@ -414,7 +507,7 @@ test("path lists exactly the traversed cells, including a blocked stop", () => {
   assert.deepEqual(getPathCells(movePlayer({ movement: at(1.5, 1.5), direction: "none", speed: 3, elapsedMs: 100, collision }).path), []);
 
   // Corner assistance traces its alignment cells too.
-  const assisted = movePlayer({ movement: at(3.3, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision: gridCollision(PILLARS) });
+  const assisted = movePlayer({ movement: at(3.1, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision: gridCollision(PILLARS) });
   assert.deepEqual(getPathCells(assisted.path), [
     { x: 2, y: 1 },
     { x: 3, y: 1 },

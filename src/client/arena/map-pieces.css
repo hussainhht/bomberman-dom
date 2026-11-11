@@ -24,12 +24,13 @@
 .map-pieces .block .obstacle-shape::before, .map-pieces .block .obstacle-shape::after { display:none; }
 /* Optional baked frame over the ring: a map with one replaces the flat band look. */
 .map-pieces-frame { position:absolute; display:none; background-size:100% 100%; image-rendering:auto; }
-.map-pieces-desert_rv .map-pieces-frame { display:block; background-image:url('/assets/arena/desert_rv/border-frame.png'); }
+.map-pieces-desert_rv.map-pieces-native-frame .map-pieces-frame { display:block; background-image:url('/assets/arena/desert_rv/border-frame.png'); }
 .map-pieces-desert_rv .map-pieces-floor { background-image:url('/assets/arena/desert_rv/floor.png'); box-shadow:none; }
 .map-pieces-super_meth_lab .map-pieces-floor { background-image:url('/assets/arena/super_meth_lab/floor.png'); }
 /* The desert ring shows sand under its uneven rock edge; the frame draws the wall itself. */
-.map-pieces-desert_rv .map-pieces-border { background-image:url('/assets/arena/desert_rv/floor.png'); background-size:44px 44px; border-radius:0; box-shadow:none; }
-.map-pieces-desert_rv .map-pieces-border::before, .map-pieces-desert_rv .map-pieces-border::after { display:none; }
+.map-pieces-desert_rv .map-pieces-border { background-image:url('/assets/arena/desert_rv/border.png'); background-size:44px 44px; }
+.map-pieces-desert_rv.map-pieces-native-frame .map-pieces-border { background-image:url('/assets/arena/desert_rv/floor.png'); border-radius:0; box-shadow:none; }
+.map-pieces-desert_rv.map-pieces-native-frame .map-pieces-border::before, .map-pieces-desert_rv.map-pieces-native-frame .map-pieces-border::after { display:none; }
 .map-pieces-super_meth_lab .map-pieces-border { background-image:url('/assets/arena/super_meth_lab/border.png'); background-color:#3b3e44;
   --border-outline:#14161a; --border-face:rgba(10,12,16,.55); }
 .map-pieces-desert_rv .block .obstacle-shape { background-image:url('/assets/arena/desert_rv/block.png'); }

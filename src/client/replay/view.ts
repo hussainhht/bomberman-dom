@@ -3,7 +3,7 @@ import { gusIdleClass, GusIdleController, gusIdleAt } from "../arena/gus-parade-
 import { walterIdleClass, WalterIdleController, walterIdleAt } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse-idle.js";
 import { div, element, p, span, type Child, type DeepReadonly, type ViewContext } from "Rel3c";
-import { cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
+import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { combatEntityClass, PICKUP_GLYPHS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
@@ -206,7 +206,8 @@ export function createReplayArenaView(
         )),
       ),
     ),
-    element("section", { class: terrain.className, "aria-label": "Replay arena" },
+    element("section", { class: terrain.className, "aria-label": "Replay arena",
+      style: { transform: derive(state => `scale(${arenaMapScale(state.map.rows)})`), transformOrigin: "top left" } },
       terrain.view,
       div({ class: "floor-layer", "aria-hidden": "true" },
         keyed(derive(state => Array.from({ length: state.map.columns * state.map.rows }, (_, index) => ({

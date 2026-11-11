@@ -4,7 +4,7 @@ import { gusIdleClass } from "../arena/gus-parade-idle.js";
 import { walterIdleClass } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
-import { cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
+import { arenaMapScale, cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { formatRemainingTime } from "../arena/match-fixture.js";
@@ -47,17 +47,13 @@ export interface ArenaStateProps {
   };
 }
 
-// Generate static arena cells (13 columns by 11 rows)
-const ARENA_CELLS: FixtureCell[] = [];
-for (let row = 0; row < 11; row++) {
-  for (let column = 0; column < 13; column++) {
-    ARENA_CELLS.push({
-      id: `cell-${column}-${row}`,
-      column,
-      row,
-      corner: (column === 1 || column === 11) && (row === 1 || row === 9),
-    });
-  }
+function arenaCells(columns: number, rows: number): FixtureCell[] {
+  return Array.from({ length: columns * rows }, (_, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    return { id: `cell-${column}-${row}`, column, row,
+      corner: (column === 1 || column === columns - 2) && (row === 1 || row === rows - 2) };
+  });
 }
 
 export function createArenaScreen<TState extends ArenaStateProps>(
@@ -194,20 +190,21 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
       ),
 
-      // Interactive 13x11 Isometric Arena
+      // Authoritative map dimensions and assets for the selected room.
       element("section", {
         class: terrain.className,
+        style: { transform: derive(state => `scale(${arenaMapScale(state.arenaMap.rows)})`), transformOrigin: "top left" },
         tabIndex: 0,
         ...inputScope,
         onKey: hitboxShortcut(() => context.actions.toggleHitboxes!(), inputScope.onKey),
-        "aria-label": "13 by 11 Bomberman arena",
+        "aria-label": derive(state => `${state.arenaMap.columns} by ${state.arenaMap.rows} Bomberman arena`),
       },
         terrain.view,
         div({ class: "floor-layer", "aria-hidden": "true" },
-          ARENA_CELLS.map(cell => div({
-            class: `tile${cell.corner ? " corner" : ""}`,
-            "data-cell": cell.id,
-            style: { transform: frameTransform(cellCenter(cell.column, cell.row), "floor") },
+          keyed(derive(state => arenaCells(state.arenaMap.columns, state.arenaMap.rows)), cell => cell.id, cell => div({
+            class: cell.derive(() => `tile${cell.value.corner ? " corner" : ""}`),
+            "data-cell": cell.item.id,
+            style: { transform: cell.derive(() => frameTransform(cellCenter(cell.value.column, cell.value.row), "floor")) },
           })),
         ),
 

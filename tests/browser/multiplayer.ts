@@ -70,7 +70,7 @@ try {
     });
     clients.push({ page, received, sent });
     const url = new URL(origin);
-    url.searchParams.set("client", "lobby");
+    url.searchParams.set("client", "lobby-preview");
     await page.goto(url.href);
     await until(() => received.find(m => m.type === "player:connected"), "connection assignment");
     await page.locator("#nickname").fill(`Browser ${i + 1}`);

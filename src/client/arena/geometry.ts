@@ -3,6 +3,11 @@ export const STAGE = { width: 1280, height: 720, hud: 96, chat: 288 } as const;
 // Working sample dimensions, pending mixed-art/browser review; not production exports.
 export const TILE_SIZE = 44;
 export const ARENA = { width: 992, height: 624, originX: 280, originY: 92 } as const;
+
+/** Keep the complete selected map inside the existing arena viewport. */
+export function arenaMapScale(rows: number): number {
+  return Math.min(1, (ARENA.height - 24) / (ARENA.originY + rows * TILE_SIZE));
+}
 export const FRAMES = {
   floor: { width: TILE_SIZE, height: TILE_SIZE, anchorX: TILE_SIZE / 2, anchorY: TILE_SIZE / 2 },
   obstacle: { width: TILE_SIZE, height: TILE_SIZE, anchorX: TILE_SIZE / 2, anchorY: TILE_SIZE / 2 },
@@ -36,12 +41,12 @@ export function frameTransform(point: Readonly<Point>, frame: keyof typeof FRAME
   return `translate(${x}px, ${y}px)`;
 }
 
-export function fitStage(width: number, height: number) {
-  const scale = Math.min(width / STAGE.width, height / STAGE.height, 2);
+export function fitStage(width: number, height: number, stageHeight: number = STAGE.height) {
+  const scale = Math.min(width / STAGE.width, height / stageHeight, 2);
   return {
     scale,
     left: (width - STAGE.width * scale) / 2,
-    top: (height - STAGE.height * scale) / 2,
+    top: (height - stageHeight * scale) / 2,
     small: width < 1024 || height < 576,
   };
 }

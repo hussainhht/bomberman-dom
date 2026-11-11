@@ -10,6 +10,7 @@ import type { AuthoritativeOutcomeRecord } from "./arena/match-consumer.js";
 import type { FixtureEntity } from "./arena/fixture.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
+import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
 
 export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
 
@@ -38,6 +39,8 @@ export interface ClientAppState {
   lobbyDeadlineMs: number | null;
   sceneTimeMs: number | null;
   visibility: "public" | "private";
+  mapId: MapId;
+  mapSize: MapSize;
 
   // Chat
   chatMessages: ChatMessageSummary[];
@@ -82,6 +85,8 @@ export function initialClientAppState(): ClientAppState {
     lobbyDeadlineMs: null,
     sceneTimeMs: null,
     visibility: "public",
+    mapId: DEFAULT_MAP_ID,
+    mapSize: DEFAULT_MAP_SIZE,
     chatMessages: [],
     chatDraft: "",
     layout: { width: 1280, height: 720 },
@@ -141,6 +146,8 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     if (draft.lobbyDeadlineMs !== session.countdownEndsAtMs) draft.sceneTimeMs = null;
     draft.lobbyDeadlineMs = session.countdownEndsAtMs;
     draft.visibility = session.visibility;
+    draft.mapId = session.mapId;
+    draft.mapSize = session.mapSize;
     if (session.error !== undefined) {
       draft.error = session.error;
       if (session.error && draft.postMatch.rematchStatus === "pending") {
@@ -165,11 +172,16 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   showLobbyFrame: action((value: unknown): value is { time: number; avatars: LobbyAvatar[] } =>
     typeof value === "object" && value !== null && "time" in value && typeof value.time === "number" && Number.isFinite(value.time)
       && "avatars" in value && Array.isArray(value.avatars), (draft, frame) => {
-    draft.sceneTimeMs = frame.time;
+    if (draft.lobbyDeadlineMs !== null) draft.sceneTimeMs = frame.time;
     if (draft.lobbyAvatars.length !== frame.avatars.length || frame.avatars.some((avatar, index) => avatar.id !== draft.lobbyAvatars[index]?.id)) {
       draft.lobbyAvatars = frame.avatars.map(avatar => ({ ...avatar }));
     } else {
-      frame.avatars.forEach((avatar, index) => Object.assign(draft.lobbyAvatars[index]!, avatar));
+      frame.avatars.forEach((avatar, index) => {
+        const current = draft.lobbyAvatars[index]!;
+        for (const key of Object.keys(avatar) as (keyof LobbyAvatar)[]) {
+          if (current[key] !== avatar[key]) (current as unknown as Record<string, unknown>)[key] = avatar[key];
+        }
+      });
     }
     if (draft.lobbyDeadlineMs !== null) draft.countdownSeconds = Math.max(0, Math.ceil((draft.lobbyDeadlineMs - frame.time) / 1000));
   }),

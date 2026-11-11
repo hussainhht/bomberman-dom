@@ -5,6 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { isAbsolute as absolutePath } from "node:path";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
+import { readGameStart } from "../../src/shared/protocol/game.js";
 import { readLobbyPositions } from "../../src/shared/protocol/lobby-movement.js";
 
 interface Locator {
@@ -66,6 +67,9 @@ try {
   await host.page.bringToFront();
   await host.page.getByRole("button", { name: "Create Lobby", exact: true }).click();
   await host.page.locator(".is-local .pollos-avatar-sprite").waitFor();
+  await host.page.getByRole("button", { name: "11×11", exact: true }).click();
+  await host.page.getByRole("button", { name: "Desert RV", exact: true }).click();
+  await until(() => room(host).message.payload.mapSize === 11 && room(host).message.payload.mapId === "desert_rv" ? true : undefined, "host map options");
   const code = await host.page.locator(".room-code-value").textContent(); assert.ok(code);
   if (choice === "chromium") {
     await host.context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -115,6 +119,7 @@ try {
     await client.page.locator(".is-local .pollos-avatar-sprite").waitFor();
   };
   await join(guest);
+  await until(() => room(guest).message.payload.mapSize === 11 && room(guest).message.payload.mapId === "desert_rv" ? true : undefined, "guest map options");
   await guest.page.locator("#lobby-chat-input").fill("Shared crew chat <b>text</b>");
   await guest.page.getByRole("button", { name: "Send", exact: true }).click();
   for (const client of [host, guest]) await until(() => client.received.some(message => message.type === "chat:message" && message.payload.text === "Shared crew chat <b>text</b>") ? true : undefined, "shared chat");
@@ -174,6 +179,10 @@ try {
   for (const client of clients) await until(() => client.received.some(message => message.type === "game:start") ? true : undefined, "real arena start / suspended client catch-up");
   await host.page.locator(".arena-screen-wrapper").waitFor();
   const start = host.received.find(message => message.type === "game:start")!;
+  const checkedStart = readGameStart(start); assert.ok(checkedStart);
+  assert.equal(checkedStart.payload.map.columns, 11);
+  assert.equal(checkedStart.payload.map.rows, 11);
+  assert.equal(checkedStart.payload.map.settingId, "desert_rv");
   assert.equal(clients.every(client => client.received.some(message => message.type === "game:start" && message.matchId === start.matchId)), true);
   assert.equal(host.sent.some(message => message.type === "player:move"), false, "lobby held keys cannot enter the match");
   await host.page.keyboard.up("ArrowRight");

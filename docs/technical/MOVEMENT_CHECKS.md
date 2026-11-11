@@ -1,5 +1,26 @@
 # C5 browser connection and movement hookup: implementation and checks
 
+**Fluid movement follow-up — 2026-11-09:** The shared swept movement helper now
+keeps the 0.5-tile movement collider separate from the 0.7-tile damage hurtbox,
+adds narrow-lane soft alignment, and carries a short early-turn buffer in the
+movement state. The combat server preserves that state through steps and
+snapshots; the local predictor consumes it and uses the same helper. The replay
+snapshot copier also preserves these fields. Focused
+movement, compatibility, input, match, and prediction tests cover corners,
+closed lanes, bombs, upgrades, release, and different logical step sizes.
+`npm run check`, those 90 focused tests, eight consumer/replay checks, and
+`npm run build` passed in this workspace. Native
+browser feel, multiplayer latency, and the submission gates remain pending.
+
+**Current footprint update — 2026-11-07:** A user-requested correction uses a
+centered 0.5-tile movement body and a separate centered 0.7-tile swept flame
+hurtbox. The movement sweep, compatibility adapter, lobby bounds, bomb exit
+allowances and debug hitbox share the smaller size. Corner assistance moves
+only enough to clear the blocked lane, spending at most 0.2 tile of sideways
+travel from the usual speed budget. The historical checks below retain their
+original dimensions; current unit/integration tests and Bader/native-browser
+review are separate.
+
 **Date:** 2026-10-17. **Owner:** Hussain. **Reviewers:** Bader and Qasim; team
 review pending. **Authorization:** the user's scoped C5 task. The working tree was
 clean on `feat/websocet` before edits. No bombs, explosions, upgrades, lives,
@@ -154,8 +175,8 @@ Observed in both runs:
   shows the published columns and rows. New lobbies start at 15×15. The layout is
   still a placeholder pillar grid (`generic_pillars`); section 11's lab and desert
   wall lists are not in use. The room's chosen setting is passed through as
-  `settingId`. The separate top-down arena fixture and authoritative combat
-  match remain 13×11; full size integration is pending.
+  `settingId`. The connected `/ws` arena now uses the selected size; the local
+  top-down fixture remains 13×11. Full browser/performance qualification is pending.
 - **Spawns:** `assignSpawns` gives corners in join order. The Approved shuffled
   assignment for three and four players ([section 10](../product/GAME_RULES.md#10-approved-starting-corner-assignment))
   is not implemented in the rule module yet.

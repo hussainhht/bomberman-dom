@@ -72,8 +72,8 @@ export function createLobbyWorld<S extends LobbyWorldState, D extends Definition
       ),
       context.keyed(context.derive(state => state.lobbyAvatars), avatar => avatar.id, row => element("div", {
         class: row.derive(() => `pollos-avatar${row.value.local ? " is-local" : ""}`), "data-player-id": row.key,
-        "data-character": row.item.characterId, "data-facing": row.item.facing, "data-moving": row.item.moving,
-        "data-boarded": row.item.boarded,
+        "data-character": row.item.characterId, "data-facing": row.derive(() => row.value.facing), "data-moving": row.derive(() => row.value.moving),
+        "data-boarded": row.derive(() => row.value.boarded),
         style: {
           transform: row.derive(() => `translate(${row.value.x * LOBBY_TILE_PX}px, ${row.value.y * LOBBY_TILE_PX}px)`),
           zIndex: row.derive(() => Math.round(row.value.y * 100) + 1),
@@ -84,7 +84,7 @@ export function createLobbyWorld<S extends LobbyWorldState, D extends Definition
       element("div", { class: row.derive(() => `pollos-avatar-sprite pollos-sprite-${row.value.appearance}${row.value.moving ? " walking" : ""}`), "aria-hidden": "true", style: {
         width: row.derive(() => `${row.value.frameWidth}px`), height: row.derive(() => `${row.value.frameHeight}px`),
         left: row.derive(() => `${-row.value.anchorX}px`), top: row.derive(() => `${-row.value.anchorY}px`),
-        backgroundPosition: row.item.spritePosition, backgroundSize: row.item.spriteSize,
+        backgroundPosition: row.derive(() => row.value.spritePosition), backgroundSize: row.derive(() => row.value.spriteSize),
       } }),
       element("span", { class: "pollos-avatar-name", dir: "auto" }, row.derive(() => `${row.value.nickname}${row.value.local ? " · YOU" : ""}${row.value.isHost ? " · HOST" : ""}`)),
       )),

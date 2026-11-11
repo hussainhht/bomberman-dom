@@ -18,7 +18,7 @@ export function createDesertTerrain<S extends object>(context:ViewContext<S,any>
     return wallPieces(input.walls??wallsFromEntities(input.entities??[],input.columns,input.rows),map);
   });
   return {
-    className:context.derive(()=>`arena${pieces.value?` map-pieces map-pieces-${pieces.value}${grid?' map-pieces-grid':''}`:''}`),
+    className:context.derive(state=>`arena${pieces.value?` map-pieces map-pieces-${pieces.value}${grid?' map-pieces-grid':''}${read(state).columns===13&&read(state).rows===11?' map-pieces-native-frame':''}`:''}`),
     view:div({class:'terrain-layers'},
       div({class:'map-pieces-layer','aria-hidden':'true',style:{display:context.derive(()=>pieces.value?'block':'none')}},
         div({class:'map-pieces-border',style:{left:`${ARENA.originX}px`,top:`${ARENA.originY}px`,

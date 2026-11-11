@@ -90,6 +90,45 @@ test("orchestrator: player joins, receives accepted result and room:update", asy
   assert.equal(roomUpdate.payload.phase, "waiting");
 });
 
+test("host map size and destination reach the authoritative arena; invalid and late changes are rejected", async (t) => {
+  const { connectClient } = await createServerFixture(t, { countdownDurationMs: 500 });
+  const host = await connectClient();
+  const joinedHost = waitForMessage(host, m => m.type === "request:result" && m.requestId === "req_1");
+  host.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "req_1", payload: { nickname: "Bader", mode: "create_lobby" } }));
+  const hostResult = await joinedHost;
+  const roomId = hostResult.payload.data.roomId;
+  const code = hostResult.payload.data.roomCode;
+
+  for (const [type, payload, requestId] of [
+    ["room:set-map-size", { mapSize: 11 }, "req_2"],
+    ["room:set-map", { mapId: "desert_rv" }, "req_3"],
+  ] as const) {
+    const settled = waitForMessage(host, m => m.type === "request:result" && m.requestId === requestId);
+    host.send(JSON.stringify({ protocolVersion: 1, type, requestId, roomId, payload }));
+    assert.equal((await settled).payload.status, "accepted");
+  }
+  const invalid = waitForMessage(host, m => m.type === "request:result" && m.requestId === "req_4");
+  host.send(JSON.stringify({ protocolVersion: 1, type: "room:set-map-size", requestId: "req_4", roomId, payload: { mapSize: 17 } }));
+  assert.equal((await invalid).payload.code, "INVALID_REQUEST");
+
+  const guest = await connectClient();
+  const joinedGuest = waitForMessage(guest, m => m.type === "request:result" && m.requestId === "req_1");
+  guest.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "req_1", payload: { nickname: "Qasim", mode: "code", code } }));
+  await joinedGuest;
+  const refused = waitForMessage(guest, m => m.type === "request:result" && m.requestId === "req_2");
+  guest.send(JSON.stringify({ protocolVersion: 1, type: "room:set-map-size", requestId: "req_2", roomId, payload: { mapSize: 13 } }));
+  assert.equal((await refused).payload.code, "FORBIDDEN_AUTHORITY");
+  const late = waitForMessage(host, m => m.type === "request:result" && m.requestId === "req_5");
+  host.send(JSON.stringify({ protocolVersion: 1, type: "room:set-map-size", requestId: "req_5", roomId, payload: { mapSize: 13 } }));
+  assert.equal((await late).payload.code, "INVALID_REQUEST");
+
+  const start = await waitForMessage(host, m => m.type === "game:start");
+  assert.equal(start.payload.map.columns, 11);
+  assert.equal(start.payload.map.rows, 11);
+  assert.equal(start.payload.map.settingId, "desert_rv");
+  assert.equal(start.payload.state.players[hostResult.payload.data.playerId].x, 1.5);
+});
+
 test("orchestrator: chat:send delivers chat:message to room members and private result to sender", async (t) => {
   const { connectClient } = await createServerFixture(t, { countdownDurationMs: 10000 });
   const client1 = await connectClient();
@@ -181,8 +220,8 @@ test("orchestrator: two players trigger countdown, game:start, movement, bombs, 
 
   assert.ok(start1.matchId);
   assert.equal(start1.matchId, start2.matchId);
-  assert.equal(start1.payload.map.columns, 13);
-  assert.equal(start1.payload.map.rows, 11);
+  assert.equal(start1.payload.map.columns, 15);
+  assert.equal(start1.payload.map.rows, 15);
   assert.ok(start1.payload.state.players[j1.payload.data.playerId]);
   assert.ok(start1.payload.state.players[j2.payload.data.playerId]);
 

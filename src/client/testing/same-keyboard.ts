@@ -2,6 +2,7 @@
 // Identity stays on the WebSocket, so this seat opens its own connection.
 
 import { PROTOCOL_VERSION, type CommonMessage } from "../../shared/protocol/common.js";
+import { createLobbyMove } from "../../shared/protocol/lobby-movement.js";
 import { createConnection, type BrowserConnection } from "../network/connection.js";
 import {
   createIntentionCommandDestination,
@@ -77,6 +78,7 @@ export function createKeyboardPartner(options: {
   let allocator: RequestIdAllocator | null = null;
   let joinRequestId: string | null = null;
   let nickname = "Arrow Pad";
+  let roomId: string | null = null;
   let status: KeyboardPartnerView["status"] = "off";
   let detail = PARTNER_IDLE_DETAIL;
   let suppressClose = false;
@@ -92,6 +94,7 @@ export function createKeyboardPartner(options: {
     connection = null;
     allocator = null;
     joinRequestId = null;
+    roomId = null;
     if (!current) return;
     suppressClose = true;
     current.dispose();
@@ -143,13 +146,41 @@ export function createKeyboardPartner(options: {
         return;
       }
       if (result === "accepted") {
+        const data = message.payload.data;
+        roomId = data && typeof data === "object" && "roomId" in data && typeof data.roomId === "string" ? data.roomId : null;
+        if (roomId) {
+          options.controller.setEnabled(true);
+          options.controller.replaceDestination({
+            contextId: roomId, combat: false,
+            usable: () => connection?.getStatus() === "open" && status === "joined",
+            commands: {
+              move(direction, inputSeq) {
+                if (roomId && connection && allocator) connection.send(createLobbyMove(roomId, inputSeq, direction, allocator.next()));
+              },
+              bomb() {},
+            },
+          });
+        }
         status = "joined";
-        detail = `${nickname} is in this lobby. Arrow keys move and Enter bombs when the match starts.`;
+        detail = `${nickname} is in this lobby. Arrow keys move; Enter bombs when the match starts.`;
         publish();
       }
       return;
     }
 
+    if (message.type === "room:update" && message.roomId === roomId && status === "joined") {
+      const phase = message.payload.phase;
+      const deadline = message.payload.countdownEndsAtMs;
+      if (phase !== "waiting" && phase !== "countdown" ||
+          phase === "countdown" && typeof deadline === "number" && Date.now() >= deadline - 3000) {
+        options.controller.reset();
+        options.controller.setEnabled(false);
+      } else {
+        options.controller.setEnabled(true);
+      }
+      return;
+    }
+    if (message.type === "game:end") { park(); return; }
     if (message.type !== "game:start" || !connection || !allocator) return;
     const matchId = message.matchId;
     if (typeof matchId !== "string") return;

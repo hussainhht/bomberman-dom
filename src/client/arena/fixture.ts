@@ -16,9 +16,9 @@ export interface FixtureObstacle extends Point {
 export type FixtureMode = "two" | "four";
 export interface FixtureUpgrades {
   // Approved initial values and caps from GAME_RULES.md and STYLE_GUIDE.md:
-  // Bomb capacity: 1..5, placed: 0..capacity
-  // Flame range: 1..6 cells in cardinal directions
-  // Speed level: 0..4 (+15% per upgrade, max +60% over 3 tiles/s baseline)
+  // Bomb capacity: 1..4, placed: 0..capacity
+  // Flame range: 1..5 cells in cardinal directions
+  // Speed level: 0..2 (+15% per upgrade, max +30% over 3 tiles/s baseline)
   bombCapacity: number;
   placedBombs: number;
   flameRange: number;

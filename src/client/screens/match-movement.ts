@@ -1,5 +1,6 @@
 import { div, element, li, p, span, ul, type DeepReadonly, type Definitions, type ViewContext } from "Rel3c";
 import type { Facing } from "../../game/movementSnapshot.js";
+import { BODY_HALF_SIZE } from "../../game/movement.js";
 import {
   isMoveDirection,
   readGameStart,
@@ -119,7 +120,7 @@ export function applyMatchUpdate(view: MatchView, update: DeepReadonly<GameUpdat
   return true;
 }
 
-const BODY_HALF = 0.35;
+const BODY_HALF = BODY_HALF_SIZE;
 
 type PanelState = { match: MatchView | null };
 

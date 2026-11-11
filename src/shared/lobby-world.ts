@@ -34,10 +34,12 @@ export const LOBBY_TILES: readonly Readonly<LobbyTile>[] = Object.freeze(Array.f
 }));
 
 export interface LobbyPoint { x: number; y: number }
-// The body is the same 0.7-tile footprint used by movePlayer.
+import { BODY_HALF_SIZE } from "../game/movement.js";
+
+// The lobby and combat use the same movement footprint.
 export function lobbyBodyFits(point: LobbyPoint): boolean {
-  for (let y = Math.floor(point.y - 0.35 + 1e-8); y <= Math.floor(point.y + 0.35 - 1e-8); y++)
-    for (let x = Math.floor(point.x - 0.35 + 1e-8); x <= Math.floor(point.x + 0.35 - 1e-8); x++)
+  for (let y = Math.floor(point.y - BODY_HALF_SIZE + 1e-8); y <= Math.floor(point.y + BODY_HALF_SIZE - 1e-8); y++)
+    for (let x = Math.floor(point.x - BODY_HALF_SIZE + 1e-8); x <= Math.floor(point.x + BODY_HALF_SIZE - 1e-8); x++)
       if (isLobbySolid(x, y)) return false;
   return true;
 }

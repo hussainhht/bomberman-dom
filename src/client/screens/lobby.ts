@@ -5,18 +5,25 @@ import { fitStage } from "../arena/geometry.js";
 import type { keyboardScope } from "../input/rel3c.js";
 import type { KeyboardPartnerView } from "../state.js";
 import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import { MAP_IDS, MAP_LABELS, MAP_SIZES, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
 
 export interface LobbyCommands {
   leaveRoom(): void;
-  sendChat(text: string): void;
+  sendChat(text: string): boolean;
   setChatDraft(draft: string): void;
   input: ReturnType<typeof keyboardScope>;
   addKeyboardPartner(): void;
+  setMapSize(size: MapSize): boolean;
+  setMap(mapId: MapId): boolean;
+  setVisibility(visibility: RoomVisibility): boolean;
 }
 
 export interface LobbyStateProps extends LobbyWorldState {
   layout: { width: number; height: number };
   visibility: "public" | "private";
+  mapId: MapId;
+  mapSize: MapSize;
+  isHost: boolean;
   roomCode: string | null;
   roomId: string | null;
   phase: "waiting" | "countdown";
@@ -50,7 +57,7 @@ export function createLobbyScreen<TState extends LobbyStateProps, D extends Defi
   };
 
   return element("div", { class: "lobby-screen-wrapper", style: {
-    transform: derive(s => { const fit = fitStage(s.layout.width, s.layout.height); return `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})`; }),
+    transform: derive(s => { const fit = fitStage(s.layout.width, s.layout.height, 840); return `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})`; }),
   } },
     div({ class: "lobby-container" },
       // Top header band
@@ -91,6 +98,39 @@ export function createLobbyScreen<TState extends LobbyStateProps, D extends Defi
           return "Add second player on this keyboard";
         })),
         p({ class: "test-keys", "aria-live": "polite" }, derive(s => s.keyboardPartner.detail)),
+      ),
+
+      div({ class: "lobby-map-options", "aria-label": "Lobby options" },
+        div({ class: "lobby-option-group", role: "group", "aria-label": "Map size" },
+          span({ class: "lobby-option-label" }, "MAP SIZE"),
+          ...MAP_SIZES.map(size => button({
+            type: "button",
+            class: "lobby-option-button",
+            "aria-pressed": derive(s => s.mapSize === size),
+            disabled: derive(s => !s.isHost || s.phase !== "waiting"),
+            onClick: () => commands.setMapSize(size),
+          }, `${size}×${size}`)),
+        ),
+        div({ class: "lobby-option-group", role: "group", "aria-label": "Destination" },
+          span({ class: "lobby-option-label" }, "DESTINATION"),
+          ...MAP_IDS.map(mapId => button({
+            type: "button",
+            class: "lobby-option-button",
+            "aria-pressed": derive(s => s.mapId === mapId),
+            disabled: derive(s => !s.isHost || s.phase !== "waiting"),
+            onClick: () => commands.setMap(mapId),
+          }, MAP_LABELS[mapId])),
+        ),
+        div({ class: "lobby-option-group", role: "group", "aria-label": "Room visibility" },
+          span({ class: "lobby-option-label" }, "ROOM"),
+          ...(["public", "private"] as const).map(visibility => button({
+            type: "button",
+            class: "lobby-option-button",
+            "aria-pressed": derive(s => s.visibility === visibility),
+            disabled: derive(s => !s.isHost),
+            onClick: () => commands.setVisibility(visibility),
+          }, visibility === "public" ? "Public" : "Private")),
+        ),
       ),
 
       // Countdown / Departure Notice Banner

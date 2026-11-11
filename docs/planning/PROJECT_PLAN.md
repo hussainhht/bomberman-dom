@@ -411,7 +411,7 @@ now sends direction-only intentions over the session socket, the server applies 
 fixed steps through Qasim's movement rules, and every member of the room receives the
 same authoritative positions; two real Chrome contexts and a Chrome plus Firefox pair
 agreed on coordinates, collisions and stop behavior. Evidence, the schemas as
-implemented, and open items (combat map-size integration, join-order spawns,
+implemented, and open items (join-order spawns,
 no bombs/lives/outcomes in the movement preview, no four-player or latency runs) are in
 [MOVEMENT_CHECKS.md](../technical/MOVEMENT_CHECKS.md). This does not complete C6, C7 or the
 Day 4 integration gate for bombs, display or replay.

@@ -148,14 +148,14 @@ test("two real clients in one room see the same server-calculated positions; ano
 
   // Hold left into the border wall: the server stops the body flush, in both browsers.
   walter.controller.handle(key("KeyA"));
-  await a.until(() => a.me()!.x < 1.36, "reach the wall");
+  await a.until(() => a.me()!.x < 1.26, "reach the wall");
   await sleep(300); // keep holding against the wall; it must not penetrate
   walter.controller.handle(key("KeyA", "keyup"));
   await a.until(() => a.me()?.movement.direction === "none" && a.me()!.movement.settledInputSeq === a.me()!.movement.acceptedInputSeq, "stop settled");
   await b.until(() => b.latest()?.seq === a.latest()?.seq, "same latest sequence");
-  assert.ok(Math.abs(a.me()!.x - 1.35) < 1e-9, `x = ${a.me()!.x}`);
-  assert.ok(Math.abs(b.latest()!.payload.state.players[a.id]!.x - 1.35) < 1e-9);
-  assert.ok(a.updates().every(update => update.payload.state.players[a.id]!.x >= 1.35 - 1e-9));
+  assert.ok(Math.abs(a.me()!.x - 1.25) < 1e-9, `x = ${a.me()!.x}`);
+  assert.ok(Math.abs(b.latest()!.payload.state.players[a.id]!.x - 1.25) < 1e-9);
+  assert.ok(a.updates().every(update => update.payload.state.players[a.id]!.x >= 1.25 - 1e-9));
 
   // The other direction: Jesse's input moves Jesse, and Walter's browser receives it.
   const jesse = createMovementInput({ sendMovement: direction => b.sender.move(start.matchId, direction), scheduler: nodeScheduler });

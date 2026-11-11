@@ -9,6 +9,7 @@ import {
   DEFAULT_REMOTE_BUFFER_MS,
 } from "../../src/client/arena/movement-sync.js";
 import type { MovementCollision } from "../../src/game/movement-compat.js";
+import { movePlayer } from "../../src/game/movement-compat.js";
 
 function createEmptyMap(): MovementCollision {
   return {
@@ -51,6 +52,30 @@ test("local prediction advances visual and predicted positions immediately on in
   assert.equal(visual.y, 1.5);
   // Confirmed position MUST stay separate
   assert.deepEqual(predictor.getConfirmedPosition(), { x: 1.5, y: 1.5 });
+});
+
+test("local prediction uses the same buffered turn sweep as the authoritative rules", () => {
+  const collision: MovementCollision = {
+    mapWidth: 7, mapHeight: 5,
+    isBlocked: (col, row) => row === 0 || row === 4 || col === 0 || col === 6 ||
+      (row === 2 && col !== 3),
+  };
+  const predictor = new LocalMovementPredictor();
+  predictor.init({ x: 2.95, y: 1.5, speed: 3, lastTravelDirection: "right",
+    lastRequestedDirection: "right", turnBufferMs: 0 });
+  predictor.recordInput(1, "down");
+  let authority = { x: 2.95, y: 1.5, bombExitAllowances: [],
+    lastTravelDirection: "right" as const, lastRequestedDirection: "right" as const,
+    turnBufferMs: 0 };
+  for (let i = 0; i < 5; i++) {
+    predictor.updateLocal(25, collision);
+    authority = movePlayer({ movement: authority, direction: "down", speed: 3,
+      elapsedMs: 25, collision }).movement as typeof authority;
+    const predicted = predictor.getPredictedPosition();
+    assert.ok(Math.abs(predicted.x - authority.x) < 1e-9);
+    assert.ok(Math.abs(predicted.y - authority.y) < 1e-9);
+  }
+  assert.ok(authority.y > 1.5);
 });
 
 test("snapshot reconciliation prunes acknowledged inputs and replays remaining inputs", () => {

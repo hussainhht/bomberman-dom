@@ -6,6 +6,7 @@ import {
   getMatchSnapshot,
   isWall,
   isReservedCornerCell,
+  isReservedCornerCellForMap,
   COLUMNS,
   ROWS,
   BOMB_FUSE_MS,
@@ -53,6 +54,30 @@ test("createMatch initializes tick-0 map, opposite corner spawns for two players
   }
 });
 
+test("selected lobby sizes initialize and step a complete authoritative combat map", () => {
+  for (const mapSize of [15, 13, 11] as const) {
+    const match = createMatch({
+      matchId: `match_${mapSize}`,
+      mapSize,
+      roster: [{ id: "p1", nickname: "Walter" }, { id: "p2", nickname: "Jesse" }],
+      seeds: { map: 42, drops: 100 },
+    });
+    assert.equal(match.map.columns, mapSize);
+    assert.equal(match.map.rows, mapSize);
+    assert.equal(match.map.walls.length, mapSize);
+    assert.ok(match.map.walls.every(row => row.length === mapSize));
+    assert.equal(match.players.p2?.x, mapSize - 1.5);
+    assert.equal(match.players.p2?.y, mapSize - 1.5);
+    for (const block of Object.values(match.blocks)) {
+      assert.equal(isWall(block.x, block.y, mapSize, mapSize), false);
+      assert.equal(isReservedCornerCellForMap(block.x, block.y, mapSize, mapSize), false);
+    }
+    const stepped = stepMatch(match, { tick: 1, inputs: [{ kind: "bomb", playerId: "p2", requestId: `bomb_${mapSize}` }] });
+    assert.equal(stepped.inputResults[0]?.status, "accepted");
+    assert.ok(Object.values(stepped.state.bombs).some(bomb => bomb.x === mapSize - 2 && bomb.y === mapSize - 2));
+  }
+});
+
 test("stepMatch advances player movement and confirms inputSeq", () => {
   const match = createMatch({
     matchId: "match_test",
@@ -72,6 +97,28 @@ test("stepMatch advances player movement and confirms inputSeq", () => {
   assert.equal(result.inputResults.length, 1);
   assert.equal(result.inputResults[0]!.kind, "move");
   assert.equal(result.inputResults[0]!.status, "accepted");
+});
+
+test("combat steps retain an early turn until the open passage is reached", () => {
+  let state = createMatch({ matchId: "match_turn", roster: [{ id: "p1", nickname: "Walter" }],
+    seeds: { map: 7 } });
+  state.map.walls = ["#######", "#.....#", "###.###", "#.....#", "#######"];
+  state.map.columns = 7;
+  state.map.rows = 5;
+  state.blocks = {};
+  const player = state.players.p1!;
+  player.x = 2.95;
+  player.y = 1.5;
+  player.heldDirection = "right";
+  player.lastTravelDirection = "right";
+  player.lastRequestedDirection = "right";
+  for (let tick = 1; tick <= 9; tick++) state = stepMatch(state, { tick,
+    inputs: tick === 1 ? [{ kind: "move", playerId: "p1", direction: "down", inputSeq: 1 }] : [] }).state;
+  assert.ok(state.players.p1!.x >= 3.25);
+  assert.ok(state.players.p1!.y > 1.5);
+  const snapshot = getMatchSnapshot(state).players.p1!;
+  assert.equal(snapshot.lastRequestedDirection, "down");
+  assert.equal(snapshot.turnBufferMs, 0);
 });
 
 test("stepMatch places bombs, enforces capacity, detonates at fuse expiry, and clears blocks", () => {
@@ -333,13 +380,13 @@ test("pickup collection applies bomb capacity, flame range, and speed upgrades w
   state = step.state;
   assert.equal(state.players["p1"]!.flameRange, 2);
 
-  state.players["p1"]!.bombCapacity = 5;
-  state.players["p1"]!.flameRange = 6;
-  state.players["p1"]!.speedLevel = 4;
+  state.players["p1"]!.bombCapacity = 4;
+  state.players["p1"]!.flameRange = 5;
+  state.players["p1"]!.speedLevel = 2;
   state.pickups["pick_cap"] = { id: "pick_cap", x: 2, y: 1, kind: "bomb_capacity", skin: "fulminated_mercury" };
   step = stepMatch(state, { tick: 4, inputs: [] });
   state = step.state;
-  assert.equal(state.players["p1"]!.bombCapacity, 5, "Capacity cap consumes the pickup without an extra bomb");
+  assert.equal(state.players["p1"]!.bombCapacity, 4, "Capacity cap consumes the pickup without an extra bomb");
   assert.equal(state.players["p1"]!.collectedUpgrades?.includes("bomb_capacity"), true);
 });
 
@@ -357,7 +404,7 @@ test("poison slows movement and shortens the next bomb without removing the upgr
   let step = stepMatch(state, { tick: 1, inputs: [] });
   state = step.state;
   assert.equal(state.players["p1"]!.flameRange, 3);
-  assert.equal(state.players["p1"]!.speedTilesPerSecond, 2.55);
+  assert.equal(state.players["p1"]!.speedTilesPerSecond, 2.4);
   assert.ok((state.players["p1"]!.poisonUntilMs ?? 0) > state.matchTimeMs);
 
   step = stepMatch(state, {
@@ -386,7 +433,7 @@ test("poison slows movement and shortens the next bomb without removing the upgr
   assert.equal(step.state.players["p1"]!.flameRange, 3);
 });
 
-test("a fatal hit drops one collected upgrade and overlapping flames still deal one hit", () => {
+test("a fatal hit retains final stats without a death drop and overlapping flames still deal one hit", () => {
   let state = createMatch({
     matchId: "match_death_drop",
     roster: [
@@ -406,9 +453,8 @@ test("a fatal hit drops one collected upgrade and overlapping flames still deal 
   state = step.state;
   assert.equal(state.players["p1"]!.lives, 0);
   assert.equal(state.players["p1"]!.eliminated, true);
-  assert.equal(state.players["p1"]!.bombCapacity, 1);
-  const dropped = Object.values(state.pendingDrops).find((drop) => drop.kind === "bomb_capacity");
-  assert.ok(dropped, "The lost upgrade waits until the flame leaves the cell");
+  assert.equal(state.players["p1"]!.bombCapacity, 2);
+  assert.equal(Object.keys(state.pendingDrops).length, 0);
   assert.equal(state.players["p2"]!.lives, 3);
 });
 
@@ -543,5 +589,30 @@ test("bomb placer can leave its cell continuously but cannot re-enter the bomb",
     state = stepMatch(state, { tick, inputs: tick === 22
       ? [{ kind: "move", playerId: "p1", direction: "left", inputSeq: 2 }] : [] }).state;
   }
-  assert.ok(state.players.p1!.x >= 2.35 - 1e-9);
+  assert.ok(state.players.p1!.x >= 2.25 - 1e-9);
+});
+
+test("flames use the preserved 0.7 hurtbox even where the 0.5 movement body is clear", () => {
+  let state = movementMatch();
+  state.players.p1!.x = 3.3;
+  state.players.p1!.y = 1.5;
+  state.flames.edge = { id: "edge", cells: [{ x: 2, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
+  state = stepMatch(state, { tick: 1, inputs: [] }).state;
+  assert.equal(state.players.p1!.lives, 2, "hurtbox reaches the flame cell");
+
+  state = movementMatch();
+  state.players.p1!.x = 3.35;
+  state.players.p1!.y = 1.5;
+  state.flames.edge = { id: "edge", cells: [{ x: 2, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
+  state = stepMatch(state, { tick: 1, inputs: [] }).state;
+  assert.equal(state.players.p1!.lives, 3, "touching the hurtbox boundary is safe");
+});
+
+test("a fast swept path cannot skip a flame cell between its endpoints", () => {
+  let state = movementMatch();
+  state.players.p1!.speedTilesPerSecond = 180;
+  state.flames.middle = { id: "middle", cells: [{ x: 3, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
+  state = stepMatch(state, { tick: 1, inputs: [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 1 }] }).state;
+  assert.ok(state.players.p1!.x > 4);
+  assert.equal(state.players.p1!.lives, 2);
 });
