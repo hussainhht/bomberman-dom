@@ -26,6 +26,7 @@ import {
 import type { FixtureEntity } from "./arena/fixture.js";
 import { createEntryScreen } from "./screens/entry.js";
 import { createLobbyScreen } from "./screens/lobby.js";
+import { createClassicEntryScreen, createClassicLobbyScreen } from "./screens/classic-lobby.js";
 import { LobbyPresenter, type LobbyAvatar } from "./screens/lobby-presentation.js";
 import { departurePresentation } from "./screens/lobby-scene.js";
 import { createArenaScreen } from "./screens/arena.js";
@@ -47,6 +48,7 @@ export interface ClientAppOptions {
 }
 
 export function createClientApp(host: HTMLElement, options: ClientAppOptions = {}) {
+  let classicLobby = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("client") === "lobby";
   // Determine WebSocket URL from current origin
   const defaultWsUrl = typeof window !== "undefined"
     ? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws`
@@ -137,6 +139,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       let lobbyInputFrozen = false;
       let previousAvatars: readonly LobbyAvatar[] = [];
+      let previousLobbyUi = "";
       const setupLobbyInput = (roomId: string) => {
         if (currentLobbyId === roomId) return;
         currentLobbyId = roomId;
@@ -157,11 +160,25 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         remoteInterpolator,
         matchConsumer,
         onStateChange: state => {
-          context.actions.updateFromSession(state);
+          // Position publications arrive often; roster, chat and controls do not.
+          // The frame sampler below consumes lobby positions without invalidating
+          // the whole Rel3c lobby tree for each server movement step.
+          const lobbyUi = state.screen === "waiting" || state.screen === "countdown"
+            ? JSON.stringify({ screen: state.screen, connectionStatus: state.connectionStatus, nickname: state.nickname,
+                roomId: state.roomId, roomCode: state.roomCode, isHost: state.isHost, players: state.players,
+                chatMessages: state.chatMessages, playerId: state.playerId, countdownEndsAtMs: state.countdownEndsAtMs,
+                visibility: state.visibility, mapId: state.mapId,
+                mapSize: state.mapSize, error: state.error }) : "";
+          if (!lobbyUi || lobbyUi !== previousLobbyUi) context.actions.updateFromSession(state);
+          previousLobbyUi = lobbyUi;
           if (state.screen === "results" && matchConsumer.getOutcome()) {
             context.actions.setOutcome(matchConsumer.getOutcome());
           }
           if (state.screen === "arena" && state.matchId) {
+            if (classicLobby && typeof window !== "undefined") {
+              window.history.replaceState(window.history.state, "", window.location.pathname);
+              classicLobby = false;
+            }
             currentLobbyId = null;
             lobbyPresenter.clear();
             setupInputDestination(state.matchId);
@@ -200,7 +217,10 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           if (state.roomId && serverNow !== null) {
             const phase = currentScreen === "countdown" ? "countdown" : "waiting";
             const frozen = departurePresentation({ phase, deadlineMs: state.countdownEndsAtMs }, serverNow).stage !== "gathering";
-            if (frozen && !lobbyInputFrozen) inputController.reset();
+            if (frozen && !lobbyInputFrozen) {
+              inputController.reset();
+              partnerController.reset();
+            }
             lobbyInputFrozen = frozen;
             const avatars = lobbyPresenter.sample({ roomId: state.roomId,
               lobby: state.lobby, players: state.players, localPlayerId: state.playerId, phase, deadlineMs: state.countdownEndsAtMs,
@@ -273,6 +293,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const code = context.state.roomCode;
           if (code) keyboardPartner.connect(code);
         },
+        setMapSize: (size: Parameters<ClientSessionController["setMapSize"]>[0]) => sessionController.setMapSize(size),
+        setMap: (mapId: Parameters<ClientSessionController["setMap"]>[0]) => sessionController.setMap(mapId),
+        setVisibility: (visibility: Parameters<ClientSessionController["setVisibility"]>[0]) => sessionController.setVisibility(visibility),
       };
 
       const arenaCommands = {
@@ -301,9 +324,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 7. Route and render screens
       return element("main", { class: "client-main-shell" },
         context.when(context.derive(s => s.screen === "entry"), () =>
-          createEntryScreen(context, entryCommands), () =>
+          classicLobby ? createClassicEntryScreen(context, entryCommands) : createEntryScreen(context, entryCommands), () =>
           context.when(context.derive(s => s.screen === "waiting" || s.screen === "countdown"), () =>
-            createLobbyScreen(context, lobbyCommands), () =>
+            classicLobby ? createClassicLobbyScreen(context, lobbyCommands) : createLobbyScreen(context, lobbyCommands), () =>
             createArenaScreen(context, arenaScope, arenaCommands),
           ),
         ),

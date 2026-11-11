@@ -20,6 +20,8 @@ import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "./lobby-movement.js";
 import { isLobbyMove, type LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/clock.js";
 import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
+import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
+import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
 
 export interface ConnectedClient {
   socket: WebSocket;
@@ -39,6 +41,8 @@ export interface ServerRoom {
   id: string;
   code: string;
   visibility: "public" | "private";
+  mapId: MapId;
+  mapSize: MapSize;
   phase: "waiting" | "countdown" | "playing" | "results";
   revision: number;
   players: ServerRoomPlayer[];
@@ -199,7 +203,31 @@ export class GameOrchestrator {
       this.handlePlayerBomb(client, msg, requestId);
     } else if (msg.type === "player:leave") {
       this.handlePlayerLeave(client, msg, requestId);
+    } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" || msg.type === "room:set-visibility") {
+      this.handleLobbyControl(client, msg, requestId);
     }
+  }
+
+  private handleLobbyControl(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
+    if (!requestId || !isLobbyControlMessage(msg)) {
+      if (requestId) this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid lobby option." });
+      else this.sendError(client.socket, null, "INVALID_REQUEST", "Lobby options require a request ID.");
+      return;
+    }
+    const room = this.rooms.get(msg.roomId);
+    if (!room || client.roomId !== room.id || client.playerId !== room.players[0]?.id) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "Only this room's host can change lobby options." });
+      return;
+    }
+    if (room.phase !== "waiting" && (msg.type !== "room:set-visibility" || room.phase !== "countdown")) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "This lobby option is locked." });
+      return;
+    }
+    if (msg.type === "room:set-map") room.mapId = msg.payload.mapId;
+    else if (msg.type === "room:set-map-size") room.mapSize = msg.payload.mapSize;
+    else room.visibility = msg.payload.visibility;
+    this.sendResult(client.socket, requestId, { status: "accepted", data: {} });
+    this.publishRoomUpdate(room);
   }
 
   private handlePlayerLeave(client: ConnectedClient, _msg: CommonMessage, requestId: string | null): void {
@@ -365,6 +393,8 @@ export class GameOrchestrator {
         id: roomId,
         code,
         visibility: mode === "create_lobby" ? "private" : "public",
+        mapId: DEFAULT_MAP_ID,
+        mapSize: DEFAULT_MAP_SIZE,
         phase: "waiting",
         revision: 0,
         players: [],
@@ -461,6 +491,8 @@ export class GameOrchestrator {
       id: roomId,
       code: code || generateRoomCode(),
       visibility: finishedRoom.visibility,
+      mapId: finishedRoom.mapId,
+      mapSize: finishedRoom.mapSize,
       phase: "waiting",
       revision: 0,
       players: [],
@@ -502,6 +534,8 @@ export class GameOrchestrator {
         maxPlayers: 4,
         countdownEndsAtMs: room.countdownEndsAtMs ?? null,
         visibility: room.visibility,
+        mapId: room.mapId,
+        mapSize: room.mapSize,
         ...(room.lobby ? { lobby: room.lobby } : {}),
       },
     });
@@ -620,6 +654,8 @@ export class GameOrchestrator {
     const match = createMatch({
       matchId,
       roster: room.players,
+      mapId: room.mapId,
+      mapSize: room.mapSize,
     });
     room.match = match;
 

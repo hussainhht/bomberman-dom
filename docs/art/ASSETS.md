@@ -1138,8 +1138,9 @@ now selects the same fill/strip artwork for authoritative `desert_rv` matches;
 fixture `?fixture=arena&mapArt=desert` and offline replay share the renderer.
 Current fixed-wall unions are traced/baked, clipped to solid cells, and selected
 only on exact wall-signature matches. The cooking RV stays above the grid.
-Unknown layouts retain individual solid placeholders. Existing 13 × 11 live
-rules are preserved; integration with the selected square sizes and final layouts remains separate.
+Unknown layouts retain individual solid placeholders. The local fixture remains
+13×11; live combat now uses the selected square size. Connected stone artwork
+for every size and final wall layouts remain separate review work.
 The linked source record owns export commands and actual integration checks.
 Native browser, hazard and performance qualification remain pending.
 

@@ -19,6 +19,7 @@
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "test:browser": "tsx tests/browser/multiplayer.ts",
     "test:browser:lobby": "tsx tests/browser/lobby-game.ts",
+    "test:browser:classic": "tsx tests/browser/classic-lobby.ts",
     "check:pieces": "tsx scripts/check-map-pieces.ts"
   },
   "repository": {

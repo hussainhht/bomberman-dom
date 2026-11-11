@@ -16,6 +16,8 @@ import { createClockSync } from "../network/clock.js";
 import { createClockPingMessage, isClockPongMessage } from "../../shared/protocol/clock.js";
 import { createLobbyMove, readLobbyPositions, type LobbyPositions } from "../../shared/protocol/lobby-movement.js";
 import type { MoveDirection } from "../../shared/protocol/game.js";
+import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, isMapId, isMapSize, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
+import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
 
 export type ScreenId =
   | "entry"
@@ -54,6 +56,8 @@ export interface ClientSessionState {
   lobby: LobbyPositions | null;
   lobbyServerTimeMs: number | null;
   visibility: "public" | "private";
+  mapId: MapId;
+  mapSize: MapSize;
   chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
@@ -110,6 +114,8 @@ export class ClientSessionController {
     lobby: null,
     lobbyServerTimeMs: null,
     visibility: "public",
+    mapId: DEFAULT_MAP_ID,
+    mapSize: DEFAULT_MAP_SIZE,
     chatMessages: [],
     matchId: null,
     isHost: false,
@@ -250,6 +256,8 @@ export class ClientSessionController {
         countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
         lobby?: unknown;
         visibility?: "public" | "private";
+        mapId?: unknown;
+        mapSize?: unknown;
         players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
           | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
       } | undefined;
@@ -310,6 +318,8 @@ export class ClientSessionController {
           lobby: lobby ?? null,
           lobbyServerTimeMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : null,
           visibility: payload.visibility ?? this.state.visibility,
+          mapId: isMapId(payload.mapId) ? payload.mapId : this.state.mapId,
+          mapSize: isMapSize(payload.mapSize) ? payload.mapSize : this.state.mapSize,
           isHost: isLocalHost,
           error: null,
         });
@@ -588,6 +598,27 @@ export class ClientSessionController {
       return false;
     }
     return true;
+  }
+
+  setMapSize(mapSize: MapSize): boolean {
+    if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return false;
+    const sent = this.connection.send(createMapSizeMessage(this.state.roomId, mapSize, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to change map size: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  setMap(mapId: MapId): boolean {
+    if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return false;
+    const sent = this.connection.send(createMapChoiceMessage(this.state.roomId, mapId, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to change destination: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  setVisibility(visibility: RoomVisibility): boolean {
+    if (!this.state.roomId || !this.state.isHost || (this.state.screen !== "waiting" && this.state.screen !== "countdown")) return false;
+    const sent = this.connection.send(createVisibilityMessage(this.state.roomId, visibility, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to change room visibility: ${sent.kind}`);
+    return sent.ok;
   }
 
   /**

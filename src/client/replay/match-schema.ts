@@ -144,6 +144,9 @@ function copyPlayers(source: DeepReadonly<Record<string, AuthoritativePlayerReco
       poisonUntilMs: p.poisonUntilMs,
       collectedUpgrades: p.collectedUpgrades ? [...p.collectedUpgrades] : undefined,
       ackSeq: p.ackSeq,
+      lastTravelDirection: p.lastTravelDirection,
+      lastRequestedDirection: p.lastRequestedDirection,
+      turnBufferMs: p.turnBufferMs,
       bombExitAllowances: p.bombExitAllowances ? [...p.bombExitAllowances] : undefined,
       path: p.path ? p.path.map(pt => ({ x: pt.x, y: pt.y })) : undefined,
     };

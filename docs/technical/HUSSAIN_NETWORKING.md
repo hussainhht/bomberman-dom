@@ -1,5 +1,12 @@
 # Hussain networking and lobby handoff
 
+**2026-11-07 connected lobby/arena follow-up:** `?client=lobby` keeps its
+original lobby layout on the default `/ws` arena client. Host map-size, destination and visibility controls
+publish through that room; the selected square size reaches the authoritative
+combat match and its asset-backed live/replay views. The old movement-only
+preview remains at `?client=lobby-preview` on `/ws/lobby` with independent rooms.
+The historical transport description below applies to that preview.
+
 **2026-11-06 default-product integration:** `/ws` now publishes the existing
 lobby position shape and validates `lobby:move` through a registry adapter to the
 same movement stepper used by this preview. It also answers the existing clock
@@ -34,7 +41,7 @@ requires evaluator clarification. Check records are linked below; the
 
 After the main/arena merge, `main.ts` creates the HTTP/WebSocket application.
 The application attaches `trackConnections` to `/ws/lobby`, used by the separate
-`?client=lobby` preview. The default arena client retains `/ws` and its own
+`?client=lobby-preview` preview. The default arena client retains `/ws` and its own
 orchestrator. Upgrade routing gives each socket exactly one handler; the two
 development clients have independent rooms and wire shapes. Converging those
 protocols remains follow-up work, not a completed integration gate.

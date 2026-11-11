@@ -8,7 +8,13 @@
 tile-based Los Pollos world, animated characters, authoritative walking/collision,
 and shared-deadline RV departure into the real arena. See
 [implementation, checks and remaining limits](technical/INTERACTIVE_LOBBY.md).
-The preview remains available with separate rooms and its existing controls.
+The historical movement-only preview remains at `?client=lobby-preview` with separate
+rooms. `?client=lobby` preserves its lobby interface while using the same `/ws` session
+as the asset-backed arena at `/`; map size and destination selected there reach
+the authoritative combat match. Native browser/performance qualification remains pending.
+The 2026-11-11 execution order for performance, movement, rules, and presentation
+is [the playable-state plan](planning/PLAYABLE_STATE_PLAN.md). It is an audit
+plan, not a new product approval.
 
 **Current visual direction — 2026-10-30:** Bader confirmed the generated
 [smooth illustrated chibi look for every asset](art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30),
@@ -37,8 +43,9 @@ client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
 Vite proxy and common-contract helpers exist, with experimental match/replay
 integration. Complete gameplay/protocol and browser qualification remain pending. See the root [startup instructions](../README.md#run-the-frontend-shell).
 
-The separate `?client=lobby` preview retains main's lobby/walking UI and uses
-`/ws/lobby`; the default arena client uses `/ws`. Their rooms are independent.
+The historical `?client=lobby-preview` movement preview uses `/ws/lobby` and
+independent rooms. `?client=lobby` keeps the original lobby layout; it and `/` use one arena client and `/ws` room;
+the selected map size reaches live combat without changing sockets.
 See the [networking handoff](technical/HUSSAIN_NETWORKING.md) and
 [lobby admission checks](technical/LOBBY_ADMISSION_CHECKS.md).
 

@@ -1,6 +1,6 @@
 // Compatibility boundary for the arena/combat movement shape. Both clients and
 // server paths use the same swept movement rules in movement.ts.
-import { movePlayer as moveCanonicalPlayer, bodyOverlapsCell } from "./movement.js";
+import { movePlayer as moveCanonicalPlayer, bodyOverlapsCell, CORNER_ASSIST_MAX_OFFSET, BODY_SIZE as MOVEMENT_BODY_SIZE, BODY_HALF_SIZE } from "./movement.js";
 
 // Continuous cardinal movement and collision calculation for Bomberman-DOM.
 // Pure deterministic function shared between server simulation and client prediction.
@@ -17,6 +17,9 @@ export interface PlayerMovementState {
   x: number;
   y: number;
   bombExitAllowances?: readonly string[];
+  lastTravelDirection?: Direction;
+  lastRequestedDirection?: Direction;
+  turnBufferMs?: number;
 }
 
 export interface MovementCollision {
@@ -40,9 +43,9 @@ export interface MovePlayerResult {
 }
 
 export const BASE_SPEED_TILES_PER_SEC = 3.0;
-export const BODY_SIZE = 0.7;
-export const HALF_BODY = 0.35;
-export const CORNER_ASSIST_THRESHOLD = 0.2;
+export const BODY_SIZE = MOVEMENT_BODY_SIZE;
+export const HALF_BODY = BODY_HALF_SIZE;
+export const CORNER_ASSIST_THRESHOLD = CORNER_ASSIST_MAX_OFFSET;
 export const DEFAULT_MAP_WIDTH = 13;
 export const DEFAULT_MAP_HEIGHT = 11;
 const EPSILON = 1e-7;
@@ -105,7 +108,11 @@ export function movePlayer(input: MovePlayerParams): MovePlayerResult {
   });
   const result = moveCanonicalPlayer({
     ...input,
-    movement: { x: movement.x, y: movement.y, bombExitCells },
+    movement: { x: movement.x, y: movement.y, bombExitCells,
+      ...(movement.lastTravelDirection !== undefined ? { lastTravelDirection: movement.lastTravelDirection } : {}),
+      ...(movement.lastRequestedDirection !== undefined ? { lastRequestedDirection: movement.lastRequestedDirection } : {}),
+      ...(movement.turnBufferMs !== undefined ? { turnBufferMs: movement.turnBufferMs } : {}),
+    },
     collision: {
       isSolid: (x, y) => x < 0 || y < 0 || x >= width || y >= height || collision.isBlocked(x, y),
       hasBomb: (x, y) => collision.hasBomb?.(x, y) ?? false,
@@ -116,6 +123,11 @@ export function movePlayer(input: MovePlayerParams): MovePlayerResult {
       x: result.movement.x,
       y: result.movement.y,
       bombExitAllowances: result.movement.bombExitCells.map(cell => `${cell.x},${cell.y}`),
+      ...(movement.lastTravelDirection !== undefined ? {
+        lastTravelDirection: result.movement.lastTravelDirection,
+        lastRequestedDirection: result.movement.lastRequestedDirection,
+        turnBufferMs: result.movement.turnBufferMs,
+      } : {}),
     },
     path: [{ x: movement.x, y: movement.y }, ...result.path.map(segment => segment.to)],
   };

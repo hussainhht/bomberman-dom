@@ -132,6 +132,7 @@ After accepting the curved-terrain sample, Bader authorized adding it to the map
 The shared live/fixture/replay view now uses sand fill, connected sandstone rims
 and the smooth RV for desert presentation. Artwork follows existing fixed-wall
 cell unions, with exact-footprint clipping and safe fallback for unknown layouts.
-It does not change the current 13 × 11 match rules or resolve integration with the
-selected square sizes. See the source and integration record
+At the time of that art integration, it did not change the 13×11 match rules.
+The subsequent connected lobby/arena work passes the selected square size into
+live combat. See the source and integration record
 for generation commands, checks and remaining native browser/performance limits.

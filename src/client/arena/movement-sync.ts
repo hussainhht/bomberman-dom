@@ -32,6 +32,9 @@ export interface AuthoritativePlayerSnapshot {
   ackSeq: number;
   matchTimeMs: number;
   bombExitAllowances?: readonly string[] | undefined;
+  lastTravelDirection?: Direction | undefined;
+  lastRequestedDirection?: Direction | undefined;
+  turnBufferMs?: number | undefined;
   path?: readonly Point[] | undefined;
 }
 
@@ -56,6 +59,9 @@ export class LocalMovementPredictor {
   private confirmedSpeed = BASE_SPEED_TILES_PER_SEC;
   private lastAckSeq = 0;
   private bombExitAllowances: string[] = [];
+  private steering: Pick<PlayerMovementState, "lastTravelDirection" | "lastRequestedDirection" | "turnBufferMs"> = {
+    lastTravelDirection: "none", lastRequestedDirection: "none", turnBufferMs: 0,
+  };
 
   private predictedPosition: Point = { x: 0, y: 0 };
   private displayOffset: Point = { x: 0, y: 0 };
@@ -88,12 +94,17 @@ export class LocalMovementPredictor {
     matchTimeMs?: number;
     speed?: number;
     bombExitAllowances?: readonly string[];
+    lastTravelDirection?: Direction | undefined;
+    lastRequestedDirection?: Direction | undefined;
+    turnBufferMs?: number | undefined;
   }): void {
     this.confirmedPosition = { x: initial.x, y: initial.y };
     this.confirmedTimeMs = initial.matchTimeMs ?? 0;
     this.confirmedSpeed = initial.speed ?? BASE_SPEED_TILES_PER_SEC;
     this.lastAckSeq = 0;
     this.bombExitAllowances = [...(initial.bombExitAllowances ?? [])];
+    this.steering = { lastTravelDirection: initial.lastTravelDirection ?? "none",
+      lastRequestedDirection: initial.lastRequestedDirection ?? "none", turnBufferMs: initial.turnBufferMs ?? 0 };
 
     this.predictedPosition = { x: initial.x, y: initial.y };
     this.displayOffset = { x: 0, y: 0 };
@@ -158,6 +169,7 @@ export class LocalMovementPredictor {
           x: this.predictedPosition.x,
           y: this.predictedPosition.y,
           bombExitAllowances: this.bombExitAllowances,
+          ...this.steering,
         },
         direction: this.activeDirection,
         speed: this.confirmedSpeed,
@@ -167,6 +179,8 @@ export class LocalMovementPredictor {
 
       this.predictedPosition = { x: result.movement.x, y: result.movement.y };
       this.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
+      this.steering = { lastTravelDirection: result.movement.lastTravelDirection ?? "none",
+        lastRequestedDirection: result.movement.lastRequestedDirection ?? "none", turnBufferMs: result.movement.turnBufferMs ?? 0 };
     }
 
     // 2. Decay visual correction offset over elapsedMs
@@ -195,6 +209,8 @@ export class LocalMovementPredictor {
     this.lastAckSeq = snapshot.ackSeq;
     this.projectedTimeBeyondAuthorityMs = 0; // Fresh authority resets the 150ms horizon
     this.bombExitAllowances = [...(snapshot.bombExitAllowances ?? [])];
+    this.steering = { lastTravelDirection: snapshot.lastTravelDirection ?? "none",
+      lastRequestedDirection: snapshot.lastRequestedDirection ?? "none", turnBufferMs: snapshot.turnBufferMs ?? 0 };
 
     // 1. Prune inputs settled by the server (inputSeq <= snapshot.ackSeq)
     this.pendingInputs = this.pendingInputs.filter((input) => input.inputSeq > snapshot.ackSeq);
@@ -204,6 +220,7 @@ export class LocalMovementPredictor {
       x: snapshot.x,
       y: snapshot.y,
       bombExitAllowances: this.bombExitAllowances,
+      ...this.steering,
     };
 
     for (const input of this.pendingInputs) {
@@ -226,6 +243,8 @@ export class LocalMovementPredictor {
 
     this.predictedPosition = { x: simMovement.x, y: simMovement.y };
     this.bombExitAllowances = [...(simMovement.bombExitAllowances ?? [])];
+    this.steering = { lastTravelDirection: simMovement.lastTravelDirection ?? "none",
+      lastRequestedDirection: simMovement.lastRequestedDirection ?? "none", turnBufferMs: simMovement.turnBufferMs ?? 0 };
 
     // 4. Correction policy:
     // If error > 0.2 tile: hard snap immediately (clear offset)

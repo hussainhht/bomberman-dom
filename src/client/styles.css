@@ -165,6 +165,8 @@ button, input { line-height: 1.35; }
 #lobby-phase { display: flex; align-items: center; gap: .6em; color: #d3dde1; font-size: .8em; }
 #lobby-phase::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--color-hazard-yellow); }
 .leave-button { min-height: 2.3em; margin-left: auto; padding: .4em .9em; font-size: .7em; color: #c8d2d7; background: transparent; }
+.classic-partner-button { min-height: 2.3em; margin-left: auto; padding: .4em .9em; font-size: .7em; }
+.classic-partner-button + .leave-button { margin-left: 0; }
 .leave-button:hover:not(:disabled) { border-color: #e63946; color: #ffafb5; background: #e6394610; }
 .session-notice { align-self: center; display: grid; gap: .75em; padding: 3em; }
 .session-notice h3 { font-size: 1.8em; }

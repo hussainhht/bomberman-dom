@@ -4,7 +4,7 @@ import { getRoom } from "./rooms.js";
 import { LOBBY_COLUMNS, LOBBY_ROWS } from "../shared/lobby-world.js";
 
 // User-authorized provisional gathering geometry/tuning, separate from combat.
-export const DEFAULT_LOBBY_MOTION = Object.freeze({ columns: LOBBY_COLUMNS, rows: LOBBY_ROWS, speed: 3, stepMs: 50, maxCatchUpSteps: 5, queueLimit: 16 });
+export const DEFAULT_LOBBY_MOTION = Object.freeze({ columns: LOBBY_COLUMNS, rows: LOBBY_ROWS, speed: 3, stepMs: 1000 / 30, maxCatchUpSteps: 5, queueLimit: 16 });
 export type LobbyMotionConfig = { columns: number; rows: number; speed: number; stepMs: number; maxCatchUpSteps: number; queueLimit: number };
 type Intent = LobbyMoveRequest["payload"] & { receivedAtMs: number };
 type Member = { position: LobbyPosition; acceptedSeq: number; receivedAtMs: number; queue: Intent[] };

@@ -13,6 +13,8 @@
 // Overlapping flames still remove one life. Placed bombs stay on their cell.
 
 import { movePlayer, type Point, type MovementCollision, type Direction } from "./movement-compat.js";
+import { bodyOverlapsCell, hurtboxPathTouchesCell } from "./movement.js";
+import { type MapSize } from "../shared/constants.js";
 import type {
   AuthoritativePlayerRecord,
   AuthoritativeBombRecord,
@@ -92,6 +94,15 @@ export const CORNER_SPAWNS = [
   { corner: "bottom-left", col: 1, row: 9 },
 ] as const;
 
+export function cornerSpawns(columns: number, rows: number) {
+  return [
+    { corner: "top-left", col: 1, row: 1 },
+    { corner: "bottom-right", col: columns - 2, row: rows - 2 },
+    { corner: "top-right", col: columns - 2, row: 1 },
+    { corner: "bottom-left", col: 1, row: rows - 2 },
+  ] as const;
+}
+
 export const RESERVED_CORNER_LANES: Record<string, { x: number; y: number }[]> = {
   "top-left": [
     { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 1, y: 2 }, { x: 1, y: 3 },
@@ -114,8 +125,15 @@ export function isReservedCornerCell(x: number, y: number): boolean {
   return false;
 }
 
-export function isWall(col: number, row: number): boolean {
-  if (col <= 0 || col >= COLUMNS - 1 || row <= 0 || row >= ROWS - 1) return true;
+export function isReservedCornerCellForMap(x: number, y: number, columns: number, rows: number): boolean {
+  return cornerSpawns(columns, rows).some(({ col, row }) =>
+    (x === col && y === row) ||
+    (y === row && (x === col + (col === 1 ? 1 : -1) || x === col + (col === 1 ? 2 : -2))) ||
+    (x === col && (y === row + (row === 1 ? 1 : -1) || y === row + (row === 1 ? 2 : -2))));
+}
+
+export function isWall(col: number, row: number, columns = COLUMNS, rows = ROWS): boolean {
+  if (col <= 0 || col >= columns - 1 || row <= 0 || row >= rows - 1) return true;
   return col % 2 === 0 && row % 2 === 0;
 }
 
@@ -123,12 +141,12 @@ export function cellCenter(col: number, row: number): Point {
   return { x: col + 0.5, y: row + 0.5 };
 }
 
-export function createStandardWalls(): string[] {
+export function createStandardWalls(columns = COLUMNS, rows = ROWS): string[] {
   const walls: string[] = [];
-  for (let r = 0; r < ROWS; r++) {
+  for (let r = 0; r < rows; r++) {
     let rowStr = "";
-    for (let c = 0; c < COLUMNS; c++) {
-      rowStr += isWall(c, r) ? "#" : ".";
+    for (let c = 0; c < columns; c++) {
+      rowStr += isWall(c, r, columns, rows) ? "#" : ".";
     }
     walls.push(rowStr);
   }
@@ -188,6 +206,7 @@ export interface CreateMatchOptions {
   matchId: string;
   roster: { id: string; nickname: string; characterId?: string }[];
   mapId?: string;
+  mapSize?: MapSize;
   blockDensity?: number;
   seeds?: { map?: number; drops?: number };
 }
@@ -224,20 +243,22 @@ export function characterToAppearance(characterId: string): "walter" | "jesse" |
  */
 export function createMatch(options: CreateMatchOptions): MatchState {
   const mapId = options.mapId ?? "super_meth_lab";
+  const columns = options.mapSize ?? COLUMNS;
+  const rows = options.mapSize ?? ROWS;
   const mapSeed = options.seeds?.map ?? 12345;
   const dropSeed = options.seeds?.drops ?? 67890;
   const bonusSeed = (dropSeed ^ 0xA5A5A5A5) >>> 0;
   const blockDensity = options.blockDensity ?? 0.7;
 
   const mapPrng = createPrng(mapSeed);
-  const walls = createStandardWalls();
+  const walls = createStandardWalls(columns, rows);
 
   // 1. Assign corner starts
   const starts: Record<string, { x: number; y: number }> = {};
   const players: Record<string, MatchPlayerState> = {};
 
   options.roster.forEach((p, idx) => {
-    const spawn = CORNER_SPAWNS[idx % CORNER_SPAWNS.length]!;
+    const spawn = cornerSpawns(columns, rows)[idx % CORNER_SPAWNS.length]!;
     const charId = p.characterId ?? DEFAULT_CHARACTERS[idx % DEFAULT_CHARACTERS.length]!;
     const appearance = characterToAppearance(charId);
     const center = cellCenter(spawn.col, spawn.row);
@@ -263,6 +284,9 @@ export function createMatch(options: CreateMatchOptions): MatchState {
       collectedUpgrades: [],
       ackSeq: 0,
       heldDirection: "none",
+      lastTravelDirection: "none",
+      lastRequestedDirection: "none",
+      turnBufferMs: 0,
       lastMovementAtMs: 0,
       bombExitAllowances: [],
     };
@@ -272,10 +296,10 @@ export function createMatch(options: CreateMatchOptions): MatchState {
   const blocks: Record<string, { id: string; x: number; y: number }> = {};
   let blockCounter = 0;
 
-  for (let r = 1; r < ROWS - 1; r++) {
-    for (let c = 1; c < COLUMNS - 1; c++) {
-      if (isWall(c, r)) continue;
-      if (isReservedCornerCell(c, r)) continue;
+  for (let r = 1; r < rows - 1; r++) {
+    for (let c = 1; c < columns - 1; c++) {
+      if (isWall(c, r, columns, rows)) continue;
+      if (isReservedCornerCellForMap(c, r, columns, rows)) continue;
 
       if (mapPrng() < blockDensity) {
         blockCounter++;
@@ -293,8 +317,8 @@ export function createMatch(options: CreateMatchOptions): MatchState {
     matchStartPlayerCount: options.roster.length,
     map: {
       settingId: mapId,
-      columns: COLUMNS,
-      rows: ROWS,
+      columns,
+      rows,
       walls,
       starts,
     },
@@ -412,9 +436,9 @@ export function stepMatch(
 
   // Advance every active player exactly once, even on steps without messages.
   const collision: MovementCollision = {
-    mapWidth: COLUMNS,
-    mapHeight: ROWS,
-    isBlocked: (col, row) => isWall(col, row) || Object.values(blocks).some(b => b.x === col && b.y === row),
+    mapWidth: state.map.columns,
+    mapHeight: state.map.rows,
+    isBlocked: (col, row) => isWall(col, row, state.map.columns, state.map.rows) || Object.values(blocks).some(b => b.x === col && b.y === row),
     hasBomb: (col, row) => Object.values(bombs).some(b => Math.floor(b.x) === col && Math.floor(b.y) === row),
   };
   for (const p of Object.values(players)) {
@@ -422,7 +446,11 @@ export function stepMatch(
     const expiresAtMs = p.lastMovementAtMs + 500;
     const movementMs = Math.max(0, Math.min(elapsedMs, expiresAtMs - state.matchTimeMs));
     const result = movePlayer({
-      movement: { x: p.x, y: p.y, bombExitAllowances: p.bombExitAllowances ?? [] },
+      movement: { x: p.x, y: p.y, bombExitAllowances: p.bombExitAllowances ?? [],
+        lastTravelDirection: p.lastTravelDirection ?? "none",
+        lastRequestedDirection: p.lastRequestedDirection ?? "none",
+        turnBufferMs: p.turnBufferMs ?? 0,
+      },
       direction: p.heldDirection,
       speed: p.speedTilesPerSecond,
       elapsedMs: movementMs,
@@ -431,6 +459,9 @@ export function stepMatch(
     p.x = result.movement.x;
     p.y = result.movement.y;
     p.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
+    p.lastTravelDirection = result.movement.lastTravelDirection;
+    p.lastRequestedDirection = result.movement.lastRequestedDirection;
+    p.turnBufferMs = result.movement.turnBufferMs;
     p.path = result.path;
     if (nextMatchTimeMs >= expiresAtMs) p.heldDirection = "none";
   }
@@ -464,7 +495,7 @@ export function stepMatch(
       const bombCellX = Math.floor(p.x);
       const bombCellY = Math.floor(p.y);
 
-      if (isWall(bombCellX, bombCellY) || Object.values(blocks).some((b) => b.x === bombCellX && b.y === bombCellY)) {
+      if (isWall(bombCellX, bombCellY, state.map.columns, state.map.rows) || Object.values(blocks).some((b) => b.x === bombCellX && b.y === bombCellY)) {
         inputResults.push({
           kind: "bomb",
           requestId: input.requestId,
@@ -509,7 +540,7 @@ export function stepMatch(
 
       // Grant bomb exit allowance to overlapping players
       for (const other of Object.values(players)) {
-        if (Math.abs(other.x - (bombCellX + 0.5)) < 0.85 && Math.abs(other.y - (bombCellY + 0.5)) < 0.85) {
+        if (bodyOverlapsCell(other, { x: bombCellX, y: bombCellY })) {
           if (!other.bombExitAllowances) other.bombExitAllowances = [];
           if (!other.bombExitAllowances.includes(`${bombCellX},${bombCellY}`)) {
             other.bombExitAllowances.push(`${bombCellX},${bombCellY}`);
@@ -534,7 +565,7 @@ export function stepMatch(
     if (nextMatchTimeMs < warning.detonateAtMs) continue;
     delete warnings[warning.id];
     const occupied = Object.values(bombs).some((b) => Math.floor(b.x) === warning.x && Math.floor(b.y) === warning.y);
-    if (occupied || isWall(warning.x, warning.y) || Object.values(blocks).some((b) => b.x === warning.x && b.y === warning.y)) {
+    if (occupied || isWall(warning.x, warning.y, state.map.columns, state.map.rows) || Object.values(blocks).some((b) => b.x === warning.x && b.y === warning.y)) {
       continue;
     }
     counters.bomb++;
@@ -551,9 +582,10 @@ export function stepMatch(
       source: "rain",
     };
     for (const other of Object.values(players)) {
-      if (Math.abs(other.x - (warning.x + 0.5)) < 0.85 && Math.abs(other.y - (warning.y + 0.5)) < 0.85) {
+      if (bodyOverlapsCell(other, warning)) {
         if (!other.bombExitAllowances) other.bombExitAllowances = [];
-        if (!other.bombExitAllowances.includes(bombId)) other.bombExitAllowances.push(bombId);
+        const cellKey = `${warning.x},${warning.y}`;
+        if (!other.bombExitAllowances.includes(cellKey)) other.bombExitAllowances.push(cellKey);
       }
     }
   }
@@ -617,7 +649,7 @@ export function stepMatch(
         const cx = bx + d.dx * dist;
         const cy = by + d.dy * dist;
 
-        if (isWall(cx, cy)) {
+        if (isWall(cx, cy, state.map.columns, state.map.rows)) {
           break; // Wall stops ray
         }
 
@@ -705,15 +737,9 @@ export function stepMatch(
   for (const p of Object.values(players)) {
     if (p.eliminated) continue;
 
-    // Check if player touched flame cell (at current pos or traversed path)
-    const pointsToCheck: Point[] = [{ x: p.x, y: p.y }];
-    if (p.path) {
-      pointsToCheck.push(...p.path);
-    }
-
-    const touchesFlame = pointsToCheck.some((pt) =>
-      allActiveFlameCells.some((fc) => Math.abs(pt.x - (fc.x + 0.5)) < 0.65 && Math.abs(pt.y - (fc.y + 0.5)) < 0.65),
-    );
+    // Match movement supplies the ordered path; a stationary player has one point.
+    const path: Point[] = p.path?.length ? p.path : [{ x: p.x, y: p.y }];
+    const touchesFlame = allActiveFlameCells.some(cell => hurtboxPathTouchesCell(path, cell));
 
     if (touchesFlame) {
       if (nextMatchTimeMs >= p.protectedUntilMs) {
@@ -838,9 +864,9 @@ export function stepMatch(
     Math.floor(nextMatchTimeMs / RAIN_INTERVAL_MS) > Math.floor(state.matchTimeMs / RAIN_INTERVAL_MS)
   ) {
     const openCells: { x: number; y: number }[] = [];
-    for (let y = 1; y < ROWS - 1; y++) {
-      for (let x = 1; x < COLUMNS - 1; x++) {
-        if (isWall(x, y) || isReservedCornerCell(x, y)) continue;
+    for (let y = 1; y < state.map.rows - 1; y++) {
+      for (let x = 1; x < state.map.columns - 1; x++) {
+        if (isWall(x, y, state.map.columns, state.map.rows) || isReservedCornerCellForMap(x, y, state.map.columns, state.map.rows)) continue;
         if (Object.values(blocks).some((block) => block.x === x && block.y === y)) continue;
         if (Object.values(bombs).some((bomb) => Math.floor(bomb.x) === x && Math.floor(bomb.y) === y)) continue;
         if (Object.values(warnings).some((warning) => warning.x === x && warning.y === y)) continue;

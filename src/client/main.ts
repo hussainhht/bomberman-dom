@@ -15,14 +15,14 @@ const isFixtureMode = params.get("fixture") === "arena"
   || readArtReview(search) !== null
   || params.get("typography") === "sample";
 
-if (!isFixtureMode && params.get("client") === "lobby") await import("./styles.css");
+if (!isFixtureMode && (params.get("client") === "lobby" || params.get("client") === "lobby-preview")) await import("./styles.css");
 
 export const app = isFixtureMode
   ? createArenaFixtureApp(host, {
       artReview: readArtReview(search),
       typographySample: params.get("typography") === "sample",
     })
-  : params.get("client") === "lobby"
+  : params.get("client") === "lobby-preview"
     ? createLobbyPreviewApp()
     : createClientApp(host);
 

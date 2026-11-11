@@ -18,7 +18,7 @@ Both existing server stacks use that same stepper implementation through room
 registry, deadline, collision and spawn adapters. The historical preview retains
 its empty bounds and old sample slots, avoiding invisible furniture colliders
 on its old background. The default product supplies the tile world. The engine
-calls `movePlayer` at 50 ms steps, keeps at most
+calls `movePlayer` at 1,000/30 ms steps, keeps at most
 five catch-up steps and 16 queued intents, rejects stale input sequences, stops
 input after 500 ms without refresh and stops immediately on a sequenced release.
 Changed positions are published in `room:update.payload.lobby` using the existing
@@ -40,6 +40,15 @@ field changes applied to existing rows. There is no per-avatar timer or new
 browser simulation. Screen changes reset the shared input controller, retire its
 sequence context and retain a healthy socket. Application disposal also closes
 that owned socket.
+
+**2026-11-07 movement repair:** The same-keyboard partner now receives its own
+`lobby:move` destination after code admission, so arrow-key input reaches the
+server while waiting; it still switches to combat intentions at `game:start`.
+The 30 Hz lobby step/publication cadence reduces visible holds from the former
+50 ms cadence. Lobby-only position publications no longer reassign roster/chat
+state through Rel3c; avatar facing, motion and sprite-frame attributes are
+reactive bindings. The 50 ms interpolation buffer is unchanged. Native browser
+smoothness and network latency still need measurement.
 
 ## World and presentation
 

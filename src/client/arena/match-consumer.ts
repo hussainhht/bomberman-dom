@@ -50,6 +50,9 @@ export interface AuthoritativePlayerRecord {
   collectedUpgrades?: ("bomb_capacity" | "flame_range" | "speed")[] | undefined;
   ackSeq?: number | undefined;
   bombExitAllowances?: string[] | undefined;
+  lastTravelDirection?: "up" | "down" | "left" | "right" | "none" | undefined;
+  lastRequestedDirection?: "up" | "down" | "left" | "right" | "none" | undefined;
+  turnBufferMs?: number | undefined;
   path?: Point[] | undefined;
 }
 
@@ -258,6 +261,9 @@ export class AuthoritativeMatchConsumer {
           y: p.y,
           matchTimeMs,
           speed: p.speedTilesPerSecond,
+          lastTravelDirection: p.lastTravelDirection,
+          lastRequestedDirection: p.lastRequestedDirection,
+          turnBufferMs: p.turnBufferMs,
         });
       } else {
         this.remoteInterpolator.addSample(id, {
@@ -400,6 +406,9 @@ export class AuthoritativeMatchConsumer {
               ackSeq: p.ackSeq ?? 0,
               matchTimeMs,
               bombExitAllowances: p.bombExitAllowances,
+              lastTravelDirection: p.lastTravelDirection,
+              lastRequestedDirection: p.lastRequestedDirection,
+              turnBufferMs: p.turnBufferMs,
               path: p.path,
             },
             collision,

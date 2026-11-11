@@ -4,8 +4,9 @@
 Approved coding/shared-file ownership; Proposed detailed folder tree;
 runtime/dependency pins and local configuration Approved; hosting Open.
 **Implementation status:** The default Rel3c client has entry/lobby, experimental
-arena/combat, results and replay components. A separate `?client=lobby` preview
-retains the C3/C5 lobby/chat/walking/movement UI. Node startup serves both through
+arena/combat, results and replay components. `?client=lobby` retains its original
+entry/room layout on the same arena session, with host map controls and a URL change to `/` at match start.
+The historical `?client=lobby-preview` retains the C3/C5 movement UI. Node startup serves both through
 separate `/ws` and `/ws/lobby` transports, each with one protocol/driver owner.
 Both use the same swept movement kernel; `movement-compat.ts` converts the
 arena/combat input and path shapes. Wire-format convergence, complete gameplay,
@@ -249,8 +250,8 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.ts` selects the default arena client, the `?fixture=arena`
-display/art fixture, or the separate `?client=lobby` preview. All mount through
+`src/client/main.ts` selects the default arena client for `/` and `?client=lobby`,
+the `?fixture=arena` display/art fixture, or the separate `?client=lobby-preview` preview. All mount through
 public Rel3c APIs and dispose through Vite's hot-reload lifecycle. The two live
 clients have separate room/protocol contexts; the fixture adds no simulation loop.
 
