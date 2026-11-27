@@ -30,6 +30,15 @@ now replaces the prototype environment and RV with manifest-anchored PNG layers.
 Full performance and cross-machine qualification
 remain pending; the implementation record separates current checks from those gates.
 
+The fullscreen lobby now has a 75/25 restaurant/forecourt composition: indoor
+blue/red booths, dividers, cream tiles, a long service counter and a compact RV
+bay. Its shared 20 × 10 lobby geometry supplies authoritative furniture collision
+and exit routes; the separate preview and combat grids retain their dimensions.
+The compact HUD, Host controls and acknowledged T/Enter/Escape chat are retained.
+See the [restaurant redesign record](docs/technical/RESTAURANT_LOBBY.md) for files,
+asset reuse, browser screenshots, performance measurements and remaining limits;
+the [fullscreen record](docs/technical/FULLSCREEN_LOBBY.md) documents chat/focus ownership.
+
 Open **http://127.0.0.1:5173/?client=lobby** to use the existing lobby interface and
 choose a 15×15, 13×13, or 11×11 map before the countdown. This uses the same
 `/ws` session as the multiplayer arena. When the server starts the match, the

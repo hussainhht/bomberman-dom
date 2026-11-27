@@ -1,5 +1,13 @@
 # Lobby discovery and codes
 
+**2026-11-09 implementation update:** The user's restaurant redesign request
+authorizes a shared 20 × 10 lobby with indoor booths, a right-hand service
+counter, matching collision and a compact RV forecourt. It retains the fullscreen
+HUD, acknowledged keyboard chat and real Host destination/visibility controls.
+The existing countdown/boarding policy and combat dimensions are retained.
+Default character selection and map-size integration remain unfinished.
+See [implementation, verification and limits](../technical/RESTAURANT_LOBBY.md).
+
 **2026-11-06 implementation update:** The default `/` application now integrates
 the interactive tile scene, existing animated characters, server-owned walking
 and collision, and the final-three-second boarding/departure into the existing

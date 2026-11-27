@@ -3,7 +3,7 @@ import type { createInputController, RefreshScheduler } from "./controller.js";
 
 type Controller = ReturnType<typeof createInputController>;
 
-function editable(target: EventTarget | null): boolean {
+export function editable(target: EventTarget | null): boolean {
   return target instanceof Element && (
     target.closest("input, textarea, select") !== null
     || ("isContentEditable" in target && target.isContentEditable === true)

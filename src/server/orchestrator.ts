@@ -22,6 +22,8 @@ import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/c
 import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
 import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
+import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
+import { createChatAllowance, type ChatAllowance } from "./chat.js";
 
 export interface ConnectedClient {
   socket: WebSocket;
@@ -29,6 +31,7 @@ export interface ConnectedClient {
   roomId: string | null;
   nickname: string | null;
   characterId: string | null;
+  chatAllowance: ChatAllowance;
 }
 
 export interface ServerRoomPlayer {
@@ -119,6 +122,7 @@ export class GameOrchestrator {
         roomId: null,
         nickname: null,
         characterId: null,
+        chatAllowance: createChatAllowance(),
       };
       this.clients.set(socket, client);
 
@@ -542,7 +546,7 @@ export class GameOrchestrator {
   }
 
   private handleChatSend(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!client.roomId || !client.playerId || !client.nickname) {
+    if (!client.roomId || !client.playerId || !client.nickname || (msg.roomId !== undefined && msg.roomId !== client.roomId)) {
       if (requestId) {
         this.sendResult(client.socket, requestId, {
           status: "rejected",
@@ -554,14 +558,14 @@ export class GameOrchestrator {
     }
 
     const payload = msg.payload as Record<string, unknown>;
-    const text = typeof payload.text === "string" ? payload.text.trim() : "";
+    const validated = validateChatText(typeof payload.text === "string" ? payload.text : "");
 
-    if (!text || text.length > 200 || Buffer.byteLength(text, "utf8") > 800) {
+    if (!validated.ok) {
       if (requestId) {
         this.sendResult(client.socket, requestId, {
           status: "rejected",
-          code: "CHAT_TEXT_INVALID",
-          message: "Chat text must be 1 to 200 characters.",
+          code: validated.code,
+          message: CHAT_TEXT_FEEDBACK[validated.code],
         });
       }
       return;
@@ -569,6 +573,11 @@ export class GameOrchestrator {
 
     const room = this.rooms.get(client.roomId);
     if (!room) return;
+    if (!client.chatAllowance.spend(performance.now())) {
+      if (requestId) this.sendResult(client.socket, requestId, { status: "rejected", code: "CHAT_RATE_LIMITED", message: "Chat is too fast. Wait a moment before sending again." });
+      return;
+    }
+    const text = validated.text;
 
     room.chatCounter++;
     const messageId = `chat_${room.chatCounter}`;

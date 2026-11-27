@@ -36,6 +36,8 @@ import {
   clientAppSchema,
   type ClientAppState,
 } from "./state.js";
+import type { MapId, RoomVisibility } from "../shared/constants.js";
+import type { ChatSubmission } from "./session/lifecycle.js";
 
 export {
   initialClientAppState,
@@ -74,10 +76,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
     initialState: initialClientAppState(),
     schema: clientAppSchema,
     view: context => {
+      let live = true;
       // 1. Resize observer for responsive stage fitting
       const observer = new ResizeObserver(entries => {
         const entry = entries[0];
-        if (entry) {
+        if (entry && live) {
           context.actions.resize({
             width: entry.contentRect.width,
             height: entry.contentRect.height,
@@ -114,6 +117,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         url,
         controller: partnerController,
         onChange: view => {
+          if (!live) return;
           const split = view.status === "joined" || view.status === "in_match";
           if (split !== splitKeys) {
             splitKeys = split;
@@ -135,6 +139,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         inputController.replaceDestination(dest);
       };
       let currentLobbyId: string | null = null;
+      // Input teardown can run after Rel3c state is disposed. Keep its gate in
+      // the effect closure as well as the serializable HUD presentation state.
+      let lobbyChatActive = false;
       const lobbyPresenter = new LobbyPresenter();
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       let lobbyInputFrozen = false;
@@ -146,7 +153,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         inputController.replaceDestination({ contextId: roomId, combat: false,
           usable: () => {
             const state = sessionController.getState();
-            return connection.getStatus() === "open" && state.roomId === roomId && (state.screen === "waiting" || state.screen === "countdown") &&
+            return !lobbyChatActive && connection.getStatus() === "open" && state.roomId === roomId && (state.screen === "waiting" || state.screen === "countdown") &&
               departurePresentation({ phase: state.screen === "countdown" ? "countdown" : "waiting", deadlineMs: state.countdownEndsAtMs }, sessionController.getServerTimeMs()).stage === "gathering";
           }, commands: { move: (direction, seq) => sessionController.sendLobbyMovement(direction, seq), bomb() {} },
         });
@@ -160,6 +167,20 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         remoteInterpolator,
         matchConsumer,
         onStateChange: state => {
+          if (!live) return;
+          if (state.roomId !== currentLobbyId || (state.screen !== "waiting" && state.screen !== "countdown")) lobbyChatActive = false;
+          const active = host.ownerDocument.activeElement;
+          const leavingLobby = (context.state.screen === "waiting" || context.state.screen === "countdown") && state.screen !== "waiting" && state.screen !== "countdown";
+          const disablingMap = active?.id === "lobby-map-select" && (state.screen !== "waiting" || state.connectionStatus !== "open");
+          const disablingSize = active instanceof HTMLElement && active.matches(".lobby-size-button") && (state.screen !== "waiting" || state.connectionStatus !== "open");
+          const disablingControl = state.connectionStatus !== "open" && active instanceof HTMLElement && active.matches(".lobby-screen-wrapper button, .lobby-screen-wrapper select");
+          if (leavingLobby || disablingMap || disablingSize || disablingControl) {
+            // Disabling/removing a focused native control emits blur. Hand focus
+            // to the stable shell before the next Rel3c render applies it.
+            queueMicrotask(() => {
+              if (live && host.ownerDocument.activeElement === active) host.querySelector<HTMLElement>(".client-main-shell")?.focus({ preventScroll: true });
+            });
+          }
           // Position publications arrive often; roster, chat and controls do not.
           // The frame sampler below consumes lobby positions without invalidating
           // the whole Rel3c lobby tree for each server movement step.
@@ -198,11 +219,10 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
       // 4. Connect session on startup (queued outside view mounting/frame lane to avoid ACTION_REENTRANT)
       queueMicrotask(() => {
-        connection.connect();
+        if (live) connection.connect();
       });
 
       // 5. Authoritative match sync frame loop
-      let live = true;
       let frameHandle = 0;
       let lastTime = performance.now();
       const syncTick = (now: number) => {
@@ -286,8 +306,23 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           keyboardPartner.disconnect();
           sessionController.leaveRoom();
         },
-        sendChat: (text: string) => sessionController.sendChatMessage(text),
+        sendChat: (text: string, complete?: (result: ChatSubmission) => void) => sessionController.sendChatMessage(text, complete),
         setChatDraft: (draft: string) => context.actions.setChatDraft(draft),
+        setChatUI: (value: { open?: boolean; pending?: boolean; feedback?: string | null }) => {
+          if (value.open !== undefined) lobbyChatActive = value.open;
+          context.actions.setLobbyChat(value);
+        },
+        setChatPreviews: (messages: ChatMessageSummary[]) => context.actions.setChatPreviews(messages),
+        setCopyFeedback: (message: string | null) => context.actions.setCopyFeedback(message),
+        resetInput: () => {
+          inputController.setFocused(false);
+          partnerController.setFocused(false);
+          inputController.reset();
+          partnerController.reset();
+        },
+        focus: (target: "world" | "chat") => {
+          host.querySelector<HTMLElement>(target === "world" ? "#lobby-world" : "#lobby-chat-input")?.focus({ preventScroll: true });
+        },
         input: splitKeyboardScope(inputController, partnerController),
         addKeyboardPartner: () => {
           const code = context.state.roomCode;
@@ -322,11 +357,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const arenaScope = splitKeyboardScope(inputController, partnerController);
 
       // 7. Route and render screens
-      return element("main", { class: "client-main-shell" },
+      return element("main", { class: "client-main-shell", tabindex: -1 },
         context.when(context.derive(s => s.screen === "entry"), () =>
           classicLobby ? createClassicEntryScreen(context, entryCommands) : createEntryScreen(context, entryCommands), () =>
-          context.when(context.derive(s => s.screen === "waiting" || s.screen === "countdown"), () =>
-            classicLobby ? createClassicLobbyScreen(context, lobbyCommands) : createLobbyScreen(context, lobbyCommands), () =>
+          context.when(context.derive(s => s.screen === "waiting" || s.screen === "countdown"), lobbyContext =>
+            classicLobby ? createClassicLobbyScreen(context, lobbyCommands) : createLobbyScreen(lobbyContext, lobbyCommands), () =>
             createArenaScreen(context, arenaScope, arenaCommands),
           ),
         ),
