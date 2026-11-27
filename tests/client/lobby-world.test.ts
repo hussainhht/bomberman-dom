@@ -1,27 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { LOBBY_TILES, LOBBY_OBJECTS, LOBBY_SPAWNS, LOBBY_APPROACH, isLobbySolid, lobbyBodyFits, lobbyBoardingRoute } from "../../src/shared/lobby-world.js";
+import { LOBBY_TILES, LOBBY_OBJECTS, LOBBY_SPAWNS, LOBBY_APPROACH, isLobbySolid, isLobbyBoardingSolid, lobbyBodyFits, lobbyBoardingRoute } from "../../src/shared/lobby-world.js";
 import { movePlayer } from "../../src/game/movement.js";
 import { LobbyPresenter, LOBBY_SPRITES, lobbySprite, routePoint, type Facing } from "../../src/client/screens/lobby-presentation.js";
 
-test("all 96 tiles have explicit footprints; walls, tables, seating, counter, plant and RV block swept bodies", () => {
-  assert.equal(LOBBY_TILES.length, 96);
-  assert.equal(new Set(LOBBY_TILES.map(tile => tile.id)).size, 96);
+test("all 200 tiles have explicit footprints; restaurant furniture, walls and the boarding gate block swept bodies", () => {
+  assert.equal(LOBBY_TILES.length, 200);
+  assert.equal(new Set(LOBBY_TILES.map(tile => tile.id)).size, 200);
   for (const object of LOBBY_OBJECTS) {
     assert.equal(isLobbySolid(object.x, object.y), true, object.id);
   }
   for (const [point, direction, boundary] of [
     [{ x: 1.5, y: 5.5 }, "left", 1.25], // west wall
-    [{ x: 2.5, y: 2.5 }, "down", 2.75], // table
-    [{ x: 3.5, y: 2.5 }, "up", 2.25], // counter
-    [{ x: 9.5, y: 4.5 }, "up", 4.25], // vehicle
+    [{ x: 2, y: 4.5 }, "up", 4.25], // booth
+    [{ x: 10.5, y: 3.5 }, "up", 3.25], // service counter
+    [{ x: 14.5, y: 5.5 }, "right", 14.75], // boarding gate
+    [{ x: 3.5, y: 2.5 }, "right", 3.75], // dining divider
+    [{ x: 8.5, y: 2.5 }, "up", 2.25], // column
   ] as const) {
     const result = movePlayer({ movement: { ...point, bombExitCells: [] }, direction, speed: 50, elapsedMs: 1000,
       collision: { isSolid: isLobbySolid, hasBomb: () => false } });
-    assert.ok(Math.abs((direction === "left" ? result.movement.x : result.movement.y) - boundary) < 1e-6);
+    assert.ok(Math.abs((direction === "left" || direction === "right" ? result.movement.x : result.movement.y) - boundary) < 1e-6);
   }
   for (const spawn of LOBBY_SPAWNS) assert.equal(lobbyBodyFits(spawn), true);
-  assert.equal(lobbyBodyFits(LOBBY_APPROACH), true);
+  assert.equal(lobbyBodyFits(LOBBY_APPROACH), false, "normal walking cannot enter the RV bay");
+  assert.equal(lobbyBodyFits(LOBBY_APPROACH, isLobbyBoardingSolid), true);
 });
 
 test("every walkable tile has a boarding route; routes never cross furniture before entering the door", () => {
@@ -30,7 +33,18 @@ test("every walkable tile has a boarding route; routes never cross furniture bef
     assert.deepEqual(route[route.length - 2], LOBBY_APPROACH);
     // Last segment intentionally enters the RV; all approach segments stay clear.
     const outside = route.slice(0, -1);
-    for (let step = 0; step <= 200; step++) assert.equal(lobbyBodyFits(routePoint(outside, step / 200).point), true, tile.id);
+    assert.ok(route.some(point => point.x === 14.5 && (point.y === 5.5 || point.y === 6.5)), "boarding uses the restaurant exit");
+    for (let step = 0; step <= 200; step++) assert.equal(lobbyBodyFits(routePoint(outside, step / 200).point, isLobbyBoardingSolid), true, tile.id);
+  }
+});
+
+test("off-centre positions align into the boarding aisles without clipping a booth or divider", () => {
+  for (const tile of LOBBY_TILES.filter(tile => !tile.solid)) {
+    for (const dx of [.36, .64]) for (const dy of [.36, .64]) {
+      const start = { x: tile.x + dx, y: tile.y + dy };
+      const route = lobbyBoardingRoute(start).slice(0, -1);
+      for (let step = 0; step <= 100; step++) assert.equal(lobbyBodyFits(routePoint(route, step / 100).point, isLobbyBoardingSolid), true, `${tile.id}/${dx}/${dy}`);
+    }
   }
 });
 

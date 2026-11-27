@@ -45,6 +45,11 @@ export interface ClientAppState {
   // Chat
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
+  chatOpen: boolean;
+  chatPending: boolean;
+  chatFeedback: string | null;
+  chatPreviews: ChatMessageSummary[];
+  copyFeedback: string | null;
 
   // Arena & Stage
   debugHitboxes: boolean;
@@ -89,6 +94,11 @@ export function initialClientAppState(): ClientAppState {
     mapSize: DEFAULT_MAP_SIZE,
     chatMessages: [],
     chatDraft: "",
+    chatOpen: false,
+    chatPending: false,
+    chatFeedback: null,
+    chatPreviews: [],
+    copyFeedback: null,
     layout: { width: 1280, height: 720 },
     sceneEntities: [],
     arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11 },
@@ -128,11 +138,32 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.chatDraft = text;
   }),
 
+  setLobbyChat: action((value: unknown): value is { open?: boolean; pending?: boolean; feedback?: string | null } =>
+    typeof value === "object" && value !== null, (draft, value) => {
+    if (value.open !== undefined) draft.chatOpen = value.open;
+    if (value.pending !== undefined) draft.chatPending = value.pending;
+    if (value.feedback !== undefined) draft.chatFeedback = value.feedback;
+  }),
+  setChatPreviews: action((value: unknown): value is ChatMessageSummary[] => Array.isArray(value), (draft, messages) => {
+    draft.chatPreviews = messages.slice(-3).map(message => ({ ...message }));
+  }),
+  setCopyFeedback: action((value: unknown): value is string | null => value === null || typeof value === "string", (draft, message) => {
+    draft.copyFeedback = message;
+  }),
+
   setError: action((val: unknown): val is string | null => typeof val === "string" || val === null, (draft, err) => {
     draft.error = err;
   }),
 
   updateFromSession: action((val: unknown): val is ClientSessionState => typeof val === "object" && val !== null && "screen" in val, (draft, session) => {
+    if (draft.roomId !== session.roomId || (session.screen !== "waiting" && session.screen !== "countdown")) {
+      draft.chatOpen = false;
+      draft.chatPending = false;
+      draft.chatFeedback = null;
+      draft.chatPreviews = [];
+      draft.copyFeedback = null;
+      if (draft.roomId !== session.roomId) draft.chatDraft = "";
+    }
     draft.screen = session.screen;
     draft.connectionStatus = session.connectionStatus;
     if (session.nickname && !draft.nickname) draft.nickname = session.nickname;

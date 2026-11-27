@@ -2,18 +2,37 @@
 .lobby-world-column { min-width: 0; padding: 12px 18px 0; border-right: 1px solid var(--steel-light); }
 .lobby-world-column .column-heading { margin: 0 0 12px; font-size: 12px; }
 .lobby-world-panel { display: flex; flex-direction: column; align-items: center; }
-.pollos-world { width: 672px; height: 448px; position: relative; isolation: isolate; overflow: hidden; outline: 1px solid #66513c; background: #d9c297; border-radius: 8px; box-shadow: 0 6px 18px #0006; cursor: crosshair; }
+.pollos-world { position: relative; isolation: isolate; overflow: hidden; outline: 1px solid #66513c; background: #d9c297; box-shadow: 0 6px 18px #0006; cursor: crosshair; }
 .pollos-world:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .pollos-floor { position: absolute; inset: 0; }
 .pollos-tile { position: absolute; top: 0; left: 0; width: 56px; height: 56px; }
+.pollos-tile-restaurant::after { content: ''; position: absolute; inset: 0; border: 1px solid #8c827342; box-shadow: inset 1px 1px #fff5; pointer-events: none; }
+.pollos-tile-restaurant[data-inlay="true"]::before { content: ''; position: absolute; z-index: 1; width: 10px; height: 10px; left: -5px; top: -5px; background: #718b9c; border: 1px solid #526c7a; transform: rotate(45deg); }
+.pollos-tile-approach { box-shadow: inset 0 1px #d6c38a66, inset 0 -1px #d6c38a66; }
 .pollos-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; image-rendering: auto; }
 .pollos-object, .pollos-detail { position: absolute; pointer-events: none; }
-.pollos-table, .pollos-chair, .pollos-plant { filter: drop-shadow(2px 3px 2px #37251c38); }
+.pollos-table, .pollos-chair, .pollos-plant, .pollos-booth { filter: drop-shadow(2px 3px 2px #37251c38); }
 .pollos-counter { filter: drop-shadow(2px 4px 2px #37251c40); }
+.pollos-counter-run { position: absolute; overflow: hidden; }
 /* The side module is narrow: paint the rest of the existing solid wall cell,
    with its gold trim on the seam, so it never resembles a walkable floor. */
-.pollos-wall { background: #8b4032; box-shadow: inset -4px 0 #592c25, 2px 1px 2px #3b29252b; }
-.pollos-wall[data-object^="wall-n"] { background: #a37544; box-shadow: 0 2px 2px #3b292540; }
+.pollos-wall { background: linear-gradient(90deg, #d7cfb6 10%, #b4ae97 30%, #587185 31%, #425869 85%); box-shadow: inset -4px 0 #394e5b, 2px 1px 2px #3b29252b; }
+.pollos-wall[data-object^="wall-n"] { background: #d9cba8; box-shadow: 0 2px 2px #3b292540; }
+.pollos-tint-wainscot { clip-path: inset(57% 0 0); filter: hue-rotate(185deg) saturate(.45) brightness(.9); }
+.pollos-wall[data-object^="wall-w"] .pollos-tint-wainscot, .pollos-wall[data-object^="wall-e"] .pollos-tint-wainscot { clip-path: inset(0); }
+.pollos-tint-seat-left, .pollos-tint-seat-right, .pollos-tint-seat-back { filter: hue-rotate(205deg) saturate(.42) brightness(.88); }
+.pollos-tint-seat-left { clip-path: polygon(12% 32%, 27% 36%, 29% 76%, 10% 76%, 7% 65%); }
+.pollos-tint-seat-right { clip-path: polygon(88% 32%, 73% 36%, 71% 76%, 90% 76%, 93% 65%); }
+.pollos-tint-seat-back { clip-path: inset(31% 24% 65%); }
+.pollos-tint-counter-face { clip-path: inset(48% 0 0); filter: grayscale(.85) brightness(2.2) contrast(.65); }
+.pollos-counter[data-object="kitchen"] { filter: saturate(.25) brightness(.85); }
+.pollos-counter[data-object="kitchen"] .pollos-tint-counter-face { visibility: hidden; }
+/* Missing long divider/column artwork: isolated architecture with the pack's
+   trim over a blue paneled face. Bounds match the shared solid rectangles. */
+.pollos-divider { background: linear-gradient(90deg, #8193a2, #607b91 70%, #354c61 71%); border: 2px solid #435b6a; border-top: 6px solid #aa4836; box-shadow: 3px 4px 4px #3f342a3b; }
+.pollos-divider::before { content: ''; position: absolute; inset: 12px 13px 6px 7px; border: 1px solid #a0b1b050; }
+.pollos-column { background: repeating-linear-gradient(0deg, transparent 0 20px, #948c7859 20px 21px), linear-gradient(90deg, #e3d8be, #c5baa0 78%, #a39880 79%); border: 1px solid #a3967f; box-shadow: 4px 4px 4px #47372c30; }
+.pollos-column::before { content: ''; position: absolute; top: -24px; left: -1px; right: -1px; height: 24px; background: #e7ddc4; border: 1px solid #aa9d84; }
 .pollos-detail { filter: drop-shadow(1px 2px 1px #37251c30); }
 .pollos-sign-label { position: absolute; display: flex; align-items: center; justify-content: center; color: #59291e; text-align: center; font-family: Georgia, serif; font-weight: 800; line-height: 1.05; }
 .pollos-detail-restaurant-sign .pollos-sign-label { left: 35.58%; top: 24.07%; width: 51.92%; height: 48.15%; font-size: 9px; }
@@ -21,6 +40,11 @@
 .pollos-rv-bay { position: absolute; box-sizing: border-box; border: 2px solid #c5a15488; background: #2e302a22; pointer-events: none; }
 .pollos-rv-bay span { display: block; margin-top: 15px; text-align: center; color: #dfc58b; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
 .pollos-parking-label { position: absolute; right: 21px; bottom: 30px; color: #d5c9a5; font-size: 10px; letter-spacing: 3px; writing-mode: vertical-rl; pointer-events: none; }
+.pollos-exit { position: absolute; z-index: 501; width: 56px; height: 112px; border-top: 5px solid #b54d38; border-bottom: 5px solid #b54d38; box-shadow: inset 0 4px #d4c7a5, inset 0 -4px #d4c7a5; pointer-events: none; }
+.pollos-exit span { position: absolute; top: -22px; left: 4px; padding: 2px 4px; background: #41654c; border: 1px solid #bdc8a4; color: #eee8cb; font-size: 8px; letter-spacing: .5px; }
+.pollos-boarding-gate { position: absolute; width: 5px; height: 112px; background: repeating-linear-gradient(0deg, #dbb65c 0 10px, #544d38 10px 20px); border-inline: 1px solid #483b2a; box-shadow: 2px 2px 2px #0004; z-index: 690; pointer-events: none; }
+.pollos-boarding-gate span { position: absolute; left: 9px; top: 68px; white-space: nowrap; color: #ece0b3; font-size: 7px; letter-spacing: 1px; }
+.pollos-world[data-stage="boarding"] .pollos-boarding-gate, .pollos-world[data-stage="departing"] .pollos-boarding-gate { visibility: hidden; }
 .pollos-rv { will-change: transform; }
 .pollos-rv-portal { position: absolute; inset: 0; pointer-events: none; }
 .pollos-rv-passenger { position: absolute; top: 0; left: 0; }
