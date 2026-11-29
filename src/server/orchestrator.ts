@@ -173,9 +173,11 @@ export class GameOrchestrator {
   }
 
   private broadcastToRoom(roomId: string, message: Record<string, unknown>): void {
+    let text: string | undefined;
     for (const client of this.clients.values()) {
-      if (client.roomId === roomId) {
-        this.send(client.socket, message);
+      if (client.roomId === roomId && client.socket.readyState === 1 /* OPEN */) {
+        text ??= JSON.stringify(message);
+        client.socket.send(text);
       }
     }
   }
@@ -669,6 +671,7 @@ export class GameOrchestrator {
     room.match = match;
 
     // Broadcast game:start snapshot
+    const state = getMatchSnapshot(match);
     const startPayload = {
       rulesVersion: "draft-1",
       map: {
@@ -676,9 +679,9 @@ export class GameOrchestrator {
         columns: match.map.columns,
         rows: match.map.rows,
         walls: match.map.walls,
-        blocks: getMatchSnapshot(match).blocks,
+        blocks: state.blocks,
       },
-      state: getMatchSnapshot(match),
+      state,
     };
 
     this.broadcastToRoom(room.id, {

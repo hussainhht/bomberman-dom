@@ -1,12 +1,12 @@
-import { createApp, type AppInstance } from "Rel3c";
+import { createApp, type AppInstance, type RecordingOptions } from "Rel3c";
 import {
   authoritativeMatchSchema,
   createMatchStateFromStart,
+  createMatchPatch,
   type AuthoritativeMatchState,
   type AuthoritativeMatchActions,
 } from "./match-schema.js";
 import { MatchRecorder } from "./recorder.js";
-import { replayStore } from "./store.js";
 import { RECORDING_POLICY, type StoredReplay } from "./types.js";
 import type {
   GameEndPayload,
@@ -23,6 +23,9 @@ export class MatchCaptureSession {
   private recorder: MatchRecorder | null = null;
   private matchId: string | null = null;
   private isCapturing = false;
+  private capturedTimeMs = 0;
+
+  constructor(private readonly policy: Partial<RecordingOptions> = RECORDING_POLICY) {}
 
   startCapture(
     matchId: string,
@@ -42,11 +45,12 @@ export class MatchCaptureSession {
     this.recorder = new MatchRecorder(this.app, {
       matchId,
       protocolVersion: payload.rulesVersion ?? "1.0",
-      policy: RECORDING_POLICY,
+      policy: this.policy,
     });
 
     this.recorder.start();
     this.isCapturing = true;
+    this.capturedTimeMs = matchTimeMs;
 
     return true;
   }
@@ -65,18 +69,19 @@ export class MatchCaptureSession {
       return false;
     }
 
-    const status = this.recorder.getStatus();
-    if (status.status === "stopped") {
+    if (!this.recorder.isRecording()) {
       // Action limit or byte limit reached; live play continues, recording stopped cleanly
       return false;
     }
 
-    this.app.actions.updateMatch({
+    this.app.actions.patchMatch({
       seq,
       tick,
       matchTimeMs,
-      payload,
+      patch: createMatchPatch(this.app.state, payload),
     });
+    if (!this.recorder.isRecording()) return false;
+    this.capturedTimeMs = matchTimeMs;
     return true;
   }
 
@@ -98,6 +103,7 @@ export class MatchCaptureSession {
       matchTimeMs,
       payload,
     });
+    if (this.recorder.isRecording()) this.capturedTimeMs = matchTimeMs;
 
     let finalHeading = "Match Finished";
     let winnerName: string | null = null;
@@ -113,38 +119,26 @@ export class MatchCaptureSession {
     const replay = this.recorder.stop({
       hasFinal: true,
       durationMs: matchTimeMs,
+      capturedDurationMs: this.capturedTimeMs,
+      incompleteReason: isGapIncomplete ? "sequence-gap" : null,
       finalHeading,
       winnerName,
     });
-
-    // If gap occurred during the match, enforce incomplete with reason: sequence-gap per MATCH_SYNC.md
-    if (replay && isGapIncomplete) {
-      const adjusted: StoredReplay = {
-        ...replay,
-        completeness: "incomplete",
-        reason: "sequence-gap",
-      };
-      replayStore.saveReplay(adjusted);
-      this.cleanup();
-      return adjusted;
-    }
 
     this.cleanup();
     return replay;
   }
 
   abortCapture(reason: "missing-start" | "sequence-gap" | "missing-final" = "missing-final"): void {
-    if (this.isCapturing && this.recorder) {
-      this.recorder.stop({
-        hasFinal: false,
-        durationMs: 0,
-      });
-    }
+    // No usable completed match exists here. Disposing releases framework logs
+    // without serializing/importing a growing recording just to throw it away
+    // at the next start. Previously completed session replay stays in the store.
     this.cleanup();
   }
 
   private cleanup(): void {
     this.isCapturing = false;
+    this.capturedTimeMs = 0;
     if (this.app) {
       try {
         this.app.dispose();

@@ -1,7 +1,7 @@
 import type { RecordingOptions, RecordingStatus } from "Rel3c";
 
 /**
- * Approved Rel3c session recording policy from REPLAY.md:
+ * Existing Rel3c session recording settings (tuning remains Proposed in REPLAY.md):
  * - mode: 'session' (preserves initial baseline and ordered prefix; never evicts beginning)
  * - maxBytes: 67108864 (64 MiB canonical wire budget)
  * - maxActions: 100000 (maximum charged-slot budget)
@@ -31,6 +31,8 @@ export interface StoredReplay {
   readonly completeness: ReplayCompleteness;
   readonly reason: ReplayFailureReason;
   readonly recordingText: string;
+  /** Match times of the admitted roots, extracted during canonical validation. */
+  readonly matchTimes?: readonly number[] | null;
   readonly capturedDurationMs: number;
   readonly totalMatchDurationMs: number;
   readonly protocolVersion: string;

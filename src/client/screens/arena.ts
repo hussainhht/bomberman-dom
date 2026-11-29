@@ -4,9 +4,10 @@ import { gusIdleClass } from "../arena/gus-parade-idle.js";
 import { walterIdleClass } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
-import { arenaMapScale, cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
+import { arenaMapScale, cellCenter, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
+import { wallEntities } from "../arena/map-pieces.js";
 import { formatRemainingTime } from "../arena/match-fixture.js";
 import { replayStore } from "../replay/store.js";
 import { ReplayPlayer } from "../replay/player.js";
@@ -34,7 +35,7 @@ export interface ArenaStateProps {
   screen: string;
   matchTime: string;
   sceneEntities: FixtureEntity[];
-  arenaMap: {settingId:string;columns:number;rows:number};
+  arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
   chatMessages: ChatMessageSummary[];
   chatDraft: string;
   outcome: AuthoritativeOutcomeRecord | null;
@@ -65,7 +66,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   const terrain = createDesertTerrain(context, state => ({
     settingId:state.arenaMap?.settingId ?? 'super_meth_lab',
     columns:state.arenaMap?.columns ?? 13, rows:state.arenaMap?.rows ?? 11,
-    entities:state.sceneEntities,
+    walls:state.arenaMap.walls,
   }));
 
   const fit = context.computed(state => {
@@ -209,7 +210,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
 
         div({ class: "entity-layer" },
-          keyed(derive(state => [...state.sceneEntities].sort(compareDepth)), entity => entity.id, entity => {
+          keyed(context.bind.sceneEntities, entity => entity.id, entity => {
             const isPlayer = entity.value.kind === "player";
             return div({
               class: entity.derive(() => combatEntityClass(entity.value)),
@@ -250,14 +251,21 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           }),
         ),
 
-      div({ class: "hitbox-layer", "aria-hidden": "true", style: {
-        display: derive(state => state.debugHitboxes ? "block" : "none"),
-      } },
-        keyed(derive(state => state.sceneEntities), entity => entity.id, entity => div({
-          class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
-          "data-hitbox": entity.item.id,
-          style: entity.derive(() => hitboxStyle(entity.value)),
-        })),
+      context.when(derive(state => state.debugHitboxes === true), hitboxContext =>
+        div({ class: "hitbox-layer", "aria-hidden": "true" },
+          hitboxContext.keyed(hitboxContext.derive(state =>
+            state.arenaMap.artwork ? wallEntities(state.arenaMap.walls) : [],
+          ), wall => wall.id, wall => div({
+            class: "debug-hitbox hitbox-wall",
+            "data-hitbox": wall.key,
+            style: wall.derive(() => hitboxStyle(wall.value)),
+          })),
+          hitboxContext.keyed(hitboxContext.bind.sceneEntities, entity => entity.id, entity => div({
+            class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
+            "data-hitbox": entity.item.id,
+            style: entity.derive(() => hitboxStyle(entity.value)),
+          })),
+        ),
       ),
         div({ class: "label-layer" },
           keyed(players, player => player.id, player => {
@@ -400,8 +408,8 @@ export function createArenaScreen<TState extends ArenaStateProps>(
       ),
 
       // Replay Modal Overlay
-      context.when(derive(state => state.postMatch.replayActive), () => {
-        context.schedule("frame", () => {
+      context.when(derive(state => state.postMatch.replayActive), overlayContext => {
+        overlayContext.schedule("frame", () => {
           getOrCreatePlayer();
         });
         return element("section", {

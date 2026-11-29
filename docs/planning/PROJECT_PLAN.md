@@ -544,11 +544,11 @@ seeking, speed adjustment, or chat playback.
   clear unavailable/incomplete message if full-match capture fails under the
   Approved policy. The revised
   [capture recommendation](../technical/REPLAY.md#replay-capture-limits-recommendation)
-  proposes compact lossless confirmed changes, session capture without a duration
-  cutoff, initial 64 MiB/100,000-slot budgets, and labelled partial playback only
-  for a valid prefix stopped by resource limits. This access exception, capture
-  schema, and budgets await approval/profiling; preserve the previous complete
-  replay. Configuration alone establishes neither supported duration nor heap use.
+  separates the [lossless local representation approved by Bader on 2026-11-27](../technical/REPLAY.md#approved-local-lossless-capture--2026-11-27)
+  from Proposed resource tuning and partial-access exceptions. Preserve every
+  publication/time, old-recording compatibility and the previous complete replay.
+  Existing 64 MiB/100,000-slot settings alone establish neither supported duration
+  nor heap use; require the performance report's exact-state and browser evidence.
 - Qualify full captures through the [Approved five-minute gameplay limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
   including a time-expired draw and final-step winner. This bounds logical match
   duration without approving the Proposed capture budgets/partial-playback policy.

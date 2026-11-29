@@ -150,7 +150,7 @@ browser/performance qualification remain pending.
 | Technical | [TIMING.md](technical/TIMING.md) | Approved clocks/input delivery/confirmation, stepping/catch-up, heartbeat, and browser clock alignment |
 | Technical | [MATCH_SYNC.md](technical/MATCH_SYNC.md) | Approved publication/order/recovery and movement display |
 | Technical | [MESSAGES.md](technical/MESSAGES.md) | Approved common responses, Proposed/Open payload/entity shapes, and illustrative JSON fixtures |
-| Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
+| Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, Approved lossless local capture, and Proposed resource tuning/partial access |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
 | Technical | [TOP_DOWN_ARENA.md](technical/TOP_DOWN_ARENA.md) | Current shared top-down placeholder grid, four-client combat/offline replay evidence and remaining qualification |
 | Technical | [ARENA_DISPLAY.md](technical/ARENA_DISPLAY.md) | Local placeholder arena, display boundaries, run/check instructions, and browser evidence |

@@ -8,6 +8,7 @@ import type {
 } from "./session/lifecycle.js";
 import type { AuthoritativeOutcomeRecord } from "./arena/match-consumer.js";
 import type { FixtureEntity } from "./arena/fixture.js";
+import { sameSceneValue, isSceneFrameChanges, patchSceneRow } from "./arena/scene-equality.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
@@ -55,7 +56,7 @@ export interface ClientAppState {
   debugHitboxes: boolean;
   layout: { width: number; height: number };
   sceneEntities: FixtureEntity[];
-  arenaMap: { settingId: string; columns: number; rows: number };
+  arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
   matchTime: string;
   outcome: AuthoritativeOutcomeRecord | null;
 
@@ -101,7 +102,7 @@ export function initialClientAppState(): ClientAppState {
     copyFeedback: null,
     layout: { width: 1280, height: 720 },
     sceneEntities: [],
-    arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11 },
+    arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11, walls: [], artwork: true },
     matchTime: "05:00",
     outcome: null,
     keyboardPartner: {
@@ -220,18 +221,35 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   syncSceneEntities: action(
     (val: unknown): val is FixtureEntity[] => Array.isArray(val),
     (draft, entities) => {
-      draft.sceneEntities = entities.map(e => ({ ...e }));
+      // Preserve unchanged rows so static terrain/sprite bindings keep their
+      // dependencies. Replacing the whole array dirties every keyed row at 60 Hz.
+      for (let index = 0; index < entities.length; index++) {
+        const entity = entities[index]!;
+        if (!sameSceneValue(draft.sceneEntities[index], entity)) draft.sceneEntities[index] = { ...entity };
+      }
+      if (draft.sceneEntities.length !== entities.length) draft.sceneEntities.length = entities.length;
     },
   ),
+
+  patchSceneEntities: action(isSceneFrameChanges, (draft, frame) => {
+    for (const { index, entity } of frame.updates) {
+      const current = draft.sceneEntities[index];
+      if (current?.id === entity.id && current.kind === entity.kind) patchSceneRow(current, entity);
+      else draft.sceneEntities[index] = { ...entity };
+    }
+    if (draft.sceneEntities.length !== frame.length) draft.sceneEntities.length = frame.length;
+  }),
 
   setArenaMap: action(
     (value: unknown): value is ClientAppState["arenaMap"] => {
       if (typeof value !== "object" || value === null) return false;
       const map = value as Partial<ClientAppState["arenaMap"]>;
       return typeof map.settingId === "string" && Number.isInteger(map.columns) && Number.isInteger(map.rows)
-        && (map.columns ?? 0) > 0 && (map.rows ?? 0) > 0;
+        && (map.columns ?? 0) > 0 && (map.rows ?? 0) > 0 && typeof map.artwork === "boolean"
+        && Array.isArray(map.walls) && map.walls.length === map.rows
+        && map.walls.every(row => typeof row === "string" && row.length === map.columns);
     },
-    (draft, map) => { draft.arenaMap = { ...map }; },
+    (draft, map) => { draft.arenaMap = { ...map, walls: [...map.walls] }; },
   ),
 
   updateMatchTime: action((val: unknown): val is string => typeof val === "string", (draft, time) => {

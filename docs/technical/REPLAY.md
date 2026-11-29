@@ -6,7 +6,9 @@ see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-directi
 Earlier 13 × 11 implementation descriptions and evidence below retain their
 original scope. Alignment and qualification at each selected size remain pending.
 
-**Decision status:** Basic replay scope/state boundary are Approved; compact capture, resource limits, and partial-prefix playback are Proposed. Capture schemas and framework integration details remain Open.
+**Decision status:** Basic replay scope/state boundary and lossless local capture
+(Bader, 2026-11-27 below) are Approved. Resource-budget tuning and partial-prefix
+access remain Proposed; that approval does not select every recommendation here.
 **Implementation status:** Capture/player/view components exist. A
 [four-client combat test](TOP_DOWN_ARENA.md) now checks offline final-world
 reproduction from real server publications. Browser/performance and resource-limit
@@ -54,7 +56,9 @@ controls, replay libraries, and chat playback are outside initial scope.
 ### Replay capture limits recommendation
 
 **Prepared/revised:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
-**Implementation status:** Not started; capture/offline/browser/memory checks pending.
+**Implementation status:** Existing capture uses the bounds below; tuning and
+partial-prefix UI remain Proposed. The separately Approved lossless local
+representation is implemented; current qualification is recorded in the report.
 
 **Recommendation:** Use Rel3c's public session recorder for a match-only app whose
 synchronous actions apply compact, lossless server-confirmed changes. Record the
@@ -99,7 +103,35 @@ actors. It has no authoritative network server. Our client must capture confirme
 server data for every participant rather than replay local key presses or rerun
 server simulation from those keys.
 
-#### Proposed capture representation
+#### Approved local lossless capture — 2026-11-27
+
+**Approved by Bader:** 2026-11-27 in the replay performance investigation, after
+being shown measured full-snapshot growth. Approval is conditional on proving
+replay state equality and preserving old recordings. **Reason:** On 15×15, the
+old representation accounted 30.24 MB at only 43.5 logical seconds, threatening
+the existing 64 MiB limit before a five-minute match could finish.
+
+**Selected implementation:** `createMatchPatch` compares the previous confirmed
+match state with the next publication normalized through the existing copy
+helpers. A synchronous `patchMatch` action applies changed entity fields, explicit
+removals and collection/field order; transitions remain ordered and every
+publication retains its seq/tick/matchTimeMs root, even for an empty patch.
+Start remains a full baseline and the final action remains a full snapshot.
+The existing `match/1` actions retain their bodies for old recordings; the new
+action is additive. Canonical Rel3c format/version and wire protocol are unchanged.
+Old clients need not understand new local recordings; no sharing product is added.
+
+**Checks:** Paired legacy/patch apps produce identical checkpoint bytes at every
+publication in a real-rule four-player sequence, including detonation/destruction,
+plus supplied removal/appearance/collection-field/order cases. Offline replay
+compares each checkpoint again. Full-length two/four-client browser qualification,
+legacy installed-recorder compatibility and memory checks are recorded in the
+[performance report](../../reports/REPLAY_PERFORMANCE_FIX.md); pending checks there
+remain qualification work. Owner: Bader; reviewers: Qasim (state/effects), Hussain
+(publication/lifecycle). Resource limits and partial access below retain their
+separate statuses.
+
+The selected representation follows these losslessness constraints:
 
 1. Create the match-only Rel3c app from the validated initial map, rules/config,
    participants/appearances, and complete authoritative state at match time 0,
@@ -112,7 +144,7 @@ server simulation from those keys.
    additions/removals, and the complete ordered transition data to a synchronous
    match action. Initial static map/config need not be repeated in each payload;
    mutable blocks, player state, bombs, flames, pickups, and outcome must reconstruct
-   exactly. This is a Proposed local recording representation, not a switch to
+   exactly. This is the Approved local recording representation, not a switch to
    delta messages over WebSocket or a new server replay service.
 3. Preserve each accepted publication's seq, tick, and match time, even when little
    state changes. Retain authoritative acknowledgements/effective movement data
@@ -123,7 +155,8 @@ server simulation from those keys.
 4. Use the same deterministic match actions for live confirmed state and replay.
    Verify conversion/reconstruction against every full snapshot in contract
    fixtures, including short-lived transitions and the final result. The actual
-   compact payload schema, validation, and helper signatures remain to be agreed.
+   compact payload schema and validation are implemented by `createMatchPatch`
+   and `patchMatch`; their qualification evidence is in the performance report.
    Do not retain the full incoming snapshot inside the recorded action alongside
    its compact changes, which would defeat the representation's purpose.
 5. Let the public recorder retain its own baseline/end/checkpoints and validated
@@ -235,3 +268,26 @@ suite (671 tests) includes real-client combat and offline final-world replay.
 These are CPU/headless checks, not browser FPS or total-heap guarantees; demanding
 combat, Chrome/Firefox input/paint/layout, long recordings and Node 24 remain
 qualification work. Explicit export/import still process the complete recording.
+
+## Replay performance investigation — 2026-11-27
+
+The local installation still contained `c7ad9e2…` despite the existing project
+pin to `d67b477…`. Its installed-lock metadata and recorder blob matched the old
+revision. Reinstalling the unchanged lockfile restores the already selected
+incremental-accounting implementation. Check/build/dev/start now reject an
+installed revision that differs from the project pin. No new framework patch,
+dependency reference or budget was selected by the reinstall. Bader separately
+approved the local lossless representation above during this investigation.
+
+Capture now recognizes `limit-reached` as inactive. Leaving/disposing a live
+match releases its capture app; abandoning an unfinished match disposes logs
+without exporting/importing them. The previous completed session replay remains
+retained. Network start/update/end payloads and recorded order/times are unchanged;
+local update action payloads now use the approved lossless patch representation.
+
+The [investigation report](../../reports/REPLAY_PERFORMANCE_FIX.md) records current
+browser/recorder measurements, tests, and remaining qualification limits.
+The [Phase 2 report](../../reports/PERFORMANCE_PHASE_2.md) records replay open
+and restart measurements after reusing timing from finalization validation. Bader
+owns this replay change; Hussain reviews lifecycle and Qasim reviews authoritative
+state reproduction. These review assignments do not assert review completion.

@@ -11,6 +11,8 @@ import { replayStore } from "../../src/client/replay/store.js";
 import { ReplayPlayer } from "../../src/client/replay/player.js";
 import { authoritativeMatchSchema } from "../../src/client/replay/match-schema.js";
 import { createReplayArenaView } from "../../src/client/replay/view.js";
+import { MatchRecorder } from "../../src/client/replay/recorder.js";
+import { readRecording } from "Rel3c";
 
 function createMatchStartPayload(): GameStartPayload {
   return {
@@ -81,6 +83,78 @@ function createMatchStartPayload(): GameStartPayload {
     },
   };
 }
+
+test("capture stops applying updates after the framework reaches a limit", t => {
+  const capture = new MatchCaptureSession();
+  const payload = createMatchStartPayload();
+  capture.startCapture("limited", 0, 0, 0, payload);
+  const status = t.mock.method(MatchRecorder.prototype, "isRecording", () => false);
+  assert.equal(capture.isRecording(), false);
+  assert.equal(capture.recordUpdate(1, 3, 50, { state: payload.state }), false);
+  status.mock.restore();
+  const stored = capture.recordEnd(2, 6, 100, { state: { players: payload.state.players,
+    outcome: { kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: 100 } } });
+  assert.ok(stored);
+  assert.equal(readRecording(stored.recordingText).records.length, 1, "only the final action was admitted");
+});
+
+test("aborting capture releases logs without exporting and a new match has a fresh baseline", t => {
+  replayStore.clearAll();
+  const capture = new MatchCaptureSession();
+  const payload = createMatchStartPayload();
+  capture.startCapture("aborted", 0, 0, 0, payload);
+  capture.recordUpdate(1, 3, 50, { state: payload.state });
+  const stop = t.mock.method(MatchRecorder.prototype, "stop", () => { throw Error("abort must not export/import"); });
+  capture.abortCapture();
+  assert.equal(capture.isRecording(), false);
+  assert.equal(replayStore.getActiveReplay(), null);
+  stop.mock.restore();
+  capture.startCapture("new-match", 0, 0, 0, payload);
+  const stored = capture.recordEnd(1, 3, 50, { state: { players: payload.state.players,
+    outcome: { kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: 50 } } });
+  assert.ok(stored);
+  const log = readRecording(stored.recordingText);
+  assert.equal(log.records.length, 1);
+  const player = new ReplayPlayer({ storedReplay: stored, schema: authoritativeMatchSchema });
+  assert.equal(player.getController()?.app.state.matchId, "new-match");
+  player.dispose();
+});
+
+test("leaving an active match clears its capture", () => {
+  const capture = new MatchCaptureSession();
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter", captureSession: capture });
+  consumer.applyGameStart("leaving", 0, 0, 0, createMatchStartPayload());
+  assert.equal(capture.isRecording(), true);
+  consumer.clear();
+  assert.equal(capture.isRecording(), false);
+});
+
+test("a real capture limit retains the admitted endpoint time and resets cleanly for the next match", () => {
+  const capture = new MatchCaptureSession({ maxActions: 2 });
+  const payload = createMatchStartPayload();
+  capture.startCapture("limit-time", 0, 0, 0, payload);
+  assert.equal(capture.recordUpdate(1, 3, 50, { state: payload.state }), true);
+  assert.equal(capture.recordUpdate(2, 6, 100, { state: payload.state }), true);
+  assert.equal(capture.recordUpdate(3, 9, 150, { state: payload.state }), false);
+  assert.equal(capture.isRecording(), false);
+  assert.equal(capture.recordUpdate(4, 12, 200, { state: payload.state }), false);
+  const stored = capture.recordEnd(5, 15, 250, { state: { players: payload.state.players,
+    outcome: { kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: 250 } } });
+  assert.ok(stored);
+  assert.equal(stored.completeness, "incomplete");
+  assert.equal(stored.reason, "action-limit");
+  assert.equal(stored.capturedDurationMs, 100);
+  assert.equal(stored.totalMatchDurationMs, 250);
+  assert.deepEqual(stored.matchTimes, [50, 100]);
+  const replay = new ReplayPlayer({ storedReplay: stored, schema: authoritativeMatchSchema });
+  replay.step(2);
+  assert.equal(replay.getController()?.app.state.matchTimeMs, 100);
+  assert.equal(replay.getController()?.app.state.outcome, null);
+  replay.dispose();
+  capture.startCapture("after-limit", 0, 0, 0, payload);
+  assert.equal(capture.isRecording(), true);
+  capture.abortCapture();
+});
 
 test("AuthoritativeMatchConsumer routes match lifecycle to MatchCaptureSession and creates complete replay", () => {
   replayStore.clearAll();
@@ -335,6 +409,12 @@ test("AuthoritativeMatchConsumer routes match lifecycle to MatchCaptureSession a
 
 test("sequence gap marks replay capture incomplete with sequence-gap reason", () => {
   replayStore.clearAll();
+  const previous = {
+    matchId: "previous-complete", completeness: "complete" as const, reason: null,
+    recordingText: "previous recording", capturedDurationMs: 100, totalMatchDurationMs: 100,
+    protocolVersion: "1", frameworkVersion: "0.1.0", createdAt: 0,
+  };
+  replayStore.saveReplay(previous);
   const captureSession = new MatchCaptureSession();
   const consumer = new AuthoritativeMatchConsumer({
     localPlayerId: "player-walter",
@@ -388,4 +468,5 @@ test("sequence gap marks replay capture incomplete with sequence-gap reason", ()
   assert.ok(stored !== null);
   assert.equal(stored.completeness, "incomplete");
   assert.equal(stored.reason, "sequence-gap");
+  assert.equal(replayStore.getLatestCompleteReplay(), previous, "a gap must never transiently replace the previous complete replay");
 });

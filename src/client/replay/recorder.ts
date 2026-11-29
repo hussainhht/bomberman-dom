@@ -1,6 +1,7 @@
 import { RECORDING_POLICY, type StoredReplay, type ReplayCompleteness, type ReplayFailureReason } from "./types.js";
 import { replayStore } from "./store.js";
 import { readRecording, type AppInstance, type RecordingOptions, type RecordingStatus } from "Rel3c";
+import { readMatchTimes } from "./match-times.js";
 
 export interface MatchRecorderOptions {
   matchId: string;
@@ -12,6 +13,8 @@ export interface MatchRecorderOptions {
 export interface StopMatchRecordingMetadata {
   hasFinal: boolean;
   durationMs: number;
+  capturedDurationMs?: number;
+  incompleteReason?: ReplayFailureReason;
   finalHeading?: string;
   winnerName?: string | null;
 }
@@ -43,7 +46,7 @@ export class MatchRecorder {
   }
 
   isRecording(): boolean {
-    return this.recordingActive;
+    return this.recordingActive && this.getStatus().status === "active";
   }
 
   getStatus(): RecordingStatus {
@@ -56,18 +59,21 @@ export class MatchRecorder {
     this.recordingActive = false;
 
     let recordingText = "";
+    let matchTimes: StoredReplay["matchTimes"] = null;
     try {
       recordingText = this.app.exportRecording();
-      // Preflight validate canonical recording text without executing
-      readRecording(recordingText);
+      // Pull timing from the mandatory preflight import while it is available.
+      matchTimes = readMatchTimes(readRecording(recordingText));
     } catch {
       return null;
     }
 
-    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal;
+    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal && !meta.incompleteReason;
     const completeness: ReplayCompleteness = isComplete ? "complete" : "incomplete";
     let reason: ReplayFailureReason = null;
-    if (status.reason !== null) {
+    if (meta.incompleteReason) {
+      reason = meta.incompleteReason;
+    } else if (status.reason !== null) {
       reason = status.reason;
     } else if (!meta.hasFinal) {
       reason = "missing-final";
@@ -78,7 +84,8 @@ export class MatchRecorder {
       completeness,
       reason,
       recordingText,
-      capturedDurationMs: meta.durationMs,
+      matchTimes,
+      capturedDurationMs: meta.capturedDurationMs ?? meta.durationMs,
       totalMatchDurationMs: meta.durationMs,
       protocolVersion: this.options.protocolVersion ?? "1.0",
       frameworkVersion: this.options.frameworkVersion ?? this.app.version,

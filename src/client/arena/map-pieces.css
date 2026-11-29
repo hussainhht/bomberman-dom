@@ -18,7 +18,7 @@
              linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px) 0 0/44px 44px; }
 .map-pieces-grid .map-pieces-grid-lines { display:block; }
 .map-pieces .floor-layer { visibility:hidden; }
-/* Walls stay as keyed entities for hitboxes; the pieces layer draws them. */
+/* Fixture and replay views may also supply wall entities for hitboxes. */
 .map-pieces .wall .obstacle-shape { visibility:hidden; }
 .map-pieces .block .obstacle-shape { inset:0; border:0; border-radius:0; background:transparent center/contain no-repeat; }
 .map-pieces .block .obstacle-shape::before, .map-pieces .block .obstacle-shape::after { display:none; }

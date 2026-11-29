@@ -24,6 +24,9 @@ import {
   partnerTestKeys,
 } from "./testing/same-keyboard.js";
 import type { FixtureEntity } from "./arena/fixture.js";
+import { sceneFrameChanges } from "./arena/scene-equality.js";
+import { compareDepth } from "./arena/geometry.js";
+import { piecesPreview, selectMapPieces } from "./arena/map-pieces.js";
 import { createEntryScreen } from "./screens/entry.js";
 import { createLobbyScreen } from "./screens/lobby.js";
 import { createClassicEntryScreen, createClassicLobbyScreen } from "./screens/classic-lobby.js";
@@ -225,6 +228,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 5. Authoritative match sync frame loop
       let frameHandle = 0;
       let lastTime = performance.now();
+      let previousScene: FixtureEntity[] = [];
+      let sceneMatchId: string | null = null;
+      let hasMapArtwork = false;
       const syncTick = (now: number) => {
         if (!live) return;
         const dt = Math.min(100, Math.max(0, now - lastTime));
@@ -253,20 +259,27 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           }
         }
         if (currentScreen === "arena" || currentScreen === "results") {
-          const map = matchConsumer.getMapPresentation();
-          if (context.state.arenaMap.settingId !== map.settingId
-            || context.state.arenaMap.columns !== map.columns || context.state.arenaMap.rows !== map.rows) {
-            context.actions.setArenaMap(map);
+          const matchId = sessionController.getState().matchId;
+          if (matchId !== sceneMatchId) {
+            previousScene = [];
+            sceneMatchId = matchId;
+            const map = matchConsumer.getMapPresentation();
+            hasMapArtwork = Boolean(selectMapPieces(map.settingId, piecesPreview()));
+            if (matchId) context.actions.setArenaMap({
+              ...map, walls: matchConsumer.getWallRows(), artwork: hasMapArtwork,
+            });
           }
           movementPredictor.updateLocal(dt, matchConsumer.getCollisionQuery());
 
           matchConsumer.advancePresentation(dt);
-          const entities = matchConsumer.getSceneEntities();
-          if (entities.length > 0) {
-            context.actions.syncSceneEntities(entities);
-          }
+          // Sort the plain frame before committing it. Keyed reconciliation then
+          // observes membership/order and never subscribes to moving coordinates.
+          const entities = matchConsumer.getSceneEntities(undefined, !hasMapArtwork).sort(compareDepth);
+          const changes = sceneFrameChanges(previousScene, entities);
+          if (changes) context.actions.patchSceneEntities(changes);
+          previousScene = entities;
           const time = matchConsumer.getFormattedRemainingTime();
-          context.actions.updateMatchTime(time);
+          if (context.state.matchTime !== time) context.actions.updateMatchTime(time);
 
           // Ensure local player ID is assigned to match consumer
           const myId = sessionController.getState().playerId;
@@ -285,6 +298,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       context.onDispose(() => {
         live = false;
         cancelAnimationFrame(frameHandle);
+        captureSession.abortCapture();
         keyboardPartner.dispose();
         partnerController.dispose();
         inputController.dispose();
@@ -361,8 +375,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         context.when(context.derive(s => s.screen === "entry"), () =>
           classicLobby ? createClassicEntryScreen(context, entryCommands) : createEntryScreen(context, entryCommands), () =>
           context.when(context.derive(s => s.screen === "waiting" || s.screen === "countdown"), lobbyContext =>
-            classicLobby ? createClassicLobbyScreen(context, lobbyCommands) : createLobbyScreen(lobbyContext, lobbyCommands), () =>
-            createArenaScreen(context, arenaScope, arenaCommands),
+            classicLobby ? createClassicLobbyScreen(context, lobbyCommands) : createLobbyScreen(lobbyContext, lobbyCommands), arenaContext =>
+            createArenaScreen(arenaContext, arenaScope, arenaCommands),
           ),
         ),
       );

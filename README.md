@@ -202,6 +202,13 @@ for selected settings, scope, and verification.
 Rel3c is installed from its Git repository at a full commit SHA through its
 supported `Rel3c` entry. Exact pins, public API references, and setup
 check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend-framework-initialization).
+`npm run check:dependencies` compares the installed Git revision with both project
+manifests; check/build/dev/start run it automatically. If it reports stale
+`node_modules`, run `npm ci`. Different Rel3c commits can all report version 0.1.0.
+See the [replay performance investigation](reports/REPLAY_PERFORMANCE_FIX.md)
+for the measured stale-install failure and reproduction commands.
+The [Phase 2 performance report](reports/PERFORMANCE_PHASE_2.md) measures
+the live arena, replay, and server timing with the corrected dependency.
 
 ## Run the backend server
 

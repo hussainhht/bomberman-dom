@@ -219,7 +219,7 @@ test("orchestrator: two players trigger countdown, game:start, movement, bombs, 
   const start2 = await c2StartPromise;
 
   assert.ok(start1.matchId);
-  assert.equal(start1.matchId, start2.matchId);
+  assert.deepEqual(start1, start2);
   assert.equal(start1.payload.map.columns, 15);
   assert.equal(start1.payload.map.rows, 15);
   assert.ok(start1.payload.state.players[j1.payload.data.playerId]);
@@ -235,8 +235,11 @@ test("orchestrator: two players trigger countdown, game:start, movement, bombs, 
     }),
   );
 
-  const updatePromise = waitForMessage(client1, (m) => m.type === "game:update");
-  const update = await updatePromise;
+  const [update, peerUpdate] = await Promise.all([
+    waitForMessage(client1, (m) => m.type === "game:update"),
+    waitForMessage(client2, (m) => m.type === "game:update"),
+  ]);
+  assert.deepEqual(update, peerUpdate);
   assert.ok(update.seq >= 2);
   assert.ok(update.payload.state.players[j1.payload.data.playerId]);
 

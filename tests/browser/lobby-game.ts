@@ -253,28 +253,46 @@ try {
   await host.page.locator(".arena-screen-wrapper").waitFor();
   checkpoint = "arena";
   const start = host.received.find(message => message.type === "game:start")!;
-  const startMap = start.payload.map as { columns: number; rows: number; settingId: string };
+  const startMap = start.payload.map as { columns: number; rows: number; settingId: string; walls: string[] };
   assert.equal(startMap.columns, 11);
   assert.equal(startMap.rows, 11);
   assert.equal(startMap.settingId, destination, "server starts the chosen destination");
   assert.equal(clients.every(client => client.received.some(message => message.type === "game:start" && message.matchId === start.matchId)), true);
   assert.equal(host.sent.some(message => message.type === "player:move"), false, "lobby held keys cannot enter the match");
   await host.page.keyboard.up("ArrowRight");
-  await host.page.locator("section.arena").click(); await host.page.keyboard.press("Space");
+  await host.page.locator(`section.arena.map-pieces-${destination}`).waitFor();
+  assert.equal(await host.page.locator(".entity-layer .wall").count(), 0);
+  assert.equal(await host.page.locator(".hitbox-layer").count(), 0);
+  await host.page.locator("section.arena").click();
+  await host.page.keyboard.press("h");
+  await host.page.locator(".hitbox-layer").waitFor();
+  assert.equal(await host.page.locator(".hitbox-layer .hitbox-wall").count(), startMap.walls.join("").split("#").length - 1);
+  await host.page.keyboard.press("h");
+  await host.page.waitForFunction("!document.querySelector('.hitbox-layer')");
+  await host.page.keyboard.press("Space");
   await until(() => host.sent.some(message => message.type === "player:bomb") ? true : undefined, "real bomb request");
   await until(() => host.received.some(message => {
     const snapshot = message.payload.state;
     return message.type === "game:update" && snapshot !== null && typeof snapshot === "object" && "bombs" in snapshot &&
       snapshot.bombs !== null && typeof snapshot.bombs === "object" && Object.keys(snapshot.bombs).length > 0;
   }) ? true : undefined, "real bomb snapshot");
-  await host.page.keyboard.down("ArrowRight"); await delay(180); await host.page.keyboard.up("ArrowRight");
+  await host.page.waitForFunction("document.querySelectorAll('.entity-layer .player[data-entity]').length === 4");
+  await host.page.evaluate(`window.retainedArenaPlayers = Array.from(document.querySelectorAll('.entity-layer .player[data-entity]'),
+    node => ({ node, start: node.style.transform }));`);
+  await host.page.keyboard.down("ArrowRight");
+  try {
+    await host.page.waitForFunction(`window.retainedArenaPlayers.every(({ node }) => node.isConnected) &&
+      window.retainedArenaPlayers.some(({ node, start }) => node.style.transform !== start)`);
+  } finally {
+    await host.page.keyboard.up("ArrowRight");
+  }
   assert.equal(host.sent.some(message => message.type === "player:move" && message.payload.direction === "right"), true);
   await host.page.screenshot({ path: `test-results/${artifact}-arena.png`, fullPage: true });
   assert.deepEqual(errors, []);
   const sorted = intervals.slice(1).sort((a, b) => a - b);
   const callbackDurations = trace.flatMap(event => event !== null && typeof event === "object" && "name" in event && event.name === "FireAnimationFrame" &&
     "ph" in event && event.ph === "X" && "dur" in event && typeof event.dur === "number" ? [event.dur / 1000] : []);
-  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/bomb",
+  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/wall hitboxes/bomb/retained moving player nodes",
     displaySample: { samples: sorted.length, medianMs: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * .95)], over25Ms: sorted.filter(ms => ms > 25).length },
     capturedRafCallbacks: { count: callbackDurations.length, maxMs: callbackDurations.length ? Math.max(...callbackDurations) : null, scope: "individual traced callbacks, not complete frame cost" },
     performanceQualification: "2-second same-machine sample; full 60 FPS qualification and cross-machine testing remain pending", errors };

@@ -6,7 +6,8 @@ import { createApplication } from "../../src/server/application.js";
 import { MatchCaptureSession } from "../../src/client/replay/capture.js";
 import { replayStore } from "../../src/client/replay/store.js";
 import { ReplayPlayer } from "../../src/client/replay/player.js";
-import { authoritativeMatchSchema } from "../../src/client/replay/match-schema.js";
+import { authoritativeMatchSchema, type AuthoritativeMatchState } from "../../src/client/replay/match-schema.js";
+import type { DeepReadonly } from "Rel3c";
 import { matchStateToEntities } from "../../src/client/replay/view.js";
 import { RemotePlayerInterpolator } from "../../src/client/arena/movement-sync.js";
 import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/client/arena/match-consumer.js";
@@ -130,7 +131,22 @@ test("four real clients share combat and reproduce the final world offline", { t
     const expectedWalls = start.payload.map.walls.join("").split("#").length - 1;
     assert.equal(baseline.filter(entity => entity.kind === "wall").length, expectedWalls);
     assert.ok(baseline.every(entity => Number.isFinite(entity.x) && Number.isFinite(entity.y)));
-    for (let step = 0; step < 1000 && replay.getPlaybackStatus() !== "complete"; step++) replay.step(1);
+    const publications = received[3]!.filter(frame => frame.matchId === start.matchId
+      && (frame.type === "game:update" || frame.type === "game:end"));
+    for (const frame of publications) {
+      replay.step(1);
+      const world: DeepReadonly<AuthoritativeMatchState> = controller.app.state;
+      assert.equal(world.seq, frame.seq);
+      assert.equal(world.tick, frame.tick);
+      assert.equal(world.matchTimeMs, frame.matchTimeMs);
+      assert.deepEqual(JSON.parse(JSON.stringify(world.players)), frame.payload.state.players);
+      assert.deepEqual(world.map.blocks, frame.payload.state.blocks);
+      assert.deepEqual(world.bombs, frame.payload.state.bombs);
+      assert.deepEqual(world.flames, frame.payload.state.flames);
+      assert.deepEqual(world.powerups, frame.payload.state.powerups);
+      assert.deepEqual(world.warnings, frame.payload.state.warnings);
+      assert.deepEqual(JSON.parse(JSON.stringify(world.transitions)), frame.payload.transitions ?? []);
+    }
     assert.equal(replay.getPlaybackStatus(), "complete");
     const world = controller.app.state;
     assert.deepEqual(JSON.parse(JSON.stringify(world.players)), final.payload.state.players);

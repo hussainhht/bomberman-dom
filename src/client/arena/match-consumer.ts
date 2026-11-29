@@ -188,6 +188,7 @@ export class AuthoritativeMatchConsumer {
   private mapColumns = 13;
   private mapRows = 11;
   private mapSettingId = "super_meth_lab";
+  private wallRows: readonly string[] = [];
   private walls = new Set<string>(); // "col,row"
   private blocks = new Map<string, { id: string; x: number; y: number }>();
   private players = new Map<string, AuthoritativePlayerRecord>();
@@ -234,6 +235,7 @@ export class AuthoritativeMatchConsumer {
     this.mapColumns = payload.map.columns;
     this.mapRows = payload.map.rows;
     this.mapSettingId = payload.map.settingId;
+    this.wallRows = [...payload.map.walls];
     this.walls.clear();
     for (let r = 0; r < payload.map.walls.length; r++) {
       const rowStr = payload.map.walls[r]!;
@@ -511,11 +513,16 @@ export class AuthoritativeMatchConsumer {
     return { settingId: this.mapSettingId, columns: this.mapColumns, rows: this.mapRows };
   }
 
+  getWallRows(): readonly string[] {
+    return this.wallRows;
+  }
+
   /**
-   * Assembles the complete list of scene entities for DOM/CSS rendering.
+   * Projects scene entities for DOM/CSS rendering. A caller can render
+   * authoritative walls separately from the same grid using getWallRows().
    * An explicit presentationTimeMs is elapsed match time, not browser uptime.
    */
-  getSceneEntities(presentationTimeMs?: number): FixtureEntity[] {
+  getSceneEntities(presentationTimeMs?: number, includeWalls = true): FixtureEntity[] {
     const entities: FixtureEntity[] = [];
     this.jesseIdle.retain(Array.from(this.players.keys()));
     this.walterIdle.retain(Array.from(this.players.keys()));
@@ -523,15 +530,17 @@ export class AuthoritativeMatchConsumer {
     const pTime = presentationTimeMs ?? this.presentationTimeMs;
 
     // 1. Solid Walls
-    for (const key of this.walls) {
-      const [colStr, rowStr] = key.split(",");
-      const col = Number.parseInt(colStr ?? "", 10);
-      const row = Number.parseInt(rowStr ?? "", 10);
-      entities.push({
-        id: `wall-${col}-${row}`,
-        kind: "wall",
-        ...cellCenter(col, row),
-      });
+    if (includeWalls) {
+      for (const key of this.walls) {
+        const [colStr, rowStr] = key.split(",");
+        const col = Number.parseInt(colStr ?? "", 10);
+        const row = Number.parseInt(rowStr ?? "", 10);
+        entities.push({
+          id: `wall-${col}-${row}`,
+          kind: "wall",
+          ...cellCenter(col, row),
+        });
+      }
     }
 
     // 2. Destructible Blocks
@@ -703,6 +712,7 @@ export class AuthoritativeMatchConsumer {
    * Resets consumer state, clearing entities and prediction/interpolation buffers.
    */
   clear(): void {
+    this.captureSession?.abortCapture();
     this.jesseIdle.reset();
     this.walterIdle.reset();
     this.gusIdle.reset();
@@ -710,6 +720,7 @@ export class AuthoritativeMatchConsumer {
     this.mapSettingId = "super_meth_lab";
     this.mapColumns = 13;
     this.mapRows = 11;
+    this.wallRows = [];
     this.lastSeq = -1;
     this.lastTick = 0;
     this.matchTimeMs = 0;
