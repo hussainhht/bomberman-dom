@@ -369,3 +369,21 @@ test("retireContext cleans up context counter", () => {
 
   input.dispose();
 });
+
+test("retiring a held context before a route change cancels refresh and cannot recreate its counter", () => {
+  const { input, sent, clock, destination } = fixture();
+  input.handle(key("KeyW"));
+  const staleRefresh = [...clock.tasks.values()][0]!.callback;
+
+  // Session transitions retire the old game before the new view replaces it.
+  input.retireContext("A");
+  input.replaceDestination(destination("B"));
+  staleRefresh();
+  assert.equal(clock.tasks.size, 0);
+  assert.deepEqual(sent, ["A:up:1"]);
+
+  input.replaceDestination(destination("A"));
+  input.handle(key("KeyD"));
+  assert.equal(sent.at(-1), "A:right:1");
+  input.dispose();
+});

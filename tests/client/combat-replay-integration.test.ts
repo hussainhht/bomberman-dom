@@ -117,7 +117,7 @@ test("four real clients share combat and reproduce the final world offline", { t
   const final = await until(3, frame => frame.type === "game:end");
   assert.equal(final.payload.state.outcome.winnerPlayerId, players[3]);
   const stored = replayStore.getLatestCompleteReplay();
-  assert.ok(stored);
+  assert.ok(stored && "recordingText" in stored);
   assert.equal(stored.matchId, start.matchId);
   assert.equal(stored.completeness, "complete");
   // Disconnect the server before replay: reproduction needs no live transport.

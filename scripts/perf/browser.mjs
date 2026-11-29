@@ -4,6 +4,7 @@ import { resolve, isAbsolute } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import WebSocket from 'ws';
+import { installMatchProbe, summarizeFrames } from './match-probe.mjs';
 const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? 'playwright';
 const { chromium } = await import(isAbsolute(modulePath) ? pathToFileURL(modulePath).href : modulePath);
 const variant = process.argv[2] ?? 'fixed', count = Number(process.argv[3] ?? 4), seconds = Number(process.argv[4] ?? 65);
@@ -15,7 +16,7 @@ const profileEnabled = process.env.PERF_PROFILE !== '0';
 const rematchCount = Number(process.env.PERF_REMATCH_COUNT ?? 0);
 if (!Number.isSafeInteger(rematchCount) || rematchCount < 0) throw Error('Invalid rematch count');
 const workload = process.env.PERF_WORKLOAD ?? 'combat';
-if (!['combat', 'movement', 'idle'].includes(workload)) throw Error('Invalid workload');
+if (!['combat', 'movement', 'idle', 'pickup'].includes(workload)) throw Error('Invalid workload');
 const protocolPeer = process.env.PERF_PROTOCOL_PEER === '1';
 if (protocolPeer && (count !== 2 || workload !== 'idle' || process.env.PERF_REMATCH === '1' || rematchCount)) {
   throw Error('A protocol-only peer is available for two-player idle comparisons');
@@ -30,36 +31,8 @@ const until = async (fn, timeout = 60000) => { const end = Date.now() + timeout;
 try {
   for (let index = 0; index < count - Number(protocolPeer); index++) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
-    await context.addInitScript(({ index, suicide, workload, held }) => {
-      const p = window.__perf = { frames: [], longTasks: [], start: null, stopped: false, latest: null, startMessage: null, endMessage: null, updates: 0, bombs: 0, transitions: {}, checkpoints: [], recording: null };
-      let last = null;
-      function frame(now) { if (p.start !== null && !p.stopped) { if (last !== null) p.frames.push([now - p.start, now - last]); last = now; } requestAnimationFrame(frame); }
-      requestAnimationFrame(frame);
-      new PerformanceObserver(list => { for (const e of list.getEntries()) if (p.start !== null) p.longTasks.push({ at: e.startTime - p.start, duration: e.duration }); }).observe({ type: 'longtask', buffered: true });
-      const Native = window.WebSocket;
-      window.WebSocket = class extends Native {
-        constructor(...args) { super(...args); let inputSeq = 0, lastSlot = -1, bombed = false, chatted = false, bombSlot = -1;
-          this.addEventListener('message', event => {
-            let m; try { m = JSON.parse(event.data); } catch { return; }
-            if (m.type === 'game:start') { p.frames = []; p.longTasks = []; p.checkpoints = []; p.updates = 0; p.transitions = {}; p.endMessage = null; p.endAt = null; p.latest = null; p.stopped = false; p.start = performance.now(); p.startMessage = m; inputSeq = 0; last = null; lastSlot = bombSlot = -1; bombed = chatted = false; }
-            if (m.type === 'game:update' || m.type === 'game:end') {
-              p.latest = m; p.updates++;
-              for (const t of m.payload.transitions ?? []) p.transitions[t.kind] = (p.transitions[t.kind] ?? 0) + 1;
-              if (m.type === 'game:end') { p.endMessage = m; p.endAt = performance.now() - p.start; return; }
-              const slot = Math.floor(m.matchTimeMs / 800);
-              const refreshSlot = held ? Math.floor(m.matchTimeMs / 100) : slot;
-              if (workload !== 'idle' && !suicide && refreshSlot !== lastSlot) { lastSlot = refreshSlot; this.send(JSON.stringify({ protocolVersion: 1, type: 'player:move', matchId: m.matchId, payload: { inputSeq: ++inputSeq, direction: (slot + index) % 2 ? 'left' : 'right' } })); }
-              if (workload === 'combat' && !bombed && m.matchTimeMs >= 10000) { bombed = true; p.bombs++; this.send(JSON.stringify({ protocolVersion: 1, type: 'player:bomb', matchId: m.matchId, requestId: 'perf_bomb', payload: {} })); }
-              // Separate lifecycle scenario: real repeated bomb intentions at
-              // stationary spawns produce a natural elimination result quickly.
-              if (suicide && Math.floor(m.matchTimeMs / 4000) > bombSlot) { bombSlot = Math.floor(m.matchTimeMs / 4000); p.bombs++; this.send(JSON.stringify({ protocolVersion: 1, type: 'player:bomb', matchId: m.matchId, requestId: `cycle_bomb_${bombSlot}`, payload: {} })); }
-              if (workload === 'combat' && !chatted && m.matchTimeMs >= 20000) { chatted = true; this.send(JSON.stringify({ protocolVersion: 1, type: 'chat:send', requestId: 'perf_chat', roomId: m.roomId, payload: { text: 'Replay performance run' } })); }
-              for (const target of [0, 5000, 10000, 30000, 60000, 120000, 180000, 240000]) if (m.matchTimeMs >= target && !p.checkpoints.some(c => c.target === target)) p.checkpoints.push({ target, atMs: performance.now() - p.start, message: m });
-            }
-          });
-        }
-      };
-    }, { index, suicide: process.env.PERF_SUICIDE === '1', workload, held: process.env.PERF_HELD === '1' });
+    await context.addInitScript(installMatchProbe, { index, suicide: process.env.PERF_SUICIDE === '1',
+      workload, held: process.env.PERF_HELD === '1' });
     const page = await context.newPage(); page.on('pageerror', error => { errors.push(error.message); console.log('PAGE ERROR', error.message); });
     await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await page.getByRole('button', { name: 'Quick Play (Matchmaking)', exact: true }).waitFor();
@@ -146,14 +119,15 @@ try {
   }
   const marker = events.find(e => e.name === 'TimeStamp' && e.args?.data?.message === 'bombing-bad-perf-host');
   const traceMs = name => marker ? events.filter(e => e.pid === marker.pid && e.tid === marker.tid && e.name === name && e.ph === 'X').reduce((n,e) => n + (e.dur ?? 0)/1000, 0) : null;
-  const summarize = frames => { const a = frames.map(f=>f[1]).sort((a,b)=>a-b); const q = p => a[Math.min(a.length-1,Math.floor(a.length*p))] ?? null; const mean = a.reduce((x,y)=>x+y,0)/a.length; const slow = a.filter(v=>v>25).length; const lost = a.reduce((n,v)=>n+Math.max(0, Math.round(v/(1000/60))-1),0); return { frames: a.length, fps: 1000/mean, medianMs: q(.5), p95Ms: q(.95), p99Ms: q(.99), low1Fps: 1000/(a.slice(-Math.max(1,Math.ceil(a.length*.01))).reduce((x,y)=>x+y,0)/Math.max(1,Math.ceil(a.length*.01))), slowFrames: slow, slowPercent: 100*slow/a.length, estimatedMissedVsyncs: lost }; };
-  const summary = data.map(p => ({ overall: summarize(p.frames.filter(f=>f[0]<=seconds*1000)), windows: [0,5,10,30,60,120,180,240].filter(t=>t<seconds).map(t=>({ second: t, ...summarize(p.frames.filter(f=>f[0]>=t*1000 && f[0]<(t+5)*1000)) })), longTasks: p.longTasks.filter(t=>t.at<=seconds*1000).length, longTaskMs: p.longTasks.filter(t=>t.at<=seconds*1000).reduce((n,t)=>n+t.duration,0), updates: p.updates, finalTimeMs: p.latest?.matchTimeMs, completed: !!p.endMessage, transitions: p.transitions }));
+  const summary = data.map(p => ({ overall: summarizeFrames(p.frames.filter(f=>f[0]<=seconds*1000)), windows: [0,5,10,30,60,120,180,240].filter(t=>t<seconds).map(t=>({ second: t, ...summarizeFrames(p.frames.filter(f=>f[0]>=t*1000 && f[0]<(t+5)*1000)) })), longTasks: p.longTasks.filter(t=>t.at<=seconds*1000).length, longTaskMs: p.longTasks.filter(t=>t.at<=seconds*1000).reduce((n,t)=>n+t.duration,0), updates: p.updates, finalTimeMs: p.latest?.matchTimeMs, completed: !!p.endMessage, transitions: p.transitions }));
   await cdp.send('HeapProfiler.collectGarbage');
   const postGcMetrics = await cdp.send('Performance.getMetrics');
   const captureLifecycle = await host.page.evaluate(() => window.__perfCaptureApp?.status ?? null);
   if (process.env.PERF_SCREENSHOTS === '1') await host.page.screenshot({ path: `${output}/after-measurement.png` });
   await writeFile(`${output}/raw.json`, JSON.stringify({ variant, count, seconds, workload, profileEnabled, hostFrameId, renderedClients: clients.length, map: process.env.PERF_MAP ?? null, browser: browser.version(), node: process.version, platform: process.platform, errors, metricsStart, checkpoints, paintMs: traceMs('Paint'), layoutMs: traceMs('Layout'), recalcMs: traceMs('UpdateLayoutTree'), postGcMetrics, captureLifecycle, data, summary }, null, 2));
   console.log(JSON.stringify({ variant, count, seconds, errors, summary }));
+  if (workload === 'pickup' && (!data[0].transitions.block_destroyed || !data[0].transitions.pickup_spawned ||
+    !data[0].transitions.pickup_collected || errors.length)) throw Error('Live block destruction and pickup were not both observed');
   if (process.env.PERF_REPLAY_UI === '1' && data[0].endMessage) {
     await host.page.locator('.watch-replay-btn').click();
     const clock = host.page.locator('.replay-overlay .clock-digits');

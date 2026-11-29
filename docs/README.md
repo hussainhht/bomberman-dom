@@ -123,7 +123,7 @@ contract into the same context for an unrelated change.
 | Lobby/chat/rematches | LOBBIES, GAME_RULES [nickname/chat](product/GAME_RULES.md#8-nickname-and-chat-decisions), POST_MATCH, CONVENTIONS, and TIMING heartbeat | Admission/conflicts/countdown/transfer/departure with separate clients |
 | Transport/event validation | INTERFACES [module boundary](technical/INTERFACES.md#6-how-the-server-calls-game-rules), CONVENTIONS, TIMING, MATCH_SYNC, MESSAGES, and CONTRACT_CHECKS | Approved schemas/fixtures, context/phase validation, apply-once order and recovery |
 | Arena/HUD/input/artwork | STYLE_GUIDE, ASSETS [exports](art/ASSETS.md#7-approved-export-and-animation-contract)/[selection](art/ASSETS.md#8-approved-character-selection), coordinates/input timing, MATCH_SYNC movement display, and pinned public Rel3c guide | Readable whole-map DOM display, alignment/input/lifecycle, browser profiling |
-| Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources |
+| Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources. See the [Phase 3 checks](../reports/PHASE_3_STABILITY_REPORT.md) |
 | Decision/document change | Checklist row and its subject source | Approver/date/reason/impact, unchanged unrelated decisions, current links/examples |
 
 Walter artwork is being rebuilt. The cartoon southeast idle sample

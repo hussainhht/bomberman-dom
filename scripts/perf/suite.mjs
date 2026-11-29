@@ -7,7 +7,8 @@ const run = (args, env = process.env) => new Promise((resolve, reject) => {
   child.on('error', reject); child.on('exit', code => code === 0 ? resolve() : reject(Error(`${args.join(' ')} exited ${code}`)));
 });
 for (const [variant, players = '4', seconds = '65'] of cases) {
-  const server = spawn(process.env.PERF_SERVER_NODE ?? process.execPath, ['--import', 'tsx', 'scripts/perf/serve.ts', variant, port], { stdio: 'inherit' });
+  const serverScript = process.env.PERF_SERVER_SCRIPT ?? 'scripts/perf/serve.ts';
+  const server = spawn(process.env.PERF_SERVER_NODE ?? process.execPath, ['--import', 'tsx', serverScript, variant, port], { stdio: 'inherit' });
   try {
     let ready = false;
     for (let attempt = 0; attempt < 100 && !ready; attempt++) {

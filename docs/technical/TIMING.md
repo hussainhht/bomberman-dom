@@ -9,10 +9,11 @@ labels in the decision sections are historical; full-rule/browser/load checks
 still remain.
 
 **Decision status:** Approved timing/input-ordering and browser clock-alignment policies below. Exact schemas, transport budgets, and capacity limits remain Open.
-**Implementation status:** Movement-only delivery, ordering, stepping and catch-up are
-implemented for C5 and checked with supplied time and two real browsers (see
-[MOVEMENT_CHECKS.md](MOVEMENT_CHECKS.md)); heartbeat, bombs, latency, four-player and
-performance checks remain pending.
+**Implementation status:** The live `/ws` combat path and the C5 movement adapter
+share an indexed wall-clock timeline and a bounded scheduler. The combat path
+timestamps movement and bomb requests from the same monotonic clock used for
+room updates, countdowns, chat, results expiry and probes. See the implementation
+record below for the `draft-1` timestamp convention and verification boundaries.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; implementation ownership is Approved.
 
 Start with [INTERFACES.md](INTERFACES.md). This document owns timing decisions;
@@ -26,12 +27,15 @@ Contents:
 - [Approved input ordering and confirmation](#input-ordering-and-confirmation-recommendation)
 - [Approved server simulation interval](#approved-server-simulation-interval)
 - [Approved server catch-up and overload](#approved-server-catch-up-and-overload)
+- [Live combat scheduler implementation](#live-combat-scheduler-implementation)
 - [Approved heartbeat and disconnect detection](#approved-heartbeat-and-disconnect-detection)
 
 ### Approved timer clock origins
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; scheduler/client/replay checks pending.
+**Implementation status:** Both clocks are used by live combat. See the
+[implementation record](#live-combat-scheduler-implementation) for the remaining
+logical timestamp representation difference.
 
 **Approved decision:** Keep two explicit time references, both in milliseconds:
 one monotonic server-process clock for lobby/session deadlines, and one logical
@@ -396,9 +400,9 @@ and test overflow without generating enormous histories.
 ### Approved server simulation interval
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** The fixed step and driver are implemented for the C5
-movement adapter (no bombs yet); supplied-time and real-browser movement checks
-passed. Rule-order, deadline, profiling and capacity checks remain pending.
+**Implementation status:** The live combat path and the C5 movement adapter
+execute due steps using a shared driver. The checks for each path are listed in
+the [implementation record](#live-combat-scheduler-implementation).
 
 **Approved policy:** Advance authoritative gameplay in **60 fixed steps per second**.
 Each step represents exactly **1,000 / 60 ms** of logical match time, approximately
@@ -453,9 +457,9 @@ chat, replay capture, and multiple rooms; separately profile browser frames for 
 ### Approved server catch-up and overload
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** The five-step batches, rotating rooms, 5 ms budget, 1,000 ms
-cap and expired-input clearing are implemented for the movement adapter and checked with
-supplied time. Load, overload profiling and transition capture remain pending.
+**Implementation status:** The five-step batches, rotating rooms, 5 ms budget and
+1,000 ms cap are shared by live combat and the movement adapter. See the
+[implementation record](#live-combat-scheduler-implementation).
 
 **Approved policy:** Retain a bounded backlog and drain it in small batches. Use
 at most **five fixed steps per active room per scheduler pass**, with a **5 ms
@@ -532,6 +536,48 @@ stale-input expiry, idempotent departures, final-outcome freeze, session deadlin
 heartbeat re-probing, and complete replay transitions. Profile per-step/pass work,
 event-loop delay, recovery time, cap activations, discarded intervals, and cleanup
 across four-player matches/multiple rooms before adopting numeric limits as verified.
+
+### Live combat scheduler implementation
+
+Phase 3 replaces each live match's repeating timer with one server-owned
+driver. The driver wakes at the earliest indexed wall deadline and yields to
+the event loop before another catch-up pass. It starts a clean wall timeline
+when the initial match snapshot is published. When the emergency cap applies,
+the skipped whole intervals move only the wall cursor. Every executed step
+advances the authoritative tick by one. Routine publications continue every
+third executed step, and important changes and final outcomes publish at the
+step that resolves them. [Scheduler](../../src/server/fixed-step.ts) ·
+[Live integration](../../src/server/orchestrator.ts)
+
+Movement and bomb intentions keep their WebSocket handler receipt time and
+apply when the current wall interval begins at or after that time. A held
+direction uses the receipt expiry of its own applied intention. Before draining
+missed work, combat clears expired control; an ordinary step can end movement
+partway through its interval at the expiry boundary. Known departures stop
+control immediately and apply forfeiture before other intentions at the first
+eligible step. Final results retire the active match state and its input queue.
+Room expiry runs on the session clock and sends the existing `room:expired`
+notification to remaining clients. [Rule integration](../../src/game/match.ts) ·
+[Post-match policy](../product/POST_MATCH.md#approved-finished-room-lifetime-and-replay-integration)
+
+The live `draft-1` combat engine has historically published logical time as
+`Math.round(tick * (1000 / 60))`, including its logical deadline arithmetic,
+and started its publication sequence at 1. This implementation preserves those
+values for the existing replay and live contracts. The approved timing policy
+describes fractional logical timestamps and the approved publication policy
+describes an initial sequence of 0. The C5 adapter uses those representations.
+The live wall scheduler uses the unrounded step interval. A combat timestamp
+or sequence migration remains separate work. [Publication policy](MATCH_SYNC.md#network-publication-recommendation)
+
+The supplied-clock tests check ordered catch-up, clipping/expiry, simultaneous
+detonations, a two-room overload and disconnect, the timeout boundary, and
+shutdown. The timing probe reports step work, event-loop delay, transport
+cadence, process CPU, pending steps and cap activations. One discarded step in
+normal configuration corresponds to `1000 / 60` ms of wall debt. The probe
+shares one process across the server and loopback peers. Its CPU includes peer
+work and any deliberate stall. The measured production/browser acceptance and
+remaining network checks are recorded separately. [Timing tests](../../tests/server/orchestrator-timing.test.ts) ·
+[Probe](../../scripts/perf/server-timing.mjs)
 
 ### Approved heartbeat and disconnect detection
 

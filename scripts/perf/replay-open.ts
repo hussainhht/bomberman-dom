@@ -1,5 +1,6 @@
 // Time the public replay path on an exported recording from browser.mjs.
 // Usage: node --expose-gc --import tsx scripts/perf/replay-open.ts <run-directory> [runs] [before-player.ts]
+// Use --worker as the third argument to measure the current worker handler.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -9,17 +10,48 @@ import { ReplayPlayer } from "../../src/client/replay/player.js";
 import { authoritativeMatchSchema } from "../../src/client/replay/match-schema.js";
 import { readMatchTimes } from "../../src/client/replay/match-times.js";
 import type { StoredReplay } from "../../src/client/replay/types.js";
+import { createPlaybackWorkerHandler } from "../../src/client/replay/playback-worker.js";
+import type { PlaybackResponse } from "../../src/client/replay/playback-protocol.js";
 
 const [directory, repeats = "3", beforeFile] = process.argv.slice(2);
 assert.ok(directory, "Pass a browser run directory containing recording.txt and replay-metadata.json");
 const runs = Number(repeats);
 assert.ok(Number.isSafeInteger(runs) && runs > 0);
-const BeforePlayer: typeof ReplayPlayer | null = beforeFile
+const workerProbe = beforeFile === "--worker";
+const BeforePlayer: typeof ReplayPlayer | null = beforeFile && !workerProbe
   ? (await import(pathToFileURL(resolve(beforeFile)).href)).ReplayPlayer : null;
 const recordingText = await readFile(resolve(directory, "recording.txt"), "utf8");
 const metadata = JSON.parse(await readFile(resolve(directory, "replay-metadata.json"), "utf8"));
 const schema = authoritativeMatchSchema;
 const validate = () => readRecording(recordingText, { schemaVersion: schema.version });
+
+if (workerProbe) {
+  const source = new Blob([recordingText]);
+  assert.ok(Array.isArray(metadata.matchTimes));
+  for (let run = 1; run <= runs; run++) {
+    global.gc?.();
+    const messages: PlaybackResponse[] = [];
+    const handle = createPlaybackWorkerHandler(response => messages.push(response));
+    const identity = { version: 1, matchId: metadata.matchId, generation: 1 } as const;
+    const openStarted = performance.now();
+    await handle({ ...identity, kind: "open", recording: source,
+      matchTimes: metadata.matchTimes, durationMs: metadata.capturedDurationMs });
+    const openMs = performance.now() - openStarted;
+    const prepared = messages.at(-1);
+    assert.ok(prepared?.kind === "ready");
+    await handle({ ...identity, kind: "advance", from: 0, count: 1 });
+    assert.equal(messages.at(-1)?.kind, "frames");
+    const restartStarted = performance.now();
+    await handle({ ...identity, generation: 2, kind: "restart" });
+    const restartMs = performance.now() - restartStarted;
+    const restarted = messages.at(-1);
+    assert.ok(restarted?.kind === "ready" && restarted.usedVerifiedPrefix);
+    assert.equal(restarted.baseline.matchTimeMs, 0);
+    console.log(JSON.stringify({ node: process.version, run, bytes: source.size, openMs,
+      controllerMs: prepared.controllerMs, restartMs, usedVerifiedPrefix: restarted.usedVerifiedPrefix }));
+  }
+  process.exit(0);
+}
 
 function readTimeline() {
   const preflightStart = performance.now();

@@ -14,16 +14,22 @@
 
 import type { WebSocket, WebSocketServer } from "ws";
 import { randomUUID } from "node:crypto";
+import { performance } from "node:perf_hooks";
 import { parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
+import { nicknameKey, validateNickname } from "../shared/nickname.js";
 import { createMatch, stepMatch, getMatchSnapshot, type MatchState, type MatchInput } from "../game/match.js";
+import { movementExpiryServerTimeMs } from "../game/movementSnapshot.js";
 import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "./lobby-movement.js";
 import { isLobbyMove, type LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/clock.js";
+import { isMoveDirection } from "../shared/protocol/game.js";
+import { createRoomExpiredMessage } from "../shared/protocol/lifecycle.js";
 import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
 import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
 import { createChatAllowance, type ChatAllowance } from "./chat.js";
+import { createFixedStepDriver, createFixedStepTimeline, STEP_INTERVAL_MS, type FixedStepRoom, type StepInterval } from "./fixed-step.js";
 
 export interface ConnectedClient {
   socket: WebSocket;
@@ -40,6 +46,19 @@ export interface ServerRoomPlayer {
   characterId: string;
 }
 
+type QueuedMatchInput = { input: MatchInput; receivedAtMs: number };
+type PendingBombRequest = { playerId: string; socket: WebSocket; requestId: string };
+type ActiveMatch = {
+  scheduled: FixedStepRoom;
+  queuedInputs: QueuedMatchInput[];
+  admittedMovementSeq: Map<string, number>;
+  pendingInputCounts: Map<string, number>;
+  pendingBombRequests: Map<string, PendingBombRequest>;
+  departedPlayerIds: Set<string>;
+  // Confirmed route since the previous publication, not just the latest tick.
+  movementPaths: Map<string, { x: number; y: number }[]>;
+};
+
 export interface ServerRoom {
   id: string;
   code: string;
@@ -53,13 +72,8 @@ export interface ServerRoom {
   countdownTimer?: NodeJS.Timeout | undefined;
   countdownEndsAtMs?: number | undefined;
   match?: MatchState | undefined;
-  matchTimer?: NodeJS.Timeout | undefined;
-  matchTick: number;
+  activeMatch?: ActiveMatch | undefined;
   matchSeq: number;
-  queuedInputs: MatchInput[];
-  // Confirmed route since the previous publication, not just the latest tick.
-  movementPaths: Map<string, { x: number; y: number }[]>;
-  pendingBombRequests: Map<string, { socket: WebSocket; requestId: string }>;
   chatCounter: number;
   expiryTimer?: NodeJS.Timeout | undefined;
   rematchRoomId?: string | undefined;
@@ -69,12 +83,51 @@ export interface ServerRoom {
 
 export interface OrchestratorOptions {
   countdownDurationMs?: number;
+  // Test-only wall pacing. Each executed logical step still advances one tick.
   stepIntervalMs?: number;
   publishIntervalTicks?: number;
   finishedRoomExpiryMs?: number;
+  nowMs?: () => number;
+  workMs?: () => number;
+  autoScheduleMatches?: boolean;
 }
 
 const CHARACTERS = ["walter_white", "jesse_s1", "hank", "gus_fring"] as const;
+// Only combat intentions are asynchronous in this dispatcher. The other
+// requests settle in their receipt handler before another is dispatched.
+const MAX_PENDING_COMBAT_INPUTS_PER_CONNECTION = 32;
+
+function bombRequestKey(playerId: string, requestId: string): string {
+  return `${playerId}:${requestId}`;
+}
+
+function queueCombatInput(active: ActiveMatch, input: MatchInput, receivedAtMs: number): boolean {
+  const pending = active.pendingInputCounts.get(input.playerId) ?? 0;
+  if (active.departedPlayerIds.has(input.playerId) || pending >= MAX_PENDING_COMBAT_INPUTS_PER_CONNECTION) return false;
+  active.pendingInputCounts.set(input.playerId, pending + 1);
+  active.queuedInputs.push({ input, receivedAtMs });
+  return true;
+}
+
+function takeStepInputs(active: ActiveMatch, startMs: number): MatchInput[] {
+  let dueCount = 0;
+  while (dueCount < active.queuedInputs.length && active.queuedInputs[dueCount]!.receivedAtMs <= startMs) dueCount++;
+  if (!dueCount) return [];
+
+  const departures: MatchInput[] = [];
+  const intentions: MatchInput[] = [];
+  for (const { input } of active.queuedInputs.splice(0, dueCount)) {
+    if (input.kind === "departure") {
+      departures.push(input);
+    } else {
+      const pending = active.pendingInputCounts.get(input.playerId)!;
+      if (pending === 1) active.pendingInputCounts.delete(input.playerId);
+      else active.pendingInputCounts.set(input.playerId, pending - 1);
+      intentions.push(input);
+    }
+  }
+  return departures.concat(intentions);
+}
 
 export function generateRoomCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -94,6 +147,8 @@ export class GameOrchestrator {
   private stepIntervalMs: number;
   private publishIntervalTicks: number;
   private finishedRoomExpiryMs: number;
+  private nowMs: () => number;
+  private matchScheduler: ReturnType<typeof createFixedStepDriver>;
   private lobbyMovement = createLobbyStepper<ServerRoom>(DEFAULT_LOBBY_MOTION, {
     getRoom: id => this.rooms.get(id), deadline: room => room.countdownEndsAtMs ?? null,
     isSolid: isLobbySolid, spawn: index => LOBBY_SPAWNS[index % LOBBY_SPAWNS.length]!,
@@ -103,13 +158,18 @@ export class GameOrchestrator {
   constructor(wss: WebSocketServer, options: OrchestratorOptions = {}) {
     this.wss = wss;
     this.countdownDurationMs = options.countdownDurationMs ?? 10_000;
-    this.stepIntervalMs = options.stepIntervalMs ?? (1000 / 60);
+    this.stepIntervalMs = options.stepIntervalMs ?? STEP_INTERVAL_MS;
+    if (!Number.isFinite(this.stepIntervalMs) || this.stepIntervalMs <= 0) throw new Error("Invalid match scheduler interval");
     this.publishIntervalTicks = options.publishIntervalTicks ?? 3;
     this.finishedRoomExpiryMs = options.finishedRoomExpiryMs ?? 60_000;
+    this.nowMs = options.nowMs ?? (() => performance.now());
+    this.matchScheduler = createFixedStepDriver({
+      nowMs: this.nowMs, workMs: options.workMs ?? (() => performance.now()), autoSchedule: options.autoScheduleMatches ?? true,
+    });
 
     this.bindServer();
     this.lobbyTimer = setInterval(() => {
-      for (const room of this.lobbyMovement.advance(Date.now())) this.publishRoomUpdate(room);
+      for (const room of this.lobbyMovement.advance(this.nowMs())) this.publishRoomUpdate(room);
     }, DEFAULT_LOBBY_MOTION.stepMs);
     this.lobbyTimer.unref();
   }
@@ -127,12 +187,13 @@ export class GameOrchestrator {
       this.clients.set(socket, client);
 
       socket.on("message", (data) => {
+        const receivedAtMs = this.nowMs();
         const text = typeof data === "string" ? data : data.toString("utf8");
-        this.handleRawMessage(client, text);
+        this.handleRawMessage(client, text, receivedAtMs);
       });
 
       socket.on("close", () => {
-        this.handleClientDeparture(client);
+        this.handleClientDeparture(client, this.nowMs());
         this.clients.delete(socket);
       });
 
@@ -182,7 +243,7 @@ export class GameOrchestrator {
     }
   }
 
-  private handleRawMessage(client: ConnectedClient, text: string): void {
+  private handleRawMessage(client: ConnectedClient, text: string, receivedAtMs: number): void {
     const parse = parseCommonMessage(text);
     if (!parse.ok) {
       this.sendError(client.socket, null, "INVALID_MESSAGE", "Malformed message envelope.");
@@ -193,22 +254,21 @@ export class GameOrchestrator {
     const requestId = typeof msg.requestId === "string" ? msg.requestId : null;
 
     if (isClockPingMessage(msg)) {
-      const receivedAtMs = Date.now();
-      this.send(client.socket, createClockPongMessage(msg.requestId, receivedAtMs, Date.now()));
+      this.send(client.socket, createClockPongMessage(msg.requestId, receivedAtMs, this.nowMs()));
     } else if (msg.type === "lobby:move") {
       if (isLobbyMove(msg) && client.playerId && client.roomId === msg.roomId) {
-        this.lobbyMovement.submit(client.playerId, msg, Date.now());
+        this.lobbyMovement.submit(client.playerId, msg, receivedAtMs);
       }
     } else if (msg.type === "player:join") {
       this.handlePlayerJoin(client, msg, requestId);
     } else if (msg.type === "chat:send") {
       this.handleChatSend(client, msg, requestId);
     } else if (msg.type === "player:move") {
-      this.handlePlayerMove(client, msg);
+      this.handlePlayerMove(client, msg, receivedAtMs);
     } else if (msg.type === "player:bomb") {
-      this.handlePlayerBomb(client, msg, requestId);
+      this.handlePlayerBomb(client, msg, requestId, receivedAtMs);
     } else if (msg.type === "player:leave") {
-      this.handlePlayerLeave(client, msg, requestId);
+      this.handlePlayerLeave(client, requestId, receivedAtMs);
     } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" || msg.type === "room:set-visibility") {
       this.handleLobbyControl(client, msg, requestId);
     }
@@ -236,9 +296,9 @@ export class GameOrchestrator {
     this.publishRoomUpdate(room);
   }
 
-  private handlePlayerLeave(client: ConnectedClient, _msg: CommonMessage, requestId: string | null): void {
+  private handlePlayerLeave(client: ConnectedClient, requestId: string | null, receivedAtMs: number): void {
     if (client.roomId) {
-      this.handleClientDeparture(client);
+      this.handleClientDeparture(client, receivedAtMs);
       client.roomId = null;
     }
     if (requestId) {
@@ -256,21 +316,22 @@ export class GameOrchestrator {
     }
 
     const payload = msg.payload as Record<string, unknown>;
-    const rawNickname = typeof payload.nickname === "string" ? payload.nickname.trim() : "";
     const mode = payload.mode;
     if (mode !== "quick_play" && mode !== "create_lobby" && mode !== "code" && mode !== "rematch") {
       this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Choose Quick play, Create lobby, Join by code, or Rematch." });
       return;
     }
 
-    if (!rawNickname || rawNickname.length < 1 || rawNickname.length > 16) {
+    const validatedNickname = validateNickname(typeof payload.nickname === "string" ? payload.nickname : "");
+    if (!validatedNickname.ok) {
       this.sendResult(client.socket, requestId, {
         status: "rejected",
         code: "INVALID_NICKNAME",
-        message: "Nickname must be between 1 and 16 characters.",
+        message: validatedNickname.message,
       });
       return;
     }
+    const { nickname } = validatedNickname;
 
     // Select or create room
     let room: ServerRoom | undefined;
@@ -317,7 +378,7 @@ export class GameOrchestrator {
             return;
           }
           room = existingRematch;
-        } else if (Date.now() < (currentRoom.rematchReservedUntilMs ?? 0)) {
+        } else if (this.nowMs() < (currentRoom.rematchReservedUntilMs ?? 0)) {
           room = this.createRematchRoom(currentRoom);
         } else {
           this.sendResult(client.socket, requestId, {
@@ -332,7 +393,7 @@ export class GameOrchestrator {
       }
 
       // Remove client from finished room before entering rematch room
-      this.handleClientDeparture(client);
+      this.handleClientDeparture(client, this.nowMs());
       client.roomId = null;
     } else if (mode === "code") {
       const code = typeof payload.code === "string" ? payload.code.trim().toUpperCase() : "";
@@ -350,7 +411,7 @@ export class GameOrchestrator {
         return;
       }
       const candidateRoom = this.rooms.get(roomId)!;
-      const isRematchActive = typeof candidateRoom.rematchReservedUntilMs === "number" && Date.now() < candidateRoom.rematchReservedUntilMs;
+      const isRematchActive = typeof candidateRoom.rematchReservedUntilMs === "number" && this.nowMs() < candidateRoom.rematchReservedUntilMs;
       const isEligibleParticipant = candidateRoom.rematchEligiblePlayerIds?.includes(client.playerId ?? "") ?? false;
       if (isRematchActive && !isEligibleParticipant) {
         const reservedSeats = candidateRoom.rematchEligiblePlayerIds
@@ -370,7 +431,7 @@ export class GameOrchestrator {
       // Find oldest waiting or countdown room with space, respecting rematch reservations
       for (const r of this.rooms.values()) {
         if (r.visibility === "public" && (r.phase === "waiting" || r.phase === "countdown")) {
-          const isRematchActive = typeof r.rematchReservedUntilMs === "number" && Date.now() < r.rematchReservedUntilMs;
+          const isRematchActive = typeof r.rematchReservedUntilMs === "number" && this.nowMs() < r.rematchReservedUntilMs;
           const reservedSeats = isRematchActive && r.rematchEligiblePlayerIds
             ? r.rematchEligiblePlayerIds.filter(id => !r.players.some(p => p.id === id)).length
             : 0;
@@ -404,11 +465,7 @@ export class GameOrchestrator {
         phase: "waiting",
         revision: 0,
         players: [],
-        matchTick: 0,
         matchSeq: 0,
-        queuedInputs: [],
-        movementPaths: new Map(),
-        pendingBombRequests: new Map(),
         chatCounter: 0,
       };
       this.rooms.set(roomId, room);
@@ -433,7 +490,8 @@ export class GameOrchestrator {
       return;
     }
 
-    if (room.players.some((p) => p.nickname.toLowerCase() === rawNickname.toLowerCase())) {
+    const nameKey = nicknameKey(nickname);
+    if (room.players.some(player => nicknameKey(player.nickname) === nameKey)) {
       this.sendResult(client.socket, requestId, {
         status: "rejected",
         code: "NICKNAME_TAKEN",
@@ -449,12 +507,12 @@ export class GameOrchestrator {
 
     client.playerId = playerId;
     client.roomId = room.id;
-    client.nickname = rawNickname;
+    client.nickname = nickname;
     client.characterId = characterId;
 
     room.players.push({
       id: playerId,
-      nickname: rawNickname,
+      nickname,
       characterId,
     });
     room.revision++;
@@ -466,14 +524,14 @@ export class GameOrchestrator {
         playerId,
         roomId: room.id,
         roomCode: room.code,
-        nickname: rawNickname,
+        nickname,
         characterId,
       },
     });
 
     if (room.players.length >= 2 && room.phase === "waiting") {
       room.phase = "countdown";
-      room.countdownEndsAtMs = Date.now() + this.countdownDurationMs;
+      room.countdownEndsAtMs = this.nowMs() + this.countdownDurationMs;
       room.countdownTimer = setTimeout(() => {
         this.startMatch(room!);
       }, this.countdownDurationMs);
@@ -502,11 +560,7 @@ export class GameOrchestrator {
       phase: "waiting",
       revision: 0,
       players: [],
-      matchTick: 0,
       matchSeq: 0,
-      queuedInputs: [],
-      movementPaths: new Map(),
-      pendingBombRequests: new Map(),
       chatCounter: 0,
       rematchEligiblePlayerIds: finishedRoom.rematchEligiblePlayerIds ? [...finishedRoom.rematchEligiblePlayerIds] : undefined,
       rematchReservedUntilMs: finishedRoom.rematchReservedUntilMs,
@@ -518,7 +572,8 @@ export class GameOrchestrator {
   }
 
   private publishRoomUpdate(room: ServerRoom): void {
-    this.lobbyMovement.sync(room, Date.now());
+    const now = this.nowMs();
+    this.lobbyMovement.sync(room, now);
     room.revision++;
     const playersObj: Record<string, { nickname: string; characterId: string }> = {};
     for (const p of room.players) {
@@ -530,7 +585,7 @@ export class GameOrchestrator {
       type: "room:update",
       roomId: room.id,
       revision: room.revision,
-      serverTimeMs: Date.now(),
+      serverTimeMs: now,
       payload: {
         roomCode: room.code,
         hostPlayerId: room.players[0]?.id ?? null,
@@ -575,7 +630,8 @@ export class GameOrchestrator {
 
     const room = this.rooms.get(client.roomId);
     if (!room) return;
-    if (!client.chatAllowance.spend(performance.now())) {
+    const now = this.nowMs();
+    if (!client.chatAllowance.spend(now)) {
       if (requestId) this.sendResult(client.socket, requestId, { status: "rejected", code: "CHAT_RATE_LIMITED", message: "Chat is too fast. Wait a moment before sending again." });
       return;
     }
@@ -589,7 +645,7 @@ export class GameOrchestrator {
       protocolVersion: 1,
       type: "chat:message",
       roomId: room.id,
-      serverTimeMs: Date.now(),
+      serverTimeMs: now,
       payload: {
         messageId,
         playerId: client.playerId,
@@ -610,29 +666,27 @@ export class GameOrchestrator {
     }
   }
 
-  private handlePlayerMove(client: ConnectedClient, msg: CommonMessage): void {
+  private handlePlayerMove(client: ConnectedClient, msg: CommonMessage, receivedAtMs: number): void {
     if (!client.roomId || !client.playerId) return;
     const room = this.rooms.get(client.roomId);
-    if (!room || room.phase !== "playing" || !room.match) return;
+    const active = room?.activeMatch;
+    if (!room || !active || msg.matchId !== room.match?.matchId) return;
 
-    const payload = msg.payload as Record<string, unknown>;
-    const direction = typeof payload.direction === "string" ? payload.direction : "none";
-    const inputSeq = typeof payload.inputSeq === "number" ? payload.inputSeq : 0;
+    const { direction, inputSeq } = msg.payload;
+    if (!isMoveDirection(direction) || typeof inputSeq !== "number" || !Number.isSafeInteger(inputSeq) ||
+        inputSeq <= (active.admittedMovementSeq.get(client.playerId) ?? 0)) return;
 
-    if (!["up", "down", "left", "right", "none"].includes(direction)) return;
-
-    room.queuedInputs.push({
-      kind: "move",
-      playerId: client.playerId,
-      direction: direction as "up" | "down" | "left" | "right" | "none",
-      inputSeq,
-    });
+    if (queueCombatInput(active, {
+      kind: "move", playerId: client.playerId, direction, inputSeq,
+      expiresAtServerTimeMs: movementExpiryServerTimeMs(receivedAtMs),
+    }, receivedAtMs)) active.admittedMovementSeq.set(client.playerId, inputSeq);
   }
 
-  private handlePlayerBomb(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
+  private handlePlayerBomb(client: ConnectedClient, msg: CommonMessage, requestId: string | null, receivedAtMs: number): void {
     if (!client.roomId || !client.playerId || !requestId) return;
     const room = this.rooms.get(client.roomId);
-    if (!room || room.phase !== "playing" || !room.match) {
+    const active = room?.activeMatch;
+    if (!room || !active || msg.matchId !== room.match?.matchId) {
       this.sendResult(client.socket, requestId, {
         status: "rejected",
         code: "MATCH_NOT_ACTIVE",
@@ -641,12 +695,13 @@ export class GameOrchestrator {
       return;
     }
 
-    room.pendingBombRequests.set(requestId, { socket: client.socket, requestId });
-    room.queuedInputs.push({
-      kind: "bomb",
-      playerId: client.playerId,
-      requestId,
-    });
+    const key = bombRequestKey(client.playerId, requestId);
+    if (active.pendingBombRequests.has(key)) return;
+    if (!queueCombatInput(active, { kind: "bomb", playerId: client.playerId, requestId }, receivedAtMs)) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "SERVER_BUSY", message: "Too many pending match inputs." });
+      return;
+    }
+    active.pendingBombRequests.set(key, { playerId: client.playerId, socket: client.socket, requestId });
   }
 
   private startMatch(room: ServerRoom): void {
@@ -657,9 +712,8 @@ export class GameOrchestrator {
 
     room.phase = "playing";
     this.lobbyMovement.forget(room.id);
-    room.matchTick = 0;
+    room.countdownEndsAtMs = undefined;
     room.matchSeq = 1;
-    room.movementPaths.clear();
 
     const matchId = `match_${randomUUID()}`;
     const match = createMatch({
@@ -684,6 +738,19 @@ export class GameOrchestrator {
       state,
     };
 
+    // The initial state is the wall anchor for this match. A delayed lobby
+    // callback creates a fresh timeline with no pre-start debt.
+    const timeline = createFixedStepTimeline(this.nowMs(), this.stepIntervalMs);
+    const scheduled: FixedStepRoom = {
+      nextDueAtMs: timeline.nextDueAtMs,
+      pendingSteps: timeline.pendingSteps,
+      beginPass: timeline.capBacklog,
+      step: (now, catchingUp) => this.onMatchTick(room, timeline.takeStep(), catchingUp ? now : undefined),
+    };
+    room.activeMatch = {
+      scheduled, queuedInputs: [], admittedMovementSeq: new Map(), pendingInputCounts: new Map(),
+      pendingBombRequests: new Map(), departedPlayerIds: new Set(), movementPaths: new Map(),
+    };
     this.broadcastToRoom(room.id, {
       protocolVersion: 1,
       type: "game:start",
@@ -695,29 +762,30 @@ export class GameOrchestrator {
       payload: startPayload,
     });
 
-    // Start 60 Hz ticker loop
-    room.matchTimer = setInterval(() => {
-      this.onMatchTick(room);
-    }, this.stepIntervalMs);
+    this.matchScheduler.add(scheduled);
   }
 
-  private onMatchTick(room: ServerRoom): void {
-    if (!room.match || room.phase !== "playing") return;
+  private onMatchTick(room: ServerRoom, interval: StepInterval, catchUpNowMs: number | undefined): void {
+    const active = room.activeMatch;
+    if (!active || !room.match || room.phase !== "playing") return;
 
-    room.matchTick++;
-    const inputs = [...room.queuedInputs];
-    room.queuedInputs = [];
+    const nextTick = room.match.tick + 1;
+    const inputs = takeStepInputs(active, interval.startMs);
 
     const stepResult = stepMatch(room.match, {
-      tick: room.matchTick,
+      tick: nextTick,
       inputs,
+      movementInterval: {
+        ...interval, departingPlayerIds: active.departedPlayerIds,
+        ...(catchUpNowMs !== undefined ? { catchUpNowMs } : {}),
+      },
     });
     for (const [id, player] of Object.entries(stepResult.state.players)) {
       const previous = room.match.players[id]!;
-      let path = room.movementPaths.get(id);
+      let path = active.movementPaths.get(id);
       if (!path) {
         path = [{ x: previous.x, y: previous.y }];
-        room.movementPaths.set(id, path);
+        active.movementPaths.set(id, path);
       }
       for (const point of player.path ?? []) {
         const last = path[path.length - 1]!;
@@ -729,9 +797,10 @@ export class GameOrchestrator {
     // Send bomb request results
     for (const res of stepResult.inputResults) {
       if (res.kind === "bomb") {
-        const pending = room.pendingBombRequests.get(res.requestId);
+        const key = bombRequestKey(res.playerId, res.requestId);
+        const pending = active.pendingBombRequests.get(key);
         if (pending) {
-          room.pendingBombRequests.delete(res.requestId);
+          active.pendingBombRequests.delete(key);
           if (res.status === "accepted") {
             this.sendResult(pending.socket, res.requestId, {
               status: "accepted",
@@ -751,42 +820,46 @@ export class GameOrchestrator {
     const isMatchEnded = room.match.outcome !== null;
     const shouldPublish =
       isMatchEnded ||
-      room.matchTick % this.publishIntervalTicks === 0 ||
+      nextTick % this.publishIntervalTicks === 0 ||
+      stepResult.important ||
       stepResult.transitions.length > 0;
 
     if (shouldPublish) {
       room.matchSeq++;
       const snapshot = getMatchSnapshot(room.match);
       for (const [id, player] of Object.entries(snapshot.players)) {
-        player.path = room.movementPaths.get(id) ?? [{ x: player.x, y: player.y }];
+        player.path = active.movementPaths.get(id) ?? [{ x: player.x, y: player.y }];
       }
-      room.movementPaths.clear();
+      active.movementPaths.clear();
 
       if (isMatchEnded) {
-        if (room.matchTimer) {
-          clearInterval(room.matchTimer);
-          room.matchTimer = undefined;
-        }
+        const final = room.match;
+        this.stopMatch(room);
         room.phase = "results";
+        room.players = room.players.filter(player => !active.departedPlayerIds.has(player.id));
         room.rematchEligiblePlayerIds = room.players.map((p) => p.id);
-        room.rematchReservedUntilMs = Date.now() + 60_000;
+        room.rematchReservedUntilMs = this.nowMs() + this.finishedRoomExpiryMs;
         room.expiryTimer = setTimeout(() => {
           this.expireFinishedRoom(room);
         }, this.finishedRoomExpiryMs);
+        for (const pending of active.pendingBombRequests.values()) {
+          this.sendResult(pending.socket, pending.requestId, { status: "rejected", code: "MATCH_NOT_ACTIVE", message: "The match has ended." });
+        }
 
         this.broadcastToRoom(room.id, {
           protocolVersion: 1,
           type: "game:end",
           roomId: room.id,
-          matchId: room.match.matchId,
+          matchId: final.matchId,
           seq: room.matchSeq,
-          tick: room.match.tick,
-          matchTimeMs: room.match.matchTimeMs,
+          tick: final.tick,
+          matchTimeMs: final.matchTimeMs,
           payload: {
             state: snapshot,
             transitions: stepResult.transitions.length > 0 ? stepResult.transitions : undefined,
           },
         });
+        if (!room.players.length) this.expireFinishedRoom(room);
       } else {
         this.broadcastToRoom(room.id, {
           protocolVersion: 1,
@@ -805,44 +878,56 @@ export class GameOrchestrator {
     }
   }
 
+  private stopMatch(room: ServerRoom): void {
+    if (room.activeMatch) this.matchScheduler.remove(room.activeMatch.scheduled);
+    room.activeMatch = undefined;
+    room.match = undefined;
+  }
+
   private expireFinishedRoom(room: ServerRoom): void {
-    if (room.expiryTimer) {
-      clearTimeout(room.expiryTimer);
-      room.expiryTimer = undefined;
-    }
     for (const client of this.clients.values()) {
       if (client.roomId === room.id) {
+        this.send(client.socket, createRoomExpiredMessage(room.id));
         client.roomId = null;
       }
     }
+    this.deleteRoom(room);
+  }
+
+  private deleteRoom(room: ServerRoom): void {
+    this.stopMatch(room);
+    clearTimeout(room.countdownTimer);
+    clearTimeout(room.expiryTimer);
     this.rooms.delete(room.id);
     this.lobbyMovement.forget(room.id);
     this.roomByCode.delete(room.code);
   }
 
-  private handleClientDeparture(client: ConnectedClient): void {
+  private handleClientDeparture(client: ConnectedClient, receivedAtMs: number): void {
     if (!client.roomId || !client.playerId) return;
     const room = this.rooms.get(client.roomId);
     if (!room) return;
 
-    if (room.phase === "playing" && room.match) {
-      // Active match forfeiture
-      room.queuedInputs.push({
-        kind: "departure",
-        playerId: client.playerId,
-      });
+    const active = room.activeMatch;
+    if (active) {
+      const playerId = client.playerId;
+      if (active.departedPlayerIds.has(playerId)) return;
+      active.departedPlayerIds.add(playerId);
+      active.queuedInputs = active.queuedInputs.filter(entry => entry.input.playerId !== playerId);
+      active.pendingInputCounts.delete(playerId);
+      for (const [key, pending] of active.pendingBombRequests) {
+        if (pending.playerId !== playerId) continue;
+        active.pendingBombRequests.delete(key);
+        this.sendResult(pending.socket, pending.requestId, { status: "rejected", code: "PLAYER_NOT_ACTIVE", message: "Player left the match." });
+      }
+      active.queuedInputs.push({ input: { kind: "departure", playerId }, receivedAtMs });
     } else {
       // Remove from room
       room.players = room.players.filter((p) => p.id !== client.playerId);
       room.revision++;
 
       if (room.players.length === 0) {
-        if (room.countdownTimer) clearTimeout(room.countdownTimer);
-        if (room.matchTimer) clearInterval(room.matchTimer);
-        if (room.expiryTimer) clearTimeout(room.expiryTimer);
-        this.rooms.delete(room.id);
-        this.lobbyMovement.forget(room.id);
-        this.roomByCode.delete(room.code);
+        this.deleteRoom(room);
       } else {
         if (room.phase === "countdown" && room.players.length < 2) {
           if (room.countdownTimer) {
@@ -861,16 +946,20 @@ export class GameOrchestrator {
     return this.rooms;
   }
 
+  public getMatchTiming() {
+    return { ...this.matchScheduler.statistics(), rooms: this.rooms.size };
+  }
+
+  // Deterministic integration fixtures can disable automatic combat wakeups.
+  public runMatchTimingPass(): void {
+    this.matchScheduler.runPass();
+  }
+
   public dispose(): void {
     clearInterval(this.lobbyTimer);
     this.lobbyMovement.dispose();
-    for (const room of this.rooms.values()) {
-      if (room.countdownTimer) clearTimeout(room.countdownTimer);
-      if (room.matchTimer) clearInterval(room.matchTimer);
-      if (room.expiryTimer) clearTimeout(room.expiryTimer);
-    }
-    this.rooms.clear();
-    this.roomByCode.clear();
+    this.matchScheduler.dispose();
+    for (const room of this.rooms.values()) this.deleteRoom(room);
     this.clients.clear();
   }
 }

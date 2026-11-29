@@ -172,7 +172,7 @@ export function createKeyboardPartner(options: {
       const phase = message.payload.phase;
       const deadline = message.payload.countdownEndsAtMs;
       if (phase !== "waiting" && phase !== "countdown" ||
-          phase === "countdown" && typeof deadline === "number" && Date.now() >= deadline - 3000) {
+          phase === "countdown" && typeof deadline === "number" && typeof message.serverTimeMs === "number" && message.serverTimeMs >= deadline - 3000) {
         options.controller.reset();
         options.controller.setEnabled(false);
       } else {

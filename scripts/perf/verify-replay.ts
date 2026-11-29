@@ -28,6 +28,8 @@ try {
     checked++;
   }
   assert.equal(controller.status.status, 'complete');
+  assert.equal(checked, checkpoints.size, 'Replay must reproduce every saved authoritative checkpoint');
+  if (expected.endMessage) assert.equal(controller.app.state.seq, expected.endMessage.seq);
   const result = { checked, position: controller.status.position, matchTimeMs: controller.app.state.matchTimeMs,
     finalAuthoritativeTimeMs: expected.endMessage?.matchTimeMs ?? null,
     fullMatch: !!expected.endMessage && controller.app.state.seq === expected.endMessage.seq };

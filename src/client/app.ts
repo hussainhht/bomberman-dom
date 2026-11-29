@@ -11,7 +11,7 @@ import {
   type AuthoritativeOutcomeRecord,
 } from "./arena/match-consumer.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "./arena/movement-sync.js";
-import { MatchCaptureSession } from "./replay/capture.js";
+import { WorkerMatchCapture } from "./replay/worker-capture.js";
 import { createInputController, standardKeyMap } from "./input/controller.js";
 import {
   createIntentionCommandDestination,
@@ -62,24 +62,25 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
   const url = options.wsUrl ?? defaultWsUrl;
   const connection = createConnection({ url });
 
-  // Core synchronization engines
-  const movementPredictor = new LocalMovementPredictor();
-  const remoteInterpolator = new RemotePlayerInterpolator();
-  const captureSession = new MatchCaptureSession();
-
-  let sessionController: ClientSessionController;
-  const matchConsumer = new AuthoritativeMatchConsumer({
-    localPlayerId: "",
-    movementPredictor,
-    remoteInterpolator,
-    captureSession,
-  });
-
   return createApp({
     initialState: initialClientAppState(),
     schema: clientAppSchema,
     view: context => {
       let live = true;
+      const captureSession = new WorkerMatchCapture({
+        onReadinessChange: readiness => {
+          if (live) context.actions.setReplayReadiness(readiness);
+        },
+      });
+      const movementPredictor = new LocalMovementPredictor();
+      const remoteInterpolator = new RemotePlayerInterpolator();
+      const matchConsumer = new AuthoritativeMatchConsumer({
+        localPlayerId: "",
+        movementPredictor,
+        remoteInterpolator,
+        captureSession,
+      });
+      let sessionController: ClientSessionController;
       // 1. Resize observer for responsive stage fitting
       const observer = new ResizeObserver(entries => {
         const entry = entries[0];
@@ -150,6 +151,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       let lobbyInputFrozen = false;
       let previousAvatars: readonly LobbyAvatar[] = [];
       let previousLobbyUi = "";
+      let previousScene: FixtureEntity[] = [];
+      let sceneMatchId: string | null = null;
+      let hasMapArtwork = false;
       const setupLobbyInput = (roomId: string) => {
         if (currentLobbyId === roomId) return;
         currentLobbyId = roomId;
@@ -171,9 +175,22 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         matchConsumer,
         onStateChange: state => {
           if (!live) return;
-          if (state.roomId !== currentLobbyId || (state.screen !== "waiting" && state.screen !== "countdown")) lobbyChatActive = false;
+          if (state.screen === "arena" && state.connectionStatus === "closed") captureSession.abortCapture();
+          const isLobby = state.screen === "waiting" || state.screen === "countdown";
+          const changedLobby = currentLobbyId !== null && state.roomId !== currentLobbyId;
+          if (!isLobby || changedLobby) lobbyChatActive = false;
           const active = host.ownerDocument.activeElement;
-          const leavingLobby = (context.state.screen === "waiting" || context.state.screen === "countdown") && state.screen !== "waiting" && state.screen !== "countdown";
+          const leavingLobby = (context.state.screen === "waiting" || context.state.screen === "countdown") && !isLobby;
+          if (leavingLobby || changedLobby) {
+            lobbyPresenter.clear();
+            previousAvatars = [];
+            lobbyInputFrozen = false;
+          }
+          if (sceneMatchId !== null && state.screen !== "arena" && state.screen !== "results" && state.screen !== "replay") {
+            sceneMatchId = null;
+            previousScene = [];
+            hasMapArtwork = false;
+          }
           const disablingMap = active?.id === "lobby-map-select" && (state.screen !== "waiting" || state.connectionStatus !== "open");
           const disablingSize = active instanceof HTMLElement && active.matches(".lobby-size-button") && (state.screen !== "waiting" || state.connectionStatus !== "open");
           const disablingControl = state.connectionStatus !== "open" && active instanceof HTMLElement && active.matches(".lobby-screen-wrapper button, .lobby-screen-wrapper select");
@@ -187,7 +204,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           // Position publications arrive often; roster, chat and controls do not.
           // The frame sampler below consumes lobby positions without invalidating
           // the whole Rel3c lobby tree for each server movement step.
-          const lobbyUi = state.screen === "waiting" || state.screen === "countdown"
+          const lobbyUi = isLobby
             ? JSON.stringify({ screen: state.screen, connectionStatus: state.connectionStatus, nickname: state.nickname,
                 roomId: state.roomId, roomCode: state.roomCode, isHost: state.isHost, players: state.players,
                 chatMessages: state.chatMessages, playerId: state.playerId, countdownEndsAtMs: state.countdownEndsAtMs,
@@ -204,16 +221,14 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
               classicLobby = false;
             }
             currentLobbyId = null;
-            lobbyPresenter.clear();
             setupInputDestination(state.matchId);
-          } else if ((state.screen === "waiting" || state.screen === "countdown") && state.roomId) {
+          } else if (isLobby && state.roomId) {
             currentMatchId = null;
             setupLobbyInput(state.roomId);
           } else if (state.screen !== "arena") {
             if (currentMatchId !== null || currentLobbyId !== null) {
               currentMatchId = null;
               currentLobbyId = null;
-              lobbyPresenter.clear();
               inputController.replaceDestination(initialDest);
             }
           }
@@ -228,9 +243,6 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 5. Authoritative match sync frame loop
       let frameHandle = 0;
       let lastTime = performance.now();
-      let previousScene: FixtureEntity[] = [];
-      let sceneMatchId: string | null = null;
-      let hasMapArtwork = false;
       const syncTick = (now: number) => {
         if (!live) return;
         const dt = Math.min(100, Math.max(0, now - lastTime));
@@ -287,7 +299,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             (matchConsumer as any).localPlayerId = myId;
           }
           const curMatchId = sessionController.getState().matchId;
-          if (curMatchId && currentMatchId !== curMatchId) {
+          if (currentScreen === "arena" && curMatchId && currentMatchId !== curMatchId) {
             setupInputDestination(curMatchId);
           }
         }
@@ -298,7 +310,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       context.onDispose(() => {
         live = false;
         cancelAnimationFrame(frameHandle);
-        captureSession.abortCapture();
+        captureSession.dispose();
         keyboardPartner.dispose();
         partnerController.dispose();
         inputController.dispose();
@@ -308,6 +320,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
       // 6. User commands passed down to screens
       const entryCommands = {
+        connect: () => connection.connect(),
         joinQuickPlay: (nickname: string) => sessionController.joinQuickPlay(nickname),
         createLobby: (nickname: string) => sessionController.createLobby(nickname),
         joinByCode: (nickname: string, code: string) => sessionController.joinByCode(nickname, code),
@@ -372,10 +385,10 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
       // 7. Route and render screens
       return element("main", { class: "client-main-shell", tabindex: -1 },
-        context.when(context.derive(s => s.screen === "entry"), () =>
-          classicLobby ? createClassicEntryScreen(context, entryCommands) : createEntryScreen(context, entryCommands), () =>
+        context.when(context.derive(s => s.screen === "entry"), entryContext =>
+          classicLobby ? createClassicEntryScreen(entryContext, entryCommands) : createEntryScreen(entryContext, entryCommands), () =>
           context.when(context.derive(s => s.screen === "waiting" || s.screen === "countdown"), lobbyContext =>
-            classicLobby ? createClassicLobbyScreen(context, lobbyCommands) : createLobbyScreen(lobbyContext, lobbyCommands), arenaContext =>
+            classicLobby ? createClassicLobbyScreen(lobbyContext, lobbyCommands) : createLobbyScreen(lobbyContext, lobbyCommands), arenaContext =>
             createArenaScreen(arenaContext, arenaScope, arenaCommands),
           ),
         ),

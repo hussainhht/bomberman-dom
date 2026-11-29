@@ -1,7 +1,9 @@
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
 import { TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import { validateNickname } from "../../shared/nickname.js";
 
 export interface EntryCommands {
+  connect(): void;
   joinQuickPlay(nickname: string): void;
   createLobby(nickname: string): void;
   joinByCode(nickname: string, code: string): void;
@@ -22,7 +24,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
 ) {
   const { derive } = context;
 
-  const isValidNick = (nick: string) => nick.trim().length >= 1 && nick.trim().length <= 16;
+  const nickname = context.computed(state => validateNickname(state.nickname));
   const isValidCode = (code: string) => /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code.trim().toUpperCase());
 
   return element("div", { class: "entry-screen-wrapper" },
@@ -39,7 +41,6 @@ export function createEntryScreen<TState extends EntryStateProps>(
           id: "nickname-input",
           class: "entry-input",
           type: "text",
-          maxLength: 16,
           placeholder: "e.g. Walter or Jesse",
           value: derive(s => s.nickname),
           dir: "auto",
@@ -48,7 +49,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
             keydown: (e: any) => {
               if (
                 e.nativeEvent.key === "Enter" && !e.nativeEvent.isComposing
-                && isValidNick(context.state.nickname)
+                && nickname.value.ok
                 && context.state.connectionStatus === "open"
               ) {
                 commands.joinQuickPlay(context.state.nickname);
@@ -56,20 +57,23 @@ export function createEntryScreen<TState extends EntryStateProps>(
             },
           },
         }),
-        p({ class: "field-hint" }, "1–16 characters · supports Arabic & Latin"),
+        p({ class: "field-hint" }, derive(state => {
+          const validation = nickname.value;
+          return state.nickname && !validation.ok ? validation.message : "1–16 characters · supports Arabic & Latin";
+        })),
       ),
 
       div({ class: "entry-actions" },
         button({
           type: "button",
           class: "btn-entry btn-quick-play",
-          disabled: derive(s => s.connectionStatus !== "open" || !isValidNick(s.nickname)),
+          disabled: derive(s => s.connectionStatus !== "open" || !nickname.value.ok),
           onClick: () => commands.joinQuickPlay(context.state.nickname),
         }, derive(s => s.connectionStatus !== "open" ? "Connecting to server..." : "Quick Play (Matchmaking)")),
         button({
           type: "button",
           class: "btn-entry btn-code-join btn-create-lobby",
-          disabled: derive(s => s.connectionStatus !== "open" || !isValidNick(s.nickname)),
+          disabled: derive(s => s.connectionStatus !== "open" || !nickname.value.ok),
           onClick: () => commands.createLobby(context.state.nickname),
         }, "Create Lobby"),
       ),
@@ -93,7 +97,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
             keydown: (e: any) => {
               if (
                 e.nativeEvent.key === "Enter" && !e.nativeEvent.isComposing
-                && isValidNick(context.state.nickname)
+                && nickname.value.ok
                 && isValidCode(context.state.roomCodeInput)
                 && context.state.connectionStatus === "open"
               ) {
@@ -105,7 +109,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
         button({
           type: "button",
           class: "btn-entry btn-code-join",
-          disabled: derive(s => s.connectionStatus !== "open" || !isValidNick(s.nickname) || !isValidCode(s.roomCodeInput)),
+          disabled: derive(s => s.connectionStatus !== "open" || !nickname.value.ok || !isValidCode(s.roomCodeInput)),
           onClick: () => commands.joinByCode(context.state.nickname, context.state.roomCodeInput),
         }, "Join Code"),
       ),
@@ -127,6 +131,8 @@ export function createEntryScreen<TState extends EntryStateProps>(
               ? "Connecting to server..."
               : "Server offline (run npm start)",
         )),
+        context.when(derive(s => s.connectionStatus === "closed"), () =>
+          button({ type: "button", onClick: commands.connect }, "Connect")),
       ),
     ),
   );

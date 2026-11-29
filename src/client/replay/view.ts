@@ -2,7 +2,7 @@ import { createDesertTerrain } from '../arena/desert-terrain.js';
 import { gusIdleClass, GusIdleController, gusIdleAt } from "../arena/gus-parade-idle.js";
 import { walterIdleClass, WalterIdleController, walterIdleAt } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse-idle.js";
-import { div, element, p, span, type Child, type DeepReadonly, type ViewContext } from "Rel3c";
+import { div, element, p, span, type Child, type DeepReadonly, type Definitions, type ViewContext } from "Rel3c";
 import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
 import { combatEntityClass, PICKUP_GLYPHS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
@@ -139,8 +139,8 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
  * Creates the isolated, offline replay arena view using Rel3c.
  * Suppresses external event handlers; purely data-driven from recorded match state.
  */
-export function createReplayArenaView(
-  context: ViewContext<AuthoritativeMatchState, any>,
+export function createReplayArenaView<S extends AuthoritativeMatchState, D extends Definitions<S>>(
+  context: ViewContext<S, D>,
 ): Child {
   const { derive, keyed } = context;
   const terrain = createDesertTerrain(context, state => ({
@@ -152,9 +152,16 @@ export function createReplayArenaView(
   const walterController = new WalterIdleController();
   const gusController = new GusIdleController();
   let idleMatchId: string | null = null;
+  let lastSequence = -1;
   context.onDispose(() => { idleController.reset(); walterController.reset(); gusController.reset(); });
   const entities = derive(state => {
-    if (idleMatchId !== state.matchId) { idleMatchId = state.matchId; idleController.reset(state.matchId); walterController.reset(state.matchId); gusController.reset(state.matchId); }
+    if (idleMatchId !== state.matchId || state.seq < lastSequence) {
+      idleMatchId = state.matchId;
+      idleController.reset(state.matchId);
+      walterController.reset(state.matchId);
+      gusController.reset(state.matchId);
+    }
+    lastSequence = state.seq;
     return [...matchStateToEntities(state as AuthoritativeMatchState, idleController, walterController, gusController)].sort(compareDepth);
   });
   const players = derive(state => Object.values(state.players));

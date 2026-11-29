@@ -9,10 +9,10 @@ original scope. Alignment and qualification at each selected size remain pending
 **Decision status:** Basic replay scope/state boundary and lossless local capture
 (Bader, 2026-11-27 below) are Approved. Resource-budget tuning and partial-prefix
 access remain Proposed; that approval does not select every recommendation here.
-**Implementation status:** Capture/player/view components exist. A
-[four-client combat test](TOP_DOWN_ARENA.md) now checks offline final-world
-reproduction from real server publications. Browser/performance and resource-limit
-qualification remain pending.
+**Implementation status:** Live capture, canonical preparation, and deterministic
+replay execution run in dedicated workers. The results and playback views remain
+Rel3c apps on the main thread. The [Phase 3 report](../../reports/PHASE_3_STABILITY_REPORT.md)
+records browser, correctness, and resource checks.
 **Owner:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). [POST_MATCH.md](../product/POST_MATCH.md)
@@ -48,7 +48,7 @@ the [transition-publication condition](MATCH_SYNC.md#network-publication-recomme
 Playback uses a separate app/view without network effects, reusing arena display.
 Apply records in bounded steps paced by `matchTimeMs`, retaining `seq` order when
 times are equal. Put Play/Pause, Restart, and Back to results controls outside
-the replay app's suppressed handlers. Check recording limits explicitly; the
+the replay controller's suppressed handlers. Check recording limits explicitly. The
 default rolling history can evict the beginning. Preserve only the latest
 completed match in the current browser session. Storage/sharing, seeking, speed
 controls, replay libraries, and chat playback are outside initial scope.
@@ -94,14 +94,65 @@ it finished a limited prefix; match completeness needs our separate metadata.
 remaining recording. Our external playback driver must pace bounded steps against
 recorded `matchTimeMs`, preserve order at equal times, and allow the browser to
 paint. Play/Pause, Restart, and Back belong to a separate live controls app, because
-normal replay-app input handlers and runtime drivers are suppressed. Restart
-creates a new controller; closing/restarting cancels the driver and disposes the
-old controller/view. There is no need to add seeking or speed controls.
+normal replay-app input handlers and runtime drivers are suppressed. Closing
+the overlay cancels the driver and disposes the playback worker and view.
 
 The framework's game example records deterministic ticks for all locally simulated
 actors. It has no authoritative network server. Our client must capture confirmed
 server data for every participant rather than replay local key presses or rerun
 server simulation from those keys.
+
+#### Live capture worker
+
+The live client forwards accepted start, update and end publications to one
+dedicated module worker for the match. The worker creates the headless Rel3c app
+from that baseline and applies the existing lossless match actions. It owns the
+recording session, checkpoints, hashes, export and canonical preflight. The
+results screen uses the authoritative outcome immediately and enables Watch
+replay after this match's complete recording arrives.
+
+The local [protocol](../../src/client/replay/capture-protocol.ts) carries a
+version, generation and match ID. Start, update and finalize preserve the
+original sequence, tick and logical time, including equal-time publications.
+The worker acknowledges admitted start and update messages and returns one
+completed recording or failure. A completion needs the terminal publication,
+all preceding roots, a canonical import at the match schema version and no
+evicted data. The worker returns the wire as an immutable `Blob`, plus timing
+metadata and the initial state for playback preparation.
+
+The [client coordinator](../../src/client/replay/worker-capture.ts) caps posted,
+unacknowledged publications at 256. A gap, full queue, recorder limit or worker
+failure makes this match's replay unavailable. The 120-second finalization
+watchdog covers a worker that does not return a terminal response. The existing
+action, byte and checkpoint settings govern the recording itself. Until a complete
+replacement arrives, the previous complete recording remains retained by its own
+match ID.
+
+Leaving or disconnecting during live play releases the unfinished capture.
+After an accepted final state, local replay preparation can continue through
+Leave, rematch admission, connection loss or room expiry. Starting another
+match or disposing the root app terminates any outstanding worker. The
+coordinator invalidates old callbacks and releases its handlers and timer on
+completion, failure or cancellation.
+
+#### Live playback worker
+
+The overlay mounts a small Rel3c presentation app with the captured initial
+state and an active Back to Results button. An inline module worker reads the
+retained Blob, constructs the public Rel3c replay controller, and verifies roots
+in order. The worker code ships with the application bundle so opening the
+recording after the network goes offline needs no worker-script request.
+Playback pacing uses the capture's timeline. The display driver allows one
+request of at most eight roots at a time and buffers at most one reply while
+paused. Restart and disposal invalidate older replies by generation.
+
+The worker can restart from up to 64 already verified roots, reusing the open
+controller's position beyond that prefix as needed. Restart after processing
+a longer prefix releases the old controller and performs canonical preparation
+again in the worker. The initial view returns immediately in either case.
+The installed public replay API imports the whole recording when constructing
+a controller, even when given a branded immutable recording object. It has no
+reset method. The cache exists only while the overlay is open.
 
 #### Approved local lossless capture — 2026-11-27
 

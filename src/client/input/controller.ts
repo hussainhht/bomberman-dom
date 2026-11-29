@@ -224,6 +224,11 @@ export function createInputController({
       report();
     },
     retireContext(contextId: string) {
+      if (destination.contextId === contextId) {
+        cancel();
+        held.clear();
+        direction = "none";
+      }
       contextSeqs.delete(contextId);
     },
     reset() { if (!disposed) reset(); },

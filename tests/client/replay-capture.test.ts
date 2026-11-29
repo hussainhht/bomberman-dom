@@ -12,7 +12,13 @@ import { ReplayPlayer } from "../../src/client/replay/player.js";
 import { authoritativeMatchSchema } from "../../src/client/replay/match-schema.js";
 import { createReplayArenaView } from "../../src/client/replay/view.js";
 import { MatchRecorder } from "../../src/client/replay/recorder.js";
-import { readRecording } from "Rel3c";
+import { createCaptureWorkerHandler } from "../../src/client/replay/capture-worker.js";
+import type { CaptureRequest, CaptureResponse } from "../../src/client/replay/capture-protocol.js";
+import type { ReplayReadiness, StoredReplay } from "../../src/client/replay/types.js";
+import { WorkerMatchCapture } from "../../src/client/replay/worker-capture.js";
+import { createPlaybackWorkerHandler } from "../../src/client/replay/playback-worker.js";
+import type { PlaybackResponse } from "../../src/client/replay/playback-protocol.js";
+import { readRecording, type RecordingOptions } from "Rel3c";
 
 function createMatchStartPayload(): GameStartPayload {
   return {
@@ -343,7 +349,7 @@ test("AuthoritativeMatchConsumer routes match lifecycle to MatchCaptureSession a
   // Recording stopped and saved
   assert.equal(captureSession.isRecording(), false);
   const activeReplay = replayStore.getActiveReplay();
-  assert.ok(activeReplay !== null);
+  assert.ok(activeReplay && "recordingText" in activeReplay);
   assert.equal(activeReplay.matchId, "match-101");
   assert.equal(activeReplay.completeness, "complete");
   assert.equal(activeReplay.reason, null);
@@ -469,4 +475,263 @@ test("sequence gap marks replay capture incomplete with sequence-gap reason", ()
   assert.equal(stored.completeness, "incomplete");
   assert.equal(stored.reason, "sequence-gap");
   assert.equal(replayStore.getLatestCompleteReplay(), previous, "a gap must never transiently replace the previous complete replay");
+});
+
+class CaptureWorkerStub {
+  onmessage: Worker["onmessage"] = null;
+  onerror: Worker["onerror"] = null;
+  onmessageerror: Worker["onmessageerror"] = null;
+  readonly requests: CaptureRequest[] = [];
+  readonly replies: CaptureResponse[] = [];
+  terminationCount = 0;
+  closeCount = 0;
+  private readonly handle: (message: CaptureRequest) => void;
+
+  constructor(policy?: Partial<RecordingOptions>) {
+    this.handle = createCaptureWorkerHandler(message => this.replies.push(structuredClone(message)),
+      () => { this.closeCount++; }, policy);
+  }
+
+  postMessage(message: CaptureRequest): void { this.requests.push(structuredClone(message)); }
+  terminate(): void { this.terminationCount++; this.requests.length = 0; }
+
+  process(): void {
+    for (const message of this.requests.splice(0)) this.handle(message);
+  }
+
+  deliver(): void {
+    for (const data of this.replies.splice(0)) {
+      this.onmessage?.call(this as unknown as Worker, new MessageEvent("message", { data }));
+    }
+  }
+}
+
+const priorReplay: StoredReplay = {
+  matchId: "previous", completeness: "complete", reason: null, recordingText: "previous", createdAt: 0,
+  capturedDurationMs: 50, totalMatchDurationMs: 50, protocolVersion: "draft-1", frameworkVersion: "0.1.0",
+};
+
+function drawPayload(start: GameStartPayload, time: number): GameEndPayload {
+  return {
+    state: { ...start.state, outcome: { kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: time } },
+  };
+}
+
+function makePlaybackRecording(updates: number): StoredReplay {
+  const capture = new MatchCaptureSession(undefined, { retain: false });
+  const start = createMatchStartPayload();
+  capture.startCapture("playback-match", 1, 0, 0, start);
+  for (let index = 1; index <= updates; index++) {
+    capture.recordUpdate(index + 1, index * 3, index * 50, { state: start.state });
+  }
+  const replay = capture.recordEnd(updates + 2, updates * 3, updates * 50, drawPayload(start, updates * 50));
+  assert.ok(replay);
+  return replay;
+}
+
+test("playback verifies ordered frames and restarts from its bounded verified prefix", async () => {
+  const replay = makePlaybackRecording(65);
+  const replies: PlaybackResponse[] = [];
+  const handle = createPlaybackWorkerHandler(reply => replies.push(structuredClone(reply)));
+  const identity = { version: 1, matchId: replay.matchId, generation: 1 } as const;
+  await handle({ ...identity, kind: "open", recording: new Blob([replay.recordingText]),
+    matchTimes: replay.matchTimes ?? null, durationMs: replay.capturedDurationMs });
+  assert.equal(replies.at(-1)?.kind, "ready");
+  await handle({ ...identity, kind: "advance", from: 0, count: 2 });
+  const early = replies.at(-1);
+  assert.ok(early?.kind === "frames");
+  assert.deepEqual(early.frames.map(frame => frame.seq), [2, 3]);
+
+  const restarted = { ...identity, generation: 2 };
+  await handle({ ...restarted, kind: "restart" });
+  const ready = replies.at(-1);
+  assert.ok(ready?.kind === "ready" && ready.usedVerifiedPrefix);
+  assert.equal(ready.baseline.seq, 1);
+  const countBefore = replies.length;
+  await handle({ ...identity, kind: "advance", from: 0, count: 2 });
+  assert.equal(replies.length, countBefore);
+  await handle({ ...restarted, kind: "advance", from: 0, count: 2 });
+  const repeated = replies.at(-1);
+  assert.ok(repeated?.kind === "frames");
+  assert.deepEqual(repeated.frames, early.frames);
+
+  for (let from = 2; from < 66; from += 8) {
+    await handle({ ...restarted, kind: "advance", from, count: 8 });
+  }
+  const final = replies.at(-1);
+  assert.ok(final?.kind === "frames");
+  assert.equal(final.frames.at(-1)?.outcome?.kind, "draw");
+  assert.equal(final.frames.at(-1)?.matchTimeMs, replay.capturedDurationMs);
+  await handle({ ...identity, generation: 3, kind: "restart" });
+  const reset = replies.at(-1);
+  assert.ok(reset?.kind === "ready" && !reset.usedVerifiedPrefix);
+  assert.equal(reset.baseline.seq, 1);
+});
+
+test("playback rejects corrupt and incompatible recordings before emitting a verified frame", async () => {
+  const replay = makePlaybackRecording(1);
+  for (const [recording, reason] of [
+    ["{", "invalid"],
+    [replay.recordingText.replace('"version":1', '"version":2'), "incompatible"],
+  ] as const) {
+    const replies: PlaybackResponse[] = [];
+    const handle = createPlaybackWorkerHandler(reply => replies.push(reply));
+    await handle({ version: 1, matchId: replay.matchId, generation: 1,
+      kind: "open", recording: new Blob([recording]), matchTimes: replay.matchTimes ?? null,
+      durationMs: replay.capturedDurationMs });
+    assert.deepEqual(replies.map(reply => reply.kind === "failure" ? reply.reason : reply.kind), [reason]);
+  }
+});
+
+test("worker admits equal-time publications in order and promotes one canonical replay after the authoritative result", async () => {
+  replayStore.clearAll();
+  replayStore.saveReplay(priorReplay);
+  const worker = new CaptureWorkerStub();
+  const readiness: ReplayReadiness[] = [];
+  const capture = new WorkerMatchCapture({ createWorker: () => worker, onReadinessChange: state => readiness.push(state) });
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter", captureSession: capture });
+  const start = createMatchStartPayload();
+  const end = drawPayload(start, 50);
+  consumer.applyGameStart("worker-match", 1, 0, 0, start);
+  assert.equal(consumer.applyGameUpdate("worker-match", 2, 3, 50, { state: start.state }), true);
+  assert.equal(consumer.applyGameUpdate("worker-match", 2, 3, 50, { state: start.state }), false);
+  assert.equal(consumer.applyGameEnd("worker-match", 3, 3, 50, end), true);
+  assert.equal(consumer.applyGameEnd("worker-match", 4, 3, 50, end), false);
+  assert.deepEqual(consumer.getOutcome(), end.state.outcome);
+  assert.deepEqual(readiness.map(state => state.status), ["recording", "preparing"]);
+  assert.equal(replayStore.getCompleteReplay("worker-match"), null);
+  assert.equal(replayStore.getLatestCompleteReplay(), priorReplay);
+
+  // Client clears live room/match state after Play again or Leave.
+  consumer.clear();
+  assert.equal(worker.terminationCount, 0);
+  worker.process();
+  worker.deliver();
+  assert.equal(worker.closeCount, 1);
+  assert.equal(worker.terminationCount, 1);
+  assert.equal(worker.onmessage, null);
+  assert.equal(worker.onerror, null);
+  assert.equal(capture.getDiagnostics()?.pending, 0);
+  assert.equal(capture.getDiagnostics()?.highWaterMark, 3);
+  assert.deepEqual(readiness.map(state => state.status), ["recording", "preparing", "ready"]);
+
+  const replay = replayStore.getCompleteReplay("worker-match");
+  assert.ok(replay && "recordingBlob" in replay);
+  assert.deepEqual(replay.matchTimes, [50, 50]);
+  assert.ok(Object.isFrozen(replay.matchTimes));
+  assert.equal(replayStore.getCompleteReplay(priorReplay.matchId), null);
+  const recordingText = await replay.recordingBlob.text();
+  const player = new ReplayPlayer({ storedReplay: { ...replay, recordingText }, schema: authoritativeMatchSchema });
+  try {
+    assert.equal(player.getController()?.app.state.seq, 1);
+    assert.equal(player.step(1), "ready");
+    assert.equal(player.getController()?.app.state.seq, 2);
+    assert.equal(player.getController()?.app.state.tick, 3);
+    assert.equal(player.step(1), "complete");
+    assert.equal(player.getController()?.app.state.seq, 3);
+    assert.deepEqual(player.getController()?.app.state.outcome, end.state.outcome);
+  } finally {
+    player.dispose();
+    capture.dispose();
+  }
+});
+
+test("worker backlog fails closed without rejecting live match publications or replacing a prior replay", () => {
+  replayStore.clearAll();
+  replayStore.saveReplay(priorReplay);
+  const worker = new CaptureWorkerStub();
+  const readiness: ReplayReadiness[] = [];
+  const capture = new WorkerMatchCapture({ createWorker: () => worker, maxPendingPublications: 2,
+    onReadinessChange: state => readiness.push(state) });
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter", captureSession: capture });
+  const start = createMatchStartPayload();
+  consumer.applyGameStart("backlog", 0, 0, 0, start);
+  worker.process();
+  worker.deliver();
+  for (let seq = 1; seq <= 3; seq++) {
+    assert.equal(consumer.applyGameUpdate("backlog", seq, seq * 3, seq * 50, { state: start.state }), true);
+  }
+  assert.deepEqual(readiness.at(-1), { matchId: "backlog", status: "unavailable", reason: "worker-backlog" });
+  assert.equal(capture.getDiagnostics()?.highWaterMark, 2);
+  assert.equal(worker.terminationCount, 1);
+  assert.equal(consumer.applyGameEnd("backlog", 4, 12, 200, drawPayload(start, 200)), true);
+  assert.equal(consumer.getOutcome()?.kind, "draw");
+  assert.equal(replayStore.getLatestCompleteReplay(), priorReplay);
+});
+
+test("a new match and app disposal invalidate old completion callbacks", () => {
+  replayStore.clearAll();
+  replayStore.saveReplay(priorReplay);
+  const older = new CaptureWorkerStub();
+  const newer = new CaptureWorkerStub();
+  const workers = [older, newer];
+  const readiness: ReplayReadiness[] = [];
+  const capture = new WorkerMatchCapture({ createWorker: () => workers.shift()!, onReadinessChange: state => readiness.push(state) });
+  const start = createMatchStartPayload();
+  capture.startCapture("older", 0, 0, 0, start);
+  capture.recordEnd(1, 3, 50, drawPayload(start, 50), false);
+  older.process();
+  const oldMessageHandler = older.onmessage;
+  capture.startCapture("newer", 0, 0, 0, start);
+  assert.equal(older.terminationCount, 1);
+  for (const data of older.replies) oldMessageHandler?.call(older as unknown as Worker, new MessageEvent("message", { data }));
+  assert.deepEqual(readiness.at(-1), { matchId: "newer", status: "recording" });
+  assert.equal(replayStore.getLatestCompleteReplay(), priorReplay);
+  capture.dispose();
+  capture.dispose();
+  assert.equal(newer.terminationCount, 1);
+  assert.equal(newer.onmessage, null);
+});
+
+test("a missing final publication predecessor makes this replay unavailable", () => {
+  const worker = new CaptureWorkerStub();
+  const readiness: ReplayReadiness[] = [];
+  const capture = new WorkerMatchCapture({ createWorker: () => worker, onReadinessChange: state => readiness.push(state) });
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter", captureSession: capture });
+  const start = createMatchStartPayload();
+  consumer.applyGameStart("end-gap", 0, 0, 0, start);
+  assert.equal(consumer.applyGameEnd("end-gap", 2, 3, 50, drawPayload(start, 50)), true);
+  assert.equal(consumer.isCaptureIncomplete(), true);
+  assert.deepEqual(readiness.at(-1), { matchId: "end-gap", status: "unavailable", reason: "sequence-gap" });
+  assert.equal(worker.terminationCount, 1);
+  assert.equal(replayStore.getCompleteReplay("end-gap"), null);
+});
+
+test("worker action-limit failure discards the incomplete recording", () => {
+  replayStore.clearAll();
+  replayStore.saveReplay(priorReplay);
+  const worker = new CaptureWorkerStub({ maxActions: 1 });
+  const readiness: ReplayReadiness[] = [];
+  const capture = new WorkerMatchCapture({ createWorker: () => worker, onReadinessChange: state => readiness.push(state) });
+  const start = createMatchStartPayload();
+  capture.startCapture("limited-worker", 0, 0, 0, start);
+  capture.recordUpdate(1, 3, 50, { state: start.state });
+  capture.recordEnd(2, 6, 100, drawPayload(start, 100), false);
+  worker.process();
+  worker.deliver();
+  assert.equal(worker.closeCount, 1);
+  assert.equal(worker.terminationCount, 1);
+  assert.deepEqual(readiness.at(-1), { matchId: "limited-worker", status: "unavailable", reason: "action-limit" });
+  assert.equal(replayStore.getCompleteReplay("limited-worker"), null);
+  assert.equal(replayStore.getLatestCompleteReplay(), priorReplay);
+  assert.equal(replayStore.getCurrentPartialReplay(), null);
+});
+
+test("an unresponsive finalization releases its worker and stops preparing", async () => {
+  const worker = new CaptureWorkerStub();
+  const start = createMatchStartPayload();
+  const readiness: ReplayReadiness[] = [];
+  let finalized!: () => void;
+  const completion = new Promise<void>(resolve => { finalized = resolve; });
+  const capture = new WorkerMatchCapture({ createWorker: () => worker, finalizationTimeoutMs: 1,
+    onReadinessChange: state => {
+      readiness.push(state);
+      if (state.status === "unavailable") finalized();
+    } });
+  capture.startCapture("unresponsive", 0, 0, 0, start);
+  capture.recordEnd(1, 3, 50, drawPayload(start, 50), false);
+  assert.equal(readiness.at(-1)?.status, "preparing");
+  await completion;
+  assert.deepEqual(readiness.at(-1), { matchId: "unresponsive", status: "unavailable", reason: "worker-timeout" });
+  assert.equal(worker.terminationCount, 1);
 });

@@ -23,8 +23,6 @@ import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js
 import type { FixtureBomb, FixtureFlame, FixturePickup, FixtureWarning } from "./combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 
-import type { MatchCaptureSession } from "../replay/capture.js";
-
 export const MATCH_TIME_LIMIT_MS = 300_000;
 
 
@@ -155,11 +153,19 @@ export interface GameEndPayload {
   transitions?: AuthoritativeTransition[] | undefined;
 }
 
+/** Receives only the publications accepted by this consumer. */
+export interface MatchCapturePort {
+  startCapture(matchId: string, seq: number, tick: number, matchTimeMs: number, payload: GameStartPayload): void;
+  recordUpdate(seq: number, tick: number, matchTimeMs: number, payload: GameUpdatePayload): void;
+  recordEnd(seq: number, tick: number, matchTimeMs: number, payload: GameEndPayload, isGapIncomplete: boolean): void;
+  abortCapture(): void;
+}
+
 export interface MatchConsumerOptions {
   localPlayerId: string;
   movementPredictor?: LocalMovementPredictor | undefined;
   remoteInterpolator?: RemotePlayerInterpolator | undefined;
-  captureSession?: MatchCaptureSession | undefined;
+  captureSession?: MatchCapturePort | undefined;
 }
 
 /**
@@ -171,7 +177,7 @@ export class AuthoritativeMatchConsumer {
   readonly localPlayerId: string;
   readonly movementPredictor: LocalMovementPredictor;
   readonly remoteInterpolator: RemotePlayerInterpolator;
-  readonly captureSession?: MatchCaptureSession | undefined;
+  readonly captureSession?: MatchCapturePort | undefined;
 
   private readonly gusIdle = new GusIdleController();
   private readonly walterIdle = new WalterIdleController();
@@ -357,7 +363,8 @@ export class AuthoritativeMatchConsumer {
     payload: GameEndPayload,
   ): boolean {
     if (this.matchId && matchId !== this.matchId) return false;
-    if (seq <= this.lastSeq && this.isFinished) return false;
+    if (this.isFinished || seq <= this.lastSeq) return false;
+    if (seq > this.lastSeq + 1) this.captureIncomplete = true;
 
     this.lastSeq = seq;
     this.lastTick = tick;

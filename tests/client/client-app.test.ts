@@ -14,6 +14,7 @@ import {
 } from "../../src/client/network/connection.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";
 import { createApp } from "Rel3c";
+import { lobbySprite } from "../../src/client/screens/lobby-presentation.js";
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
@@ -121,6 +122,44 @@ test("clientAppSchema actions update state reactively", () => {
   assert.equal(app.state.outcome?.winnerPlayerId, "p1");
 
   app.dispose();
+});
+
+test("screen transitions release exited scene state and keep the result through room expiry", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  const app = createApp({ initialState: initialClientAppState(), schema: clientAppSchema });
+  t.after(() => { app.dispose(); controller.dispose(); connection.dispose(); });
+  const entry = controller.getState();
+  const waiting = { ...entry, screen: "countdown" as const, roomId: "room_1", countdownEndsAtMs: 10000 };
+  app.actions.updateFromSession(waiting);
+  app.actions.showLobbyFrame({ time: 8000, avatars: [{
+    id: "p1", nickname: "Walter", characterId: "walter_white", appearance: "walter", isHost: true,
+    x: 1.5, y: 1.5, facing: "down", moving: false, boarded: false, local: true, cabinProgress: null,
+    ...lobbySprite("walter", "down", false, 8000),
+  }] });
+  assert.equal(app.state.lobbyAvatars.length, 1);
+
+  const arena = { ...waiting, screen: "arena" as const, matchId: "match_1", countdownEndsAtMs: null };
+  app.actions.updateFromSession(arena);
+  assert.equal(app.state.lobbyAvatars.length, 0);
+  assert.equal(app.state.sceneTimeMs, null);
+  app.actions.syncSceneEntities([{ id: "block", kind: "block", x: 1.5, y: 1.5 }]);
+  app.actions.setArenaMap({ settingId: "desert_rv", columns: 3, rows: 3, walls: ["###", "#.#", "###"], artwork: true });
+  app.actions.updateMatchTime("00:00");
+  app.actions.setOutcome({ kind: "draw", reason: "time_limit", winnerPlayerId: null, endedAtMatchTimeMs: 300000 });
+  app.actions.openReplay();
+  app.actions.updateFromSession({ ...arena, screen: "results", roomId: null, connectionStatus: "closed" });
+  assert.equal(app.state.sceneEntities.length, 1);
+  assert.equal(app.state.arenaMap.settingId, "desert_rv");
+  assert.equal(app.state.outcome?.reason, "time_limit");
+  assert.equal(app.state.postMatch.replayActive, true);
+
+  app.actions.updateFromSession(entry);
+  assert.equal(app.state.sceneEntities.length, 0);
+  assert.equal(app.state.arenaMap.walls.length, 0);
+  assert.equal(app.state.matchTime, "05:00");
+  assert.equal(app.state.outcome, null);
+  assert.equal(app.state.postMatch.replayActive, false);
 });
 
 test("ClientSessionController handles join, room:update, chat, and leaveRoom cleanly", t => {

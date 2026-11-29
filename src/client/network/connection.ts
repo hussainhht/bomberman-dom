@@ -16,6 +16,7 @@ export interface ConnectionOptions {
 
 export interface BrowserConnection {
   connect(): void;
+  disconnect(): void;
   subscribe(listener: (notification: ConnectionNotification) => void): () => void;
   getStatus(): ConnectionStatus;
   send(message: CommonMessage): { ok: true } | { ok: false; kind: string };
@@ -30,6 +31,8 @@ export function createConnection(options: ConnectionOptions): BrowserConnection 
   if (!WebSocketCtor) {
     throw new Error("No WebSocket constructor available");
   }
+  const connectingState = WebSocketCtor.CONNECTING ?? 0;
+  const openState = WebSocketCtor.OPEN ?? 1;
 
   let status: ConnectionStatus = "idle";
   let socket: WebSocket | null = null;
@@ -54,9 +57,26 @@ export function createConnection(options: ConnectionOptions): BrowserConnection 
     notify({ kind: "status", status: next });
   }
 
+  function detach(ws: WebSocket): void {
+    ws.onopen = null;
+    ws.onmessage = null;
+    ws.onclose = null;
+    ws.onerror = null;
+  }
+
+  function closeSocket(): void {
+    const ws = socket;
+    if (!ws) return;
+    socket = null;
+    detach(ws);
+    try {
+      if (ws.readyState === connectingState || ws.readyState === openState) ws.close(1000);
+    } catch { /* ignore close error */ }
+  }
+
   return {
     connect() {
-      if (disposed || status !== "idle") return;
+      if (disposed || status === "connecting" || status === "open") return;
       setStatus("connecting");
 
       try {
@@ -85,6 +105,7 @@ export function createConnection(options: ConnectionOptions): BrowserConnection 
         ws.onclose = () => {
           if (disposed || ws !== socket) return;
           socket = null;
+          detach(ws);
           setStatus("closed");
         };
 
@@ -95,6 +116,12 @@ export function createConnection(options: ConnectionOptions): BrowserConnection 
         socket = null;
         setStatus("closed");
       }
+    },
+
+    disconnect() {
+      if (disposed) return;
+      closeSocket();
+      setStatus("closed");
     },
 
     subscribe(listener: (notification: ConnectionNotification) => void): () => void {
@@ -139,19 +166,7 @@ export function createConnection(options: ConnectionOptions): BrowserConnection 
     dispose() {
       if (disposed) return;
       disposed = true;
-      const ws = socket;
-      socket = null;
-      if (ws) {
-        try {
-          const connecting = (WebSocketCtor as unknown as { CONNECTING: number }).CONNECTING ?? 0;
-          const open = (WebSocketCtor as unknown as { OPEN: number }).OPEN ?? 1;
-          if (ws.readyState === connecting || ws.readyState === open) {
-            ws.close(1000);
-          }
-        } catch {
-          // ignore close error
-        }
-      }
+      closeSocket();
       setStatus("disposed");
       listeners.clear();
     },

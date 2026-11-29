@@ -1,5 +1,6 @@
 import { button, element, form, input, label, p, type ViewContext } from "Rel3c";
 import { MAP_IDS, MAP_LABELS, MAP_SIZES, ROOM_VISIBILITIES } from "../../shared/constants.js";
+import { validateNickname } from "../../shared/nickname.js";
 import { departurePresentation } from "./lobby-scene.js";
 import type { ClientAppState } from "../state.js";
 import type { EntryCommands } from "./entry.js";
@@ -7,7 +8,7 @@ import type { LobbyCommands } from "./lobby.js";
 
 type Context = ViewContext<ClientAppState, any>;
 
-function shell(context: Context, content: ReturnType<typeof element>) {
+function shell(context: Context, content: ReturnType<typeof element>, entryFeedback = () => "") {
   return element("div", { class: "game-viewport" },
     element("div", { class: "game-frame" },
       element("main", { class: "nickname-screen" },
@@ -23,7 +24,7 @@ function shell(context: Context, content: ReturnType<typeof element>) {
         ),
         content,
         element("footer", { class: "app-footer" },
-          p({ id: "nickname-feedback", role: "status", "aria-live": "polite" }, context.derive(s => s.error ?? "")),
+          p({ id: "nickname-feedback", role: "status", "aria-live": "polite" }, context.derive(s => s.error ?? entryFeedback())),
           element("span", { class: "footer-note" }, "BOMBING BAD · CONNECTED LOBBY"),
         ),
       ),
@@ -32,9 +33,9 @@ function shell(context: Context, content: ReturnType<typeof element>) {
 }
 
 export function createClassicEntryScreen(context: Context, commands: EntryCommands) {
-  const validNick = (name: string) => name.trim().length > 0 && name.trim().length <= 16;
+  const nickname = context.computed(state => validateNickname(state.nickname));
   const validCode = (code: string) => /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code.trim().toUpperCase());
-  const canJoin = () => context.state.connectionStatus === "open" && validNick(context.state.nickname);
+  const canJoin = () => context.state.connectionStatus === "open" && nickname.value.ok;
   return shell(context, element("div", { class: "entry-layout" },
     element("section", { class: "entry-hero", "aria-label": "Welcome to Bombing Bad" },
       element("img", { class: "entry-art", src: "/assets/lobby/los_pollos_sample.png", alt: "Los Pollos Hermanos in the New Mexico desert", draggable: false }),
@@ -52,11 +53,11 @@ export function createClassicEntryScreen(context: Context, commands: EntryComman
       p({ class: "entry-description" }, "Pick a name. Find a lobby. Make an entrance."),
       form({ class: "nickname-form join-form", on: { submit: event => { event.preventDefault(); if (canJoin()) commands.joinQuickPlay(context.state.nickname); } } },
         label({ for: "nickname" }, "What is your nickname?"),
-        input({ id: "nickname", name: "nickname", type: "text", maxlength: 16, autocomplete: "nickname", placeholder: "e.g. Heisenberg", dir: "auto",
+        input({ id: "nickname", name: "nickname", type: "text", autocomplete: "nickname", placeholder: "e.g. Heisenberg", dir: "auto",
           value: context.derive(s => s.nickname), onText: value => commands.setNickname(value.value) }),
         p({ class: "field-help" }, "Your name is visible to everyone in the room."),
-        button({ type: "submit", class: "primary-button", disabled: context.derive(s => s.connectionStatus !== "open" || !validNick(s.nickname)) }, "Quick play"),
-        button({ type: "button", class: "secondary-button", disabled: context.derive(s => s.connectionStatus !== "open" || !validNick(s.nickname)),
+        button({ type: "submit", class: "primary-button", disabled: context.derive(() => !canJoin()) }, "Quick play"),
+        button({ type: "button", class: "secondary-button", disabled: context.derive(() => !canJoin()),
           onClick: () => { if (canJoin()) commands.createLobby(context.state.nickname); } }, "Create lobby"),
       ),
       element("div", { class: "entry-divider" }, element("span", "Have an invite?")),
@@ -66,11 +67,19 @@ export function createClassicEntryScreen(context: Context, commands: EntryComman
         label({ for: "room-code" }, "Six-letter room code"),
         input({ id: "room-code", name: "code", type: "text", maxlength: 6, autocomplete: "off", placeholder: "ABCDEF", dir: "ltr",
           value: context.derive(s => s.roomCodeInput), onText: value => commands.setRoomCode(value.value.toUpperCase()) }),
-        button({ type: "submit", class: "secondary-button", disabled: context.derive(s => s.connectionStatus !== "open" || !validNick(s.nickname) || !validCode(s.roomCodeInput)) }, "Join by code"),
+        button({ type: "submit", class: "secondary-button", disabled: context.derive(s => !canJoin() || !validCode(s.roomCodeInput)) }, "Join by code"),
       ),
-      p({ class: "connection-options" }, context.derive(s => s.connectionStatus === "open" ? "Connected to server." : "Connecting to server…")),
+      element("div", { class: "connection-options" },
+        p(context.derive(s => s.connectionStatus === "open" ? "Connected to server."
+          : s.connectionStatus === "closed" ? "Disconnected from server." : "Connecting to server…")),
+        context.when(context.derive(s => s.connectionStatus === "closed"), () =>
+          button({ type: "button", class: "secondary-button", onClick: commands.connect }, "Connect")),
+      ),
     ),
-  ));
+  ), () => {
+    const validation = nickname.value;
+    return context.state.nickname && !validation.ok ? validation.message : "";
+  });
 }
 
 export function createClassicLobbyScreen(context: Context, commands: LobbyCommands) {

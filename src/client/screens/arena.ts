@@ -8,15 +8,13 @@ import { arenaMapScale, cellCenter, fitStage, frameTransform, entityFrame, nameP
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { wallEntities } from "../arena/map-pieces.js";
-import { formatRemainingTime } from "../arena/match-fixture.js";
 import { replayStore } from "../replay/store.js";
-import { ReplayPlayer } from "../replay/player.js";
-import { authoritativeMatchSchema } from "../replay/match-schema.js";
-import { createReplayArenaView } from "../replay/view.js";
+import { createMatchReplayOverlay } from "../replay/overlay.js";
 import type { ChatMessageSummary } from "../session/lifecycle.js";
 import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js";
 import type { KeyboardPartnerView } from "../state.js";
+import type { ReplayReadiness } from "../replay/types.js";
 import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 
 export interface ArenaCommands {
@@ -33,6 +31,9 @@ export interface ArenaStateProps {
   debugHitboxes?: boolean;
   layout: { width: number; height: number };
   screen: string;
+  roomId: string | null;
+  connectionStatus: string;
+  matchId: string | null;
   matchTime: string;
   sceneEntities: FixtureEntity[];
   arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
@@ -44,9 +45,27 @@ export interface ArenaStateProps {
     rematchStatus: "idle" | "pending" | "failed";
     rematchError: string | null;
     replayActive: boolean;
+    replayReadiness: ReplayReadiness | null;
     leftMatch?: boolean;
   };
 }
+
+function replayNotice(readiness: ReplayReadiness | null): string {
+  if (readiness?.status === "preparing") return "Preparing replay…";
+  if (readiness?.status === "unavailable") {
+    if (readiness.reason === "sequence-gap") return "Replay unavailable because some match updates were missing.";
+    if (readiness.reason === "action-limit" || readiness.reason === "byte-limit" || readiness.reason === "baseline-limit") {
+      return "Replay unavailable because this match reached the recording limit.";
+    }
+    if (readiness.reason === "worker-timeout" || readiness.reason === "worker-backlog") {
+      return "Replay unavailable because recording could not keep up.";
+    }
+  }
+  return "A complete replay is unavailable for this match.";
+}
+
+const hasOnlineRoom = (state: Pick<ArenaStateProps, "connectionStatus" | "roomId">) =>
+  state.connectionStatus === "open" && state.roomId !== null;
 
 function arenaCells(columns: number, rows: number): FixtureCell[] {
   return Array.from({ length: columns * rows }, (_, index) => {
@@ -63,6 +82,10 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   commands: ArenaCommands,
 ) {
   const { derive, keyed } = context;
+  const captureReadiness = context.computed(state => {
+    const readiness = state.postMatch.replayReadiness;
+    return readiness?.matchId === state.matchId ? readiness : null;
+  });
   const terrain = createDesertTerrain(context, state => ({
     settingId:state.arenaMap?.settingId ?? 'super_meth_lab',
     columns:state.arenaMap?.columns ?? 13, rows:state.arenaMap?.rows ?? 11,
@@ -86,41 +109,13 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   });
 
   const handleSendChat = () => {
-    const input = typeof document !== "undefined"
-      ? ((document.getElementById("match-chat-input") || document.getElementById("arena-chat-input")) as HTMLInputElement | null)
-      : null;
-    const text = (input?.value?.trim() || context.state.chatDraft.trim());
+    if (!hasOnlineRoom(context.state)) return;
+    const text = context.state.chatDraft.trim();
     if (text.length > 0) {
       commands.sendChat(text);
       commands.setChatDraft("");
-      if (input) input.value = "";
     }
   };
-
-  let activePlayer: ReplayPlayer | null = null;
-  const getOrCreatePlayer = (): ReplayPlayer | null => {
-    const replay = replayStore.getActiveReplay();
-    if (!replay) return null;
-    if (!activePlayer || activePlayer.getPlaybackStatus() === "disposed") {
-      activePlayer = new ReplayPlayer({
-        storedReplay: replay,
-        schema: authoritativeMatchSchema,
-        view: createReplayArenaView,
-      });
-    }
-    const host = typeof document !== "undefined" ? document.getElementById("replay-stage-host") : null;
-    if (host && activePlayer && !activePlayer.isMounted()) {
-      activePlayer.mount(host);
-    }
-    return activePlayer;
-  };
-
-  context.onDispose(() => {
-    if (activePlayer) {
-      activePlayer.dispose();
-      activePlayer = null;
-    }
-  });
 
   return element("div", { class: "arena-screen-wrapper" },
     div({
@@ -341,17 +336,19 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               maxLength: 200,
               placeholder: "Type message safely...",
               value: derive(s => s.chatDraft),
+              disabled: derive(s => !hasOnlineRoom(s)),
               on: {
                 focus: commands.textFocus,
                 input: (e: any) => commands.setChatDraft(e.target?.value ?? ""),
-                keydown: (e: any) => {
-                  if (e.key === "Enter") handleSendChat();
+                keydown: e => {
+                  if (e.nativeEvent.key === "Enter" && !e.nativeEvent.isComposing) handleSendChat();
                 },
               },
             }),
             button({
               type: "button",
               class: "btn-send-match-chat",
+              disabled: derive(s => !hasOnlineRoom(s)),
               onClick: handleSendChat,
             }, "Send"),
           ),
@@ -366,16 +363,16 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               button({
                 type: "button",
                 class: "post-match-btn play-again-btn",
-                disabled: derive(s => s.postMatch.rematchStatus === "pending"),
+                disabled: derive(s => !hasOnlineRoom(s) || s.postMatch.rematchStatus === "pending"),
                 onClick: commands.playAgain,
               }, derive(s => s.postMatch.rematchStatus === "pending" ? "Joining rematch..." : "Play Again")),
 
               button({
                 type: "button",
                 class: "post-match-btn watch-replay-btn",
-                disabled: derive(() => !replayStore.getAvailability().available),
+                disabled: derive(() => captureReadiness.value?.status !== "ready"),
                 onClick: commands.openReplay,
-              }, derive(() => replayStore.getAvailability().isPartial ? "Watch recorded portion" : "Watch Replay")),
+              }, "Watch Replay"),
 
               button({
                 type: "button",
@@ -384,7 +381,17 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               }, "Leave Match"),
             ),
 
-            context.when(derive(s => s.postMatch.rematchStatus === "failed"), () =>
+            context.when(derive(() => captureReadiness.value?.status !== "ready"), notice =>
+              p({ class: "post-match-notice replay-preparation", role: "status" },
+                notice.derive(() => replayNotice(captureReadiness.value))),
+            ),
+
+            context.when(derive(s => !hasOnlineRoom(s)), () =>
+              p({ class: "post-match-notice", role: "status" }, derive(s => s.connectionStatus === "open"
+                ? "This room has expired. Leave Match to join a new game."
+                : "Connection lost. Leave Match to make a fresh connection.")),
+            ),
+            context.when(derive(s => hasOnlineRoom(s) && s.postMatch.rematchStatus === "failed"), () =>
               div({ class: "post-match-notice rematch-error", role: "alert" },
                 p(derive(s => s.postMatch.rematchError ?? "Rematch lobby unavailable")),
                 button({
@@ -407,74 +414,9 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
       ),
 
-      // Replay Modal Overlay
-      context.when(derive(state => state.postMatch.replayActive), overlayContext => {
-        overlayContext.schedule("frame", () => {
-          getOrCreatePlayer();
-        });
-        return element("section", {
-          class: "replay-overlay",
-          role: "dialog",
-          "aria-modal": "true",
-          "aria-label": "Offline match replay viewer",
-        },
-          div({ class: "replay-container" },
-            div({ class: "replay-header" },
-              div({ class: "replay-title-group" },
-                element("h2", { class: "replay-title" },
-                  derive(() => replayStore.getAvailability().isPartial ? "Partial Match Replay" : "Match Replay")),
-                p({ class: "replay-meta" },
-                  derive(() => {
-                    const avail = replayStore.getAvailability();
-                    if (!avail.replay) return "No replay loaded.";
-                    const dur = formatRemainingTime(avail.replay.capturedDurationMs);
-                    if (avail.isPartial) {
-                      return `Recorded portion (${dur} remaining) · Truncated by limit: ${avail.reason ?? "unknown"}`;
-                    }
-                    return `Complete match capture · ${avail.replay.finalHeading ?? "Finished"} · Offline playback`;
-                  })),
-              ),
-              div({ class: "replay-controls", "aria-label": "Replay playback controls" },
-                button({
-                  type: "button",
-                  class: "replay-btn replay-play-btn",
-                  onClick: () => {
-                    const p = getOrCreatePlayer();
-                    if (!p) return;
-                    if (p.getPlaybackStatus() === "playing") p.pause();
-                    else p.play();
-                  },
-                }, "Play / Pause"),
-                button({
-                  type: "button",
-                  class: "replay-btn replay-restart-btn",
-                  onClick: () => {
-                    const p = getOrCreatePlayer();
-                    p?.restart();
-                  },
-                }, "Restart"),
-                button({
-                  type: "button",
-                  class: "replay-btn replay-back-btn",
-                  onClick: () => {
-                    if (activePlayer) {
-                      activePlayer.dispose();
-                      activePlayer = null;
-                    }
-                    commands.closeReplay();
-                  },
-                }, "Back to Results"),
-              ),
-            ),
-            div({
-              class: "replay-stage-host",
-              id: "replay-stage-host",
-              "aria-label": "Replay arena stage host",
-            }),
-            p({ class: "fixture-notice replay-notice" },
-              "Live playback controls sit outside the replay app's suppressed event handlers. Offline playback sends no game requests."),
-          ),
-        );
+      context.when(derive(state => state.screen === "results" && state.postMatch.replayActive), scope => {
+        const replay = replayStore.getCompleteReplay(scope.state.matchId);
+        if (replay) return createMatchReplayOverlay(scope, replay, commands.closeReplay);
       }),
     ),
   );

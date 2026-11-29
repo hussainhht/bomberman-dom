@@ -1,4 +1,4 @@
-import type { StoredReplay, ReplayAvailability } from "./types.js";
+import type { RetainedReplay, StoredReplay, ReplayAvailability } from "./types.js";
 
 /**
  * Session-scoped in-memory replay store.
@@ -10,11 +10,11 @@ import type { StoredReplay, ReplayAvailability } from "./types.js";
  *   disconnects, and post-match Leave.
  * - Releases partial prefix on next match capture or explicit reset.
  */
-let latestCompleteReplay: StoredReplay | null = null;
+let latestCompleteReplay: RetainedReplay | null = null;
 let currentPartialReplay: StoredReplay | null = null;
 
 export const replayStore = {
-  saveReplay(replay: StoredReplay): void {
+  saveReplay(replay: RetainedReplay): void {
     if (replay.completeness === "complete") {
       latestCompleteReplay = replay;
       currentPartialReplay = null;
@@ -23,15 +23,19 @@ export const replayStore = {
     }
   },
 
-  getLatestCompleteReplay(): StoredReplay | null {
+  getLatestCompleteReplay(): RetainedReplay | null {
     return latestCompleteReplay;
+  },
+
+  getCompleteReplay(matchId: string | null): RetainedReplay | null {
+    return latestCompleteReplay?.matchId === matchId ? latestCompleteReplay : null;
   },
 
   getCurrentPartialReplay(): StoredReplay | null {
     return currentPartialReplay;
   },
 
-  getActiveReplay(): StoredReplay | null {
+  getActiveReplay(): RetainedReplay | null {
     return currentPartialReplay ?? latestCompleteReplay;
   },
 

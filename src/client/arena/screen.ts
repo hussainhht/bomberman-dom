@@ -56,7 +56,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
   let activePlayer: ReplayPlayer | null = null;
   const getOrCreatePlayer = (): ReplayPlayer | null => {
     const replay = replayStore.getActiveReplay();
-    if (!replay) return null;
+    if (!replay || !("recordingText" in replay)) return null;
     if (!activePlayer || activePlayer.getPlaybackStatus() === "disposed") {
       activePlayer = new ReplayPlayer({
         storedReplay: replay,

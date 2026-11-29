@@ -42,6 +42,8 @@ button, input { line-height: 1.35; }
   min-height: 100dvh; padding: 20px;
   background: radial-gradient(ellipse at 20% 0%, #23312c80, transparent 65%), #101315;
 }
+/* The live shell is flex. The size-contained frame cannot supply intrinsic width. */
+.client-main-shell > .game-viewport { width: 100%; }
 .game-frame { container-type: inline-size; width: min(100%, calc((100dvh - 40px) * 16 / 9), 2560px); aspect-ratio: 16 / 9; }
 .nickname-screen {
   display: grid; grid-template-rows: 2.8em minmax(0, 1fr) 1.5em; gap: .65em;

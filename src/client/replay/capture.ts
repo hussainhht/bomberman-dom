@@ -1,4 +1,4 @@
-import { createApp, type AppInstance, type RecordingOptions } from "Rel3c";
+import { createApp, type AppInstance, type DeepReadonly, type RecordingOptions } from "Rel3c";
 import {
   authoritativeMatchSchema,
   createMatchStateFromStart,
@@ -6,26 +6,36 @@ import {
   type AuthoritativeMatchState,
   type AuthoritativeMatchActions,
 } from "./match-schema.js";
-import { MatchRecorder } from "./recorder.js";
-import { RECORDING_POLICY, type StoredReplay } from "./types.js";
+import { MatchRecorder, type RecordingFinalizationTiming } from "./recorder.js";
+import { RECORDING_POLICY, type ReplayFailureReason, type StoredReplay } from "./types.js";
 import type {
   GameEndPayload,
   GameStartPayload,
   GameUpdatePayload,
+  MatchCapturePort,
 } from "../arena/match-consumer.js";
 
 export type MatchAppInstance = AppInstance<AuthoritativeMatchState, any> & {
   actions: AuthoritativeMatchActions;
 };
 
-export class MatchCaptureSession {
+interface MatchCaptureOptions {
+  retain: boolean;
+  onFinalizationTiming?: (timing: RecordingFinalizationTiming) => void;
+}
+
+export class MatchCaptureSession implements MatchCapturePort {
   private app: MatchAppInstance | null = null;
   private recorder: MatchRecorder | null = null;
-  private matchId: string | null = null;
+  private initialState: AuthoritativeMatchState | null = null;
   private isCapturing = false;
   private capturedTimeMs = 0;
+  private failureReason: ReplayFailureReason = null;
 
-  constructor(private readonly policy: Partial<RecordingOptions> = RECORDING_POLICY) {}
+  constructor(
+    private readonly policy: Partial<RecordingOptions> = RECORDING_POLICY,
+    private readonly options: MatchCaptureOptions = { retain: true },
+  ) {}
 
   startCapture(
     matchId: string,
@@ -35,17 +45,20 @@ export class MatchCaptureSession {
     payload: GameStartPayload,
   ): boolean {
     this.abortCapture();
+    this.failureReason = null;
 
-    this.matchId = matchId;
+    const initialState = createMatchStateFromStart(matchId, seq, tick, matchTimeMs, payload);
+    this.initialState = initialState;
     this.app = createApp({
       schema: authoritativeMatchSchema,
-      initialState: createMatchStateFromStart(matchId, seq, tick, matchTimeMs, payload),
+      initialState,
     }) as unknown as MatchAppInstance;
 
     this.recorder = new MatchRecorder(this.app, {
       matchId,
       protocolVersion: payload.rulesVersion ?? "1.0",
       policy: this.policy,
+      ...this.options,
     });
 
     this.recorder.start();
@@ -57,6 +70,14 @@ export class MatchCaptureSession {
 
   isRecording(): boolean {
     return this.isCapturing && this.recorder !== null && this.recorder.isRecording();
+  }
+
+  getFailureReason(): ReplayFailureReason {
+    return this.failureReason ?? this.recorder?.getStatus().reason ?? null;
+  }
+
+  getInitialState(): DeepReadonly<AuthoritativeMatchState> | null {
+    return this.initialState;
   }
 
   recordUpdate(
@@ -91,45 +112,37 @@ export class MatchCaptureSession {
     matchTimeMs: number,
     payload: GameEndPayload,
     isGapIncomplete = false,
+    expectedRoots?: number,
   ): StoredReplay | null {
     if (!this.isCapturing || !this.app || !this.recorder) {
       return null;
     }
 
-    // Apply the final snapshot before stopping
-    this.app.actions.endMatch({
-      seq,
-      tick,
-      matchTimeMs,
-      payload,
-    });
-    if (this.recorder.isRecording()) this.capturedTimeMs = matchTimeMs;
+    try {
+      // Apply the final snapshot before stopping.
+      this.app.actions.endMatch({ seq, tick, matchTimeMs, payload });
+      if (this.recorder.isRecording()) this.capturedTimeMs = matchTimeMs;
 
-    let finalHeading = "Match Finished";
-    let winnerName: string | null = null;
-
-    if (payload.state.outcome.kind === "winner" && payload.state.outcome.winnerPlayerId) {
-      const winner = payload.state.players[payload.state.outcome.winnerPlayerId];
-      winnerName = winner?.nickname ?? "Winner";
-      finalHeading = `Victory · ${winnerName}`;
-    } else if (payload.state.outcome.kind === "draw") {
-      finalHeading = "Draw";
+      const winnerId = payload.state.outcome.winnerPlayerId;
+      const winnerName = winnerId ? payload.state.players[winnerId]?.nickname ?? "Winner" : null;
+      const finalHeading = winnerName ? `Victory · ${winnerName}` : "Draw";
+      const replay = this.recorder.stop({
+        hasFinal: true,
+        durationMs: matchTimeMs,
+        capturedDurationMs: this.capturedTimeMs,
+        incompleteReason: isGapIncomplete ? "sequence-gap" : null,
+        finalHeading,
+        winnerName,
+        ...(expectedRoots === undefined ? {} : { expectedRoots }),
+      });
+      this.failureReason = replay ? replay.reason : this.recorder.getStatus().reason ?? "corrupt";
+      return replay;
+    } finally {
+      this.cleanup();
     }
-
-    const replay = this.recorder.stop({
-      hasFinal: true,
-      durationMs: matchTimeMs,
-      capturedDurationMs: this.capturedTimeMs,
-      incompleteReason: isGapIncomplete ? "sequence-gap" : null,
-      finalHeading,
-      winnerName,
-    });
-
-    this.cleanup();
-    return replay;
   }
 
-  abortCapture(reason: "missing-start" | "sequence-gap" | "missing-final" = "missing-final"): void {
+  abortCapture(): void {
     // No usable completed match exists here. Disposing releases framework logs
     // without serializing/importing a growing recording just to throw it away
     // at the next start. Previously completed session replay stays in the store.
@@ -148,6 +161,6 @@ export class MatchCaptureSession {
       this.app = null;
     }
     this.recorder = null;
-    this.matchId = null;
+    this.initialState = null;
   }
 }

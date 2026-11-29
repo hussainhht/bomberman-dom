@@ -209,6 +209,8 @@ See the [replay performance investigation](reports/REPLAY_PERFORMANCE_FIX.md)
 for the measured stale-install failure and reproduction commands.
 The [Phase 2 performance report](reports/PERFORMANCE_PHASE_2.md) measures
 the live arena, replay, and server timing with the corrected dependency.
+The [Phase 3 stability report](reports/PHASE_3_STABILITY_REPORT.md) records the
+server timing correction, replay workers, lobby fix, and qualification results.
 
 ## Run the backend server
 

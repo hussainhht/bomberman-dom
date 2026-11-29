@@ -12,6 +12,7 @@ import { sameSceneValue, isSceneFrameChanges, patchSceneRow } from "./arena/scen
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
+import type { ReplayReadiness } from "./replay/types.js";
 
 export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
 
@@ -57,6 +58,7 @@ export interface ClientAppState {
   layout: { width: number; height: number };
   sceneEntities: FixtureEntity[];
   arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
+  matchId: string | null;
   matchTime: string;
   outcome: AuthoritativeOutcomeRecord | null;
 
@@ -68,7 +70,12 @@ export interface ClientAppState {
     rematchStatus: "idle" | "pending" | "failed";
     rematchError: string | null;
     replayActive: boolean;
+    replayReadiness: ReplayReadiness | null;
   };
+}
+
+function initialArenaMap() {
+  return { settingId: "super_meth_lab", columns: 13, rows: 11, walls: [], artwork: true };
 }
 
 export function initialClientAppState(): ClientAppState {
@@ -102,7 +109,8 @@ export function initialClientAppState(): ClientAppState {
     copyFeedback: null,
     layout: { width: 1280, height: 720 },
     sceneEntities: [],
-    arenaMap: { settingId: "super_meth_lab", columns: 13, rows: 11, walls: [], artwork: true },
+    arenaMap: initialArenaMap(),
+    matchId: null,
     matchTime: "05:00",
     outcome: null,
     keyboardPartner: {
@@ -113,6 +121,7 @@ export function initialClientAppState(): ClientAppState {
       rematchStatus: "idle",
       rematchError: null,
       replayActive: false,
+      replayReadiness: null,
     },
   };
 }
@@ -157,26 +166,43 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   }),
 
   updateFromSession: action((val: unknown): val is ClientSessionState => typeof val === "object" && val !== null && "screen" in val, (draft, session) => {
-    if (draft.roomId !== session.roomId || (session.screen !== "waiting" && session.screen !== "countdown")) {
+    const wasLobby = draft.screen === "waiting" || draft.screen === "countdown";
+    const isLobby = session.screen === "waiting" || session.screen === "countdown";
+    const changedRoom = draft.roomId !== session.roomId;
+    if (wasLobby && (!isLobby || changedRoom)) {
+      draft.lobbyAvatars = [];
+      draft.sceneTimeMs = null;
+    }
+    const wasMatchView = draft.screen === "arena" || draft.screen === "results" || draft.screen === "replay";
+    const isMatchView = session.screen === "arena" || session.screen === "results" || session.screen === "replay";
+    if (wasMatchView && !isMatchView) {
+      draft.sceneEntities = [];
+      draft.arenaMap = initialArenaMap();
+      draft.matchTime = "05:00";
+      draft.outcome = null;
+    }
+    if (changedRoom || !isLobby) {
       draft.chatOpen = false;
       draft.chatPending = false;
       draft.chatFeedback = null;
       draft.chatPreviews = [];
       draft.copyFeedback = null;
-      if (draft.roomId !== session.roomId) draft.chatDraft = "";
+      if (changedRoom) draft.chatDraft = "";
     }
     draft.screen = session.screen;
     draft.connectionStatus = session.connectionStatus;
     if (session.nickname && !draft.nickname) draft.nickname = session.nickname;
     draft.roomId = session.roomId;
     draft.roomCode = session.roomCode;
+    draft.matchId = session.matchId;
     draft.isHost = session.isHost;
     draft.players = (session.players ?? []).map(p => ({ ...p }));
     draft.chatMessages = (session.chatMessages ?? []).map(m => ({ ...m }));
     draft.playerId = session.playerId;
-    draft.lobby = session.lobby;
-    if (draft.lobbyDeadlineMs !== session.countdownEndsAtMs) draft.sceneTimeMs = null;
-    draft.lobbyDeadlineMs = session.countdownEndsAtMs;
+    draft.lobby = isLobby ? session.lobby : null;
+    const lobbyDeadline = isLobby ? session.countdownEndsAtMs : null;
+    if (draft.lobbyDeadlineMs !== lobbyDeadline) draft.sceneTimeMs = null;
+    draft.lobbyDeadlineMs = lobbyDeadline;
     draft.visibility = session.visibility;
     draft.mapId = session.mapId;
     draft.mapSize = session.mapSize;
@@ -193,7 +219,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.postMatch.replayActive = false;
     }
 
-    if (session.countdownRemainingMs != null) {
+    if (isLobby && session.countdownRemainingMs !== null) {
       draft.phase = "countdown";
       draft.countdownSeconds = Math.max(0, Math.ceil(session.countdownRemainingMs / 1000));
     } else {
@@ -268,6 +294,14 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
 
   openReplay: action(draft => {
     draft.postMatch.replayActive = true;
+  }),
+
+  setReplayReadiness: action((value: unknown): value is ReplayReadiness => {
+    if (typeof value !== "object" || value === null || !("matchId" in value) || typeof value.matchId !== "string" || !("status" in value)) return false;
+    return value.status === "recording" || value.status === "preparing" || value.status === "ready" ||
+      (value.status === "unavailable" && "reason" in value && typeof value.reason === "string");
+  }, (draft, readiness) => {
+    draft.postMatch.replayReadiness = readiness;
   }),
 
   closeReplay: action(draft => {

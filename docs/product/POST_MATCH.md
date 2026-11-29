@@ -74,6 +74,12 @@ errors, match/update identifiers, and the replay capture-completeness contract.
 
 ## Player experience and decision status
 
+The live client shows the result and final lives from the terminal publication.
+Watch replay becomes available after the local capture worker finishes. Play
+again and Leave can run during preparation. Finished-room expiry releases the
+online room and chat while keeping the local results and replay accessible.
+[Phase 3 implementation and checks](../../reports/PHASE_3_STABILITY_REPORT.md)
+
 When the server ends a match, show the winner or draw and each participant's final
 lives. Under the [Approved five-minute limit](GAME_RULES.md#approved-five-minute-match-limit),
 multiple survivors at expiry see **Draw — time expired**, with their actual

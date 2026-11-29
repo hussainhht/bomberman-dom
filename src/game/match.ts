@@ -14,6 +14,7 @@
 
 import { movePlayer, type Point, type MovementCollision, type Direction } from "./movement-compat.js";
 import { bodyOverlapsCell, hurtboxPathTouchesCell } from "./movement.js";
+import { MOVEMENT_INPUT_EXPIRY_MS } from "./movementSnapshot.js";
 import { type MapSize } from "../shared/constants.js";
 import type {
   AuthoritativePlayerRecord,
@@ -167,6 +168,7 @@ export interface MatchPlayerState extends AuthoritativePlayerRecord {
   characterId: string;
   heldDirection: Direction;
   lastMovementAtMs: number;
+  movementExpiresAtServerTimeMs?: number | undefined;
 }
 
 export interface MatchState {
@@ -213,19 +215,28 @@ export interface CreateMatchOptions {
 
 export type MatchInput =
   | { kind: "departure"; playerId: string }
-  | { kind: "move"; playerId: string; direction: "up" | "down" | "left" | "right" | "none"; inputSeq: number }
+  | { kind: "move"; playerId: string; direction: Direction; inputSeq: number; expiresAtServerTimeMs?: number }
   | { kind: "bomb"; playerId: string; requestId: string };
 
 export type InputResult =
-  | { kind: "bomb"; requestId: string; status: "accepted"; data: { matchId: string; bombId: string } }
-  | { kind: "bomb"; requestId: string; status: "rejected"; code: string; message: string }
+  | { kind: "bomb"; playerId: string; requestId: string; status: "accepted"; data: { matchId: string; bombId: string } }
+  | { kind: "bomb"; playerId: string; requestId: string; status: "rejected"; code: string; message: string }
   | { kind: "move"; playerId: string; status: "accepted"; inputSeq: number }
   | { kind: "move"; playerId: string; status: "rejected"; code: string; message: string };
+
+type MovementInterval = {
+  startMs: number;
+  endMs: number;
+  // Clear stale control before draining past intervals after a catch-up delay.
+  catchUpNowMs?: number;
+  departingPlayerIds: ReadonlySet<string>;
+};
 
 export interface StepMatchResult {
   state: MatchState;
   inputResults: InputResult[];
   transitions: AuthoritativeTransition[];
+  important: boolean;
 }
 
 const DEFAULT_CHARACTERS = ["walter_white", "jesse_s1", "mike", "hank", "gus_fring"] as const;
@@ -348,19 +359,23 @@ export function createMatch(options: CreateMatchOptions): MatchState {
  */
 export function stepMatch(
   state: MatchState,
-  stepData: { tick: number; inputs: MatchInput[] },
+  stepData: { tick: number; inputs: MatchInput[]; movementInterval?: MovementInterval },
 ): StepMatchResult {
   // If match already ended, ignore inputs and keep state frozen
   if (state.outcome !== null) {
-    return { state, inputResults: [], transitions: [] };
+    return { state, inputResults: [], transitions: [], important: false };
   }
 
   const nextTick = stepData.tick;
+  // Keep draft-1's tick-derived logical timestamps for rules and recordings.
   const nextMatchTimeMs = Math.round(nextTick * STEP_INTERVAL_MS);
   const elapsedMs = nextMatchTimeMs - state.matchTimeMs;
+  const movementInterval = stepData.movementInterval;
+  const expireMovementAtMs = movementInterval?.catchUpNowMs ?? movementInterval?.startMs;
 
   const transitions: AuthoritativeTransition[] = [];
   const inputResults: InputResult[] = [];
+  let important = false;
 
   // Clone reactive tables
   const players: Record<string, MatchPlayerState> = {};
@@ -389,11 +404,14 @@ export function stepMatch(
     if ((p.poisonUntilMs ?? 0) > 0 && nextMatchTimeMs >= (p.poisonUntilMs ?? 0)) {
       p.poisonUntilMs = 0;
       p.speedTilesPerSecond = speedFromLevel(p.speedLevel);
+      important = true;
     }
+    if (p.protectedUntilMs > state.matchTimeMs && p.protectedUntilMs <= nextMatchTimeMs) important = true;
   }
   for (const flame of Object.values(flames)) {
     if (nextMatchTimeMs >= flame.endsAtMs) {
       delete flames[flame.id];
+      important = true;
     }
   }
 
@@ -404,6 +422,7 @@ export function stepMatch(
       if (p && !p.eliminated) {
         p.eliminated = true;
         p.lives = 0;
+        important = true;
       }
     } else if (input.kind === "move") {
       const p = players[input.playerId];
@@ -421,9 +440,12 @@ export function stepMatch(
       // Intentions update held control; message frequency never determines speed.
       if (!Number.isSafeInteger(input.inputSeq) || input.inputSeq <= (p.ackSeq ?? 0)) continue;
       p.ackSeq = input.inputSeq;
-      p.heldDirection = input.direction;
+      const expiry = input.expiresAtServerTimeMs;
+      const expired = expiry !== undefined && expireMovementAtMs !== undefined && expiry <= expireMovementAtMs;
+      p.heldDirection = expired ? "none" : input.direction;
       p.lastMovementAtMs = state.matchTimeMs;
-      if (input.direction !== "none") p.facing = input.direction;
+      p.movementExpiresAtServerTimeMs = expiry;
+      if (p.heldDirection !== "none") p.facing = p.heldDirection;
 
       inputResults.push({
         kind: "move",
@@ -442,9 +464,18 @@ export function stepMatch(
     hasBomb: (col, row) => Object.values(bombs).some(b => Math.floor(b.x) === col && Math.floor(b.y) === row),
   };
   for (const p of Object.values(players)) {
-    if (p.eliminated) { p.heldDirection = "none"; continue; }
-    const expiresAtMs = p.lastMovementAtMs + 500;
-    const movementMs = Math.max(0, Math.min(elapsedMs, expiresAtMs - state.matchTimeMs));
+    if (p.eliminated || movementInterval?.departingPlayerIds.has(p.id)) { p.heldDirection = "none"; continue; }
+    const serverExpiry = p.movementExpiresAtServerTimeMs;
+    const logicalExpiry = p.lastMovementAtMs + MOVEMENT_INPUT_EXPIRY_MS;
+    let movementMs = Math.max(0, Math.min(elapsedMs, logicalExpiry - state.matchTimeMs));
+    let expiresThisStep = logicalExpiry <= nextMatchTimeMs;
+    if (movementInterval && serverExpiry !== undefined) {
+      const { startMs, endMs } = movementInterval;
+      const expiredBeforeStep = serverExpiry <= (expireMovementAtMs ?? startMs);
+      const activeMs = Math.max(0, Math.min(serverExpiry, endMs) - startMs);
+      movementMs = expiredBeforeStep ? 0 : elapsedMs * activeMs / (endMs - startMs);
+      expiresThisStep = expiredBeforeStep || serverExpiry <= endMs;
+    }
     const result = movePlayer({
       movement: { x: p.x, y: p.y, bombExitAllowances: p.bombExitAllowances ?? [],
         lastTravelDirection: p.lastTravelDirection ?? "none",
@@ -463,7 +494,7 @@ export function stepMatch(
     p.lastRequestedDirection = result.movement.lastRequestedDirection;
     p.turnBufferMs = result.movement.turnBufferMs;
     p.path = result.path;
-    if (nextMatchTimeMs >= expiresAtMs) p.heldDirection = "none";
+    if (expiresThisStep) p.heldDirection = "none";
   }
 
   // Bomb placement uses the position after this step's movement.
@@ -473,6 +504,7 @@ export function stepMatch(
       if (!p || p.eliminated) {
         inputResults.push({
           kind: "bomb",
+          playerId: input.playerId,
           requestId: input.requestId,
           status: "rejected",
           code: "PLAYER_NOT_ACTIVE",
@@ -484,6 +516,7 @@ export function stepMatch(
       if (p.placedBombs >= p.bombCapacity) {
         inputResults.push({
           kind: "bomb",
+          playerId: input.playerId,
           requestId: input.requestId,
           status: "rejected",
           code: "BOMB_CAPACITY_REACHED",
@@ -498,6 +531,7 @@ export function stepMatch(
       if (isWall(bombCellX, bombCellY, state.map.columns, state.map.rows) || Object.values(blocks).some((b) => b.x === bombCellX && b.y === bombCellY)) {
         inputResults.push({
           kind: "bomb",
+          playerId: input.playerId,
           requestId: input.requestId,
           status: "rejected",
           code: "BOMB_CELL_BLOCKED",
@@ -512,6 +546,7 @@ export function stepMatch(
       ) {
         inputResults.push({
           kind: "bomb",
+          playerId: input.playerId,
           requestId: input.requestId,
           status: "rejected",
           code: "BOMB_CELL_BLOCKED",
@@ -537,6 +572,7 @@ export function stepMatch(
       };
 
       p.placedBombs++;
+      important = true;
 
       // Grant bomb exit allowance to overlapping players
       for (const other of Object.values(players)) {
@@ -550,6 +586,7 @@ export function stepMatch(
 
       inputResults.push({
         kind: "bomb",
+        playerId: input.playerId,
         requestId: input.requestId,
         status: "accepted",
         data: {
@@ -745,6 +782,7 @@ export function stepMatch(
       if (nextMatchTimeMs >= p.protectedUntilMs) {
         p.lives = Math.max(0, p.lives - 1);
         p.protectedUntilMs = nextMatchTimeMs + PROTECTION_DURATION_MS;
+        important = true;
         if (p.lives <= 0) {
           p.eliminated = true;
           p.lives = 0;
@@ -758,6 +796,7 @@ export function stepMatch(
     const isBurned = allActiveFlameCells.some((c) => c.x === pickup.x && c.y === pickup.y);
     if (isBurned) {
       delete pickups[pickupId];
+      important = true;
     }
   }
 
@@ -882,6 +921,7 @@ export function stepMatch(
     }
     for (const cell of openCells.slice(0, RAIN_COUNT)) {
       counters.warning++;
+      important = true;
       const warningId = `warn_${counters.warning}`;
       warnings[warningId] = {
         id: warningId,
@@ -916,6 +956,7 @@ export function stepMatch(
     state: nextState,
     inputResults,
     transitions,
+    important,
   };
 }
 
@@ -930,7 +971,7 @@ export function getMatchSnapshot(state: MatchState) {
 
   return {
     players: Object.fromEntries(Object.entries(state.players).map(([id, player]) => {
-      const { heldDirection, lastMovementAtMs, ...display } = player;
+      const { heldDirection, lastMovementAtMs, movementExpiresAtServerTimeMs, ...display } = player;
       return [id, display];
     })),
     blocks: blocksMap,

@@ -8,12 +8,21 @@ export interface MatchRecorderOptions {
   protocolVersion?: string;
   frameworkVersion?: string;
   policy?: Partial<RecordingOptions>;
+  /** The capture worker returns recordings to their owning session instead. */
+  retain?: boolean;
+  onFinalizationTiming?: (timing: RecordingFinalizationTiming) => void;
+}
+
+export interface RecordingFinalizationTiming {
+  readonly exportMs: number;
+  readonly validationMs: number;
 }
 
 export interface StopMatchRecordingMetadata {
   hasFinal: boolean;
   durationMs: number;
   capturedDurationMs?: number;
+  expectedRoots?: number;
   incompleteReason?: ReplayFailureReason;
   finalHeading?: string;
   winnerName?: string | null;
@@ -39,7 +48,7 @@ export class MatchRecorder {
       return this.app.recording;
     }
     // Clear any previous partial prefix before starting a new capture
-    replayStore.clearCurrentPartial();
+    if (this.options.retain !== false) replayStore.clearCurrentPartial();
     const status = this.app.startRecording(this.policy);
     this.recordingActive = true;
     return status;
@@ -58,17 +67,28 @@ export class MatchRecorder {
     const status = this.app.stopRecording();
     this.recordingActive = false;
 
+    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal && !meta.incompleteReason;
+    if (!isComplete && this.options.retain === false) return null;
     let recordingText = "";
     let matchTimes: StoredReplay["matchTimes"] = null;
     try {
+      const start = performance.now();
       recordingText = this.app.exportRecording();
+      const exported = performance.now();
       // Pull timing from the mandatory preflight import while it is available.
-      matchTimes = readMatchTimes(readRecording(recordingText));
+      const recording = readRecording(recordingText, { schemaVersion: this.app.schemaVersion });
+      const validated = performance.now();
+      matchTimes = readMatchTimes(recording);
+      if (meta.expectedRoots !== undefined && (
+        recording.status !== "stopped" || recording.reason !== null || recording.policy.mode !== "session" ||
+        recording.evictedRecords !== 0 || recording.evictedActions !== 0 ||
+        matchTimes?.length !== meta.expectedRoots || matchTimes.at(-1) !== meta.durationMs
+      )) return null;
+      this.options.onFinalizationTiming?.({ exportMs: exported - start, validationMs: validated - exported });
     } catch {
       return null;
     }
 
-    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal && !meta.incompleteReason;
     const completeness: ReplayCompleteness = isComplete ? "complete" : "incomplete";
     let reason: ReplayFailureReason = null;
     if (meta.incompleteReason) {
@@ -94,7 +114,7 @@ export class MatchRecorder {
       winnerName: meta.winnerName,
     };
 
-    replayStore.saveReplay(replay);
+    if (this.options.retain !== false) replayStore.saveReplay(replay);
     return replay;
   }
 }

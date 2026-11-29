@@ -338,21 +338,24 @@ test("orchestrator: finished room expires after deadline and cleans up server st
   await waitForMessage(client2, (m) => m.type === "request:result" && m.requestId === "req_2");
 
   // Wait for game start
-  await waitForMessage(client1, (m) => m.type === "game:start");
+  const start = await waitForMessage(client1, (m) => m.type === "game:start");
 
   // End match immediately by closing client 2
+  const departed = waitForMessage(client1, (m) => m.type === "room:expired");
   client2.close();
   await waitForMessage(client1, (m) => m.type === "game:end");
 
   // Room is in "results" phase
   const orchestrator = application.orchestrator!;
   assert.equal(orchestrator.getRooms().size, 1);
+  assert.equal(orchestrator.getMatchTiming().activeRooms, 0);
+  assert.equal(orchestrator.getRooms().get(start.roomId)?.match, undefined);
 
-  // Wait for finishedRoomExpiryMs (60ms + margin)
-  await new Promise((resolve) => setTimeout(resolve, 100));
-
-  // Room should be expired and deleted
+  assert.deepEqual(await departed, {
+    protocolVersion: 1, type: "room:expired", roomId: start.roomId, payload: { reason: "finished_timeout" },
+  });
   assert.equal(orchestrator.getRooms().size, 0);
+  assert.equal(client1.readyState, WebSocket.OPEN);
 
   // Chat attempt on expired room fails with NOT_IN_ROOM
   const chatFailPromise = waitForMessage(
