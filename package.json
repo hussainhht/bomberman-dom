@@ -25,6 +25,7 @@
     "test:browser": "tsx tests/browser/multiplayer.ts",
     "test:browser:lobby": "tsx tests/browser/lobby-game.ts",
     "test:browser:classic": "tsx tests/browser/classic-lobby.ts",
+    "test:browser:replay": "tsx tests/browser/replay.ts",
     "check:pieces": "tsx scripts/check-map-pieces.ts"
   },
   "repository": {

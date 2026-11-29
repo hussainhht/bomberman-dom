@@ -67,6 +67,14 @@ function replayNotice(readiness: ReplayReadiness | null): string {
 const hasOnlineRoom = (state: Pick<ArenaStateProps, "connectionStatus" | "roomId">) =>
   state.connectionStatus === "open" && state.roomId !== null;
 
+const replayIdleVariants: Readonly<Record<string, readonly string[]>> = {
+  walter: ["purity"],
+  jesse: ["beanie", "yo", "phone"],
+  gus: ["tie", "wipe", "smile"],
+};
+
+const replayPickupClasses = ["bomb_capacity", "bomb_capacity skin-meth", "flame_range", "speed", "poison"];
+
 function arenaCells(columns: number, rows: number): FixtureCell[] {
   return Array.from({ length: columns * rows }, (_, index) => {
     const column = index % columns;
@@ -125,6 +133,9 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         visibility: derive(() => fit.value.scale > 0 ? "visible" : "hidden"),
       },
     },
+      div({ class: "replay-art", "aria-hidden": "true" },
+        replayPickupClasses.map(pickup => span({ class: `pickup ${pickup}` })),
+      ),
       // Top HUD
       element("header", { class: "hud" },
         div({ class: "brand" },
@@ -141,6 +152,13 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               "data-player-card": player.item.id,
             },
               span({ class: player.derive(() => `identity ${player.value.appearance}`), "aria-hidden": "true" }),
+              span({ class: `replay-art ${player.value.appearance}`, "aria-hidden": "true" },
+                span({ class: "player-sprite idle" }),
+                span({ class: "player-sprite walk" }),
+                (replayIdleVariants[player.value.appearance] ?? []).map(variant =>
+                  span({ class: `player-sprite idle idle-${variant}` }),
+                ),
+              ),
               div({ class: "card-text" },
                 span({ class: "card-name", dir: "auto" }, player.item.name),
                 p({ class: "card-details" },

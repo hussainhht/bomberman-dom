@@ -212,6 +212,19 @@ the live arena, replay, and server timing with the corrected dependency.
 The [Phase 3 stability report](reports/PHASE_3_STABILITY_REPORT.md) records the
 server timing correction, replay workers, lobby fix, and qualification results.
 
+With a separate Playwright installation and browser binaries, run the
+[visual replay regression](tests/browser/replay.ts). It writes browser
+screenshots and playback evidence to `test-results/replay-render/`.
+
+```sh
+npm run build
+npm run test:browser:replay -- --mode=production --browser=chromium --map=desert_rv --length=short
+```
+
+Set `BROWSER_AUTOMATION_MODULE` to the absolute Playwright module path when it is
+outside this project's module search path. Use `--mode=dev`, `--browser=firefox`,
+`--map=super_meth_lab`, or `--length=full` for the other cases.
+
 ## Run the backend server
 
 The startup commands above compose HTTP serving and the existing lobby/session

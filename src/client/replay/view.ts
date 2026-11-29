@@ -91,7 +91,10 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
   gusController?.retain(Object.keys(state.players ?? {}));
   // Players
   for (const player of Object.values(state.players ?? {})) {
-    const isMoving = !player.eliminated && Boolean(player.path && player.path.length > 0);
+    const path = player.path ?? [];
+    const start = path[0];
+    const isMoving = !player.eliminated && start !== undefined &&
+      path.some(point => point.x !== start.x || point.y !== start.y);
     const jessePose = player.appearance === "jesse"
       ? idleController ? idleController.sample(player.id, state.matchTimeMs, isMoving, player.eliminated, player.facing)
         : jesseIdleAt(state.matchTimeMs, `${state.matchId}:${player.id}`) : null;

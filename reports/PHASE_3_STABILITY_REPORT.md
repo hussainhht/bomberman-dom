@@ -4,6 +4,19 @@
 Bader owns the performance gate. Hussain's transport and lifecycle review
 and Qasim's authority, ordering, and replay review remain pending.
 
+**Replay visual follow-up, 30 November 2026.** The playback acceptance below
+covered controls, clock changes, cleanup, and offline playback in the diagnostic
+production bundle. The browser checks did not inspect painted arena pixels or
+test clipping at short viewport heights. On localhost development, a short
+viewport could clip the entire arena while verified frames still advanced.
+The first offline open in Vite development also tried to fetch the playback
+worker. See the [replay implementation record](../docs/technical/REPLAY.md#live-playback-worker)
+and the [visual browser regression](../tests/browser/replay.ts). The replay
+checks passed all 16 combinations of development and production builds,
+Chrome and Firefox, both maps, and short and five-minute recordings. The
+full-length tests accelerated wall scheduling and verified the final
+300,000 ms match frame.
+
 ## Executive summary
 
 Phase 3 implements monotonic combat scheduling, worker-owned recording and
