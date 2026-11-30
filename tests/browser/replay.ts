@@ -32,6 +32,7 @@ interface ReplayProbe {
   trace: WorkerTrace[];
   last: TraceFrame | null;
   clockOffset: number;
+  arena?: Element | null;
 }
 declare global { interface Window { replayProbe: ReplayProbe } }
 
@@ -276,6 +277,7 @@ try {
   const overlay = ".replay-overlay";
   const host = overlay + " .replay-stage-host";
   const arena = host + " .map-pieces-" + map;
+  const border = arena + " .map-pieces-border";
   const moverEntity = `${arena} [data-entity="${mover.id}"]`;
   const bombSelector = `${arena} [data-entity="${bombId}"]`;
   const flameSelector = `${arena} [data-entity^="${flameId}-"]`;
@@ -296,6 +298,21 @@ try {
     const rect = await viewer.locator(selector).first().boundingBox();
     assert.ok(rect && rect.width > 3 && rect.height > 3, selector + " has a visible box");
     return rect;
+  };
+  const checkGeometry = async (width: number, height: number) => {
+    const viewport = await box(overlay);
+    const board = await box(border);
+    const controls = await box(overlay + " .replay-controls");
+    assert.ok(Math.abs(viewport.x) < 0.5 && Math.abs(viewport.y) < 0.5, "replay begins at the viewport origin");
+    assert.ok(Math.abs(viewport.width - width) < 0.5 && Math.abs(viewport.height - height) < 0.5, "replay fills the browser content area");
+    assert.ok(board.x >= 0 && board.y >= 0 && board.x + board.width <= width + 0.5 &&
+      board.y + board.height <= controls.y + 0.5, "all board edges stay visible above the playback controls");
+    assert.ok(Math.abs(board.x + board.width / 2 - width / 2) < 0.5, "the board is horizontally centered");
+    assert.ok(Math.abs(board.width / board.height - start.payload.map.columns / start.payload.map.rows) < 0.001,
+      "the board uses the recorded map aspect ratio");
+    assert.equal(await viewer.evaluate(() =>
+      document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight), true,
+    "replay introduces no document scrolling");
   };
   const moverPosition = async () => {
     const viewport = await box(host);
@@ -347,7 +364,10 @@ try {
   const initialImage = await screenshot("01-initial");
   assert.equal(await play.isEnabled(), false, "initial arena is painted before worker readiness is delivered");
   assert.match((await viewer.locator(overlay + " .replay-notice").textContent()) ?? "", /Preparing playback/);
-  await box(arena);
+  await until(async () => await viewer.evaluate(() => document.activeElement?.matches(".replay-back-btn")) ? true : undefined,
+    "focus moves to Back to Results while playback prepares");
+  await checkGeometry(1440, 900);
+  await viewer.evaluate(selector => { window.replayProbe.arena = document.querySelector(selector); }, arena);
   const initialPosition = await moverPosition();
   const allPlayerSprites = Object.keys(start.payload.state.players).map(id => `${arena} [data-entity="${id}"] .player-sprite`);
   const initialPieces = [arena + " .map-pieces-floor", arena + " .map-piece:first-of-type",
@@ -408,6 +428,9 @@ try {
   // Regress a short browser window where the modal previously clipped the whole board.
   await viewer.setViewportSize({ width: 1280, height: 255 });
   const shortWindow = await screenshot("05-short-window");
+  await checkGeometry(1280, 255);
+  assert.ok(await viewer.evaluate(selector => window.replayProbe.arena === document.querySelector(selector), arena),
+    "resizing the replay retains the same board node");
   await checkPaint(shortWindow, "short-window", [arena + " .map-pieces-floor", ...allPlayerSprites], 10);
   await viewer.setViewportSize({ width: 1440, height: 900 });
 
@@ -418,6 +441,8 @@ try {
   await back.click();
   await viewer.locator(overlay).waitFor({ state: "detached" });
   await watch.waitFor();
+  await until(async () => await viewer.evaluate(() => document.activeElement?.id === "match-results-heading") ? true : undefined,
+    "Back to Results restores focus to the results heading");
   assert.ok(await viewer.evaluate(() => window.replayProbe.trace.some(event => event.worker === 1 && event.direction === "terminate")));
   await viewer.evaluate(() => { window.replayProbe.hold = "ready"; });
   await watch.click();
@@ -437,7 +462,8 @@ try {
   const final = await viewer.evaluate(() => window.replayProbe.last);
   assert.equal(final?.seq, end.seq);
   assert.equal(final?.time, end.matchTimeMs);
-  await back.click();
+  await viewer.keyboard.down("Escape");
+  await viewer.keyboard.up("Escape");
   await viewer.locator(overlay).waitFor({ state: "detached" });
   assert.ok(await viewer.evaluate(() => window.replayProbe.trace.some(event => event.worker === 2 && event.direction === "terminate")));
   assert.deepEqual(await viewer.evaluate(() => window.replayProbe.trace.filter(event => event.direction === "error")), []);

@@ -28,8 +28,9 @@ their existing anchors. CSS placeholders replace diamond floors, walls, flames
 and pickup bases; existing original art/manifests are preserved. Typography
 samples move to the left of the map to keep the map unobstructed.
 
-The retained 1280 × 720 stage and uniform viewport fitting still reserve HUD/chat
-space. Geometry tests check frame bounds with at least 32 design pixels of arena
+The original 1280 × 720 fixture retains the HUD/chat reservations. Live and
+replay now use [fullscreen arena fitting](FULLSCREEN_ARENA.md). The original
+geometry tests check frame bounds with at least 32 design pixels of arena
 margin, axis alignment, square hazard coverage and deterministic depth. This
 does not qualify text readability, scenery or occlusion at supported viewports.
 
@@ -76,13 +77,11 @@ engines in this session. Actual keyboard/focus interaction, mixed-art occlusion,
 Chrome/Firefox, cross-machine play, Node 24 qualification and demanding four-player
 live/recording/playback frame/paint/layout/resource profiles remain unverified.
 
-Full multiplayer sign-off also needs protocol unification/review between `/ws`
-and `/ws/lobby`, authoritative context/order/duplicate/resource enforcement and
-the Approved catch-up scheduler in the combat path. The existing experimental
-orchestrator uses per-room intervals; passing these tests does not qualify its
-scheduler or all input validation. Exact wall layouts remain postponed and the
-Provisional lobby-start policy still needs evaluator clarification through Bader.
-No final-art, performance or complete-game claim follows from these checks.
+These checks predate the current authoritative scheduler and the consolidation
+to `/ws`. For the current runtime, see the
+[client architecture](ARCHITECTURE.md#approved-single-classic-client).
+Exact wall layouts remain postponed and the Provisional lobby-start policy
+still needs evaluator clarification through Bader.
 
 ## Movement stall correction — 2026-11-01
 
@@ -119,8 +118,8 @@ players are omitted). Yellow solid-cell, pink bomb-cell and red flame-cell
 outlines show full tile footprints. Dashed green squares show the current
 pickup collection test's center-distance trigger (1.4 tiles across), rather
 than the artwork bounds. Overlays follow displayed player positions, including
-prediction/interpolation. Offline replay and the separate lobby preview do not
-have this toggle. Browser visual/focus acceptance remains pending.
+prediction/interpolation. The toggle is confined to live development play.
+Browser visual/focus acceptance remains pending.
 
 ## Desert terrain integration — 2026-11-03
 

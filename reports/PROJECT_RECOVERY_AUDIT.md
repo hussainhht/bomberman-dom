@@ -1,5 +1,8 @@
 # Bombing Bad (`bomberman-dom`): Project Recovery Audit
 
+**2026-11-30 routing update:** The root Classic Client replaced the alternate
+client and movement preview after this audit. [Consolidation report](CLASSIC_CLIENT_CONSOLIDATION.md)
+
 | | |
 |---|---|
 | Audit date | 2026-11-26 (submission due in about 4 days) |

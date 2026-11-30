@@ -544,7 +544,8 @@ driver. The driver wakes at the earliest indexed wall deadline and yields to
 the event loop before another catch-up pass. It starts a clean wall timeline
 when the initial match snapshot is published. When the emergency cap applies,
 the skipped whole intervals move only the wall cursor. Every executed step
-advances the authoritative tick by one. Routine publications continue every
+advances the authoritative tick by one and resolves combat player contact for
+that individual interval. Routine publications continue every
 third executed step, and important changes and final outcomes publish at the
 step that resolves them. [Scheduler](../../src/server/fixed-step.ts) ·
 [Live integration](../../src/server/orchestrator.ts)

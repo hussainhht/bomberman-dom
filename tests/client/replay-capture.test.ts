@@ -19,6 +19,7 @@ import { WorkerMatchCapture } from "../../src/client/replay/worker-capture.js";
 import { createPlaybackWorkerHandler } from "../../src/client/replay/playback-worker.js";
 import type { PlaybackResponse } from "../../src/client/replay/playback-protocol.js";
 import { readRecording, type RecordingOptions } from "Rel3c";
+import { createMatch, getMatchSnapshot, stepMatch, type MatchInput, type MatchState } from "../../src/game/match.js";
 
 function createMatchStartPayload(): GameStartPayload {
   return {
@@ -528,6 +529,84 @@ function makePlaybackRecording(updates: number): StoredReplay {
   assert.ok(replay);
   return replay;
 }
+
+async function replayMatchPublications(start: MatchState, updates: MatchState[], end: MatchState) {
+  const identity = { version: 1, matchId: start.matchId, generation: 1 } as const;
+  const captureReplies: CaptureResponse[] = [];
+  const capture = createCaptureWorkerHandler(reply => captureReplies.push(reply), () => {});
+  capture({ ...identity, kind: "start", seq: 1, tick: start.tick, matchTimeMs: start.matchTimeMs,
+    payload: { rulesVersion: "draft-1", map: start.map, state: getMatchSnapshot(start) } });
+  for (const [index, state] of updates.entries()) {
+    capture({ ...identity, kind: "update", seq: index + 2, tick: state.tick, matchTimeMs: state.matchTimeMs,
+      payload: { state: getMatchSnapshot(state) } });
+  }
+  assert.ok(end.outcome);
+  capture({ ...identity, kind: "finalize", seq: updates.length + 2, tick: end.tick, matchTimeMs: end.matchTimeMs,
+    payload: { state: { ...getMatchSnapshot(end), outcome: end.outcome } } });
+  const complete = captureReplies.at(-1);
+  assert.ok(complete?.kind === "completed", JSON.stringify(captureReplies.map(reply => reply.kind)));
+
+  const playbackReplies: PlaybackResponse[] = [];
+  const playback = createPlaybackWorkerHandler(reply => playbackReplies.push(reply));
+  const { recordingBlob, matchTimes, capturedDurationMs } = complete.replay;
+  await playback({ ...identity, kind: "open", recording: recordingBlob, matchTimes, durationMs: capturedDurationMs });
+  const ready = playbackReplies.at(-1);
+  assert.ok(ready?.kind === "ready");
+  const expected = [...updates, end];
+  await playback({ ...identity, kind: "advance", from: 0, count: expected.length });
+  const batch = playbackReplies.at(-1);
+  assert.ok(batch?.kind === "frames");
+  const frames = [ready.baseline, ...batch.frames];
+  assert.equal(frames.length, expected.length + 1);
+  for (const [index, state] of [start, ...expected].entries()) {
+    const frame = frames[index]!;
+    assert.equal(frame.seq, index + 1);
+    assert.equal(frame.tick, state.tick);
+    assert.equal(frame.matchTimeMs, state.matchTimeMs);
+    assert.deepEqual(JSON.parse(JSON.stringify(frame.players)), JSON.parse(JSON.stringify(getMatchSnapshot(state).players)));
+    assert.deepEqual(frame.outcome, state.outcome);
+  }
+}
+
+test("capture and playback workers reproduce authoritative contact, blocking, release and elimination", async () => {
+  const start = createMatch({ matchId: "recorded-contact", blockDensity: 0,
+    roster: [{ id: "a", nickname: "Alpha" }, { id: "b", nickname: "Bravo" }, { id: "c", nickname: "Charlie" }] });
+  Object.assign(start.players.a!, { x: 2.75, y: 1.5, protectedUntilMs: 1000 });
+  Object.assign(start.players.b!, { x: 3.5, y: 1.5, lives: 1 });
+  const hit: MatchInput = { kind: "move", playerId: "a", direction: "right", inputSeq: 1 };
+  const step = (previous: MatchState, ...inputs: MatchInput[]) => stepMatch(previous, { tick: previous.tick + 1, inputs }).state;
+  const contact = step(start, hit);
+  const blocked = step(contact);
+  const separated = step(blocked, { ...hit, direction: "left", inputSeq: 2 });
+  const damage: MatchState = { ...separated,
+    flames: { fatal: { id: "fatal", cells: [{ x: 3, y: 1 }], startedAtMs: 50, endsAtMs: 80 } } };
+  const eliminated = step(damage, { ...hit, inputSeq: 3 });
+  let passed = eliminated;
+  while (passed.tick < 20) passed = step(passed);
+  const end = step(passed, { kind: "departure", playerId: "c" });
+
+  assert.ok(Math.abs(contact.players.b!.x - contact.players.a!.x - 0.7) < 1e-9);
+  assert.equal(blocked.players.a!.x, contact.players.a!.x);
+  assert.ok(separated.players.a!.x < blocked.players.a!.x);
+  assert.equal(eliminated.players.b!.eliminated, true);
+  assert.ok(passed.players.a!.x > passed.players.b!.x);
+  assert.equal(end.outcome?.winnerPlayerId, "a");
+  await replayMatchPublications(start, [contact, blocked, separated, eliminated, passed], end);
+});
+
+test("draft-1 playback preserves legacy authoritative player overlap and pass-through", async () => {
+  const start = createMatch({ matchId: "legacy-passthrough", blockDensity: 0,
+    roster: [{ id: "a", nickname: "Alpha" }, { id: "b", nickname: "Bravo" }] });
+  Object.assign(start.players.a!, { x: 2.75, y: 1.5 });
+  Object.assign(start.players.b!, { x: 3.5, y: 1.5 });
+  // These published positions were legal under the previous pass-through policy.
+  const overlap: MatchState = { ...start, tick: 15, matchTimeMs: 250, players: { ...start.players,
+    a: { ...start.players.a!, x: 3.5, path: [{ x: 2.75, y: 1.5 }, { x: 3.5, y: 1.5 }] } } };
+  const crossed: MatchState = { ...overlap, tick: 30, matchTimeMs: 500, players: { ...overlap.players,
+    a: { ...overlap.players.a!, x: 4.25, path: [{ x: 3.5, y: 1.5 }, { x: 4.25, y: 1.5 }] } } };
+  const end = stepMatch(crossed, { tick: 31, inputs: [{ kind: "departure", playerId: "b" }] }).state;
+  await replayMatchPublications(start, [overlap, crossed], end);
+});
 
 test("playback verifies ordered frames and restarts from its bounded verified prefix", async () => {
   const replay = makePlaybackRecording(65);

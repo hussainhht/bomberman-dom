@@ -1,5 +1,10 @@
 # Playable-state plan
 
+**2026-11-30 decision update:** Bader selected the existing root experience as
+Classic and retired the alternate client and movement preview. Section 4.2
+records the new decision. Other tasks retain their original status.
+[Current routing](../technical/ARCHITECTURE.md#approved-single-classic-client)
+
 **Date:** 2026-11-11. **Status:** Proposed execution plan from an audit of the
 working tree. It is not a product approval. Where it replaces an Approved rule,
 the implementation session must update the subject document in the same change.
@@ -284,15 +289,15 @@ a polished Bomberman match.
 ### B12. Three lobbies and two room engines
 
 - **Severity:** Medium.
-- **Evidence:** `/` is the Pollos lobby on `/ws` (`createLobbyScreen`).
-  `?client=lobby` is the older entry and roster (`classic-lobby.ts`,
-  `styles.css`) on the same socket. `?client=lobby-preview` uses `/ws/lobby`,
+- **2026-11-11 evidence:** `/` showed the Pollos lobby on `/ws` (`createLobbyScreen`).
+  `?client=lobby` showed the older entry and roster (`classic-lobby.ts`,
+  `styles.css`) on the same socket. `?client=lobby-preview` used `/ws/lobby`,
   `rooms.ts`, and a stepper whose `isSolid` is always false. `map.ts` is only
   used by that older `movement-match.ts`. The live match uses `match.ts`.
-- **Fix:** Keep `/` and the orchestrator. Remove the classic and preview
-  routes after the `/` lobby covers host controls, chat, code copy, and the
-  ready gate. Delete the preview server path only when nothing still listens
-  on `/ws/lobby`.
+- **Decision update:** Keep `/` and the orchestrator as Classic. The
+  alternate route retained the older interface in a file named
+  `classic-lobby.ts`. Bader's 2026-11-30 consolidation identifies the
+  alternate restaurant-art entry as Modern and retires it and the preview.
 
 ### B13. Map generation is duplicated, and layouts are still pillars
 
@@ -481,17 +486,18 @@ ready starts one shared countdown; a third join cancels it; the RV still does
 not delay `game:start`.  
 Priority: High. Size: M.
 
-**4.2 Remove the extra lobbies.**  
-Delete `?client=lobby` and `?client=lobby-preview` once `/` has ready, host
-controls, chat, and code copy. Remove `/ws/lobby`, the preview app, and the
-classic screens. Keep `map.ts` only if a test still needs it; otherwise the
-live walls stay in `match.ts`.  
-Files: `src/client/main.ts`, `classic-lobby.ts`, `lobby-preview.ts`,
-`src/server/application.ts`, `rooms.ts`, `movement-match.ts`, README, the
-docs that still advertise those URLs.  
-Depends on: 4.1.  
-Accept when: `/` is the only client entry, the server accepts `/ws` only, and
-`npm test` no longer needs the preview socket.  
+**4.2 Keep one Classic Client.**
+
+Bader approved the existing `/` flow as Classic on 2026-11-30. The
+consolidation retires the alternate restaurant-art entry, the alternate waiting
+room, and the separate movement preview. Obsolete bookmarks open Classic.
+Owner: Bader. Reviewers: Hussain for runtime and Qasim for gameplay integration.
+
+Depends on: The existing Classic entry, lobby, session, and arena.
+The proposed ready gate in 4.1 continues separately.
+
+Accept when: `/` is the only live client entry, `/ws` is the only runtime
+game socket, and the Classic room and match transitions pass browser checks.
 Priority: Medium. Size: M.
 
 **4.3 Corners and Mike.**  

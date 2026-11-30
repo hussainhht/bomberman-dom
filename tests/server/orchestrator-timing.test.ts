@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { test, type TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import WebSocket from "ws";
-import { type MatchState } from "../../src/game/match.js";
+import { SPEED_LEVEL_MAX, speedFromLevel, type MatchState } from "../../src/game/match.js";
 import { createApplication } from "../../src/server/application.js";
 import { STEP_INTERVAL_MS } from "../../src/server/fixed-step.js";
 
@@ -87,6 +87,115 @@ async function fixture(t: TestContext) {
 }
 
 const completedAt = (tick: number) => tick * STEP_INTERVAL_MS + 0.001;
+const PLAYER_SIZE = 0.7;
+const COLLISION_TOLERANCE = 1e-9;
+
+function assertSeparated(players: MatchState["players"]) {
+  const active = Object.values(players).filter(player => !player.eliminated);
+  for (const [index, a] of active.entries()) {
+    for (const b of active.slice(index + 1)) {
+      assert.ok(Math.abs(a.x - b.x) >= PLAYER_SIZE - COLLISION_TOLERANCE ||
+        Math.abs(a.y - b.y) >= PLAYER_SIZE - COLLISION_TOLERANCE, `${a.id} overlaps ${b.id}`);
+    }
+  }
+}
+
+test("the live scheduler preserves contact across catch-up and stops blocking immediately after disconnect", async t => {
+  const f = await fixture(t);
+  const { host, players, playerIds, room, matchId } = await f.startMatch(3);
+  const aId = playerIds[0]!;
+  const bId = playerIds[1]!;
+  const guest = players[1]!;
+  room.match!.blocks = {};
+  const speedTilesPerSecond = speedFromLevel(SPEED_LEVEL_MAX);
+  Object.assign(room.match!.players[aId]!, { x: 2.5, y: 1.5, speedTilesPerSecond });
+  Object.assign(room.match!.players[bId]!, { x: 3.5, y: 1.5, speedTilesPerSecond });
+  Object.assign(room.match!.players[playerIds[2]!]!, { x: 5.5, y: 3.5 });
+  f.setElapsed(4);
+  host.send("player:move", { inputSeq: 1, direction: "right" }, { matchId });
+  guest.send("player:move", { inputSeq: 1, direction: "left" }, { matchId });
+  await Promise.all([host.flush(), guest.flush()]);
+
+  f.setElapsed(240);
+  f.server.runMatchTimingPass();
+  assert.equal(room.match!.tick, 5);
+  assert.ok(f.server.getMatchTiming().pendingSteps > 0);
+  assertSeparated(room.match!.players);
+  f.drain();
+  assert.equal(room.match!.tick, 14);
+  const atContact = room.match!.players[aId]!.x;
+  const guestAtContact = room.match!.players[bId]!.x;
+  assert.ok(Math.abs(atContact - 2.65) < COLLISION_TOLERANCE);
+  assert.ok(Math.abs(guestAtContact - atContact - PLAYER_SIZE) < COLLISION_TOLERANCE);
+  await Promise.all([host.flush(), guest.flush()]);
+  const publications = host.messages.filter(message => message.type === "game:update" && message.matchId === matchId);
+  assert.ok(publications.length >= 4);
+  for (const publication of publications) {
+    assertSeparated(publication.payload.state.players);
+    assert.deepEqual(guest.messages.find(message => message.type === "game:update" && message.seq === publication.seq), publication);
+  }
+
+  guest.socket.terminate();
+  await eventually(() => room.activeMatch!.departedPlayerIds.has(bId) ? true : undefined);
+  f.setElapsed(completedAt(15));
+  f.drain();
+  assert.equal(room.match!.players[bId]!.eliminated, false, "forfeiture still waits for its eligible step");
+  assert.ok(room.match!.players[aId]!.x > atContact, "a disconnected body cannot obstruct pending steps");
+  f.setElapsed(completedAt(30));
+  f.drain();
+  assert.equal(room.match!.players[bId]!.eliminated, true);
+  assert.ok(room.match!.players[aId]!.x > guestAtContact);
+  assertSeparated(room.match!.players);
+});
+
+test("a wire rematch spawns separated players and clears previous bodies and held movement", async t => {
+  const f = await fixture(t);
+  const { host, players, playerIds, room, matchId } = await f.startMatch(3);
+  const [aId, bId, cId] = playerIds as [string, string, string];
+  room.match!.blocks = {};
+  Object.assign(room.match!.players[aId]!, { x: 1.5, y: 1.5 });
+  Object.assign(room.match!.players[bId]!, { x: 2.2, y: 1.5 });
+  host.send("player:move", { inputSeq: 31, direction: "right" }, { matchId });
+  await host.flush();
+  f.setElapsed(completedAt(1));
+  f.drain();
+  assert.ok(Math.abs(room.match!.players[aId]!.x - 1.5) < COLLISION_TOLERANCE);
+  assert.equal(room.match!.players[aId]!.ackSeq, 31);
+
+  players[1]!.socket.terminate();
+  await eventually(() => room.activeMatch!.departedPlayerIds.has(bId) ? true : undefined);
+  room.match = { ...room.match!, tick: 17_998, matchTimeMs: 299_967 };
+  const rematchOrigin = completedAt(4);
+  f.setElapsed(rematchOrigin);
+  f.drain();
+  const end = await host.find(message => message.type === "game:end" && message.matchId === matchId);
+  assert.equal(end.payload.state.players[bId].eliminated, true);
+
+  for (const [peer, nickname] of [[host, "Cook0"], [players[2]!, "Cook2"]] as const) {
+    peer.send("player:join", { nickname, mode: "rematch" }, { requestId: "play_again" });
+    assert.equal((await peer.result("play_again")).payload.status, "accepted");
+  }
+  const start = await host.find(message => message.type === "game:start" && message.matchId !== matchId);
+  assert.equal(start.tick, 0);
+  assert.deepEqual(Object.keys(start.payload.state.players).sort(), [aId, cId].sort());
+  assertSeparated(start.payload.state.players);
+  const rematchRoom = f.server.getRooms().get(start.roomId)!;
+  rematchRoom.match!.blocks = {};
+  const spawnX = start.payload.state.players[aId].x;
+  assert.equal(spawnX, 1.5);
+  assert.equal(start.payload.state.players[aId].ackSeq, 0);
+  f.setElapsed(rematchOrigin + completedAt(1));
+  f.drain();
+  assert.equal(rematchRoom.match!.players[aId]!.x, spawnX);
+
+  host.send("player:move", { inputSeq: 1, direction: "right" }, { matchId: start.matchId });
+  await host.flush();
+  f.setElapsed(rematchOrigin + completedAt(3));
+  f.drain();
+  assert.equal(rematchRoom.match!.players[aId]!.ackSeq, 1);
+  assert.ok(rematchRoom.match!.players[aId]!.x > spawnX, "the prior match's body cannot block the new spawn");
+  assertSeparated(rematchRoom.match!.players);
+});
 
 test("catch-up respects receipt and expiry, correlates same-ID bombs per connection, and publishes simultaneous explosions", async t => {
   const f = await fixture(t);

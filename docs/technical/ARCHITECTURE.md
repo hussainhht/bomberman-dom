@@ -3,14 +3,10 @@
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
 runtime/dependency pins and local configuration Approved; hosting Open.
-**Implementation status:** The default Rel3c client has entry/lobby, experimental
-arena/combat, results and replay components. `?client=lobby` retains its original
-entry/room layout on the same arena session, with host map controls and a URL change to `/` at match start.
-The historical `?client=lobby-preview` retains the C3/C5 movement UI. Node startup serves both through
-separate `/ws` and `/ws/lobby` transports, each with one protocol/driver owner.
-Both use the same swept movement kernel; `movement-compat.ts` converts the
-arena/combat input and path shapes. Wire-format convergence, complete gameplay,
-browser and performance qualification remain pending.
+**Implementation status:** The Classic Rel3c client at `/` owns entry, lobby,
+fullscreen arena, results and offline replay. Node serves the authoritative
+game through `/ws`. `movement-compat.ts` adapts combat input and path shapes to
+the shared swept movement kernel. Full submission qualification remains open.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 Server authority, core multiplayer conventions, and the technology
@@ -25,6 +21,27 @@ server authority, and `namespace:event` naming. Bader confirmed them to prevent
 different implementations from depending on incompatible formats. Per-event
 payload fields are still drafts. Coordinate units/anchors are Approved
 in [CONVENTIONS.md](CONVENTIONS.md#approved-coordinate-units-and-anchors).
+
+## Approved single Classic Client
+
+Bader selected Classic at `/` as the sole official application on 2026-11-30.
+The Modern restaurant-art entry and alternate lobby were intentionally removed.
+They provided an alternate presentation of the same live room and combat
+session. The older independent lobby preview originated as a movement and
+networking prototype and has also been retired from application startup.
+
+[main.ts](../../src/client/main.ts) mounts the live Rel3c application at `/`.
+Old client-selection query parameters are stripped while fixture and artwork
+parameters remain available. Classic Entry, Classic Lobby, arena and results
+all use the same [application](../../src/client/app.ts) and
+[session controller](../../src/client/session/lifecycle.ts). The supported
+journey stays at `/` during room and match transitions.
+
+The browser session owns one connection to `/ws`. The optional same-keyboard
+test helper uses a separate connection for its simulated second player. The
+server mounts one authoritative orchestrator, and Vite proxies its endpoint in
+development and preview. The arena/art fixture mounts its own local view for
+development and uses no live room. [Consolidation report and checks](../../reports/CLASSIC_CLIENT_CONSOLIDATION.md)
 
 ## Confirmed technology and setup
 
@@ -250,10 +267,9 @@ and package exports were inspected. The supported package root resolves to
 `src/index.js`; application code imports only `Rel3c`, with no runtime
 internals, copied framework source, sibling dependency, or substitute UI framework.
 
-`src/client/main.ts` selects the default arena client for `/` and `?client=lobby`,
-the `?fixture=arena` display/art fixture, or the separate `?client=lobby-preview` preview. All mount through
-public Rel3c APIs and dispose through Vite's hot-reload lifecycle. The two live
-clients have separate room/protocol contexts; the fixture adds no simulation loop.
+`src/client/main.ts` selects the Classic Client or an explicit arena/art fixture.
+Both mount through public Rel3c APIs and dispose through Vite's hot-reload
+lifecycle. The fixture adds no live session or simulation loop.
 
 Bader requested the newly pushed framework revision on 2026-10-10. Its package
 identifier changed from `mini-framework` to `Rel3c`; dependency/import guidance
@@ -488,7 +504,7 @@ and send one `player:join` per submit through the existing connection.
 Rel3c input/action APIs, existing connection identity, common envelope, request ID
 and byte-limit conventions. Server Join Handling is a separate next task.
 
-[nickname.ts](../../src/client/screens/nickname.ts) returns configuration for the
+The preview's former `src/client/screens/nickname.ts` returned configuration for the
 existing [main.ts](../../src/client/main.ts) app; it creates no app or socket.
 Public `input`/`value` bindings and `onText` keep `nicknameDraft` in serializable
 Rel3c state alongside a feedback string. Pure string actions update that state.
@@ -500,7 +516,7 @@ screen with “Join request sent.” feedback. Styling is a small CSS placeholde
 using the Approved STYLE_GUIDE.md palette.
 
 [connection.ts](../../src/client/network/connection.ts) exposes `sendJoin()` and
-owns one [request adapter](../../src/client/network/requests.ts) per existing
+owned one preview request adapter per existing
 socket. The adapter serializes the [documented request](MESSAGES.md#implemented-nickname-entry-request),
 allocates connection-scoped `req_N`, checks native OPEN state and whole-message
 UTF-8 bytes, and sends once. It neither generates player IDs nor opens sockets.
@@ -678,7 +694,7 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Setting | Selected behavior |
 | --- | --- |
 | Backend | `SERVER_HOST` defaults to `127.0.0.1`; `SERVER_PORT` defaults to 3000 and must be an integer from 1 through 65535 |
-| Vite development/preview | Loopback ports 5173/4173; strict ports; both proxy exactly `/ws` and `/ws/lobby` (including a query string) to the configured backend with WebSocket support |
+| Vite development/preview | Loopback ports 5173/4173; strict ports; both proxy exactly `/ws` (including a query string) to the configured backend with WebSocket support |
 | Environment | Process environment only; no environment file loaded. Set backend overrides consistently on backend and Vite commands. Wildcard bind addresses use loopback as the proxy target |
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
 | Startup/shutdown | Development watches the backend; built startup fails if `dist/index.html` is missing. Occupied ports fail. SIGINT/SIGTERM close HTTP connections and terminate transport sockets |
@@ -989,6 +1005,23 @@ The backend is one Node application with separate connection and game-rule modul
 The server decides positions, bombs, damage, power-ups, and outcomes. Browser
 display/interpolation affects appearance, not authoritative results.
 
+### Fullscreen live and replay presentation
+
+The live shell owns the session, resize observations, held inputs, and the
+animation-frame scene sampler. The [fullscreen stage](FULLSCREEN_ARENA.md)
+fits the logical board from its dimensions and viewport size. The HUD is in
+screen space. Rel3c keeps terrain and entities keyed while chat, results, and
+connection notices enter and exit their own scopes. The [shared room chat](ROOM_CHAT_UI.md)
+uses one component on the connected lobby, arena, and results. The session owns
+history and acknowledged sends. Chat-only deliveries update the chat field
+while the scene sampler and scoped terrain bindings retain their existing jobs.
+Rematch actions use the same connection and acknowledgement flow.
+
+Playback mounts its own Rel3c view over the frozen live result. It shares the
+viewport fit and HUD and accepts frame batches from the existing playback worker.
+Capture remains in its own worker. Both workers retain their existing disposal
+boundaries. Client overlay state stays outside the recording.
+
 ## 4. Rules that keep the structure manageable
 
 - Game-rule code does not import browser UI or socket code. It accepts supplied
@@ -1008,8 +1041,8 @@ display/interpolation affects appearance, not authoritative results.
   the publicly served asset folder. Each asset owner maintains their category and
   source records in docs/art/ASSETS.md, following the visual brief in
   [STYLE_GUIDE.md](../art/STYLE_GUIDE.md).
-- Replay uses recorded match updates in a separate view. It can reuse rendering,
-  while playback controls remain outside the read-only replay app.
+- Replay presents recorded updates in a separate Rel3c view with its own
+  playback controls and lifetime. It reuses the live board fit and HUD.
 - Use the root `index.html` as Vite's entry and `public/` for static assets.
   Vite serves browser source modules during development and builds them for
   production; the Node deployment serves the built output. Exclude generated

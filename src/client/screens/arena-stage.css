@@ -1,0 +1,280 @@
+/* The HUD lives in screen space. Only the board is uniformly scaled. */
+.arena-fullscreen,
+.arena-screen-wrapper.arena-fullscreen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #263136, #14191c 62%, #101315);
+}
+
+.arena-fullscreen[data-arena-map="desert_rv"] {
+  background: radial-gradient(ellipse at center, #41372b, #1d1a17 62%, #131312);
+}
+
+.arena-fullscreen .arena {
+  top: 0;
+  left: 0;
+  z-index: 1;
+  transform-origin: top left;
+  image-rendering: auto;
+}
+
+/* Keep the existing projection and anchors while placing the visible board
+   at the stage origin. Decorative border shadows can extend beyond the ring. */
+.arena-board-layers {
+  position: absolute;
+  top: calc(0px - var(--arena-origin-y));
+  left: calc(0px - var(--arena-origin-x));
+  width: calc(100% + var(--arena-origin-x));
+  height: calc(100% + var(--arena-origin-y));
+  pointer-events: none;
+}
+
+.arena-fullscreen .arena:focus-visible {
+  outline: 1px solid #81f5fc8c;
+  outline-offset: 3px;
+}
+
+.arena-fullscreen .player-name {
+  padding: 1px 5px;
+  max-inline-size: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.arena-fullscreen .world-status { font-size: 9px; }
+
+.arena-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.arena-wordmark {
+  position: absolute;
+  inset: 17px auto auto 17px;
+  color: #e0dbc5;
+  font-size: clamp(15px, 1.35vw, 23px);
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.arena-clock {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  min-width: 106px;
+  padding: 4px 10px 3px;
+  transform: translateX(-50%);
+  border: 1px solid #526368;
+  border-top: 2px solid #55cdd0;
+  background: #172024;
+}
+
+.arena-clock-label {
+  color: #b5c2c3;
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.arena-clock .match-time-digits {
+  width: auto;
+  height: 25px;
+  color: #9ff9f6;
+  font-size: 22px;
+  line-height: 25px;
+}
+
+.arena-roster {
+  position: absolute;
+  inset: 58px 8px auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 172px));
+  grid-auto-rows: 62px;
+  gap: 3px 6px;
+  justify-content: center;
+}
+
+.arena-fullscreen[data-hud-layout="rows"] .arena-roster {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 172px);
+  grid-auto-flow: column;
+}
+
+.arena-fullscreen[data-hud-layout="sides"] .arena-roster {
+  inset: var(--arena-card-top) var(--arena-card-inset) auto;
+  height: var(--arena-card-span);
+  align-content: space-between;
+  justify-content: space-between;
+}
+
+.arena-hud .arena-player-card {
+  position: relative;
+  min-width: 0;
+  gap: 7px;
+  padding: 3px 6px;
+  border: 1px solid #48565b;
+  border-inline-start: 2px solid #a58c49;
+  background: #171d1f;
+}
+
+.arena-hud .arena-player-local {
+  border-inline-start-color: #75efed;
+  background: #182425;
+}
+
+.arena-hud .identity {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 38px;
+  border-width: 1px;
+  background-position: center;
+}
+
+/* Walter's existing sheet supplies the front-facing first frame. */
+.arena-fullscreen .identity.walter {
+  border-radius: 0;
+  background-color: #29342a;
+  background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6");
+  background-repeat: no-repeat;
+  background-size: 384px auto;
+  background-position: calc(50% + 160px) -184px;
+}
+
+.arena-hud .card-text { flex: 1; }
+.arena-card-title { display: flex; align-items: center; gap: 4px; }
+
+.arena-hud .card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.arena-local-label {
+  flex-shrink: 0;
+  color: #a3f4ef;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+.arena-hud .card-details {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.arena-hud .lives { letter-spacing: 1px; font-size: 11px; }
+.arena-hud .life-slot.full { color: #ff7e83; }
+.arena-hud .life-slot.empty { color: #a3a1a1; }
+.arena-hud .card-upgrades { gap: 5px; margin-top: 2px; font-size: 10px; line-height: 1.1; }
+.arena-hud .upgrade-badge { padding: 0 2px; font-size: 9px; }
+
+.arena-hud .arena-player-card .combat-player-status {
+  display: block;
+  margin-top: 2px;
+  color: #b8cbba;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.05;
+}
+
+.arena-hud .arena-player-card.protected .combat-player-status { color: #83f3f0; }
+.arena-hud .arena-player-card.eliminated .combat-player-status { color: #ff9294; }
+.arena-hud .arena-player-card.disconnected .combat-player-status { color: #ffcd75; }
+
+.arena-stage-controls {
+  position: absolute;
+  z-index: 3;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  color: #cfdbdc;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.arena-stage-controls .arena-keycap {
+  display: inline-block;
+  padding: 4px 5px 3px;
+  border: 1px solid #586265;
+  border-bottom: 2px solid #6b7779;
+  background: #202628;
+  color: #f1df9c;
+  font: 600 10px / 1 ui-monospace, monospace;
+}
+
+.arena-spectate-status {
+  padding: 4px 7px;
+  border: 1px solid #535455;
+  background: #202628;
+}
+
+.arena-dev-controls {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 8px;
+  color: #d3dad9;
+  font-size: 11px;
+}
+
+.arena-dev-controls summary { cursor: pointer; text-align: right; }
+.arena-dev-controls summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.arena-dev-content {
+  position: absolute;
+  right: 0;
+  bottom: 25px;
+  width: min(248px, calc(100vw - 20px));
+  padding: 8px 10px;
+  border: 1px solid #627071;
+  border-top: 2px solid var(--yellow);
+  background: #192022;
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .arena-wordmark { top: 14px; left: 9px; max-width: 95px; }
+  .arena-hud .arena-player-card { gap: 5px; }
+  .arena-hud .identity { flex-basis: 27px; width: 27px; height: 34px; }
+}
+
+@media (max-width: 480px) {
+  .arena-stage-controls { left: auto; right: 8px; transform: none; }
+  .arena-dev-controls { top: 14px; bottom: auto; }
+  .arena-dev-content { top: 25px; bottom: auto; }
+}
+
+@media (max-width: 335px) {
+  .arena-wordmark { max-width: 62px; font-size: 12px; }
+  .arena-stage-controls { gap: 5px; }
+  .arena-stage-controls .arena-key-explanation { position: absolute; clip-path: inset(50%); }
+  .arena-hud .arena-player-card { padding-inline: 4px; }
+  .arena-hud .identity { flex-basis: 23px; width: 23px; }
+  .arena-hud .card-details { gap: 3px; }
+}
+
+@media (max-width: 270px) {
+  .arena-wordmark { visibility: hidden; }
+}

@@ -12,7 +12,7 @@
 // - Four finalized pickup identities; bomb rain remains a separate provisional extra.
 // Overlapping flames still remove one life. Placed bombs stay on their cell.
 
-import { movePlayer, type Point, type MovementCollision, type Direction } from "./movement-compat.js";
+import { movePlayers, type Point, type MovementCollision, type MovePlayerParams, type Direction } from "./movement-compat.js";
 import { bodyOverlapsCell, hurtboxPathTouchesCell } from "./movement.js";
 import { MOVEMENT_INPUT_EXPIRY_MS } from "./movementSnapshot.js";
 import { type MapSize } from "../shared/constants.js";
@@ -456,15 +456,17 @@ export function stepMatch(
     }
   }
 
-  // Advance every active player exactly once, even on steps without messages.
+  // Propose routes from the same pre-movement state, including stationary bodies.
   const collision: MovementCollision = {
     mapWidth: state.map.columns,
     mapHeight: state.map.rows,
     isBlocked: (col, row) => isWall(col, row, state.map.columns, state.map.rows) || Object.values(blocks).some(b => b.x === col && b.y === row),
     hasBomb: (col, row) => Object.values(bombs).some(b => Math.floor(b.x) === col && Math.floor(b.y) === row),
   };
+  const movers: MatchPlayerState[] = [];
+  const movementRequests: MovePlayerParams[] = [];
   for (const p of Object.values(players)) {
-    if (p.eliminated || movementInterval?.departingPlayerIds.has(p.id)) { p.heldDirection = "none"; continue; }
+    if (p.eliminated || p.lives <= 0 || movementInterval?.departingPlayerIds.has(p.id)) { p.heldDirection = "none"; continue; }
     const serverExpiry = p.movementExpiresAtServerTimeMs;
     const logicalExpiry = p.lastMovementAtMs + MOVEMENT_INPUT_EXPIRY_MS;
     let movementMs = Math.max(0, Math.min(elapsedMs, logicalExpiry - state.matchTimeMs));
@@ -476,7 +478,8 @@ export function stepMatch(
       movementMs = expiredBeforeStep ? 0 : elapsedMs * activeMs / (endMs - startMs);
       expiresThisStep = expiredBeforeStep || serverExpiry <= endMs;
     }
-    const result = movePlayer({
+    movers.push(p);
+    movementRequests.push({
       movement: { x: p.x, y: p.y, bombExitAllowances: p.bombExitAllowances ?? [],
         lastTravelDirection: p.lastTravelDirection ?? "none",
         lastRequestedDirection: p.lastRequestedDirection ?? "none",
@@ -487,6 +490,12 @@ export function stepMatch(
       elapsedMs: movementMs,
       collision,
     });
+    if (expiresThisStep) p.heldDirection = "none";
+  }
+  const resolvedMovement = movePlayers(movementRequests);
+  for (let index = 0; index < movers.length; index++) {
+    const p = movers[index]!;
+    const result = resolvedMovement[index]!;
     p.x = result.movement.x;
     p.y = result.movement.y;
     p.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
@@ -494,7 +503,6 @@ export function stepMatch(
     p.lastRequestedDirection = result.movement.lastRequestedDirection;
     p.turnBufferMs = result.movement.turnBufferMs;
     p.path = result.path;
-    if (expiresThisStep) p.heldDirection = "none";
   }
 
   // Bomb placement uses the position after this step's movement.

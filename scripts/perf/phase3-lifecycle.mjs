@@ -209,7 +209,7 @@ try {
       console.log(`Round ${round}/${rounds}: ${(sample.latestTimeMs / 1000).toFixed(2)} logical seconds`);
     }
 
-    await host.page.locator('.results-active .leave-btn:enabled').waitFor();
+    await host.page.locator('.results-active .leave-btn:enabled, .arena-results-card .leave-btn:enabled').waitFor();
     const atResult = await snapshot('results', round);
     await host.page.locator('.watch-replay-btn:enabled').waitFor({ timeout: 120000 });
     await host.page.waitForFunction(() => window.__perf.resultAt !== null && window.__perf.replayReadyAt !== null);

@@ -92,7 +92,7 @@ try {
   })()`), true, "every actual floor and prop texture loads");
   await host.page.evaluate("window.retainedLobbyNodes = [...document.querySelectorAll('.pollos-tile, .pollos-object, .pollos-avatar')]");
   checkpoint = "resize";
-  assert.equal(await host.page.locator('#lobby-chat-input').count(), 0, "composer is closed initially");
+  assert.equal(await host.page.locator('#room-chat-input').count(), 0, "composer is closed initially");
   for (const size of [{ width: 1024, height: 576 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1080 }, { width: 600, height: 900 }, { width: 390, height: 844 }]) {
     await host.page.setViewportSize(size);
     await host.page.waitForFunction(`(() => {
@@ -112,7 +112,7 @@ try {
   await until(() => room(host).message.payload.visibility === 'private' ? true : undefined, 'private visibility');
   await host.page.evaluate("document.querySelector('#lobby-map-select').focus()");
   await host.page.keyboard.press('KeyT');
-  assert.equal(await host.page.locator('#lobby-chat-input').count(), 0, 'T ignores editable/select focus');
+  assert.equal(await host.page.locator('#room-chat-input').count(), 0, 'T ignores editable/select focus');
   // Free walking and collision before the second player starts the countdown.
   checkpoint = "free walking";
   await host.page.locator("#lobby-world").click({ position: { x: 100, y: 300 } });
@@ -126,47 +126,47 @@ try {
   checkpoint = "keyboard chat";
   await host.page.keyboard.down("ArrowRight"); await delay(160);
   await host.page.keyboard.press("KeyT");
-  await host.page.waitForFunction("document.activeElement?.id === 'lobby-chat-input'");
-  assert.equal(await host.page.locator('#lobby-chat-input').inputValue(), '', 'opening T is not inserted');
+  await host.page.waitForFunction("document.activeElement?.id === 'room-chat-input'");
+  assert.equal(await host.page.locator('#room-chat-input').inputValue(), '', 'opening T is not inserted');
   await until(() => host.sent.findLast(message => message.type === "lobby:move")?.payload.direction === "none" ? true : undefined, "focus stop");
   await host.page.keyboard.up("ArrowRight");
   const beforeTyping = host.sent.length;
-  await host.page.locator("#lobby-chat-input").fill("WASD stays in chat");
+  await host.page.locator("#room-chat-input").fill("WASD stays in chat");
   const beforeComposition = host.sent.filter(message => message.type === 'chat:send').length;
-  await host.page.evaluate("document.querySelector('#lobby-chat-input').dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))");
+  await host.page.evaluate("document.querySelector('#room-chat-input').dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))");
   await host.page.keyboard.press('Enter');
   assert.equal(host.sent.filter(message => message.type === 'chat:send').length, beforeComposition, 'composition Enter does not submit');
-  await host.page.evaluate("document.querySelector('#lobby-chat-input').dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))");
+  await host.page.evaluate("document.querySelector('#room-chat-input').dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))");
   await host.page.keyboard.press("KeyW");
   assert.equal(host.sent.slice(beforeTyping).some(message => message.type === "lobby:move" && message.payload.direction !== "none"), false);
-  const draft = await host.page.locator('#lobby-chat-input').inputValue();
+  const draft = await host.page.locator('#room-chat-input').inputValue();
   await host.page.keyboard.press('Escape');
-  await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#lobby-chat-input')");
+  await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#room-chat-input')");
   await host.page.keyboard.press('KeyT');
-  await host.page.waitForFunction("document.activeElement?.id === 'lobby-chat-input'");
-  assert.equal(await host.page.locator('#lobby-chat-input').inputValue(), draft, 'Escape preserves draft');
-  await host.page.locator('#lobby-chat-input').fill('');
+  await host.page.waitForFunction("document.activeElement?.id === 'room-chat-input'");
+  assert.equal(await host.page.locator('#room-chat-input').inputValue(), draft, 'Escape preserves draft');
+  await host.page.locator('#room-chat-input').fill('');
   await host.page.keyboard.press('Enter');
-  await host.page.waitForFunction("document.querySelector('#lobby-chat-feedback').textContent.includes('Enter a message')");
-  assert.equal(await host.page.locator('#lobby-chat-input').count(), 1);
+  await host.page.waitForFunction("document.querySelector('#room-chat-feedback').textContent.includes('Enter a message')");
+  assert.equal(await host.page.locator('#room-chat-input').count(), 1);
   for (let i = 0; i < 3; i++) {
-    await host.page.locator('#lobby-chat-input').fill(`Confirmed message ${i}`);
+    await host.page.locator('#room-chat-input').fill(`Confirmed message ${i}`);
     const before = host.sent.filter(message => message.type === 'chat:send').length;
     await host.page.keyboard.down('Enter'); await host.page.keyboard.down('Enter'); await host.page.keyboard.up('Enter');
-    await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#lobby-chat-input')");
+    await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#room-chat-input')");
     assert.equal(host.sent.filter(message => message.type === 'chat:send').length, before + 1, 'repeated Enter sends once');
     await host.page.keyboard.press('KeyT');
-    await host.page.waitForFunction("document.activeElement?.id === 'lobby-chat-input'");
-    assert.equal(await host.page.locator('#lobby-chat-input').inputValue(), '', 'accepted response clears draft');
+    await host.page.waitForFunction("document.activeElement?.id === 'room-chat-input'");
+    assert.equal(await host.page.locator('#room-chat-input').inputValue(), '', 'accepted response clears draft');
   }
-  await host.page.locator('#lobby-chat-input').fill('Keep this rate-limited draft');
+  await host.page.locator('#room-chat-input').fill('Keep this rate-limited draft');
   await host.page.keyboard.press('Enter');
-  await host.page.waitForFunction("document.querySelector('#lobby-chat-feedback').textContent.includes('too fast')");
-  assert.equal(await host.page.locator('#lobby-chat-input').inputValue(), 'Keep this rate-limited draft');
+  await host.page.waitForFunction("document.querySelector('#room-chat-feedback').textContent.includes('too fast')");
+  assert.equal(await host.page.locator('#room-chat-input').inputValue(), 'Keep this rate-limited draft');
   await host.page.screenshot({ path: `test-results/${artifact}-chat.png`, fullPage: true });
   await host.page.keyboard.press('Escape');
-  assert.ok(await host.page.locator('.lobby-chat-preview .chat-message-row').count() <= 3);
-  await until(async () => await host.page.locator('.lobby-chat-preview .chat-message-row').count() === 0 ? true : undefined, 'previews expire', 9000);
+  assert.ok(await host.page.locator('.room-chat-preview .room-chat-message').count() <= 3);
+  await until(async () => await host.page.locator('.room-chat-preview .room-chat-message').count() === 0 ? true : undefined, 'previews expire', 9000);
   checkpoint = "blur reset";
   await host.page.locator("#lobby-world").click(); await host.page.keyboard.down("ArrowRight"); await delay(120);
   await host.page.evaluate("window.dispatchEvent(new Event('blur'))");
@@ -184,13 +184,13 @@ try {
   assert.equal(await guest.page.locator('#lobby-map-select').count(), 0, 'guest has no host controls');
   assert.equal(room(guest).message.payload.mapId, destination);
   await guest.page.keyboard.press('KeyT');
-  await guest.page.waitForFunction("document.activeElement?.id === 'lobby-chat-input'");
+  await guest.page.waitForFunction("document.activeElement?.id === 'room-chat-input'");
   assert.equal(room(guest).message.payload.mapSize, 11, "guest map size");
-  await guest.page.locator("#lobby-chat-input").fill("Shared crew chat <b>text</b>");
+  await guest.page.locator("#room-chat-input").fill("Shared crew chat <b>text</b>");
   await guest.page.getByRole("button", { name: "Send", exact: true }).click();
   for (const client of [host, guest]) await until(() => client.received.some(message => message.type === "chat:message" && message.payload.text === "Shared crew chat <b>text</b>") ? true : undefined, "shared chat");
-  assert.equal(await host.page.locator(".chat-text b").count(), 0);
-  await guest.page.waitForFunction("!document.querySelector('#lobby-chat-input')");
+  assert.equal(await host.page.locator(".room-chat-text b").count(), 0);
+  await guest.page.waitForFunction("!document.querySelector('#room-chat-input')");
   await guest.page.locator("#lobby-world").click();
   const guestId = await guest.page.locator(".is-local").getAttribute("data-player-id"); assert.ok(guestId);
   const guestX = room(guest).lobby.positions[guestId]!.x;
@@ -216,7 +216,7 @@ try {
   // A composer may still have focus when the authoritative start removes the
   // whole lobby. It must not leave a native focus event in the render lane.
   await guest.page.bringToFront(); await guest.page.keyboard.press('KeyT');
-  await guest.page.locator('#lobby-chat-input').fill('Draft at match transition');
+  await guest.page.locator('#room-chat-input').fill('Draft at match transition');
   let cdp: CDP | undefined;
   const trace: unknown[] = [];
   if (choice === "chromium") {
@@ -264,11 +264,17 @@ try {
   assert.equal(await host.page.locator(".entity-layer .wall").count(), 0);
   assert.equal(await host.page.locator(".hitbox-layer").count(), 0);
   await host.page.locator("section.arena").click();
+  const developerArenaTools = await host.page.locator(".arena-dev-controls").count() > 0;
   await host.page.keyboard.press("h");
-  await host.page.locator(".hitbox-layer").waitFor();
-  assert.equal(await host.page.locator(".hitbox-layer .hitbox-wall").count(), startMap.walls.join("").split("#").length - 1);
-  await host.page.keyboard.press("h");
-  await host.page.waitForFunction("!document.querySelector('.hitbox-layer')");
+  if (developerArenaTools) {
+    await host.page.locator(".hitbox-layer").waitFor();
+    assert.equal(await host.page.locator(".hitbox-layer .hitbox-wall").count(), startMap.walls.join("").split("#").length - 1);
+    await host.page.keyboard.press("h");
+    await host.page.waitForFunction("!document.querySelector('.hitbox-layer')");
+  } else {
+    await host.page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    assert.equal(await host.page.locator(".hitbox-layer").count(), 0, "production gameplay keeps hitboxes hidden");
+  }
   await host.page.keyboard.press("Space");
   await until(() => host.sent.some(message => message.type === "player:bomb") ? true : undefined, "real bomb request");
   await until(() => host.received.some(message => {
@@ -292,7 +298,8 @@ try {
   const sorted = intervals.slice(1).sort((a, b) => a - b);
   const callbackDurations = trace.flatMap(event => event !== null && typeof event === "object" && "name" in event && event.name === "FireAnimationFrame" &&
     "ph" in event && event.ph === "X" && "dur" in event && typeof event.dur === "number" ? [event.dur / 1000] : []);
-  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/wall hitboxes/bomb/retained moving player nodes",
+  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/hitbox visibility/bomb/retained moving player nodes",
+    developerArenaTools,
     displaySample: { samples: sorted.length, medianMs: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * .95)], over25Ms: sorted.filter(ms => ms > 25).length },
     capturedRafCallbacks: { count: callbackDurations.length, maxMs: callbackDurations.length ? Math.max(...callbackDurations) : null, scope: "individual traced callbacks, not complete frame cost" },
     performanceQualification: "2-second same-machine sample; full 60 FPS qualification and cross-machine testing remain pending", errors };

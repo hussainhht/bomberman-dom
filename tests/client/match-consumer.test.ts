@@ -8,6 +8,7 @@ import {
   type GameEndPayload,
 } from "../../src/client/arena/match-consumer.js";
 import { cellCenter } from "../../src/client/arena/geometry.js";
+import type { FixtureEntity } from "../../src/client/arena/fixture.js";
 
 function createSampleStartPayload(): GameStartPayload {
   return {
@@ -78,6 +79,27 @@ function createSampleStartPayload(): GameStartPayload {
     },
   };
 }
+
+test("conflicting remote path fractions hold the same confirmed publication for both players", () => {
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "spectator" });
+  const start = createSampleStartPayload();
+  const a = start.state.players["player-walter"]!;
+  const b = start.state.players["player-jesse"]!;
+  Object.assign(a, { x: 2, y: 2.8 });
+  Object.assign(b, { x: 2.78, y: 2.13 });
+  consumer.applyGameStart("contact", 0, 0, 0, start);
+  const next = { [a.id]: { ...a, x: 2.18 }, [b.id]: { ...b, y: 2.08 } };
+  consumer.applyGameUpdate("contact", 1, 3, 50, { state: { players: next } });
+  const positions = (time: number, debug = false) => consumer.getSceneEntities(time, false, debug)
+    .filter(p => p.kind === "player").map(({ x, y, collisionCenter }) => ({ x, y, collisionCenter }));
+  assert.deepEqual(positions(25, true), [
+    { x: 2, y: 2.8, collisionCenter: { x: 2.18, y: 2.8 } },
+    { x: 2.78, y: 2.13, collisionCenter: { x: 2.78, y: 2.08 } },
+  ]);
+  assert.deepEqual(positions(50), [
+    { x: 2.18, y: 2.8, collisionCenter: undefined }, { x: 2.78, y: 2.08, collisionCenter: undefined },
+  ]);
+});
 
 test("remote walk follows the paced match clock, then stops on underrun and at rest", () => {
   const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter" });
@@ -184,6 +206,97 @@ test("applyGameStart initializes map, players, and prediction/interpolation base
   assert.equal(localP.name, "Heisenberg");
   assert.equal(localP.lives, 3);
   assert.equal(localP.protected, false);
+});
+
+test("prediction blocks at a protected remote body, then moves once it is eliminated", () => {
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "" });
+  const start = createSampleStartPayload();
+  const players = start.state.players;
+  const local = players["player-walter"]!;
+  const remote = players["player-jesse"]!;
+  remote.x = 2.25;
+  remote.y = local.y;
+  remote.protectedUntilMs = 1500;
+  consumer.applyGameStart("match-contact", 0, 0, 0, start, local.id);
+
+  const predictor = consumer.movementPredictor;
+  predictor.recordInput(1, "right");
+  const blocked = predictor.updateLocal(100, consumer.getCollisionQuery());
+  assert.ok(Math.abs(blocked.x - 1.55) < 1e-9);
+  assert.equal(blocked.y, local.y);
+
+  const update = {
+    [local.id]: { ...local, x: 1.55, ackSeq: 1 },
+    [remote.id]: { ...remote, lives: 0, eliminated: true },
+  };
+  consumer.applyGameUpdate("match-contact", 1, 6, 100, { state: { players: update } });
+  assert.ok(predictor.updateLocal(50, consumer.getCollisionQuery()).x > blocked.x);
+
+  // A full publication with a missing remote record also retires the body.
+  consumer.applyGameUpdate("match-contact", 2, 9, 150, {
+    state: { players: { [local.id]: update[local.id]! } },
+  });
+  assert.equal(consumer.getPlayer(remote.id), undefined);
+  assert.equal(consumer.remoteInterpolator.getSampleCount(remote.id), 0);
+});
+
+test("reconciliation uses bodies and bombs from the same publication", () => {
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter" });
+  const start = createSampleStartPayload();
+  const [local, remote] = Object.values(start.state.players);
+  assert.ok(local && remote);
+  consumer.applyGameStart("match-contact", 0, 0, 0, start);
+
+  const predictor = consumer.movementPredictor;
+  predictor.recordInput(1, "right");
+  predictor.updateLocal(150, consumer.getCollisionQuery());
+  consumer.applyGameUpdate("match-contact", 1, 3, 50, {
+    state: {
+      players: {
+        [local.id]: local,
+        [remote.id]: { ...remote, x: 2.3, y: local.y },
+      },
+    },
+  });
+  assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.6) < 1e-9,
+    "the remote record is used even when serialized after the local record");
+
+  consumer.applyGameUpdate("match-contact", 2, 6, 100, {
+    state: {
+      players: { [remote.id]: { ...remote, eliminated: true, lives: 0 }, [local.id]: local },
+      bombs: {
+        bomb: { id: "bomb", ownerPlayerId: remote.id, x: 2, y: 1, placedAtMs: 50, explodeAtMs: 3050, range: 1 },
+      },
+    },
+  });
+  assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.75) < 1e-9,
+    "the newly confirmed bomb still blocks after the remote body is removed");
+});
+
+test("following at contact can use the same presentation timeline without changing prediction", () => {
+  const consumer = new AuthoritativeMatchConsumer({ localPlayerId: "player-walter" });
+  const start = createSampleStartPayload();
+  const [local, remote] = Object.values(start.state.players);
+  assert.ok(local && remote);
+  remote.x = 2.2;
+  remote.y = local.y;
+  consumer.applyGameStart("match-follow", 0, 0, 0, start);
+
+  consumer.applyGameUpdate("match-follow", 1, 3, 50, {
+    state: { players: { [local.id]: { ...local, x: 1.65 }, [remote.id]: { ...remote, x: 2.35 } } },
+  });
+  const predictor = consumer.movementPredictor;
+  predictor.recordInput(1, "right");
+  for (const time of [0, 20, 40, 50]) {
+    predictor.updateLocal(25, consumer.getCollisionQuery());
+    const scene = consumer.getSceneEntities(time);
+    const follower: FixtureEntity | undefined = scene.find(player => player.id === local.id);
+    const leader: FixtureEntity | undefined = scene.find(player => player.id === remote.id);
+    assert.ok(follower && leader);
+    assert.ok(leader.x - follower.x >= 0.7 - 1e-9);
+    if (time === 0) assert.equal(follower.x, local.x);
+    assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.65) < 1e-9);
+  }
 });
 
 test("stale and duplicate sequence updates are ignored atomically", () => {

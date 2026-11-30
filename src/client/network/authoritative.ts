@@ -2,7 +2,6 @@ import { readAuthorityFrame, type AuthorityCodec, type AuthorityFrame } from "..
 import type { CommonMessage } from "../../shared/protocol/common.js";
 
 type Context = { roomId: string | undefined; playerId: string | undefined };
-const receivers = new Set<{ receive(message: CommonMessage, context: Context): void; reset(): void }>();
 
 export function createAuthoritativeReceiver<State, Transition>(codec: AuthorityCodec<State, Transition>,
   deliver: (frame: AuthorityFrame<State, Transition>, historyComplete: boolean) => void) {
@@ -29,16 +28,3 @@ export function createAuthoritativeReceiver<State, Transition>(codec: AuthorityC
     reset(): void { current = undefined; },
   };
 }
-
-// Session socket calls route/reset. Bader supplies the reviewed entity codec and
-// records only these normalized frames through his Rel3c actions/capture path.
-export function subscribeAuthoritative<State, Transition>(codec: AuthorityCodec<State, Transition>,
-  deliver: (frame: AuthorityFrame<State, Transition>, historyComplete: boolean) => void): () => void {
-  const receiver = createAuthoritativeReceiver(codec, deliver);
-  receivers.add(receiver);
-  return () => { receivers.delete(receiver); receiver.reset(); };
-}
-export function routeAuthoritative(message: CommonMessage, context: Context): void {
-  for (const receiver of receivers) receiver.receive(message, context);
-}
-export function resetAuthoritative(): void { for (const receiver of receivers) receiver.reset(); }

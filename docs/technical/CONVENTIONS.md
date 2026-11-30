@@ -1,10 +1,10 @@
 # Multiplayer conventions and common formats
 
 **Decision status:** Approved conventions, shared character/map/power-up IDs, completed-request count/lifetime, and pending-request capacity below; completed-cache byte budget is Proposed. Event registry, payload fields, and other resource limits remain Open/Proposed.
-**Implementation status:** Common-envelope helpers and experimental session/game
-paths exist. The separate lobby preview implements connection UUID assignment,
-nickname admission, room membership and C3/C5 transport. Approved-contract
-alignment and complete integration remain pending.
+**Implementation status:** Common-envelope helpers support the authoritative
+`/ws` path used by the Classic Client. Connection identity, nickname
+admission, room membership and gameplay dispatch use that live session.
+Approved-contract alignment and complete integration remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 Start with [INTERFACES.md](INTERFACES.md). The executable subset and its limits
@@ -73,7 +73,7 @@ conventions to agree; each linked section records its decision status.
 Under the Approved tile units, `{ "x": 1.5, "y": 1.5 }` is the center of the
 cell at `{ "x": 1, "y": 1 }`. Network frequency and display interpolation remain
 pending; the fixed server interval is separately [Approved in TIMING.md](TIMING.md#approved-server-simulation-interval). Movement style, base speed,
-collision body, player pass-through, and corner assistance are approved in
+solid combat player contact, and corner assistance are recorded in
 [GAME_RULES.md](../product/GAME_RULES.md#4-approved-movement-and-controls). The tile-relative
 gameplay dimensions and coordinate representation now share the Approved tile unit.
 Rendering never advances the authoritative simulation.
@@ -411,12 +411,11 @@ earlier 13 × 11 fixture, whose indices are `x = 0..12`, `y = 0..10` and whose
 other corner centers are `(11.5, 1.5)`, `(1.5, 9.5)`, and `(11.5, 9.5)`.
 This specifies positions, not which player receives which corner.
 
-The approved 0.7-tile body has half-size `0.35`: at `(1.5, 1.5)` its bounds are
-`x = 1.15..1.85`, `y = 1.15..1.85`. Collision uses that geometry, not the visible
-sprite's transparent padding, feet, or current animation frame. Wall/block/bomb
-cells keep their one-tile geometry; flame damage and player overlap still follow
-the approved gameplay rules. Validate map bounds and finite values before using
-indices; do not silently clamp malformed authoritative data into another cell.
+The 0.7-tile combat player body has half-size `0.35`. At `(1.5, 1.5)` its bounds
+are `x = 1.15..1.85`, `y = 1.15..1.85`. Geometry is independent of artwork and
+animation. The 0.5-tile terrain movement footprint and the centered 0.7-tile
+flame hurtbox share that center. Wall, block and bomb cells keep their one-tile
+geometry. Validate map bounds and finite values before using indices.
 
 Logical x/y and top-down screen axes agree: increasing x moves right and
 increasing y moves down. Up/right/down/left intentions and sprite facings map

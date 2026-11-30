@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createRequestSender } from "../../src/client/network/requests.js";
+import { createRequestSender } from "../fixtures/legacy-requests.js";
 import { createPlayerJoinMessage } from "../../src/shared/protocol/join.js";
 
 function fixture(readyState: number = WebSocket.OPEN) {

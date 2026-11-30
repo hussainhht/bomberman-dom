@@ -13,6 +13,9 @@ import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
 import type { ReplayReadiness } from "./replay/types.js";
+import type { RoomChatPatch } from "./screens/room-chat.js";
+import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
+import { remainingSeconds } from "./countdown.js";
 
 export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
 
@@ -76,6 +79,13 @@ export interface ClientAppState {
 
 function initialArenaMap() {
   return { settingId: "super_meth_lab", columns: 13, rows: 11, walls: [], artwork: true };
+}
+
+function isChatMessageList(value: unknown): value is ChatMessageSummary[] {
+  return Array.isArray(value) && value.every((item: Partial<ChatMessageSummary> | null) =>
+    item !== null && typeof item === "object" && typeof item.id === "string" &&
+    typeof item.senderPlayerId === "string" && typeof item.senderNickname === "string" &&
+    typeof item.text === "string" && Number.isFinite(item.timestampMs));
 }
 
 export function initialClientAppState(): ClientAppState {
@@ -148,13 +158,21 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.chatDraft = text;
   }),
 
-  setLobbyChat: action((value: unknown): value is { open?: boolean; pending?: boolean; feedback?: string | null } =>
-    typeof value === "object" && value !== null, (draft, value) => {
+  setRoomChat: action((value: unknown): value is RoomChatPatch => {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+    const patch = value as RoomChatPatch;
+    return (patch.open === undefined || typeof patch.open === "boolean") &&
+      (patch.pending === undefined || typeof patch.pending === "boolean") &&
+      (patch.feedback === undefined || patch.feedback === null || typeof patch.feedback === "string");
+  }, (draft, value) => {
     if (value.open !== undefined) draft.chatOpen = value.open;
     if (value.pending !== undefined) draft.chatPending = value.pending;
     if (value.feedback !== undefined) draft.chatFeedback = value.feedback;
   }),
-  setChatPreviews: action((value: unknown): value is ChatMessageSummary[] => Array.isArray(value), (draft, messages) => {
+  setChatHistory: action(isChatMessageList, (draft, messages) => {
+    draft.chatMessages = messages.slice(-CHAT_HISTORY_LIMIT).map(message => ({ ...message }));
+  }),
+  setChatPreviews: action(isChatMessageList, (draft, messages) => {
     draft.chatPreviews = messages.slice(-3).map(message => ({ ...message }));
   }),
   setCopyFeedback: action((value: unknown): value is string | null => value === null || typeof value === "string", (draft, message) => {
@@ -181,14 +199,17 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.matchTime = "05:00";
       draft.outcome = null;
     }
-    if (changedRoom || !isLobby) {
+    if (changedRoom || wasMatchView !== isMatchView || session.connectionStatus !== "open") {
       draft.chatOpen = false;
       draft.chatPending = false;
       draft.chatFeedback = null;
       draft.chatPreviews = [];
-      draft.copyFeedback = null;
-      if (changedRoom) draft.chatDraft = "";
+    } else if (draft.screen === "arena" && session.screen === "results") {
+      draft.chatOpen = false;
+      draft.chatPreviews = [];
     }
+    if (changedRoom || !isLobby) draft.copyFeedback = null;
+    if (changedRoom) draft.chatDraft = "";
     draft.screen = session.screen;
     draft.connectionStatus = session.connectionStatus;
     if (session.nickname && !draft.nickname) draft.nickname = session.nickname;
@@ -197,7 +218,10 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.matchId = session.matchId;
     draft.isHost = session.isHost;
     draft.players = (session.players ?? []).map(p => ({ ...p }));
-    draft.chatMessages = (session.chatMessages ?? []).map(m => ({ ...m }));
+    const messages = session.chatMessages ?? [];
+    if (changedRoom || draft.chatMessages.length !== messages.length || draft.chatMessages.at(-1)?.id !== messages.at(-1)?.id) {
+      draft.chatMessages = messages.map(message => ({ ...message }));
+    }
     draft.playerId = session.playerId;
     draft.lobby = isLobby ? session.lobby : null;
     const lobbyDeadline = isLobby ? session.countdownEndsAtMs : null;
@@ -217,11 +241,16 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.postMatch.rematchStatus = "idle";
       draft.postMatch.rematchError = null;
       draft.postMatch.replayActive = false;
+    } else if (draft.postMatch.rematchStatus === "pending" && (!session.roomId || session.connectionStatus !== "open")) {
+      draft.postMatch.rematchStatus = "failed";
+      draft.postMatch.rematchError = session.connectionStatus === "open"
+        ? "The room expired before rematch admission was confirmed."
+        : "The connection closed before rematch admission was confirmed.";
     }
 
     if (isLobby && session.countdownRemainingMs !== null) {
       draft.phase = "countdown";
-      draft.countdownSeconds = Math.max(0, Math.ceil(session.countdownRemainingMs / 1000));
+      draft.countdownSeconds = remainingSeconds(session.countdownRemainingMs, 0);
     } else {
       draft.phase = session.screen === "countdown" ? "countdown" : "waiting";
     }
@@ -241,7 +270,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
         }
       });
     }
-    if (draft.lobbyDeadlineMs !== null) draft.countdownSeconds = Math.max(0, Math.ceil((draft.lobbyDeadlineMs - frame.time) / 1000));
+    if (draft.lobbyDeadlineMs !== null) draft.countdownSeconds = remainingSeconds(draft.lobbyDeadlineMs, frame.time);
   }),
 
   syncSceneEntities: action(
@@ -293,6 +322,8 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   ),
 
   openReplay: action(draft => {
+    draft.chatOpen = false;
+    draft.chatPreviews = [];
     draft.postMatch.replayActive = true;
   }),
 

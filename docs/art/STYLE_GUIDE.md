@@ -315,98 +315,36 @@ before finalizing floor and character colors.
 
 ## 3. Stage, HUD, and screen flow
 
-```text
-+--------------------------------------------------------------------------+
-| [nickname | ♥ ♥ ♥ | BOMBS 0/1] [COOK TIME 05:00] [RIVALS: 03]       |
-| [Other players: names/characters/lives]                 [CHAT control]       |
-|                                                                          |
-|             ENTIRE TOP-DOWN ARENA        [chat area beside arena]         |
-|             All four corners and hazards remain visible                  |
-|                                                                          |
-|                         Empty bottom edge                                |
-+--------------------------------------------------------------------------+
-```
-
-The sketch shows a four-player opening, not fixed counts or a measured viewport.
-Header/chat space is reserved outside the arena footprint. Use layout space for
-chat, never an opaque chat overlay hiding a route, player, bomb, or pickup. The
-viewport/scaling policy below is Approved and awaits browser review; final HUD
-icon/RV details remain Open. The 16:9 target must not crop a map or force unreadable
-tiles/text.
-
 <a id="viewport-and-scaling-recommendation"></a>
 
 ### Approved viewport and scaling
 
-**Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Approval note:** Bader selected FHD as the primary display/testing target while
-retaining the reference composition and smaller-window support target. Browser
-readability, fractional scaling, and final HUD/RV fit remain unverified.
-**Implementation status:** The local [placeholder arena](../technical/ARENA_DISPLAY.md)
-implements this fit policy; see its verification record for the tested fixture
-and remaining artwork/font/browser qualification.
+**Approved by Bader, 2026-11-30.** Live and replay use the browser content area as
+the stage. The top-down board fits uniformly and stays centered across its
+available space. Keep the complete playable grid, including the four corners,
+visible. A compact top-center clock and edge-aligned cards sit in screen space.
+Use side space for cards where it fits and compact rows at narrower sizes.
+Keep cards clear of playable cells. Match chat opens on demand near the bottom
+edge without shifting the board. Results and playback controls are contextual
+overlays. The browser Fullscreen API is unnecessary.
 
-**Approved decision:** Aim first for **1920 × 1080 (FHD)** display and testing.
-Use one **1280 × 720 CSS-pixel design stage**, fit it uniformly inside the available
-browser content area, and target **1024 × 576 CSS pixels** as the minimum supported
-space. At 1920 × 1080 available CSS content space the stage displays at **1.5×**;
-the reference size does not cap output at 720p. Keep the entire arena visible with HUD above and
-chat beside it. Preserve 16:9 proportions with unused space around the stage on
-other window shapes. Apply this display-only fit to live play and replay, without
-changing the authoritative grid, collision body, movement, or sprite source boxes.
+This decision supersedes the permanent 96-pixel HUD and 288-pixel chat reservation
+in the live and replay layout. The 2026-10-11 FHD primary test target and 1024 × 576
+content-size support target still apply. Use best-effort fitting in smaller
+or unusual browser windows. The original 1280 × 720 composition remains in the
+[development fixture](../technical/ARENA_DISPLAY.md).
 
-| Approved choice | Meaning |
-| --- | --- |
-| Primary display/testing target | FHD, 1920 × 1080. Test both that available CSS content size (scale 1.5) and ordinary browser windows on an FHD monitor. Browser chrome, OS scaling, zoom, and device pixel ratio can change available CSS space; measure the actual game container rather than assuming monitor resolution equals content size |
-| Reference composition | 1280 × 720 at scale 1; top-down square tile size and revised footprint anchors await sample review |
-| Minimum support target | Available game container of 1024 × 576 CSS pixels, giving scale 0.8. This means content space after browser chrome/page padding, not monitor resolution; support is a target pending validation |
-| Uniform fit | Let W/H be measured available space; use `s = min(W / 1280, H / 720, 2)`, center a 1280s × 720s stage, and scale arena positions/artwork, HUD, chat, and hit areas by that same factor. Never stretch axes independently or crop a map to fill the window |
-| Larger/wider windows | Fit within the available dimensions, with an initial maximum 2× scale. Leave unused margins where necessary; do not add camera panning or change logical map dimensions |
-| Space reservation | Initially reserve a 96-pixel top HUD band and a 288-pixel chat column beside the arena, leaving 992 × 624 for the arena at scale 1. Keep chat reservation even when closed to avoid resizing the world as chat opens; actual card/icon/font/RV fit must pass review |
-| Map overhang | Reserve at least 32 pixels around the arena content; verify each actual anchor/frame and scenery box stays within the reserved region. Both maps, all four corners, flames, player heads, and outside-grid RV scenery must fit without route/hazard occlusion |
-| Text/control readability | Start essential nickname/chat/button text at 18 design pixels, giving 14.4 at the minimum target and 27 at FHD content size. Font selection is [Approved below](#approved-typography-and-font-delivery); actual Arabic/Latin shaping/readability checks remain pending. Use DOM text and verify focus outlines, inputs, and pointer targets at fractional scales |
-| Smaller space | Continue best-effort whole-stage fit and show a readable resize/fullscreen suggestion outside the playable footprint. Readability below the minimum is unqualified. Do not automatically disconnect, pause the server, alter simulation, or hide the arena behind a blocking message; an active player's existing controls remain available |
-| Resize/zoom | Refit presentation only; keep entity nodes/IDs and recorded match state stable. Observe actual available CSS space using supported lifecycle integration, dispose the observer on exit, and avoid arena reconstruction or layout measurements per entity per frame |
+Resize the board presentation on measured viewport changes. Retain DOM entity
+identity, logical grid dimensions, collision coordinates, and source sprite
+anchors. Fractional uniform scaling may use smooth antialiasing. Use the existing
+portrait and arena assets, fonts, and industrial palette.
 
-For top-down square cells of side T design pixels, the largest 15×15 floor occupies
-15T × 15T before artwork overhang and RV scenery. Choose T with actual sample
-boxes so that the whole map and scenery fit the reserved arena space. The earlier
-768 × 384 isometric footprint and 832 × 448 envelope do not qualify this view.
-Font metrics, sprite overhang and the Open RV size/placement must pass fresh
-composition checks before claiming supported top-down viewport qualification.
+Bader owns the presentation. Hussain reviews chat and layout. Qasim reviews
+hazard and pickup readability. The [fullscreen arena record](../technical/FULLSCREEN_ARENA.md)
+tracks actual browser, resize, and performance checks. Full mixed-asset review,
+browser zoom and device-pixel-ratio qualification remain delivery checks.
 
-CSS [aspect-ratio](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio)
-can express the preferred stage ratio; content size still needs proper containment.
-Use smooth antialiased image rendering for the selected 2D sprite direction. The
-[image-rendering documentation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/image-rendering)
-explains scaling algorithms; fractional fit is not proof of visual quality
-or identical Chrome/Firefox results. The Approved uniform-fit policy permits
-fractional scaling, including 0.8× at the minimum and 1.5× at FHD content size;
-it supersedes an integer-only display-scale preference. Verify actual smooth
-samples at these scales instead of assuming sharpness from source dimensions.
-Keep source PNG sizes unchanged and do not round authoritative coordinates.
-
-**Reason/impact:** One composition gives all three owners clear space for the
-whole map, player cards, timer, and chat. Uniform fit handles common laptop window
-shapes while avoiding map cropping. FHD is the primary qualification target;
-the design stage remains shared reference coordinates, not a maximum resolution.
-Font selection is separately Approved below. Final font metrics, HUD icon
-exports, RV dimensions, mobile/touch controls, and browser/version qualification remain separate work.
-
-**Owner:** Bader for composition, fit, and live/replay presentation.
-**Reviewers:** Hussain for chat/lobby/RV fit and Qasim for hazard/pickup readability.
-**Dependencies:** Approved source boxes/anchors and map size, reviewed character/
-map samples, actual fonts/HUD metrics, RV bounds, and public Rel3c lifecycle.
-**Acceptance when implemented:** Qualify 1920 × 1080 available CSS content first,
-then an ordinary browser window on an FHD monitor. Check 1024 × 576, 1280 × 720,
-1366 × 650 content, wider/taller windows, and smaller-window fallback with both maps and
-four clients. Verify all corners, hazards, chat, 16-character Arabic/Latin names,
-HUD/life/upgrade/timer labels, replay controls, pointer focus, and absence of stage
-scrollbars. Check Chrome/Firefox at browser zoom 100%/125%/150% and device pixel
-ratios 1/1.25/2, including resize during play, replay, and RV departure. Profile
-frame intervals/layout/paint and repeated-view cleanup; all checks remain pending.
-
-### Player status — upper left
+### Player status
 
 - Slim steel chassis: dark inset, 2 px light-steel border, readable text.
 - Use a 32 × 32 px PNG portrait, as approved in ASSETS.md section 7. Show the
@@ -424,8 +362,8 @@ frame intervals/layout/paint and repeated-view cleanup; all checks remain pendin
 
 ### Cook time — upper center
 
-Use the circular riveted pressure-gauge chassis with dark face and cyan digital
-`MM:SS` text. Under the [Approved five-minute match limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
+Use a compact, dark clock plate with cyan digital `MM:SS` text. Under the
+[Approved five-minute match limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
 during play it shows **remaining authoritative match time**, starting at `05:00`.
 Derive it from 300,000 ms minus confirmed match time; clamp at zero and round only
 the human-facing display. Bader approved rounding positive remaining time up to
@@ -478,12 +416,11 @@ Approved; departure in the final 3,000 ms of countdown is also Approved in
 [LOBBIES.md](../product/LOBBIES.md#recommended-movement-and-departure-timing).
 The server deadline controls match start; local animation is presentation.
 
-Results display the server's winner/draw and final lives, with Play again, Watch
-replay, and Leave under [POST_MATCH.md](../product/POST_MATCH.md). Replay offers
-Play/Pause, Restart, and Back to results in a top/side control area outside the
-replay app's suppressed event handlers. Basic replay excludes chat, seeking,
-speed controls, storage/sharing, and network side effects. Chat availability and
-limits remain proposals in GAME_RULES.md; styling does not approve those policies.
+The centered results card displays the server's winner or draw and final lives
+over the frozen board. Play Again, Watch Replay, and Leave Match follow
+[POST_MATCH.md](../product/POST_MATCH.md). Replay uses the same viewport fit with
+Play/Pause, Restart, and Back to Results in a compact control group. Chat access
+and limits follow the existing room membership and validation rules.
 
 ## 4. Required power-up badges and hazard sprites
 

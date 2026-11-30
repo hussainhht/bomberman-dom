@@ -55,7 +55,6 @@ function inlineReplayWorkerInDev(): Plugin {
 export default defineConfig(() => {
   const target = serverUrl(readServerConfig());
   const proxy = {
-    "^/ws/lobby(?:\\?|$)": { target, ws: true },
     "^/ws(?:\\?|$)": { target, ws: true },
   };
   return {

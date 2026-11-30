@@ -16,8 +16,9 @@ flame, pickup or interface-icon artwork was produced or changed.
 Tool: built-in `image_gen.imagegen`. Model version, seed and sampling settings
 were not exposed. There is no downloaded third-party asset or stock-art license
 claim. These are generated outputs, subject to the team's normal source/art review.
-Original PNG bytes are retained here; the two lobby copies in `public/assets/lobby/`
-are byte-identical. No resizing, cropping, alpha repair or recolouring was performed.
+Original PNG bytes are retained here. The former runtime lobby copies were
+byte-identical and were removed with the alternate client on 2026-11-30.
+No resizing, cropping, alpha repair or recolouring was performed.
 
 | File | Purpose | Actual dimensions/format | Integration and verification |
 | --- | --- | --- | --- |

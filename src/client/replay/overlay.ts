@@ -3,12 +3,17 @@ import InlinePlaybackWorker from "./playback.worker.ts?worker&inline";
 import { createInitialMatchState, type AuthoritativeMatchState } from "./match-schema.js";
 import type { PlaybackFailure, ReplayFrame } from "./playback-protocol.js";
 import type { RetainedReplay } from "./types.js";
-import { createReplayArenaView } from "./view.js";
+import { createFullscreenReplayArenaView } from "./view.js";
 import { WorkerReplayPlayer, type WorkerPlaybackStatus } from "./worker-player.js";
+import "./overlay.css";
 
 const HOST_ID = "live-match-replay";
 
-interface PlaybackViewState extends AuthoritativeMatchState {
+interface ReplayViewport {
+  layout: { width: number; height: number };
+}
+
+interface PlaybackViewState extends AuthoritativeMatchState, ReplayViewport {
   playback: { status: WorkerPlaybackStatus; failure: PlaybackFailure | null };
 }
 
@@ -24,6 +29,11 @@ const playbackViewSchema = createActionSchema<PlaybackViewState>()(({ action }) 
     typeof value === "object" && value !== null && "status" in value && typeof value.status === "string" &&
     statuses.has(value.status) && "failure" in value && (value.failure === null ||
       (typeof value.failure === "string" && failures.has(value.failure))), (draft, playback) => { draft.playback = playback; }),
+  resize: action((value: unknown): value is ReplayViewport["layout"] =>
+    typeof value === "object" && value !== null &&
+    "width" in value && typeof value.width === "number" && Number.isFinite(value.width) &&
+    "height" in value && typeof value.height === "number" && Number.isFinite(value.height),
+  (draft, layout) => { draft.layout = layout; }),
 }));
 
 function statusMessage(playback: PlaybackViewState["playback"]): string {
@@ -34,7 +44,7 @@ function statusMessage(playback: PlaybackViewState["playback"]): string {
   return "Playback could not be prepared.";
 }
 
-export function createMatchReplayOverlay<S extends object, D extends Definitions<S>>(
+export function createMatchReplayOverlay<S extends ReplayViewport, D extends Definitions<S>>(
   scope: ViewContext<S, D>,
   replay: RetainedReplay,
   close: () => void,
@@ -42,40 +52,59 @@ export function createMatchReplayOverlay<S extends object, D extends Definitions
   const initial = "initialState" in replay
     ? structuredClone(replay.initialState) as AuthoritativeMatchState
     : createInitialMatchState();
+
+  // The live application already measures the viewport. Forward only its
+  // resize updates to the isolated replay view.
+  let live = true;
+  const layout = scope.observe(state => state.layout, () => {
+    queueMicrotask(() => {
+      if (live) app.actions.resize({ ...layout.read() });
+    });
+  });
   const player = new WorkerReplayPlayer({
     createWorker: () => new InlinePlaybackWorker({ name: "match-replay-playback" }),
     onFrame: frame => app.actions.showFrame(frame),
     onStatus: (status, failure) => app.actions.setStatus({ status, failure }),
   });
   const app = createApp({
-    initialState: { ...initial, playback: { status: "preparing", failure: null } },
+    initialState: { ...initial, layout: { ...layout.read() }, playback: { status: "preparing", failure: null } },
     schema: playbackViewSchema,
     view: context => {
       const disabled = context.derive(state => state.playback.status === "preparing" || state.playback.status === "diverged");
-      return div({ class: "replay-container" },
-        div({ class: "replay-header" },
-          div({ class: "replay-title-group" },
-            element("h2", { class: "replay-title" }, "Match Replay"),
-            p({ class: "replay-meta" }, `Complete match capture · ${replay.finalHeading ?? "Finished"} · Offline playback`),
-          ),
-          div({ class: "replay-controls", "aria-label": "Replay playback controls" },
-            button({ type: "button", class: "replay-btn replay-play-btn", disabled, onClick: () => player.toggle() },
-              context.derive(state => state.playback.status === "playing" ? "Pause" : "Play")),
-            button({ type: "button", class: "replay-btn replay-restart-btn", disabled, onClick: () => player.restart() }, "Restart"),
-            button({ type: "button", class: "replay-btn replay-back-btn", onClick: close }, "Back to Results"),
-          ),
+      return div({
+        class: "replay-container",
+        "data-playback-status": context.derive(state => state.playback.status),
+        onKey: (key, event) => {
+          if (key.type === "keydown" && key.key === "Escape" && !key.repeat && !key.isComposing &&
+            !key.altKey && !key.ctrlKey && !key.metaKey) {
+            event.preventDefault();
+            close();
+          }
+        },
+      },
+        div({ class: "replay-stage-host", id: "replay-stage-host" },
+          context.when(context.derive(state => state.matchId !== ""), createFullscreenReplayArenaView),
         ),
-        div({ class: "replay-stage-host", id: "replay-stage-host", "aria-label": "Replay arena stage host" },
-          context.when(context.derive(state => state.matchId !== ""), createReplayArenaView),
+        div({ class: "replay-controls", role: "group", "aria-label": "Replay playback controls" },
+          element("h2", { class: "replay-title" }, "Match Replay"),
+          button({ type: "button", class: "replay-btn replay-play-btn", "aria-disabled": disabled, onClick: () => player.toggle() },
+            context.derive(state => state.playback.status === "playing" ? "Pause" : "Play")),
+          button({ type: "button", class: "replay-btn replay-restart-btn", "aria-disabled": disabled, onClick: () => player.restart() }, "Restart"),
+          button({ type: "button", class: "replay-btn replay-back-btn", onClick: close }, "Back to Results"),
         ),
         context.when(context.derive(state => state.playback.status === "preparing" || state.playback.status === "diverged"), notice =>
-          p({ class: "fixture-notice replay-notice", role: "status" }, notice.derive(state => statusMessage(state.playback))),
+          p({ class: "replay-notice", role: "status" }, notice.derive(state => statusMessage(state.playback))),
+        ),
+        context.when(context.derive(state => state.playback.status === "complete"), finish =>
+          p({ class: "replay-outcome-banner", role: "status", dir: "auto" }, finish.derive(state =>
+            state.outcome?.kind === "winner"
+              ? `Winner: ${state.players[state.outcome.winnerPlayerId ?? ""]?.nickname ?? "Champion"}`
+              : state.outcome?.kind === "draw" ? "Match Draw" : "Replay finished")),
         ),
       );
     },
   });
 
-  let live = true;
   scope.onDispose(() => {
     live = false;
     player.dispose();
@@ -85,12 +114,16 @@ export function createMatchReplayOverlay<S extends object, D extends Definitions
     const target = document.getElementById(HOST_ID);
     if (!live || !target) return;
     app.mount(target);
-    queueMicrotask(() => { if (live) player.open(replay); });
+    queueMicrotask(() => {
+      if (!live) return;
+      target.querySelector<HTMLElement>(".replay-back-btn")?.focus({ preventScroll: true });
+      player.open(replay);
+    });
   });
 
   return element("section", {
     id: HOST_ID,
-    class: "replay-overlay",
+    class: "replay-overlay live-replay-overlay",
     role: "dialog",
     "aria-modal": "true",
     "aria-label": "Offline match replay viewer",

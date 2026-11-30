@@ -1,3 +1,7 @@
+import { playerBodiesMayContact, playerBodySegmentBlocked, resolvePlayerPaths, type PlayerPath } from "./player-collision.js";
+
+export { PLAYER_COLLISION_SIZE, playerBodiesOverlap, playerBodyPathBlocked } from "./player-collision.js";
+
 /**
  * Comments added by AI for documentation purposes....
  * 
@@ -44,7 +48,7 @@ export type MovementState = {
  *   true for out-of-bounds cells; movement does not know the grid size.
  * - `hasBomb`: a bomb occupies the cell. Bombs block everyone except a player
  *   holding an exit allowance for that cell.
- * Other players are deliberately absent: players pass through each other.
+ * Combat player bodies are handled separately along the terrain-safe paths.
  */
 export type MovementCollision = {
   isSolid(cellX: number, cellY: number): boolean;
@@ -105,20 +109,20 @@ const MOVES: Record<Exclude<Direction, "none">, { axis: Axis; sign: Sign }> = {
  * budget on alignment first and on travel afterwards.
  */
 export function movePlayer(input: MovePlayerInput): MovePlayerResult {
+  return moveAlongTerrain(input);
+}
+
+function moveAlongTerrain(
+  input: MovePlayerInput,
+  participants?: readonly MovePlayerInput[],
+  stationaryBodies?: readonly Point[],
+): MovePlayerResult {
   const { movement, direction, speed, elapsedMs, collision } = input;
   assertValidInput(movement, direction, speed, elapsedMs);
 
   let pos: Point = { x: movement.x, y: movement.y };
   let exits = overlappingCells(pos, movement.bombExitCells);
-  let lastTravelDirection = movement.lastTravelDirection ?? "none";
-  let turnBufferMs = movement.turnBufferMs ?? 0;
-  if (direction === "none") { turnBufferMs = 0; lastTravelDirection = "none"; }
-  else if (movement.lastRequestedDirection !== undefined && movement.lastRequestedDirection !== "none" &&
-    direction !== movement.lastRequestedDirection) {
-    const previous = MOVES[lastTravelDirection as Exclude<Direction, "none">];
-    const requested = MOVES[direction];
-    turnBufferMs = previous && previous.axis !== requested.axis ? EARLY_TURN_BUFFER_MS : 0;
-  }
+  let { lastTravelDirection, turnBufferMs } = beginSteering(movement, direction);
   const finish = (): MovePlayerResult => ({
     movement: {
       x: pos.x, y: pos.y, bombExitCells: exits,
@@ -161,8 +165,15 @@ export function movePlayer(input: MovePlayerInput): MovePlayerResult {
     (cellBlocked(axis, Math.floor(pos[axis]), Math.floor(pos[across]) - 1, blocksCell) &&
       cellBlocked(axis, Math.floor(pos[axis]), Math.floor(pos[across]) + 1, blocksCell))) {
     const amount = Math.min(Math.abs(centerOffset), budget * SOFT_ALIGN_BUDGET_FRACTION);
-    const aligned = travel(across, centerOffset > 0 ? 1 : -1, amount);
-    alignSpent = Math.abs(aligned.value - startOf(movement, across));
+    const alignSign = centerOffset > 0 ? 1 : -1;
+    const target = pos[across] + alignSign * amount;
+    // Optional recentering must not prevent a clear heading out of player contact.
+    const destination = across === "x" ? { x: target, y: pos.y } : { x: pos.x, y: target };
+    if (!participants?.some(other => other !== input && playerBodySegmentBlocked(pos, destination, other.movement)) &&
+      !stationaryBodies?.some(body => playerBodySegmentBlocked(pos, destination, body))) {
+      const aligned = travel(across, alignSign, amount);
+      alignSpent = Math.abs(aligned.value - startOf(movement, across));
+    }
   }
 
   const preview = slide(axis, sign, budget - alignSpent, pos, blocksCell);
@@ -244,6 +255,72 @@ export function movePlayer(input: MovePlayerInput): MovePlayerResult {
   }
   turnBufferMs = Math.max(0, turnBufferMs - elapsedMs);
   return finish();
+}
+
+/** Propose terrain-safe routes, then sweep the combat bodies simultaneously. */
+export function movePlayers(inputs: readonly MovePlayerInput[], stationaryBodies: readonly Point[] = []): MovePlayerResult[] {
+  if (!playersMayContact(inputs, stationaryBodies)) return inputs.map(movePlayer);
+
+  const results = inputs.map(input => moveAlongTerrain(input, inputs, stationaryBodies));
+  const paths: PlayerPath[] = inputs.map((input, index) => ({
+    origin: input.movement,
+    path: results[index]!.path,
+    speed: input.speed,
+  }));
+  for (const origin of stationaryBodies) paths.push({ origin, path: [], speed: 0 });
+
+  const stops = resolvePlayerPaths(paths);
+  for (let index = 0; index < stops.length; index++) {
+    const stop = stops[index];
+    if (!stop) continue;
+    const input = inputs[index]!;
+    const proposal = results[index]!;
+    const path = proposal.path.slice(0, stop.segment);
+    recordSegment(path, proposal.path[stop.segment]!.from, stop.point);
+
+    let exits = overlappingCells(input.movement, input.movement.bombExitCells);
+    for (const { to } of path) exits = overlappingCells(to, exits);
+    const movement: MovementState = { ...proposal.movement, ...stop.point, bombExitCells: exits };
+    if (movement.lastTravelDirection !== undefined && input.direction !== "none") {
+      const steering = beginSteering(input.movement, input.direction);
+      const { axis, sign } = MOVES[input.direction];
+      const travelled = path.some(({ from, to }) => sign * (to[axis] - from[axis]) > EPSILON);
+      movement.lastTravelDirection = travelled || (path.length > 0 && steering.turnBufferMs === 0)
+        ? input.direction : steering.lastTravelDirection;
+      movement.turnBufferMs = travelled ? 0 : Math.max(0, steering.turnBufferMs - input.elapsedMs);
+    }
+    results[index] = { movement, path };
+  }
+  return results;
+}
+
+function playersMayContact(inputs: readonly MovePlayerInput[], stationaryBodies: readonly Point[]): boolean {
+  for (let index = 0; index < inputs.length; index++) {
+    const a = inputs[index]!;
+    const aTravel = a.direction === "none" ? 0 : a.speed * a.elapsedMs / 1000;
+    for (let otherIndex = index + 1; otherIndex < inputs.length; otherIndex++) {
+      const b = inputs[otherIndex]!;
+      const bTravel = b.direction === "none" ? 0 : b.speed * b.elapsedMs / 1000;
+      if (playerBodiesMayContact(a.movement, b.movement, aTravel + bTravel)) return true;
+    }
+    if (stationaryBodies.some(body => playerBodiesMayContact(a.movement, body, aTravel))) return true;
+  }
+  return false;
+}
+
+function beginSteering(movement: MovementState, direction: Direction): {
+  lastTravelDirection: Direction;
+  turnBufferMs: number;
+} {
+  const lastTravelDirection = movement.lastTravelDirection ?? "none";
+  if (direction === "none") return { lastTravelDirection: "none", turnBufferMs: 0 };
+  let turnBufferMs = movement.turnBufferMs ?? 0;
+  if (movement.lastRequestedDirection !== undefined && movement.lastRequestedDirection !== "none" &&
+    direction !== movement.lastRequestedDirection) {
+    const previous = lastTravelDirection === "none" ? undefined : MOVES[lastTravelDirection];
+    turnBufferMs = previous && previous.axis !== MOVES[direction].axis ? EARLY_TURN_BUFFER_MS : 0;
+  }
+  return { lastTravelDirection, turnBufferMs };
 }
 
 /** Whether the body centred on `point` overlaps `cell` with positive area. */

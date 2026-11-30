@@ -1,23 +1,27 @@
 # Lobby discovery and codes
 
+**2026-11-30 client consolidation:** Classic Lobby at `/` is the supported
+waiting room. It uses the tiled Los Pollos world, Host map size, destination
+and visibility controls, and shared room chat. The authoritative `game:start`
+publication transitions to the fullscreen arena in the same session. See
+[the client decision](../technical/ARCHITECTURE.md#approved-single-classic-client).
+
 **2026-11-09 implementation update:** The user's restaurant redesign request
 authorizes a shared 20 × 10 lobby with indoor booths, a right-hand service
 counter, matching collision and a compact RV forecourt. It retains the fullscreen
 HUD, acknowledged keyboard chat and real Host destination/visibility controls.
-The existing countdown/boarding policy and combat dimensions are retained.
-Default character selection and map-size integration remain unfinished.
+The existing countdown/boarding policy and combat dimensions were retained
+in that update. Host map-size selection subsequently reached live combat.
 See [implementation, verification and limits](../technical/RESTAURANT_LOBBY.md).
 
 **2026-11-06 implementation update:** The default `/` application now integrates
 the interactive tile scene, existing animated characters, server-owned walking
 and collision, and the final-three-second boarding/departure into the existing
 real arena over `/ws`. Geometry and the simple DOM/CSS RV remain provisional.
-The current default ten-second countdown at two players is preserved; this does
-not silently adopt or unify the preview's separate provisional wait policy.
-Default character selection/host setting controls are still separate unfinished
-work; existing preview controls remain available. See the
-[implementation and evidence](../technical/INTERACTIVE_LOBBY.md) for scope and
-performance limits. Older status paragraphs below retain their decision-history context.
+The current default ten-second countdown at two players was preserved in
+that update. See the [implementation and evidence](../technical/INTERACTIVE_LOBBY.md)
+for scope and performance limits. Older status paragraphs below retain their
+decision-history context.
 
 **Updated:** 2026-10-16.
 

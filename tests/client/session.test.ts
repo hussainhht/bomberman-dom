@@ -136,6 +136,66 @@ test("missing chat confirmation times out without clearing the owner's draft or 
   assert.equal(controller.sendChatMessage("Deliberate retry"), true);
 });
 
+test("the live session keeps the latest 100 distinct room messages and clears history on confirmed rematch", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const socket = MockWebSocket.instances.at(-1)!;
+  socket.simulateOpen();
+  const sourceRoom = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const nextRoom = "room_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const playerId = "11111111-1111-4111-8111-111111111111";
+  controller.setIdentity(playerId, "Gus");
+  controller.transitionScreen("results", { roomId: sourceRoom, matchId: "match_1" });
+
+  function receive(type: string, fields: Record<string, unknown>) {
+    socket.simulateMessage(JSON.stringify({ protocolVersion: 1, type, ...fields }));
+  }
+  function chat(index: number, roomId: string) {
+    receive("chat:message", { roomId, serverTimeMs: index, payload: {
+      messageId: `chat_${index}`, playerId, nickname: "Gus", text: `Message ${index}`,
+    } });
+  }
+  for (let index = 1; index <= 150; index++) chat(index, sourceRoom);
+  chat(100, sourceRoom);
+  chat(151, nextRoom);
+  const history = controller.getState().chatMessages;
+  assert.deepEqual(history.map(entry => entry.id), Array.from({ length: 100 }, (_, index) => `chat_${index + 51}`));
+  assert.equal(history[0]?.senderNickname, "Gus");
+
+  const publishRoom = (roomId: string, revision: number, mapId: string) =>
+    receive("room:update", { roomId, revision, payload: {
+      mapId, phase: roomId === sourceRoom ? "results" : "waiting", players: {},
+    } });
+  publishRoom(sourceRoom, 9, "desert_rv");
+  publishRoom(sourceRoom, 8, "super_meth_lab");
+  assert.equal(controller.getState().mapId, "desert_rv");
+
+  assert.equal(controller.joinRematch("Gus"), true);
+  const denied = JSON.parse(socket.sentData.at(-1)!);
+  assert.equal(controller.joinRematch("Gus"), false);
+  receive("request:result", { requestId: denied.requestId, payload: { status: "rejected", code: "REMATCH_UNAVAILABLE" } });
+  assert.equal(controller.getState().roomId, sourceRoom);
+  assert.deepEqual(controller.getState().chatMessages, history);
+  assert.equal(controller.joinRematch("Gus"), true);
+  const accepted = JSON.parse(socket.sentData.at(-1)!);
+  publishRoom(nextRoom, 0, "super_meth_lab");
+  assert.equal(controller.getState().roomId, sourceRoom);
+  receive("request:result", { requestId: accepted.requestId, payload: {
+    status: "accepted", data: { playerId, roomId: nextRoom, roomCode: "KQMPTR", nickname: "Gus" },
+  } });
+  publishRoom(nextRoom, 0, "super_meth_lab");
+  publishRoom(sourceRoom, 10, "desert_rv");
+  chat(151, sourceRoom);
+  chat(1, nextRoom);
+  assert.equal(controller.getState().screen, "waiting");
+  assert.equal(controller.getState().roomId, nextRoom);
+  assert.equal(controller.getState().mapId, "super_meth_lab");
+  assert.deepEqual(controller.getState().chatMessages.map(entry => entry.id), ["chat_1"]);
+  assert.equal(MockWebSocket.instances.at(-1), socket);
+});
+
 test("lobby revisions reject stale positions and the arena transition retires the lobby sample", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });

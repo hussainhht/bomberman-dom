@@ -1,0 +1,82 @@
+.room-chat-overlay,
+.room-chat-preview {
+  --chat-left: 20px;
+  --chat-bottom: var(--room-chat-bottom, 66px);
+  position: absolute;
+  z-index: 6;
+  left: var(--chat-left);
+  bottom: var(--chat-bottom);
+  width: min(var(--room-chat-width, 460px), calc(100% - 2 * var(--chat-left)));
+}
+
+.arena-fullscreen { --room-chat-width: clamp(248px, calc(var(--arena-board-left) - 28px), 460px); }
+.arena-fullscreen[data-hud-layout="sides"]:has(.arena-roster > .arena-player-card:nth-child(3)) { --room-chat-bottom: 116px; }
+.arena-fullscreen > .room-chat-toggle { position: absolute; z-index: 6; left: 20px; bottom: 8px; }
+
+button.room-chat-toggle[aria-keyshortcuts] {
+  padding: 0;
+  width: auto;
+  margin: 0;
+  min-height: 32px;
+  color: #e3e5d3;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-shadow: 0 2px 4px #000;
+  pointer-events: auto;
+}
+.room-chat-toggle:hover { background: transparent; }
+.room-chat-toggle[aria-disabled="true"], .room-chat-send[aria-disabled="true"] { opacity: .55; cursor: default; }
+.room-chat-toggle:focus-visible, .room-chat-close:focus-visible, .room-chat-send:focus-visible, .room-chat-history:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.room-chat-preview { pointer-events: none; display: grid; gap: 3px; }
+.room-chat-preview[aria-hidden="true"] { visibility: hidden; }
+.room-chat-preview .room-chat-message {
+  background: #151d1de0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 9px;
+  animation: room-chat-message-life 7s both;
+}
+.room-chat-message { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.room-chat-sender { font-weight: 700; color: #86ded1; unicode-bidi: isolate; }
+.room-chat-text { color: #f1efdb; unicode-bidi: isolate; }
+
+.room-chat-overlay {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  max-height: calc(100% - var(--chat-bottom) - 8px);
+  background: #151c1ce8;
+  border: 1px solid #6b7e68;
+  border-top: 2px solid #8dd6c6;
+  padding: 10px;
+  box-shadow: 0 5px 24px #0004;
+}
+.room-chat-heading { display: flex; align-items: center; justify-content: space-between; color: #b7c8ab; font-size: 10px; letter-spacing: 2px; padding-bottom: 6px; }
+.room-chat-heading .room-chat-close { width: auto; min-height: 30px; margin: 0; padding: 4px 9px; background: #323b32; color: #e5e8d5; border: 1px solid #737b64; font-size: 11px; }
+.room-chat-close:hover { background: #495144; }
+.room-chat-history { display: flex; flex-direction: column; gap: 6px; height: clamp(90px, 23dvh, 240px); min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #77876a #19201d; padding: 6px 4px; }
+.room-chat-history > * { flex-shrink: 0; }
+.room-chat-empty { color: #a8bba5; font-size: 12px; margin: auto 0 0; }
+.room-chat-form { display: flex; gap: 7px; margin-top: 8px; }
+.room-chat-input { width: 0; flex: 1; min-height: 38px; background: #0c1614; color: #f1f5de; border: 1px solid #90d5bd; padding: 7px 10px; font-family: inherit; font-size: 14px; line-height: 1.4; }
+.room-chat-input:focus { outline: 2px solid #8bd9c9; outline-offset: 1px; }
+.room-chat-overlay .room-chat-send { width: auto; margin: 0; padding: 6px 12px; min-height: 38px; border: 1px solid #c4b36f; background: #e5c967; color: #1a231b; font-size: 12px; font-weight: 700; }
+.room-chat-overlay .room-chat-send:hover:not([aria-disabled="true"]) { background: #f0d580; }
+#room-chat-feedback { margin: 8px 0 0; color: #d7d9b7; font-size: 11px; line-height: 1.4; }
+.room-chat-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes room-chat-message-life { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 699px) {
+  .room-chat-overlay, .room-chat-preview { --chat-left: 10px; --chat-bottom: 60px; }
+  .arena-fullscreen > .room-chat-toggle { left: 10px; }
+}
+@media (max-height: 499px) and (min-width: 700px) {
+  .room-chat-overlay, .room-chat-preview { --chat-bottom: var(--room-chat-bottom, 45px); }
+}
+@media (prefers-reduced-motion: reduce) { .room-chat-preview .room-chat-message { animation: none; } }

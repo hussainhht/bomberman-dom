@@ -18,7 +18,7 @@ import { createLobbyMove, readLobbyPositions, type LobbyPositions } from "../../
 import type { MoveDirection } from "../../shared/protocol/game.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, isMapId, isMapSize, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
 import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
-import { CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
+import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 import { isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
 
 export type ChatSubmission = { ok: true } | { ok: false; message: string };
@@ -79,13 +79,15 @@ export interface ScreenContext {
   isHost?: boolean | undefined;
 }
 
+type SessionStateChange = (state: Readonly<ClientSessionState>, changes: Readonly<Partial<ClientSessionState>>) => void;
+
 export interface ClientSessionControllerOptions {
   connection: BrowserConnection;
   inputController?: InputController | undefined;
   movementPredictor?: LocalMovementPredictor | undefined;
   remoteInterpolator?: RemotePlayerInterpolator | undefined;
   matchConsumer?: AuthoritativeMatchConsumer | undefined;
-  onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
+  onStateChange?: SessionStateChange | undefined;
   onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
 }
 
@@ -100,7 +102,7 @@ export class ClientSessionController {
   private pendingChat: { requestId: string; roomId: string; complete?: ((result: ChatSubmission) => void) | undefined; timer: ReturnType<typeof setTimeout> } | null = null;
   private retiredChatRequests = new Set<string>();
 
-  private onStateChange?: ((state: Readonly<ClientSessionState>) => void) | undefined;
+  private onStateChange?: SessionStateChange | undefined;
   private onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
 
   private unsubscribeConnection: (() => void) | null = null;
@@ -250,13 +252,15 @@ export class ClientSessionController {
           this.setIdentity(payload.data.playerId, payload.data.nickname ?? this.state.nickname ?? "");
         }
         if (payload.data?.roomId) {
+          const sameRoom = payload.data.roomId === this.state.roomId;
+          if (!sameRoom) this.cancelPendingChat();
           const isHost = Boolean(payload.data.isHost);
           const roomCode = typeof payload.data.roomCode === "string" ? payload.data.roomCode : this.state.roomCode;
           this.updateState({
             roomId: payload.data.roomId,
             roomCode,
             isHost,
-            chatMessages: payload.data.roomId === this.state.roomId ? this.state.chatMessages : [],
+            chatMessages: sameRoom ? this.state.chatMessages : [],
             error: null,
           });
           if (this.state.screen === "entry" || this.state.screen === "results") {
@@ -387,8 +391,8 @@ export class ClientSessionController {
         };
         if (this.state.chatMessages.some(message => message.id === item.id)) return;
         const nextMessages = [...this.state.chatMessages, item];
-        if (nextMessages.length > 100) {
-          nextMessages.splice(0, nextMessages.length - 100);
+        if (nextMessages.length > CHAT_HISTORY_LIMIT) {
+          nextMessages.splice(0, nextMessages.length - CHAT_HISTORY_LIMIT);
         }
         this.updateState({ chatMessages: nextMessages });
       }
@@ -401,6 +405,7 @@ export class ClientSessionController {
         raw.tick ?? 0,
         raw.matchTimeMs ?? 0,
         raw.payload,
+        this.state.playerId ?? "",
       );
       this.transitionScreen("arena", {
         matchId: raw.matchId,
@@ -444,7 +449,9 @@ export class ClientSessionController {
   transitionScreen(screen: ScreenId, context?: ScreenContext): void {
     if (this.disposed) return;
     const lobbyScreen = screen === "waiting" || screen === "countdown";
-    if (!lobbyScreen) this.cancelPendingChat();
+    const finishingInSameRoom = this.state.screen === "arena" && screen === "results" &&
+      (context?.roomId ?? this.state.roomId) === this.state.roomId;
+    if (!lobbyScreen && !finishingInSameRoom) this.cancelPendingChat();
 
     const oldContextId = this.activeContextId;
     const newContextId = screen === "arena"
@@ -757,7 +764,7 @@ export class ClientSessionController {
 
   private updateState(partial: Partial<ClientSessionState>): void {
     this.state = { ...this.state, ...partial };
-    this.onStateChange?.(this.state);
+    this.onStateChange?.(this.state, partial);
   }
 
   /**

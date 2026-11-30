@@ -4,7 +4,6 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo, ListenOptions } from "node:net";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { trackConnections } from "./connections.js";
 import { createGameWebSocketServer } from "./websocket.js";
 import { createGameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
 
@@ -110,22 +109,14 @@ export async function createApplication({
     });
   });
   const transport = createGameWebSocketServer();
-  // The arena and lobby preview currently have distinct wire shapes. Route each
-  // socket to one transport so identity, admission and simulation run once.
-  const lobbyTransport = enableOrchestrator ? createGameWebSocketServer() : undefined;
   server.on("upgrade", (request, socket, head) => {
     const path = (request.url ?? "").split("?")[0];
-    const target = path === "/ws" ? transport : path === "/ws/lobby" ? lobbyTransport : undefined;
-    if (!target) {
+    if (path !== "/ws") {
       socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
       return;
     }
-    target.handleUpgrade(request, socket, head, client => target.emit("connection", client, request));
+    transport.handleUpgrade(request, socket, head, client => transport.emit("connection", client, request));
   });
-  if (lobbyTransport) {
-    lobbyTransport.on("error", error => console.error("Lobby transport failed:", error.message));
-    trackConnections(lobbyTransport);
-  }
   transport.on("error", error => console.error("WebSocket transport failed:", error.message));
   // Receiver errors (including the byte cap) must stay local to that connection.
   transport.on("connection", socket => socket.on("error", () => {}));
@@ -136,7 +127,6 @@ export async function createApplication({
   return {
     server,
     transport,
-    lobbyTransport,
     orchestrator,
     listen(options: ListenOptions): Promise<AddressInfo> {
       return new Promise((resolveListen, reject) => {
@@ -153,11 +143,10 @@ export async function createApplication({
     close() {
       if (closing) return closing;
       orchestrator?.dispose();
-      const transports = lobbyTransport ? [transport, lobbyTransport] : [transport];
-      closing = Promise.all(transports.map(current => new Promise<void>(resolveTransport => {
-        for (const socket of current.clients) socket.terminate();
-        current.close(() => resolveTransport());
-      }))).then(() => new Promise<void>(resolveClose => {
+      closing = new Promise<void>(resolveTransport => {
+        for (const socket of transport.clients) socket.terminate();
+        transport.close(() => resolveTransport());
+      }).then(() => new Promise<void>(resolveClose => {
         server.close(() => resolveClose());
         server.closeAllConnections();
       }));

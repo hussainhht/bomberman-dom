@@ -4,16 +4,16 @@ import {
   createPrivateLobbyMessage,
   createJoinByCodeMessage,
   type LobbyAdmissionMessage,
-} from "../../shared/protocol/join.js";
-import { createClockPingMessage } from "../../shared/protocol/clock.js";
-import { isRoomCode, normalizeRoomCode } from "../../shared/room-code.js";
-import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage, isLobbyControlMessage, type LobbyControlMessage } from "../../shared/protocol/lobby-controls.js";
-import type { MapId, MapSize, RoomVisibility } from "../../shared/constants.js";
-import { validateChatText, type ChatTextCode } from "../../shared/chat.js";
-import { createChatSendMessage, type ChatSendMessage } from "../../shared/protocol/chat.js";
-import { createPlayerMoveMessage, isMoveDirection, type MoveDirection, type PlayerMoveMessage } from "../../shared/protocol/game.js";
-import { createPlayAgainRequest, type PlayAgainRequest } from "../../shared/protocol/lifecycle.js";
-import { createLobbyMove, type LobbyMoveRequest } from "../../shared/protocol/lobby-movement.js";
+} from "../../src/shared/protocol/join.js";
+import { createClockPingMessage } from "../../src/shared/protocol/clock.js";
+import { isRoomCode, normalizeRoomCode } from "../../src/shared/room-code.js";
+import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage, isLobbyControlMessage, type LobbyControlMessage } from "../../src/shared/protocol/lobby-controls.js";
+import type { MapId, MapSize, RoomVisibility } from "../../src/shared/constants.js";
+import { validateChatText, type ChatTextCode } from "../../src/shared/chat.js";
+import { createChatSendMessage, type ChatSendMessage } from "../../src/shared/protocol/chat.js";
+import { createPlayerMoveMessage, isMoveDirection, type MoveDirection, type PlayerMoveMessage } from "../../src/shared/protocol/game.js";
+import { createPlayAgainRequest, type PlayAgainRequest } from "../../src/shared/protocol/lifecycle.js";
+import { createLobbyMove, type LobbyMoveRequest } from "../../src/shared/protocol/lobby-movement.js";
 
 export type JoinSendFailure =
   | "empty_nickname"

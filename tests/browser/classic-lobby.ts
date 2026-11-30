@@ -1,5 +1,6 @@
 // Run against a real server with an independently installed Playwright.
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
@@ -9,6 +10,7 @@ import type { GameStartPayload } from "../../src/client/arena/match-consumer.js"
 interface Locator {
   pressSequentially(value: string): Promise<void>;
   fill(value: string): Promise<void>;
+  selectOption(value: string): Promise<void>;
   press(key: string): Promise<void>;
   click(): Promise<void>;
   inputValue(): Promise<string>;
@@ -23,12 +25,14 @@ interface Page {
   locator(selector: string): Locator;
   getByRole(role: string, options: { name: string; exact?: boolean }): Locator;
   evaluate<T>(source: string): Promise<T>;
+  screenshot(options: { path: string }): Promise<unknown>;
   bringToFront(): Promise<void>;
   keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void> };
   on(event: "pageerror", callback: (error: Error) => void): void;
   on(event: "websocket", callback: (socket: BrowserSocket) => void): void;
 }
 interface BrowserSocket {
+  url(): string;
   on(event: "framereceived", callback: (frame: { payload: string | Buffer }) => void): void;
   on(event: "close", callback: () => void): void;
 }
@@ -56,7 +60,8 @@ const map = process.argv.includes("--map=super_meth_lab") ? "super_meth_lab" : "
 const contexts: Context[] = [];
 const errors: string[] = [];
 const origin = process.env.BROWSER_TEST_ORIGIN ?? "http://127.0.0.1:5173/";
-async function client() {
+const output = process.env.BROWSER_CLASSIC_OUTPUT ?? `test-results/classic-${engine}-${map}`;
+async function client(query = "") {
   const context = await browser.newContext();
   contexts.push(context);
   const page = await context.newPage();
@@ -65,6 +70,9 @@ async function client() {
   let connectionCount = 0;
   page.on("pageerror", error => errors.push(error.message));
   page.on("websocket", socket => {
+    const path = new URL(socket.url()).pathname;
+    if (path === "/ws/lobby") errors.push(`Unexpected preview socket at ${path}`);
+    if (path !== "/ws") return;
     sockets.add(socket);
     connectionCount++;
     socket.on("close", () => sockets.delete(socket));
@@ -73,24 +81,45 @@ async function client() {
       if (parsed.ok) received.push(parsed.message);
     });
   });
-  await page.goto(new URL("?client=lobby", origin).href);
-  await until(async () => (await page.locator(".connection-options").textContent())?.includes("Connected to server.") ? true : undefined, "connected Classic entry");
-  assert.ok(await page.evaluate<boolean>(`document.querySelector('.game-frame').getBoundingClientRect().width >= 500`), "Classic frame fills the live shell");
+  await page.goto(new URL(`/${query}`, origin).href);
+  await until(async () => (await page.locator(".status-text").textContent()) === "Server connected" ? true : undefined, "connected Classic entry");
+  assert.equal(await page.locator(".entry-screen-wrapper").count(), 1);
+  assert.equal(await page.locator(".entry-art, .nickname-screen").count(), 0);
+  assert.equal(await page.evaluate<string>("location.pathname + location.search"), query ? "/?source=browser-test" : "/");
+  assert.equal(sockets.size, 1);
+  assert.equal(connectionCount, 1);
   return { page, received, sockets, get connectionCount() { return connectionCount; } };
 }
 const roomUpdate = (participant: Awaited<ReturnType<typeof client>>) => participant.received.findLast(message => message.type === "room:update");
 
 try {
+  await mkdir(output, { recursive: true });
   const host = await client();
-  const nickname = host.page.locator("#nickname");
-  const create = host.page.getByRole("button", { name: "Create lobby", exact: true });
+  await host.page.screenshot({ path: `${output}/entry.png` });
+  const fixtureContext = await browser.newContext();
+  contexts.push(fixtureContext);
+  const fixturePage = await fixtureContext.newPage();
+  let fixtureConnections = 0;
+  fixturePage.on("pageerror", error => errors.push(error.message));
+  fixturePage.on("websocket", socket => {
+    if (["/ws", "/ws/lobby"].includes(new URL(socket.url()).pathname)) fixtureConnections++;
+  });
+  await fixturePage.goto(new URL("/?client=lobby-preview&fixture=arena", origin).href);
+  await fixturePage.locator(".arena").waitFor();
+  assert.equal(await fixturePage.evaluate<string>("location.pathname + location.search"), "/?fixture=arena");
+  assert.equal(await fixturePage.locator(".entry-screen-wrapper").count(), 0);
+  assert.equal(fixtureConnections, 0);
+  await fixtureContext.close();
+  contexts.pop();
+  const nickname = host.page.locator("#nickname-input");
+  const create = host.page.getByRole("button", { name: "Create Lobby", exact: true });
   await nickname.click();
   await nickname.pressSequentially(" ");
   assert.equal(await nickname.inputValue(), " ", "native keyboard events edit the field");
   assert.equal(await create.isEnabled(), false, "whitespace cannot be admitted");
   await nickname.press("Control+a");
   await nickname.pressSequentially("!!!");
-  await until(async () => (await host.page.locator("#nickname-feedback").textContent())?.includes("at least one letter or number")
+  await until(async () => (await host.page.locator(".field-hint").textContent())?.includes("at least one letter or number")
     ? true : undefined, "punctuation-only nickname feedback");
   assert.equal(await create.isEnabled(), false);
   assert.equal(await nickname.inputValue(), "!!!", "validation preserves the draft");
@@ -104,27 +133,30 @@ try {
   await nickname.pressSequentially("Bader");
   assert.equal(await nickname.inputValue(), "Bader");
   await create.click();
-  await host.page.locator("#lobby-code").waitFor();
-  const code = await host.page.locator("#lobby-code").textContent();
+  const code = await host.page.locator(".room-code-value").textContent();
   assert.ok(code);
   assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
-  assert.equal(await host.page.locator(".host-badge").textContent(), "Host");
-  await host.page.locator("#lobby-map-size-11").click();
-  await host.page.locator(`#lobby-map-${map}`).click();
+  assert.equal(await host.page.locator("#lobby-map-select").isEnabled(), true);
+  for (const size of [13, 15, 11]) {
+    await host.page.getByRole("button", { name: `${size}×${size}`, exact: true }).click();
+    await until(() => roomUpdate(host)?.payload.mapSize === size ? true : undefined, `host map size ${size}`);
+  }
+  await host.page.locator("#lobby-map-select").selectOption(map);
   await until(() => roomUpdate(host)?.payload.mapSize === 11 && roomUpdate(host)?.payload.mapId === map ? true : undefined, "host map selection");
-  await host.page.locator("#lobby-room-public").click();
+  await host.page.getByRole("button", { name: "Make public", exact: true }).click();
   await until(() => roomUpdate(host)?.payload.visibility === "public" ? true : undefined, "public setting");
-  await host.page.locator("#lobby-room-private").click();
+  await host.page.getByRole("button", { name: "Make private", exact: true }).click();
   await until(() => roomUpdate(host)?.payload.visibility === "private" ? true : undefined, "private setting");
 
-  const hostId = await host.page.locator(".lobby-avatar").getAttribute("data-player-id");
+  const hostId = await host.page.locator(".pollos-avatar.is-local").getAttribute("data-player-id");
   assert.ok(hostId);
   const position = () => {
     const room = roomUpdate(host);
     return room && readLobbyPositions(room.payload.lobby, Object.keys(room.payload.players ?? {}))?.positions[hostId];
   };
   const spawn = await until(position, "lobby spawn");
-  await host.page.locator("#lobby-scene").click();
+  await host.page.screenshot({ path: `${output}/lobby.png` });
+  await host.page.locator("#lobby-world").click();
   await host.page.keyboard.down("KeyD");
   try {
     await until(() => (position()?.x ?? spawn.x) > spawn.x ? true : undefined, "server-verified lobby movement");
@@ -132,25 +164,28 @@ try {
     await host.page.keyboard.up("KeyD");
   }
 
-  const guest = await client();
-  await guest.page.locator("#nickname").pressSequentially("Qasim");
-  await guest.page.getByRole("button", { name: "Quick play", exact: true }).click();
-  await guest.page.locator("#lobby-code").waitFor();
-  assert.notEqual(await guest.page.locator("#lobby-code").textContent(), code, "private room is excluded from Quick play");
-  await guest.page.getByRole("button", { name: "Leave lobby", exact: true }).click();
-  await guest.page.locator("#nickname").waitFor();
-  assert.equal(await guest.page.locator("#nickname").inputValue(), "Qasim");
-  const join = guest.page.getByRole("button", { name: "Join by code", exact: true });
+  const guest = await client("?client=lobby&source=browser-test");
+  await guest.page.locator("#nickname-input").pressSequentially("Qasim");
+  await guest.page.getByRole("button", { name: "Quick Play (Matchmaking)", exact: true }).click();
+  const publicCode = await guest.page.locator(".room-code-value").textContent();
+  assert.notEqual(publicCode, code, "private room is excluded from Quick Play");
+  await until(() => roomUpdate(guest)?.payload.visibility === "public" ? true : undefined, "Quick Play public room");
+  await guest.page.getByRole("button", { name: "Leave Lobby", exact: true }).click();
+  await guest.page.locator("#nickname-input").waitFor();
+  assert.equal(await guest.page.locator("#nickname-input").inputValue(), "Qasim");
+  const join = guest.page.getByRole("button", { name: "Join Code", exact: true });
   assert.equal(await join.isEnabled(), false, "blank room code cannot be sent");
-  await guest.page.locator("#room-code").pressSequentially(code.toLowerCase());
+  await guest.page.locator("#room-code-input").pressSequentially(code.toLowerCase());
   await join.click();
-  await guest.page.locator("#lobby-code").waitFor();
-  assert.equal(await guest.page.locator("#lobby-code").textContent(), code);
-  assert.equal(await guest.page.locator("#lobby-map-size-13").isEnabled(), false);
+  assert.equal(await guest.page.locator(".room-code-value").textContent(), code);
+  assert.equal(await guest.page.locator("#lobby-map-select").count(), 0);
   await host.page.bringToFront();
-  await host.page.locator("#chat-input").pressSequentially("Hello Qasim");
+  await host.page.getByRole("button", { name: "Open chat", exact: true }).click();
+  await host.page.locator("#room-chat-input").pressSequentially("Hello Qasim");
   await host.page.getByRole("button", { name: "Send", exact: true }).click();
   await until(() => guest.received.find(message => message.type === "chat:message" && message.payload.text === "Hello Qasim"), "Classic chat delivered");
+  await guest.page.locator(".room-chat-preview .room-chat-message:has-text('Hello Qasim')").waitFor();
+  assert.equal(await guest.page.locator("#room-chat-input").count(), 0);
   await until(() => roomUpdate(host)?.payload.phase === "countdown" ? true : undefined, "server countdown");
   const start = await until(() => host.received.find(message => message.type === "game:start"), "authoritative game start");
   assert.equal(start.tick, 0);
@@ -162,6 +197,7 @@ try {
   assert.equal(new Set(Object.values(initial.state.players).map(player => player.characterId)).size, 2);
   await host.page.locator(".arena-screen-wrapper").waitFor({ timeout: 5000 });
   assert.equal(await host.page.evaluate<string>("location.pathname + location.search"), "/");
+  assert.equal(await guest.page.evaluate<string>("location.pathname + location.search"), "/?source=browser-test");
   assert.equal(await host.page.locator(`.map-pieces-${map}`).count(), 1);
   assert.equal(await host.page.locator(".floor-layer .tile").count(), 121);
   await guest.page.locator(".arena-screen-wrapper").waitFor();
@@ -184,6 +220,7 @@ try {
   assert.match((await host.page.locator(".finish-heading").textContent()) ?? "", /Bader/);
   await host.page.locator(".watch-replay-btn").click();
   await host.page.locator(".replay-play-btn:enabled").waitFor();
+  await until(async () => await host.page.locator(".replay-overlay .arena .entity-layer .player").count() === 2 ? true : undefined, "both players render in replay");
   await host.page.locator(".replay-play-btn").click();
   const replayClock = host.page.locator(".replay-overlay .clock-digits");
   await until(async () => (await replayClock.textContent()) !== "05:00" ? true : undefined, "offline replay clock advances");
@@ -206,8 +243,11 @@ try {
   const rematch = await host.page.locator(".room-code-value").textContent();
   assert.ok(rematch && rematch !== code);
   assert.equal(host.connectionCount, 1, "rematch retains the healthy original socket");
+  assert.equal(host.sockets.size, 1);
+  assert.equal(guest.connectionCount, 2, "only the initial connection and manual recovery opened sockets");
+  assert.equal(guest.sockets.size, 1);
   assert.deepEqual(errors, []);
-  console.log(`${engine} ${browser.version()} ${map}: Classic keyboard entry, admission, host controls, lobby movement/chat, distinct assigned characters, countdown, arena, replay, results Leave/rejoin, rematch and fullscreen lobby passed.`);
+  console.log(`${engine} ${browser.version()} ${map}: Classic root and obsolete URL, keyboard entry, admission, host controls, lobby movement/chat, distinct assigned characters, countdown, arena, replay, results Leave/rejoin, rematch and fullscreen lobby passed.`);
 } finally {
   await Promise.all(contexts.map(context => context.close()));
   await browser.close();

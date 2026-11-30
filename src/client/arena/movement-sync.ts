@@ -18,6 +18,7 @@ import {
   checkCollision,
   BASE_SPEED_TILES_PER_SEC,
 } from "../../game/movement-compat.js";
+import { playerBodyPathBlocked } from "../../game/movement.js";
 
 export interface PendingMovementInput {
   inputSeq: number;
@@ -74,6 +75,7 @@ export class LocalMovementPredictor {
 
   private activeDirection: Direction = "none";
   private activeInputSeq = 0;
+  private movedThisFrame = false;
 
   readonly maxCorrectionDistance: number;
   readonly maxBlendDurationMs: number;
@@ -107,15 +109,14 @@ export class LocalMovementPredictor {
       lastRequestedDirection: initial.lastRequestedDirection ?? "none", turnBufferMs: initial.turnBufferMs ?? 0 };
 
     this.predictedPosition = { x: initial.x, y: initial.y };
-    this.displayOffset = { x: 0, y: 0 };
-    this.displayOffsetDurationMs = 0;
-    this.displayOffsetRemainingMs = 0;
+    this.clearDisplayCorrection();
 
     this.pendingInputs = [];
     this.projectedTimeBeyondAuthorityMs = 0;
     this.isEliminated = false;
     this.activeDirection = "none";
     this.activeInputSeq = 0;
+    this.movedThisFrame = false;
   }
 
   /**
@@ -140,6 +141,7 @@ export class LocalMovementPredictor {
    * Enforces the 150 ms prediction horizon and decays small correction offsets.
    */
   updateLocal(elapsedMs: number, collision: MovementCollision): Point {
+    this.movedThisFrame = false;
     if (this.isEliminated || elapsedMs <= 0) {
       return this.getVisualPosition();
     }
@@ -177,6 +179,7 @@ export class LocalMovementPredictor {
         collision,
       });
 
+      this.movedThisFrame = result.path.length > 1;
       this.predictedPosition = { x: result.movement.x, y: result.movement.y };
       this.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
       this.steering = { lastTravelDirection: result.movement.lastTravelDirection ?? "none",
@@ -186,9 +189,10 @@ export class LocalMovementPredictor {
     // 2. Decay visual correction offset over elapsedMs
     if (this.displayOffsetRemainingMs > 0) {
       this.displayOffsetRemainingMs = Math.max(0, this.displayOffsetRemainingMs - elapsedMs);
-      if (this.displayOffsetRemainingMs === 0) {
-        this.displayOffset = { x: 0, y: 0 };
-        this.displayOffsetDurationMs = 0;
+      // A previously safe offset can enter a body as prediction advances.
+      if (this.displayOffsetRemainingMs === 0 || (collision.playerBodies?.length &&
+        playerBodyPathBlocked(this.predictedPosition, this.getVisualPosition(), collision.playerBodies))) {
+        this.clearDisplayCorrection();
       }
     }
 
@@ -224,21 +228,24 @@ export class LocalMovementPredictor {
     };
 
     for (const input of this.pendingInputs) {
-      if (input.elapsedMs > 0 && input.direction !== "none") {
+      const elapsedMs = Math.min(input.elapsedMs, this.maxProjectionHorizonMs - this.projectedTimeBeyondAuthorityMs);
+      if (elapsedMs > 0 && input.direction !== "none") {
         const result = movePlayer({
           movement: simMovement,
           direction: input.direction,
           speed: snapshot.speed,
-          elapsedMs: input.elapsedMs,
+          elapsedMs,
           collision,
         });
         simMovement = result.movement;
+        this.projectedTimeBeyondAuthorityMs += elapsedMs;
       }
     }
 
     // 3. Compare current predicted position to re-simulated position
-    const errX = this.predictedPosition.x - simMovement.x;
-    const errY = this.predictedPosition.y - simMovement.y;
+    const previousPosition = this.predictedPosition;
+    const errX = previousPosition.x - simMovement.x;
+    const errY = previousPosition.y - simMovement.y;
     const errDist = Math.hypot(errX, errY);
 
     this.predictedPosition = { x: simMovement.x, y: simMovement.y };
@@ -246,35 +253,22 @@ export class LocalMovementPredictor {
     this.steering = { lastTravelDirection: simMovement.lastTravelDirection ?? "none",
       lastRequestedDirection: simMovement.lastRequestedDirection ?? "none", turnBufferMs: simMovement.turnBufferMs ?? 0 };
 
-    // 4. Correction policy:
-    // If error > 0.2 tile: hard snap immediately (clear offset)
-    // If error <= 0.2 tile and path is clear: blend offset over at most 100ms
-    if (errDist > this.maxCorrectionDistance) {
-      this.displayOffset = { x: 0, y: 0 };
-      this.displayOffsetDurationMs = 0;
-      this.displayOffsetRemainingMs = 0;
-    } else if (errDist > 1e-5) {
-      // Check if straight offset path is unobstructed
-      const pathBlocked = checkCollision(
-        simMovement.x + errX,
-        simMovement.y + errY,
-        collision,
-        this.bombExitAllowances,
-      );
-      if (pathBlocked) {
-        this.displayOffset = { x: 0, y: 0 };
-        this.displayOffsetDurationMs = 0;
-        this.displayOffsetRemainingMs = 0;
-      } else {
-        this.displayOffset = { x: errX, y: errY };
-        this.displayOffsetDurationMs = this.maxBlendDurationMs;
-        this.displayOffsetRemainingMs = this.maxBlendDurationMs;
-      }
+    // 4. Blend small errors only when the correction clears the current obstacles.
+    if (errDist > 1e-5 && errDist <= this.maxCorrectionDistance &&
+      !checkCollision(previousPosition.x, previousPosition.y, collision, this.bombExitAllowances) &&
+      !(collision.playerBodies?.length && playerBodyPathBlocked(simMovement, previousPosition, collision.playerBodies))) {
+      this.displayOffset = { x: errX, y: errY };
+      this.displayOffsetDurationMs = this.maxBlendDurationMs;
+      this.displayOffsetRemainingMs = this.maxBlendDurationMs;
     } else {
-      this.displayOffset = { x: 0, y: 0 };
-      this.displayOffsetDurationMs = 0;
-      this.displayOffsetRemainingMs = 0;
+      this.clearDisplayCorrection();
     }
+  }
+
+  private clearDisplayCorrection(): void {
+    this.displayOffset = { x: 0, y: 0 };
+    this.displayOffsetDurationMs = 0;
+    this.displayOffsetRemainingMs = 0;
   }
 
   /**
@@ -283,8 +277,7 @@ export class LocalMovementPredictor {
   eliminate(): void {
     this.isEliminated = true;
     this.predictedPosition = { ...this.confirmedPosition };
-    this.displayOffset = { x: 0, y: 0 };
-    this.displayOffsetRemainingMs = 0;
+    this.clearDisplayCorrection();
     this.pendingInputs = [];
     this.activeDirection = "none";
   }
@@ -294,9 +287,7 @@ export class LocalMovementPredictor {
    */
   clear(): void {
     this.pendingInputs = [];
-    this.displayOffset = { x: 0, y: 0 };
-    this.displayOffsetRemainingMs = 0;
-    this.displayOffsetDurationMs = 0;
+    this.clearDisplayCorrection();
     this.projectedTimeBeyondAuthorityMs = 0;
     this.activeDirection = "none";
     this.activeInputSeq = 0;
@@ -338,6 +329,10 @@ export class LocalMovementPredictor {
 
   getActiveDirection(): Direction {
     return this.activeDirection;
+  }
+
+  hasLocalMotion(): boolean {
+    return this.activeDirection !== "none" && this.movedThisFrame;
   }
 }
 
@@ -453,6 +448,16 @@ export class RemotePlayerInterpolator {
       x: s0.x + t * (s1.x - s0.x),
       y: s0.y + t * (s1.y - s0.y),
     };
+  }
+
+  /** Hold the complete preceding publication when paths conflict on screen. */
+  getConfirmedPositionAt(playerId: string, presentationTimeMs: number): Point | null {
+    const samples = this.playerSamples.get(playerId);
+    if (!samples?.length) return null;
+    for (let i = samples.length - 1; i > 0; i--) {
+      if (samples[i]!.matchTimeMs <= presentationTimeMs) return samples[i]!;
+    }
+    return samples[0]!;
   }
 
   /**

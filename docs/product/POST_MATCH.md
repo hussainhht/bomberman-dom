@@ -19,8 +19,9 @@ and claim cleanup implemented/checked for the user-authorized C1 task on
 2026-10-12; see [the check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
 Rematch API creation now also inherits visibility and allocates a live-unique code
 distinct from the source, with Host/timing admission semantics; see
-[lobby admission checks](../technical/LOBBY_ADMISSION_CHECKS.md). Full post-match
-protocol/UI, gameplay integration, and rematch browser verification remain pending. The implementation record does not approve additional schemas.
+[lobby admission checks](../technical/LOBBY_ADMISSION_CHECKS.md). The current
+[fullscreen results and replay record](../technical/FULLSCREEN_ARENA.md) covers
+live integration and browser checks. Remaining wire schemas retain their Open status.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 Approved outcome, room-assignment, and
 basic replay rules remain in [GAME_RULES.md](GAME_RULES.md) and
@@ -74,11 +75,12 @@ errors, match/update identifiers, and the replay capture-completeness contract.
 
 ## Player experience and decision status
 
-The live client shows the result and final lives from the terminal publication.
-Watch replay becomes available after the local capture worker finishes. Play
-again and Leave can run during preparation. Finished-room expiry releases the
-online room and chat while keeping the local results and replay accessible.
-[Phase 3 implementation and checks](../../reports/PHASE_3_STABILITY_REPORT.md)
+The live client shows the result and final lives from the terminal publication in
+a centered overlay over the frozen board. Watch Replay becomes available after
+the local capture worker finishes. Play Again and Leave Match can run during
+preparation. Finished-room expiry releases the online room and chat while keeping
+the local results and replay accessible. [Fullscreen arena implementation and
+checks](../technical/FULLSCREEN_ARENA.md)
 
 When the server ends a match, show the winner or draw and each participant's final
 lives. Under the [Approved five-minute limit](GAME_RULES.md#approved-five-minute-match-limit),

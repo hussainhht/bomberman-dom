@@ -1,5 +1,9 @@
 # Development UI checks
 
+**Historical record.** These checks describe the alternate entry and movement
+preview from October 2026. Both retired in the Classic consolidation.
+[Current routing](ARCHITECTURE.md#approved-single-classic-client)
+
 **2026-10-30 style update:** Every image/control frame follows the
 [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
 Repeat visual checks with matching smooth artwork and antialiased sampling;

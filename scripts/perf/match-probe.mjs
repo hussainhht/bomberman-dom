@@ -10,7 +10,7 @@ export function installMatchProbe({ index, suicide, workload, held, measureResul
       if (last !== null) p.frames.push([now - p.start, now - last]);
       last = now;
       if (measureResults && p.endMessage) {
-        if (p.resultAt == null && document.querySelector('.results-active .leave-btn')) p.resultAt = performance.now() - p.start;
+        if (p.resultAt == null && document.querySelector('.results-active .leave-btn, .arena-results-card .leave-btn')) p.resultAt = performance.now() - p.start;
         if (p.replayReadyAt == null && document.querySelector('.watch-replay-btn:enabled')) p.replayReadyAt = performance.now() - p.start;
       }
     }

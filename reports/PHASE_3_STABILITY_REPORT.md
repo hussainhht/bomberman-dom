@@ -149,7 +149,9 @@ CSS-only differential restored the frame to 1,208.88 px on both engines and
 restored trusted typing. The scoped width rule fixes both Classic screens.
 The entry forms use the shared Unicode validator and allow the full approved
 visible-character and UTF-8 limits. The regression exercises spaces,
-punctuation, 16 non-BMP letters, and an over-limit name. [Classic CSS](../src/client/styles.css) · [Classic browser test](../tests/browser/classic-lobby.ts)
+punctuation, 16 non-BMP letters, and an over-limit name. The alternate client's
+`src/client/styles.css` was retired during the 2026-11-30 consolidation. The
+[browser test](../tests/browser/classic-lobby.ts) now covers the root entry.
 
 Results Leave closes and detaches the old connection, preserves the nickname
 and completed recording, and offers an explicit Connect action. Expiry

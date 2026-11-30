@@ -119,12 +119,10 @@ comparison with the evaluator's clarification cannot happen until it is received
 ## 4. Approved movement and controls
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Not started; verification pending.
-This adopts the recommendation prepared
-on 2026-10-09. No movement code or playtest exists. The 3 tiles/second base speed,
-0.7-tile collision body, and 0.2-tile corner-assistance tolerance are approved
-initial settings to verify through playtesting. Feel, escape safety, and
-performance remain unverified.
+**Implementation status:** Live authoritative movement and player collision are
+implemented. The 3 tiles/second base speed and up to 0.2 tile of corner assistance
+remain the approved starting values for playtesting. The 2026-11-30 user decision
+adds solid contact between active combat participants.
 
 **Owners:** Bader handles input/display, Qasim handles authoritative
 movement/collision, and Hussain delivers intentions/results. All three review.
@@ -137,18 +135,16 @@ plus implemented setup. Placeholder maps/art are enough for the initial check.
 | Controls | WASD or arrow keys to move; Space places one bomb per fresh press | Both movement layouts are available; holding Space never repeats bomb requests |
 | Direction priority | Four cardinal directions only. The most recently pressed held movement key wins; when released, fall back to the most recent remaining held key | Predictable turns/opposing-key behavior without diagonal speed changes |
 | Initial speed | 3 tiles per second, equivalent to one tile in about 333 ms | Approved tuning baseline; verify escape paths with the agreed bomb timing/range |
-| Movement collision body | A centered, axis-aligned square 0.7 tile wide/high, independent of the artwork | Leaves clearance in one-tile corridors; sprite dimensions do not alter collisions |
-| Obstacles and players | Walls, intact blocks, and map boundaries stop the collision body; players can pass through each other | Keeps movement predictable and avoids player trapping; bomb blocking follows section 5 |
+| Combat player collision | Active, living, connected participants block one another using centered 0.7 × 0.7 tile axis-aligned squares | Contact at the edge is allowed. Players stop at contact, move away freely, and cannot push each other |
+| Terrain and bomb movement footprint | The live terrain, boundary and bomb sweep uses the centered 0.5 × 0.5 tile square described below | Preserves the live clearance and bomb exit allowance. All footprints are independent of sprite dimensions |
 | Corner assistance | At a blocked corridor entrance, allow alignment toward the adjacent clear corridor's centerline when the perpendicular offset is at most 0.2 tile | Reduces frustrating turns that require exact positioning; threshold needs playtesting |
 
-**Implementation note, 2026-11-07:** The current user request replaces the
-movement footprint with a centered 0.5-tile square while retaining a centered
-0.7-tile hurtbox for flame damage. Bomb blocking and exit allowances follow the
-smaller movement footprint. Assistance spends at most 0.2 tile of sideways
-travel to reach the clear corridor edge, then uses the remaining distance in
-the requested direction; the sweep checks both legs. The 0.7 movement body and
-centerline offset above remain the previously Approved baseline. Bader's review
-of this requested tuning and native play feel is pending.
+**Implementation note, 2026-11-07:** User-requested terrain tuning introduced
+the 0.5-tile footprint for wall, block, boundary and bomb movement, including
+bomb exit allowances. The centered 0.7-tile flame hurtbox was retained.
+Assistance spends up to 0.2 tile of sideways travel to reach the clear corridor
+edge, then uses the remaining distance in the requested direction. The sweep
+checks both legs. Bader's review of terrain tuning and native play feel is pending.
 
 **Implementation follow-up, 2026-11-09:** A further user request adds soft
 recentering within 0.16 tile in lanes enclosed on both sides and a 140 ms
@@ -160,10 +156,13 @@ Movement remains continuous and collision checked against walls, blocks and
 bombs; the damage hurtbox remains 0.7 tile. These are implementation tuning
 values requested by the user, with Bader's native play feel review pending.
 
-**Reason for selection:** Smooth movement with cardinal controls and predictable
-key priority fits the tile arena. The smaller collision body and bounded corner
-assistance make corridors easier to navigate, while player pass-through avoids
-body blocking. All movement and assistance remain server-authoritative.
+**Combat contact, 2026-11-30:** Temporary damage protection leaves the player
+body solid. Eliminated and forfeited players cease to block. Combat contact
+applies to ordinary travel, alignment and buffered turns. Same-direction
+movement can maintain separation, and players moving toward one another stop
+at contact. The lobby retains its existing movement rules. The server owns all
+movement and applies the [combat contact resolution](../technical/MOVEMENT_CHECKS.md#solid-combat-player-collision-2026-11-30)
+to each fixed step.
 
 **Impact:** Input, rule tests, live display, and replay must follow this agreement.
 Network coordinate units/anchors are separately Approved in INTERFACES.md:
@@ -214,8 +213,8 @@ and [automatic key repeat](https://developer.mozilla.org/en-US/docs/Web/API/Keyb
   remaining direction, and releasing all movement keys produces a stop.
 - One bomb request per fresh Space press, including when held/repeated; repeat
   events do not change direction priority.
-- No penetration at walls, blocks, map edges, or maximum agreed upgrade speed;
-  players can overlap without blocking each other.
+- No penetration into walls, blocks, bombs or other active players, including
+  at maximum upgraded speed. Verify blocking, separation and contested paths.
 - Turns work near corridor centers within the assist threshold; assistance never
   crosses obstacles or exceeds the distance budget. Outside the threshold,
   blocked movement stays blocked.
@@ -282,8 +281,8 @@ an explosion or damage.
 - Bombs block movement. Each player whose collision body overlaps a bomb when
   it is placed may leave it; that individual exemption ends once their body
   fully clears the bomb cell. Other players cannot enter, and cleared players
-  cannot re-enter. This exception covers overlapping players under section 4's
-  approved player pass-through behavior.
+  cannot re-enter. This test is between each player's terrain movement
+  footprint and the bomb cell.
 - Flames spread in four cardinal directions with no diagonals. Map edges and
   fixed walls stop a ray without burning the wall. The first intact block burns,
   is destroyed, and stops that ray. A bomb cell burns, immediately triggers that
@@ -315,8 +314,8 @@ and keeps movement continuous.
 - Flames damage every exposed player, including the player who dropped the bomb.
   Bomb ownership and the placement exit allowance grant no damage immunity;
   normal timed protection still applies.
-- Protection prevents flame damage; it does not let players cross walls, blocks,
-  or bombs. Show blinking/a clear marker; protected players can move, place bombs,
+- Protection prevents flame damage. Walls, blocks, bombs and active players
+  still block movement. Show blinking/a clear marker; protected players can move, place bombs,
   and collect available upgrades under the normal rules.
 - While `matchTimeMs < protectedUntilMs`, overlapping/new flames cause no further
   life loss. When protection expires, touching active flames can cause a new hit.
@@ -359,8 +358,8 @@ pickup resolution. New drops cannot be collected during their destroying blast.
 
 Each pickup has one authoritative collector. If multiple eligible players touch
 it in the same step, choose the one nearest its cell center; break an exact tie
-by stable player-ID order. This approved tie rule covers overlapping players
-under section 4's approved pass-through rule. At the upgrade cap, consume the pickup without an
+by stable player-ID order. Multiple players can touch the same pickup while
+their collision squares remain separated. At the upgrade cap, consume the pickup without an
 extra effect. Positive upgrades last until elimination or match end. Bomb range is
 captured on placement. All four visible pickup types, effects, and poison expiry
 are resolved by the server and included in authoritative snapshots. New matches
@@ -636,8 +635,7 @@ reserved corner lanes, and distinct per-map wall patterns remain selected.
 Section 11's concrete grids remain Proposed and are not the layouts in use.
 **Implementation status:** The connected `/ws` lobby sends the selected square
 size into the authoritative combat match and asset-backed live/replay views.
-The separate `/ws/lobby` movement preview also generates a board at the chosen
-size. The local arena fixture remains 13×11. Exact per-map wall layouts,
+The local arena fixture remains 13×11. Exact per-map wall layouts,
 cross-browser fit, multiplayer/replay and performance qualification remain pending.
 Bader clarified that different maps
 can have different fixed wall layouts. No maps have been implemented or

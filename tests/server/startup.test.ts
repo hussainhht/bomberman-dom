@@ -5,11 +5,7 @@ import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import WebSocket from "ws";
-import { createChatSendMessage, isChatMessage, isChatResult } from "../../src/shared/protocol/chat.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
-import { isPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
-import { createJoinByCodeMessage, createPrivateLobbyMessage } from "../../src/shared/protocol/join.js";
-import { isPlayerJoinedMessage, isRoomUpdateMessage } from "../../src/shared/protocol/room.js";
 
 test("real startup composes configured HTTP serving with identity, lobby and chat, then shuts down", { timeout: 10_000 }, async t => {
   const reserve = createServer();
@@ -49,7 +45,7 @@ test("real startup composes configured HTTP serving with identity, lobby and cha
   assert.equal((await fetch(`${origin}/`)).status, 404);
 
   async function connect() {
-    const socket = new WebSocket(`${origin.replace("http:", "ws:")}/ws/lobby`);
+    const socket = new WebSocket(`${origin.replace("http:", "ws:")}/ws`);
     clients.push(socket);
     const queue: CommonMessage[] = [];
     let waiter: { type: string; resolve: (message: CommonMessage) => void } | undefined;
@@ -69,36 +65,43 @@ test("real startup composes configured HTTP serving with identity, lobby and cha
       return new Promise(resolve => { waiter = { type, resolve }; });
     };
     await once(socket, "open");
-    const identity = await next("player:connected");
-    assert.ok(isPlayerConnectedMessage(identity));
-    return { socket, next, playerId: identity.payload.playerId };
+    return {
+      send(type: string, requestId: string, payload: CommonMessage["payload"]) {
+        socket.send(JSON.stringify({ protocolVersion: 1, type, requestId, payload }));
+      },
+      next,
+    };
   }
 
   const host = await connect();
   const guest = await connect();
-  assert.notEqual(host.playerId, guest.playerId);
-  host.socket.send(JSON.stringify(createPrivateLobbyMessage("Bader", "req_1")));
-  const joined = await host.next("player:joined");
-  assert.ok(isPlayerJoinedMessage(joined));
+  host.send("player:join", "req_1", { mode: "create_lobby", nickname: "Bader" });
+  const joined = await host.next("request:result");
+  assert.equal(joined.requestId, "req_1");
+  assert.equal(joined.payload.status, "accepted");
+  const hostIdentity = joined.payload.data as { playerId: string; roomId: string };
+  assert.equal(typeof hostIdentity.playerId, "string");
   const initialRoom = await host.next("room:update");
-  assert.ok(isRoomUpdateMessage(initialRoom));
-  assert.equal(typeof initialRoom.payload.code, "string");
-  guest.socket.send(JSON.stringify(createJoinByCodeMessage("Hussain", initialRoom.payload.code as string, "req_1")));
-  const guestJoined = await guest.next("player:joined");
-  assert.ok(isPlayerJoinedMessage(guestJoined));
-  assert.equal(guestJoined.roomId, joined.roomId);
+  assert.equal(initialRoom.roomId, hostIdentity.roomId);
+  assert.equal(typeof initialRoom.payload.roomCode, "string");
+  guest.send("player:join", "req_1", { mode: "code", nickname: "Hussain", code: initialRoom.payload.roomCode });
+  const guestJoined = await guest.next("request:result");
+  assert.equal(guestJoined.requestId, "req_1");
+  assert.equal(guestJoined.payload.status, "accepted");
+  const guestIdentity = guestJoined.payload.data as typeof hostIdentity;
+  assert.equal(guestIdentity.roomId, hostIdentity.roomId);
+  assert.equal(typeof guestIdentity.playerId, "string");
+  assert.notEqual(guestIdentity.playerId, hostIdentity.playerId);
   const sharedRoom = await host.next("room:update");
-  assert.ok(isRoomUpdateMessage(sharedRoom));
-  assert.equal(sharedRoom.payload.players.length, 2);
+  assert.equal(sharedRoom.payload.playerCount, 2);
   assert.deepEqual(await guest.next("room:update"), sharedRoom);
 
-  host.socket.send(JSON.stringify(createChatSendMessage("مرحبا from startup", "req_2")));
+  host.send("chat:send", "req_2", { text: "مرحبا from startup" });
   const result = await host.next("request:result");
-  assert.ok(isChatResult(result));
+  assert.equal(result.requestId, "req_2");
   assert.equal(result.payload.status, "accepted");
   const chat = await host.next("chat:message");
-  assert.ok(isChatMessage(chat));
-  assert.equal(chat.payload.playerId, host.playerId);
+  assert.equal(chat.payload.playerId, hostIdentity.playerId);
   assert.equal(chat.payload.text, "مرحبا from startup");
   assert.deepEqual(await guest.next("chat:message"), chat);
 

@@ -150,16 +150,29 @@ Playback pacing uses the capture's timeline. The display driver allows one
 request of at most eight roots at a time and buffers at most one reply while
 paused. Restart and disposal invalidate older replies by generation.
 
-The replay dialog sizes its content against the already scaled design stage.
-Using `vh` there let the viewport shrink the clipping host a second time,
-leaving the arena, walls, blocks, and players outside it at short window
-heights even while verified frames advanced. The
-[browser replay check](../../tests/browser/replay.ts) checks painted screenshots
-and accounts for the stage's clipping bounds.
+The replay fills the browser content area using the live arena's
+[stage fitting and HUD](../../src/client/screens/arena-stage.ts). The existing
+client ResizeObserver supplies viewport dimensions to the isolated playback app.
+The complete recorded board scales uniformly and retains its DOM across resizes.
+The clock displays verified recorded match time and the HUD shows recorded player
+states. A compact playback dock holds Play/Pause, Restart, and Back to Results.
+Opening focuses Back to Results while the initial board is visible and the worker
+prepares. Back or Escape closes the replay and returns focus to the results
+heading.
+
+The [browser replay check](../../tests/browser/replay.ts) checks full-board fit,
+focus, and painted screenshots for the baseline, movement, bombs, explosions,
+pause, restart, and a short window. It opens the replay with the browser offline.
 Replay selects a walking sprite only when the recorded path contains actual
 displacement. An idle publication can still carry a single position. The
 live arena keeps roster sprite sheets and pickup art loaded for the first
 offline replay, including poses and pickups the live presentation skipped.
+
+Solid combat player collision changes the paths the server produces. The
+workers still record and play authoritative positions and waypoints through the
+existing schema. Playback does not re-simulate movement or check player contact.
+Earlier recordings can therefore display overlapping players at their recorded
+positions, and newer recordings reproduce resolved contact and separation.
 
 The worker can restart from up to 64 already verified roots, reusing the open
 controller's position beyond that prefix as needed. Restart after processing

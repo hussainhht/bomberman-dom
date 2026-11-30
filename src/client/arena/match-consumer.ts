@@ -13,7 +13,9 @@ import { JesseIdleController } from "./jesse-idle.js";
 // - Frozen presentation flush on match end.
 
 import type { Point, MovementCollision } from "../../game/movement-compat.js";
+import { playerBodiesOverlap } from "../../game/movement.js";
 import { cellCenter } from "./geometry.js";
+import { placeCombatLabels } from "./combat-presentation.js";
 import { playerIdleFrame, walterIdleOffsetY } from "./player-animation.js";
 import {
   LocalMovementPredictor,
@@ -174,7 +176,6 @@ export interface MatchConsumerOptions {
  * and presenting synchronized entities for Rel3c DOM rendering.
  */
 export class AuthoritativeMatchConsumer {
-  readonly localPlayerId: string;
   readonly movementPredictor: LocalMovementPredictor;
   readonly remoteInterpolator: RemotePlayerInterpolator;
   readonly captureSession?: MatchCapturePort | undefined;
@@ -182,6 +183,7 @@ export class AuthoritativeMatchConsumer {
   private readonly gusIdle = new GusIdleController();
   private readonly walterIdle = new WalterIdleController();
   private readonly jesseIdle = new JesseIdleController();
+  private localPlayerId: string;
   private matchId: string | null = null;
   private lastSeq = -1;
   private lastTick = 0;
@@ -198,6 +200,7 @@ export class AuthoritativeMatchConsumer {
   private walls = new Set<string>(); // "col,row"
   private blocks = new Map<string, { id: string; x: number; y: number }>();
   private players = new Map<string, AuthoritativePlayerRecord>();
+  private readonly playerBodies: Point[] = [];
   private bombs = new Map<string, AuthoritativeBombRecord>();
   private flames = new Map<string, AuthoritativeFlameRecord>();
   private pickups = new Map<string, AuthoritativePickupRecord>();
@@ -221,7 +224,9 @@ export class AuthoritativeMatchConsumer {
     tick: number,
     matchTimeMs: number,
     payload: GameStartPayload,
+    localPlayerId = this.localPlayerId,
   ): boolean {
+    this.localPlayerId = localPlayerId;
     this.matchId = matchId;
     this.jesseIdle.reset(matchId);
     this.walterIdle.reset(matchId);
@@ -259,27 +264,21 @@ export class AuthoritativeMatchConsumer {
       this.blocks.set(id, { id, x: pos.x, y: pos.y });
     }
 
-    // Populate players
-    this.players.clear();
-    for (const [id, p] of Object.entries(payload.state.players)) {
-      this.players.set(id, { ...p, id });
-      if (id === this.localPlayerId) {
-        this.movementPredictor.init({
-          x: p.x,
-          y: p.y,
-          matchTimeMs,
-          speed: p.speedTilesPerSecond,
-          lastTravelDirection: p.lastTravelDirection,
-          lastRequestedDirection: p.lastRequestedDirection,
-          turnBufferMs: p.turnBufferMs,
-        });
-      } else {
-        this.remoteInterpolator.addSample(id, {
-          matchTimeMs,
-          x: p.x,
-          y: p.y,
-        });
-      }
+    this.applyPlayerSnapshot(payload.state.players, matchTimeMs);
+    const local = this.players.get(this.localPlayerId);
+    if (local) {
+      this.movementPredictor.init({
+        x: local.x,
+        y: local.y,
+        matchTimeMs,
+        speed: local.speedTilesPerSecond,
+        lastTravelDirection: local.lastTravelDirection,
+        lastRequestedDirection: local.lastRequestedDirection,
+        turnBufferMs: local.turnBufferMs,
+      });
+    }
+    if (!local || local.eliminated || local.lives === 0) {
+      this.movementPredictor.eliminate();
     }
 
     // Clear dynamic entities
@@ -388,8 +387,6 @@ export class AuthoritativeMatchConsumer {
     state: GameUpdatePayload["state"],
     matchTimeMs: number,
   ): void {
-    const collision = this.getCollisionQuery();
-
     // 1. Update blocks
     this.blocks.clear();
     if (state.blocks) {
@@ -399,40 +396,7 @@ export class AuthoritativeMatchConsumer {
     }
 
     // 2. Update players
-    for (const [id, p] of Object.entries(state.players)) {
-      this.players.set(id, { ...p, id });
-
-      if (id === this.localPlayerId) {
-        // Local player: reconcile with prediction
-        if (p.eliminated || p.lives === 0) {
-          this.movementPredictor.eliminate();
-        } else {
-          this.movementPredictor.onServerSnapshot(
-            {
-              x: p.x,
-              y: p.y,
-              speed: p.speedTilesPerSecond,
-              ackSeq: p.ackSeq ?? 0,
-              matchTimeMs,
-              bombExitAllowances: p.bombExitAllowances,
-              lastTravelDirection: p.lastTravelDirection,
-              lastRequestedDirection: p.lastRequestedDirection,
-              turnBufferMs: p.turnBufferMs,
-              path: p.path,
-            },
-            collision,
-          );
-        }
-      } else {
-        // Remote player: add interpolation sample
-        this.remoteInterpolator.addSample(id, {
-          matchTimeMs,
-          x: p.x,
-          y: p.y,
-          path: p.path,
-        });
-      }
-    }
+    this.applyPlayerSnapshot(state.players, matchTimeMs);
 
     // 3. Update bombs
     this.bombs.clear();
@@ -440,6 +404,24 @@ export class AuthoritativeMatchConsumer {
       for (const [id, bomb] of Object.entries(state.bombs)) {
         this.bombs.set(id, { ...bomb, id });
       }
+    }
+
+    // Reconcile only once players, bombs, and blocks all represent this snapshot.
+    const local = this.players.get(this.localPlayerId);
+    if (!local || local.eliminated || local.lives === 0) {
+      this.movementPredictor.eliminate();
+    } else {
+      this.movementPredictor.onServerSnapshot({
+        x: local.x,
+        y: local.y,
+        speed: local.speedTilesPerSecond,
+        ackSeq: local.ackSeq ?? 0,
+        matchTimeMs,
+        bombExitAllowances: local.bombExitAllowances,
+        lastTravelDirection: local.lastTravelDirection,
+        lastRequestedDirection: local.lastRequestedDirection,
+        turnBufferMs: local.turnBufferMs,
+      }, this.getCollisionQuery());
     }
 
     // 4. Update flames
@@ -466,8 +448,25 @@ export class AuthoritativeMatchConsumer {
     }
   }
 
+  private applyPlayerSnapshot(players: GameUpdatePayload["state"]["players"], matchTimeMs: number): void {
+    for (const id of this.players.keys()) {
+      if (!Object.hasOwn(players, id)) this.remoteInterpolator.clearPlayer(id);
+    }
+    this.players.clear();
+    this.playerBodies.length = 0;
+    for (const [id, record] of Object.entries(players)) {
+      const player = { ...record, id };
+      this.players.set(id, player);
+      // Keep a local confirmed sample on the same timeline as the remote sprites.
+      this.remoteInterpolator.addSample(id, { matchTimeMs, x: player.x, y: player.y, path: player.path });
+      if (id !== this.localPlayerId && !player.eliminated && player.lives > 0) {
+        this.playerBodies.push(player);
+      }
+    }
+  }
+
   /**
-   * Produces a MovementCollision query based on current authoritative walls, blocks, and bombs.
+   * Uses the latest confirmed terrain, bombs, and living remote player bodies.
    */
   getCollisionQuery(): MovementCollision {
     const walls = this.walls;
@@ -477,6 +476,7 @@ export class AuthoritativeMatchConsumer {
     return {
       mapWidth: this.mapColumns,
       mapHeight: this.mapRows,
+      playerBodies: this.playerBodies,
       isBlocked(col, row) {
         const key = `${col},${row}`;
         if (walls.has(key)) return true;
@@ -529,7 +529,7 @@ export class AuthoritativeMatchConsumer {
    * authoritative walls separately from the same grid using getWallRows().
    * An explicit presentationTimeMs is elapsed match time, not browser uptime.
    */
-  getSceneEntities(presentationTimeMs?: number, includeWalls = true): FixtureEntity[] {
+  getSceneEntities(presentationTimeMs?: number, includeWalls = true, includeCollisionDebug = false): FixtureEntity[] {
     const entities: FixtureEntity[] = [];
     this.jesseIdle.retain(Array.from(this.players.keys()));
     this.walterIdle.retain(Array.from(this.players.keys()));
@@ -599,6 +599,8 @@ export class AuthoritativeMatchConsumer {
     }
 
     // 6. Players: local uses predicted visual position; remote uses interpolated position
+    const firstPlayerIndex = entities.length;
+    let localEntity: FixturePlayer | undefined;
     for (const p of this.players.values()) {
       let x = p.x;
       let y = p.y;
@@ -606,18 +608,18 @@ export class AuthoritativeMatchConsumer {
       let moving = false;
 
       if (p.id === this.localPlayerId) {
-        if (!p.eliminated && !this.isFinished) {
+        if (!p.eliminated && p.lives > 0 && !this.isFinished) {
           const vis = this.movementPredictor.getVisualPosition();
           x = vis.x;
           y = vis.y;
           const activeDir = this.movementPredictor.getActiveDirection();
           if (activeDir !== "none") {
-            moving = true;
+            moving = this.movementPredictor.hasLocalMotion();
             facing = activeDir;
           }
         }
       } else {
-        if (!p.eliminated && !this.isFinished) {
+        if (!p.eliminated && p.lives > 0 && !this.isFinished) {
           const interp = this.remoteInterpolator.getInterpolatedPosition(p.id, pTime);
           if (interp) {
             x = interp.x;
@@ -648,7 +650,7 @@ export class AuthoritativeMatchConsumer {
         speedLevel: p.speedLevel,
       };
 
-      entities.push({
+      const player: FixturePlayer = {
         id: p.id,
         kind: "player",
         name: p.nickname,
@@ -669,6 +671,7 @@ export class AuthoritativeMatchConsumer {
         upgrades,
         x,
         y,
+        ...(includeCollisionDebug ? { collisionCenter: { x: p.x, y: p.y } } : {}),
         facing,
         moving,
         frame,
@@ -677,9 +680,32 @@ export class AuthoritativeMatchConsumer {
         ...(gusPose ? { idleAnimation: gusPose.variant } : {}),
         ...(p.appearance === "walter" ? { idleOffsetY: !moving && !p.eliminated && walterPose?.variant !== "purity"
           ? walterIdleOffsetY(this.matchTimeMs) : 0 } : {}),
-      } as FixturePlayer);
+      };
+      entities.push(player);
+      if (p.id === this.localPlayerId) localEntity = player;
     }
 
+    if (!this.isFinished && presentedBodiesOverlap(entities, firstPlayerIndex)) {
+      // A local projection can lead the buffered remote players. First try
+      // putting the local player on their timeline.
+      if (localEntity && !localEntity.eliminated) {
+        const buffered = this.remoteInterpolator.getInterpolatedPosition(this.localPlayerId, pTime);
+        if (buffered) { localEntity.x = buffered.x; localEntity.y = buffered.y; }
+      }
+      // Independent path fractions can also conflict between remote players.
+      // Hold an actual shared publication until the displayed paths are clear.
+      if (presentedBodiesOverlap(entities, firstPlayerIndex)) {
+        for (let i = firstPlayerIndex; i < entities.length; i++) {
+          const entity = entities[i]!;
+          if (entity.kind !== "player" || entity.eliminated) continue;
+          const confirmed = this.remoteInterpolator.getConfirmedPositionAt(entity.id, pTime);
+          if (confirmed) { entity.x = confirmed.x; entity.y = confirmed.y; }
+          entity.moving = false;
+        }
+      }
+    }
+
+    placeCombatLabels(entities, firstPlayerIndex, this.mapColumns, this.mapRows);
     return entities;
   }
 
@@ -740,6 +766,7 @@ export class AuthoritativeMatchConsumer {
     this.walls.clear();
     this.blocks.clear();
     this.players.clear();
+    this.playerBodies.length = 0;
     this.bombs.clear();
     this.flames.clear();
     this.pickups.clear();
@@ -747,4 +774,16 @@ export class AuthoritativeMatchConsumer {
     this.movementPredictor.clear();
     this.remoteInterpolator.clear();
   }
+}
+
+function presentedBodiesOverlap(entities: readonly FixtureEntity[], firstPlayerIndex: number): boolean {
+  for (let i = firstPlayerIndex; i < entities.length; i++) {
+    const a = entities[i]!;
+    if (a.kind !== "player" || a.eliminated || a.lives === 0) continue;
+    for (let j = i + 1; j < entities.length; j++) {
+      const b = entities[j]!;
+      if (b.kind === "player" && !b.eliminated && b.lives > 0 && playerBodiesOverlap(a, b)) return true;
+    }
+  }
+  return false;
 }

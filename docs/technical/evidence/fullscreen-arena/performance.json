@@ -1,0 +1,159 @@
+{
+  "setup": {
+    "browser": "Chrome 158.0.8127.37 headless",
+    "host": "Windows, AMD Ryzen 7 5700U",
+    "viewport": [
+      1280,
+      720
+    ],
+    "contexts": 4,
+    "map": "super_meth_lab",
+    "size": 15,
+    "durationSeconds": 30,
+    "workload": "combat",
+    "replayCapture": true,
+    "tracing": false,
+    "baselineRevision": "c0c707e"
+  },
+  "runs": [
+    {
+      "variant": "baseline",
+      "run": "first",
+      "frames": 1670,
+      "fps": 55.6978574668481,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 16.900000000001455,
+      "p99Ms": 50,
+      "low1Fps": 8.291065158017993,
+      "slowFrames": 37,
+      "slowPercent": 2.215568862275449,
+      "estimatedMissedVsyncs": 129,
+      "longTasks": 5,
+      "longTaskMs": 469,
+      "transitions": {
+        "detonation": 7,
+        "block_destroyed": 5,
+        "pickup_spawned": 1
+      },
+      "maxDetonationsInPublication": 3,
+      "finalDomElements": 599,
+      "pageErrors": []
+    },
+    {
+      "variant": "baseline",
+      "run": "second",
+      "frames": 1634,
+      "fps": 54.46702978019853,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 17,
+      "p99Ms": 49.799999999995634,
+      "low1Fps": 6.33926240817394,
+      "slowFrames": 38,
+      "slowPercent": 2.3255813953488373,
+      "estimatedMissedVsyncs": 166,
+      "longTasks": 4,
+      "longTaskMs": 518,
+      "transitions": {
+        "detonation": 7,
+        "block_destroyed": 6,
+        "pickup_spawned": 2
+      },
+      "maxDetonationsInPublication": 4,
+      "finalDomElements": 599,
+      "pageErrors": []
+    },
+    {
+      "variant": "fullscreen",
+      "run": "first",
+      "frames": 1478,
+      "fps": 49.29443586553759,
+      "medianMs": 16.700000000000728,
+      "p95Ms": 33.400000000001455,
+      "p99Ms": 83.29999999999563,
+      "low1Fps": 5.556790397866219,
+      "slowFrames": 156,
+      "slowPercent": 10.554803788903925,
+      "estimatedMissedVsyncs": 321,
+      "longTasks": 4,
+      "longTaskMs": 570,
+      "transitions": {
+        "detonation": 7,
+        "block_destroyed": 5,
+        "pickup_spawned": 1,
+        "pickup_collected": 1
+      },
+      "maxDetonationsInPublication": 3,
+      "finalDomElements": 582,
+      "pageErrors": []
+    },
+    {
+      "variant": "fullscreen",
+      "run": "second",
+      "frames": 1462,
+      "fps": 48.76047666534371,
+      "medianMs": 16.69999999999709,
+      "p95Ms": 33.400000000001455,
+      "p99Ms": 98.70000000000073,
+      "low1Fps": 5.42338563887483,
+      "slowFrames": 141,
+      "slowPercent": 9.644322845417237,
+      "estimatedMissedVsyncs": 337,
+      "longTasks": 6,
+      "longTaskMs": 852,
+      "transitions": {
+        "detonation": 7,
+        "block_destroyed": 5,
+        "pickup_spawned": 1
+      },
+      "maxDetonationsInPublication": 3,
+      "finalDomElements": 584,
+      "pageErrors": []
+    },
+    {
+      "variant": "later baseline",
+      "run": "interleaved",
+      "frames": 853,
+      "fps": 28.44917003798781,
+      "medianMs": 33.30000000000291,
+      "p95Ms": 33.5,
+      "p99Ms": 83.40000000000146,
+      "low1Fps": 5.624648459471301,
+      "slowFrames": 853,
+      "slowPercent": 100,
+      "estimatedMissedVsyncs": 946,
+      "longTasks": 5,
+      "longTaskMs": 527,
+      "transitions": {
+        "detonation": 7,
+        "block_destroyed": 5,
+        "pickup_spawned": 1
+      },
+      "maxDetonationsInPublication": 3,
+      "finalDomElements": 599,
+      "pageErrors": []
+    },
+    {
+      "variant": "exploratory CSS",
+      "run": "interleaved",
+      "frames": 864,
+      "fps": 28.84827277644592,
+      "medianMs": 33.30000000000291,
+      "p95Ms": 33.5,
+      "p99Ms": 66.59999999999854,
+      "low1Fps": 6.206468519412476,
+      "slowFrames": 864,
+      "slowPercent": 100,
+      "estimatedMissedVsyncs": 933,
+      "longTasks": 4,
+      "longTaskMs": 411,
+      "transitions": {
+        "detonation": 7,
+        "block_destroyed": 5,
+        "pickup_spawned": 1
+      },
+      "maxDetonationsInPublication": 4,
+      "finalDomElements": 585,
+      "pageErrors": []
+    }
+  ]
+}

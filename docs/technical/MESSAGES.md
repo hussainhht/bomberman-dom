@@ -9,11 +9,10 @@ schema review, not new approvals of this document's Proposed examples.
 
 **Decision status:** Mixed — request outcome responses, lobby admission, movement/bomb, chat, and host-setting contracts Approved; other per-event/entity
 schemas remain Proposed/Open. Common conventions and gameplay choices are separately Approved.
-**Implementation status:** Experimental arena/combat and separate lobby/movement
-paths exist. The scoped C3/C5 preview contracts below describe their implementation;
-they do not downgrade the Approved contracts. Admission acknowledgement, joining
-history and lobby movement still differ between the paths. Aligning those wire
-shapes and completing all Approved-contract checks remain pending.
+**Implementation status:** Classic uses the authoritative `/ws` orchestrator.
+The scoped C3/C5 preview contracts below describe the retired development path.
+Approved-contract alignment and complete qualification remain pending.
+[Current routing](ARCHITECTURE.md#approved-single-classic-client)
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
 ## C1 basic Join schema review
@@ -469,7 +468,7 @@ and ID checks; their guard is not authorization or complete nickname validation.
 Unknown additive fields may be ignored under CONVENTIONS.md; the sender creates
 only supported fields, and future receivers must copy only validated data.
 
-One [request adapter](../../src/client/network/requests.ts) belongs to the
+One request adapter belonged to the former preview's
 existing socket and owns its increasing counter. Allocate immediately before
 sending, retain the counter across repeated clicks, and reset for a fresh socket.
 Blank/closed/oversize attempts send nothing and allocate no ID; a send exception
@@ -478,7 +477,7 @@ Approved inclusive 8,192-byte UTF-8 cap on the complete serialized request,
 including JSON escaping. No outgoing queue, duplicate-request cache, reply,
 automatic reconnect, or membership change is introduced.
 
-The [Rel3c screen](../../src/client/screens/nickname.ts) uses a single form-submit
+The preview's former Rel3c screen used a single form-submit
 handler for both Join and Enter, preserving the draft on validation/send failure.
 Networking stays outside deterministic actions and recorded state; success means
 the local send returned, not server admission. Tests/browser evidence live in
@@ -763,8 +762,8 @@ later selections. This recommendation creates no event implementation.
 ### Approved host setting request contract
 
 **Prepared:** 2026-10-12. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
-**Implementation status:** Scoped controls/dispatch exist in the separate lobby preview;
-full Approved-contract alignment and integrated checks remain pending.
+**Implementation status:** Classic Lobby exposes Host controls over `/ws`.
+Full Approved-contract alignment and integrated checks remain pending.
 
 **Approved decision:** Use two explicit setting requests, `room:set-map` and
 `room:set-visibility`, with private final outcomes and shared authoritative room
@@ -929,8 +928,8 @@ and another client's room continues normally. No Leave flow is implemented here.
 
 #### Implemented lobby-preview departure
 
-The separate lobby preview currently uses the following stand-in behavior;
-it does not implement the Proposed Leave acknowledgement/context contract above.
+The retired lobby preview used the following stand-in behavior. The Proposed
+Leave acknowledgement/context contract above keeps its separate decision status.
 
 The server requires a canonical `req_N` and object payload; additive fields are
 ignored, including claimed sender/room IDs. It determines membership from the

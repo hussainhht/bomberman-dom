@@ -8,7 +8,7 @@ import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
 import { isPlayerId, parseCommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage, type PlayerConnectedMessage } from "../../src/shared/protocol/connection.js";
-import { createRequestSender } from "../../src/client/network/requests.js";
+import { createRequestSender } from "../fixtures/legacy-requests.js";
 import { isPlayerJoinMessage } from "../../src/shared/protocol/join.js";
 
 async function fixture(t: TestContext) {

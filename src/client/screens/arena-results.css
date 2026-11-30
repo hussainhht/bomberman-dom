@@ -1,0 +1,112 @@
+.arena-screen-wrapper .arena-results-overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #070b0e99;
+  pointer-events: none;
+}
+
+.arena-screen-wrapper .arena-results-overlay[hidden] { display: none; }
+
+.arena-screen-wrapper .arena-results-card,
+.arena-screen-wrapper .arena-connection-notice {
+  width: min(100%, 448px);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(12px, 2.6vmin, 24px);
+  color: #edf2f3;
+  background: #171d22;
+  border: 1px solid #4b5963;
+  border-top: 3px solid var(--yellow, #f5c400);
+  border-radius: 4px;
+  pointer-events: auto;
+}
+
+.arena-results-outcome .finish-heading {
+  margin: 0;
+  font-size: clamp(24px, 5.4vmin, 39px);
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.arena-results-outcome .finish-reason {
+  margin-top: 4px;
+  color: #b4c6cf;
+  font-size: 13px;
+}
+
+.arena-final-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-final-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px;
+  background: #222b31;
+  border: 1px solid transparent;
+}
+
+.arena-final-player.is-winner { border-color: #eabc396d; }
+.arena-final-player .identity { width: 28px; height: 28px; border-width: 1px; }
+.arena-final-identity { display: grid; min-width: 0; }
+.arena-final-name { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+.arena-final-character { color: #aebdc5; font-size: 11px; line-height: 1.15; }
+.arena-final-lives { color: #e4edf0; font-size: 11px; white-space: nowrap; }
+
+.arena-results-card .post-match-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.arena-screen-wrapper .arena-result-action {
+  margin: 0;
+  min-height: 40px;
+  padding: 6px;
+  border: 1px solid #7b8a93;
+  border-radius: 3px;
+  font: 700 13px/1.2 "Noto Sans", system-ui, sans-serif;
+}
+
+.arena-screen-wrapper .arena-results-card .play-again-btn {
+  color: #171508;
+  background: #f5c542;
+  border-color: #f5c542;
+}
+.arena-screen-wrapper .arena-results-card .play-again-btn:hover:not(:disabled):not([aria-disabled="true"]) { background: #ffdb72; }
+.arena-screen-wrapper .arena-results-card .watch-replay-btn { border-color: #77d5d6; }
+.arena-results-card .arena-result-action[aria-disabled="true"] { cursor: wait; opacity: .7; }
+.arena-results-card .post-match-notice { margin-top: 9px; color: #c1d0d8; font-size: 12px; }
+.arena-results-card .rematch-error { display: grid; gap: 2px; color: #ffc2ab; }
+
+.arena-screen-wrapper .arena-connection-notice {
+  position: absolute;
+  z-index: 5;
+  width: min(calc(100% - 24px), 330px);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.arena-connection-notice h2 { margin: 0; color: var(--yellow, #f5c400); font-size: 21px; }
+.arena-connection-notice p { margin: 4px 0 10px; font-size: 13px; }
+
+@media (max-width: 380px) {
+  .arena-final-roster { gap: 4px; }
+  .arena-final-player { grid-template-columns: minmax(0, 1fr) auto; }
+  .arena-final-player .identity { display: none; }
+  .arena-screen-wrapper .arena-result-action { font-size: 12px; }
+}

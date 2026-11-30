@@ -2,8 +2,49 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "Rel3c";
 import { createFixture, samplePlayers } from "../../src/client/arena/fixture.js";
-import { ARENA, FRAMES, cellCenter, compareDepth, fitStage, framePosition, project, namePlacement } from "../../src/client/arena/geometry.js";
+import { ARENA, FRAMES, TILE_SIZE, cellCenter, compareDepth, fitArenaViewport, fitStage, framePosition, project, namePlacement } from "../../src/client/arena/geometry.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
+import { COMBAT_PLAYER_ART_ORIGIN, COMBAT_PLAYER_ART_SCALE, combatLabelWidth, combatNamePlacement,
+  combatPlayerTransform, placeCombatLabels } from "../../src/client/arena/combat-presentation.js";
+import { PLAYER_COLLISION_SIZE } from "../../src/game/player-collision.js";
+import { hitboxStyle, terrainHitboxSize } from "../../src/client/arena/hitboxes.js";
+
+test("combat art fits the measured horizontal silhouette overhang at contact and keeps the same ground anchor", () => {
+  const contactWidth = PLAYER_COLLISION_SIZE * TILE_SIZE;
+  assert.ok(42.25 * COMBAT_PLAYER_ART_SCALE < contactWidth);
+  assert.ok(36 * COMBAT_PLAYER_ART_SCALE < contactWidth);
+  assert.equal(COMBAT_PLAYER_ART_ORIGIN, `${FRAMES.player.anchorX}px ${FRAMES.player.anchorY}px`);
+  assert.equal(combatPlayerTransform({ x: 1.5, y: 1.5 }), `translate(322px, 102px) scale(${COMBAT_PLAYER_ART_SCALE})`);
+  const player = samplePlayers(false)[0]!;
+  const body = hitboxStyle({ ...player, collisionCenter: { x: 1.5, y: 1.5 } });
+  assert.equal(body.width, `${contactWidth}px`);
+  assert.equal(body.transform, `translate(${ARENA.originX + 66 - contactWidth / 2}px, ${ARENA.originY + 66 - contactWidth / 2}px)`);
+  assert.equal(terrainHitboxSize, "22px");
+});
+
+test("four crowded combat labels keep disjoint slots in bounds and leave player positions fixed", () => {
+  const spread = [{ x: 1.25, y: 1.25 }, { x: 1.95, y: 1.25 }, { x: 1.25, y: 1.95 }, { x: 1.95, y: 1.95 }];
+  const run = (reverse: boolean) => {
+    const players = samplePlayers(false, "four").map((player, index) => ({ ...player, ...spread[index] }));
+    if (reverse) players.reverse();
+    const initial = players.map(({ x, y }) => ({ x, y }));
+    placeCombatLabels(players, 0, 11, 11);
+    assert.deepEqual(players.map(({ x, y }) => ({ x, y })), initial);
+    const slots = players.map(player => ({ id: player.id, half: combatLabelWidth(player.name) / 2, ...combatNamePlacement(player) }));
+    for (const [i, a] of slots.entries()) {
+      assert.ok(a.x >= ARENA.originX + a.half);
+      assert.ok(a.y >= ARENA.originY + 22);
+      for (const b of slots.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= a.half + b.half || Math.abs(a.y - b.y) >= 22);
+      for (const player of players) {
+        const x = ARENA.originX + player.x * TILE_SIZE;
+        const y = ARENA.originY + player.y * TILE_SIZE;
+        assert.ok(Math.abs(a.x - x) >= a.half + 16 || a.y <= y - 40 || a.y - 22 >= y + 6);
+      }
+    }
+    return slots.sort((a, b) => a.id.localeCompare(b.id));
+  };
+  assert.deepEqual(run(false), run(true));
+});
 
 test("approved centers and anchors project without a second half-tile offset", () => {
   assert.deepEqual(project(cellCenter(1, 1)), { x: 66, y: 66 });
@@ -25,6 +66,33 @@ test("uniform stage fit preserves aspect ratio, caps scale, and signals small sp
   assert.deepEqual(fitStage(1600, 720), { scale: 1, left: 160, top: 0, small: false });
   assert.deepEqual(fitStage(1280, 900), { scale: 1, left: 0, top: 90, small: false });
   assert.equal(fitStage(800, 500).small, true);
+});
+
+test("fullscreen fit preserves the whole centered board across viewport and map shapes", () => {
+  for (const [width, height] of [[1024, 576], [1280, 720], [1366, 768], [1920, 1080],
+    [2560, 1440], [390, 844], [640, 480], [1280, 255], [1, 1]] as const) {
+    for (const [columns, rows] of [[13, 11], [15, 15], [13, 13], [11, 11]] as const) {
+      const fit = fitArenaViewport({ width, height }, { columns, rows });
+      const boardWidth = columns * TILE_SIZE * fit.scale;
+      const boardHeight = rows * TILE_SIZE * fit.scale;
+      assert.ok(fit.scale > 0 && fit.left >= 0 && fit.top >= 0);
+      assert.ok(Math.abs(fit.left * 2 + boardWidth - width) < 0.001);
+      assert.ok(fit.top + boardHeight <= height + 0.001);
+      if (fit.mode === "sides") assert.ok(fit.left >= 188);
+    }
+  }
+});
+
+test("compact fit reserves one or two HUD rows according to the recorded player count", () => {
+  const viewport = { width: 390, height: 360 };
+  const map = { columns: 13, rows: 11 };
+  const twoPlayers = fitArenaViewport(viewport, map, 2);
+  const fourPlayers = fitArenaViewport(viewport, map, 4);
+  assert.equal(twoPlayers.mode, "grid");
+  assert.equal(fourPlayers.mode, "grid");
+  assert.ok(twoPlayers.scale > fourPlayers.scale);
+  assert.equal(fitArenaViewport({ width: 640, height: 480 }, map).mode, "rows");
+  assert.equal(fitArenaViewport({ width: 1280, height: 720 }, map).mode, "sides");
 });
 
 test("fixture frames fit inside the arena with at least 32 pixels of overhang reserve", () => {
