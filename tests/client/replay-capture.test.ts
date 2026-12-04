@@ -19,7 +19,9 @@ import { WorkerMatchCapture } from "../../src/client/replay/worker-capture.js";
 import { createPlaybackWorkerHandler } from "../../src/client/replay/playback-worker.js";
 import type { PlaybackResponse } from "../../src/client/replay/playback-protocol.js";
 import { readRecording, type RecordingOptions } from "Rel3c";
-import { createMatch, getMatchSnapshot, stepMatch, type MatchInput, type MatchState } from "../../src/game/match.js";
+import {
+  clearMatchMovement, createMatch, getMatchSnapshot, settleFrozenDepartures, stepMatch, type MatchInput, type MatchState,
+} from "../../src/game/match.js";
 
 function createMatchStartPayload(): GameStartPayload {
   return {
@@ -592,6 +594,24 @@ test("capture and playback workers reproduce authoritative contact, blocking, re
   assert.ok(passed.players.a!.x > passed.players.b!.x);
   assert.equal(end.outcome?.winnerPlayerId, "a");
   await replayMatchPublications(start, [contact, blocked, separated, eliminated, passed], end);
+});
+
+test("capture and playback preserve frozen publications and departures at equal logical timestamps", async () => {
+  const start = createMatch({ matchId: "frozen-recording", blockDensity: 0,
+    roster: [{ id: "a", nickname: "Alpha" }, { id: "b", nickname: "Bravo" }, { id: "c", nickname: "Charlie" }] });
+  const running = stepMatch(start, { tick: 1, inputs: [
+    { kind: "move", playerId: "a", direction: "right", inputSeq: 1 },
+    { kind: "bomb", playerId: "b", requestId: "req_1" },
+  ] }).state;
+  const boundary = clearMatchMovement(running, new Map([["a", 2]]));
+  const departure = settleFrozenDepartures(boundary, ["b"]);
+  assert.equal(departure.outcome, null);
+  const resumed = stepMatch(departure, { tick: 2, inputs: [] }).state;
+  assert.equal(resumed.players.a!.x, boundary.players.a!.x);
+  const end = settleFrozenDepartures(clearMatchMovement(resumed, new Map()), ["c"]);
+  assert.equal(end.outcome?.winnerPlayerId, "a");
+  assert.deepEqual(end.bombs, boundary.bombs);
+  await replayMatchPublications(start, [running, boundary, departure, resumed], end);
 });
 
 test("draft-1 playback preserves legacy authoritative player overlap and pass-through", async () => {

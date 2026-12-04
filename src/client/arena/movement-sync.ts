@@ -293,6 +293,12 @@ export class LocalMovementPredictor {
     this.activeInputSeq = 0;
   }
 
+  resetToConfirmed(): void {
+    this.clear();
+    this.predictedPosition = { ...this.confirmedPosition };
+    this.movedThisFrame = false;
+  }
+
   getVisualPosition(): Point {
     if (this.displayOffsetRemainingMs <= 0 || this.displayOffsetDurationMs <= 0) {
       return { ...this.predictedPosition };

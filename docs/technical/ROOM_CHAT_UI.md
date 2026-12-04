@@ -19,10 +19,12 @@ come from that component. The arena uses its existing board gutter for placement
   keys and the composer receives focus. Previews are hidden while the composer
   is open. Confirmed messages still enter the feed, and closing chat reveals
   any remaining previews at their current age.
-- T opens chat and suppresses the opening key's repeats. Enter submits, Escape
+- The configured chat binding (T by default) opens chat and suppresses the opening key's repeats. Enter submits, Escape
   closes, and Send and Close use the same handlers. IME composition and editing
   shortcuts keep their normal behavior. Closing returns focus to the lobby
-  floor, arena, or result. The next move needs a fresh press.
+  floor, arena, pause overlay, or result. The next move needs a fresh press.
+  The same chat and previews continue through voting, freeze, and resume.
+  [Keyboard priority and settings](IN_GAME_MENU.md#keyboard-and-settings)
 - The existing acknowledged send clears the draft after acceptance. Validation,
   rate limiting, rejection feedback, and the pending timeout remain in the
   existing [session and transport](CHAT_CHECKS.md) behavior.

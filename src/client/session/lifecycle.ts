@@ -89,6 +89,8 @@ export interface ClientSessionControllerOptions {
   matchConsumer?: AuthoritativeMatchConsumer | undefined;
   onStateChange?: SessionStateChange | undefined;
   onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
+  handleCommandReply?: ((message: CommonMessage) => boolean) | undefined;
+  requestIdAllocator?: RequestIdAllocator | undefined;
 }
 
 export class ClientSessionController {
@@ -97,7 +99,8 @@ export class ClientSessionController {
   private movementPredictor?: LocalMovementPredictor | undefined;
   private remoteInterpolator?: RemotePlayerInterpolator | undefined;
   private matchConsumer?: AuthoritativeMatchConsumer | undefined;
-  private requestIdAllocator: RequestIdAllocator = createRequestIdAllocator();
+  private requestIdAllocator: RequestIdAllocator;
+  private handleCommandReply?: ((message: CommonMessage) => boolean) | undefined;
   private pendingJoinRequestId: string | null = null;
   private pendingChat: { requestId: string; roomId: string; complete?: ((result: ChatSubmission) => void) | undefined; timer: ReturnType<typeof setTimeout> } | null = null;
   private retiredChatRequests = new Set<string>();
@@ -178,6 +181,8 @@ export class ClientSessionController {
     this.matchConsumer = options.matchConsumer;
     this.onStateChange = options.onStateChange;
     this.onAuthoritativeMessage = options.onAuthoritativeMessage;
+    this.handleCommandReply = options.handleCommandReply;
+    this.requestIdAllocator = options.requestIdAllocator ?? createRequestIdAllocator();
 
     this.bindConnection(this.connection);
   }
@@ -233,6 +238,7 @@ export class ClientSessionController {
     };
     if ((raw.type === "request:result" || raw.type === "system:error") && typeof message.requestId === "string"
       && this.retiredChatRequests.has(message.requestId)) return;
+    if ((raw.type === "request:result" || raw.type === "system:error") && this.handleCommandReply?.(message)) return;
 
     if (raw.type === "request:result") {
       const payload = raw.payload as { status?: string; code?: string; message?: string; reason?: string; data?: any } | undefined;
@@ -414,13 +420,14 @@ export class ClientSessionController {
     } else if (raw.type === "game:update" && raw.matchId && typeof raw.seq === "number") {
       if (this.state.screen !== "arena" || raw.matchId !== this.state.matchId ||
         (raw.roomId !== undefined && raw.roomId !== this.state.roomId)) return;
-      this.matchConsumer?.applyGameUpdate(
+      const accepted = this.matchConsumer?.applyGameUpdate(
         raw.matchId,
         raw.seq,
         raw.tick ?? 0,
         raw.matchTimeMs ?? 0,
         raw.payload,
       );
+      if (accepted === false) return;
     } else if (raw.type === "game:end" && raw.matchId && typeof raw.seq === "number") {
       if (this.state.screen !== "arena" || raw.matchId !== this.state.matchId ||
         (raw.roomId !== undefined && raw.roomId !== this.state.roomId)) return;
@@ -524,8 +531,17 @@ export class ClientSessionController {
     });
   }
 
-  /** End the results session and preserve the nickname for a fresh manual join. */
+  /** Leave an active match or its results and preserve the nickname. */
   leaveMatch(): void {
+    if (this.state.screen === "arena" && this.state.roomId) {
+      this.connection.send({
+        protocolVersion: 1,
+        type: "player:leave",
+        requestId: this.requestIdAllocator.next(),
+        roomId: this.state.roomId,
+        payload: {},
+      });
+    }
     this.returnToEntry(true);
   }
 

@@ -143,7 +143,7 @@ If the client cannot establish a usable baseline, show **"Synchronizing game…"
 clear held input, and temporarily stop fresh movement/bomb intentions. Send a
 stop intention when the current room/match context is known; server stale-input
 handling remains a separate movement-delivery dependency. The server match
-continues normally: recovery grants no pause, shield, restored lives, or extra
+continues under the server's current pause phase: recovery grants no pause, shield, restored lives, or extra
 seat. Clear recovery state on scope exit and require fresh held input on success.
 
 Use at most one outstanding snapshot request. Candidate events are `game:sync`

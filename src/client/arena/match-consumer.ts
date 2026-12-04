@@ -515,6 +515,10 @@ export class AuthoritativeMatchConsumer {
     this.presentationTimeMs = Math.min(this.matchTimeMs, this.presentationTimeMs + elapsedMs);
   }
 
+  alignPresentationToAuthority(): void {
+    this.presentationTimeMs = this.matchTimeMs;
+  }
+
   /** Serializable authoritative map identity/dimensions for presentation only. */
   getMapPresentation() {
     return { settingId: this.mapSettingId, columns: this.mapColumns, rows: this.mapRows };
@@ -529,7 +533,7 @@ export class AuthoritativeMatchConsumer {
    * authoritative walls separately from the same grid using getWallRows().
    * An explicit presentationTimeMs is elapsed match time, not browser uptime.
    */
-  getSceneEntities(presentationTimeMs?: number, includeWalls = true, includeCollisionDebug = false): FixtureEntity[] {
+  getSceneEntities(presentationTimeMs?: number, includeWalls = true, includeCollisionDebug = false, paused = false): FixtureEntity[] {
     const entities: FixtureEntity[] = [];
     this.jesseIdle.retain(Array.from(this.players.keys()));
     this.walterIdle.retain(Array.from(this.players.keys()));
@@ -608,7 +612,7 @@ export class AuthoritativeMatchConsumer {
       let moving = false;
 
       if (p.id === this.localPlayerId) {
-        if (!p.eliminated && p.lives > 0 && !this.isFinished) {
+        if (!p.eliminated && p.lives > 0 && !this.isFinished && !paused) {
           const vis = this.movementPredictor.getVisualPosition();
           x = vis.x;
           y = vis.y;
@@ -619,7 +623,7 @@ export class AuthoritativeMatchConsumer {
           }
         }
       } else {
-        if (!p.eliminated && p.lives > 0 && !this.isFinished) {
+        if (!p.eliminated && p.lives > 0 && !this.isFinished && !paused) {
           const interp = this.remoteInterpolator.getInterpolatedPosition(p.id, pTime);
           if (interp) {
             x = interp.x;

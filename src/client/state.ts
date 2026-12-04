@@ -16,12 +16,15 @@ import type { ReplayReadiness } from "./replay/types.js";
 import type { RoomChatPatch } from "./screens/room-chat.js";
 import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
 import { remainingSeconds } from "./countdown.js";
+import { bindingActions, defaultSettings, type PlayerSettings } from "./input/settings.js";
+import { initialArenaMenu, initialPauseMenu, type ArenaMenuState, type PauseMenuState } from "./screens/arena-menu-state.js";
 
 export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
 
 export interface KeyboardPartnerView {
   status: KeyboardPartnerStatus;
   detail: string;
+  canVotePause?: boolean;
 }
 
 export interface ClientAppState {
@@ -64,6 +67,10 @@ export interface ClientAppState {
   matchId: string | null;
   matchTime: string;
   outcome: AuthoritativeOutcomeRecord | null;
+  settings: PlayerSettings;
+  arenaMenu: ArenaMenuState;
+  pauseMenu: PauseMenuState;
+  arenaFps: number;
 
   // TESTING ONLY same-keyboard second player. Remove before development.
   keyboardPartner: KeyboardPartnerView;
@@ -123,6 +130,10 @@ export function initialClientAppState(): ClientAppState {
     matchId: null,
     matchTime: "05:00",
     outcome: null,
+    settings: defaultSettings(),
+    arenaMenu: initialArenaMenu(),
+    pauseMenu: initialPauseMenu(),
+    arenaFps: 0,
     keyboardPartner: {
       status: "off",
       detail: "Arrow keys also move you until the second player is added.",
@@ -137,6 +148,24 @@ export function initialClientAppState(): ClientAppState {
 }
 
 export const clientAppSchema = createActionSchema<ClientAppState>()(({ action }) => ({
+  setPlayerSettings: action((value: unknown): value is PlayerSettings =>
+    typeof value === "object" && value !== null && "bindings" in value && "display" in value,
+    (draft, settings) => {
+      for (const action of bindingActions) draft.settings.bindings[action] = [...settings.bindings[action]];
+      draft.settings.display = { ...settings.display };
+    }),
+  setArenaMenu: action((value: unknown): value is ArenaMenuState =>
+    typeof value === "object" && value !== null && "page" in value && "capture" in value && "error" in value,
+    (draft, menu) => { draft.arenaMenu = menu; }),
+  setPauseMenu: action((value: unknown): value is PauseMenuState =>
+    typeof value === "object" && value !== null && "phase" in value && "seconds" in value,
+    (draft, menu) => { draft.pauseMenu = menu; }),
+  setPauseSeconds: action((value: unknown): value is number =>
+    typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
+    (draft, seconds) => { draft.pauseMenu.seconds = seconds; }),
+  setArenaFps: action((value: unknown): value is number =>
+    typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
+    (draft, fps) => { draft.arenaFps = fps; }),
   toggleHitboxes: action(draft => { draft.debugHitboxes = !draft.debugHitboxes; }),
   resize: action((val: unknown): val is ClientAppState["layout"] => {
     return typeof val === "object" && val !== null
@@ -198,6 +227,13 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.arenaMap = initialArenaMap();
       draft.matchTime = "05:00";
       draft.outcome = null;
+    }
+    if (session.screen !== "arena" || session.connectionStatus !== "open" || draft.matchId !== session.matchId) {
+      if (draft.arenaMenu.page !== null) draft.arenaMenu = initialArenaMenu();
+      if (draft.pauseMenu.phase !== "running" || draft.pauseMenu.notice !== null || draft.pauseMenu.canRequest) {
+        draft.pauseMenu = initialPauseMenu();
+      }
+      if (draft.arenaFps !== 0) draft.arenaFps = 0;
     }
     if (changedRoom || wasMatchView !== isMatchView || session.connectionStatus !== "open") {
       draft.chatOpen = false;
@@ -346,7 +382,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
         || val.status === "in_match" || val.status === "failed")
       && "detail" in val && typeof val.detail === "string";
   }, (draft, view) => {
-    draft.keyboardPartner = { status: view.status, detail: view.detail };
+    draft.keyboardPartner = { status: view.status, detail: view.detail, canVotePause: view.canVotePause === true };
   }),
 
   setRematchStatus: action(

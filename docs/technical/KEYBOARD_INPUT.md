@@ -1,5 +1,9 @@
 # Keyboard intentions through mock commands
 
+The live arena now uses shared configurable controls and coordinates key capture,
+chat, Escape navigation, and gameplay through one input priority. See the
+[live keyboard and settings integration](IN_GAME_MENU.md#keyboard-and-settings).
+
 **Map-size update — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
 and 11×11 including the border, superseding the fixed 15×13 decision;
 see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).

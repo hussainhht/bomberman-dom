@@ -33,6 +33,7 @@ export const BOMB_FUSE_MS = 3000;
 export const FLAME_LIFETIME_MS = 500;
 export const PROTECTION_DURATION_MS = 1500;
 export const MATCH_LIMIT_MS = 300_000; // 5 minutes
+export const STARTING_LIVES = 3;
 export const POISON_DURATION_MS = 4_000;
 export const POISON_SPEED_FACTOR = 0.8;
 export const BOMB_CAPACITY_MAX = 4;
@@ -239,6 +240,54 @@ export interface StepMatchResult {
   important: boolean;
 }
 
+function forfeitPlayer(player: MatchPlayerState | undefined): boolean {
+  if (!player || player.eliminated) return false;
+  player.eliminated = true;
+  player.lives = 0;
+  return true;
+}
+
+function determineOutcome(players: MatchState["players"], matchTimeMs: number): AuthoritativeOutcomeRecord | null {
+  const roster = Object.values(players);
+  const survivors = roster.filter(player => !player.eliminated);
+  if (survivors.length === 1 && (roster.length > 1 || matchTimeMs >= MATCH_LIMIT_MS)) return {
+    kind: "winner", winnerPlayerId: survivors[0]!.id, reason: "last_player_standing", endedAtMatchTimeMs: matchTimeMs,
+  };
+  if (survivors.length === 0) return {
+    kind: "draw", winnerPlayerId: null, reason: "no_survivors", endedAtMatchTimeMs: matchTimeMs,
+  };
+  if (matchTimeMs >= MATCH_LIMIT_MS) return {
+    kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: matchTimeMs,
+  };
+  return null;
+}
+
+// Clear server-held control at the completed simulation boundary. Admit no old
+// intention after resuming, including queued sequences discarded at the pause.
+export function clearMatchMovement(state: MatchState, retiredSequences: ReadonlyMap<string, number>): MatchState {
+  const players = Object.fromEntries(Object.entries(state.players).map(([id, player]) => [
+    id,
+    { ...player, heldDirection: "none" as const, lastTravelDirection: "none" as const, lastRequestedDirection: "none" as const,
+      turnBufferMs: 0, movementExpiresAtServerTimeMs: undefined, path: undefined,
+      ackSeq: Math.max(player.ackSeq ?? 0, retiredSequences.get(id) ?? 0) },
+  ]));
+  return { ...state, players };
+}
+
+// A departure during a pause changes membership and can settle the outcome
+// without executing a gameplay tick or advancing any logical timers.
+export function settleFrozenDepartures(state: MatchState, departedPlayerIds: readonly string[]): MatchState {
+  if (state.outcome || departedPlayerIds.length === 0) return state;
+  const players = { ...state.players };
+  for (const id of departedPlayerIds) {
+    const player = players[id];
+    if (!player) continue;
+    const departed = { ...player };
+    if (forfeitPlayer(departed)) players[id] = departed;
+  }
+  return { ...state, players, outcome: determineOutcome(players, state.matchTimeMs) };
+}
+
 const DEFAULT_CHARACTERS = ["walter_white", "jesse_s1", "mike", "hank", "gus_fring"] as const;
 
 export function characterToAppearance(characterId: string): "walter" | "jesse" | "hank" | "gus" | "mike" {
@@ -283,7 +332,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
       x: center.x,
       y: center.y,
       facing: spawn.row <= 2 ? "down" : "up",
-      lives: 3,
+      lives: STARTING_LIVES,
       eliminated: false,
       protectedUntilMs: 0,
       bombCapacity: 1,
@@ -418,12 +467,7 @@ export function stepMatch(
   // 2. Apply departures and inputs/movement
   for (const input of stepData.inputs) {
     if (input.kind === "departure") {
-      const p = players[input.playerId];
-      if (p && !p.eliminated) {
-        p.eliminated = true;
-        p.lives = 0;
-        important = true;
-      }
+      if (forfeitPlayer(players[input.playerId])) important = true;
     } else if (input.kind === "move") {
       const p = players[input.playerId];
       if (!p || p.eliminated) {
@@ -863,47 +907,7 @@ export function stepMatch(
   }
 
   // 7. Evaluate outcome
-  let outcome: AuthoritativeOutcomeRecord | null = null;
-  const livingPlayers = Object.values(players).filter((p) => !p.eliminated);
-
-  if (livingPlayers.length === 1 && Object.keys(players).length > 1) {
-    outcome = {
-      kind: "winner",
-      winnerPlayerId: livingPlayers[0]!.id,
-      reason: "last_player_standing",
-      endedAtMatchTimeMs: nextMatchTimeMs,
-    };
-  } else if (livingPlayers.length === 0) {
-    outcome = {
-      kind: "draw",
-      winnerPlayerId: null,
-      reason: "no_survivors",
-      endedAtMatchTimeMs: nextMatchTimeMs,
-    };
-  } else if (nextMatchTimeMs >= MATCH_LIMIT_MS) {
-    if (livingPlayers.length === 1) {
-      outcome = {
-        kind: "winner",
-        winnerPlayerId: livingPlayers[0]!.id,
-        reason: "last_player_standing",
-        endedAtMatchTimeMs: nextMatchTimeMs,
-      };
-    } else if (livingPlayers.length === 0) {
-      outcome = {
-        kind: "draw",
-        winnerPlayerId: null,
-        reason: "no_survivors",
-        endedAtMatchTimeMs: nextMatchTimeMs,
-      };
-    } else {
-      outcome = {
-        kind: "draw",
-        winnerPlayerId: null,
-        reason: "time_limit",
-        endedAtMatchTimeMs: nextMatchTimeMs,
-      };
-    }
-  }
+  const outcome = determineOutcome(players, nextMatchTimeMs);
 
   if (
     outcome === null &&

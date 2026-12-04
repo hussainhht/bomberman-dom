@@ -1,18 +1,17 @@
-import { createApp, element } from "Rel3c";
+import { createApp, element, type KeyboardHandler } from "Rel3c";
 import { createConnection } from "./network/connection.js";
 import { ClientSessionController } from "./session/lifecycle.js";
-import { AuthoritativeMatchConsumer } from "./arena/match-consumer.js";
+import { AuthoritativeMatchConsumer, MATCH_TIME_LIMIT_MS } from "./arena/match-consumer.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "./arena/movement-sync.js";
 import { WorkerMatchCapture } from "./replay/worker-capture.js";
-import { createInputController, standardKeyMap } from "./input/controller.js";
+import { createInputController } from "./input/controller.js";
 import {
   createIntentionCommandDestination,
   createRequestIdAllocator,
 } from "./input/boundary.js";
-import { splitKeyboardScope, timeoutScheduler } from "./input/rel3c.js";
+import { editable, splitKeyboardScope, timeoutScheduler } from "./input/rel3c.js";
 import {
   createKeyboardPartner,
-  localTestKeys,
   partnerTestKeys,
 } from "./testing/same-keyboard.js";
 import type { FixtureEntity } from "./arena/fixture.js";
@@ -23,8 +22,12 @@ import { createEntryScreen } from "./screens/entry.js";
 import { createLobbyScreen } from "./screens/lobby.js";
 import { LobbyPresenter, type LobbyAvatar } from "./screens/lobby-presentation.js";
 import { departurePresentation } from "./screens/lobby-scene.js";
-import { createArenaScreen } from "./screens/arena.js";
+import { createArenaScreen, type ArenaCommands } from "./screens/arena.js";
 import type { RoomChatCommands } from "./screens/room-chat.js";
+import { defaultSettings, gameplayKeyMap, loadPlayerSettings, savePlayerSettings, tryRebind, type PlayerSettings } from "./input/settings.js";
+import type { ArenaMenuPage, ArenaMenuState } from "./screens/arena-menu-state.js";
+import { createPauseClient, type PauseCommand } from "./arena/pause-client.js";
+import { formatRemainingMatchTime } from "./hud/match-timer.js";
 
 import {
   initialClientAppState,
@@ -50,9 +53,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
   const url = options.wsUrl ?? defaultWsUrl;
   const connection = createConnection({ url });
+  const startingState = initialClientAppState();
+  startingState.settings = loadPlayerSettings();
 
   return createApp({
-    initialState: initialClientAppState(),
+    initialState: startingState,
     schema: clientAppSchema,
     view: context => {
       let live = true;
@@ -85,6 +90,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
       // 2. Setup Keyboard Input Controller for Arena
       const requestAllocator = createRequestIdAllocator();
+      const pause = createPauseClient(connection, requestAllocator);
       let currentMatchId: string | null = null;
       const initialDest = {
         contextId: undefined,
@@ -95,6 +101,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const inputController = createInputController({
         destination: initialDest,
         scheduler: timeoutScheduler,
+        keys: gameplayKeyMap(context.state.settings),
         onStatus: status => {
           if (status.combat) movementPredictor.recordInput(status.inputSeq, status.direction);
         },
@@ -127,13 +134,15 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const split = view.status === "joined" || view.status === "in_match";
           if (split !== splitKeys) {
             splitKeys = split;
-            inputController.setKeys(split ? localTestKeys : standardKeyMap);
+            inputController.setKeys(gameplayKeyMap(context.state.settings, split));
           }
           context.actions.setKeyboardPartner(view);
         },
       });
 
       let matchInputEliminated = false;
+      let menuOpen = false;
+      let matchFrozen = false;
       const setupInputDestination = (matchId: string) => {
         if (currentMatchId === matchId) return;
         currentMatchId = matchId;
@@ -144,7 +153,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           requestAllocator,
           onLocalError: err => console.warn("Movement intention local warning:", err),
         });
-        inputController.replaceDestination({ ...dest, usable: () => !chatActive && !matchInputEliminated && dest.usable() });
+        inputController.replaceDestination({ ...dest, usable: () => !chatActive && !menuOpen && !matchFrozen && !matchInputEliminated && dest.usable() });
       };
       let currentLobbyId: string | null = null;
       // Input teardown can run after Rel3c state is disposed. Keep its gate in
@@ -157,6 +166,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       let previousLobbyUi = "";
       let previousScene: FixtureEntity[] = [];
       let sceneMatchId: string | null = null;
+      let frozenSceneSeq: number | null = null;
       let hasMapArtwork = false;
       const setupLobbyInput = (roomId: string) => {
         if (currentLobbyId === roomId) return;
@@ -170,9 +180,103 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         });
       };
 
+      const activeArena = () => context.state.screen === "arena" && context.state.connectionStatus === "open";
+      const pauseIdentity = () => {
+        const { roomId, matchId, playerId } = context.state;
+        return activeArena() && roomId && matchId && playerId ? { roomId, matchId, playerId } : null;
+      };
+      const publishPause = () => {
+        const identity = pauseIdentity();
+        if (!identity) return;
+        context.actions.setPauseMenu(pause.project(identity, !matchInputEliminated, sessionController.getServerTimeMs(), performance.now()));
+      };
+      const focusArenaAfterFrame = () => context.schedule("frame", () => queueMicrotask(() => {
+        if (!live || !activeArena() || context.state.chatOpen) return;
+        focus(menuOpen || matchFrozen ? "#arena-menu-heading" : "#match-arena");
+      }));
+      const blurArenaControl = () => {
+        const active = host.ownerDocument.activeElement;
+        if (active instanceof Element && active.closest(".arena-menu-layer, .arena-pause-vote")) {
+          focus(".arena-screen-wrapper");
+        }
+      };
+      const setMenu = (next: ArenaMenuState, moveFocus = true) => {
+        if (!activeArena()) return;
+        if (next.page !== null && !menuOpen) resetKeyboardInput();
+        menuOpen = next.page !== null;
+        context.actions.setArenaMenu(next);
+        if (moveFocus && !context.state.chatOpen) {
+          const active = host.ownerDocument.activeElement;
+          queueMicrotask(() => {
+            if (live && activeArena() && host.ownerDocument.activeElement === active) focus(".arena-screen-wrapper");
+          });
+          focusArenaAfterFrame();
+        }
+      };
+      const showMenu = (page: ArenaMenuPage) => setMenu({ page, capture: null, error: null });
+      const backMenu = () => {
+        const menu = context.state.arenaMenu;
+        if (menu.capture) {
+          setMenu({ ...menu, capture: null, error: null }, false);
+        } else if (menu.page && menu.page !== "main") {
+          showMenu(matchFrozen ? null : "main");
+        } else if (menu.page || !matchFrozen) {
+          showMenu(null);
+        }
+      };
+      const updateSettings = (settings: PlayerSettings) => {
+        inputController.setKeys(gameplayKeyMap(settings, splitKeys));
+        context.actions.setPlayerSettings(settings);
+        savePlayerSettings(settings);
+      };
+      const handleMenuKey: KeyboardHandler = (key, event) => {
+        if (key.type !== "keydown" || !activeArena() || key.isComposing || key.altKey || key.ctrlKey || key.metaKey) return false;
+        const menu = context.state.arenaMenu;
+        if (key.key === "Escape" && (menuOpen || matchFrozen || !editable(event.target))) {
+          if (!key.repeat) {
+            if (menuOpen || matchFrozen) backMenu();
+            else showMenu("main");
+          }
+          event.preventDefault();
+          return true;
+        }
+        if (menu.capture && key.key !== "Tab" && key.key !== "ContextMenu" && !/^F\d{1,2}$/.test(key.key)) {
+          if (!key.repeat) {
+            const result = tryRebind(context.state.settings, menu.capture, key, splitKeys);
+            if ("error" in result) setMenu({ ...menu, error: result.error }, false);
+            else {
+              updateSettings(result.settings);
+              setMenu({ ...menu, capture: null, error: null }, false);
+            }
+          }
+          event.preventDefault();
+          return true;
+        }
+        if ((menuOpen || matchFrozen) && key.key === "Tab") {
+          const selector = context.state.chatOpen
+            ? ".room-chat-overlay button, .room-chat-overlay input, #room-chat-history"
+            : "#arena-menu-panel button, #arena-menu-panel input, .arena-pause-vote button";
+          const focusable = [...host.querySelectorAll<HTMLElement>(selector)]
+            .filter(node => !node.matches(":disabled, [aria-disabled='true']") && node.getClientRects().length > 0);
+          if (!focusable.length) return false;
+          const activeIndex = focusable.indexOf(host.ownerDocument.activeElement as HTMLElement);
+          const backwards = (event.nativeEvent as KeyboardEvent).shiftKey;
+          const nextIndex = backwards
+            ? (activeIndex < 1 ? focusable.length - 1 : activeIndex - 1)
+            : (activeIndex + 1) % focusable.length;
+          queueMicrotask(() => {
+            if (live && activeArena() && (menuOpen || matchFrozen)) focusable[nextIndex]?.focus();
+          });
+          event.preventDefault();
+          return true;
+        }
+        return false;
+      };
+
       // 3. Setup Session Controller
       sessionController = new ClientSessionController({
         connection,
+        requestIdAllocator: requestAllocator,
         inputController,
         movementPredictor,
         remoteInterpolator,
@@ -201,6 +305,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const relinquishChatFocus = roomChatUnavailable && active instanceof HTMLElement &&
             active.closest(".room-chat-overlay, .room-chat-toggle") !== null;
           if (leavingMatch || enteringResults || losingMatchConnection) resetKeyboardInput();
+          if (state.matchId !== context.state.matchId || leavingMatch || enteringResults || losingMatchConnection) {
+            pause.reset();
+            menuOpen = false;
+            matchFrozen = false;
+          }
           if (leavingLobby || changedLobby) {
             lobbyPresenter.clear();
             previousAvatars = [];
@@ -248,7 +357,10 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           }
           if (state.screen === "arena" && state.matchId) {
             currentLobbyId = null;
-            setupInputDestination(state.matchId);
+            if (currentMatchId !== state.matchId) {
+              setupInputDestination(state.matchId);
+              publishPause();
+            }
           } else if (isLobby && state.roomId) {
             currentMatchId = null;
             setupLobbyInput(state.roomId);
@@ -260,13 +372,34 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             }
           }
         },
+        handleCommandReply: message => {
+          if (!pause.handleReply(message, performance.now())) return false;
+          publishPause();
+          return true;
+        },
         onAuthoritativeMessage: message => {
+          const identity = pauseIdentity();
+          if (identity && pause.accept(message, identity, performance.now())) {
+            const frozen = pause.isFrozen();
+            if (frozen !== matchFrozen) {
+              if (!context.state.chatOpen) blurArenaControl();
+              if (frozen) matchFrozen = true;
+              resetKeyboardInput();
+              movementPredictor.resetToConfirmed();
+              matchFrozen = frozen;
+              if (!frozen) matchConsumer.alignPresentationToAuthority();
+              if (context.state.arenaMenu.page === "main") setMenu({ page: null, capture: null, error: null }, false);
+              focusArenaAfterFrame();
+            }
+            publishPause();
+          }
           if (message.type !== "game:update" || matchInputEliminated) return;
           const playerId = context.state.playerId;
           const player = playerId ? matchConsumer.getPlayer(playerId) : undefined;
           if (player && (player.eliminated || player.lives === 0)) {
-            matchInputEliminated = true;
             inputController.reset();
+            matchInputEliminated = true;
+            publishPause();
           }
         },
       });
@@ -279,6 +412,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 5. Authoritative match sync frame loop
       let frameHandle = 0;
       let lastTime = performance.now();
+      let fpsWindowStart: number | null = null;
+      let fpsFrames = 0;
       const syncTick = (now: number) => {
         if (!live) return;
         const dt = Math.min(100, Math.max(0, now - lastTime));
@@ -298,7 +433,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             lobbyInputFrozen = frozen;
             const avatars = lobbyPresenter.sample({ roomId: state.roomId,
               lobby: state.lobby, players: state.players, localPlayerId: state.playerId, phase, deadlineMs: state.countdownEndsAtMs,
-              snapshotTimeMs: state.lobbyServerTimeMs, nowMs: serverNow, reducedMotion: motionPreference.matches,
+              snapshotTimeMs: state.lobbyServerTimeMs, nowMs: serverNow,
+              reducedMotion: motionPreference.matches || context.state.settings.display.reducedMotion,
             });
             if (frozen || avatars.length !== previousAvatars.length || avatars.some((avatar, index) => avatar !== previousAvatars[index])) {
               context.actions.showLobbyFrame({ time: serverNow, avatars });
@@ -311,28 +447,54 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           if (matchId !== sceneMatchId) {
             previousScene = [];
             sceneMatchId = matchId;
+            frozenSceneSeq = null;
             const map = matchConsumer.getMapPresentation();
             hasMapArtwork = Boolean(selectMapPieces(map.settingId, piecesPreview()));
             if (matchId) context.actions.setArenaMap({
               ...map, walls: matchConsumer.getWallRows(), artwork: hasMapArtwork,
             });
           }
-          movementPredictor.updateLocal(dt, matchConsumer.getCollisionQuery());
-
-          matchConsumer.advancePresentation(dt);
-          // Sort the plain frame before committing it. Keyed reconciliation then
-          // observes membership/order and never subscribes to moving coordinates.
-          const entities = matchConsumer.getSceneEntities(undefined, !hasMapArtwork, context.state.debugHitboxes).sort(compareDepth);
-          const changes = sceneFrameChanges(previousScene, entities);
-          if (changes) context.actions.patchSceneEntities(changes);
-          previousScene = entities;
-          const time = matchConsumer.getFormattedRemainingTime();
+          if (!matchFrozen) {
+            movementPredictor.updateLocal(dt, matchConsumer.getCollisionQuery());
+            matchConsumer.advancePresentation(dt);
+          }
+          const sequence = matchConsumer.getLastSeq();
+          if (!matchFrozen || sequence !== frozenSceneSeq) {
+            // Keyed reconciliation observes membership/order, independent of coordinates.
+            const entities = matchConsumer.getSceneEntities(undefined, !hasMapArtwork, context.state.debugHitboxes, matchFrozen).sort(compareDepth);
+            const changes = sceneFrameChanges(previousScene, entities);
+            if (changes) context.actions.patchSceneEntities(changes);
+            previousScene = entities;
+          }
+          frozenSceneSeq = matchFrozen ? sequence : null;
+          const time = matchFrozen ? formatRemainingMatchTime(pause.frozenMatchTime(), MATCH_TIME_LIMIT_MS) : matchConsumer.getFormattedRemainingTime();
           if (context.state.matchTime !== time) context.actions.updateMatchTime(time);
+          if (currentScreen === "arena") {
+            if (pause.needsRefresh(now)) publishPause();
+            if (pause.hasDeadline()) {
+              const seconds = pause.seconds(sessionController.getServerTimeMs(), now);
+              if (seconds !== context.state.pauseMenu.seconds) context.actions.setPauseSeconds(seconds);
+            }
+          }
 
           const curMatchId = sessionController.getState().matchId;
           if (currentScreen === "arena" && curMatchId && currentMatchId !== curMatchId) {
             setupInputDestination(curMatchId);
           }
+        }
+        if (currentScreen === "arena" && context.state.settings.display.showFps) {
+          fpsWindowStart ??= now;
+          if (now - fpsWindowStart >= 1000) {
+            const fps = Math.round(fpsFrames * 1000 / (now - fpsWindowStart));
+            if (context.state.arenaFps !== fps) context.actions.setArenaFps(fps);
+            fpsWindowStart = now;
+            fpsFrames = 0;
+          }
+          fpsFrames++;
+        } else {
+          if (context.state.arenaFps !== 0) context.actions.setArenaFps(0);
+          fpsWindowStart = null;
+          fpsFrames = 0;
         }
         frameHandle = requestAnimationFrame(syncTick);
       };
@@ -371,7 +533,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         focusChatTarget: target => {
           if (target === "composer") focus("#room-chat-input");
           else if (context.state.screen === "results") focus("#match-results-heading");
-          else if (context.state.screen === "arena") focus("#match-arena");
+          else if (context.state.screen === "arena") focus(menuOpen || matchFrozen ? "#arena-menu-heading" : "#match-arena");
           else focus("#lobby-world");
         },
         scrollChatHistory: () => {
@@ -397,8 +559,51 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         setVisibility: (visibility: Parameters<ClientSessionController["setVisibility"]>[0]) => sessionController.setVisibility(visibility),
       };
 
-      const arenaCommands = {
+      const sendPause = (type: PauseCommand, vote?: boolean) => {
+        const identity = pauseIdentity();
+        if (!identity) return;
+        pause.send(type, identity, performance.now(), vote);
+        publishPause();
+      };
+      const arenaCommands: ArenaCommands = {
         ...roomChatCommands,
+        showMenu,
+        backMenu,
+        handleMenuKey,
+        captureBinding: capture => {
+          resetKeyboardInput();
+          setMenu({ page: "settings", capture, error: null }, false);
+        },
+        resetBindings: () => {
+          updateSettings({ ...context.state.settings, bindings: defaultSettings().bindings });
+          setMenu({ page: "settings", capture: null, error: null }, false);
+        },
+        updateDisplay: (key, value) => {
+          const settings = context.state.settings;
+          updateSettings({ ...settings, display: { ...settings.display, [key]: value } });
+        },
+        requestPause: () => {
+          if (context.state.pauseMenu.canRequest) sendPause("game:pause-request");
+        },
+        votePause: accept => {
+          queueMicrotask(() => {
+            if (!live || !activeArena() || !context.state.pauseMenu.canVote) return;
+            blurArenaControl();
+            sendPause("game:pause-vote", accept);
+            focusArenaAfterFrame();
+          });
+        },
+        votePartnerPause: accept => {
+          queueMicrotask(() => {
+            if (!live || !activeArena() || !context.state.keyboardPartner.canVotePause) return;
+            blurArenaControl();
+            keyboardPartner.votePause(accept);
+            focusArenaAfterFrame();
+          });
+        },
+        resumeMatch: () => {
+          if (context.state.pauseMenu.canResume) sendPause("game:resume-request");
+        },
         playAgain: () => {
           const state = context.state;
           if (state.screen !== "results" || !state.roomId || state.connectionStatus !== "open" || state.postMatch.rematchStatus === "pending") return;
@@ -430,6 +635,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           });
         },
         leave: () => {
+          resetKeyboardInput();
           keyboardPartner.disconnect();
           sessionController.leaveMatch();
         },

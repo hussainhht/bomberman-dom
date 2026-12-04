@@ -84,7 +84,11 @@ The simulation driver supplies each elapsed interval once. Match time reflects
 completed simulation; do not also advance it from browser frames or recompute it
 independently from a socket timestamp. The Approved catch-up/overload policy below retains bounded pending work and
 caps excess elapsed time, so match time need not equal server wall elapsed under load.
-Keep the existing rule that clients cannot start, pause, or delay a match.
+The server controls all match starts and resume boundaries. The
+[consensual multiplayer pause policy](../product/GAME_RULES.md#consensual-multiplayer-pause)
+uses server time for votes, cooldowns, the pause allowance, and the resume
+countdown. It suspends combat's logical clock and drops paused elapsed time before
+simulation resumes. A local menu leaves both clocks running.
 
 The [Approved five-minute limit](../product/GAME_RULES.md#approved-five-minute-match-limit)
 is 300,000 ms of completed logical gameplay, reaching step 18,000 at 60 steps/s.
@@ -489,7 +493,8 @@ cannot run, followed by recovery as missed steps are processed. Visual changes
 may arrive close together; display smoothing remains separate work. When the
 emergency cap discards elapsed time, gameplay can permanently fall behind real
 time. Bombs/flames/protection retain their Approved logical durations. All players
-share the same match; there is no client pause control or restored active identity.
+share the same match. Recovery does not restore an active identity or change an
+existing server-owned multiplayer pause.
 
 For example, with no previous remainder, a 500 ms stall makes 30 steps due.
 Process up to five per pass, yield, and retain the rest. Six passes can process

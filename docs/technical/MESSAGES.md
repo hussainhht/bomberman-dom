@@ -15,6 +15,39 @@ Approved-contract alignment and complete qualification remain pending.
 [Current routing](ARCHITECTURE.md#approved-single-classic-client)
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
+## Implemented match pause contract
+
+The Classic Client uses the following additive, validated `/ws` messages for
+the [authorized multiplayer pause](../product/GAME_RULES.md#consensual-multiplayer-pause).
+They use the common envelope, correlated request results, `roomId`, and `matchId`.
+Player identity comes from the admitted connection. An active vote ID is scoped
+to its current match; the server checks it again before applying vote or resume
+intents. Existing replay and gameplay publication sequence numbers retain their
+purposes.
+
+| Client intent | Payload | Server authorization |
+| --- | --- | --- |
+| `game:pause-request` | `{}` | Connected, living match player, available cooldown, no current vote or pause |
+| `game:pause-vote` | `{ voteId, accept }` | Matching open vote and eligible player who has not voted |
+| `game:resume-request` | `{ voteId }` | Matching frozen match and eligible, living player |
+
+`game:pause-state` carries `roomId`, `matchId`, `revision`, `tick`,
+`matchTimeMs`, `serverTimeMs`, and `payload.pause`. The pause revision orders
+pause changes separately from gameplay publications. `matchTimeMs` and `tick`
+identify the logical boundary. `deadlineMs` is on the same monotonic server
+clock as `serverTimeMs`. Active phases carry `voteId`, `requesterPlayerId`,
+`requesterNickname`, `eligiblePlayerIds`, and `deadlineMs`; `voting` also carries
+`acceptedPlayerIds`. The phase values are `running`, `voting`, `paused`, and
+`resuming`. Running state can carry the last transition reason `declined`,
+`expired`, `roster_changed`, or `resumed`.
+
+Receiving an intent acknowledgement does not start or end a freeze. The client
+renders the latest authoritative phase for the active match and uses its server
+deadline to present a countdown. The `game:start`, `game:update`, and `game:end`
+payloads carry `pause` and `pauseRevision`, so a gameplay recovery snapshot can
+restore the current pause phase. Session cleanup or a terminal match outcome
+retires the active pause UI. See the [menu integration](IN_GAME_MENU.md).
+
 ## C1 basic Join schema review
 
 **Scope:** C1 basic nickname/Join flow only.

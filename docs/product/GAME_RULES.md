@@ -411,10 +411,10 @@ hazards are outside the selected initial-release rule.
   bomb detonations. Publish one authoritative final result with its actual end
   time and reason. Late commands cannot reopen gameplay.
 - Show a **5:00** remaining-time display in the HUD, reaching zero from the
-  authoritative logical match time. Round only display values and clamp at zero;
-  a browser reaching displayed zero waits for the server's final result. Clients
-  cannot pause or extend the match. Round positive remaining milliseconds up to
-  whole seconds for `MM:SS`, as approved below. Wire fields and remaining visual
+  authoritative logical match time. Clamp the display at zero and round positive
+  remaining milliseconds up to whole seconds for `MM:SS`. At displayed zero, the
+  browser waits for the server's final result. Individual clients cannot pause
+  the match or extend its logical time limit. Wire fields and remaining visual
   details still need agreement; the rule selects no additional warning mechanic.
 - Include the limit in initial match configuration and capture the actual final
   time, state, and outcome/reason for replay. Early wins have shorter recordings;
@@ -445,7 +445,30 @@ is Proposed; its exact fields/reasons/end-time encoding still await approval.
 exactly at, and after the deadline; last-step winner/draw precedence; two/three/four
 survivors drawing with lives intact; early finishes; frozen leftover bombs and
 late inputs; fresh rematches; four clients including hidden tabs; and offline
-replay of the final time/reason/state. These checks have not run.
+replay of the final time/reason/state. The
+[in-game menu verification record](../technical/IN_GAME_MENU.md#verification)
+tracks the match and replay cases exercised for consensual pause.
+
+### Consensual multiplayer pause
+
+**Authorized in the in-game menu request:** 2026-12-03. The original timer policy
+prohibited individual clients from pausing or extending a live match. The team
+policy now lets the server suspend logical combat once every eligible participant
+accepts. The five-minute logical limit and outcome precedence still apply.
+
+Any connected, living player can request a pause once per 30 seconds, with an
+automatic yes vote. Each other connected, living participant gets one vote.
+One request can be active per match. A decline, a change in eligible participants,
+the end of the match, or expiry after 15 seconds closes it. Combat runs while
+players vote. Host status carries the same voting rights as other participants.
+
+After unanimous approval the server freezes combat at the simulation boundary.
+Movement, bombs, flames, damage and protection, pickups, and the match timer
+share the frozen logical clock. Chat, connections, and departure rules continue.
+The existing forfeiture outcome can end the match during the freeze. Any eligible
+participant can start the three-second resume countdown. The server also starts
+it after 60 seconds of pause. Fresh gameplay input is required on return.
+These initial durations are configurable. See the [implementation and checks](../technical/IN_GAME_MENU.md).
 
 ### Simulation order and planned checks
 

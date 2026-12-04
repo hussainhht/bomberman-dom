@@ -136,6 +136,7 @@ export function createFixedStepDriver({
       rooms.delete(room);
       if (!rooms.size) clearWakeup();
     },
+    reschedule: schedule,
     runPass,
     statistics() {
       const now = nowMs();

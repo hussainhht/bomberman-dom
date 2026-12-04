@@ -16,10 +16,10 @@ viewport decision is recorded in the [style guide](../art/STYLE_GUIDE.md#approve
   range, speed, and status. Cyan marks the local player. The local connection
   state supplies **Disconnected**. Other clients receive an eliminated player
   state for departures through the existing authoritative match contract.
-- The timer uses the confirmed match clock. It freezes with the final
-  publication. Controls reflect active play or spectating. Development hitboxes
+- The timer uses the confirmed match clock. It freezes during an authoritative
+  pause or with the final publication. Controls reflect active play or spectating. Development hitboxes
   and same-keyboard tools remain in their development context.
-- T opens the same room chat panel as the lobby. Closed chat shows confirmed
+- The configured chat key (T by default) opens the same room chat panel as the lobby. Closed chat shows confirmed
   room messages, including your own, as seven-second previews. Opening releases
   held gameplay keys and issues the existing sequenced stop when applicable.
   Enter sends through the existing session. The matching acknowledgement clears
@@ -27,6 +27,9 @@ viewport decision is recorded in the [style guide](../art/STYLE_GUIDE.md#approve
   input ignores submission during IME composition. After closing, movement
   needs a fresh press. Eliminated players and eligible players on Results can
   use the same room channel. [Shared chat implementation](ROOM_CHAT_UI.md)
+- Escape opens the local menu over the live board. Settings, instructions, pause
+  voting, and confirmed departure use the same screen and session.
+  [In-game menu and multiplayer pause](IN_GAME_MENU.md)
 
 ## Match result and replay
 

@@ -40,9 +40,11 @@ asset reuse, browser screenshots, performance measurements and remaining limits;
 the [fullscreen record](docs/technical/FULLSCREEN_LOBBY.md) documents chat/focus ownership.
 
 Live combat and replay use a fullscreen board fit, separate floating player cards,
-and a compact match clock. Press **T** to open the shared room chat in the lobby,
-arena, or eligible results. Your confirmed messages and replies appear in the
+and a compact match clock. Press the configured chat key (**T** by default) to
+open shared room chat in the lobby, arena, or eligible results. Your confirmed messages and replies appear in the
 passive feed while chat is closed.
+Press **Escape** in the live arena to open the menu, change controls, read the
+rules, or request a unanimous multiplayer pause. See [in-game menu and pause](docs/technical/IN_GAME_MENU.md).
 The authoritative result appears over the frozen arena,
 with Play Again, Watch Replay, and Leave Match. [Fullscreen arena implementation and
 verification](docs/technical/FULLSCREEN_ARENA.md)

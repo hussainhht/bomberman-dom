@@ -3,7 +3,7 @@ import { hitboxShortcut, hitboxStyle, terrainHitboxSize } from "../arena/hitboxe
 import { gusIdleClass } from "../arena/gus-parade-idle.js";
 import { walterIdleClass } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass } from "../arena/jesse-idle.js";
-import { div, element, p, span, type ViewContext } from "Rel3c";
+import { button, div, element, p, span, type KeyboardHandler, type ViewContext } from "Rel3c";
 import { cellCenter, frameTransform, entityFrame, getPlayerSpritePosition } from "../arena/geometry.js";
 import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform } from "../arena/combat-presentation.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
@@ -15,12 +15,16 @@ import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js"
 import type { splitKeyboardScope } from "../input/rel3c.js";
 import type { KeyboardPartnerView } from "../state.js";
 import type { ReplayReadiness } from "../replay/types.js";
-import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import { PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
 import { createArenaResults } from "./arena-results.js";
 import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "./arena-stage.js";
+import { createArenaMenu, type ArenaMenuCommands } from "./arena-menu.js";
+import { isGameplayPaused, type ArenaMenuState, type PauseMenuState } from "./arena-menu-state.js";
+import { bindingActions, displayKey, movementHint } from "../input/settings.js";
 
-export interface ArenaCommands extends RoomChatCommands {
+export interface ArenaCommands extends RoomChatCommands, Omit<ArenaMenuCommands, "openChat"> {
+  handleMenuKey: KeyboardHandler;
   playAgain(): void;
   openReplay(): void;
   closeReplay(): void;
@@ -37,6 +41,9 @@ export interface ArenaStateProps extends RoomChatState {
   sceneEntities: FixtureEntity[];
   arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
   outcome: AuthoritativeOutcomeRecord | null;
+  arenaMenu: ArenaMenuState;
+  pauseMenu: PauseMenuState;
+  arenaFps: number;
   keyboardPartner?: KeyboardPartnerView;
   postMatch: {
     rematchStatus: "idle" | "pending" | "failed";
@@ -77,23 +84,39 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   // room membership do not change the space reserved for its HUD.
   const playerCount = context.state.players.length || 4;
   const fit = context.computed(state => fitArenaViewport(state.layout, state.arenaMap, playerCount));
-  const chat = createRoomChat(context, commands);
+  const chat = createRoomChat(context, commands, state =>
+    !menuVisible(state) || (isGameplayPaused(state.pauseMenu) && (state.arenaMenu.page === null || state.arenaMenu.page === "main")));
   const arenaKey = import.meta.env.DEV ? hitboxShortcut(() => context.actions.toggleHitboxes!(), inputScope.onKey) : inputScope.onKey;
   const gameplay = (state: Pick<ArenaStateProps, "screen" | "connectionStatus">) =>
     state.screen === "arena" && state.connectionStatus === "open";
+  const menuVisible = (state: Pick<ArenaStateProps, "screen" | "connectionStatus" | "arenaMenu" | "pauseMenu">) =>
+    gameplay(state) && (state.arenaMenu.page !== null || isGameplayPaused(state.pauseMenu));
   const localEliminated = context.computed(state =>
     roster.value.find(player => player.id === state.playerId)?.eliminated === true);
   const partnerPlaying = (state: Pick<ArenaStateProps, "keyboardPartner">) => state.keyboardPartner?.status === "in_match";
 
   return div({
     class: "arena-screen-wrapper arena-fullscreen",
+    tabIndex: -1,
     "data-hud-layout": derive(() => fit.value.mode),
     "data-arena-map": derive(state => state.arenaMap.settingId),
+    "data-reduced-motion": derive(state => state.settings.display.reducedMotion ? "true" : null),
+    "data-pause-phase": derive(state => state.pauseMenu.phase),
     style: { "--arena-board-left": derive(() => `${fit.value.left}px`) },
     onKey: (key, event) => {
+      if (context.state.chatOpen && key.type !== "reset") {
+        if (key.key === "Tab" && commands.handleMenuKey(key, event)) return;
+        chat.handleKey(key, event);
+        return;
+      }
+      if (commands.handleMenuKey(key, event)) return;
       if (chat.handleKey(key, event)) return;
       const fromBoard = event.target instanceof Element && event.target.closest("#match-arena") !== null;
-      if (key.type === "reset" || (fromBoard && gameplay(context.state))) arenaKey(key, event);
+      const state = context.state;
+      if (key.type === "reset" || (fromBoard && gameplay(state) && !menuVisible(state))) {
+        const boundToH = key.code === "KeyH" && bindingActions.some(action => state.settings.bindings[action].includes(key.code));
+        (boundToH ? inputScope.onKey : arenaKey)(key, event);
+      }
     },
   },
     createArenaHud(context, {
@@ -108,8 +131,8 @@ export function createArenaScreen<TState extends ArenaStateProps>(
       id: "match-arena",
       class: terrain.className,
       style: derive(() => arenaBoardStyle(fit.value)),
-      tabIndex: derive(state => gameplay(state) ? 0 : -1),
-      "aria-hidden": derive(state => state.postMatch.replayActive ? "true" : null),
+      tabIndex: derive(state => gameplay(state) && !menuVisible(state) ? 0 : -1),
+      "aria-hidden": derive(state => state.postMatch.replayActive || menuVisible(state) ? "true" : null),
       on: inputScope.on,
       "aria-label": derive(state => `${state.arenaMap.columns} by ${state.arenaMap.rows} Bomberman arena`),
     },
@@ -222,23 +245,31 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
       ),
     ),
-    context.when(derive(state => gameplay(state) && !state.chatOpen), controls =>
+    context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>
       element("footer", { class: "arena-stage-controls", "aria-label": "Arena controls" },
         controls.when(controls.derive(() => localEliminated.value), () =>
-          span({ class: "arena-spectate-status", role: "status" }, "Eliminated · Spectating"), () => [
-            span(span({ class: "arena-keycap" }, controls.derive(state => partnerPlaying(state) ? "WASD" : "WASD / ↑↓←→")),
+          span({ class: "arena-spectate-status", role: "status" }, "Eliminated · Spectating"), playing =>
+          playing.when(playing.derive(state => state.settings.display.showHints), hints => [
+            span(span({ class: "arena-keycap" }, hints.derive(state => movementHint(state.settings, partnerPlaying(state)))),
               span({ class: "arena-key-explanation" }, " Move")),
-            span(span({ class: "arena-keycap" }, "Space"), span({ class: "arena-key-explanation" }, " Bomb")),
-          ],
+            span(span({ class: "arena-keycap" }, hints.derive(state => displayKey(state.settings.bindings.bomb[0]!))),
+              span({ class: "arena-key-explanation" }, " Bomb")),
+          ]),
         ),
+        button({ type: "button", class: "arena-menu-shortcut", "aria-keyshortcuts": "Escape", onClick: () => commands.showMenu("main") },
+          span({ class: "arena-keycap" }, "Esc"), " Menu"),
       ),
     ),
-    context.when(derive(state => gameplay(state) && (import.meta.env.DEV || partnerPlaying(state))), tools =>
+    context.when(derive(state => gameplay(state) && state.settings.display.showFps), stats =>
+      element("output", { class: "arena-fps", "aria-label": "Rendering frame rate", "aria-live": "off" },
+        stats.derive(state => state.arenaFps ? `${state.arenaFps} FPS` : "FPS —")),
+    ),
+    context.when(derive(state => gameplay(state) && !menuVisible(state) && (import.meta.env.DEV || partnerPlaying(state))), tools =>
       element("details", { class: "arena-dev-controls" },
         element("summary", "Keyboard test"),
         div({ class: "arena-dev-content" },
           p(TESTING_DISCLAIMER),
-          p(LOCAL_KEY_LINE),
+          p(tools.derive(state => `You: ${movementHint(state.settings, partnerPlaying(state))} move, ${displayKey(state.settings.bindings.bomb[0]!)} bomb`)),
           p(PARTNER_KEY_LINE),
           p({ role: "status" }, tools.derive(state => state.keyboardPartner?.detail ?? "")),
           import.meta.env.DEV ? p("H shows collision footprints. Cyan shows player contact. Amber shows terrain clearance.") : null,
@@ -246,6 +277,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
       ),
     ),
     createArenaResults(context, commands),
+    createArenaMenu(context, { ...commands, openChat: chat.openChat }),
     chat.overlay,
     chat.trigger,
   );

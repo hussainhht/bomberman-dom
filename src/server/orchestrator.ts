@@ -15,9 +15,12 @@
 import type { WebSocket, WebSocketServer } from "ws";
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
-import { parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
+import { isCounterId, parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
-import { createMatch, stepMatch, getMatchSnapshot, type MatchState, type MatchInput } from "../game/match.js";
+import {
+  clearMatchMovement, createMatch, getMatchSnapshot, settleFrozenDepartures, stepMatch,
+  type MatchState, type MatchInput, type StepMatchResult,
+} from "../game/match.js";
 import { movementExpiryServerTimeMs } from "../game/movementSnapshot.js";
 import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "./lobby-movement.js";
 import { isLobbyMove, type LobbyPositions } from "../shared/protocol/lobby-movement.js";
@@ -30,6 +33,13 @@ import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
 import { createChatAllowance, type ChatAllowance } from "./chat.js";
 import { createFixedStepDriver, createFixedStepTimeline, STEP_INTERVAL_MS, type FixedStepRoom, type StepInterval } from "./fixed-step.js";
+import { isPauseRequestType, readPauseRequest, type MatchPauseState, type PauseRequest } from "../shared/protocol/pause.js";
+
+type RequestResult =
+  | { status: "accepted"; data: Record<string, unknown> }
+  | { status: "rejected"; code: string; message: string };
+
+type CachedPauseResult = { meaning: string; atMs: number; result: RequestResult };
 
 export interface ConnectedClient {
   socket: WebSocket;
@@ -38,6 +48,8 @@ export interface ConnectedClient {
   nickname: string | null;
   characterId: string | null;
   chatAllowance: ChatAllowance;
+  lastPauseRequest: number;
+  completedPauseRequests: Map<string, CachedPauseResult>;
 }
 
 export interface ServerRoomPlayer {
@@ -50,6 +62,7 @@ type QueuedMatchInput = { input: MatchInput; receivedAtMs: number };
 type PendingBombRequest = { playerId: string; socket: WebSocket; requestId: string };
 type ActiveMatch = {
   scheduled: FixedStepRoom;
+  timeline: ReturnType<typeof createFixedStepTimeline>;
   queuedInputs: QueuedMatchInput[];
   admittedMovementSeq: Map<string, number>;
   pendingInputCounts: Map<string, number>;
@@ -57,6 +70,10 @@ type ActiveMatch = {
   departedPlayerIds: Set<string>;
   // Confirmed route since the previous publication, not just the latest tick.
   movementPaths: Map<string, { x: number; y: number }[]>;
+  pause: MatchPauseState;
+  pauseRevision: number;
+  nextVoteId: number;
+  pauseRequestedAtMs: Map<string, number>;
 };
 
 export interface ServerRoom {
@@ -90,6 +107,25 @@ export interface OrchestratorOptions {
   nowMs?: () => number;
   workMs?: () => number;
   autoScheduleMatches?: boolean;
+  pauseVoteDurationMs?: number;
+  pauseRequestCooldownMs?: number;
+  maxPauseDurationMs?: number;
+  resumeCountdownMs?: number;
+}
+
+const PAUSE_DEFAULTS = {
+  pauseVoteDurationMs: 15_000, pauseRequestCooldownMs: 30_000, maxPauseDurationMs: 60_000, resumeCountdownMs: 3_000,
+};
+const NO_STEPS = { pendingSteps: 0, discardedSteps: 0 };
+const COMPLETED_PAUSE_RESULT_LIMIT = 256;
+const COMPLETED_PAUSE_RESULT_LIFETIME_MS = 30_000;
+
+function isFrozen(pause: MatchPauseState): pause is Extract<MatchPauseState, { phase: "paused" | "resuming" }> {
+  return pause.phase === "paused" || pause.phase === "resuming";
+}
+
+function rejectPause(code: string, message: string): RequestResult {
+  return { status: "rejected", code, message };
 }
 
 const CHARACTERS = ["walter_white", "jesse_s1", "hank", "gus_fring"] as const;
@@ -147,6 +183,7 @@ export class GameOrchestrator {
   private stepIntervalMs: number;
   private publishIntervalTicks: number;
   private finishedRoomExpiryMs: number;
+  private pauseConfig: typeof PAUSE_DEFAULTS;
   private nowMs: () => number;
   private matchScheduler: ReturnType<typeof createFixedStepDriver>;
   private lobbyMovement = createLobbyStepper<ServerRoom>(DEFAULT_LOBBY_MOTION, {
@@ -162,6 +199,15 @@ export class GameOrchestrator {
     if (!Number.isFinite(this.stepIntervalMs) || this.stepIntervalMs <= 0) throw new Error("Invalid match scheduler interval");
     this.publishIntervalTicks = options.publishIntervalTicks ?? 3;
     this.finishedRoomExpiryMs = options.finishedRoomExpiryMs ?? 60_000;
+    this.pauseConfig = {
+      pauseVoteDurationMs: options.pauseVoteDurationMs ?? PAUSE_DEFAULTS.pauseVoteDurationMs,
+      pauseRequestCooldownMs: options.pauseRequestCooldownMs ?? PAUSE_DEFAULTS.pauseRequestCooldownMs,
+      maxPauseDurationMs: options.maxPauseDurationMs ?? PAUSE_DEFAULTS.maxPauseDurationMs,
+      resumeCountdownMs: options.resumeCountdownMs ?? PAUSE_DEFAULTS.resumeCountdownMs,
+    };
+    if (Object.values(this.pauseConfig).some(value => !Number.isFinite(value) || value <= 0)) {
+      throw new Error("Invalid match pause timing");
+    }
     this.nowMs = options.nowMs ?? (() => performance.now());
     this.matchScheduler = createFixedStepDriver({
       nowMs: this.nowMs, workMs: options.workMs ?? (() => performance.now()), autoSchedule: options.autoScheduleMatches ?? true,
@@ -183,6 +229,8 @@ export class GameOrchestrator {
         nickname: null,
         characterId: null,
         chatAllowance: createChatAllowance(),
+        lastPauseRequest: 0,
+        completedPauseRequests: new Map(),
       };
       this.clients.set(socket, client);
 
@@ -221,9 +269,7 @@ export class GameOrchestrator {
   private sendResult(
     socket: WebSocket,
     requestId: string,
-    result:
-      | { status: "accepted"; data: Record<string, unknown> }
-      | { status: "rejected"; code: string; message: string },
+    result: RequestResult,
   ): void {
     this.send(socket, {
       protocolVersion: 1,
@@ -267,6 +313,8 @@ export class GameOrchestrator {
       this.handlePlayerMove(client, msg, receivedAtMs);
     } else if (msg.type === "player:bomb") {
       this.handlePlayerBomb(client, msg, requestId, receivedAtMs);
+    } else if (isPauseRequestType(msg.type)) {
+      this.handlePauseRequest(client, msg, receivedAtMs);
     } else if (msg.type === "player:leave") {
       this.handlePlayerLeave(client, requestId, receivedAtMs);
     } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" || msg.type === "room:set-visibility") {
@@ -337,6 +385,12 @@ export class GameOrchestrator {
     let room: ServerRoom | undefined;
 
     const currentRoom = client.roomId ? this.rooms.get(client.roomId) : undefined;
+    if (currentRoom?.phase === "playing") {
+      this.sendResult(client.socket, requestId, {
+        status: "rejected", code: "MATCH_ALREADY_STARTED", message: "Leave the current match before joining another room.",
+      });
+      return;
+    }
     const isRematch = mode === "rematch" || (currentRoom !== undefined && currentRoom.phase === "results");
 
     if (isRematch) {
@@ -666,11 +720,175 @@ export class GameOrchestrator {
     }
   }
 
+  private handlePauseRequest(client: ConnectedClient, message: CommonMessage, now: number): void {
+    const { requestId } = message;
+    if (!isCounterId(requestId, "req")) {
+      this.sendError(client.socket, null, "INVALID_REQUEST", "Pause controls require a valid request ID.");
+      return;
+    }
+    const request = readPauseRequest(message);
+    if (!request) {
+      this.sendResult(client.socket, requestId, rejectPause("INVALID_REQUEST", "Invalid pause control."));
+      return;
+    }
+    const meaning = JSON.stringify(request);
+    const counter = Number(requestId.slice(4));
+    const completed = client.completedPauseRequests;
+    for (const [id, record] of completed) {
+      if (now - record.atMs < COMPLETED_PAUSE_RESULT_LIFETIME_MS) break;
+      completed.delete(id);
+    }
+    if (counter <= client.lastPauseRequest) {
+      const record = completed.get(requestId);
+      const result = record?.meaning === meaning ? record.result :
+        rejectPause("STALE_REQUEST", "This pause request was already used or has expired.");
+      this.sendResult(client.socket, requestId, result);
+      return;
+    }
+    client.lastPauseRequest = counter;
+    const result = this.applyPauseRequest(client, request, now);
+    completed.set(requestId, { meaning, atMs: now, result });
+    if (completed.size > COMPLETED_PAUSE_RESULT_LIMIT) completed.delete(completed.keys().next().value!);
+    this.sendResult(client.socket, requestId, result);
+  }
+
+  private pauseEligiblePlayers(room: ServerRoom): ServerRoomPlayer[] {
+    const { activeMatch, match } = room;
+    if (!activeMatch || !match) return [];
+    const connectedIds = new Set<string>();
+    for (const { roomId, playerId, socket } of this.clients.values()) {
+      if (roomId === room.id && playerId && socket.readyState === 1) connectedIds.add(playerId);
+    }
+    return room.players.filter(({ id }) => {
+      const player = match.players[id];
+      return connectedIds.has(id) && player && !player.eliminated && player.lives > 0 && !activeMatch.departedPlayerIds.has(id);
+    });
+  }
+
+  private applyPauseRequest(client: ConnectedClient, request: PauseRequest, now: number): RequestResult {
+    const room = client.roomId === request.roomId ? this.rooms.get(request.roomId) : undefined;
+    if (!room?.activeMatch || room.match?.matchId !== request.matchId) {
+      return rejectPause("MATCH_NOT_ACTIVE", "No active match in this room.");
+    }
+    this.advancePause(room, now);
+    const active = room.activeMatch;
+    if (!active) return rejectPause("MATCH_NOT_ACTIVE", "The match has ended.");
+    this.checkVotingRoster(room, now);
+    const roster = this.pauseEligiblePlayers(room);
+    const player = roster.find(({ id }) => id === client.playerId);
+    if (!player) return rejectPause("PLAYER_NOT_ACTIVE", "Only active players can use pause controls.");
+    const pause = active.pause;
+    if (request.type === "game:pause-request") {
+      if (pause.phase !== "running") return rejectPause("PAUSE_IN_PROGRESS", "A pause request or pause is already in progress.");
+      const previous = active.pauseRequestedAtMs.get(player.id);
+      const remaining = previous === undefined ? 0 : previous + this.pauseConfig.pauseRequestCooldownMs - now;
+      if (remaining > 0) return rejectPause("PAUSE_COOLDOWN", `Wait ${Math.ceil(remaining / 1000)}s before requesting another pause.`);
+      active.pauseRequestedAtMs.set(player.id, now);
+      const voteId = active.nextVoteId++;
+      const vote = {
+        phase: "voting" as const, voteId, requesterPlayerId: player.id, requesterNickname: player.nickname,
+        eligiblePlayerIds: roster.map(({ id }) => id), acceptedPlayerIds: [player.id],
+        deadlineMs: now + this.pauseConfig.pauseVoteDurationMs,
+      };
+      if (vote.eligiblePlayerIds.length === 1) this.freezeMatch(room, vote, now);
+      else this.setPause(room, vote, now);
+      return { status: "accepted", data: { voteId } };
+    }
+    if (request.type === "game:pause-vote") {
+      if (pause.phase !== "voting" || pause.voteId !== request.payload.voteId) {
+        return rejectPause("PAUSE_VOTE_INACTIVE", "This pause vote is no longer active.");
+      }
+      if (pause.acceptedPlayerIds.includes(player.id)) return rejectPause("PAUSE_ALREADY_VOTED", "You have already voted.");
+      if (!request.payload.accept) {
+        this.setPause(room, { phase: "running", reason: "declined" }, now);
+      } else {
+        const vote = { ...pause, acceptedPlayerIds: [...pause.acceptedPlayerIds, player.id] };
+        if (vote.acceptedPlayerIds.length === vote.eligiblePlayerIds.length) this.freezeMatch(room, vote, now);
+        else this.setPause(room, vote, now);
+      }
+    } else {
+      if (pause.phase !== "paused" || pause.voteId !== request.payload.voteId) {
+        return rejectPause("PAUSE_NOT_ACTIVE", "This pause is no longer available to resume.");
+      }
+      this.setPause(room, { ...pause, phase: "resuming", deadlineMs: now + this.pauseConfig.resumeCountdownMs }, now);
+    }
+    return { status: "accepted", data: { voteId: pause.voteId } };
+  }
+
+  private setPause(room: ServerRoom, pause: MatchPauseState, now: number): void {
+    const { activeMatch, match } = room;
+    if (!activeMatch || !match) return;
+    activeMatch.pause = pause;
+    this.broadcastToRoom(room.id, {
+      protocolVersion: 1, type: "game:pause-state", roomId: room.id, matchId: match.matchId,
+      revision: ++activeMatch.pauseRevision, tick: match.tick, matchTimeMs: match.matchTimeMs, serverTimeMs: now,
+      payload: { pause },
+    });
+    this.matchScheduler.reschedule();
+  }
+
+  private freezeMatch(room: ServerRoom, vote: Extract<MatchPauseState, { phase: "voting" }>, now: number): void {
+    const { activeMatch: active, match } = room;
+    if (!active || !match) return;
+    room.match = clearMatchMovement(match, active.admittedMovementSeq);
+    active.queuedInputs = active.queuedInputs.filter(({ input }) => input.kind === "departure");
+    active.pendingInputCounts.clear();
+    for (const pending of active.pendingBombRequests.values()) {
+      this.sendResult(pending.socket, pending.requestId, rejectPause("MATCH_PAUSED", "The match paused before this bomb could be placed."));
+    }
+    active.pendingBombRequests.clear();
+    const { voteId, requesterPlayerId, requesterNickname, eligiblePlayerIds } = vote;
+    this.setPause(room, {
+      phase: "paused", voteId, requesterPlayerId, requesterNickname, eligiblePlayerIds,
+      deadlineMs: now + this.pauseConfig.maxPauseDurationMs,
+    }, now);
+    // Publish the exact frozen position and retired movement sequences even if
+    // this tick already has a normal running snapshot.
+    this.publishMatchState(room, []);
+  }
+
+  private checkVotingRoster(room: ServerRoom, now: number): void {
+    const pause = room.activeMatch?.pause;
+    if (pause?.phase !== "voting") return;
+    const eligible = this.pauseEligiblePlayers(room);
+    if (eligible.length !== pause.eligiblePlayerIds.length || eligible.some(({ id }) => !pause.eligiblePlayerIds.includes(id))) {
+      this.setPause(room, { phase: "running", reason: "roster_changed" }, now);
+    }
+  }
+
+  private advancePause(room: ServerRoom, now: number): void {
+    const { activeMatch: active, match } = room;
+    if (!active || !match) return;
+    const pause = active.pause;
+    if (pause.phase === "voting") {
+      if (now >= pause.deadlineMs) this.setPause(room, { phase: "running", reason: "expired" }, now);
+      return;
+    }
+    if (!isFrozen(pause)) return;
+    const departures = takeStepInputs(active, now).map(({ playerId }) => playerId);
+    if (departures.length) {
+      room.match = settleFrozenDepartures(match, departures);
+      if (!room.match.outcome) {
+        this.setPause(room, { ...pause, eligiblePlayerIds: this.pauseEligiblePlayers(room).map(({ id }) => id) }, now);
+      }
+      this.publishMatchState(room, []);
+      if (!room.activeMatch) return;
+    }
+    if (now < pause.deadlineMs) return;
+    if (active.pause.phase === "paused") {
+      this.setPause(room, { ...active.pause, phase: "resuming", deadlineMs: now + this.pauseConfig.resumeCountdownMs }, now);
+    } else {
+      active.timeline = createFixedStepTimeline(now, this.stepIntervalMs);
+      this.setPause(room, { phase: "running", reason: "resumed" }, now);
+    }
+  }
+
   private handlePlayerMove(client: ConnectedClient, msg: CommonMessage, receivedAtMs: number): void {
     if (!client.roomId || !client.playerId) return;
     const room = this.rooms.get(client.roomId);
     const active = room?.activeMatch;
-    if (!room || !active || msg.matchId !== room.match?.matchId) return;
+    if (!room || !active || (msg.roomId !== undefined && msg.roomId !== room.id) ||
+        msg.matchId !== room.match?.matchId || isFrozen(active.pause)) return;
 
     const { direction, inputSeq } = msg.payload;
     if (!isMoveDirection(direction) || typeof inputSeq !== "number" || !Number.isSafeInteger(inputSeq) ||
@@ -686,12 +904,16 @@ export class GameOrchestrator {
     if (!client.roomId || !client.playerId || !requestId) return;
     const room = this.rooms.get(client.roomId);
     const active = room?.activeMatch;
-    if (!room || !active || msg.matchId !== room.match?.matchId) {
+    if (!room || !active || (msg.roomId !== undefined && msg.roomId !== room.id) || msg.matchId !== room.match?.matchId) {
       this.sendResult(client.socket, requestId, {
         status: "rejected",
         code: "MATCH_NOT_ACTIVE",
         message: "No active match in progress.",
       });
+      return;
+    }
+    if (isFrozen(active.pause)) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "MATCH_PAUSED", message: "The match is paused." });
       return;
     }
 
@@ -740,17 +962,25 @@ export class GameOrchestrator {
 
     // The initial state is the wall anchor for this match. A delayed lobby
     // callback creates a fresh timeline with no pre-start debt.
-    const timeline = createFixedStepTimeline(this.nowMs(), this.stepIntervalMs);
-    const scheduled: FixedStepRoom = {
-      nextDueAtMs: timeline.nextDueAtMs,
-      pendingSteps: timeline.pendingSteps,
-      beginPass: timeline.capBacklog,
-      step: (now, catchingUp) => this.onMatchTick(room, timeline.takeStep(), catchingUp ? now : undefined),
-    };
-    room.activeMatch = {
-      scheduled, queuedInputs: [], admittedMovementSeq: new Map(), pendingInputCounts: new Map(),
+    const active: ActiveMatch = {
+      scheduled: {
+        nextDueAtMs: () => isFrozen(active.pause)
+          ? Math.min(active.pause.deadlineMs, active.queuedInputs[0]?.receivedAtMs ?? Infinity)
+          : Math.min(active.timeline.nextDueAtMs(), active.pause.phase === "voting" ? active.pause.deadlineMs : Infinity),
+        pendingSteps: now => isFrozen(active.pause) ? 0 : active.timeline.pendingSteps(now),
+        beginPass: now => {
+          this.advancePause(room, now);
+          if (room.activeMatch !== active || isFrozen(active.pause)) return NO_STEPS;
+          return active.timeline.capBacklog(now);
+        },
+        step: (now, catchingUp) => this.onMatchTick(room, active.timeline.takeStep(), catchingUp ? now : undefined),
+      },
+      timeline: createFixedStepTimeline(this.nowMs(), this.stepIntervalMs),
+      queuedInputs: [], admittedMovementSeq: new Map(), pendingInputCounts: new Map(),
       pendingBombRequests: new Map(), departedPlayerIds: new Set(), movementPaths: new Map(),
+      pause: { phase: "running" }, pauseRevision: 0, nextVoteId: 1, pauseRequestedAtMs: new Map(),
     };
+    room.activeMatch = active;
     this.broadcastToRoom(room.id, {
       protocolVersion: 1,
       type: "game:start",
@@ -759,10 +989,11 @@ export class GameOrchestrator {
       seq: room.matchSeq,
       tick: 0,
       matchTimeMs: 0,
-      payload: startPayload,
+      serverTimeMs: this.nowMs(),
+      payload: { ...startPayload, pause: active.pause, pauseRevision: active.pauseRevision },
     });
 
-    this.matchScheduler.add(scheduled);
+    this.matchScheduler.add(active.scheduled);
   }
 
   private onMatchTick(room: ServerRoom, interval: StepInterval, catchUpNowMs: number | undefined): void {
@@ -817,65 +1048,43 @@ export class GameOrchestrator {
       }
     }
 
-    const isMatchEnded = room.match.outcome !== null;
-    const shouldPublish =
-      isMatchEnded ||
-      nextTick % this.publishIntervalTicks === 0 ||
-      stepResult.important ||
-      stepResult.transitions.length > 0;
+    if (!room.match.outcome && stepResult.important) this.checkVotingRoster(room, this.nowMs());
+    if (room.match.outcome || nextTick % this.publishIntervalTicks === 0 || stepResult.important || stepResult.transitions.length) {
+      this.publishMatchState(room, stepResult.transitions);
+    }
+  }
 
-    if (shouldPublish) {
-      room.matchSeq++;
-      const snapshot = getMatchSnapshot(room.match);
-      for (const [id, player] of Object.entries(snapshot.players)) {
-        player.path = active.movementPaths.get(id) ?? [{ x: player.x, y: player.y }];
-      }
-      active.movementPaths.clear();
-
-      if (isMatchEnded) {
-        const final = room.match;
-        this.stopMatch(room);
-        room.phase = "results";
-        room.players = room.players.filter(player => !active.departedPlayerIds.has(player.id));
-        room.rematchEligiblePlayerIds = room.players.map((p) => p.id);
-        room.rematchReservedUntilMs = this.nowMs() + this.finishedRoomExpiryMs;
-        room.expiryTimer = setTimeout(() => {
-          this.expireFinishedRoom(room);
-        }, this.finishedRoomExpiryMs);
-        for (const pending of active.pendingBombRequests.values()) {
-          this.sendResult(pending.socket, pending.requestId, { status: "rejected", code: "MATCH_NOT_ACTIVE", message: "The match has ended." });
-        }
-
-        this.broadcastToRoom(room.id, {
-          protocolVersion: 1,
-          type: "game:end",
-          roomId: room.id,
-          matchId: final.matchId,
-          seq: room.matchSeq,
-          tick: final.tick,
-          matchTimeMs: final.matchTimeMs,
-          payload: {
-            state: snapshot,
-            transitions: stepResult.transitions.length > 0 ? stepResult.transitions : undefined,
-          },
-        });
-        if (!room.players.length) this.expireFinishedRoom(room);
-      } else {
-        this.broadcastToRoom(room.id, {
-          protocolVersion: 1,
-          type: "game:update",
-          roomId: room.id,
-          matchId: room.match.matchId,
-          seq: room.matchSeq,
-          tick: room.match.tick,
-          matchTimeMs: room.match.matchTimeMs,
-          payload: {
-            state: snapshot,
-            transitions: stepResult.transitions.length > 0 ? stepResult.transitions : undefined,
-          },
-        });
+  private publishMatchState(room: ServerRoom, transitions: StepMatchResult["transitions"]): void {
+    const { activeMatch: active, match } = room;
+    if (!active || !match) return;
+    const { matchId, tick, matchTimeMs, outcome } = match;
+    const snapshot = getMatchSnapshot(match);
+    for (const [id, player] of Object.entries(snapshot.players)) {
+      player.path = active.movementPaths.get(id) ?? [{ x: player.x, y: player.y }];
+    }
+    active.movementPaths.clear();
+    const now = this.nowMs();
+    if (outcome) {
+      this.stopMatch(room);
+      room.phase = "results";
+      room.players = room.players.filter(player => !active.departedPlayerIds.has(player.id));
+      room.rematchEligiblePlayerIds = room.players.map(({ id }) => id);
+      room.rematchReservedUntilMs = now + this.finishedRoomExpiryMs;
+      room.expiryTimer = setTimeout(() => this.expireFinishedRoom(room), this.finishedRoomExpiryMs);
+      for (const pending of active.pendingBombRequests.values()) {
+        this.sendResult(pending.socket, pending.requestId, rejectPause("MATCH_NOT_ACTIVE", "The match has ended."));
       }
     }
+    this.broadcastToRoom(room.id, {
+      protocolVersion: 1, type: outcome ? "game:end" : "game:update", roomId: room.id, matchId,
+      seq: ++room.matchSeq, tick, matchTimeMs, serverTimeMs: now,
+      payload: {
+        state: snapshot, transitions: transitions.length > 0 ? transitions : undefined,
+        pause: outcome ? { phase: "running" } : active.pause,
+        pauseRevision: active.pauseRevision + (outcome ? 1 : 0),
+      },
+    });
+    if (outcome && !room.players.length) this.expireFinishedRoom(room);
   }
 
   private stopMatch(room: ServerRoom): void {
@@ -921,6 +1130,8 @@ export class GameOrchestrator {
         this.sendResult(pending.socket, pending.requestId, { status: "rejected", code: "PLAYER_NOT_ACTIVE", message: "Player left the match." });
       }
       active.queuedInputs.push({ input: { kind: "departure", playerId }, receivedAtMs });
+      this.checkVotingRoster(room, receivedAtMs);
+      if (isFrozen(active.pause)) this.matchScheduler.reschedule();
     } else {
       // Remove from room
       room.players = room.players.filter((p) => p.id !== client.playerId);

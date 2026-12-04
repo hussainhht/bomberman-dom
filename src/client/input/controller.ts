@@ -1,3 +1,5 @@
+import { defaultSettings, gameplayKeyMap } from "./settings.js";
+
 // Local command boundary, not a wire message, request allocator, or simulation.
 export type Direction = "up" | "down" | "left" | "right" | "none";
 export interface IntentionCommands {
@@ -40,25 +42,14 @@ export interface GameplayKeyMap {
   fallback: Readonly<Record<string, GameplayIntention>>;
 }
 
-const standardPhysical: GameplayKeyMap["physical"] = {
-  KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right",
-  ArrowUp: "up", ArrowLeft: "left", ArrowDown: "down", ArrowRight: "right", Space: "bomb",
-};
-const standardFallback: GameplayKeyMap["fallback"] = {
-  w: "up", a: "left", s: "down", d: "right",
-  ArrowUp: "up", ArrowLeft: "left", ArrowDown: "down", ArrowRight: "right", " ": "bomb",
-};
-export const standardKeyMap: GameplayKeyMap = {
-  physical: standardPhysical,
-  fallback: standardFallback,
-};
+export const standardKeyMap = gameplayKeyMap(defaultSettings());
 
 export function gameplayKey(
   input: Pick<KeyTransition, "code" | "key" | "location">,
   map: GameplayKeyMap = standardKeyMap,
 ) {
   const fallback = !input.code || input.code === "Unidentified";
-  const key = fallback && /^[WASD]$/i.test(input.key) ? input.key.toLowerCase() : input.key;
+  const key = fallback && /^[a-z]$/i.test(input.key) ? input.key.toLowerCase() : input.key;
   const name = fallback ? key : input.code;
   const mapping = fallback ? map.fallback : map.physical;
   // Own-property lookup keeps names such as "constructor" from becoming keys.

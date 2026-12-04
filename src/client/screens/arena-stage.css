@@ -225,6 +225,34 @@
   font: 600 10px / 1 ui-monospace, monospace;
 }
 
+button.arena-menu-shortcut {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  pointer-events: auto;
+}
+
+button.arena-menu-shortcut:hover,
+button.arena-menu-shortcut:focus-visible { color: var(--cyan); background: transparent; }
+button.arena-menu-shortcut:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+.arena-fps {
+  position: absolute;
+  z-index: 3;
+  bottom: 8px;
+  right: 16px;
+  margin: 0;
+  padding: 3px 6px;
+  background: #11191c;
+  color: var(--cyan);
+  font: 11px ui-monospace, monospace;
+  pointer-events: none;
+}
+
 .arena-spectate-status {
   padding: 4px 7px;
   border: 1px solid #535455;

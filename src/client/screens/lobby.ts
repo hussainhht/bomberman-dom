@@ -6,7 +6,8 @@ import { createLobbyEnvironment } from "./lobby-environment.js";
 import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "./lobby-viewport.js";
 import type { keyboardScope } from "../input/rel3c.js";
 import type { KeyboardPartnerView } from "../state.js";
-import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import { PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import { displayKey, movementHint } from "../input/settings.js";
 import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
 import "./lobby.css";
 
@@ -41,6 +42,7 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
 ) {
   const { derive } = context;
   const chat = createRoomChat(context, commands);
+  const localKeys = context.computed(state => movementHint(state.settings, ["joined", "in_match"].includes(state.keyboardPartner.status)));
   let live = true;
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
   const copyCode = () => {
@@ -116,11 +118,13 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     chat.overlay,
     context.when(derive(s => s.error !== null || s.connectionStatus !== "open"), () => div({ class: "lobby-error", role: "alert" }, derive(s => s.error ?? "Connection lost. Leave the lobby to reconnect."))),
     element("footer", { class: "lobby-footer-hud" },
-      div({ class: "lobby-key-hints" }, span(element("span", { class: "lobby-keycap" }, "WASD"), " / arrows · Move"), chat.trigger),
+      div({ class: "lobby-key-hints" }, span(element("span", { class: "lobby-keycap" }, derive(() => localKeys.value)), " · Move"), chat.trigger),
       div({ class: "lobby-location", "aria-hidden": "true" }, span("LOS POLLOS HERMANOS"), element("small", "ALBUQUERQUE, NEW MEXICO")),
       div({ class: "lobby-footer-actions" },
         element("details", { class: "lobby-test-tools" }, element("summary", "Keyboard test"),
-          div({ class: "lobby-test-popover" }, p(TESTING_DISCLAIMER), p(LOCAL_KEY_LINE), p(PARTNER_KEY_LINE),
+          div({ class: "lobby-test-popover" }, p(TESTING_DISCLAIMER),
+            p(derive(state => `You: ${localKeys.value} move, ${displayKey(state.settings.bindings.bomb[0]!)} bomb in combat`)),
+            p(PARTNER_KEY_LINE),
             button({ type: "button", class: "lobby-hud-button", "aria-disabled": derive(s => !s.roomCode || ["connecting", "joined", "in_match"].includes(s.keyboardPartner.status)),
               onClick: () => { if (context.state.roomCode && !["connecting", "joined", "in_match"].includes(context.state.keyboardPartner.status)) commands.addKeyboardPartner(); },
             }, "Add second player on this keyboard"),

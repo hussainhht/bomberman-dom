@@ -5,6 +5,7 @@ import {
   type CommandDestination, type KeyTransition, type RefreshScheduler,
 } from "../../src/client/input/controller.js";
 import { createKeyboardPartner, localTestKeys, partnerTestKeys } from "../../src/client/testing/same-keyboard.js";
+import type { KeyboardPartnerView } from "../../src/client/state.js";
 
 class ManualScheduler implements RefreshScheduler {
   now = 0;
@@ -73,7 +74,7 @@ test("same-keyboard seats use separate keys and do not clear each other", () => 
   assert.equal(partnerSent.at(-1), "bomb");
 });
 
-test("arrow-key partner sends lobby movement before switching to match movement", () => {
+test("arrow-key partner sends lobby movement, match movement, and its own pause vote", () => {
   const originalWebSocket = globalThis.WebSocket;
   class FakeSocket {
     static CONNECTING = 0;
@@ -96,8 +97,12 @@ test("arrow-key partner sends lobby movement before switching to match movement"
     destination: { contextId: undefined, combat: false, usable: () => false, commands: { move() {}, bomb() {} } },
     scheduler: new ManualScheduler(), keys: partnerTestKeys,
   });
-  const partner = createKeyboardPartner({ url: "ws://localhost/ws", controller, onChange() {} });
+  const views: KeyboardPartnerView[] = [];
+  const partner = createKeyboardPartner({ url: "ws://localhost/ws", controller, onChange: view => views.push(view) });
   const roomId = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const matchId = "match_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const playerId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const requesterPlayerId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
   try {
     controller.setFocused(true);
     partner.connect("ABCDEF");
@@ -105,16 +110,30 @@ test("arrow-key partner sends lobby movement before switching to match movement"
     socket.open();
     const joinId = socket.sent[0]!.requestId;
     socket.receive({ protocolVersion: 1, type: "request:result", requestId: joinId,
-      payload: { status: "accepted", data: { roomId } } });
+      payload: { status: "accepted", data: { roomId, playerId } } });
     assert.equal(controller.handle(key("ArrowRight")), true);
     assert.equal(socket.sent.at(-1)!.type, "lobby:move");
     assert.equal(socket.sent.at(-1)!.roomId, roomId);
     assert.equal(socket.sent.at(-1)!.payload.direction, "right");
     controller.handle(key("ArrowRight", { type: "keyup" }));
     assert.equal(socket.sent.at(-1)!.payload.direction, "none");
-    socket.receive({ protocolVersion: 1, type: "game:start", matchId: "match_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", payload: {} });
+    socket.receive({ protocolVersion: 1, type: "game:start", roomId, matchId, payload: {} });
     assert.equal(controller.handle(key("ArrowLeft")), true);
     assert.equal(socket.sent.at(-1)!.type, "player:move");
+    socket.receive({
+      protocolVersion: 1, type: "game:pause-state", roomId, matchId, revision: 1, tick: 10, matchTimeMs: 166,
+      serverTimeMs: 1000, payload: { pause: {
+        phase: "voting", voteId: 1, requesterPlayerId, requesterNickname: "First seat", deadlineMs: 16000,
+        eligiblePlayerIds: [requesterPlayerId, playerId], acceptedPlayerIds: [requesterPlayerId],
+      } },
+    });
+    assert.equal(views.at(-1)?.canVotePause, true);
+    partner.votePause(true);
+    assert.deepEqual(socket.sent.at(-1), {
+      protocolVersion: 1, type: "game:pause-vote", roomId, matchId,
+      requestId: "req_5", payload: { voteId: 1, accept: true },
+    });
+    assert.equal(views.at(-1)?.canVotePause, false);
   } finally {
     partner.dispose();
     controller.dispose();
