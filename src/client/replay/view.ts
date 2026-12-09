@@ -2,12 +2,14 @@ import { createDesertTerrain } from '../arena/desert-terrain.js';
 import { gusIdleClass, GusIdleController, gusIdleAt } from "../arena/gus-parade-idle.js";
 import { walterIdleClass, WalterIdleController, walterIdleAt } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse-idle.js";
-import { div, element, p, span, type Child, type DeepReadonly, type ViewContext } from "Rel3c";
-import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
+import { div, element, p, span, type Child, type DeepReadonly, type Definitions, type ViewContext } from "Rel3c";
+import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, getPlayerSpritePosition } from "../arena/geometry.js";
+import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform, placeCombatLabels } from "../arena/combat-presentation.js";
 import { combatEntityClass, PICKUP_GLYPHS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
+import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "../screens/arena-stage.js";
 import type {
   AuthoritativeMatchState,
 } from "./match-schema.js";
@@ -90,8 +92,12 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
   walterController?.retain(Object.keys(state.players ?? {}));
   gusController?.retain(Object.keys(state.players ?? {}));
   // Players
+  const firstPlayer = entities.length;
   for (const player of Object.values(state.players ?? {})) {
-    const isMoving = !player.eliminated && Boolean(player.path && player.path.length > 0);
+    const path = player.path ?? [];
+    const start = path[0];
+    const isMoving = !player.eliminated && start !== undefined &&
+      path.some(point => point.x !== start.x || point.y !== start.y);
     const jessePose = player.appearance === "jesse"
       ? idleController ? idleController.sample(player.id, state.matchTimeMs, isMoving, player.eliminated, player.facing)
         : jesseIdleAt(state.matchTimeMs, `${state.matchId}:${player.id}`) : null;
@@ -132,6 +138,7 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
     });
   }
 
+  placeCombatLabels(entities, firstPlayer, state.map.columns, state.map.rows);
   return entities;
 }
 
@@ -139,8 +146,23 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
  * Creates the isolated, offline replay arena view using Rel3c.
  * Suppresses external event handlers; purely data-driven from recorded match state.
  */
-export function createReplayArenaView(
-  context: ViewContext<AuthoritativeMatchState, any>,
+export function createReplayArenaView<S extends AuthoritativeMatchState, D extends Definitions<S>>(
+  context: ViewContext<S, D>,
+): Child {
+  return renderReplayArena(context);
+}
+
+type ViewportLayout = Parameters<typeof fitArenaViewport>[0];
+
+export function createFullscreenReplayArenaView<
+  S extends AuthoritativeMatchState & { layout: ViewportLayout }, D extends Definitions<S>,
+>(context: ViewContext<S, D>): Child {
+  return renderReplayArena(context, state => state.layout);
+}
+
+function renderReplayArena<S extends AuthoritativeMatchState, D extends Definitions<S>>(
+  context: ViewContext<S, D>,
+  viewport?: (state: DeepReadonly<S>) => ViewportLayout,
 ): Child {
   const { derive, keyed } = context;
   const terrain = createDesertTerrain(context, state => ({
@@ -152,21 +174,46 @@ export function createReplayArenaView(
   const walterController = new WalterIdleController();
   const gusController = new GusIdleController();
   let idleMatchId: string | null = null;
+  let lastSequence = -1;
   context.onDispose(() => { idleController.reset(); walterController.reset(); gusController.reset(); });
-  const entities = derive(state => {
-    if (idleMatchId !== state.matchId) { idleMatchId = state.matchId; idleController.reset(state.matchId); walterController.reset(state.matchId); gusController.reset(state.matchId); }
-    return [...matchStateToEntities(state as AuthoritativeMatchState, idleController, walterController, gusController)].sort(compareDepth);
+  const entities = context.computed(state => {
+    if (idleMatchId !== state.matchId || state.seq < lastSequence) {
+      idleMatchId = state.matchId;
+      idleController.reset(state.matchId);
+      walterController.reset(state.matchId);
+      gusController.reset(state.matchId);
+    }
+    lastSequence = state.seq;
+    return matchStateToEntities(state as AuthoritativeMatchState, idleController, walterController, gusController).sort(compareDepth);
   });
   const players = derive(state => Object.values(state.players));
+  // The board and roster are fixed for the lifetime of a loaded recording.
+  const { columns, rows } = context.state.map;
+  const playerIds = Object.keys(context.state.players);
+  const scenePlayers = context.computed(() => entities.value
+    .filter((entity): entity is FixturePlayer => entity.kind === "player")
+    .sort((a, b) => playerIds.indexOf(a.id) - playerIds.indexOf(b.id)));
+  const fit = viewport ? context.computed(state => fitArenaViewport(viewport(state), { columns, rows }, playerIds.length)) : null;
+  const cells = context.computed(state => {
+    const { columns, rows } = state.map;
+    return Array.from({ length: columns * rows }, (_, index) => ({
+      id: `cell-${index}`, column: index % columns, row: Math.floor(index / columns),
+    }));
+  });
+  const remainingTime = (state: DeepReadonly<S>) => formatRemainingMatchTime(state.matchTimeMs, MATCH_TIME_LIMIT_MS);
 
-  return element("div", { class: "replay-stage design-stage" },
+  const hud = fit ? createArenaHud(context, {
+    fit: () => fit.value,
+    players: derive(() => scenePlayers.value),
+    time: remainingTime,
+    replay: true,
+  }) :
     element("header", { class: "hud" },
       div({ class: "brand" },
         element("h1", "Bombing Bad"),
         p({ class: "eyebrow" }, "OFFLINE MATCH REPLAY"),
         div({ class: "replay-match-clock", "aria-label": "Replay remaining match time" },
-          span({ class: "clock-digits", dir: "ltr" },
-            derive(state => formatRemainingMatchTime(state.matchTimeMs, MATCH_TIME_LIMIT_MS))),
+          span({ class: "clock-digits", dir: "ltr" }, derive(remainingTime)),
         ),
       ),
       div({ class: "roster", "aria-label": "Recorded players" },
@@ -205,25 +252,25 @@ export function createReplayArenaView(
           ),
         )),
       ),
-    ),
-    element("section", { class: terrain.className, "aria-label": "Replay arena",
-      style: { transform: derive(state => `scale(${arenaMapScale(state.map.rows)})`), transformOrigin: "top left" } },
+    );
+  const artwork = [
       terrain.view,
       div({ class: "floor-layer", "aria-hidden": "true" },
-        keyed(derive(state => Array.from({ length: state.map.columns * state.map.rows }, (_, index) => ({
-          id: `cell-${index}`, column: index % state.map.columns, row: Math.floor(index / state.map.columns),
-        }))), cell => cell.id, cell => div({
+        keyed(derive(() => cells.value), cell => cell.id, cell => div({
           class: "tile",
           style: { transform: cell.derive(() => frameTransform(cellCenter(cell.value.column, cell.value.row), "floor")) },
         })),
       ),
       div({ class: "entity-layer" },
-        keyed(entities, entity => entity.id, entity => {
+        keyed(derive(() => entities.value), entity => entity.id, entity => {
           const isPlayer = entity.value.kind === "player";
           return div({
             class: entity.derive(() => combatEntityClass(entity.value)),
             "data-entity": entity.item.id,
-            style: { transform: entity.derive(() => frameTransform(entity.value, entityFrame(entity.value.kind))) },
+            style: {
+              transform: entity.derive(() => isPlayer ? combatPlayerTransform(entity.value) : frameTransform(entity.value, entityFrame(entity.value.kind))),
+              transformOrigin: isPlayer ? COMBAT_PLAYER_ART_ORIGIN : null,
+            },
           }, isPlayer ? [
             div({ class: "player-shadow", "aria-hidden": "true" }),
             div({
@@ -254,23 +301,29 @@ export function createReplayArenaView(
         }),
       ),
       div({ class: "label-layer" },
-        keyed(players, player => player.id, player => {
-          const placement = () => namePlacement(player.value, { x: 0, y: 0 });
+        keyed(derive(() => scenePlayers.value), player => player.id, player => {
+          const placement = () => combatNamePlacement(player.value);
           return div({
             class: player.derive(() => `player-label ${player.value.appearance}${player.value.eliminated ? " eliminated" : ""}`),
             "data-player-label": player.item.id,
           },
+            span({ class: "name-leader", "aria-hidden": "true", style: {
+              width: player.derive(() => `${placement().length}px`),
+              transform: player.derive(() => `translate(${placement().startX}px, ${placement().startY}px) rotate(${placement().angle}rad)`),
+            } }),
             span({
-              class: "player-name",
+              class: "player-name combat-player-name",
               dir: "auto",
+              title: player.item.name,
               style: {
+                width: player.derive(() => `${combatLabelWidth(player.value.name)}px`),
                 transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
               },
-            }, player.item.nickname),
+            }, player.item.name),
           );
         }),
       ),
-      context.when(derive(state => state.outcome !== null), () =>
+      fit ? null : context.when(derive(state => state.outcome !== null), () =>
         div({ class: "replay-outcome-banner", role: "status" },
           element("h2", { class: "outcome-heading" },
             derive(state => state.outcome?.kind === "winner"
@@ -279,6 +332,19 @@ export function createReplayArenaView(
           p({ class: "outcome-reason" },
             derive(state => `Reason: ${state.outcome?.reason ?? "ended"}`)),
         )),
-    ),
+  ];
+  return element("div", {
+    class: fit ? "replay-stage arena-fullscreen" : "replay-stage design-stage",
+    "data-hud-layout": fit ? derive(() => fit.value.mode) : null,
+    "data-arena-map": fit ? derive(state => state.map.settingId) : null,
+  },
+    hud,
+    element("section", {
+      class: terrain.className,
+      "aria-label": "Replay arena",
+      style: fit
+        ? derive(() => arenaBoardStyle(fit.value))
+        : { transform: derive(state => `scale(${arenaMapScale(state.map.rows)})`), transformOrigin: "top left" },
+    }, fit ? div({ class: "arena-board-layers" }, artwork) : artwork),
   );
 }

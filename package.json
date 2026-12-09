@@ -10,6 +10,11 @@
   },
   "packageManager": "npm@11.16.0",
   "scripts": {
+    "check:dependencies": "node scripts/check-dependencies.mjs",
+    "precheck": "npm run check:dependencies",
+    "prebuild": "npm run check:dependencies",
+    "predev": "npm run check:dependencies",
+    "prestart": "npm run check:dependencies",
     "dev": "vite",
     "dev:server": "tsx watch src/server/main.ts --dev",
     "start": "tsx src/server/main.ts",
@@ -20,6 +25,7 @@
     "test:browser": "tsx tests/browser/multiplayer.ts",
     "test:browser:lobby": "tsx tests/browser/lobby-game.ts",
     "test:browser:classic": "tsx tests/browser/classic-lobby.ts",
+    "test:browser:replay": "tsx tests/browser/replay.ts",
     "check:pieces": "tsx scripts/check-map-pieces.ts"
   },
   "repository": {

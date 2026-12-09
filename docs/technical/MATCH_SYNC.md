@@ -143,7 +143,7 @@ If the client cannot establish a usable baseline, show **"Synchronizing game…"
 clear held input, and temporarily stop fresh movement/bomb intentions. Send a
 stop intention when the current room/match context is known; server stale-input
 handling remains a separate movement-delivery dependency. The server match
-continues normally: recovery grants no pause, shield, restored lives, or extra
+continues under the server's current pause phase: recovery grants no pause, shield, restored lives, or extra
 seat. Clear recovery state on scope exit and require fresh held input on success.
 
 Use at most one outstanding snapshot request. Candidate events are `game:sync`
@@ -370,7 +370,9 @@ bandwidth, queue growth, capture size, and client work before validating 20 Hz.
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Not started; browser/input/latency/replay checks pending.
+**Implementation status:** Live prediction and remote interpolation are in use.
+See the [combat contact checks](MOVEMENT_CHECKS.md#solid-combat-player-collision-2026-11-30)
+for the current verification scope.
 
 **Approved decision:** Predict only the local player's movement for immediate visual
 response, correct it against authoritative snapshots, and interpolate other
@@ -400,6 +402,23 @@ contains. Input sequence scope and confirmation data have a separate
 Clock alignment is [Approved](TIMING.md#browser-clock-alignment-recommendation);
 exact schemas and history budgets remain pending prerequisites;
 do not implement this with guessed timestamps.
+
+**Combat player contact, 2026-11-30.** Local prediction and reconciliation
+sweep against the latest confirmed centers of other active players, held fixed
+until a newer snapshot arrives. The predictor checks a visual correction
+against those bodies before blending it. If its displayed local position would
+overlap a buffered remote position, it can use a clear confirmed local position
+sampled at the same buffered time. Remote presentation still interpolates the
+existing confirmed path with the 50 ms buffer. Local projection keeps its 150 ms
+horizon. A newly moving or departed player may still appear at an older position
+until its update arrives. A snapshot can therefore correct a visual prediction
+at a contested contact. Server positions and recorded paths remain authoritative.
+
+When independently interpolated paths would overlap after the local timeline
+fallback, the live display holds the preceding common confirmed publication
+until the paths are clear. This rare display hold keeps confirmed positions
+aligned for all active players. It leaves the predictor's input history and the
+replay recording on their own timelines.
 
 **Timing and hazards:** The 50 ms buffer adds presentation delay to network
 delivery, not a promise of 50 ms total latency. It is not a fixed 50 ms offset

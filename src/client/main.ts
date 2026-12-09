@@ -1,30 +1,32 @@
-import { createLobbyPreviewApp } from "./lobby-preview.js";
 import { createClientApp } from "./app.js";
 import { createArenaFixtureApp } from "./arena/app.js";
 import "./arena/arena.css";
 import "./arena/map-pieces.css";
 import "./screens/screens.css";
+import "./screens/arena-stage.css";
 import { readArtReview } from "./arena/art-review.js";
 
 const host = document.getElementById("app");
 if (!host) throw new Error("Missing application host");
 
-const search = typeof window !== "undefined" ? window.location.search : "";
-const params = new URLSearchParams(search);
-const isFixtureMode = params.get("fixture") === "arena"
-  || readArtReview(search) !== null
-  || params.get("typography") === "sample";
+const url = new URL(window.location.href);
+const params = url.searchParams;
+if (params.has("client")) {
+  params.delete("client");
+  window.history.replaceState(window.history.state, "", url);
+}
 
-if (!isFixtureMode && (params.get("client") === "lobby" || params.get("client") === "lobby-preview")) await import("./styles.css");
+const artReview = readArtReview(url.search);
+const isFixtureMode = params.get("fixture") === "arena"
+  || artReview !== null
+  || params.get("typography") === "sample";
 
 export const app = isFixtureMode
   ? createArenaFixtureApp(host, {
-      artReview: readArtReview(search),
+      artReview,
       typographySample: params.get("typography") === "sample",
     })
-  : params.get("client") === "lobby-preview"
-    ? createLobbyPreviewApp()
-    : createClientApp(host);
+  : createClientApp(host);
 
 app.mount(host);
 

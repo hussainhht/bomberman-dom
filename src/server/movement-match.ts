@@ -10,6 +10,7 @@ import {
   nextFacing,
   type Facing,
 } from "../game/movementSnapshot.js";
+import { createFixedStepTimeline, STEP_INTERVAL_MS } from "./fixed-step.js";
 
 // Server adapter for the movement slice of a match (C5). It owns admission, the fixed
 // step schedule and publication data; every position comes from Qasim's movePlayer and
@@ -19,9 +20,8 @@ import {
 
 // Approved TIMING.md values: 60 fixed steps/s, a routine snapshot every third step,
 // and at most 1,000 ms (60 steps) of retained backlog.
-export const STEP_INTERVAL_MS = 1000 / 60;
+export { MAX_BACKLOG_STEPS, STEP_INTERVAL_MS } from "./fixed-step.js";
 export const PUBLISH_EVERY_STEPS = 3;
-export const MAX_BACKLOG_STEPS = 60;
 // Order-preserving bound on admitted-but-unapplied intentions per player (budget Open).
 export const MAX_PENDING_INTENTS = 16;
 export const RULES_VERSION = "movement-slice-1";
@@ -97,12 +97,8 @@ export function createMovementMatch(options: MovementMatchOptions) {
 
   let tick = 0;
   let nextSeq = 1;
-  // Whole steps dropped by the backlog cap: they shift the server-time schedule only.
-  let skippedSteps = 0;
   let discardedSteps = 0;
-
-  // Indexed on the server clock, never accumulated, so equal supplied times give equal steps.
-  const stepStartMs = (index: number) => startedAtMs + (index + skippedSteps) * STEP_INTERVAL_MS;
+  const timeline = createFixedStepTimeline(startedAtMs);
   const matchTimeMs = () => tick * STEP_INTERVAL_MS;
 
   function players(): GamePlayers {
@@ -177,24 +173,13 @@ export function createMovementMatch(options: MovementMatchOptions) {
     return true;
   }
 
-  const hasDue = (nowMs: number) => stepStartMs(tick + 1) <= nowMs;
-
-  function pendingSteps(nowMs: number): number {
-    let count = Math.max(0, Math.floor((nowMs - stepStartMs(tick)) / STEP_INTERVAL_MS));
-    while (stepStartMs(tick + count + 1) <= nowMs) count++;
-    while (count > 0 && stepStartMs(tick + count) > nowMs) count--;
-    return count;
-  }
+  const hasDue = (nowMs: number) => timeline.nextDueAtMs() <= nowMs;
 
   // Once per scheduler pass, before any step: cap the backlog and clear input that has
   // expired as of the current server time, so old work cannot restore it.
-  function beginPass(nowMs: number): void {
-    const pending = pendingSteps(nowMs);
-    if (pending > MAX_BACKLOG_STEPS) {
-      const drop = pending - MAX_BACKLOG_STEPS;
-      skippedSteps += drop;
-      discardedSteps += drop;
-    }
+  function beginPass(nowMs: number) {
+    const pending = timeline.capBacklog(nowMs);
+    discardedSteps += pending.discardedSteps;
     for (const p of participants.values()) {
       if (!p.active || (p.direction === "none" && p.queue.length === 0)) continue;
       if (!isMovementInputExpired(movementExpiryServerTimeMs(p.acceptedAtServerTimeMs), nowMs)) continue;
@@ -202,13 +187,13 @@ export function createMovementMatch(options: MovementMatchOptions) {
       p.settledInputSeq = p.acceptedInputSeq;
       applyDirection(p, "none", matchTimeMs());
     }
+    return pending;
   }
 
   // One fixed step of exactly 1,000/60 ms of logical time. Inputs received after the
   // step began wait for the next one; movement is bounded by the input's expiry.
   function runStep(): void {
-    const startMs = stepStartMs(tick);
-    const endMs = stepStartMs(tick + 1);
+    const { startMs, endMs } = timeline.takeStep();
     const beginMatchMs = matchTimeMs();
     for (const p of participants.values()) {
       if (!p.active) continue;
@@ -281,7 +266,8 @@ export function createMovementMatch(options: MovementMatchOptions) {
     activeCount: () => [...participants.values()].filter((p) => p.active).length,
     isActive: (playerId: string) => participants.get(playerId)?.active === true,
     // Server-clock moment at which the next step completes, for scheduling.
-    nextDueAtMs: () => stepStartMs(tick + 1),
+    nextDueAtMs: timeline.nextDueAtMs,
+    pendingSteps: timeline.pendingSteps,
     startMessage(): GameStartMessage {
       return {
         protocolVersion: PROTOCOL_VERSION,

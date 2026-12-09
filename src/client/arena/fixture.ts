@@ -36,9 +36,10 @@ export interface FixturePlayer extends Point {
   name: string;
   character: "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike";
   appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
-  // Hand-picked label offsets for the development crowd sample, not wire data
-  // or a production name-packing policy. Player/frame anchors never move.
+  // Presentation-only label offset. Player/frame anchors remain fixed.
   nameOffset?: Point;
+  // Included only while inspecting the latest authoritative combat footprint.
+  collisionCenter?: Point;
   lives: number;
   // Supplied display flags; never inferred from local damage or a timer.
   protected?: boolean;

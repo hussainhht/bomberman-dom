@@ -1,10 +1,11 @@
 import { div,element,type ViewContext,type DeepReadonly } from 'Rel3c';
 import { ARENA,TILE_SIZE } from './geometry.js';
-import { piecesPreview,selectMapPieces,wallPieces,wallsFromEntities,type TerrainInput } from './map-pieces.js';
+import { piecesPreview,selectMapPieces,createWallPieceSelector,wallsFromEntities,type TerrainInput } from './map-pieces.js';
 
 /** Stable images owned by Rel3c for maps with standalone pieces (see map-pieces.ts). */
 export function createDesertTerrain<S extends object>(context:ViewContext<S,any>,read:(state:DeepReadonly<S>)=>TerrainInput) {
   const piecesMap=piecesPreview();
+  const selectWalls=createWallPieceSelector();
   const grid=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('grid')==='1';
   const pieces=context.computed(state=>selectMapPieces(read(state).settingId,piecesMap));
   const geometry=context.computed(state=>{
@@ -15,7 +16,7 @@ export function createDesertTerrain<S extends object>(context:ViewContext<S,any>
     const map=pieces.value;
     if(!map) return [];
     const input=read(state);
-    return wallPieces(input.walls??wallsFromEntities(input.entities??[],input.columns,input.rows),map);
+    return selectWalls(input.walls??wallsFromEntities(input.entities??[],input.columns,input.rows),map);
   });
   return {
     className:context.derive(state=>`arena${pieces.value?` map-pieces map-pieces-${pieces.value}${grid?' map-pieces-grid':''}${read(state).columns===13&&read(state).rows===11?' map-pieces-native-frame':''}`:''}`),

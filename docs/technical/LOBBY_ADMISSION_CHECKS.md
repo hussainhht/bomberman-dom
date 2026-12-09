@@ -1,5 +1,9 @@
 # Lobby admission implementation and checks
 
+The dated checks below record the original lobby admission work. The
+[live lobby integration suite](../../tests/client/lobby-integration.test.ts)
+exercises the supported Classic session and orchestrator.
+
 **Date:** 2026-10-12. **Authorization:** User requested implementation and verification
 of Public Quick play assignment, Private lobby creation, and Admission by room code.
 **Owner:** Hussain's lobby/server track, implemented through this request.
@@ -180,9 +184,8 @@ Leave/Host transfer/stable code, and manual fresh-connection code rejoining.
 - [docs/technical/MESSAGES.md](../../docs/technical/MESSAGES.md)
 - [src/client/main.ts](../../src/client/main.ts)
 - [src/client/network/connection.ts](../../src/client/network/connection.ts)
-- [src/client/network/requests.ts](../../src/client/network/requests.ts)
-- [src/client/screens/nickname.ts](../../src/client/screens/nickname.ts)
-- [src/client/styles.css](../../src/client/styles.css)
+- Former preview adapter `src/client/network/requests.ts`
+- Former preview files `src/client/screens/nickname.ts` and `src/client/styles.css`
 - [src/server/connections.ts](../../src/server/connections.ts)
 - [src/server/room-codes.ts](../../src/server/room-codes.ts)
 - [src/server/rooms.ts](../../src/server/rooms.ts)
@@ -193,7 +196,7 @@ Leave/Host transfer/stable code, and manual fresh-connection code rejoining.
 - [src/shared/room-code.ts](../../src/shared/room-code.ts)
 - [src/shared/types.ts](../../src/shared/types.ts)
 - [tests/client/connection.test.ts](../../tests/client/connection.test.ts)
-- [tests/client/nickname.test.ts](../../tests/client/nickname.test.ts)
+- Former preview tests `tests/client/nickname.test.ts`
 - [tests/client/requests.test.ts](../../tests/client/requests.test.ts)
 - [tests/contracts/lobby.test.ts](../../tests/contracts/lobby.test.ts)
 - [tests/contracts/room.test.ts](../../tests/contracts/room.test.ts)
@@ -214,8 +217,7 @@ committed roster and `hostPlayerId`, the server publishes it to every member of 
 room after each join, `player:leave` and close, and rejects a fifth member. The client
 already validated it and passed plain data to `showRoom`. This stage changes only how
 the Rel3c waiting view presents that state in
-[nickname.ts](../../src/client/screens/nickname.ts) and
-[styles.css](../../src/client/styles.css):
+the preview's former `nickname.ts` and `styles.css`:
 
 - A "Waiting for players" heading (uppercased by CSS) and `Players n / 4`, using the
   shared `MAX_PLAYERS`.
@@ -226,7 +228,7 @@ the Rel3c waiting view presents that state in
   P1–P4 labels.
 - Room code/Copy code, visibility, phase text and Leave are kept, now below the roster.
 
-Added [client tests](../../tests/client/nickname.test.ts): the roster in state follows
+The former preview client tests showed the roster in state follows
 successive updates including departure and Host transfer and stays JSON-serializable,
 and a five-member update is rejected, keeping the last valid roster.
 

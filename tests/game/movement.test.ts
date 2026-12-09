@@ -394,7 +394,7 @@ test("soft alignment recenters a narrow corridor smoothly at base and upgraded s
   }
 });
 
-test("players do not block each other: bodies pass through the same space", () => {
+test("single-body terrain movement evaluates two paths independently", () => {
   const collision = gridCollision(ROOM);
   const a = movePlayer({ movement: at(2.5, 2.5), direction: "right", speed: 3, elapsedMs: 1000, collision });
   const b = movePlayer({ movement: at(4.5, 2.5), direction: "left", speed: 3, elapsedMs: 1000, collision });
@@ -406,7 +406,7 @@ test("players do not block each other: bodies pass through the same space", () =
   );
   assert.ok(shared.length > 0, "their paths overlap");
 
-  // Standing on the same point is also legal.
+  // This terrain-only call accepts any valid starting point on the clear grid.
   const together = at(3.5, 2.5);
   assert.equal(movePlayer({ movement: together, direction: "right", speed: 3, elapsedMs: 100, collision }).movement.x, 3.8);
 });

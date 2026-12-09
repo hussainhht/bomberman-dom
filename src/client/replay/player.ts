@@ -9,6 +9,7 @@ import {
   type ViewContext,
 } from "Rel3c";
 import type { PlaybackStatus, StoredReplay } from "./types.js";
+import { readMatchTimes } from "./match-times.js";
 
 export type ReplayMountTarget = object;
 
@@ -19,6 +20,7 @@ export interface ReplayPlayerOptions<S extends object = any, D extends Definitio
   target?: ReplayMountTarget | undefined;
   onStatusChange?: (status: PlaybackStatus, replayStatus: ReplayStatus | null) => void;
   stepIntervalMs?: number;
+  now?: () => number;
 }
 
 export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any> {
@@ -29,9 +31,18 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
   private rafId: number | null = null;
   private lastError: string | null = null;
   private target: ReplayMountTarget | null = null;
+  private matchTimes: StoredReplay["matchTimes"];
+  private baselineTimeMs = 0;
+  private elapsedMs = 0;
+  private playingSinceMs: number | null = null;
+
+  private now(): number {
+    return this.options.now?.() ?? performance.now();
+  }
 
   constructor(options: ReplayPlayerOptions<S, D>) {
     this.options = options;
+    this.matchTimes = options.storedReplay.matchTimes;
     if (options.target) {
       this.target = options.target;
     }
@@ -41,10 +52,12 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
   private initController(): boolean {
     this.lastError = null;
     try {
-      const readOptions = this.options.schema
-        ? { schemaVersion: this.options.schema.version }
-        : undefined;
-      readRecording(this.options.storedReplay.recordingText, readOptions);
+      if (this.matchTimes === undefined) {
+        // Older stored replays need a timing import once. Keep only the numbers
+        // on this player so restarting never retains or reparses a second graph.
+        const options = this.options.schema ? { schemaVersion: this.options.schema.version } : undefined;
+        this.matchTimes = readMatchTimes(readRecording(this.options.storedReplay.recordingText, options));
+      }
 
       if (this.options.schema) {
         if (this.options.view) {
@@ -72,6 +85,10 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
         }
       }
       this.playbackStatus = this.controller.status.status === "complete" ? "complete" : "ready";
+      const initial = this.controller.app.state as { readonly matchTimeMs?: number };
+      this.baselineTimeMs = initial.matchTimeMs ?? 0;
+      this.elapsedMs = 0;
+      this.playingSinceMs = null;
       return true;
     } catch (err) {
       this.controller = null;
@@ -116,7 +133,18 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
 
   private stepPaced(): void {
     if (this.playbackStatus !== "playing") return;
-    this.step(1);
+    if (this.matchTimes && this.controller) {
+      const due = this.elapsedMs + Math.max(0, this.now() - (this.playingSinceMs ?? this.now()));
+      // Bound catch-up work and preserve equal-time publication order. The next
+      // frame continues overdue roots; render cadence never sets match timing.
+      for (let count = 0; count < 8 && this.playbackStatus === "playing"; count++) {
+        const next = this.matchTimes[this.controller.status.position];
+        if (next === undefined || next - this.baselineTimeMs > due) break;
+        this.step(1);
+      }
+    } else {
+      this.step(1);
+    }
     if (this.playbackStatus === "playing") {
       this.scheduleNextStep();
     }
@@ -160,10 +188,12 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
     }
     if (this.playbackStatus === "complete") {
       // If already at end, restart then play
-      this.restart();
+      const status = this.restart();
+      if (status === "complete" || status === "diverged") return status;
     }
 
     this.playbackStatus = "playing";
+    this.playingSinceMs = this.now();
     this.notifyStatus();
     this.scheduleNextStep();
     return this.playbackStatus;
@@ -171,6 +201,8 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
 
   pause(): PlaybackStatus {
     if (this.playbackStatus !== "playing") return this.playbackStatus;
+    this.elapsedMs += Math.max(0, this.now() - (this.playingSinceMs ?? this.now()));
+    this.playingSinceMs = null;
     this.stopDriver();
     this.playbackStatus = "paused";
     this.notifyStatus();
@@ -183,6 +215,10 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
     }
 
     const status = this.controller.step(count);
+    if (this.playbackStatus !== "playing") {
+      const current = this.controller.app.state as { readonly matchTimeMs?: number };
+      this.elapsedMs = Math.max(0, (current.matchTimeMs ?? this.baselineTimeMs) - this.baselineTimeMs);
+    }
     if (status.status === "diverged" || status.divergence !== null) {
       this.stopDriver();
       this.playbackStatus = "diverged";
@@ -244,6 +280,8 @@ export class ReplayPlayer<S extends object = any, D extends Definitions<S> = any
       this.controller = null;
     }
     this.target = null;
+    this.matchTimes = null;
+    this.playingSinceMs = null;
     this.playbackStatus = "disposed";
     this.notifyStatus();
   }

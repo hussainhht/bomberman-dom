@@ -47,9 +47,9 @@ Bader's input controller -> connection.sendMovement -> WebSocket "player:move"
 | Manager and driver | [matches.ts](../../src/server/matches.ts) | Room-to-match registry, one fixed-step driver, room-isolated publication, departure hook |
 | Dispatch | [websocket.ts](../../src/server/websocket.ts), [connections.ts](../../src/server/connections.ts) | `player:move` joins the existing request registry; a playing room's first published `room:update` starts its match |
 | Wire shapes | [game.ts](../../src/shared/protocol/game.ts) | Shared validators and explicit copies used by both sides |
-| Browser socket | [connection.ts](../../src/client/network/connection.ts), [requests.ts](../../src/client/network/requests.ts) | The session's one socket; `sendMovement`, per-match `inputSeq`, match context and handler detachment |
-| Input wiring | [movement-input.ts](../../src/client/gameplay/movement-input.ts) | Connects the controller to `sendMovement`; one registered owner that chat focus can clear |
-| Placeholder view | [match-movement.ts](../../src/client/screens/match-movement.ts) | Plain-data `match` slice, keyed players, and a text/board readout. Bader's arena display replaces the board |
+| Browser socket | [connection.ts](../../src/client/network/connection.ts) and the former preview request adapter | One session socket, `sendMovement`, per-match `inputSeq`, match context and handler detachment |
+| Input wiring | Former preview file `src/client/gameplay/movement-input.ts` | Connected the controller to `sendMovement` using one owner that chat focus could clear |
+| Placeholder view | Former preview file `src/client/screens/match-movement.ts` | Held the plain-data `match` slice, keyed players and a text/board readout. Bader's arena display replaced the board |
 
 Qasim's and Bader's modules were not on this branch. Merging
 `origin/feat/add-map-movement` or `origin/feat/arena-display` whole conflicts in
@@ -235,7 +235,7 @@ would mean inventing the rules and Proposed entity schemas in the transport laye
 | --- | --- | --- |
 | Match-limit configuration | [movement-match.ts](../../src/server/movement-match.ts), [game.ts](../../src/shared/protocol/game.ts) | `game:start` carries `payload.configuration = { matchLimitMs: 300000 }` (the Approved GAME_RULES.md value; step 18,000 at 60 steps/s). The reader requires a positive safe integer and copies only that field; a start without it is invalid. Updates never repeat or change it |
 | Client authority | [game.ts](../../src/shared/protocol/game.ts) | `matchLimitMs`, `matchLimit`, `limitMs`, `configuration` and `config` join the forbidden client claims for `player:move`, at the top level or in `payload`: `system:error` `INVALID_MESSAGE` |
-| Client state and HUD derivation | [match-movement.ts](../../src/client/screens/match-movement.ts) | `MatchView.matchLimitMs` holds the server's limit; `matchRemainingMs` is `max(0, limit − matchTimeMs)` and `formatClock` rounds up whole seconds. The placeholder readout `#match-clock` shows match time, limit and remaining. Reaching 0:00 finalizes nothing: the page waits for a server result that does not exist yet |
+| Client state and HUD derivation | Former preview file `src/client/screens/match-movement.ts` | `MatchView.matchLimitMs` held the server's limit, `matchRemainingMs` was `max(0, limit − matchTimeMs)`, and `formatClock` rounded up whole seconds. The placeholder `#match-clock` showed match time, limit and remaining |
 
 Existing C5 behavior that already satisfies the cadence rows of
 [MATCH_SYNC.md](MATCH_SYNC.md#network-publication-recommendation): routine complete snapshots after every
@@ -353,3 +353,183 @@ consumer/interpolator/animation/orchestrator/socket integration tests passed;
 Browser discovery again returned no available connection. Visual Chrome/Firefox,
 cross-machine jitter and Node 24 qualification remain pending; these automated
 checks do not establish the game's 60 FPS target.
+
+## Solid combat player collision (2026-11-30)
+
+The [combat rule](../product/GAME_RULES.md#4-approved-movement-and-controls)
+applies centered 0.7 × 0.7 tile solid bodies to living, connected participants.
+Elimination and forfeiture remove the body from contact checks. Temporary
+protection leaves it solid. The H overlay in the development arena shows this
+footprint.
+
+At each fixed step, the server applies due departures and movement intentions,
+then proposes each eligible player's route under the terrain and bomb rules.
+Ordinary movement, soft alignment, corner assistance and buffered turns share
+the existing travel budget. The resolver advances the proposals together at
+each player's intended speed, checking relative swept AABB contact up to the
+next route vertex. At the earliest contact it stops the inward-moving bodies
+for the rest of that step and checks the remaining proposals again. It applies
+simultaneous contact constraints together, independent of player insertion
+order. Two opponents stop at their common boundary, while a stationary blocker
+holds position and a leader moving away can continue. Same-speed following and
+movement along a contact face are
+allowed. Optional lane recentering yields if its first leg would enter another
+body, so it cannot prevent clear travel along the contact face. A pre-existing
+overlap can remain stationary or separate under its own movement. The sweep
+blocks moves that deepen it and never forces a position correction.
+
+The server commits the accepted route prefixes before bomb placement. Bomb
+exits, swept flame damage and published waypoints use the travel that actually
+occurred. The 60 Hz scheduler resolves contact independently for every executed
+step, including catch-up. The four-player limit gives at most six candidate
+pairs per interval between route vertices or contacts. A reach check skips the
+pair resolver when the proposed distances cannot bring any pair into contact.
+The sweep uses only the logical routes and body dimensions.
+
+The [client display](MATCH_SYNC.md#movement-display-recommendation) uses the
+same sweep against confirmed remote bodies for local prediction. The
+[replay workers](REPLAY.md#live-playback-worker) play the recorded paths and
+positions, including earlier recordings with overlapping players.
+
+On Node 24.21.0 and a Ryzen 7 5700U, the four-player movement benchmark ran
+all four bodies at 3.9 tiles/second in a 13 × 13 grid with border walls. Each
+case alternated seven 11,000-step samples of independent terrain sweeps with
+seven samples of simultaneous player resolution after warm-up. The median
+process CPU times cover all four movers in one step.
+
+| Four-player workload | Terrain only | With player contact | Added CPU time |
+| --- | ---: | ---: | ---: |
+| Separated paths | 27.0 µs | 31.3 µs | 4.3 µs |
+| Two simultaneous head-on pairs | 34.1 µs | 46.8 µs | 12.7 µs |
+| Same-speed following at contact | 27.0 µs | 31.2 µs | 4.2 µs |
+
+The head-on case consumed about 0.08% of the 16.67 ms step budget in added
+movement work. The probe measures the rule functions and excludes match
+bookkeeping, network publication and rendering.
+
+The rule and lifecycle tests check obstacle ordering, contact at upgraded
+speed, reversed processing order, catch-up, disconnection and rematch spawns.
+The capture-worker test compares every replayed publication with authoritative
+positions and paths through contact, separation and elimination. The legacy
+fixture plays back its recorded overlap and subsequent pass-through. Saved
+Phase 2 and Phase 3 recordings also played through 224 and 237 publications,
+respectively, with their saved checkpoints verified. The serial suite passed
+782 tests on Node 24.21.0. Type checking, the production build and the diff
+check passed.
+
+The [browser check](../../tests/browser/player-collision.mjs) runs separate
+browser contexts against the real HTTP/WebSocket application. Use Node 24 and
+an independent Playwright install, with `BROWSER_AUTOMATION_MODULE` pointing
+to its module when it is outside the project. Run `npm run build` before
+the production check. The script stages a clear lane and speed pickups at
+tick zero to reproduce contact and a nearby explosion; the keyboard, scheduler,
+rules, publications, capture and playback use the live application. For example,
+`node --import tsx tests/browser/player-collision.mjs --players=4 --map=desert_rv`
+runs the production case. Use `--mode=dev` to include the H overlay. The script
+writes screenshots and a run summary under `test-results/player-collision/`.
+
+Chrome 158 passed the six production cases for two, three and four connected
+players across both arena maps on 11 × 11 grids. The test collected both speed
+upgrades, held at the 0.7-tile contact distance, reversed away, and tested
+head-on contact with ordered 25–55 ms delays on each side of the connection.
+It compared the published player records across peers and sampled settled
+displayed separation over 20 frames. A bomb destroyed the adjacent block and
+eliminated the guest. The three- and four-player rounds verified passage through
+that position and replayed the movement after elimination. Offline playback
+reached the authoritative results in every case. A four-player development
+screenshot also shows the H overlay boxes touching.
+
+Firefox 157 passed the two-player Super Meth Lab case, including the jittered
+contact and offline replay. Larger Firefox sessions still need qualification.
+
+These sessions ran on one machine. During concurrently loaded Desert RV runs,
+the existing emergency scheduler cap discarded 83 wall intervals with three
+players and 79 with four. The isolated four-player Super Meth Lab run discarded
+zero. Collision and replay checks passed through the measured catch-up. Native
+play feel, cross-machine testing and the R14 rendering qualification remain
+pending.
+
+### Visible player contact follow-up (2026-11-30)
+
+Normal matches opened through `127.0.0.1:5173` reproduced pass-through on both
+maps. The Vite client was serving the collision module, but its `/ws` proxy
+pointed at a Node process started before the rules change with a one-shot
+`tsx` import. Three-client keyboard runs that cleared the seeded lanes with
+bombs reached minimum authoritative center gaps of 0.005 tile on Super Meth
+Lab and 0.049 tile on Desert RV. The same room flow against a fresh backend
+with the previous frontend stopped at 0.700 tile on both maps. This separated
+the stale server problem from the visual treatment at legitimate contact.
+After its client connections closed, the idle backend was replaced with
+`npm run dev:server`. Normal matches on both maps at port 5173 confirmed the
+current server and client together.
+
+At a measured Super Meth Lab contact, the 11 × 11 board at 1280 × 720 used
+56 screen pixels per 44 logical pixels of tile width. The server and both
+presentations held the player centers 0.700 tile apart. Measurements below
+use the board's logical pixels unless indicated otherwise.
+
+| Geometry | Previous presentation | Corrected presentation |
+| --- | ---: | ---: |
+| Tile width | 44 | 44 |
+| Center distance at horizontal contact | 30.8 | 30.8 |
+| Player contact square | 30.8 × 30.8 | 30.8 × 30.8 |
+| Terrain and bomb square | 22 × 22 | 22 × 22 |
+| Rendered sprite frame | 48 × 64 | 34.56 × 46.08 |
+| Shadow ellipse bounds | 36 × 16 | 25.92 × 11.52 |
+| Combined maximum opposing opaque overhangs | 42.25 | 30.42 |
+
+The runtime atlases use 192 × 256 image pixels per player frame. CSS previously
+displayed them at 48 × 64 logical pixels with a ground anchor at (24, 56).
+Across the shipped idle, walk and fidget atlases, decoded alpha at 128 or
+greater reached x = 3.25 on one character and x = 45.5 on another in this
+48-pixel reference frame. The widest single visible frame measured 34.5
+logical pixels. The 42.25-pixel opposing overhang bound uses the extrema of
+two different poses. It exceeded the legitimate 30.8-pixel horizontal center
+spacing. The sampled Walter/Hank contact happened to have clear opaque
+silhouettes. In that sample the shadow rectangles overlapped by 135 screen
+pixels² and the labels by 1,054 screen pixels². Both rectangle overlaps were
+zero in the corrected contact.
+
+Live and replay now scale the sprite and shadow to 72% about the same ground
+anchor. This gives the measured horizontally opposing silhouette bound
+0.38 logical pixel of clearance at contact. The artwork files and physics
+geometry remain as supplied. Vertical arrangements can still have natural
+occlusion above separate ground anchors. Name labels take bounded slots
+around the displayed silhouettes and other labels, with leader lines when
+offset. Positions use board coordinates and the roster, with no layout reads.
+The H overlay in development shows the latest authoritative centers, with a
+cyan 0.7-tile contact square and an amber 0.5-tile terrain square.
+
+Interpolation uses the existing buffered paths. If two displayed paths would
+overlap, the client first tries the local position on the buffered timeline.
+If the pair remains conflicted, the displayed players hold one common confirmed
+publication. A local sprite enters a walk cycle only while prediction translates
+it. Replay applies the shared art and label treatment to the recorded positions.
+
+Run the [normal contact browser check](../../tests/browser/player-contact-visual.mjs)
+against a running development or production app with `BROWSER_AUTOMATION_MODULE`
+pointing at an independent Playwright install. For example,
+`node tests/browser/player-contact-visual.mjs --players=4 --map=desert_rv --hitboxes`
+uses the development app on port 5173. Pass `--origin` for a different listener
+and omit `--hitboxes` for production. The check admits normal rooms, navigates
+from standard spawns and clears blocks with ordinary bomb placements. Its
+screenshots and model/render measurements go into `test-results/contact-visual/`.
+The staged upgraded-speed case in `tests/browser/player-collision.mjs` checks
+jitter, contact at 3.9 tiles/s and offline replay in addition to the normal matches.
+
+Normal keyboard runs passed with two, three and four clients across the two
+maps in Chrome development and production. Firefox passed the normal
+three-player Desert RV production match. The four-player Desert RV development
+run at port 5173 sampled 1,353 rendered frames with zero overlapping body pairs. The
+production four-player upgraded-speed run held both sprite centers at the
+0.7-tile distance with separate labels and shadows while the test delayed
+ordered WebSocket traffic. Tests compared peer publications and checked the
+offline replay through the contact. The full 786-test serial suite, type
+checking, the production build and the diff check passed.
+
+On Node 24.21.0, median label placement CPU for four players was 7.0 µs per
+scene frame when separated and 30.5 µs in a crowded corner, over seven runs
+of 100,000 placements per case. A 120-frame Chrome sample at three-player
+contact measured 30.0 FPS before (33.5 ms p95) and 60.0 FPS after (16.8 ms
+p95). The baseline also ran alongside another browser run. These short samples
+describe observed frame pacing. The sustained R14 workload remains pending.

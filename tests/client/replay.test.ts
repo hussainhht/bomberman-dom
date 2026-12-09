@@ -99,6 +99,7 @@ test("MatchRecorder marks incomplete on missing final or limit reached", () => {
     app.actions.step();
     app.actions.step();
     app.actions.step(); // will exceed limit
+    assert.equal(recorder2.isRecording(), false);
     const replay2 = recorder2.stop({
       hasFinal: true,
       durationMs: 180_000,
@@ -244,6 +245,7 @@ test("ReplayPlayer detects incompatible recordings gracefully without crashing",
     completeness: "complete",
     reason: null,
     recordingText: "invalid json recording text",
+    matchTimes: [],
     capturedDurationMs: 0,
     totalMatchDurationMs: 0,
     protocolVersion: "1.0",
@@ -258,4 +260,65 @@ test("ReplayPlayer detects incompatible recordings gracefully without crashing",
   assert.equal(player.getPlaybackStatus(), "diverged");
   assert.ok(player.getLastError() !== null);
   player.dispose();
+});
+
+test("playback follows match timestamps, equal-time order, pause/resume and restart", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const schema = createActionSchema<{ matchTimeMs: number; x: number }>({ version: "paced/1" })(({ action }) => ({
+    confirmed: action((value: unknown): value is { matchTimeMs: number; x: number } => typeof value === "object" && value !== null,
+      (draft, value) => { draft.matchTimeMs = value.matchTimeMs; draft.x = value.x; }),
+  }));
+  const app = createApp({ schema, initialState: { matchTimeMs: 0, x: 0 } });
+  const recorder = new MatchRecorder(app, { matchId: "paced" });
+  recorder.start();
+  app.actions.confirmed({ matchTimeMs: 50, x: 1 });
+  app.actions.confirmed({ matchTimeMs: 50, x: 2 });
+  app.actions.confirmed({ matchTimeMs: 500, x: 3 });
+  for (let x = 4; x <= 23; x++) app.actions.confirmed({ matchTimeMs: 500, x });
+  const stored = recorder.stop({ hasFinal: true, durationMs: 500 });
+  app.dispose();
+  assert.ok(stored);
+  assert.deepEqual(stored.matchTimes?.slice(0, 3), [50, 50, 500]);
+  assert.ok(Object.isFrozen(stored.matchTimes));
+  let now = 0;
+  const player = new ReplayPlayer({ storedReplay: stored, schema, now: () => now, stepIntervalMs: 10 });
+  try {
+    player.play();
+    now = 49; t.mock.timers.tick(10);
+    assert.equal(player.getController()?.app.state.x, 0);
+    now = 50; t.mock.timers.tick(10);
+    assert.equal(player.getController()?.app.state.x, 2);
+    assert.equal(player.getController()?.status.position, 2);
+    player.pause();
+    now = 1000; t.mock.timers.tick(1000);
+    assert.equal(player.getController()?.app.state.x, 2);
+    player.play();
+    now = 1449; t.mock.timers.tick(10);
+    assert.equal(player.getPlaybackStatus(), "playing");
+    now = 1450; t.mock.timers.tick(10);
+    assert.equal(player.getPlaybackStatus(), "playing");
+    assert.equal(player.getController()?.app.state.x, 10, "catch-up is bounded to eight roots per frame");
+    t.mock.timers.tick(10);
+    assert.equal(player.getController()?.app.state.x, 18);
+    t.mock.timers.tick(10);
+    assert.equal(player.getPlaybackStatus(), "complete");
+    assert.equal(player.getController()?.app.state.x, 23);
+    player.restart();
+    assert.equal(player.getController()?.app.state.x, 0);
+    player.play(); player.dispose();
+    now = 5000; t.mock.timers.tick(100);
+    assert.equal(player.getPlaybackStatus(), "disposed");
+  } finally { player.dispose(); }
+
+  // Older recordings do not have the timing metadata and still play in order.
+  const { matchTimes: _savedTimes, ...legacyReplay } = stored;
+  const legacy = new ReplayPlayer({ storedReplay: legacyReplay, schema, now: () => now, stepIntervalMs: 10 });
+  try {
+    now = 0;
+    legacy.play();
+    now = 49; t.mock.timers.tick(10);
+    assert.equal(legacy.getController()?.status.position, 0);
+    now = 50; t.mock.timers.tick(10);
+    assert.equal(legacy.getController()?.status.position, 2);
+  } finally { legacy.dispose(); }
 });

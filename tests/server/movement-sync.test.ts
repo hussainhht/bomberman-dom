@@ -3,9 +3,8 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
-import { createMovementInput } from "../../src/client/gameplay/movement-input.js";
-import type { KeyTransition, RefreshScheduler } from "../../src/client/input/controller.js";
-import { createRequestSender } from "../../src/client/network/requests.js";
+import { createInputController, type KeyTransition, type RefreshScheduler } from "../../src/client/input/controller.js";
+import { createRequestSender } from "../fixtures/legacy-requests.js";
 import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
@@ -112,6 +111,18 @@ async function twoRooms(t: TestContext) {
   return { a: a!, b: b!, c: c!, d: d!, jump, disposers };
 }
 
+function matchInput(matchId: string, sender: ReturnType<typeof createRequestSender>) {
+  return createInputController({
+    scheduler: nodeScheduler,
+    destination: {
+      contextId: matchId,
+      usable: () => true,
+      combat: false,
+      commands: { move: direction => sender.move(matchId, direction), bomb() {} },
+    },
+  });
+}
+
 test("two real clients in one room see the same server-calculated positions; another room sees none of it", { timeout: 30_000 }, async t => {
   const { a, b, c, d, disposers } = await twoRooms(t);
   const start = a.start!;
@@ -123,12 +134,12 @@ test("two real clients in one room see the same server-calculated positions; ano
   assert.equal(a.frames.find(f => f.includes('"game:start"')), b.frames.find(f => f.includes('"game:start"')));
 
   // Walter's real input path: Bader's controller -> request sender -> socket.
-  const walter = createMovementInput({ sendMovement: direction => a.sender.move(start.matchId, direction), scheduler: nodeScheduler });
+  const walter = matchInput(start.matchId, a.sender);
   disposers.push(() => walter.dispose());
-  walter.controller.setFocused(true);
-  walter.controller.handle(key("KeyD"));
+  walter.setFocused(true);
+  walter.handle(key("KeyD"));
   await sleep(450); // about 1.3 tiles of server-simulated travel, with 100 ms refreshes
-  walter.controller.handle(key("KeyD", "keyup"));
+  walter.handle(key("KeyD", "keyup"));
   await a.until(() => a.me()?.movement.direction === "none" && a.me()!.movement.settledInputSeq === a.me()!.movement.acceptedInputSeq && a.me()!.movement.acceptedInputSeq >= 2, "stop settled");
   await b.until(() => b.latest()?.seq === a.latest()?.seq, "same latest sequence");
 
@@ -147,10 +158,10 @@ test("two real clients in one room see the same server-calculated positions; ano
   assert.deepEqual([a.latest()!.payload.state.players[b.id]!.x, a.latest()!.payload.state.players[b.id]!.y], [start.payload.map.columns - 1.5, start.payload.map.rows - 1.5]);
 
   // Hold left into the border wall: the server stops the body flush, in both browsers.
-  walter.controller.handle(key("KeyA"));
+  walter.handle(key("KeyA"));
   await a.until(() => a.me()!.x < 1.26, "reach the wall");
   await sleep(300); // keep holding against the wall; it must not penetrate
-  walter.controller.handle(key("KeyA", "keyup"));
+  walter.handle(key("KeyA", "keyup"));
   await a.until(() => a.me()?.movement.direction === "none" && a.me()!.movement.settledInputSeq === a.me()!.movement.acceptedInputSeq, "stop settled");
   await b.until(() => b.latest()?.seq === a.latest()?.seq, "same latest sequence");
   assert.ok(Math.abs(a.me()!.x - 1.25) < 1e-9, `x = ${a.me()!.x}`);
@@ -158,13 +169,13 @@ test("two real clients in one room see the same server-calculated positions; ano
   assert.ok(a.updates().every(update => update.payload.state.players[a.id]!.x >= 1.25 - 1e-9));
 
   // The other direction: Jesse's input moves Jesse, and Walter's browser receives it.
-  const jesse = createMovementInput({ sendMovement: direction => b.sender.move(start.matchId, direction), scheduler: nodeScheduler });
+  const jesse = matchInput(start.matchId, b.sender);
   disposers.push(() => jesse.dispose());
-  jesse.controller.setFocused(true);
-  jesse.controller.handle(key("ArrowUp"));
+  jesse.setFocused(true);
+  jesse.handle(key("ArrowUp"));
   const jesseStartY = start.payload.map.rows - 1.5;
   await a.until(() => a.latest()!.payload.state.players[b.id]!.y < jesseStartY - 0.4, "Jesse moved in Walter's browser");
-  jesse.controller.handle(key("ArrowUp", "keyup"));
+  jesse.handle(key("ArrowUp", "keyup"));
   await a.until(() => a.latest()!.payload.state.players[b.id]!.movement.direction === "none", "Jesse stopped");
   await b.until(() => b.latest()?.seq === a.latest()?.seq, "same latest sequence");
   assert.deepEqual(a.latest(), b.latest());

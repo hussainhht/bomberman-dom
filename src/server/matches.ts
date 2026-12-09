@@ -1,16 +1,16 @@
 import crypto from "node:crypto";
 import { MAX_PLAYERS } from "../shared/constants.js";
-import type { GameUpdateMessage, PlayerMoveMessage } from "../shared/protocol/game.js";
+import type { PlayerMoveMessage } from "../shared/protocol/game.js";
 import type { Room } from "../shared/types.js";
 import type { Connection } from "./connections.js";
 import { createMovementMatch, type MovementDisposition, type MovementMatch } from "./movement-match.js";
 import { send } from "./websocket.js";
 import { deleteRoom } from "./rooms.js";
+import { createFixedStepDriver, type FixedStepRoom } from "./fixed-step.js";
 
 // Approved TIMING.md catch-up limits: one driver, at most five fixed steps per room per
 // pass (one step per due room per round), and a 5 ms simulation-work budget per pass.
-export const MAX_STEPS_PER_ROOM_PER_PASS = 5;
-export const PASS_WORK_BUDGET_MS = 5;
+export { MAX_STEPS_PER_ROOM_PER_PASS, PASS_WORK_BUDGET_MS } from "./fixed-step.js";
 
 export type MovementSubmission =
   | MovementDisposition
@@ -46,8 +46,8 @@ export function createMatchManager(options: MatchManagerOptions) {
   } = options;
   const byRoom = new Map<string, MovementMatch>();
   const byPlayer = new Map<string, MovementMatch>();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let rotation = 0;
+  const scheduler = createFixedStepDriver({ nowMs, workMs, autoSchedule });
+  const scheduled = new Map<MovementMatch, FixedStepRoom>();
   let disposed = false;
 
   // Every recipient in the match's own room receives the same serialized message.
@@ -63,11 +63,10 @@ export function createMatchManager(options: MatchManagerOptions) {
   function retire(match: MovementMatch, reason: string): void {
     if (byRoom.get(match.roomId) === match) byRoom.delete(match.roomId);
     for (const id of match.participantIds()) if (byPlayer.get(id) === match) byPlayer.delete(id);
+    const task = scheduled.get(match);
+    if (task) scheduler.remove(task);
+    scheduled.delete(match);
     log(`[match] ended: ${match.matchId} (${reason}, tick ${match.tick}, ${byRoom.size} active)`);
-    if (byRoom.size === 0) {
-      clearTimeout(timer);
-      timer = undefined;
-    }
   }
 
   // Idempotent: called after every published room snapshot, starts the room's match
@@ -94,7 +93,17 @@ export function createMatchManager(options: MatchManagerOptions) {
     for (const id of match.participantIds()) byPlayer.set(id, match);
     log(`[match] started: ${match.matchId} (room ${room.id}, ${room.players.length} players, ${byRoom.size} active)`);
     publish(match, match.startMessage());
-    schedule();
+    const task: FixedStepRoom = {
+      nextDueAtMs: match.nextDueAtMs,
+      pendingSteps: match.pendingSteps,
+      beginPass: match.beginPass,
+      step(now) {
+        const message = match.stepOnce(now);
+        if (message) publish(match, message);
+      },
+    };
+    scheduled.set(match, task);
+    scheduler.add(task);
   }
 
   function submitMovement(playerId: string, message: PlayerMoveMessage, receivedAtMs: number): MovementSubmission {
@@ -117,43 +126,6 @@ export function createMatchManager(options: MatchManagerOptions) {
     }
   }
 
-  // One scheduler pass: cap each backlog and expire stale input once, then run due
-  // steps in fair rounds, checking the shared work budget between steps.
-  function runPass(): void {
-    const matches = [...byRoom.values()];
-    if (matches.length === 0) return;
-    const now = nowMs();
-    const startedWork = workMs();
-    const first = rotation++ % matches.length;
-    const order = [...matches.slice(first), ...matches.slice(0, first)];
-    for (const match of order) match.beginPass(now);
-    for (let round = 0; round < MAX_STEPS_PER_ROOM_PER_PASS; round++) {
-      let progressed = false;
-      for (const match of order) {
-        if (!match.hasDue(now)) continue;
-        const message: GameUpdateMessage | undefined = match.stepOnce(now);
-        progressed = true;
-        if (message) publish(match, message);
-        if (workMs() - startedWork >= PASS_WORK_BUDGET_MS) return;
-      }
-      if (!progressed) return;
-    }
-  }
-
-  function schedule(): void {
-    if (!autoSchedule || disposed || timer !== undefined || byRoom.size === 0) return;
-    const now = nowMs();
-    let delay = Number.POSITIVE_INFINITY;
-    for (const match of byRoom.values()) delay = Math.min(delay, match.nextDueAtMs() - now);
-    // A zero delay yields to the event loop and revisits any retained backlog.
-    timer = setTimeout(() => {
-      timer = undefined;
-      runPass();
-      schedule();
-    }, Math.max(0, Math.ceil(delay)));
-    timer.unref();
-  }
-
   return {
     ensureStarted,
     submitMovement,
@@ -161,7 +133,7 @@ export function createMatchManager(options: MatchManagerOptions) {
     // Full-rule delivery uses this after the authoritative engine ends combat.
     // The caller supplies the final result; retiring never calculates one.
     stopRoom(roomId: string): void { const match = byRoom.get(roomId); if (match) retire(match, "authoritative completion"); },
-    runPass,
+    runPass: scheduler.runPass,
     matchForRoom: (roomId: string) => byRoom.get(roomId),
     matchForPlayer: (playerId: string) => byPlayer.get(playerId),
     get activeMatches() {
@@ -169,8 +141,8 @@ export function createMatchManager(options: MatchManagerOptions) {
     },
     dispose(): void {
       disposed = true;
-      clearTimeout(timer);
-      timer = undefined;
+      scheduler.dispose();
+      scheduled.clear();
       byRoom.clear();
       byPlayer.clear();
     },

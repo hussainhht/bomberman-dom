@@ -186,6 +186,37 @@ test("large correction (> 0.2 tile) hard-snaps immediately without blending", ()
   assert.deepEqual(predictor.getVisualPosition(), { x: 1.50, y: 1.5 });
 });
 
+test("correction does not blend a predicted position through a newly confirmed player body", () => {
+  const predictor = new LocalMovementPredictor();
+  predictor.init({ x: 1.5, y: 1.5 });
+  predictor.recordInput(1, "right");
+  predictor.updateLocal(100, createEmptyMap());
+
+  const collision = { ...createEmptyMap(), playerBodies: [{ x: 2.4, y: 1.5 }] };
+  const atContact = { x: 1.7, y: 1.5, speed: 3, ackSeq: 1, matchTimeMs: 100 };
+  for (let snapshot = 0; snapshot < 4; snapshot++) {
+    predictor.onServerSnapshot({ ...atContact, matchTimeMs: 100 + snapshot * 50 }, collision);
+    assert.deepEqual(predictor.getDisplayOffset(), { x: 0, y: 0 });
+    assert.ok(Math.abs(predictor.updateLocal(50, collision).x - atContact.x) < 1e-9);
+  }
+
+  predictor.recordInput(2, "left");
+  assert.ok(predictor.updateLocal(16, collision).x < atContact.x);
+});
+
+test("a display correction is cleared if the predicted player reaches contact during the blend", () => {
+  const predictor = new LocalMovementPredictor();
+  const collision = { ...createEmptyMap(), playerBodies: [{ x: 2.4, y: 1.5 }] };
+  predictor.init({ x: 1.5, y: 1.5 });
+  predictor.recordInput(1, "right");
+  predictor.updateLocal(50, collision);
+  const authority = { x: 1.55, y: 1.5, speed: 3, ackSeq: 1, matchTimeMs: 50 };
+  predictor.onServerSnapshot(authority, collision);
+  assert.ok(predictor.getDisplayOffset().x > 0);
+  assert.ok(Math.abs(predictor.updateLocal(50, collision).x - 1.7) < 1e-9);
+  assert.deepEqual(predictor.getDisplayOffset(), { x: 0, y: 0 });
+});
+
 test("prediction horizon limits forward projection to 150ms without fresh authority", () => {
   const predictor = new LocalMovementPredictor();
   const collision = createEmptyMap();
@@ -217,6 +248,22 @@ test("prediction horizon limits forward projection to 150ms without fresh author
   predictor.recordInput(2, "right");
   predictor.updateLocal(50, collision); // 50ms at 3.0 = 0.15 tiles -> x = 1.95
   assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.95) < 1e-4);
+});
+
+test("replayed unacknowledged movement shares the projection horizon with new frames", () => {
+  const predictor = new LocalMovementPredictor();
+  const collision = { ...createEmptyMap(), playerBodies: [{ x: 2.9, y: 1.5 }] };
+  predictor.init({ x: 1.5, y: 1.5 });
+  predictor.recordInput(1, "right");
+  predictor.updateLocal(100, collision);
+  const authority = { x: 1.5, y: 1.5, speed: 3, ackSeq: 0, matchTimeMs: 50 };
+  predictor.onServerSnapshot(authority, collision);
+  predictor.updateLocal(100, collision);
+  assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.95) < 1e-9);
+
+  predictor.onServerSnapshot({ ...authority, matchTimeMs: 100 }, collision);
+  predictor.updateLocal(100, collision);
+  assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.95) < 1e-9);
 });
 
 test("elimination stops prediction, snaps to confirmed position, and clears pending inputs", () => {

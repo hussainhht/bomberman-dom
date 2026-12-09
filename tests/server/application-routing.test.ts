@@ -4,9 +4,8 @@ import test from "node:test";
 import WebSocket from "ws";
 import { createApplication } from "../../src/server/application.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
-import { createPrivateLobbyMessage } from "../../src/shared/protocol/join.js";
 
-test("arena and lobby preview sockets have one protocol owner and isolated rooms", { timeout: 5000 }, async t => {
+test("the sole WebSocket route admits separate private rooms and rejects the retired preview", { timeout: 5000 }, async t => {
   const application = await createApplication({ enableOrchestrator: true });
   const clients: WebSocket[] = [];
   t.after(async () => {
@@ -37,36 +36,37 @@ test("arena and lobby preview sockets have one protocol owner and isolated rooms
     };
   }
 
-  const arena = await connect("/ws");
-  const lobby = await connect("/ws/lobby?probe=1");
-  await lobby.next("player:connected");
-  arena.socket.send(JSON.stringify({
-    protocolVersion: 1, type: "player:join", requestId: "req_1",
-    payload: { nickname: "Bader", mode: "create_lobby" },
-  }));
-  const arenaResult = await arena.next("request:result");
-  assert.equal(arenaResult.payload.status, "accepted");
-  const arenaRoom = await arena.next("room:update");
+  const retired = new WebSocket(`ws://127.0.0.1:${address.port}/ws/lobby?probe=1`);
+  clients.push(retired);
+  await assert.rejects(once(retired, "open"), /Unexpected server response: 404/);
+  clients.pop();
 
-  lobby.socket.send(JSON.stringify(createPrivateLobbyMessage("Hussain", "req_1")));
-  const joined = await lobby.next("player:joined");
-  const lobbyRoom = await lobby.next("room:update");
-  assert.notEqual(joined.roomId, arenaRoom.roomId);
-  assert.equal(arenaResult.payload.data !== undefined, true);
-  assert.equal(Array.isArray(lobbyRoom.payload.players), true);
-  assert.equal(Array.isArray(arenaRoom.payload.players), false);
-  assert.equal(arena.received.some(message => message.type === "player:connected"), false);
-  assert.equal(arena.received.some(message => message.type === "system:error"), false);
-  assert.equal(lobby.received.some(message => message.type === "system:error"), false);
-  assert.equal(arena.received.filter(message => message.requestId === "req_1").length, 1);
-  assert.equal(lobby.received.filter(message => message.requestId === "req_1").length, 1);
-  assert.equal(application.transport.clients.size, 1);
-  assert.equal(application.lobbyTransport?.clients.size, 1);
+  async function createPrivateRoom(path: string, nickname: string) {
+    const client = await connect(path);
+    client.socket.send(JSON.stringify({
+      protocolVersion: 1, type: "player:join", requestId: "req_1",
+      payload: { nickname, mode: "create_lobby" },
+    }));
+    const result = await client.next("request:result");
+    const room = await client.next("room:update");
+    assert.equal(result.payload.status, "accepted");
+    assert.equal(room.payload.visibility, "private");
+    assert.equal(room.payload.playerCount, 1);
+    return { ...client, roomId: room.roomId };
+  }
+
+  const first = await createPrivateRoom("/ws", "Bader");
+  const second = await createPrivateRoom("/ws?probe=1", "Hussain");
+  assert.notEqual(first.roomId, second.roomId);
+  for (const client of [first, second]) {
+    assert.equal(client.received.filter(message => message.requestId === "req_1").length, 1);
+    assert.ok(client.received.every(message => message.roomId === undefined || message.roomId === client.roomId));
+  }
+  assert.equal(application.transport.clients.size, 2);
 
   const closed = clients.map(client => once(client, "close"));
   await application.close();
   await Promise.all(closed);
   assert.equal(application.transport.clients.size, 0);
-  assert.equal(application.lobbyTransport?.clients.size, 0);
   assert.equal(application.server.listening, false);
 });

@@ -5,7 +5,7 @@ import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { remainingSeconds } from "../../src/client/countdown.js";
 import { createClockSync } from "../../src/client/network/clock.js";
-import { createRequestSender } from "../../src/client/network/requests.js";
+import { createRequestSender } from "../fixtures/legacy-requests.js";
 import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";

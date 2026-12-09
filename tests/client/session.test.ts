@@ -12,6 +12,7 @@ import { createInputController } from "../../src/client/input/controller.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "../../src/client/arena/movement-sync.js";
 import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";
+import { createRoomExpiredMessage } from "../../src/shared/protocol/lifecycle.js";
 
 // Mock WebSocket implementation for connection tests
 class MockWebSocket {
@@ -135,7 +136,67 @@ test("missing chat confirmation times out without clearing the owner's draft or 
   assert.equal(controller.sendChatMessage("Deliberate retry"), true);
 });
 
-test("lobby revisions reject stale, foreign and malformed positions without consuming a newer valid update", t => {
+test("the live session keeps the latest 100 distinct room messages and clears history on confirmed rematch", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const socket = MockWebSocket.instances.at(-1)!;
+  socket.simulateOpen();
+  const sourceRoom = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const nextRoom = "room_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const playerId = "11111111-1111-4111-8111-111111111111";
+  controller.setIdentity(playerId, "Gus");
+  controller.transitionScreen("results", { roomId: sourceRoom, matchId: "match_1" });
+
+  function receive(type: string, fields: Record<string, unknown>) {
+    socket.simulateMessage(JSON.stringify({ protocolVersion: 1, type, ...fields }));
+  }
+  function chat(index: number, roomId: string) {
+    receive("chat:message", { roomId, serverTimeMs: index, payload: {
+      messageId: `chat_${index}`, playerId, nickname: "Gus", text: `Message ${index}`,
+    } });
+  }
+  for (let index = 1; index <= 150; index++) chat(index, sourceRoom);
+  chat(100, sourceRoom);
+  chat(151, nextRoom);
+  const history = controller.getState().chatMessages;
+  assert.deepEqual(history.map(entry => entry.id), Array.from({ length: 100 }, (_, index) => `chat_${index + 51}`));
+  assert.equal(history[0]?.senderNickname, "Gus");
+
+  const publishRoom = (roomId: string, revision: number, mapId: string) =>
+    receive("room:update", { roomId, revision, payload: {
+      mapId, phase: roomId === sourceRoom ? "results" : "waiting", players: {},
+    } });
+  publishRoom(sourceRoom, 9, "desert_rv");
+  publishRoom(sourceRoom, 8, "super_meth_lab");
+  assert.equal(controller.getState().mapId, "desert_rv");
+
+  assert.equal(controller.joinRematch("Gus"), true);
+  const denied = JSON.parse(socket.sentData.at(-1)!);
+  assert.equal(controller.joinRematch("Gus"), false);
+  receive("request:result", { requestId: denied.requestId, payload: { status: "rejected", code: "REMATCH_UNAVAILABLE" } });
+  assert.equal(controller.getState().roomId, sourceRoom);
+  assert.deepEqual(controller.getState().chatMessages, history);
+  assert.equal(controller.joinRematch("Gus"), true);
+  const accepted = JSON.parse(socket.sentData.at(-1)!);
+  publishRoom(nextRoom, 0, "super_meth_lab");
+  assert.equal(controller.getState().roomId, sourceRoom);
+  receive("request:result", { requestId: accepted.requestId, payload: {
+    status: "accepted", data: { playerId, roomId: nextRoom, roomCode: "KQMPTR", nickname: "Gus" },
+  } });
+  publishRoom(nextRoom, 0, "super_meth_lab");
+  publishRoom(sourceRoom, 10, "desert_rv");
+  chat(151, sourceRoom);
+  chat(1, nextRoom);
+  assert.equal(controller.getState().screen, "waiting");
+  assert.equal(controller.getState().roomId, nextRoom);
+  assert.equal(controller.getState().mapId, "super_meth_lab");
+  assert.deepEqual(controller.getState().chatMessages.map(entry => entry.id), ["chat_1"]);
+  assert.equal(MockWebSocket.instances.at(-1), socket);
+});
+
+test("lobby revisions reject stale positions and the arena transition retires the lobby sample", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });
   t.after(() => { controller.dispose(); connection.dispose(); });
@@ -153,6 +214,9 @@ test("lobby revisions reject stale, foreign and malformed positions without cons
   update(1, 8); update(3, 999); update(999, 8, "room_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
   assert.equal(controller.getState().lobby!.positions[id]!.x, 1.5);
   update(3, 3.5); assert.equal(controller.getState().lobby!.positions[id]!.x, 3.5);
+  controller.transitionScreen("arena", { roomId, matchId: "match_1" });
+  assert.equal(controller.getState().lobby, null);
+  assert.equal(controller.getState().lobbyServerTimeMs, null);
   controller.leaveRoom(); update(4, 4.5); assert.equal(controller.getState().lobby, null);
 });
 
@@ -299,9 +363,7 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
   const ws = MockWebSocket.instances[MockWebSocket.instances.length - 1]!;
   ws.simulateOpen();
 
-  // 1. game:start message arrives
-  ws.simulateMessage(
-    JSON.stringify({
+  const start = {
       protocolVersion: 1,
       type: "game:start",
       roomId: "room_1",
@@ -338,8 +400,14 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
           },
         },
       },
-    }),
-  );
+  };
+  // A start cannot establish membership or replace the current match.
+  ws.simulateMessage(JSON.stringify(start));
+  assert.equal(controller.getState().screen, "entry");
+  controller.transitionScreen("countdown", { roomId: "room_1" });
+  ws.simulateMessage(JSON.stringify({ ...start, roomId: "room_old" }));
+  assert.equal(controller.getState().screen, "countdown");
+  ws.simulateMessage(JSON.stringify(start));
 
   assert.equal(controller.getState().screen, "arena");
   assert.equal(controller.getState().matchId, "match_1");
@@ -383,6 +451,8 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
 
   assert.equal(matchConsumer.getLastSeq(), 1);
   assert.equal(matchConsumer.getMatchTimeMs(), 50);
+  ws.simulateMessage(JSON.stringify(start));
+  assert.equal(matchConsumer.getLastSeq(), 1);
 
   // 3. game:end message arrives
   ws.simulateMessage(
@@ -429,6 +499,8 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
   assert.equal(matchConsumer.isMatchFinished(), true);
   assert.equal(matchConsumer.getOutcome()?.kind, "winner");
   assert.equal(matchConsumer.getOutcome()?.winnerPlayerId, "player-1");
+  ws.simulateMessage(JSON.stringify(start));
+  assert.equal(controller.getState().screen, "results");
 
   // 4. Leaving results cleans up match consumer
   controller.transitionScreen("entry");
@@ -437,13 +509,16 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
   controller.dispose();
 });
 
-test("leaveMatch and manualRecovery transition to entry and preserve prefilled nickname", () => {
+test("leaveMatch and manualRecovery transition to entry and preserve prefilled nickname", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const socket = MockWebSocket.instances.at(-1)!;
+  socket.simulateOpen();
 
   controller.setIdentity("p-123", "Bader");
-  controller.transitionScreen("arena", { roomId: "r-1", matchId: "m-1" });
-  assert.equal(controller.getState().screen, "arena");
+  controller.transitionScreen("results", { roomId: "r-1", matchId: "m-1" });
 
   // Leave match
   controller.leaveMatch();
@@ -451,9 +526,13 @@ test("leaveMatch and manualRecovery transition to entry and preserve prefilled n
   assert.equal(controller.getState().nickname, "Bader", "Nickname must be preserved for prefill");
   assert.equal(controller.getState().roomId, null);
   assert.equal(controller.getState().matchId, null);
+  assert.equal(controller.getState().playerId, null);
+  assert.equal(controller.getState().connectionStatus, "closed");
+  assert.equal(socket.readyState, 3);
 
   // Manual recovery
   const newConnection = createMockConnection();
+  t.after(() => newConnection.dispose());
   controller.transitionScreen("waiting", { roomId: "r-2" });
   controller.manualRecovery(newConnection);
   assert.equal(controller.getState().screen, "entry");
@@ -461,5 +540,34 @@ test("leaveMatch and manualRecovery transition to entry and preserve prefilled n
   assert.equal(controller.getState().roomId, null);
   assert.equal(controller.getConnection(), newConnection);
 
-  controller.dispose();
+});
+
+test("stale terminal packets and room expiry cannot move the wrong screen or close the results socket", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+  connection.connect();
+  const socket = MockWebSocket.instances.at(-1)!;
+  socket.simulateOpen();
+  const roomId = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const previousRoom = "room_bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const matchId = "match_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  controller.transitionScreen("arena", { roomId, matchId });
+  const terminal = { protocolVersion: 1, type: "game:end", seq: 2, tick: 1, matchTimeMs: 1000 / 60, payload: {} };
+  socket.simulateMessage(JSON.stringify({ ...terminal, roomId, matchId: "old-match" }));
+  socket.simulateMessage(JSON.stringify({ ...terminal, roomId: previousRoom, matchId }));
+  socket.simulateMessage(JSON.stringify(createRoomExpiredMessage(roomId)));
+  assert.equal(controller.getState().screen, "arena");
+  assert.equal(controller.getState().roomId, roomId);
+
+  controller.transitionScreen("results", { roomId, matchId });
+  socket.simulateMessage(JSON.stringify(createRoomExpiredMessage(previousRoom)));
+  assert.equal(controller.getState().roomId, roomId);
+  socket.simulateMessage(JSON.stringify(createRoomExpiredMessage(roomId)));
+  assert.equal(controller.getState().screen, "results");
+  assert.equal(controller.getState().matchId, matchId);
+  assert.equal(controller.getState().roomId, null);
+  assert.equal(controller.getState().connectionStatus, "open");
+  controller.leaveMatch();
+  assert.equal(socket.readyState, 3, "Leave closes the socket after expiry, too");
 });

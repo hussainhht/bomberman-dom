@@ -1,51 +1,59 @@
-import { createDesertTerrain } from '../arena/desert-terrain.js';
-import { hitboxShortcut, hitboxStyle } from "../arena/hitboxes.js";
+import { createDesertTerrain } from "../arena/desert-terrain.js";
+import { hitboxShortcut, hitboxStyle, terrainHitboxSize } from "../arena/hitboxes.js";
 import { gusIdleClass } from "../arena/gus-parade-idle.js";
 import { walterIdleClass } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass } from "../arena/jesse-idle.js";
-import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
-import { arenaMapScale, cellCenter, compareDepth, fitStage, frameTransform, entityFrame, namePlacement, getPlayerSpritePosition } from "../arena/geometry.js";
+import { button, div, element, p, span, type KeyboardHandler, type ViewContext } from "Rel3c";
+import { cellCenter, frameTransform, entityFrame, getPlayerSpritePosition } from "../arena/geometry.js";
+import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform } from "../arena/combat-presentation.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
-import { formatRemainingTime } from "../arena/match-fixture.js";
-import { replayStore } from "../replay/store.js";
-import { ReplayPlayer } from "../replay/player.js";
-import { authoritativeMatchSchema } from "../replay/match-schema.js";
-import { createReplayArenaView } from "../replay/view.js";
-import type { ChatMessageSummary } from "../session/lifecycle.js";
+import { wallEntities } from "../arena/map-pieces.js";
 import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
+import type { RoomPlayerSummary } from "../session/lifecycle.js";
 import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js";
+import type { splitKeyboardScope } from "../input/rel3c.js";
 import type { KeyboardPartnerView } from "../state.js";
-import { LOCAL_KEY_LINE, PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import type { ReplayReadiness } from "../replay/types.js";
+import { PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
+import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
+import { createArenaResults } from "./arena-results.js";
+import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "./arena-stage.js";
+import { createArenaMenu, type ArenaMenuCommands } from "./arena-menu.js";
+import { isGameplayPaused, type ArenaMenuState, type PauseMenuState } from "./arena-menu-state.js";
+import { bindingActions, displayKey, movementHint } from "../input/settings.js";
 
-export interface ArenaCommands {
-  sendChat(text: string): void;
-  setChatDraft(draft: string): void;
-  textFocus(): void;
+export interface ArenaCommands extends RoomChatCommands, Omit<ArenaMenuCommands, "openChat"> {
+  handleMenuKey: KeyboardHandler;
   playAgain(): void;
   openReplay(): void;
   closeReplay(): void;
   leave(): void;
 }
 
-export interface ArenaStateProps {
+export interface ArenaStateProps extends RoomChatState {
   debugHitboxes?: boolean;
   layout: { width: number; height: number };
-  screen: string;
+  playerId: string | null;
+  players: readonly RoomPlayerSummary[];
+  matchId: string | null;
   matchTime: string;
   sceneEntities: FixtureEntity[];
-  arenaMap: {settingId:string;columns:number;rows:number};
-  chatMessages: ChatMessageSummary[];
-  chatDraft: string;
+  arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
   outcome: AuthoritativeOutcomeRecord | null;
+  arenaMenu: ArenaMenuState;
+  pauseMenu: PauseMenuState;
+  arenaFps: number;
   keyboardPartner?: KeyboardPartnerView;
   postMatch: {
     rematchStatus: "idle" | "pending" | "failed";
     rematchError: string | null;
     replayActive: boolean;
-    leftMatch?: boolean;
+    replayReadiness: ReplayReadiness | null;
   };
 }
+
+const characterOrder = ["walter", "jesse", "mike", "hank", "gus"];
 
 function arenaCells(columns: number, rows: number): FixtureCell[] {
   return Array.from({ length: columns * rows }, (_, index) => {
@@ -58,147 +66,77 @@ function arenaCells(columns: number, rows: number): FixtureCell[] {
 
 export function createArenaScreen<TState extends ArenaStateProps>(
   context: ViewContext<TState, any>,
-  inputScope: { onKey?: any; on?: any },
+  inputScope: ReturnType<typeof splitKeyboardScope>,
   commands: ArenaCommands,
 ) {
   const { derive, keyed } = context;
   const terrain = createDesertTerrain(context, state => ({
-    settingId:state.arenaMap?.settingId ?? 'super_meth_lab',
-    columns:state.arenaMap?.columns ?? 13, rows:state.arenaMap?.rows ?? 11,
-    entities:state.sceneEntities,
+    settingId: state.arenaMap.settingId,
+    columns: state.arenaMap.columns,
+    rows: state.arenaMap.rows,
+    walls: state.arenaMap.walls,
   }));
+  const roster = context.computed(state => state.sceneEntities.filter(
+    (entity): entity is FixturePlayer => entity.kind === "player",
+  ).sort((a, b) => characterOrder.indexOf(a.appearance) - characterOrder.indexOf(b.appearance)));
+  const players = derive(() => roster.value);
+  // Admission fixes the roster for this match. Animated scene rows and expired
+  // room membership do not change the space reserved for its HUD.
+  const playerCount = context.state.players.length || 4;
+  const fit = context.computed(state => fitArenaViewport(state.layout, state.arenaMap, playerCount));
+  const chat = createRoomChat(context, commands, state =>
+    !menuVisible(state) || (isGameplayPaused(state.pauseMenu) && (state.arenaMenu.page === null || state.arenaMenu.page === "main")));
+  const arenaKey = import.meta.env.DEV ? hitboxShortcut(() => context.actions.toggleHitboxes!(), inputScope.onKey) : inputScope.onKey;
+  const gameplay = (state: Pick<ArenaStateProps, "screen" | "connectionStatus">) =>
+    state.screen === "arena" && state.connectionStatus === "open";
+  const menuVisible = (state: Pick<ArenaStateProps, "screen" | "connectionStatus" | "arenaMenu" | "pauseMenu">) =>
+    gameplay(state) && (state.arenaMenu.page !== null || isGameplayPaused(state.pauseMenu));
+  const localEliminated = context.computed(state =>
+    roster.value.find(player => player.id === state.playerId)?.eliminated === true);
+  const partnerPlaying = (state: Pick<ArenaStateProps, "keyboardPartner">) => state.keyboardPartner?.status === "in_match";
 
-  const fit = context.computed(state => {
-    const { width, height } = state.layout;
-    const small = width < 1024 || height < 576;
-    const noticeHeight = small ? 64 : 0;
-    const fitted = fitStage(width, Math.max(0, height - noticeHeight));
-    return { ...fitted, top: fitted.top + noticeHeight, small };
-  });
-
-  const players = derive(state => {
-    const roster = state.sceneEntities.filter(
-      (entity): entity is FixturePlayer => entity.kind === "player",
-    );
-    const order = ["walter", "jesse", "mike", "hank", "gus"];
-    return roster.sort((a, b) => order.indexOf(a.appearance) - order.indexOf(b.appearance));
-  });
-
-  const handleSendChat = () => {
-    const input = typeof document !== "undefined"
-      ? ((document.getElementById("match-chat-input") || document.getElementById("arena-chat-input")) as HTMLInputElement | null)
-      : null;
-    const text = (input?.value?.trim() || context.state.chatDraft.trim());
-    if (text.length > 0) {
-      commands.sendChat(text);
-      commands.setChatDraft("");
-      if (input) input.value = "";
-    }
-  };
-
-  let activePlayer: ReplayPlayer | null = null;
-  const getOrCreatePlayer = (): ReplayPlayer | null => {
-    const replay = replayStore.getActiveReplay();
-    if (!replay) return null;
-    if (!activePlayer || activePlayer.getPlaybackStatus() === "disposed") {
-      activePlayer = new ReplayPlayer({
-        storedReplay: replay,
-        schema: authoritativeMatchSchema,
-        view: createReplayArenaView,
-      });
-    }
-    const host = typeof document !== "undefined" ? document.getElementById("replay-stage-host") : null;
-    if (host && activePlayer && !activePlayer.isMounted()) {
-      activePlayer.mount(host);
-    }
-    return activePlayer;
-  };
-
-  context.onDispose(() => {
-    if (activePlayer) {
-      activePlayer.dispose();
-      activePlayer = null;
-    }
-  });
-
-  return element("div", { class: "arena-screen-wrapper" },
-    div({
-      class: derive(state => `design-stage match-enabled combat-enabled${state.screen === "results" ? " results-active" : ""}`),
-      style: {
-        transform: derive(() => `translate(${fit.value.left}px, ${fit.value.top}px) scale(${fit.value.scale})`),
-        visibility: derive(() => fit.value.scale > 0 ? "visible" : "hidden"),
-      },
+  return div({
+    class: "arena-screen-wrapper arena-fullscreen",
+    tabIndex: -1,
+    "data-hud-layout": derive(() => fit.value.mode),
+    "data-arena-map": derive(state => state.arenaMap.settingId),
+    "data-reduced-motion": derive(state => state.settings.display.reducedMotion ? "true" : null),
+    "data-pause-phase": derive(state => state.pauseMenu.phase),
+    style: { "--arena-board-left": derive(() => `${fit.value.left}px`) },
+    onKey: (key, event) => {
+      if (context.state.chatOpen && key.type !== "reset") {
+        if (key.key === "Tab" && commands.handleMenuKey(key, event)) return;
+        chat.handleKey(key, event);
+        return;
+      }
+      if (commands.handleMenuKey(key, event)) return;
+      if (chat.handleKey(key, event)) return;
+      const fromBoard = event.target instanceof Element && event.target.closest("#match-arena") !== null;
+      const state = context.state;
+      if (key.type === "reset" || (fromBoard && gameplay(state) && !menuVisible(state))) {
+        const boundToH = key.code === "KeyH" && bindingActions.some(action => state.settings.bindings[action].includes(key.code));
+        (boundToH ? inputScope.onKey : arenaKey)(key, event);
+      }
     },
-      // Top HUD
-      element("header", { class: "hud" },
-        div({ class: "brand" },
-          element("h1", "Bombing Bad"),
-          div({ class: "match-time", "aria-label": "Authoritative match time remaining" },
-            span({ class: "match-time-label" }, "MATCH TIME"),
-            span({ class: "match-time-digits", dir: "ltr" }, derive(state => state.matchTime)),
-          ),
-        ),
-        div({ class: "roster", "aria-label": "Match players" },
-          keyed(players, player => player.id, player =>
-            div({
-              class: player.derive(() => `player-card${player.value.eliminated ? " eliminated" : ""}${player.value.protected ? " protected" : ""}`),
-              "data-player-card": player.item.id,
-            },
-              span({ class: player.derive(() => `identity ${player.value.appearance}`), "aria-hidden": "true" }),
-              div({ class: "card-text" },
-                span({ class: "card-name", dir: "auto" }, player.item.name),
-                p({ class: "card-details" },
-                  span({ class: "card-character" }, player.item.character), " · ",
-                  span({ class: "lives", role: "img", "aria-label": player.derive(() => `${player.value.lives} lives remaining`) },
-                    [0, 1, 2].map(slot => span({
-                      class: player.derive(() => `life-slot ${slot < player.value.lives ? "full" : "empty"}`),
-                      "aria-hidden": "true",
-                    }, player.derive(() => slot < player.value.lives ? "♥" : "♡"))),
-                  ),
-                ),
-                div({ class: "card-upgrades" },
-                  span({ class: "upgrade-stat bomb-stat", title: "Placed bombs / capacity" },
-                    span({ class: "upgrade-badge bomb-badge", "aria-hidden": "true" }, "B"),
-                    span({ class: "upgrade-value" }, player.derive(() => {
-                      const u = player.value.upgrades ?? { bombCapacity: 1, placedBombs: 0 };
-                      return `${u.placedBombs}/${u.bombCapacity}`;
-                    })),
-                  ),
-                  span({ class: "upgrade-stat range-stat", title: "Flame range" },
-                    span({ class: "upgrade-badge range-badge", "aria-hidden": "true" }, "R"),
-                    span({ class: "upgrade-value" }, player.derive(() => {
-                      const u = player.value.upgrades ?? { flameRange: 1 };
-                      return `${u.flameRange}`;
-                    })),
-                  ),
-                  span({ class: "upgrade-stat speed-stat", title: "Speed level" },
-                    span({ class: "upgrade-badge speed-badge", "aria-hidden": "true" }, "S"),
-                    span({ class: "upgrade-value" }, player.derive(() => {
-                      const u = player.value.upgrades ?? { speedLevel: 0 };
-                      return `+${u.speedLevel * 15}%`;
-                    })),
-                  ),
-                ),
-                p({ class: "combat-player-status" }, player.derive(() =>
-                  player.value.eliminated ? "ELIMINATED"
-                    : player.value.protected ? "PROTECTED"
-                    : "ACTIVE",
-                )),
-              ),
-            ),
-          ),
-        ),
-      ),
-
-      // Authoritative map dimensions and assets for the selected room.
-      element("section", {
-        class: terrain.className,
-        style: { transform: derive(state => `scale(${arenaMapScale(state.arenaMap.rows)})`), transformOrigin: "top left" },
-        tabIndex: 0,
-        ...inputScope,
-        onKey: hitboxShortcut(() => context.actions.toggleHitboxes!(), inputScope.onKey),
-        "aria-label": derive(state => `${state.arenaMap.columns} by ${state.arenaMap.rows} Bomberman arena`),
-      },
+  },
+    createArenaHud(context, {
+      players,
+      fit: () => fit.value,
+      time: state => state.matchTime,
+      localPlayerId: state => state.playerId,
+      connectedPlayer: (state, id) => id !== state.playerId || state.connectionStatus === "open",
+      ariaHidden: state => state.postMatch.replayActive,
+    }),
+    element("section", {
+      id: "match-arena",
+      class: terrain.className,
+      style: derive(() => arenaBoardStyle(fit.value)),
+      tabIndex: derive(state => gameplay(state) && !menuVisible(state) ? 0 : -1),
+      "aria-hidden": derive(state => state.postMatch.replayActive || menuVisible(state) ? "true" : null),
+      on: inputScope.on,
+      "aria-label": derive(state => `${state.arenaMap.columns} by ${state.arenaMap.rows} Bomberman arena`),
+    },
+      div({ class: "arena-board-layers" },
         terrain.view,
         div({ class: "floor-layer", "aria-hidden": "true" },
           keyed(derive(state => arenaCells(state.arenaMap.columns, state.arenaMap.rows)), cell => cell.id, cell => div({
@@ -209,12 +147,15 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
 
         div({ class: "entity-layer" },
-          keyed(derive(state => [...state.sceneEntities].sort(compareDepth)), entity => entity.id, entity => {
+          keyed(context.bind.sceneEntities, entity => entity.id, entity => {
             const isPlayer = entity.value.kind === "player";
             return div({
               class: entity.derive(() => combatEntityClass(entity.value)),
               "data-entity": entity.item.id,
-              style: { transform: entity.derive(() => frameTransform(entity.value, entityFrame(entity.value.kind))) },
+              style: {
+                transform: entity.derive(() => isPlayer ? combatPlayerTransform(entity.value) : frameTransform(entity.value, entityFrame(entity.value.kind))),
+                transformOrigin: isPlayer ? COMBAT_PLAYER_ART_ORIGIN : null,
+              },
               "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" || entity.value.kind === "warning" ? entity.value.kind : null),
               role: isPlayer || entity.value.kind === "wall" || entity.value.kind === "block" ? null : "img",
               "aria-label": entity.derive(() => entity.value.kind === "bomb" ? "Placed bomb"
@@ -250,18 +191,29 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           }),
         ),
 
-      div({ class: "hitbox-layer", "aria-hidden": "true", style: {
-        display: derive(state => state.debugHitboxes ? "block" : "none"),
-      } },
-        keyed(derive(state => state.sceneEntities), entity => entity.id, entity => div({
-          class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
-          "data-hitbox": entity.item.id,
-          style: entity.derive(() => hitboxStyle(entity.value)),
-        })),
-      ),
+        context.when(derive(state => state.debugHitboxes === true), hitboxContext =>
+          div({ class: "hitbox-layer", "aria-hidden": "true" },
+            hitboxContext.keyed(hitboxContext.derive(state =>
+              state.arenaMap.artwork ? wallEntities(state.arenaMap.walls) : [],
+            ), wall => wall.id, wall => div({
+              class: "debug-hitbox hitbox-wall",
+              "data-hitbox": wall.key,
+              style: wall.derive(() => hitboxStyle(wall.value)),
+            })),
+            hitboxContext.keyed(hitboxContext.bind.sceneEntities, entity => entity.id, entity => div({
+              class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
+              "data-hitbox": entity.item.id,
+              style: entity.derive(() => hitboxStyle(entity.value)),
+            }, entity.value.kind === "player" ? span({
+              class: "hitbox-player-terrain",
+              "data-terrain-hitbox": entity.item.id,
+              style: { width: terrainHitboxSize, height: terrainHitboxSize },
+            }) : null)),
+          ),
+        ),
         div({ class: "label-layer" },
           keyed(players, player => player.id, player => {
-            const placement = () => namePlacement(player.value, player.value.nameOffset);
+            const placement = () => combatNamePlacement(player.value);
             return div({
               class: player.derive(() => `player-label ${player.value.appearance}${player.value.eliminated ? " eliminated" : ""}`),
               "data-player-label": player.item.id,
@@ -275,9 +227,11 @@ export function createArenaScreen<TState extends ArenaStateProps>(
                 },
               }),
               span({
-                class: "player-name",
+                class: "player-name combat-player-name",
                 dir: "auto",
+                title: player.item.name,
                 style: {
+                  width: player.derive(() => `${combatLabelWidth(player.value.name)}px`),
                   transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
                 },
               }, player.item.name,
@@ -289,185 +243,42 @@ export function createArenaScreen<TState extends ArenaStateProps>(
             );
           }),
         ),
-
-        // Results Banner Overlay in the arena center when match finishes
-        context.when(derive(state => state.screen === "results"), () =>
-          div({ class: "match-finish-banner", role: "status" },
-            element("h2", { class: "finish-heading" }, derive(state => {
-              const o = state.outcome;
-              if (!o) return "Match Finished";
-              if (o.kind === "winner") {
-                const winner = state.sceneEntities.find(e => e.kind === "player" && e.id === o.winnerPlayerId) as FixturePlayer | undefined;
-                return `🏆 ${winner?.name ?? "Champion"} Wins!`;
-              }
-              return "⚖️ Match Draw";
-            })),
-            p({ class: "finish-reason" }, derive(state => {
-              const o = state.outcome;
-              if (!o) return "";
-              if (o.reason === "last_player_standing") return "Last player standing!";
-              if (o.reason === "no_survivors") return "No survivors in the blast!";
-              return "Time limit reached (5:00)";
-            })),
-          ),
-        ),
       ),
-
-      // Side Panel: Match Chat & Controls Help / Post-match actions
-      element("section", { class: "side-panel", role: "complementary", "aria-label": "Match chat and controls" },
-        div({ class: "chat-reservation match-chat-box" },
-          label({ htmlFor: "match-chat-input" }, "Match Chat"),
-          div({ class: "match-chat-stream" },
-            keyed(context.bind.chatMessages, msg => msg.id, msg =>
-              div({ class: "match-chat-row", "data-msg-id": msg.key },
-                span({ class: "chat-sender", dir: "auto" }, msg.derive(() => `${msg.value.senderNickname}: `)),
-                span({ class: "chat-text", dir: "auto" }, msg.derive(() => msg.value.text)),
-              ),
-            ),
-          ),
-          div({ class: "match-chat-input-row" },
-            textInput({
-              id: "match-chat-input",
-              dir: "auto",
-              type: "text",
-              maxLength: 200,
-              placeholder: "Type message safely...",
-              value: derive(s => s.chatDraft),
-              on: {
-                focus: commands.textFocus,
-                input: (e: any) => commands.setChatDraft(e.target?.value ?? ""),
-                keydown: (e: any) => {
-                  if (e.key === "Enter") handleSendChat();
-                },
-              },
-            }),
-            button({
-              type: "button",
-              class: "btn-send-match-chat",
-              onClick: handleSendChat,
-            }, "Send"),
-          ),
-          p({ class: "fixture-notice" }, "Typing in chat safely pauses movement keys."),
-        ),
-
-        // When in results mode: Post-match actions
-        context.when(derive(state => state.screen === "results"), () =>
-          div({ class: "post-match-panel", role: "region", "aria-label": "Post-match options" },
-            element("h3", "Post-Match Options"),
-            div({ class: "post-match-controls" },
-              button({
-                type: "button",
-                class: "post-match-btn play-again-btn",
-                disabled: derive(s => s.postMatch.rematchStatus === "pending"),
-                onClick: commands.playAgain,
-              }, derive(s => s.postMatch.rematchStatus === "pending" ? "Joining rematch..." : "Play Again")),
-
-              button({
-                type: "button",
-                class: "post-match-btn watch-replay-btn",
-                disabled: derive(() => !replayStore.getAvailability().available),
-                onClick: commands.openReplay,
-              }, derive(() => replayStore.getAvailability().isPartial ? "Watch recorded portion" : "Watch Replay")),
-
-              button({
-                type: "button",
-                class: "post-match-btn leave-btn",
-                onClick: commands.leave,
-              }, "Leave Match"),
-            ),
-
-            context.when(derive(s => s.postMatch.rematchStatus === "failed"), () =>
-              div({ class: "post-match-notice rematch-error", role: "alert" },
-                p(derive(s => s.postMatch.rematchError ?? "Rematch lobby unavailable")),
-                button({
-                  type: "button",
-                  class: "retry-btn",
-                  onClick: commands.playAgain,
-                }, "Retry"),
-              ),
-            ),
-          ), () =>
-          div({ class: "arena-help-panel" },
-            element("h3", "Arena Controls"),
-            p({ class: "test-disclaimer" }, TESTING_DISCLAIMER),
-            p({ class: "help-line" }, LOCAL_KEY_LINE),
-            p({ class: "help-line" }, PARTNER_KEY_LINE),
-            p({ class: "help-line", "aria-live": "polite" }, derive(s => s.keyboardPartner?.detail ?? "")),
-            p({ class: "help-line" }, "H: Toggle hitboxes"),
-            p({ class: "help-line" }, "3 Lives · Capacity, range, and speed pickups · poison slows you · bomb rain warns before it falls"),
-          ),
-        ),
-      ),
-
-      // Replay Modal Overlay
-      context.when(derive(state => state.postMatch.replayActive), () => {
-        context.schedule("frame", () => {
-          getOrCreatePlayer();
-        });
-        return element("section", {
-          class: "replay-overlay",
-          role: "dialog",
-          "aria-modal": "true",
-          "aria-label": "Offline match replay viewer",
-        },
-          div({ class: "replay-container" },
-            div({ class: "replay-header" },
-              div({ class: "replay-title-group" },
-                element("h2", { class: "replay-title" },
-                  derive(() => replayStore.getAvailability().isPartial ? "Partial Match Replay" : "Match Replay")),
-                p({ class: "replay-meta" },
-                  derive(() => {
-                    const avail = replayStore.getAvailability();
-                    if (!avail.replay) return "No replay loaded.";
-                    const dur = formatRemainingTime(avail.replay.capturedDurationMs);
-                    if (avail.isPartial) {
-                      return `Recorded portion (${dur} remaining) · Truncated by limit: ${avail.reason ?? "unknown"}`;
-                    }
-                    return `Complete match capture · ${avail.replay.finalHeading ?? "Finished"} · Offline playback`;
-                  })),
-              ),
-              div({ class: "replay-controls", "aria-label": "Replay playback controls" },
-                button({
-                  type: "button",
-                  class: "replay-btn replay-play-btn",
-                  onClick: () => {
-                    const p = getOrCreatePlayer();
-                    if (!p) return;
-                    if (p.getPlaybackStatus() === "playing") p.pause();
-                    else p.play();
-                  },
-                }, "Play / Pause"),
-                button({
-                  type: "button",
-                  class: "replay-btn replay-restart-btn",
-                  onClick: () => {
-                    const p = getOrCreatePlayer();
-                    p?.restart();
-                  },
-                }, "Restart"),
-                button({
-                  type: "button",
-                  class: "replay-btn replay-back-btn",
-                  onClick: () => {
-                    if (activePlayer) {
-                      activePlayer.dispose();
-                      activePlayer = null;
-                    }
-                    commands.closeReplay();
-                  },
-                }, "Back to Results"),
-              ),
-            ),
-            div({
-              class: "replay-stage-host",
-              id: "replay-stage-host",
-              "aria-label": "Replay arena stage host",
-            }),
-            p({ class: "fixture-notice replay-notice" },
-              "Live playback controls sit outside the replay app's suppressed event handlers. Offline playback sends no game requests."),
-          ),
-        );
-      }),
     ),
+    context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>
+      element("footer", { class: "arena-stage-controls", "aria-label": "Arena controls" },
+        controls.when(controls.derive(() => localEliminated.value), () =>
+          span({ class: "arena-spectate-status", role: "status" }, "Eliminated · Spectating"), playing =>
+          playing.when(playing.derive(state => state.settings.display.showHints), hints => [
+            span(span({ class: "arena-keycap" }, hints.derive(state => movementHint(state.settings, partnerPlaying(state)))),
+              span({ class: "arena-key-explanation" }, " Move")),
+            span(span({ class: "arena-keycap" }, hints.derive(state => displayKey(state.settings.bindings.bomb[0]!))),
+              span({ class: "arena-key-explanation" }, " Bomb")),
+          ]),
+        ),
+        button({ type: "button", class: "arena-menu-shortcut", "aria-keyshortcuts": "Escape", onClick: () => commands.showMenu("main") },
+          span({ class: "arena-keycap" }, "Esc"), " Menu"),
+      ),
+    ),
+    context.when(derive(state => gameplay(state) && state.settings.display.showFps), stats =>
+      element("output", { class: "arena-fps", "aria-label": "Rendering frame rate", "aria-live": "off" },
+        stats.derive(state => state.arenaFps ? `${state.arenaFps} FPS` : "FPS —")),
+    ),
+    context.when(derive(state => gameplay(state) && !menuVisible(state) && (import.meta.env.DEV || partnerPlaying(state))), tools =>
+      element("details", { class: "arena-dev-controls" },
+        element("summary", "Keyboard test"),
+        div({ class: "arena-dev-content" },
+          p(TESTING_DISCLAIMER),
+          p(tools.derive(state => `You: ${movementHint(state.settings, partnerPlaying(state))} move, ${displayKey(state.settings.bindings.bomb[0]!)} bomb`)),
+          p(PARTNER_KEY_LINE),
+          p({ role: "status" }, tools.derive(state => state.keyboardPartner?.detail ?? "")),
+          import.meta.env.DEV ? p("H shows collision footprints. Cyan shows player contact. Amber shows terrain clearance.") : null,
+        ),
+      ),
+    ),
+    createArenaResults(context, commands),
+    createArenaMenu(context, { ...commands, openChat: chat.openChat }),
+    chat.overlay,
+    chat.trigger,
   );
 }

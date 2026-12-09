@@ -1,5 +1,10 @@
 # Project documentation
 
+**2026-11-30 client consolidation:** Classic Entry and Classic Lobby at `/`
+lead to the fullscreen arena, results, and offline replay in one Rel3c client.
+The architecture decision records the retired routes and the retained
+development fixtures. [Approved single Classic Client](technical/ARCHITECTURE.md#approved-single-classic-client)
+
 **2026-11-09 restaurant redesign:** The default fullscreen lobby now has indoor
 blue/red booths, dividers, a long service counter and a compact right-side RV bay.
 Shared 20 × 10 lobby geometry replaces the earlier 12 × 8 layout; the HUD, chat,
@@ -14,10 +19,8 @@ server movement owner and countdown are retained. See
 tile-based Los Pollos world, animated characters, authoritative walking/collision,
 and shared-deadline RV departure into the real arena. See
 [implementation, checks and remaining limits](technical/INTERACTIVE_LOBBY.md).
-The historical movement-only preview remains at `?client=lobby-preview` with separate
-rooms. `?client=lobby` preserves its lobby interface while using the same `/ws` session
-as the asset-backed arena at `/`; map size and destination selected there reach
-the authoritative combat match. Native browser/performance qualification remains pending.
+The Classic Lobby sends its Host-selected map size and destination to the
+authoritative combat match over the same `/ws` session.
 The 2026-11-11 execution order for performance, movement, rules, and presentation
 is [the playable-state plan](planning/PLAYABLE_STATE_PLAN.md). It is an audit
 plan, not a new product approval.
@@ -35,11 +38,10 @@ before producing new map/hazard/directional character assets. The shared live/fi
 dimensions, artwork and browser acceptance remain pending; migration tasks are in the
 [project plan](planning/PROJECT_PLAN.md#top-down-presentation-migration).
 
-For Hussain's 2026-10-27 implementation and actual verification, read the
+For Hussain's historical 2026-10-27 implementation and verification, read the
 [networking/lobby handoff](technical/HUSSAIN_NETWORKING.md) and
-[UI checks](technical/UI_CHECKS.md). They distinguish
-shipped session/lobby code, opt-in full-rule adapters, provisional scene settings,
-art samples and the remaining teammate/browser dependencies.
+[UI checks](technical/UI_CHECKS.md). They document the earlier session/lobby
+implementation, provisional scene settings, and art samples.
 
 Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
@@ -48,12 +50,6 @@ Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
 client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
 Vite proxy and common-contract helpers exist, with experimental match/replay
 integration. Complete gameplay/protocol and browser qualification remain pending. See the root [startup instructions](../README.md#run-the-frontend-shell).
-
-The historical `?client=lobby-preview` movement preview uses `/ws/lobby` and
-independent rooms. `?client=lobby` keeps the original lobby layout; it and `/` use one arena client and `/ws` room;
-the selected map size reaches live combat without changing sockets.
-See the [networking handoff](technical/HUSSAIN_NETWORKING.md) and
-[lobby admission checks](technical/LOBBY_ADMISSION_CHECKS.md).
 
 ## Document authority
 
@@ -120,10 +116,11 @@ contract into the same context for an unrelated change.
 | --- | --- | --- |
 | Setup/dependencies | ARCHITECTURE's [selected setup](technical/ARCHITECTURE.md#confirmed-technology-and-setup), [TypeScript adoption](technical/ARCHITECTURE.md#approved-typescript-adoption), and PROJECT_PLAN's [first setup task](planning/PROJECT_PLAN.md#first-setup-task) | Exact pins, strict type checking, public Rel3c entry, clean-checkout startup, Node 24 and browser qualification |
 | Movement/bombs/map rules | GAME_RULES [movement](product/GAME_RULES.md#4-approved-movement-and-controls), [gameplay](product/GAME_RULES.md#5-approved-bombs-lives-upgrades-and-outcomes), and [map rules](product/GAME_RULES.md#7-approved-map-rules-and-layout-direction); CONVENTIONS and TIMING | Supplied-time/seed fixtures, safe corners, agreed collisions/outcome, then integration |
-| Lobby/chat/rematches | LOBBIES, GAME_RULES [nickname/chat](product/GAME_RULES.md#8-nickname-and-chat-decisions), POST_MATCH, CONVENTIONS, and TIMING heartbeat | Admission/conflicts/countdown/transfer/departure with separate clients |
+| Lobby/chat/rematches | LOBBIES, GAME_RULES [nickname/chat](product/GAME_RULES.md#8-nickname-and-chat-decisions), [shared chat UI](technical/ROOM_CHAT_UI.md), POST_MATCH, CONVENTIONS, and TIMING heartbeat | Admission, chat previews and focus, transfer, and departure with separate clients |
 | Transport/event validation | INTERFACES [module boundary](technical/INTERFACES.md#6-how-the-server-calls-game-rules), CONVENTIONS, TIMING, MATCH_SYNC, MESSAGES, and CONTRACT_CHECKS | Approved schemas/fixtures, context/phase validation, apply-once order and recovery |
-| Arena/HUD/input/artwork | STYLE_GUIDE, ASSETS [exports](art/ASSETS.md#7-approved-export-and-animation-contract)/[selection](art/ASSETS.md#8-approved-character-selection), coordinates/input timing, MATCH_SYNC movement display, and pinned public Rel3c guide | Readable whole-map DOM display, alignment/input/lifecycle, browser profiling |
-| Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources |
+| Arena/HUD/input/artwork | [Fullscreen arena](technical/FULLSCREEN_ARENA.md), STYLE_GUIDE, ASSETS [exports](art/ASSETS.md#7-approved-export-and-animation-contract)/[selection](art/ASSETS.md#8-approved-character-selection), coordinates/input timing, MATCH_SYNC movement display, and pinned public Rel3c guide | Readable whole-map DOM display, alignment/input/lifecycle, browser profiling |
+| In-game menu/settings and consensual pause | [Plan](planning/IN_GAME_MENU_PLAN.md), [gameplay policy](product/GAME_RULES.md#consensual-multiplayer-pause), [menu and pause integration](technical/IN_GAME_MENU.md), and [wire contract](technical/MESSAGES.md#implemented-match-pause-contract) | Input and focus, persisted preferences, room-scoped authority, frozen logical time, replay, and browser profiling |
+| Replay/results | REPLAY, MATCH_SYNC, POST_MATCH, PROJECT_PLAN [replay checks](planning/PROJECT_PLAN.md#8-replay-scope-and-checks), and pinned public Rel3c APIs | Complete offline capture, correct state/outcome, watchable controls and bounded resources. See the [Phase 3 checks](../reports/PHASE_3_STABILITY_REPORT.md) |
 | Decision/document change | Checklist row and its subject source | Approver/date/reason/impact, unchanged unrelated decisions, current links/examples |
 
 Walter artwork is being rebuilt. The cartoon southeast idle sample
@@ -150,9 +147,11 @@ browser/performance qualification remain pending.
 | Technical | [TIMING.md](technical/TIMING.md) | Approved clocks/input delivery/confirmation, stepping/catch-up, heartbeat, and browser clock alignment |
 | Technical | [MATCH_SYNC.md](technical/MATCH_SYNC.md) | Approved publication/order/recovery and movement display |
 | Technical | [MESSAGES.md](technical/MESSAGES.md) | Approved common responses, Proposed/Open payload/entity shapes, and illustrative JSON fixtures |
-| Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, and Proposed compact capture/limits and partial playback |
+| Technical | [REPLAY.md](technical/REPLAY.md) | Rel3c capture/playback boundary, completeness, Approved lossless local capture, and Proposed resource tuning/partial access |
 | Technical | [CONTRACT_CHECKS.md](technical/CONTRACT_CHECKS.md) | Executable common formats, check evidence, and event-schema handoff |
 | Technical | [TOP_DOWN_ARENA.md](technical/TOP_DOWN_ARENA.md) | Current shared top-down placeholder grid, four-client combat/offline replay evidence and remaining qualification |
+| Technical | [FULLSCREEN_ARENA.md](technical/FULLSCREEN_ARENA.md) | Live and replay stage fit, floating HUD, keyboard chat, results, and browser evidence |
+| Technical | [ROOM_CHAT_UI.md](technical/ROOM_CHAT_UI.md) | Shared lobby, combat, and results chat, previews, focus, and lifecycle evidence |
 | Technical | [ARENA_DISPLAY.md](technical/ARENA_DISPLAY.md) | Local placeholder arena, display boundaries, run/check instructions, and browser evidence |
 | Technical | [MATCH_TIMER_DISPLAY.md](technical/MATCH_TIMER_DISPLAY.md) | Pure supplied-time calculation, Approved display round-up, formatting tests and authoritative-time/HUD/replay handoff |
 | Technical | [MATCH_DISPLAY.md](technical/MATCH_DISPLAY.md) | Local A6 timer/results HUD, supplied finals, combined browser checks and authoritative integration handoff |
@@ -161,7 +160,7 @@ browser/performance qualification remain pending.
 | Technical | [CLIENT_FOUNDATION.md](technical/CLIENT_FOUNDATION.md) | Independent client prerequisites, section 2 evidence/dependencies, and session/capture handoff |
 | Technical | [LOBBY_ADMISSION_CHECKS.md](technical/LOBBY_ADMISSION_CHECKS.md) | Implemented entry paths, protocol/client/server coverage, verification evidence, and limits |
 | Technical | [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) | C5 browser connection, movement hookup to Qasim's rules, evidence, and limits |
-| Technical | [UI_CHECKS.md](technical/UI_CHECKS.md) | Entry/lobby/movement preview layout, browser interaction evidence and qualification limits |
+| Technical | [UI_CHECKS.md](technical/UI_CHECKS.md) | Historical entry/lobby/movement preview interaction evidence |
 | Technical | [RESTAURANT_LOBBY.md](technical/RESTAURANT_LOBBY.md) | Current restaurant composition, shared collision/boarding geometry, reused artwork and browser evidence |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |

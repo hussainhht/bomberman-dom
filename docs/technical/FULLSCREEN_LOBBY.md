@@ -5,9 +5,10 @@ supersedes this record's 12 × 8 geometry, outside booths, camera margins and
 scenery composition. The chat, input, HUD and network ownership below remain
 in use. Verification here describes the earlier implementation.
 
-Implemented for the user's Option B request on 2026-11-09. This record applies
-to the default `/` client and `/ws` orchestrator. The separate `?client=lobby`
-preview retains its existing presentation and rooms.
+Implemented for the user's Option B request on 2026-11-09 on the `/` client
+and `/ws` orchestrator. The 2026-11-30 consolidation kept this fullscreen
+lobby path as Classic Lobby. The older movement-only prototype and its
+development transport were retired from startup.
 
 ## Presentation and authority
 
@@ -49,6 +50,11 @@ geometry, countdown policy, character assignment or match rules.
 
 ## Chat and input
 
+The [shared room chat component](ROOM_CHAT_UI.md) now owns the Los Pollos
+panel, previews, keyboard, and composer across the connected lobby, arena, and
+results. This section records the original lobby behavior that the component
+carries forward.
+
 T opens/focuses chat, excluding editable fields, repeats, composition and browser
 shortcuts. Before opening, both existing keyboard controllers clear held keys
 and send the established sequenced stop while the old destination is usable.
@@ -84,8 +90,9 @@ Only `game:start` enters combat, including with a composer open or a frozen tab.
 
 ## Files
 
-- `src/client/screens/lobby.ts`, `lobby.css`: HUD, chat, keyboard/focus and scoped
-  effects; `lobby-world.ts` keeps only the playable scene.
+- `src/client/screens/lobby.ts`, `lobby.css` own the HUD and playground scope.
+  `room-chat.ts` and `room-chat.css` supply the shared chat UI. `lobby-world.ts`
+  owns the playable scene.
 - `src/client/screens/lobby-viewport.ts`, `lobby-environment.ts`: camera and
   decorative-only coverage.
 - `src/client/app.ts`, `state.ts`, `input/rel3c.ts`: commands, plain UI state,
@@ -139,7 +146,8 @@ Static scenery is isolated for painting, and translucent shading is limited
 to the edges. Diagnostic comparisons are retained separately from acceptance
 measurements in `test-results/`.
 
-The separate `npm run test:browser` preview runner was also executed. Its chat
+At the time, `npm run test:browser` still exercised the preview, which the
+2026-11-30 consolidation later retired. Its chat
 separation assertion at `tests/browser/multiplayer.ts:112` fails at constrained
 sizes. The same overlap was reproduced using all four original HEAD stylesheet
 sources with unchanged preview JS/server: at 1366 × 650, log bottom 544.44 px,

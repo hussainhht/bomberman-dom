@@ -1,11 +1,16 @@
 # Hussain networking and lobby handoff
 
-**2026-11-07 connected lobby/arena follow-up:** `?client=lobby` keeps its
-original lobby layout on the default `/ws` arena client. Host map-size, destination and visibility controls
-publish through that room; the selected square size reaches the authoritative
-combat match and its asset-backed live/replay views. The old movement-only
-preview remains at `?client=lobby-preview` on `/ws/lobby` with independent rooms.
-The historical transport description below applies to that preview.
+**Historical record.** The preview application and its `/ws/lobby` route were
+retired in the 2026-11-30 consolidation. Classic at `/` uses the live
+`/ws` orchestrator. [Current routing](ARCHITECTURE.md#approved-single-classic-client)
+
+**2026-11-07 connected lobby/arena follow-up:** `?client=lobby` kept its
+original lobby layout on the default `/ws` arena client. Host map-size,
+destination and visibility controls published through that room. The selected
+square size reached the authoritative match and live/replay views. The old movement-only
+preview used the former `?client=lobby-preview` and `/ws/lobby` routes
+with independent rooms. The historical transport description below applies to
+that preview.
 
 **2026-11-06 default-product integration:** `/ws` now publishes the existing
 lobby position shape and validates `lobby:move` through a registry adapter to the
@@ -37,14 +42,13 @@ no new Bader approval. The lobby start policy remains Provisional and R04 still
 requires evaluator clarification. Check records are linked below; the
 [UI checks](UI_CHECKS.md) cover the subsequent presentation work and its limits.
 
-## Shipped session/lobby path
+## Historical preview session and lobby
 
-After the main/arena merge, `main.ts` creates the HTTP/WebSocket application.
-The application attaches `trackConnections` to `/ws/lobby`, used by the separate
-`?client=lobby-preview` preview. The default arena client retains `/ws` and its own
-orchestrator. Upgrade routing gives each socket exactly one handler; the two
-development clients have independent rooms and wire shapes. Converging those
-protocols remains follow-up work, not a completed integration gate.
+After the main/arena merge, `main.ts` created the HTTP/WebSocket application.
+It attached `trackConnections` to the preview's `/ws/lobby` endpoint. The
+default arena used the `/ws` orchestrator. Each transport served its own
+room registry and wire shape. The preview endpoint was removed from startup
+on 2026-11-30.
 
 One session socket has a server-issued UUID, request counter, clock estimate,
 room context and optional match context. Nickname, Quick play, private creation,
@@ -137,12 +141,11 @@ Bader's sprite/selection integration is still required.
 
 ## Full gameplay integration boundary (preview adapter remains opt-in)
 
-**Current arena path — 2026-11-01:** `src/game/match.ts` now exports
+**Arena path on 2026-11-01:** `src/game/match.ts` exported
 `createMatch`, `stepMatch` and `getMatchSnapshot`; the default `/ws` orchestrator
-calls these rules for combat. The separate `/ws/lobby` preview still uses the
-movement-only manager. The adapter description below concerns that preview,
-not the default arena. [Current combat/replay evidence](TOP_DOWN_ARENA.md) does
-not establish complete protocol, scheduler or browser qualification.
+called these rules for combat. The separate `/ws/lobby` preview used the
+movement-only manager. The adapter description below records the preview
+implementation. [Combat and replay evidence](TOP_DOWN_ARENA.md)
 Do not import test fixtures into application code. The following modules
 complete Hussain's independent data-delivery side without supplying gameplay rules:
 
@@ -183,14 +186,11 @@ complete Hussain's independent data-delivery side without supplying gameplay rul
   full snapshot after a gap, marks missing history incomplete, freezes after end
   and resets on session disposal. It does not implement his renderer/replay.
 
-To integrate, replace the movement-only production orchestration with Qasim's
-real port in the existing single match scheduler, connect validated/deduplicated
-bomb requests and input results to that port, and use `stopRoom`/departure hooks.
-Do not run two combat drivers. The preview dispatcher continues to reject `player:bomb`; the default arena
-orchestrator accepts it through its experimental combat path. Finalize the entity codec,
-publication/backpressure/input budgets, result/recovery schemas and failure policy
-with both reviewers before enabling full gameplay. Snapshot recovery timeout and
-retry tuning is still Proposed; no new automatic retry policy was installed.
+The 2026-11-01 handoff proposed connecting the movement-only orchestration to
+Qasim's rule port and matching its departure hooks. The preview dispatcher
+rejected `player:bomb`; the live orchestrator handled it on `/ws`. The
+production application now uses the live orchestrator for all game sessions.
+Snapshot recovery timeout and retry tuning retain their Proposed status.
 
 The realistic typed fixtures under `tests/fixtures/authority.ts` contain full
 map/players/bombs/flames/blocks/lives/pickups and ordered transitions. They are

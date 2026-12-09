@@ -95,7 +95,7 @@ test("boarding and departing accept late joins, reject walking and start the rea
   const room = app.orchestrator!.getRooms().get(first.roomId!)!;
   assert.equal(room.lobby, undefined);
   assert.equal(Object.keys(room.match!.players).length, 4);
-  assert.ok(Date.now() >= deadline && Date.now() - deadline < 1000);
+  assert.ok(performance.now() >= deadline && performance.now() - deadline < 1000);
 });
 
 test("real clients share restaurant collisions and stop at the closed RV boarding gate", { timeout: 10000 }, async t => {

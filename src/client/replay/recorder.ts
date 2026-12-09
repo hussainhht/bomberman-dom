@@ -1,17 +1,29 @@
 import { RECORDING_POLICY, type StoredReplay, type ReplayCompleteness, type ReplayFailureReason } from "./types.js";
 import { replayStore } from "./store.js";
 import { readRecording, type AppInstance, type RecordingOptions, type RecordingStatus } from "Rel3c";
+import { readMatchTimes } from "./match-times.js";
 
 export interface MatchRecorderOptions {
   matchId: string;
   protocolVersion?: string;
   frameworkVersion?: string;
   policy?: Partial<RecordingOptions>;
+  /** The capture worker returns recordings to their owning session instead. */
+  retain?: boolean;
+  onFinalizationTiming?: (timing: RecordingFinalizationTiming) => void;
+}
+
+export interface RecordingFinalizationTiming {
+  readonly exportMs: number;
+  readonly validationMs: number;
 }
 
 export interface StopMatchRecordingMetadata {
   hasFinal: boolean;
   durationMs: number;
+  capturedDurationMs?: number;
+  expectedRoots?: number;
+  incompleteReason?: ReplayFailureReason;
   finalHeading?: string;
   winnerName?: string | null;
 }
@@ -36,14 +48,14 @@ export class MatchRecorder {
       return this.app.recording;
     }
     // Clear any previous partial prefix before starting a new capture
-    replayStore.clearCurrentPartial();
+    if (this.options.retain !== false) replayStore.clearCurrentPartial();
     const status = this.app.startRecording(this.policy);
     this.recordingActive = true;
     return status;
   }
 
   isRecording(): boolean {
-    return this.recordingActive;
+    return this.recordingActive && this.getStatus().status === "active";
   }
 
   getStatus(): RecordingStatus {
@@ -55,19 +67,33 @@ export class MatchRecorder {
     const status = this.app.stopRecording();
     this.recordingActive = false;
 
+    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal && !meta.incompleteReason;
+    if (!isComplete && this.options.retain === false) return null;
     let recordingText = "";
+    let matchTimes: StoredReplay["matchTimes"] = null;
     try {
+      const start = performance.now();
       recordingText = this.app.exportRecording();
-      // Preflight validate canonical recording text without executing
-      readRecording(recordingText);
+      const exported = performance.now();
+      // Pull timing from the mandatory preflight import while it is available.
+      const recording = readRecording(recordingText, { schemaVersion: this.app.schemaVersion });
+      const validated = performance.now();
+      matchTimes = readMatchTimes(recording);
+      if (meta.expectedRoots !== undefined && (
+        recording.status !== "stopped" || recording.reason !== null || recording.policy.mode !== "session" ||
+        recording.evictedRecords !== 0 || recording.evictedActions !== 0 ||
+        matchTimes?.length !== meta.expectedRoots || matchTimes.at(-1) !== meta.durationMs
+      )) return null;
+      this.options.onFinalizationTiming?.({ exportMs: exported - start, validationMs: validated - exported });
     } catch {
       return null;
     }
 
-    const isComplete = status.status === "stopped" && status.reason === null && meta.hasFinal;
     const completeness: ReplayCompleteness = isComplete ? "complete" : "incomplete";
     let reason: ReplayFailureReason = null;
-    if (status.reason !== null) {
+    if (meta.incompleteReason) {
+      reason = meta.incompleteReason;
+    } else if (status.reason !== null) {
       reason = status.reason;
     } else if (!meta.hasFinal) {
       reason = "missing-final";
@@ -78,7 +104,8 @@ export class MatchRecorder {
       completeness,
       reason,
       recordingText,
-      capturedDurationMs: meta.durationMs,
+      matchTimes,
+      capturedDurationMs: meta.capturedDurationMs ?? meta.durationMs,
       totalMatchDurationMs: meta.durationMs,
       protocolVersion: this.options.protocolVersion ?? "1.0",
       frameworkVersion: this.options.frameworkVersion ?? this.app.version,
@@ -87,7 +114,7 @@ export class MatchRecorder {
       winnerName: meta.winnerName,
     };
 
-    replayStore.saveReplay(replay);
+    if (this.options.retain !== false) replayStore.saveReplay(replay);
     return replay;
   }
 }

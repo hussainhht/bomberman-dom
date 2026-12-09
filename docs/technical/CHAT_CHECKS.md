@@ -1,5 +1,8 @@
 # C3 room chat implementation and checks
 
+This record describes the original preview chat. For the connected lobby,
+arena and results after the consolidation, see [shared room chat](ROOM_CHAT_UI.md).
+
 **Date:** 2026-10-16. **Owner:** Hussain. **Reviewers:** Bader and Qasim;
 team review pending. **Authorization:** The user's six scoped lobby/chat tasks,
 including the detailed history, request, validation, focus and lifecycle checks.
@@ -87,10 +90,10 @@ honor focus, ignore repeats until a fresh press, and send the Approved stop inte
 | [shared/chat.ts](../../src/shared/chat.ts), [shared/text.ts](../../src/shared/text.ts), [nickname.ts](../../src/shared/nickname.ts) | Canonical chat validation; reuse grapheme/byte measurements without changing nickname policy |
 | [protocol/chat.ts](../../src/shared/protocol/chat.ts), [protocol/room.ts](../../src/shared/protocol/room.ts) | Shared chat/history/result types, constructors and runtime guards; additive admission history |
 | [server/chat.ts](../../src/server/chat.ts), [rooms.ts](../../src/server/rooms.ts), [websocket.ts](../../src/server/websocket.ts) | Supplied-time connection bucket, room-owned bounded history, validated/authorized deduplicated delivery |
-| [requests.ts](../../src/client/network/requests.ts), [connection.ts](../../src/client/network/connection.ts), [main.ts](../../src/client/main.ts) | Shared-counter sends, one pending operation, normalized current-context receipt and application actions |
-| [nickname screen](../../src/client/screens/nickname.ts), [styles.css](../../src/client/styles.css) | Existing app's safe keyed chat list, input/Send/feedback, lifecycle and focus boundary |
-| [contract tests](../../tests/contracts/chat.test.ts), [server tests](../../tests/server/chat.test.ts), [client tests](../../tests/client/chat.test.ts) | 28 focused tests described below |
-| [existing nickname tests](../../tests/client/nickname.test.ts), [existing connection tests](../../tests/client/connection.test.ts) | Expected initial state includes local chat state |
+| Former preview adapter `src/client/network/requests.ts`, [connection.ts](../../src/client/network/connection.ts), [main.ts](../../src/client/main.ts) | Shared-counter sends, one pending operation, normalized current-context receipt and application actions |
+| Former preview files `src/client/screens/nickname.ts` and `src/client/styles.css` | Preview app's safe keyed chat list, input/Send/feedback, lifecycle and focus boundary |
+| [contract tests](../../tests/contracts/chat.test.ts), [server tests](../../tests/server/chat.test.ts) and former preview client tests | 28 focused tests at the time of this check |
+| Former preview nickname tests and [connection tests](../../tests/client/connection.test.ts) | Expected initial state includes local chat state |
 | [README](../../README.md), [docs index](../README.md), [PRD](../product/PRD.md), [game rules](../product/GAME_RULES.md), [plan](../planning/PROJECT_PLAN.md), [decision checklist](../planning/OPEN_DECISIONS.md), [interfaces](INTERFACES.md), [conventions](CONVENTIONS.md), [messages](MESSAGES.md), [contract checks](CONTRACT_CHECKS.md), this record | Contract/status/evidence links and scoped completion limits |
 
 ## Verification
@@ -195,7 +198,7 @@ store, dependencies, gameplay, replay, art or rematch UI was introduced.
 | Chat focus clears gameplay input and prevents shortcuts | **BLOCKED as a whole; scoped lifecycle fix PASS.** Chat keyboard propagation, focus/blur resets, WASD/arrows/Space suppression, Enter, Escape, pending-send prevention, fresh-press behavior and disposal pass a public-Rel3c parent fixture in both browsers. Window-blur/hidden keyboard resets now also call the existing clear command. Production startup supplies no `clearGameplayInput`, and there is no input controller or movement/bomb protocol, so stopping actual movement/network intentions is unverified |
 
 **Implementation:** The only production change in this follow-up is in the
-[nickname/chat screen](../../src/client/screens/nickname.ts): a semantic keyboard
+the former nickname/chat screen: a semantic keyboard
 reset from window blur/hidden invokes the existing optional `clearGameplayInput`
 command. Ordinary focus exits continue through the existing focusout handler;
 reset propagation remains intact. No unmanaged keyboard listeners were added.
@@ -216,11 +219,11 @@ fixtures leave source history intact, but transport/UI rematch remains blocked.
 
 **Files changed in this follow-up only:**
 
-- [src/client/screens/nickname.ts](../../src/client/screens/nickname.ts): reset hook fix.
+- The former `src/client/screens/nickname.ts` contained the reset hook fix.
 - [tests/server/chat.test.ts](../../tests/server/chat.test.ts): expanded 150-message
   checks and three new integration tests for phases/expiry, simultaneous rooms,
   sender identity/removal and late rematch return.
-- [tests/client/chat.test.ts](../../tests/client/chat.test.ts): thirteen new tests
+- The former `tests/client/chat.test.ts` added thirteen tests
   covering exact history, eight rejection codes, uncertain delivery, historical
   identity, reducer transfer and retired-session filtering.
 - This record and local ignored `Todo projet.md`: evidence and exactly three

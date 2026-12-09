@@ -1,6 +1,7 @@
 import { createDesertTerrain } from './desert-terrain.js';
 import { piecesPreview } from './map-pieces.js';
 import { hitboxShortcut, hitboxStyle } from "./hitboxes.js";
+import { BODY_SIZE } from "../../game/movement.js";
 import { gusIdleClass } from "./gus-parade-idle.js";
 import { walterIdleClass } from "./walter-purity-idle.js";
 import { jesseIdleClass } from "./jesse-idle.js";
@@ -56,7 +57,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
   let activePlayer: ReplayPlayer | null = null;
   const getOrCreatePlayer = (): ReplayPlayer | null => {
     const replay = replayStore.getActiveReplay();
-    if (!replay) return null;
+    if (!replay || !("recordingText" in replay)) return null;
     if (!activePlayer || activePlayer.getPlaybackStatus() === "disposed") {
       activePlayer = new ReplayPlayer({
         storedReplay: replay,
@@ -245,7 +246,7 @@ export function createScreen({ context, commands, input, matchConsumer, typograp
         keyed(derive(state => state.scene.entities), entity => entity.id, entity => div({
           class: entity.derive(() => `debug-hitbox hitbox-${entity.value.kind}`),
           "data-hitbox": entity.item.id,
-          style: entity.derive(() => hitboxStyle(entity.value)),
+          style: entity.derive(() => hitboxStyle(entity.value, BODY_SIZE)),
         })),
       ),
       div({ class: "label-layer" },

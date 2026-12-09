@@ -1,0 +1,130 @@
+.live-replay-overlay.replay-overlay {
+  display: block;
+  background: #14191c;
+  backdrop-filter: none;
+}
+
+.live-replay-overlay .replay-container,
+.live-replay-overlay .replay-stage-host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.live-replay-overlay .replay-controls {
+  position: absolute;
+  z-index: 4;
+  bottom: 5px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: calc(100% - 12px);
+  padding: 2px;
+  transform: translateX(-50%);
+  background: #191e21;
+  border: 1px solid #465159;
+  border-radius: 5px;
+}
+
+.live-replay-overlay .replay-title {
+  padding-inline: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.live-replay-overlay .replay-btn {
+  width: auto;
+  min-height: 28px;
+  margin: 0;
+  padding: 3px 9px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #252c31;
+  border: 1px solid #49555e;
+  border-radius: 3px;
+}
+
+.live-replay-overlay .replay-play-btn {
+  min-width: 61px;
+  color: #121a1e;
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.live-replay-overlay .replay-btn:hover:not([aria-disabled="true"]) {
+  border-color: var(--cyan);
+}
+
+.live-replay-overlay .replay-btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.live-replay-overlay .replay-btn[aria-disabled="true"] {
+  color: var(--muted);
+  background: #22282b;
+  border-color: #465159;
+  cursor: default;
+}
+
+.live-replay-overlay .replay-notice,
+.live-replay-overlay .replay-outcome-banner {
+  position: absolute;
+  z-index: 4;
+  inset: auto auto 43px 50%;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 5px 10px;
+  transform: translateX(-50%);
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: #191e21;
+  border: 1px solid #465159;
+  border-left: 2px solid var(--cyan);
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.live-replay-overlay .replay-outcome-banner {
+  border-left-color: var(--yellow);
+}
+
+@media (min-width: 850px) {
+  .live-replay-overlay .replay-notice,
+  .live-replay-overlay .replay-outcome-banner {
+    bottom: 10px;
+    left: auto;
+    right: 12px;
+    max-width: calc((100% - 400px) / 2);
+    transform: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .live-replay-overlay .replay-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

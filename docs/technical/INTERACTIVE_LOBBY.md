@@ -1,9 +1,13 @@
 # Interactive default lobby
 
+**2026-11-30 consolidation:** The tiled lobby continues as Classic Lobby at
+`/`. References below to a separate preview describe the development setup
+at the time. [Current routing](ARCHITECTURE.md#approved-single-classic-client)
+
 **2026-11-09 redesign:** The fullscreen restaurant, HUD and keyboard chat
 supersede the design-stage layout below. The user's follow-up request authorizes
-new 20 × 10 lobby geometry and matching collisions. Countdown/boarding timing,
-combat grids and the separate preview retain their existing behavior. See
+new 20 × 10 lobby geometry and matching collisions. The update retained the
+existing countdown/boarding timing and combat grids. See
 [current implementation and checks](RESTAURANT_LOBBY.md).
 
 Implemented under the user's 2026-11-06 task. The default `/` application now
@@ -184,7 +188,7 @@ The default browser suite is `npm run test:browser:lobby`; add
 `-- --browser=firefox` for Firefox. It requires an independently installed
 Playwright and browsers; `BROWSER_AUTOMATION_MODULE` may name its absolute ESM
 entry, and `BROWSER_TEST_ORIGIN` selects an already running server.
-`npm run test:browser` continues to exercise the separate preview.
+`npm run test:browser` exercises the live Classic flow through `/`.
 
 The default browser suite checks actual WebSockets, all ten idle/walk image
 loads, stable tile/object/avatar nodes, three viewport sizes, four facings,

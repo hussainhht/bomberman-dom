@@ -46,6 +46,12 @@ export function wallsFromEntities(entities: readonly { kind: string; x: number; 
   return Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) => occupied.has(`${x},${y}`) ? '#' : '.').join(''));
 }
 
+export function wallEntities(walls: readonly string[]): FixtureObstacle[] {
+  return walls.flatMap((line, row) => [...line].flatMap((value, column) =>
+    value === "#" ? [{ id: `wall-${column}-${row}`, kind: "wall", ...cellCenter(column, row) }] : [],
+  ));
+}
+
 /** Inner fixed walls get the wall piece. The outer ring (always walls) is drawn by the border band. */
 export function wallPieces(walls: readonly string[], map: PieceMap) {
   const rows = walls.length;
@@ -53,6 +59,20 @@ export function wallPieces(walls: readonly string[], map: PieceMap) {
     const ring = row === 0 || column === 0 || row === rows - 1 || column === line.length - 1;
     return value === '#' && !ring ? [{ id: `${column},${row}`, column, row, src: pieceUrl(map, 'wall') }] : [];
   }));
+}
+
+/** One mounted terrain retains only its current immutable wall-piece list. */
+export function createWallPieceSelector() {
+  let previousKey: string | null = null;
+  let previous: ReturnType<typeof wallPieces> = [];
+  return (walls: readonly string[], map: PieceMap) => {
+    const key = `${map}:${walls.join("\n")}`;
+    if (key !== previousKey) {
+      previousKey = key;
+      previous = wallPieces(walls, map);
+    }
+    return previous;
+  };
 }
 
 /** Seeded real-generator layout for the preview; same walls and block density as matches. */

@@ -6,6 +6,7 @@ import {
 } from "../../src/client/state.js";
 import {
   ClientSessionController,
+  type ChatSubmission,
   type RoomPlayerSummary,
 } from "../../src/client/session/lifecycle.js";
 import {
@@ -14,6 +15,7 @@ import {
 } from "../../src/client/network/connection.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";
 import { createApp } from "Rel3c";
+import { lobbySprite } from "../../src/client/screens/lobby-presentation.js";
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
@@ -121,6 +123,155 @@ test("clientAppSchema actions update state reactively", () => {
   assert.equal(app.state.outcome?.winnerPlayerId, "p1");
 
   app.dispose();
+});
+
+test("screen transitions release exited scene state and keep the result through room expiry", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  const app = createApp({ initialState: initialClientAppState(), schema: clientAppSchema });
+  t.after(() => { app.dispose(); controller.dispose(); connection.dispose(); });
+  const entry = controller.getState();
+  const waiting = { ...entry, screen: "countdown" as const, roomId: "room_1", countdownEndsAtMs: 10000 };
+  app.actions.updateFromSession(waiting);
+  app.actions.showLobbyFrame({ time: 8000, avatars: [{
+    id: "p1", nickname: "Walter", characterId: "walter_white", appearance: "walter", isHost: true,
+    x: 1.5, y: 1.5, facing: "down", moving: false, boarded: false, local: true, cabinProgress: null,
+    ...lobbySprite("walter", "down", false, 8000),
+  }] });
+  assert.equal(app.state.lobbyAvatars.length, 1);
+  assert.equal(app.state.countdownSeconds, 2);
+  app.actions.updateFromSession(waiting);
+  assert.equal(app.state.sceneTimeMs, 8000, "the same deadline retains the sampled time");
+  app.actions.showLobbyFrame({ time: 11000, avatars: [] });
+  assert.equal(app.state.countdownSeconds, 0);
+  assert.equal(app.state.screen, "countdown", "only server admission to the match ends the countdown");
+  app.actions.updateFromSession({ ...waiting, screen: "waiting", countdownEndsAtMs: null });
+  assert.equal(app.state.sceneTimeMs, null);
+  assert.equal(app.state.phase, "waiting");
+  app.actions.updateFromSession({ ...waiting, countdownEndsAtMs: 20000, countdownRemainingMs: 10000 });
+  assert.equal(app.state.countdownSeconds, 10);
+
+  const arena = { ...waiting, screen: "arena" as const, matchId: "match_1", countdownEndsAtMs: null };
+  app.actions.updateFromSession(arena);
+  assert.equal(app.state.lobbyAvatars.length, 0);
+  assert.equal(app.state.sceneTimeMs, null);
+  app.actions.syncSceneEntities([{ id: "block", kind: "block", x: 1.5, y: 1.5 }]);
+  app.actions.setArenaMap({ settingId: "desert_rv", columns: 3, rows: 3, walls: ["###", "#.#", "###"], artwork: true });
+  app.actions.updateMatchTime("00:00");
+  app.actions.setOutcome({ kind: "draw", reason: "time_limit", winnerPlayerId: null, endedAtMatchTimeMs: 300000 });
+  app.actions.openReplay();
+  app.actions.updateFromSession({ ...arena, screen: "results", roomId: null, connectionStatus: "closed" });
+  assert.equal(app.state.sceneEntities.length, 1);
+  assert.equal(app.state.arenaMap.settingId, "desert_rv");
+  assert.equal(app.state.outcome?.reason, "time_limit");
+  assert.equal(app.state.postMatch.replayActive, true);
+
+  app.actions.updateFromSession(entry);
+  assert.equal(app.state.sceneEntities.length, 0);
+  assert.equal(app.state.arenaMap.walls.length, 0);
+  assert.equal(app.state.matchTime, "05:00");
+  assert.equal(app.state.outcome, null);
+  assert.equal(app.state.postMatch.replayActive, false);
+});
+
+test("match chat keeps drafts and pending acknowledgement while moving from play to results", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  const app = createApp({ initialState: initialClientAppState(), schema: clientAppSchema });
+  t.after(() => { app.dispose(); controller.dispose(); connection.dispose(); });
+
+  const arena = { ...controller.getState(), screen: "arena" as const, connectionStatus: "open" as const,
+    roomId: "room_1", matchId: "match_1" };
+  app.actions.updateFromSession(arena);
+  app.actions.setChatDraft("still being delivered");
+  app.actions.setRoomChat({ open: true, pending: true });
+  app.actions.updateFromSession(arena);
+  assert.equal(app.state.chatOpen, true);
+
+  const results = { ...arena, screen: "results" as const };
+  app.actions.updateFromSession(results);
+  assert.equal(app.state.chatOpen, false);
+  assert.equal(app.state.chatPending, true);
+  assert.equal(app.state.chatDraft, "still being delivered");
+
+  app.actions.setRoomChat({ open: true, pending: false });
+  app.actions.openReplay();
+  assert.equal(app.state.chatOpen, false);
+  app.actions.setRematchStatus({ status: "pending" });
+  app.actions.updateFromSession({ ...results, roomId: null });
+  assert.equal(app.state.chatOpen, false);
+  assert.equal(app.state.chatPending, false);
+  assert.equal(app.state.chatDraft, "");
+  assert.equal(app.state.postMatch.replayActive, true);
+  assert.equal(app.state.postMatch.rematchStatus, "failed");
+});
+
+test("shared room chat keeps bounded history and preserves previews while chat is open", t => {
+  const connection = createMockConnection();
+  const controller = new ClientSessionController({ connection });
+  const app = createApp({ initialState: initialClientAppState(), schema: clientAppSchema });
+  t.after(() => { app.dispose(); controller.dispose(); connection.dispose(); });
+
+  const waiting = { ...controller.getState(), screen: "waiting" as const, connectionStatus: "open" as const, roomId: "room_1" };
+  app.actions.updateFromSession(waiting);
+  const history = Array.from({ length: 102 }, (_, index) => ({
+    id: `chat_${index}`, senderPlayerId: "player_1", senderNickname: "Walter", text: `Message ${index}`, timestampMs: index,
+  }));
+  const before = app.state;
+  app.actions.setChatHistory(history);
+  assert.equal(app.state.chatMessages.length, 100);
+  assert.equal(app.state.chatMessages[0]?.id, "chat_2");
+  assert.equal(app.state.players, before.players);
+  assert.equal(app.state.sceneEntities, before.sceneEntities);
+
+  app.actions.setChatPreviews(history.slice(-4));
+  assert.deepEqual(app.state.chatPreviews.map(message => message.id), ["chat_99", "chat_100", "chat_101"]);
+  const previews = app.state.chatPreviews;
+  app.actions.setRoomChat({ open: true });
+  assert.equal(app.state.chatPreviews, previews);
+  app.actions.setRoomChat({ open: false });
+  assert.equal(app.state.chatPreviews, previews);
+  app.actions.setRoomChat({ open: true });
+  const arena = { ...waiting, screen: "arena" as const, matchId: "match_1", chatMessages: history.slice(-100) };
+  app.actions.updateFromSession(arena);
+  assert.equal(app.state.chatOpen, false);
+  assert.deepEqual(app.state.chatPreviews, []);
+  assert.equal(app.state.chatMessages.at(-1)?.id, "chat_101");
+
+  app.actions.setChatPreviews(history.slice(-1));
+  app.actions.updateFromSession({ ...arena, roomId: "room_2", chatMessages: [] });
+  assert.deepEqual(app.state.chatMessages, []);
+  assert.deepEqual(app.state.chatPreviews, []);
+});
+
+test("session correlates an in-flight arena chat acknowledgement after match completion", t => {
+  const connection = createMockConnection();
+  connection.connect();
+  const ws = MockWebSocket.instances.at(-1)!;
+  ws.simulateOpen();
+  const controller = new ClientSessionController({ connection });
+  t.after(() => { controller.dispose(); connection.dispose(); });
+
+  controller.transitionScreen("arena", { roomId: "room_1", matchId: "match_1" });
+  const outcomes: ChatSubmission[] = [];
+  assert.equal(controller.sendChatMessage("last arena chat", result => outcomes.push(result)), true);
+  const requestId = JSON.parse(ws.sentData.at(-1)!).requestId;
+  controller.transitionScreen("results", { roomId: "room_1", matchId: "match_1" });
+  assert.equal(controller.sendChatMessage("blocked while the first message is pending"), false);
+  ws.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId,
+    payload: { status: "accepted", data: { roomId: "room_1", messageId: "chat_1" } } }));
+  assert.deepEqual(outcomes, [{ ok: true }]);
+  assert.equal(controller.sendChatMessage("eligible results chat", result => outcomes.push(result)), true);
+  const retiredId = JSON.parse(ws.sentData.at(-1)!).requestId;
+  assert.equal(controller.joinRematch("Walter"), true);
+  const rematchId = JSON.parse(ws.sentData.at(-1)!).requestId;
+  ws.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId: rematchId,
+    payload: { status: "accepted", data: { roomId: "room_2", roomCode: "FGHJKL" } } }));
+  ws.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "request:result", requestId: retiredId,
+    payload: { status: "accepted", data: { roomId: "room_1", messageId: "chat_2" } } }));
+  assert.deepEqual(outcomes, [{ ok: true }]);
+  assert.equal(controller.getState().screen, "waiting");
+  assert.equal(controller.sendChatMessage("new crew chat"), true);
 });
 
 test("ClientSessionController handles join, room:update, chat, and leaveRoom cleanly", t => {

@@ -4,6 +4,44 @@ export const STAGE = { width: 1280, height: 720, hud: 96, chat: 288 } as const;
 export const TILE_SIZE = 44;
 export const ARENA = { width: 992, height: 624, originX: 280, originY: 92 } as const;
 
+interface ViewportSize { width: number; height: number }
+interface BoardSize { columns: number; rows: number }
+
+/** Fit the full logical board, with room for unscaled HUD and controls. */
+export function fitArenaViewport(viewport: ViewportSize, map: BoardSize, playerCount = 4) {
+  const width = Math.max(1, viewport.width);
+  const height = Math.max(1, viewport.height);
+  const boardWidth = Math.max(1, map.columns) * TILE_SIZE;
+  const boardHeight = Math.max(1, map.rows) * TILE_SIZE;
+  const margin = width < 700 ? 8 : 14;
+  const clockHeight = 60;
+  const footerHeight = Math.min(44, height * 0.22);
+  const heightLimit = Math.max(1, height - clockHeight - footerHeight);
+  const sideSpace = (width - Math.min(width - margin * 2, heightLimit * boardWidth / boardHeight)) / 2;
+  const mode = sideSpace >= 188 && height >= 234 ? "sides" : width >= 640 ? "rows" : "grid";
+  const hudRows = mode === "sides" ? 0 : mode === "grid" && playerCount > 2 ? 2 : 1;
+  const topInset = Math.min(clockHeight + hudRows * 65, height * 0.75);
+  const availableHeight = height - topInset - footerHeight;
+  const scale = Math.min(Math.max(1, width - margin * 2) / boardWidth, availableHeight / boardHeight);
+  return {
+    mode, scale, boardWidth, boardHeight,
+    left: (width - boardWidth * scale) / 2,
+    top: topInset + (availableHeight - boardHeight * scale) / 2,
+  };
+}
+
+export type ArenaViewportFit = ReturnType<typeof fitArenaViewport>;
+
+export function arenaBoardStyle(fit: ArenaViewportFit) {
+  return {
+    "--arena-origin-x": `${ARENA.originX}px`,
+    "--arena-origin-y": `${ARENA.originY}px`,
+    width: `${fit.boardWidth}px`,
+    height: `${fit.boardHeight}px`,
+    transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})`,
+  };
+}
+
 /** Keep the complete selected map inside the existing arena viewport. */
 export function arenaMapScale(rows: number): number {
   return Math.min(1, (ARENA.height - 24) / (ARENA.originY + rows * TILE_SIZE));
@@ -64,9 +102,9 @@ export function compareDepth(
 
 // Name placement is presentation only. Offset leaders start above the player's
 // fixed frame; their endpoints never change the logical center or ground anchor.
-export function namePlacement(point: Readonly<Point>, offset: Readonly<Point> = { x: 0, y: 0 }) {
+export function namePlacement(point: Readonly<Point>, offset: Readonly<Point> = { x: 0, y: 0 }, clearance = 60) {
   const ground = project(point);
-  const start = { x: ARENA.originX + ground.x, y: ARENA.originY + ground.y - 60 };
+  const start = { x: ARENA.originX + ground.x, y: ARENA.originY + ground.y - clearance };
   return {
     x: start.x + offset.x, y: start.y + offset.y,
     startX: start.x, startY: start.y,

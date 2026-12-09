@@ -36,7 +36,12 @@ export function splitKeyboardScope(local: Controller, partner: Controller): { on
         const focused = scopeHasFocus(event) && !editing;
         for (const controller of seats) controller.setFocused(focused);
       }
-      if (seats.some(controller => controller.handle(input, editing))) event.preventDefault();
+      const localHandled = local.handle(input, editing);
+      if (localHandled && input.type === "keydown") {
+        event.preventDefault();
+      } else if (partner.handle(input, editing) || localHandled) {
+        event.preventDefault();
+      }
     },
     on: {
       focusin: event => {

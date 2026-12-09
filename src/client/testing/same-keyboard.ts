@@ -15,28 +15,14 @@ import {
   type InputController,
 } from "../input/controller.js";
 import type { KeyboardPartnerView } from "../state.js";
+import { defaultSettings, gameplayKeyMap } from "../input/settings.js";
+import { createPauseClient } from "../arena/pause-client.js";
 
 export const TESTING_DISCLAIMER = "Same-keyboard mode is for local development testing only.";
-export const LOCAL_KEY_LINE = "You: W A S D move, Space bomb";
 export const PARTNER_KEY_LINE = "Second player on this PC: Arrow keys move, Enter bomb";
 export const PARTNER_IDLE_DETAIL = "Arrow keys also move you until the second player is added.";
 
-export const localTestKeys: GameplayKeyMap = {
-  physical: {
-    KeyW: "up",
-    KeyA: "left",
-    KeyS: "down",
-    KeyD: "right",
-    Space: "bomb",
-  },
-  fallback: {
-    w: "up",
-    a: "left",
-    s: "down",
-    d: "right",
-    " ": "bomb",
-  },
-};
+export const localTestKeys = gameplayKeyMap(defaultSettings(), true);
 
 export const partnerTestKeys: GameplayKeyMap = {
   physical: {
@@ -65,6 +51,7 @@ const idleDestination: CommandDestination = {
 
 export interface KeyboardPartner {
   connect(roomCode: string): void;
+  votePause(accept: boolean): void;
   disconnect(): void;
   dispose(): void;
 }
@@ -79,6 +66,10 @@ export function createKeyboardPartner(options: {
   let joinRequestId: string | null = null;
   let nickname = "Arrow Pad";
   let roomId: string | null = null;
+  let playerId: string | null = null;
+  let matchId: string | null = null;
+  let pauseClient: ReturnType<typeof createPauseClient> | null = null;
+  let canVotePause = false;
   let status: KeyboardPartnerView["status"] = "off";
   let detail = PARTNER_IDLE_DETAIL;
   let suppressClose = false;
@@ -86,7 +77,17 @@ export function createKeyboardPartner(options: {
 
   function publish() {
     if (silent) return;
-    options.onChange({ status, detail });
+    options.onChange({ status, detail, canVotePause });
+  }
+
+  const identity = () => roomId && matchId && playerId ? { roomId, matchId, playerId } : null;
+
+  function refreshPauseVote() {
+    const seat = identity();
+    const next = Boolean(seat && pauseClient?.project(seat, true, null, performance.now()).canVote);
+    if (next === canVotePause) return;
+    canVotePause = next;
+    publish();
   }
 
   function closeSocket() {
@@ -95,6 +96,10 @@ export function createKeyboardPartner(options: {
     allocator = null;
     joinRequestId = null;
     roomId = null;
+    playerId = null;
+    matchId = null;
+    pauseClient = null;
+    canVotePause = false;
     if (!current) return;
     suppressClose = true;
     current.dispose();
@@ -148,6 +153,7 @@ export function createKeyboardPartner(options: {
       if (result === "accepted") {
         const data = message.payload.data;
         roomId = data && typeof data === "object" && "roomId" in data && typeof data.roomId === "string" ? data.roomId : null;
+        playerId = data && typeof data === "object" && "playerId" in data && typeof data.playerId === "string" ? data.playerId : null;
         if (roomId) {
           options.controller.setEnabled(true);
           options.controller.replaceDestination({
@@ -172,7 +178,7 @@ export function createKeyboardPartner(options: {
       const phase = message.payload.phase;
       const deadline = message.payload.countdownEndsAtMs;
       if (phase !== "waiting" && phase !== "countdown" ||
-          phase === "countdown" && typeof deadline === "number" && Date.now() >= deadline - 3000) {
+          phase === "countdown" && typeof deadline === "number" && typeof message.serverTimeMs === "number" && message.serverTimeMs >= deadline - 3000) {
         options.controller.reset();
         options.controller.setEnabled(false);
       } else {
@@ -180,22 +186,40 @@ export function createKeyboardPartner(options: {
       }
       return;
     }
-    if (message.type === "game:end") { park(); return; }
+    const seat = identity();
+    if (seat && pauseClient) {
+      if (pauseClient.accept(message, seat, performance.now()) ||
+          (message.type === "request:result" && pauseClient.handleReply(message, performance.now()))) refreshPauseVote();
+    }
+    if (message.type === "game:end" && message.matchId === matchId) {
+      matchId = null;
+      pauseClient?.reset();
+      refreshPauseVote();
+      park();
+      return;
+    }
     if (message.type !== "game:start" || !connection || !allocator) return;
-    const matchId = message.matchId;
-    if (typeof matchId !== "string") return;
+    if (typeof message.matchId !== "string" || message.roomId !== roomId) return;
+    matchId = message.matchId;
     options.controller.setEnabled(true);
     options.controller.replaceDestination(createIntentionCommandDestination({
       context: { kind: "match", matchId },
       connection,
       requestAllocator: allocator,
     }));
+    pauseClient = createPauseClient(connection, allocator);
     status = "in_match";
     detail = `${nickname} is in the match. Arrow keys move, Enter places a bomb.`;
     publish();
   }
 
   return {
+    votePause(accept) {
+      const seat = identity();
+      if (!seat || !canVotePause || !pauseClient) return;
+      pauseClient.send("game:pause-vote", seat, performance.now(), accept);
+      refreshPauseVote();
+    },
     connect(roomCode: string) {
       if (status === "connecting" || status === "joined" || status === "in_match") return;
       const code = roomCode.trim().toUpperCase();

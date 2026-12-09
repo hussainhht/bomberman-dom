@@ -1,0 +1,214 @@
+[
+  {
+    "mode": "dev",
+    "engine": "chromium",
+    "version": "158.0.8127.37",
+    "peerCount": 4,
+    "map": "super_meth_lab",
+    "roomExpiryMs": 10000,
+    "panelStyle": {
+      "panel": [
+        "rgba(21, 28, 28, 0.91)",
+        "rgb(141, 214, 198)",
+        "2px",
+        "10px",
+        "rgba(0, 0, 0, 0.267) 0px 5px 24px 0px"
+      ],
+      "heading": [
+        "rgb(183, 200, 171)",
+        "10px",
+        "\"Noto Sans\", \"Noto Sans Arabic\", system-ui, sans-serif",
+        "2px"
+      ],
+      "input": [
+        "rgb(12, 22, 20)",
+        "rgb(241, 245, 222)",
+        "14px",
+        "rgb(144, 213, 189)"
+      ],
+      "send": [
+        "rgb(229, 201, 103)",
+        "rgb(26, 35, 27)",
+        "12px",
+        "rgb(196, 179, 111)"
+      ],
+      "close": [
+        "rgb(50, 59, 50)",
+        "rgb(229, 232, 213)",
+        "11px",
+        "rgb(115, 123, 100)"
+      ]
+    },
+    "matchingArenaStyle": true,
+    "final": {
+      "matchTimeMs": 21267,
+      "clock": "04:39",
+      "outcome": {
+        "kind": "winner",
+        "winnerPlayerId": "a7973175-6f72-4f3c-845e-4328ebc38a73",
+        "reason": "last_player_standing",
+        "endedAtMatchTimeMs": 21267
+      }
+    },
+    "errors": []
+  },
+  {
+    "mode": "dev",
+    "engine": "firefox",
+    "version": "157.0",
+    "peerCount": 2,
+    "map": "desert_rv",
+    "roomExpiryMs": 10000,
+    "panelStyle": {
+      "panel": [
+        "rgba(21, 28, 28, 0.91)",
+        "rgb(141, 214, 198)",
+        "2px",
+        "10px",
+        "rgba(0, 0, 0, 0.267) 0px 5px 24px 0px"
+      ],
+      "heading": [
+        "rgb(183, 200, 171)",
+        "10px",
+        "\"Noto Sans\", \"Noto Sans Arabic\", system-ui, sans-serif",
+        "2px"
+      ],
+      "input": [
+        "rgb(12, 22, 20)",
+        "rgb(241, 245, 222)",
+        "14px",
+        "rgb(144, 213, 189)"
+      ],
+      "send": [
+        "rgb(229, 201, 103)",
+        "rgb(26, 35, 27)",
+        "12px",
+        "rgb(196, 179, 111)"
+      ],
+      "close": [
+        "rgb(50, 59, 50)",
+        "rgb(229, 232, 213)",
+        "11px",
+        "rgb(115, 123, 100)"
+      ]
+    },
+    "matchingArenaStyle": true,
+    "final": {
+      "matchTimeMs": 21500,
+      "clock": "04:39",
+      "outcome": {
+        "kind": "winner",
+        "winnerPlayerId": "10b9535e-47c2-454f-979a-738f0fc64547",
+        "reason": "last_player_standing",
+        "endedAtMatchTimeMs": 21500
+      }
+    },
+    "errors": []
+  },
+  {
+    "mode": "production",
+    "engine": "chromium",
+    "version": "158.0.8127.37",
+    "peerCount": 4,
+    "map": "super_meth_lab",
+    "roomExpiryMs": 60000,
+    "panelStyle": {
+      "panel": [
+        "rgba(21, 28, 28, 0.91)",
+        "rgb(141, 214, 198)",
+        "2px",
+        "10px",
+        "rgba(0, 0, 0, 0.267) 0px 5px 24px 0px"
+      ],
+      "heading": [
+        "rgb(183, 200, 171)",
+        "10px",
+        "\"Noto Sans\", \"Noto Sans Arabic\", system-ui, sans-serif",
+        "2px"
+      ],
+      "input": [
+        "rgb(12, 22, 20)",
+        "rgb(241, 245, 222)",
+        "14px",
+        "rgb(144, 213, 189)"
+      ],
+      "send": [
+        "rgb(229, 201, 103)",
+        "rgb(26, 35, 27)",
+        "12px",
+        "rgb(196, 179, 111)"
+      ],
+      "close": [
+        "rgb(50, 59, 50)",
+        "rgb(229, 232, 213)",
+        "11px",
+        "rgb(115, 123, 100)"
+      ]
+    },
+    "matchingArenaStyle": true,
+    "final": {
+      "matchTimeMs": 22317,
+      "clock": "04:38",
+      "outcome": {
+        "kind": "winner",
+        "winnerPlayerId": "153bd24d-a7ca-4cb7-92cb-b08d457ec816",
+        "reason": "last_player_standing",
+        "endedAtMatchTimeMs": 22317
+      }
+    },
+    "errors": []
+  },
+  {
+    "mode": "production",
+    "engine": "firefox",
+    "version": "157.0",
+    "peerCount": 2,
+    "map": "desert_rv",
+    "roomExpiryMs": 10000,
+    "panelStyle": {
+      "panel": [
+        "rgba(21, 28, 28, 0.91)",
+        "rgb(141, 214, 198)",
+        "2px",
+        "10px",
+        "rgba(0, 0, 0, 0.267) 0px 5px 24px 0px"
+      ],
+      "heading": [
+        "rgb(183, 200, 171)",
+        "10px",
+        "Noto Sans, Noto Sans Arabic, system-ui, sans-serif",
+        "2px"
+      ],
+      "input": [
+        "rgb(12, 22, 20)",
+        "rgb(241, 245, 222)",
+        "14px",
+        "rgb(144, 213, 189)"
+      ],
+      "send": [
+        "rgb(229, 201, 103)",
+        "rgb(26, 35, 27)",
+        "12px",
+        "rgb(196, 179, 111)"
+      ],
+      "close": [
+        "rgb(50, 59, 50)",
+        "rgb(229, 232, 213)",
+        "11px",
+        "rgb(115, 123, 100)"
+      ]
+    },
+    "matchingArenaStyle": true,
+    "final": {
+      "matchTimeMs": 21500,
+      "clock": "04:39",
+      "outcome": {
+        "kind": "winner",
+        "winnerPlayerId": "55315226-41d5-41da-8dbb-a16fc777d385",
+        "reason": "last_player_standing",
+        "endedAtMatchTimeMs": 21500
+      }
+    },
+    "errors": []
+  }
+]

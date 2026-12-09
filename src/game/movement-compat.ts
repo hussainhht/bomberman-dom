@@ -1,6 +1,10 @@
 // Compatibility boundary for the arena/combat movement shape. Both clients and
 // server paths use the same swept movement rules in movement.ts.
-import { movePlayer as moveCanonicalPlayer, bodyOverlapsCell, CORNER_ASSIST_MAX_OFFSET, BODY_SIZE as MOVEMENT_BODY_SIZE, BODY_HALF_SIZE } from "./movement.js";
+import {
+  movePlayer as moveCanonicalPlayer, movePlayers as moveCanonicalPlayers,
+  bodyOverlapsCell, playerBodiesOverlap, CORNER_ASSIST_MAX_OFFSET, BODY_SIZE as MOVEMENT_BODY_SIZE, BODY_HALF_SIZE,
+  type MovePlayerInput, type MovePlayerResult as CanonicalMovePlayerResult,
+} from "./movement.js";
 
 // Continuous cardinal movement and collision calculation for Bomberman-DOM.
 // Pure deterministic function shared between server simulation and client prediction.
@@ -27,6 +31,8 @@ export interface MovementCollision {
   mapHeight?: number;
   isBlocked: (col: number, row: number) => boolean;
   hasBomb?: (col: number, row: number) => boolean;
+  /** Stationary combat players for local prediction. Excludes the mover. */
+  playerBodies?: readonly Point[];
 }
 
 export interface MovePlayerParams {
@@ -91,7 +97,7 @@ export function checkCollision(
     }
   }
 
-  return false;
+  return collision.playerBodies?.some(body => playerBodiesOverlap({ x, y }, body)) ?? false;
 }
 
 export function overlapsCell(x: number, y: number, col: number, row: number): boolean {
@@ -99,6 +105,19 @@ export function overlapsCell(x: number, y: number, col: number, row: number): bo
 }
 
 export function movePlayer(input: MovePlayerParams): MovePlayerResult {
+  const canonical = toCanonicalInput(input);
+  const bodies = input.collision.playerBodies;
+  const result = bodies?.length ? moveCanonicalPlayers([canonical], bodies)[0]! : moveCanonicalPlayer(canonical);
+  return toCompatResult(input.movement, result);
+}
+
+/** Simultaneous movement of the active combat participants. */
+export function movePlayers(inputs: readonly MovePlayerParams[]): MovePlayerResult[] {
+  return moveCanonicalPlayers(inputs.map(toCanonicalInput))
+    .map((result, index) => toCompatResult(inputs[index]!.movement, result));
+}
+
+function toCanonicalInput(input: MovePlayerParams): MovePlayerInput {
   const { movement, collision } = input;
   const width = collision.mapWidth ?? DEFAULT_MAP_WIDTH;
   const height = collision.mapHeight ?? DEFAULT_MAP_HEIGHT;
@@ -106,7 +125,7 @@ export function movePlayer(input: MovePlayerParams): MovePlayerResult {
     const [x, y] = key.split(",").map(Number);
     return x !== undefined && y !== undefined && Number.isInteger(x) && Number.isInteger(y) ? [{ x, y }] : [];
   });
-  const result = moveCanonicalPlayer({
+  return {
     ...input,
     movement: { x: movement.x, y: movement.y, bombExitCells,
       ...(movement.lastTravelDirection !== undefined ? { lastTravelDirection: movement.lastTravelDirection } : {}),
@@ -117,7 +136,10 @@ export function movePlayer(input: MovePlayerParams): MovePlayerResult {
       isSolid: (x, y) => x < 0 || y < 0 || x >= width || y >= height || collision.isBlocked(x, y),
       hasBomb: (x, y) => collision.hasBomb?.(x, y) ?? false,
     },
-  });
+  };
+}
+
+function toCompatResult(movement: PlayerMovementState, result: CanonicalMovePlayerResult): MovePlayerResult {
   return {
     movement: {
       x: result.movement.x,

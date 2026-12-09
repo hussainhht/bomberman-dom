@@ -1,5 +1,8 @@
 # Placeholder arena display
 
+The legacy stage and reserved chat space described here belong to the development
+fixture. See [fullscreen arena](FULLSCREEN_ARENA.md) for live play and replay.
+
 **Map-size update — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
 and 11×11 including the border, superseding the fixed 15×13 decision;
 see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).
@@ -67,8 +70,8 @@ only; it does not change logical scene data or reconstruct entities.
 
 ## Layout and dependencies
 
-The [Approved viewport policy](../art/STYLE_GUIDE.md#approved-viewport-and-scaling)
-sets the 1280 × 720 stage, uniform fit capped at 2×, 96-pixel HUD band, and
+The original 2026-10-11 viewport policy set the 1280 × 720 stage, uniform fit
+capped at 2×, 96-pixel HUD band, and
 288-pixel side reservation. The fixture preserves those regions and at least
 32 pixels around all sprite frames. Chat has reserved space, not an implemented
 chat component. The smaller-window suggestion is noninteractive in a 64-pixel

@@ -15,11 +15,11 @@ and [asset checklist](docs/art/ASSETS.md). Walter's
 [grounded breathing/blinking idle](docs/art/WALTER_IDLE_ANIMATION.md) is integrated; matching artwork
 for the other groups, mixed-asset acceptance and browser/performance checks remain pending.
 
-The default Rel3c client now provides nickname entry, Quick play, private lobby
-creation, joining by code, a shared roster and chat. An experimental authoritative
-match loop and replay components also exist, alongside the local arena/art
-fixtures. Complete multiplayer, rules, browser and performance qualification and
-final artwork remain pending. Decision approval does not mean verification.
+The Classic Client at `/` is the sole supported application. It provides
+nickname entry, Quick Play, private lobby creation, and joining by code. The
+Classic Lobby, fullscreen arena, results and offline replay follow in a single
+Rel3c application. Local arena and art fixtures remain available for development.
+[Client routing and ownership](docs/technical/ARCHITECTURE.md#approved-single-classic-client)
 
 The default lobby now has a [tile-based interactive Los Pollos world](docs/technical/INTERACTIVE_LOBBY.md),
 real animated character sprites, server-owned walking/collision over `/ws`, and
@@ -33,22 +33,21 @@ remain pending; the implementation record separates current checks from those ga
 The fullscreen lobby now has a 75/25 restaurant/forecourt composition: indoor
 blue/red booths, dividers, cream tiles, a long service counter and a compact RV
 bay. Its shared 20 × 10 lobby geometry supplies authoritative furniture collision
-and exit routes; the separate preview and combat grids retain their dimensions.
+and exit routes. Combat uses the host-selected map and dimensions.
 The compact HUD, Host controls and acknowledged T/Enter/Escape chat are retained.
 See the [restaurant redesign record](docs/technical/RESTAURANT_LOBBY.md) for files,
 asset reuse, browser screenshots, performance measurements and remaining limits;
 the [fullscreen record](docs/technical/FULLSCREEN_LOBBY.md) documents chat/focus ownership.
 
-Open **http://127.0.0.1:5173/?client=lobby** to use the existing lobby interface and
-choose a 15×15, 13×13, or 11×11 map before the countdown. This uses the same
-`/ws` session as the multiplayer arena. When the server starts the match, the
-browser shows the asset-backed arena and changes the URL to `/` without reloading
-or losing room identity. The host can also choose the destination and room
-visibility. The older movement-only preview is available at
-**http://127.0.0.1:5173/?client=lobby-preview** and uses separate `/ws/lobby`
-rooms. See the
-[networking handoff](docs/technical/HUSSAIN_NETWORKING.md) and
-[UI checks](docs/technical/UI_CHECKS.md) for the preview's earlier evidence.
+Live combat and replay use a fullscreen board fit, separate floating player cards,
+and a compact match clock. Press the configured chat key (**T** by default) to
+open shared room chat in the lobby, arena, or eligible results. Your confirmed messages and replies appear in the
+passive feed while chat is closed.
+Press **Escape** in the live arena to open the menu, change controls, read the
+rules, or request a unanimous multiplayer pause. See [in-game menu and pause](docs/technical/IN_GAME_MENU.md).
+The authoritative result appears over the frozen arena,
+with Play Again, Watch Replay, and Leave Match. [Fullscreen arena implementation and
+verification](docs/technical/FULLSCREEN_ARENA.md)
 
 TypeScript with strict checking is now the Approved language for application
 code, shared contracts, and tests. Existing source and startup have been migrated;
@@ -83,9 +82,7 @@ npm ci
 ```
 
 In one terminal run `npm run dev:server`; in another run `npm run dev`.
-Open **http://127.0.0.1:5173/?client=lobby** for the existing lobby entry and
-room interface, now connected to the live arena session. Open
-**http://127.0.0.1:5173/** for the arena client's other entry/lobby layout. Enter a nickname and
+Open **http://127.0.0.1:5173/** for Classic Entry. Enter a nickname and
 choose **Quick Play**, **Create Lobby**, or **Join Code**. Create Lobby starts a
 private room; Quick Play assigns public rooms. Share the displayed six-letter
 code to admit friends to the same room. The Host selects map size and destination
@@ -164,7 +161,7 @@ anatomical phases and is not accepted final artwork. Normal roster assets are
 preserved while sample-style feedback and gait correction remain pending.
 
 Source edits reload through Vite; replaced app instances
-are disposed before remounting. Vite proxies `/ws` and `/ws/lobby` to the Node backend on port
+are disposed before remounting. Vite proxies `/ws` to the Node backend on port
 3000. The backend exposes `GET /health`. Stop both processes with Ctrl+C.
 Lobby and experimental match dispatch are implemented; full protocol and game qualification remain pending.
 
@@ -202,61 +199,61 @@ for selected settings, scope, and verification.
 Rel3c is installed from its Git repository at a full commit SHA through its
 supported `Rel3c` entry. Exact pins, public API references, and setup
 check evidence live in [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#frontend-framework-initialization).
+`npm run check:dependencies` compares the installed Git revision with both project
+manifests; check/build/dev/start run it automatically. If it reports stale
+`node_modules`, run `npm ci`. Different Rel3c commits can all report version 0.1.0.
+See the [replay performance investigation](reports/REPLAY_PERFORMANCE_FIX.md)
+for the measured stale-install failure and reproduction commands.
+The [Phase 2 performance report](reports/PERFORMANCE_PHASE_2.md) measures
+the live arena, replay, and server timing with the corrected dependency.
+The [Phase 3 stability report](reports/PHASE_3_STABILITY_REPORT.md) records the
+server timing correction, replay workers, lobby fix, and qualification results.
+
+With a separate Playwright installation and browser binaries, run the
+[visual replay regression](tests/browser/replay.ts). It writes browser
+screenshots and playback evidence to `test-results/replay-render/`.
+
+```sh
+npm run build
+npm run test:browser:replay -- --mode=production --browser=chromium --map=desert_rv --length=short
+```
+
+Set `BROWSER_AUTOMATION_MODULE` to the absolute Playwright module path when it is
+outside this project's module search path. Use `--mode=dev`, `--browser=firefox`,
+`--map=super_meth_lab`, or `--length=full` for the other cases.
 
 ## Run the backend server
 
 The startup commands above compose HTTP serving and the existing lobby/session
 handlers on one transport. `npm run dev:server` watches the backend without
 requiring a build; `npm start` serves the built frontend. Both provide `GET /health`
-and `/ws`. The [room module](src/server/rooms.ts) handles room operations behind
-the validated WebSocket boundary; there are no room HTTP endpoints. `tsx` runs
+and `/ws`. The [orchestrator](src/server/orchestrator.ts) handles room operations
+behind the validated WebSocket boundary. `tsx` runs
 server/tests, Vite builds the browser code, and `npm run check` checks browser,
 DOM-using client tests, and server projects separately.
 
-To see a WebSocket connection, run `npm run dev:server` and `npm run dev` in separate
-terminals and open **http://127.0.0.1:5173/**. Vite forwards `/ws` to the Node server,
-whose terminal prints `[ws] connected: #1 (...)` and `[ws] disconnected: #1 (...)`;
-the number only labels log lines and is not a player ID. The development browser
-console prints `[ws] connected`, `[ws] connection error`, and `[ws] disconnected`.
-After connection, the development console also prints `[ws] playerId = <uuid>`.
-The server first sends the connection assignment
-[`player:connected`](docs/technical/MESSAGES.md#connection-identity-assignment).
-Its registry contains `{ playerId, socket }` records separate from rooms/gameplay;
-close removes room membership and the record and clears the browser's retained IDs. Open two separate
-browser sessions to see different IDs. The browser does not reconnect
-automatically; recovery is manual by Approved policy.
+Opening **http://127.0.0.1:5173/** establishes one live `/ws` connection for the
+session. Vite forwards it to the Node server. The orchestrator assigns player
+identity on admission and uses the connection to authorize room and match
+actions. Closing the socket releases its membership. Open the same URL in
+separate browser sessions to play together. After a connection loss, return
+to Classic Entry and click **Connect** to open a fresh connection.
 
-With the backend running, enter a nickname and choose **Quick play**, **Create
-lobby**, or enter a code and choose **Join by code**. Enter in the nickname form
-runs Quick play; Enter in the code form targets that code. Blank nicknames send
-nothing. Quick play keeps the existing `player:join`; private creation and code
-joining reuse the same socket/counter and the existing acknowledgement/error/update
-mechanisms. The server chooses the oldest eligible public room, or creates one.
-Private rooms stay out of Quick play. Explicit code failures keep both drafts and
-never route to another room. Nickname conflicts remain local to the selected room.
+Quick Play, Create Lobby and Join Code use the same `player:join` command
+and confirmation path. Quick Play joins an eligible public room or creates one.
+Join Code targets the room entered, and a rejected request keeps the nickname
+and code drafts. Nickname conflicts remain local to the selected room.
 
-Successful admission displays the waiting lobby from `room:update`: a "Waiting for
-players" heading, `Players n / 4`, every member's nickname as text with a Host badge
-on the current Host and `Waiting...` for open seats, plus code/Copy code, visibility
-and phase. Leave closes the session;
-**Connect** explicitly opens a fresh connection while preserving drafts. No
-automatic reconnect is added. Initial/transfer Host and due admission deadlines
-are server-owned. Countdown expiry closes admission and marks the room playing;
-the browser displays the existing movement integration board. The waiting view shows
-the synchronized numeric countdown and server-accepted destination/visibility;
-the current Host's controls follow the server phase. The Los Pollos/RV scene uses
-provisional walking/layout and labelled artwork samples; final sprites, scene
-review and current browser qualification remain pending.
+Successful admission shows the room code and Copy Code, roster, Host, visibility
+and countdown. The server owns Host changes and deadlines. Its `game:start`
+publication opens the fullscreen arena at the same URL with the same socket.
+Leave Lobby and Leave Match return to Classic Entry. Play Again sends a rematch
+request over the existing connection. Watch Replay opens the local recording.
 
-Exact [lobby messages](docs/technical/MESSAGES.md#implemented-lobby-entry-paths),
-[implementation/check evidence](docs/technical/LOBBY_ADMISSION_CHECKS.md), and
-remaining limits are recorded in the documentation. Existing Join/Leave and
-room-membership checks continue alongside the new lobby/code tests.
-
-The [room checks](tests/server/rooms.test.ts) create a room directly, add one or
-several players, remove a player, inspect stored state, and reject a fifth player
-without changing the room. The [join integration checks](tests/server/join.test.ts)
-also exercise real sockets, room isolation, repeated joins, and departure cleanup.
+The [live lobby integration tests](tests/client/lobby-integration.test.ts) and
+[orchestrator tests](tests/server/orchestrator.test.ts) cover the active client
+and server path. The [post-match policy](docs/product/POST_MATCH.md) describes
+rematch admission, replay lifetime, and room cleanup.
 
 After `npm ci`, the common-contract checks can also run on their own:
 

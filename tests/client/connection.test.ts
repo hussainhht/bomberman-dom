@@ -214,3 +214,38 @@ test("connection disposal closes socket, stops listeners, and prevents further s
   assert.equal(notifications.at(-1)?.kind, "status");
   assert.equal((notifications.at(-1) as { status: string }).status, "disposed");
 });
+
+test("explicit disconnect retires the socket and connect opens a fresh one without adding subscribers", t => {
+  MockWebSocket.instances = [];
+  const notifications: ConnectionNotification[] = [];
+  const conn = createConnection({
+    url: "ws://127.0.0.1:3000/ws",
+    WebSocketImpl: MockWebSocket as unknown as typeof WebSocket,
+  });
+  t.after(() => conn.dispose());
+  conn.subscribe(notification => notifications.push(notification));
+  conn.connect();
+  const original = MockWebSocket.instances[0]!;
+  original.simulateOpen();
+  const lateMessage = original.onmessage;
+
+  conn.disconnect();
+  conn.disconnect();
+  assert.equal(conn.getStatus(), "closed");
+  assert.equal(original.readyState, MockWebSocket.CLOSED);
+  assert.equal(original.onmessage, null);
+  assert.equal(original.onclose, null);
+  assert.equal(MockWebSocket.instances.length, 1);
+
+  conn.connect();
+  const fresh = MockWebSocket.instances[1]!;
+  fresh.simulateOpen();
+  const message = { protocolVersion: 1, type: "room:update", payload: {} };
+  lateMessage?.({ data: JSON.stringify(message) });
+  fresh.simulateMessage(JSON.stringify(message));
+  assert.deepEqual(notifications, [
+    { kind: "status", status: "connecting" }, { kind: "status", status: "open" },
+    { kind: "status", status: "closed" }, { kind: "status", status: "connecting" },
+    { kind: "status", status: "open" }, { kind: "message", message },
+  ]);
+});

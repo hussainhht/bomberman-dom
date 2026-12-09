@@ -55,7 +55,7 @@ Use [PRD.md](../product/PRD.md) for the full requirements.
 
 Movement and controls were approved by Bader on 2026-10-10 in
 [docs/product/GAME_RULES.md](../product/GAME_RULES.md#4-approved-movement-and-controls).
-Use its input, speed, collision, player pass-through, and corner-assistance rules
+Use its input, speed, solid combat player collision, and corner-assistance rules
 for tasks A5/B2/C5; exact map layouts and protocol decisions/playtesting remain pending.
 
 ## 1. What the player should experience
@@ -309,7 +309,7 @@ problems in their own work.
 | ID | When | What they build | How to check it |
 | --- | --- | --- | --- |
 | B1 | Days 1–2 | Build each selected 15×15, 13×13, and 11×11 map with its own fixed walls, about 70% eligible-cell random blocks, and all four reserved two-cell corner escape lanes from GAME_RULES.md section 7 | Walls match the selected layout; blocks never occupy reserved cells; all four corners pass initial-bomb escape checks per map; live clients/replay share the map |
-| B2 | Days 2–4 | Implement approved continuous cardinal movement, base speed, collision body, player pass-through, and bounded corner assistance from GAME_RULES.md | Rule checks cover travel distance, obstacles, player overlap, and corner alignment/distance budgets; real movement is ready to connect on Day 4 |
+| B2 | Days 2–4 | Implement continuous cardinal movement, base speed, solid combat player contact, and bounded corner assistance from GAME_RULES.md | Rule checks cover travel distance, obstacles, player blocking and separation, and corner alignment within the distance budget |
 | B3 | Days 5–6 | Place bombs using the approved GAME_RULES.md capacity, fuse, captured range, and per-player exit rules | Excess/duplicate bombs are rejected; timers and overlap-exit behavior pass; capacity frees on detonation |
 | B4 | Days 5–6 | Apply approved cardinal blasts, blocking, and immediate chains with one pre-explosion layout per step | Each bomb/block is processed once; changing internal bomb iteration order preserves the blast/damage result |
 | B5 | Days 7–8 | Apply approved in-place recovery/protection and third-hit elimination; decide winner/draw after all same-step damage/departures and enforce the Approved five-minute match limit | Hits remove one life; protection and final elimination pass; early one/zero-survivor outcomes freeze; step 18,000 resolves damage before a multiple-survivor time-expired draw; no further gameplay occurs |
@@ -544,11 +544,11 @@ seeking, speed adjustment, or chat playback.
   clear unavailable/incomplete message if full-match capture fails under the
   Approved policy. The revised
   [capture recommendation](../technical/REPLAY.md#replay-capture-limits-recommendation)
-  proposes compact lossless confirmed changes, session capture without a duration
-  cutoff, initial 64 MiB/100,000-slot budgets, and labelled partial playback only
-  for a valid prefix stopped by resource limits. This access exception, capture
-  schema, and budgets await approval/profiling; preserve the previous complete
-  replay. Configuration alone establishes neither supported duration nor heap use.
+  separates the [lossless local representation approved by Bader on 2026-11-27](../technical/REPLAY.md#approved-local-lossless-capture--2026-11-27)
+  from Proposed resource tuning and partial-access exceptions. Preserve every
+  publication/time, old-recording compatibility and the previous complete replay.
+  Existing 64 MiB/100,000-slot settings alone establish neither supported duration
+  nor heap use; require the performance report's exact-state and browser evidence.
 - Qualify full captures through the [Approved five-minute gameplay limit](../product/GAME_RULES.md#approved-five-minute-match-limit),
   including a time-expired draw and final-step winner. This bounds logical match
   duration without approving the Proposed capture budgets/partial-playback policy.
