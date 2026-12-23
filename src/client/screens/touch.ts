@@ -11,11 +11,21 @@ export interface TouchCommands {
 
 export function touchControls(commands: TouchCommands, direction: Binding<Direction>, combat: boolean) {
   const { pad } = commands;
-  const release = (event: FrameworkEvent<PointerEvent>) => pad.pointerUp(event.nativeEvent.pointerId);
-  const readDirection = (event: FrameworkEvent<PointerEvent>) => {
+  let lastPadDirection: Direction = "none";
+  const release = (event: FrameworkEvent<PointerEvent>) => {
+    lastPadDirection = "none";
+    pad.pointerUp(event.nativeEvent.pointerId);
+  };
+  const readDirection = (event: FrameworkEvent<PointerEvent>, useHysteresis = false) => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const { clientX, clientY } = event.nativeEvent;
-    return padDirection(2 * (clientX - rect.left) / rect.width - 1, 2 * (clientY - rect.top) / rect.height - 1);
+    const next = padDirection(
+      2 * (clientX - rect.left) / rect.width - 1,
+      2 * (clientY - rect.top) / rect.height - 1,
+      useHysteresis ? lastPadDirection : "none",
+    );
+    lastPadDirection = next;
+    return next;
   };
   const events = (bomb: boolean): NativeEvents => ({
     pointerdown: event => {
@@ -25,12 +35,12 @@ export function touchControls(commands: TouchCommands, direction: Binding<Direct
       event.currentTarget.setPointerCapture(pointerId);
       commands.focusChatTarget("game");
       pad.setFocused(true);
-      pad.pointerDown(pointerId, bomb ? "bomb" : readDirection(event));
+      pad.pointerDown(pointerId, bomb ? "bomb" : readDirection(event, false));
     },
     pointermove: bomb ? null : event => {
       const { pointerId } = event.nativeEvent;
       if (event.currentTarget instanceof HTMLElement && event.currentTarget.hasPointerCapture(pointerId)) {
-        pad.pointerMove(pointerId, readDirection(event));
+        pad.pointerMove(pointerId, readDirection(event, true));
       }
     },
     pointerup: release,

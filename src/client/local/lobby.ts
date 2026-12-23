@@ -3,17 +3,17 @@ import { isLobbySolid, LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_SPAWNS } from "../../sha
 import type { LobbyMoveRequest, LobbyPositions } from "../../shared/protocol/lobby-movement.js";
 
 type Member = { id: string; nickname: string; characterId: string };
-const stepMs = 1000 / 30;
+const stepMs = 1000 / 60;
 const collision = { isSolid: isLobbySolid, hasBomb: () => false };
 
 // Short, staggered walks between the counter, the aisle and the dining area.
 function patrol(index: number, tick: number): Direction {
-  const phase = tick % (120 + 30 * index);
+  const phase = tick % (240 + 60 * index);
   const [out, back] = index === 1 ? ["up", "down"] as const
     : index === 2 ? ["left", "right"] as const : ["right", "left"] as const;
-  const duration = [0, 15, 20, 18][index]!;
-  if (phase >= 12 * index && phase < 12 * index + duration) return out;
-  if (phase >= 90 && phase < 90 + duration) return back;
+  const duration = [0, 30, 40, 36][index]!;
+  if (phase >= 24 * index && phase < 24 * index + duration) return out;
+  if (phase >= 180 && phase < 180 + duration) return back;
   return "none";
 }
 

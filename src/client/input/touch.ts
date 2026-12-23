@@ -7,9 +7,21 @@ export const touchEnabled = typeof window !== "undefined" &&
 
 // Centered pad coordinates run from -1 to 1. A little overshoot is allowed
 // before leaving the pad stops movement, even while the pointer is captured.
-export function padDirection(x: number, y: number): Direction {
-  const distance = Math.max(Math.abs(x), Math.abs(y));
+// Optional `current` applies diagonal hysteresis so thumb jitter near 45° never flips directions.
+export function padDirection(x: number, y: number, current: Direction = "none"): Direction {
+  const ax = Math.abs(x);
+  const ay = Math.abs(y);
+  const distance = Math.max(ax, ay);
   if (distance < 0.22 || distance > 1.12) return "none";
-  if (Math.abs(x) > Math.abs(y)) return x < 0 ? "left" : "right";
+  const bias = 0.14;
+  if (current === "left" || current === "right") {
+    if (ax + bias >= ay) return x < 0 ? "left" : "right";
+    return y < 0 ? "up" : "down";
+  }
+  if (current === "up" || current === "down") {
+    if (ay + bias >= ax) return y < 0 ? "up" : "down";
+    return x < 0 ? "left" : "right";
+  }
+  if (ax > ay) return x < 0 ? "left" : "right";
   return y < 0 ? "up" : "down";
 }

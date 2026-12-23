@@ -141,10 +141,10 @@ export class LocalMovementPredictor {
    * Enforces the 150 ms prediction horizon and decays small correction offsets.
    */
   updateLocal(elapsedMs: number, collision: MovementCollision): Point {
-    this.movedThisFrame = false;
     if (this.isEliminated || elapsedMs <= 0) {
       return this.getVisualPosition();
     }
+    this.movedThisFrame = false;
 
     // 1. Prediction horizon: limit projection beyond last authoritative match time to 150ms
     const remainingHorizon = Math.max(0, this.maxProjectionHorizonMs - this.projectedTimeBeyondAuthorityMs);
@@ -242,10 +242,11 @@ export class LocalMovementPredictor {
       }
     }
 
-    // 3. Compare current predicted position to re-simulated position
-    const previousPosition = this.predictedPosition;
-    const errX = previousPosition.x - simMovement.x;
-    const errY = previousPosition.y - simMovement.y;
+    // 3. Compare current visual position to re-simulated position so back-to-back
+    //    snapshots blend seamlessly without dropping any in-flight offset.
+    const previousVisual = this.getVisualPosition();
+    const errX = previousVisual.x - simMovement.x;
+    const errY = previousVisual.y - simMovement.y;
     const errDist = Math.hypot(errX, errY);
 
     this.predictedPosition = { x: simMovement.x, y: simMovement.y };
@@ -255,8 +256,8 @@ export class LocalMovementPredictor {
 
     // 4. Blend small errors only when the correction clears the current obstacles.
     if (errDist > 1e-5 && errDist <= this.maxCorrectionDistance &&
-      !checkCollision(previousPosition.x, previousPosition.y, collision, this.bombExitAllowances) &&
-      !(collision.playerBodies?.length && playerBodyPathBlocked(simMovement, previousPosition, collision.playerBodies))) {
+      !checkCollision(previousVisual.x, previousVisual.y, collision, this.bombExitAllowances) &&
+      !(collision.playerBodies?.length && playerBodyPathBlocked(simMovement, previousVisual, collision.playerBodies))) {
       this.displayOffset = { x: errX, y: errY };
       this.displayOffsetDurationMs = this.maxBlendDurationMs;
       this.displayOffsetRemainingMs = this.maxBlendDurationMs;

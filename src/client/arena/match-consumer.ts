@@ -191,6 +191,9 @@ export class AuthoritativeMatchConsumer {
   private matchTimeMs = 0;
   private presentationTimeMs = 0;
   private presentationStarted = false;
+  private walkPhaseMs = new Map<string, number>();
+  private walkMoving = new Map<string, boolean>();
+  private lastStepDtMs = 0;
   private captureIncomplete = false;
   private isFinished = false;
 
@@ -237,6 +240,9 @@ export class AuthoritativeMatchConsumer {
     this.matchTimeMs = matchTimeMs;
     this.presentationTimeMs = Math.max(0, matchTimeMs - this.remoteInterpolator.bufferMs);
     this.presentationStarted = false;
+    this.walkPhaseMs.clear();
+    this.walkMoving.clear();
+    this.lastStepDtMs = 0;
     this.remoteInterpolator.clear();
     this.captureIncomplete = false;
     this.isFinished = false;
@@ -513,7 +519,13 @@ export class AuthoritativeMatchConsumer {
    */
   advancePresentation(elapsedMs: number): void {
     if (this.isFinished || !Number.isFinite(elapsedMs) || elapsedMs <= 0) return;
-    this.presentationTimeMs = Math.min(this.matchTimeMs, this.presentationTimeMs + elapsedMs);
+    // Keep exact 1:1 pacing across normal packet jitter; gently servo back only
+    // when genuine lag/stall drift exceeds 85 ms so motion never teleports.
+    const target = Math.max(0, this.matchTimeMs - this.remoteInterpolator.bufferMs);
+    const drift = target - this.presentationTimeMs;
+    const rate = Math.abs(drift) > 85 ? Math.max(0.92, Math.min(1.08, 1 + drift / 320)) : 1;
+    this.presentationTimeMs = Math.min(this.matchTimeMs, this.presentationTimeMs + elapsedMs * rate);
+    this.lastStepDtMs += elapsedMs;
   }
 
   alignPresentationToAuthority(): void {
@@ -540,6 +552,8 @@ export class AuthoritativeMatchConsumer {
     this.walterIdle.retain(Array.from(this.players.keys()));
     this.gusIdle.retain(Array.from(this.players.keys()));
     const pTime = presentationTimeMs ?? this.presentationTimeMs;
+    const strideDt = presentationTimeMs === undefined && !paused && !this.isFinished ? this.lastStepDtMs : 0;
+    if (presentationTimeMs === undefined) this.lastStepDtMs = 0;
 
     // 1. Solid Walls
     if (includeWalls) {
@@ -645,8 +659,27 @@ export class AuthoritativeMatchConsumer {
         ? this.walterIdle.sample(p.id, this.matchTimeMs, moving, p.eliminated, facing) : null;
       const gusPose = p.appearance === "gus"
         ? this.gusIdle.sample(p.id, this.matchTimeMs, moving, p.eliminated, facing) : null;
+      let walkFrame = 0;
+      if (moving && !p.eliminated) {
+        if (presentationTimeMs !== undefined) {
+          walkFrame = Math.floor((pTime / 120) % 6);
+        } else {
+          const wasMoving = this.walkMoving.get(p.id) ?? false;
+          const speedScale = Math.max(0.75, Math.min(1.65, (p.speedTilesPerSecond || 3) / 3));
+          // Start immediately on stride pose 1 when stepping out from idle so
+          // pressing a direction key gives instant visual feedback.
+          const prevPhase = wasMoving ? (this.walkPhaseMs.get(p.id) ?? 120) : 120;
+          const nextPhase = (prevPhase + strideDt * speedScale) % 720;
+          this.walkPhaseMs.set(p.id, nextPhase);
+          walkFrame = Math.floor(nextPhase / 120) % 6;
+        }
+      } else if (presentationTimeMs === undefined) {
+        this.walkPhaseMs.set(p.id, 0);
+      }
+      if (presentationTimeMs === undefined) this.walkMoving.set(p.id, moving && !p.eliminated);
       const frame = !moving && !p.eliminated
-        ? gusPose?.frame ?? walterPose?.frame ?? jessePose?.frame ?? playerIdleFrame(p.appearance, this.matchTimeMs) : moving ? Math.floor((pTime / 120) % 6) : 0;
+        ? gusPose?.frame ?? walterPose?.frame ?? jessePose?.frame ?? playerIdleFrame(p.appearance, this.matchTimeMs)
+        : moving ? walkFrame : 0;
       const isProtected = p.protectedUntilMs > this.matchTimeMs;
 
       const upgrades: FixtureUpgrades = {
@@ -765,6 +798,9 @@ export class AuthoritativeMatchConsumer {
     this.matchTimeMs = 0;
     this.presentationTimeMs = 0;
     this.presentationStarted = false;
+    this.walkPhaseMs.clear();
+    this.walkMoving.clear();
+    this.lastStepDtMs = 0;
     this.captureIncomplete = false;
     this.isFinished = false;
     this.outcome = null;

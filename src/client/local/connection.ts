@@ -263,7 +263,9 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
           message("request:result", reply, { requestId: reply.requestId });
         }
       }
-      if (match.tick % 3 === 0 || result.important || result.transitions.length || match.outcome) publish(match, result.transitions);
+      // Publish every 60 Hz simulation step in local mode (zero network overhead)
+      // so both local prediction and bots glide smoothly without 50ms stepping.
+      publish(match, result.transitions);
     }
   }
   function handle(msg: CommonMessage) {
