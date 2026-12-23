@@ -72,7 +72,7 @@ export function createInputController({
 }) {
   let destination = initialDestination;
   let keyMap = keys;
-  const held = new Map<string, Exclude<Direction, "none"> | "bomb">();
+  const held = new Map<string, Direction | "bomb">();
   const contextSeqs = new Map<string, number>();
   let direction: Direction = "none";
   let focused = false;
@@ -146,7 +146,7 @@ export function createInputController({
     report();
   }
   function updateDirection() {
-    const newest = [...held.values()].reverse().find(value => value !== "bomb") ?? "none";
+    const newest = [...held.values()].reverse().find(value => value !== "bomb" && value !== "none") ?? "none";
     if (newest === direction) return;
     cancel();
     direction = newest;
@@ -158,6 +158,28 @@ export function createInputController({
   }
 
   return {
+    // A pointer owns one press. Sliding can change direction, never plant a
+    // bomb or restore a press that was cleared by a menu or scene change.
+    pointerDown(pointerId: number, intention: Direction | "bomb") {
+      const id = `pointer:${pointerId}`;
+      if (!active() || held.has(id) || (intention === "bomb" && !destination.combat)) return;
+      held.set(id, intention);
+      if (intention === "bomb") destination.commands.bomb();
+      else updateDirection();
+    },
+    pointerMove(pointerId: number, next: Direction) {
+      const id = `pointer:${pointerId}`;
+      const previous = held.get(id);
+      if (previous === undefined || previous === "bomb" || previous === next || !active()) return;
+      held.delete(id);
+      held.set(id, next);
+      updateDirection();
+    },
+    pointerUp(pointerId: number) {
+      if (!held.delete(`pointer:${pointerId}`)) return;
+      if (active()) updateDirection();
+      else reset();
+    },
     handle(input: KeyTransition, editable = false): boolean {
       if (disposed) return false;
       if (input.type === "reset") {

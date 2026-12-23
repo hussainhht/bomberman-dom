@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { padDirection } from "../../src/client/input/touch.js";
 import {
   createInputController, gameplayKey,
   type CommandDestination, type Direction, type InputStatus, type KeyTransition, type RefreshScheduler,
@@ -51,6 +52,47 @@ function fixture() {
   input.setFocused(true);
   return { input, clock, sent, statuses, destination, destinations };
 }
+
+test("a thumb can steer, stop at center and plant one bomb with another finger", () => {
+  const { input, sent, clock } = fixture();
+  input.pointerDown(1, padDirection(-0.8, 0.1));
+  input.pointerDown(2, "bomb");
+  input.pointerDown(2, "bomb");
+  input.pointerMove(2, "down");
+  clock.advance(110);
+  input.pointerMove(1, padDirection(0.2, -0.6));
+  input.pointerUp(2);
+  input.pointerMove(1, padDirection(0, 0.1));
+  input.pointerMove(1, padDirection(0, 1));
+  input.pointerMove(1, padDirection(1.3, 0));
+  input.pointerMove(1, padDirection(0.9, 0.1));
+  input.pointerUp(1);
+  input.pointerUp(1);
+  assert.deepEqual(sent, ["A:left:1", "A:bomb", "A:left:2", "A:up:3", "A:none:4", "A:down:5", "A:none:6", "A:right:7", "A:none:8"]);
+  assert.equal(clock.tasks.size, 0);
+});
+
+test("touch respects resets, scene changes, keyboard priority and lobby restrictions", () => {
+  const { input, sent, clock, destination } = fixture();
+  input.handle(key("KeyW"));
+  input.pointerDown(1, "right");
+  input.pointerUp(1);
+  input.pointerDown(2, "left");
+  input.setFocused(false);
+  input.pointerDown(3, "bomb");
+  input.setFocused(true);
+  input.pointerMove(2, "down");
+  input.pointerDown(4, "right");
+  input.replaceDestination(destination("B", false));
+  input.pointerMove(4, "left");
+  input.pointerDown(5, "bomb");
+  input.pointerDown(6, "up");
+  input.reset();
+  input.pointerMove(6, "right");
+  clock.advance(200);
+  assert.deepEqual(sent, ["A:up:1", "A:right:2", "A:up:3", "A:left:4", "A:none:5", "A:right:6", "A:none:7", "B:up:1", "B:none:2"]);
+  assert.equal(clock.tasks.size, 0);
+});
 
 test("physical mapping wins, with only the Approved missing/Unidentified-code key fallback", () => {
   const expected: Record<string, Direction | "bomb"> = {

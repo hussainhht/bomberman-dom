@@ -8,11 +8,26 @@ interface ViewportSize { width: number; height: number }
 interface BoardSize { columns: number; rows: number }
 
 /** Fit the full logical board, with room for unscaled HUD and controls. */
-export function fitArenaViewport(viewport: ViewportSize, map: BoardSize, playerCount = 4) {
+export function fitArenaViewport(viewport: ViewportSize, map: BoardSize, playerCount = 4, touch = false) {
   const width = Math.max(1, viewport.width);
   const height = Math.max(1, viewport.height);
   const boardWidth = Math.max(1, map.columns) * TILE_SIZE;
   const boardHeight = Math.max(1, map.rows) * TILE_SIZE;
+  if (touch) {
+    // Match the compact roster and pad in touch.css. On a wide screen the
+    // thumbs can stay beside the board, leaving its entire height available.
+    const wide = width >= 560 && width > height;
+    const margin = wide ? 166 : 6;
+    const top = wide ? 54 : 54 + (playerCount > 2 ? 2 : 1) * 54;
+    const bottom = wide ? 6 : 174;
+    const available = Math.max(1, height - top - bottom);
+    const scale = Math.min(Math.max(1, width - margin * 2) / boardWidth, available / boardHeight);
+    return {
+      mode: wide ? "sides" as const : "grid" as const,
+      scale, boardWidth, boardHeight, left: (width - boardWidth * scale) / 2,
+      top: top + (available - boardHeight * scale) / 2,
+    };
+  }
   const margin = width < 700 ? 8 : 14;
   const clockHeight = 60;
   const footerHeight = Math.min(44, height * 0.22);

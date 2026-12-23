@@ -18,6 +18,7 @@ const contentTypes: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".webp": "image/webp",
+  ".mp3": "audio/mpeg",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
 };

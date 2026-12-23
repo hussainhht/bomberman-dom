@@ -1,5 +1,6 @@
 import { button, div, element, input, p, span, type DeepReadonly, type Definitions, type KeyboardHandler, type ViewContext } from "Rel3c";
 import { editable } from "../input/rel3c.js";
+import { touchEnabled } from "../input/touch.js";
 import { chatShortcut, displayKey, matchesChatKey, type PlayerSettings } from "../input/settings.js";
 import type { ChatMessageSummary, ChatSubmission, ScreenId } from "../session/lifecycle.js";
 import "./room-chat.css";
@@ -206,7 +207,7 @@ export function createRoomChat<S extends RoomChatState, D extends Definitions<S>
         div({ class: "room-chat-preview", "aria-hidden": hud.bind.chatOpen, "aria-live": "polite", "aria-relevant": "additions" }, rows(hud, true))),
       online.when(online.bind.chatOpen, chat => div({ class: "room-chat-overlay", role: "region", "aria-label": "Room chat" },
         div({ class: "room-chat-heading" }, span("CREW CHAT"),
-          button({ type: "button", class: "room-chat-close", onClick: closeChat, "aria-label": "Close chat" }, "Esc · Close")),
+          button({ type: "button", class: "room-chat-close", onClick: closeChat, "aria-label": "Close chat" }, touchEnabled ? "Close" : "Esc · Close")),
         div({ id: "room-chat-history", class: "room-chat-history", tabindex: 0, role: "log", "aria-label": "Chat history", "aria-relevant": "additions" },
           rows(chat, false),
           chat.when(chat.derive(state => state.chatMessages.length === 0), () => p({ class: "room-chat-empty" }, "You're on the crew channel. Say hello."))),
@@ -230,7 +231,7 @@ export function createRoomChat<S extends RoomChatState, D extends Definitions<S>
           button({ type: "submit", class: "room-chat-send", "aria-disabled": chat.bind.chatPending },
             chat.derive(state => state.chatPending ? "Sending…" : "Send")),
         ),
-        p({ id: "room-chat-feedback", role: "status" }, chat.derive(state => state.chatFeedback ?? "Enter to send · Esc to close")),
+        p({ id: "room-chat-feedback", role: "status" }, chat.derive(state => state.chatFeedback ?? (touchEnabled ? "" : "Enter to send · Esc to close"))),
       )),
     ]),
   };

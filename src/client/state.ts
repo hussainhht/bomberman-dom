@@ -1,4 +1,5 @@
 import { createActionSchema } from "Rel3c";
+import { isMoveDirection, type MoveDirection } from "../shared/protocol/game.js";
 import type { ConnectionStatus } from "./network/connection.js";
 import type {
   ScreenId,
@@ -71,6 +72,7 @@ export interface ClientAppState {
   arenaMenu: ArenaMenuState;
   pauseMenu: PauseMenuState;
   arenaFps: number;
+  padDirection: MoveDirection;
   /** Counts displayed explosions so each one restarts the board shake. */
   arenaShake: number;
 
@@ -136,6 +138,7 @@ export function initialClientAppState(): ClientAppState {
     arenaMenu: initialArenaMenu(),
     pauseMenu: initialPauseMenu(),
     arenaFps: 0,
+    padDirection: "none",
     arenaShake: 0,
     keyboardPartner: {
       status: "off",
@@ -166,6 +169,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   setPauseSeconds: action((value: unknown): value is number =>
     typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
     (draft, seconds) => { draft.pauseMenu.seconds = seconds; }),
+  setPadDirection: action(isMoveDirection, (draft, direction) => { draft.padDirection = direction; }),
   setArenaFps: action((value: unknown): value is number =>
     typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
     (draft, fps) => { draft.arenaFps = fps; }),

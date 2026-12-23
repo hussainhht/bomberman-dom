@@ -4,6 +4,15 @@ import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "../../s
 import { LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_RESTAURANT_COLUMNS, LOBBY_DOOR, LOBBY_SPAWNS } from "../../src/shared/lobby-world.js";
 import { LOBBY_TILE_PX } from "../../src/client/screens/lobby-art.js";
 
+test("the local lobby keeps space for the touch pad beside or below the floor", () => {
+  for (const [width, height] of [[390, 844], [320, 568], [568, 320], [844, 390]] as const) {
+    const fit = fitLobbyViewport(width, height, true, true);
+    assert.ok(fit.scale > 0);
+    if (width > height) assert.ok(fit.left >= 162);
+    else assert.ok(fit.top + LOBBY_WORLD_HEIGHT * fit.scale <= height - 222);
+  }
+});
+
 test("the lobby camera fits the 75/25 restaurant composition and covers every viewport", () => {
   assert.equal(LOBBY_COLUMNS, 20); assert.equal(LOBBY_ROWS, 10);
   assert.equal(LOBBY_RESTAURANT_COLUMNS / LOBBY_COLUMNS, .75);

@@ -22,8 +22,10 @@ import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "./arena-stage
 import { createArenaMenu, type ArenaMenuCommands } from "./arena-menu.js";
 import { isGameplayPaused, type ArenaMenuState, type PauseMenuState } from "./arena-menu-state.js";
 import { bindingActions, displayKey, movementHint } from "../input/settings.js";
+import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
+import type { Direction } from "../input/controller.js";
 
-export interface ArenaCommands extends RoomChatCommands, Omit<ArenaMenuCommands, "openChat"> {
+export interface ArenaCommands extends RoomChatCommands, Pick<TouchCommands, "pad">, Omit<ArenaMenuCommands, "openChat"> {
   handleMenuKey: KeyboardHandler;
   playAgain(): void;
   openReplay(): void;
@@ -32,6 +34,7 @@ export interface ArenaCommands extends RoomChatCommands, Omit<ArenaMenuCommands,
 }
 
 export interface ArenaStateProps extends RoomChatState {
+  padDirection: Direction;
   debugHitboxes?: boolean;
   layout: { width: number; height: number };
   playerId: string | null;
@@ -84,7 +87,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
   // Admission fixes the roster for this match. Animated scene rows and expired
   // room membership do not change the space reserved for its HUD.
   const playerCount = context.state.players.length || 4;
-  const fit = context.computed(state => fitArenaViewport(state.layout, state.arenaMap, playerCount));
+  const fit = context.computed(state => fitArenaViewport(state.layout, state.arenaMap, playerCount, touchEnabled));
   const chat = createRoomChat(context, commands, state =>
     !menuVisible(state) || (isGameplayPaused(state.pauseMenu) && (state.arenaMenu.page === null || state.arenaMenu.page === "main")));
   const arenaKey = import.meta.env.DEV ? hitboxShortcut(() => context.actions.toggleHitboxes!(), inputScope.onKey) : inputScope.onKey;
@@ -98,6 +101,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
 
   return div({
     class: "arena-screen-wrapper arena-fullscreen",
+    "data-touch": derive(state => touchEnabled && gameplay(state) ? "true" : null),
     tabIndex: -1,
     "data-hud-layout": derive(() => fit.value.mode),
     "data-arena-map": derive(state => state.arenaMap.settingId),
@@ -247,11 +251,13 @@ export function createArenaScreen<TState extends ArenaStateProps>(
       ),
     ),
     context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")),
+    touchEnabled ? context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state) && !localEliminated.value),
+      pad => touchControls(commands, pad.derive(s => s.padDirection), true)) : null,
     context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>
       element("footer", { class: "arena-stage-controls", "aria-label": "Arena controls" },
         controls.when(controls.derive(() => localEliminated.value), () =>
           span({ class: "arena-spectate-status", role: "status" }, "Eliminated · Spectating"), playing =>
-          playing.when(playing.derive(state => state.settings.display.showHints), hints => [
+          playing.when(playing.derive(state => !touchEnabled && state.settings.display.showHints), hints => [
             span(span({ class: "arena-keycap" }, hints.derive(state => movementHint(state.settings, partnerPlaying(state)))),
               span({ class: "arena-key-explanation" }, " Move")),
             span(span({ class: "arena-keycap" }, hints.derive(state => displayKey(state.settings.bindings.bomb[0]!))),
@@ -259,7 +265,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           ]),
         ),
         button({ type: "button", class: "arena-menu-shortcut", "aria-keyshortcuts": "Escape", onClick: () => commands.showMenu("main") },
-          span({ class: "arena-keycap" }, "Esc"), " Menu"),
+          touchEnabled ? null : span({ class: "arena-keycap" }, "Esc"), " Menu"),
       ),
     ),
     context.when(derive(state => gameplay(state) && state.settings.display.showFps), stats =>

@@ -1,9 +1,11 @@
 import { isMapId, isMapSize, MAP_IDS, MAP_LABELS, MAP_SIZES, type MapId } from "../../shared/constants.js";
 import type { LocalOptions } from "../local/connection.js";
 import { localPlay } from "../local/mode.js";
-import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
+import { button, div, element, input as textInput, label, p, span, type FrameworkEvent, type ViewContext } from "Rel3c";
 import { validateNickname } from "../../shared/nickname.js";
-import { displayKey, movementHint, type PlayerSettings } from "../input/settings.js";
+import { instructionsPanel } from "./arena-menu.js";
+import { touchEnabled } from "../input/touch.js";
+import type { PlayerSettings } from "../input/settings.js";
 import "./entry.css";
 
 export interface EntryCommands {
@@ -16,6 +18,7 @@ export interface EntryCommands {
   setNickname(nickname: string): void;
   setRoomCode(code: string): void;
   toggleSound(): void;
+  playIntro(): void;
 }
 
 export interface EntryStateProps {
@@ -46,7 +49,13 @@ export function createEntryScreen<TState extends EntryStateProps>(
     return true;
   };
 
-  return element("div", { class: "entry-screen-wrapper" },
+  const playIntro = (event: FrameworkEvent) => {
+    if (event.target instanceof Element && event.target.closest(".entry-sound")) return;
+    commands.playIntro();
+  };
+  return element("div", { class: "entry-screen-wrapper",
+    on: { pointerdown: playIntro, keydown: playIntro, click: playIntro },
+  },
     div({ class: "entry-scene", "aria-hidden": "true",
       "data-still": derive(state => state.settings.display.reducedMotion ? "true" : null),
     },
@@ -64,13 +73,30 @@ export function createEntryScreen<TState extends EntryStateProps>(
     div({ class: "entry-layout" },
       element("header", { class: "entry-header" },
         element("h1", { class: "entry-title" }, span("Bombing"), " ", span({ class: "entry-title-accent" }, "Bad")),
-        p({ class: "entry-subtitle" }, "Drop bombs. Grab power-ups. Be the last one standing."),
-        element("ul", { class: "entry-controls", "aria-label": "Controls" },
-          element("li", span({ class: "entry-key" }, derive(state => movementHint(state.settings))), "Move"),
-          element("li", span({ class: "entry-key" }, derive(state => displayKey(state.settings.bindings.bomb[0]!))), "Drop a bomb"),
-          element("li", span({ class: "entry-key" }, derive(state => displayKey(state.settings.bindings.chat[0]!))), "Chat"),
+        div({ class: "entry-tools" },
+          button({ type: "button", class: "entry-help-button", popovertarget: "entry-help",
+            "aria-haspopup": "dialog" }, span({ "aria-hidden": "true" }, "?"), "Help"),
+          button({
+            type: "button", class: "entry-sound",
+            "aria-pressed": derive(s => s.settings.display.sound),
+            onClick: commands.toggleSound,
+          }, span({ class: "entry-levels", "aria-hidden": "true" }, span(), span(), span(), span()),
+          derive(s => s.settings.display.sound ? "Sound on" : "Sound off")),
         ),
-        p({ class: "entry-facts" }, localPlay ? "3 opponents · 3 lives · 5-minute rounds" : "2–4 players · 3 lives · 5-minute rounds"),
+      ),
+      div({ id: "entry-help", role: "dialog", popover: "auto", class: "entry-help arena-menu-panel arena-menu-instructions",
+        "aria-labelledby": "entry-help-title" },
+        div({ class: "entry-help-heading" },
+          element("h2", { id: "entry-help-title" }, "How to Play"),
+          button({ type: "button", class: "entry-help-close", popovertarget: "entry-help", popovertargetaction: "hide", autofocus: true,
+            "aria-label": "Close help" }, "Close"),
+        ),
+        p({ class: "entry-help-start" }, localPlay
+          ? "Enter Lobby to explore with three bots, or choose Start to jump straight into a match."
+          : "Choose Quick Play to find a crew, create a lobby for friends, or join with a room code."),
+        ...instructionsPanel(context),
+        p({ class: "entry-help-menu" }, touchEnabled ? "Tap Menu during a match for settings and help." :
+          "Press Esc during a match to open the menu and change your controls."),
       ),
 
       div({ class: "entry-card" },
@@ -82,6 +108,8 @@ export function createEntryScreen<TState extends EntryStateProps>(
             type: "text",
             placeholder: "Type a name to play",
             autocomplete: "off",
+            "aria-describedby": "nickname-hint",
+            "aria-invalid": derive(s => !!s.nickname && !nickname.value.ok),
             value: derive(s => s.nickname),
             dir: "auto",
             on: {
@@ -93,9 +121,9 @@ export function createEntryScreen<TState extends EntryStateProps>(
               },
             },
           }),
-          p({ class: "field-hint" }, derive(state => {
+          p({ id: "nickname-hint", class: "field-hint", role: "status" }, derive(state => {
             const validation = nickname.value;
-            return state.nickname && !validation.ok ? validation.message : "1–16 characters, Arabic or Latin";
+            return state.nickname && !validation.ok ? validation.message : "";
           })),
         ),
 
@@ -163,8 +191,8 @@ export function createEntryScreen<TState extends EntryStateProps>(
             p({ class: "error-message" }, derive(s => s.error ?? "")),
           )),
 
-        div({ class: "entry-status-footer" },
-          ...(!localPlay ? [span({
+        localPlay ? null : div({ class: "entry-status-footer", role: "status" },
+          span({
             class: derive(s => `status-dot ${s.connectionStatus === "open" ? "connected" : s.connectionStatus === "connecting" ? "connecting" : "offline"}`),
             "aria-hidden": "true",
           }),
@@ -176,12 +204,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
                 : "Connecting to server...",
           )),
           context.when(derive(s => s.connectionStatus === "closed"), () =>
-            button({ type: "button", class: "entry-link-button", onClick: commands.connect }, "Connect"))] : []),
-          button({
-            type: "button", class: "entry-link-button entry-sound",
-            "aria-pressed": derive(s => s.settings.display.sound),
-            onClick: commands.toggleSound,
-          }, derive(s => s.settings.display.sound ? "Sound on" : "Sound off")),
+            button({ type: "button", class: "entry-link-button", onClick: commands.connect }, "Connect")),
         ),
       ),
     ),

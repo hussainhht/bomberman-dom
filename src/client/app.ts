@@ -35,6 +35,8 @@ import { formatRemainingMatchTime } from "./hud/match-timer.js";
 import { createSceneEventTracker } from "./arena/scene-events.js";
 import { createArtPreloader } from "./arena/preload.js";
 import { createSoundPlayer } from "./audio/sound.js";
+import { createIntroMusic } from "./audio/intro.js";
+import { touchEnabled } from "./screens/touch.js";
 import { fetchSharedOrigin, invitedRoomCode, inviteLink, loadNickname, saveNickname } from "./invite.js";
 
 import {
@@ -109,11 +111,13 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         usable: () => false,
         combat: false,
       };
+      let padDirection: ClientAppState["padDirection"] = "none";
       const inputController = createInputController({
         destination: initialDest,
         scheduler: timeoutScheduler,
         keys: gameplayKeyMap(context.state.settings),
         onStatus: status => {
+          padDirection = status.direction;
           if (status.combat) movementPredictor.recordInput(status.inputSeq, status.direction);
         },
       });
@@ -173,6 +177,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const lobbyPresenter = new LobbyPresenter();
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       const sound = createSoundPlayer(() => live && context.state.settings.display.sound);
+      const intro = createIntroMusic();
       const sceneEvents = createSceneEventTracker();
       const preloadArt = createArtPreloader();
       if (localPlay) preloadArt(localOptions.mapId);
@@ -309,6 +314,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const changedLobby = currentLobbyId !== null && state.roomId !== currentLobbyId;
           const active = host.ownerDocument.activeElement;
           const previousScreen = context.state.screen;
+          if (state.screen !== previousScreen && !isLobby && state.screen !== "entry") intro.stop();
           if (isLobby && typeof Image !== "undefined") preloadArt(state.mapId);
           if (isLobby && state.players.length > context.state.players.length) sound.play("join");
           const leavingLobby = (previousScreen === "waiting" || previousScreen === "countdown") && !isLobby;
@@ -444,6 +450,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       let fpsFrames = 0;
       const syncTick = (now: number) => {
         if (!live) return;
+        if (touchEnabled && context.state.padDirection !== padDirection) context.actions.setPadDirection(padDirection);
         const dt = Math.min(100, Math.max(0, now - lastTime));
         lastTime = now;
 
@@ -545,6 +552,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         live = false;
         cancelAnimationFrame(frameHandle);
         sound.dispose();
+        intro.stop();
         captureSession.dispose();
         keyboardPartner.dispose();
         partnerController.dispose();
@@ -556,10 +564,16 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 6. User commands passed down to screens
       const toggleSound = () => {
         const settings = context.state.settings;
-        updateSettings({ ...settings, display: { ...settings.display, sound: !settings.display.sound } });
+        const enabled = !settings.display.sound;
+        updateSettings({ ...settings, display: { ...settings.display, sound: enabled } });
+        if (enabled) intro.play();
+        else intro.stop();
         sound.play("tick");
       };
       const entryCommands = {
+        playIntro: () => {
+          if (live && context.state.screen === "entry" && context.state.settings.display.sound) intro.play();
+        },
         localOptions,
         preloadArt,
         connect: () => connection.connect(),
@@ -593,6 +607,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       };
 
       const lobbyCommands = {
+        pad: inputController,
         startMatch: () => {
           const { roomId, screen } = sessionController.getState();
           if (localPlay && roomId && screen === "waiting") {
@@ -626,6 +641,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         publishPause();
       };
       const arenaCommands: ArenaCommands = {
+        pad: inputController,
         ...roomChatCommands,
         showMenu,
         backMenu,

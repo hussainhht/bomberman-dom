@@ -11,8 +11,10 @@ import { PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.j
 import { displayKey, movementHint } from "../input/settings.js";
 import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
 import "./lobby.css";
+import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
+import type { Direction } from "../input/controller.js";
 
-export interface LobbyCommands extends RoomChatCommands {
+export interface LobbyCommands extends RoomChatCommands, Pick<TouchCommands, "pad"> {
   startMatch?(): void;
   leaveRoom(): void;
   setCopyFeedback(message: string | null): void;
@@ -26,6 +28,7 @@ export interface LobbyCommands extends RoomChatCommands {
 }
 
 export interface LobbyStateProps extends LobbyWorldState, RoomChatState {
+  padDirection: Direction;
   layout: { width: number; height: number };
   visibility: RoomVisibility;
   mapId: MapId;
@@ -71,7 +74,9 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     clearTimeout(copyTimer);
   });
 
-  return element("section", { class: "lobby-screen-wrapper", "aria-label": localPlay ? "Los Pollos Hermanos lobby" : "Los Pollos Hermanos multiplayer lobby",
+  return element("section", { class: "lobby-screen-wrapper", "data-local": localPlay ? "true" : null,
+    "data-touch": touchEnabled ? "true" : null,
+    "aria-label": localPlay ? "Los Pollos Hermanos lobby" : "Los Pollos Hermanos multiplayer lobby",
     on: commands.input.on,
     onKey: (key, event) => { if (!chat.handleKey(key, event)) commands.input.onKey(key, event); },
   },
@@ -82,9 +87,9 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     }) }, createLobbyEnvironment(context), createLobbyWorld(context)),
     div({ class: "lobby-atmosphere", "aria-hidden": "true" }),
     element("header", { class: "lobby-hud" },
-      localPlay ? div({ class: "lobby-hud-room hud-plate" },
-        div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW READY")),
-        div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(() => span({ class: "is-filled" }))),
+      localPlay ? div({ class: "lobby-venue" },
+        element("h1", "Los Pollos Hermanos"),
+        p({ role: "status" }, derive(s => `${s.players.length} / 4 players · ${Math.max(0, s.players.length - 1)} bots`)),
       ) : div({ class: "lobby-hud-room hud-plate" },
         span({ class: "lobby-hud-label" }, "ROOM CODE"),
         div({ class: "lobby-code-row" },
@@ -100,40 +105,46 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         ),
         span({ class: "lobby-copy-feedback", role: "status" }, derive(s => s.copyFeedback ?? "")),
       ),
-      localPlay ? button({ type: "button", class: "lobby-hud-status lobby-start",
-        onClick: () => commands.startMatch?.(),
-      }, "Start") : div({ class: "lobby-hud-status hud-plate", role: "status" },
+      localPlay ? null : div({ class: "lobby-hud-status hud-plate", role: "status" },
         div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW CONNECTED")),
         div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(index => span({ class: derive(s => index < s.players.length ? "is-filled" : "") }))),
         p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : s.lobbyDeadlineMs !== null ? "MORE CREW CAN JOIN FOR" : "WAITING FOR THE CREW")),
         context.when(derive(s => s.lobbyDeadlineMs !== null), () => span({ class: derive(s => `countdown-number${s.phase === "waiting" ? " is-waiting" : ""}`), role: "timer", "aria-label": derive(s => `${s.countdownSeconds} seconds`) }, derive(s => String(s.countdownSeconds)))),
       ),
-      div({ class: "lobby-hud-destination hud-plate" },
-        span({ class: "lobby-hud-label" }, "NEXT STOP"),
-        p({ class: "lobby-destination-name" }, derive(s => MAP_LABELS[s.mapId])),
+      div({ class: localPlay ? "lobby-round" : "lobby-hud-destination hud-plate" },
         context.when(derive(s => s.isHost), () => element("label", { class: "lobby-map-control" },
-          span({ class: "lobby-hud-label" }, derive(s => s.phase === "waiting" ? "HOST · DESTINATION" : "DESTINATION LOCKED")),
-          element("select", { id: "lobby-map-select", "aria-label": "Destination", value: derive(s => {
+          span({ class: "lobby-hud-label" }, derive(s => s.phase === "waiting" ? "Arena" : "Arena locked")),
+          element("select", { id: "lobby-map-select", value: derive(s => {
             // Reassert the confirmed value after a rejected browser-edited choice.
             void s.error;
             return s.mapId;
           }), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
             on: { change: e => { if (e.target instanceof HTMLSelectElement && isMapId(e.target.value)) commands.setMap(e.target.value); } },
           }, MAP_IDS.map(id => element("option", { value: id }, MAP_LABELS[id]))),
-        ), () => span({ class: "lobby-hud-label" }, "CHOSEN BY THE HOST")),
+        ), () => div(
+          span({ class: "lobby-hud-label" }, "CHOSEN BY THE HOST"),
+          p({ class: "lobby-destination-name" }, derive(s => MAP_LABELS[s.mapId])),
+        )),
         context.when(derive(s => s.isHost), () => div({ class: "lobby-size-control", role: "group", "aria-label": "Map size" },
-          span({ class: "lobby-hud-label" }, "MAP SIZE"),
+          span({ class: "lobby-hud-label" }, "Size"),
           div({ class: "lobby-size-row" }, MAP_SIZES.map(size => button({ type: "button", class: "lobby-hud-button lobby-size-button",
             "aria-pressed": derive(s => s.mapSize === size), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
             onClick: () => commands.setMapSize(size) }, `${size}×${size}`))),
         ), () => span({ class: "lobby-hud-label lobby-size-readout" }, derive(s => `MAP ${s.mapSize} × ${s.mapSize}`))),
+        localPlay ? button({ type: "button", class: "lobby-start",
+          disabled: derive(s => !s.isHost || s.phase !== "waiting" || s.connectionStatus !== "open"),
+          onClick: () => commands.startMatch?.(),
+        }, "Start") : null,
       ),
     ),
+    touchEnabled ? context.when(derive(s => !s.chatOpen && s.connectionStatus === "open" &&
+      (s.phase !== "countdown" || s.countdownSeconds > 3)), pad =>
+      touchControls(commands, pad.derive(s => s.padDirection), false)) : null,
     chat.overlay,
     context.when(derive(s => s.error !== null || s.connectionStatus !== "open"), () => div({ class: "lobby-error", role: "alert" }, derive(s => s.error ?? "Connection lost. Leave the lobby to reconnect."))),
     element("footer", { class: "lobby-footer-hud" },
-      div({ class: "lobby-key-hints" }, span(element("span", { class: "lobby-keycap" }, derive(() => localKeys.value)), " · Move"), chat.trigger),
-      div({ class: "lobby-location", "aria-hidden": "true" }, span("LOS POLLOS HERMANOS"), element("small", "ALBUQUERQUE, NEW MEXICO")),
+      div({ class: "lobby-key-hints" }, span({ class: "lobby-move-hint" }, element("span", { class: "lobby-keycap" }, derive(() => localKeys.value)), " Move"), chat.trigger),
+      localPlay ? null : div({ class: "lobby-location", "aria-hidden": "true" }, span("LOS POLLOS HERMANOS"), element("small", "ALBUQUERQUE, NEW MEXICO")),
       div({ class: "lobby-footer-actions" },
         button({ type: "button", class: "lobby-hud-button lobby-sound-button", "aria-pressed": derive(s => s.settings.display.sound),
           onClick: commands.toggleSound }, derive(s => s.settings.display.sound ? "Sound on" : "Sound off")),

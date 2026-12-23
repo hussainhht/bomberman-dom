@@ -83,7 +83,7 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 | **Language** | TypeScript `5.9.3` | `strict: true`, ES modules; separate `tsconfig` checks for client, client tests, and server |
 | **Frontend Framework** | [Rel3c](https://github.com/l3acler/Rel3c) | Git-pinned commit `d67b47759843bae998599505c12cc1b64350e8e0`; owns state, lifecycle, DOM, and events |
 | **Rendering** | DOM & CSS only | Top-down illustrated sprites, PNG effect assets, CSS animations tuned to avoid extra layer splits; **no Canvas/WebGL** |
-| **Audio** | Web Audio API | Procedurally synthesized sound cues with dynamic compression (zero shipped audio files) |
+| **Audio** | Web Audio API and HTML audio | Synthesized game cues and a short, locally hosted menu theme |
 | **Typography** | Self-hosted WOFF2 (OFL) | *Black Ops One*, *DSEG7 Classic*, *Noto Sans*, and *Noto Sans Arabic* |
 | **Backend Runtime** | Node.js `24.21.0` LTS | Pinned in [.nvmrc](.nvmrc); serves built frontend and WebSocket endpoint from one origin |
 | **Transport** | `ws` `8.22.0` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
@@ -188,7 +188,15 @@ three bots. Walk around, change the arena or size and press **Start** when ready
 Press **T** to chat and **Enter** to send. Mention Jesse, Hank or Gus to
 choose who replies. The bots use local Arabic and English phrases and can
 answer questions about their position, lives and the current map.
-The browser runs the match, results, rematches and replay. Use a keyboard to play.
+The browser runs the match, results, rematches and replay. **Help** on the
+start screen shows the controls, rules and pickups. **Sound** controls both
+the short intro and game effects. The music starts on interaction and stops
+when the match begins.
+
+On phones, hold an arrow to move in the lobby or arena, slide to turn and lift
+to stop. Tap the yellow bomb with your other thumb to plant one while moving.
+**Chat** opens the composer and **Menu** opens match controls. The pad moves
+beside the board in landscape.
 
 `npm run build:pages` writes the static site to `dist-pages/` with relative asset paths.
 To publish from GitHub, push the source and [workflow](.github/workflows/pages.yml)
@@ -321,4 +329,4 @@ Coding and asset ownership follow [ARCHITECTURE.md](docs/technical/ARCHITECTURE.
 
 - Artwork sources, generation prompts, and licenses are recorded in [ASSETS.md](docs/art/ASSETS.md).
 - Self-hosted fonts and their SIL Open Font License notices are documented in [FONT_ASSETS.md](docs/art/FONT_ASSETS.md).
-- All sound effects are synthesized procedurally in [sound.ts](src/client/audio/sound.ts); no external audio files are bundled.
+- Game effects are synthesized in [sound.ts](src/client/audio/sound.ts). The original menu cue, *Desert Run*, ships as a local MP3. See its [source and production notes](assets/source/audio/SOURCE.md).

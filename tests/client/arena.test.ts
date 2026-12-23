@@ -95,6 +95,18 @@ test("compact fit reserves one or two HUD rows according to the recorded player 
   assert.equal(fitArenaViewport({ width: 1280, height: 720 }, map).mode, "sides");
 });
 
+test("touch controls stay clear of the full board in both orientations", () => {
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [768, 1024]] as const) {
+    for (const size of [11, 13, 15]) {
+      const fit = fitArenaViewport({ width, height }, { columns: size, rows: size }, 4, true);
+      const wide = width > height;
+      assert.ok(fit.scale > 0 && fit.left >= (wide ? 166 : 6) - 0.001);
+      assert.ok(fit.top >= (wide ? 54 : 162) - 0.001);
+      assert.ok(fit.top + fit.boardHeight * fit.scale <= height - (wide ? 6 : 174) + 0.001);
+    }
+  }
+});
+
 test("fixture frames fit inside the arena with at least 32 pixels of overhang reserve", () => {
   const scene = createFixture();
   assert.equal(scene.cells.length, 13 * 11);

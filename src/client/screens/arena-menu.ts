@@ -1,4 +1,5 @@
 import { assetRoot, localPlay } from "../local/mode.js";
+import { touchEnabled } from "../input/touch.js";
 import { button, div, element, input, p, span, type Definitions, type ViewContext } from "Rel3c";
 import { BOMB_FUSE_MS, MATCH_LIMIT_MS, STARTING_LIVES } from "../../game/match.js";
 import {
@@ -129,23 +130,26 @@ function settingsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope
   ];
 }
 
-function instructionsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: ViewContext<S, D>) {
+export function instructionsPanel<S extends Pick<ArenaMenuProps, "settings" | "keyboardPartner">, D extends Definitions<S>>(scope: ViewContext<S, D>) {
   const currentKey = (actionId: "bomb" | "chat") => scope.derive(state => displayKey(state.settings.bindings[actionId][0]!));
   const directions = ["up", "down", "left", "right"] as const;
   return [
     p({ class: "arena-menu-lead" }, "Be the last surviving player."),
     div({ class: "arena-menu-instruction-list" },
       element("h3", "Movement"),
+      touchEnabled ? p("Hold an arrow to move. Slide to turn and lift your thumb to stop.") :
       p({ class: "arena-menu-movement" }, directions.map(direction =>
         span(bindingLabels[direction], " ", span({ class: "arena-menu-key-inline" }, scope.derive(state =>
           directionHint(state.settings, direction, state.keyboardPartner?.status === "in_match") || "—"))),
       )),
       element("h3", "Bombs and cover"),
-      p("Press ", span({ class: "arena-menu-key-inline" }, currentKey("bomb")), ` to place a bomb. Get out of its blast path before the ${BOMB_FUSE_MS / 1_000}-second fuse expires. Explosions break destructible blocks and stop at permanent walls.`),
+      p(touchEnabled ? "Tap the yellow bomb button" : ["Press ", span({ class: "arena-menu-key-inline" }, currentKey("bomb"))],
+        ` to place a bomb. Get out of its blast path before the ${BOMB_FUSE_MS / 1_000}-second fuse expires. Explosions break destructible blocks and stop at permanent walls.`),
       element("h3", "Survival and time"),
       p(`Start with ${STARTING_LIVES} lives. Flames can cost a life. Lose them all and you spectate. The round ends when only one player survives, everyone is eliminated, or ${MATCH_LIMIT_MS / 60_000} minutes of play elapse.`),
       element("h3", "Crew chat"),
-      p("Press ", span({ class: "arena-menu-key-inline" }, currentKey("chat")), " to open chat. Enter sends your message and Escape closes chat."),
+      touchEnabled ? p("Tap Chat to write to your crew. Tap Send to post your message or Close to return to play.") :
+        p("Press ", span({ class: "arena-menu-key-inline" }, currentKey("chat")), " to open chat. Enter sends your message and Escape closes chat."),
       ...(localPlay ? [] : [element("h3", "Pause voting"),
       p("Active players can request a pause. Play continues until every eligible player accepts. Any active player can start the resume countdown.")]),
     ),

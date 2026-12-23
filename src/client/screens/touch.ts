@@ -1,0 +1,48 @@
+import { button, div, type Binding, type FrameworkEvent, type NativeEvents } from "Rel3c";
+import type { Direction, InputController } from "../input/controller.js";
+import "./touch.css";
+import { padDirection } from "../input/touch.js";
+export { touchEnabled } from "../input/touch.js";
+
+export interface TouchCommands {
+  pad: Pick<InputController, "setFocused" | "pointerDown" | "pointerMove" | "pointerUp">;
+  focusChatTarget(target: "game"): void;
+}
+
+export function touchControls(commands: TouchCommands, direction: Binding<Direction>, combat: boolean) {
+  const { pad } = commands;
+  const release = (event: FrameworkEvent<PointerEvent>) => pad.pointerUp(event.nativeEvent.pointerId);
+  const readDirection = (event: FrameworkEvent<PointerEvent>) => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const { clientX, clientY } = event.nativeEvent;
+    return padDirection(2 * (clientX - rect.left) / rect.width - 1, 2 * (clientY - rect.top) / rect.height - 1);
+  };
+  const events = (bomb: boolean): NativeEvents => ({
+    pointerdown: event => {
+      const { pointerId, button } = event.nativeEvent;
+      if (button !== 0 || !(event.currentTarget instanceof HTMLElement)) return;
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(pointerId);
+      commands.focusChatTarget("game");
+      pad.setFocused(true);
+      pad.pointerDown(pointerId, bomb ? "bomb" : readDirection(event));
+    },
+    pointermove: bomb ? null : event => {
+      const { pointerId } = event.nativeEvent;
+      if (event.currentTarget instanceof HTMLElement && event.currentTarget.hasPointerCapture(pointerId)) {
+        pad.pointerMove(pointerId, readDirection(event));
+      }
+    },
+    pointerup: release,
+    pointercancel: release,
+    lostpointercapture: release,
+    contextmenu: event => event.preventDefault(),
+  });
+  return div({ class: "touch-controls", role: "group", "aria-label": "Touch controls" },
+    div({ class: "touch-pad", "data-direction": direction, role: "group", "aria-label": "Move", on: events(false) },
+      (["up", "left", "right", "down"] as const).map(side =>
+        button({ type: "button", class: `touch-arrow touch-${side}`, tabindex: -1, "aria-label": `Move ${side}` })),
+    ),
+    combat ? button({ type: "button", class: "touch-bomb", tabindex: -1, "aria-label": "Place bomb", on: events(true) }) : null,
+  );
+}
