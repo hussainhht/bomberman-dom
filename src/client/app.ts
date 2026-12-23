@@ -36,6 +36,8 @@ import { createSceneEventTracker } from "./arena/scene-events.js";
 import { createArtPreloader } from "./arena/preload.js";
 import { createSoundPlayer } from "./audio/sound.js";
 import { createIntroMusic } from "./audio/intro.js";
+import { createEventMusic } from "./audio/event-music.js";
+import { evaluateMatchEvent, INITIAL_MATCH_EVENT, sameMatchEvent } from "./arena/match-events.js";
 import { touchEnabled } from "./screens/touch.js";
 import { fetchSharedOrigin, invitedRoomCode, inviteLink, loadCharacter, loadNickname, saveCharacter, saveNickname } from "./invite.js";
 
@@ -180,6 +182,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       const sound = createSoundPlayer(() => live && context.state.settings.display.sound);
       const intro = createIntroMusic();
+      const eventMusic = createEventMusic(() => live && context.state.settings.display.sound);
       const syncIntro = () => {
         if (live && context.state.screen === "entry" && context.state.settings.display.sound) intro.play();
         else intro.stop();
@@ -543,6 +546,10 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           frozenSceneSeq = matchFrozen ? sequence : null;
           const time = matchFrozen ? formatRemainingMatchTime(pause.frozenMatchTime(), MATCH_TIME_LIMIT_MS) : matchConsumer.getFormattedRemainingTime();
           if (context.state.matchTime !== time) context.actions.updateMatchTime(time);
+          const currentMatchTimeMs = matchFrozen ? pause.frozenMatchTime() : matchConsumer.getMatchTimeMs();
+          const nextEvent = evaluateMatchEvent(matchId, currentMatchTimeMs);
+          if (!sameMatchEvent(context.state.matchEvent, nextEvent)) context.actions.setMatchEvent(nextEvent);
+          eventMusic.sync(nextEvent.kind, currentScreen === "arena" && !matchFrozen);
           if (currentScreen === "arena") {
             if (pause.needsRefresh(now)) publishPause();
             if (pause.hasDeadline()) {
@@ -555,6 +562,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           if (currentScreen === "arena" && curMatchId && currentMatchId !== curMatchId) {
             setupInputDestination(curMatchId);
           }
+        } else {
+          if (context.state.matchEvent.kind !== null) context.actions.setMatchEvent(INITIAL_MATCH_EVENT);
+          eventMusic.sync(null, false);
         }
         if (currentScreen === "arena" && context.state.settings.display.showFps) {
           fpsWindowStart ??= now;
@@ -579,6 +589,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         cancelAnimationFrame(frameHandle);
         sound.dispose();
         intro.stop();
+        eventMusic.dispose();
         captureSession.dispose();
         keyboardPartner.dispose();
         partnerController.dispose();

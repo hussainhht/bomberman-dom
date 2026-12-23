@@ -1,0 +1,347 @@
+/* Mid-match atmospheric events: Christmas Snowfall (falling snow + floor snow spots),
+   Blue Sky Shower, and Desert Dust Storm. Pure DOM/CSS, GPU-composited, pause-aware. */
+
+/* === 1. Floor dusting & snow spots (z-index: 0, strictly below players/bombs/flames) === */
+.arena-event-ground {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 2.2s ease;
+}
+
+.arena-event-ground.phase-starting { opacity: .68; }
+.arena-event-ground.phase-peak { opacity: 1; }
+.arena-event-ground.phase-fading { opacity: .35; transition: opacity 4.2s ease; }
+
+.arena-event-ground-dust,
+.arena-event-ground-spots {
+  position: absolute;
+  inset: 0;
+}
+
+/* Crisp multi-layered micro snow dots dusted across the floor tiles. */
+.arena-event-ground.is-snowfall .arena-event-ground-dust {
+  background-color: rgba(215, 240, 255, 0.14);
+  background-image:
+    radial-gradient(circle at 14px 12px, rgba(255, 255, 255, 0.72) 0 1.8px, transparent 2.6px),
+    radial-gradient(circle at 36px 28px, rgba(235, 248, 255, 0.62) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 58px 16px, rgba(255, 255, 255, 0.56) 0 2.1px, transparent 3.1px),
+    radial-gradient(circle at 24px 52px, rgba(226, 245, 255, 0.52) 0 1.6px, transparent 2.5px),
+    radial-gradient(circle at 68px 60px, rgba(255, 255, 255, 0.68) 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 82px 34px, rgba(240, 250, 255, 0.48) 0 2.2px, transparent 3.4px);
+  background-size: 88px 88px;
+}
+
+.arena-event-ground.is-blue_sky .arena-event-ground-dust {
+  background-color: rgba(0, 240, 255, 0.06);
+  background-image:
+    radial-gradient(circle at 18px 20px, rgba(110, 248, 255, 0.65) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 62px 46px, rgba(0, 224, 255, 0.52) 0 1.7px, transparent 2.8px),
+    radial-gradient(circle at 40px 76px, rgba(200, 253, 255, 0.62) 0 1.2px, transparent 2.1px);
+  background-size: 88px 88px;
+}
+
+.arena-event-ground.is-sandstorm .arena-event-ground-dust {
+  background-color: rgba(230, 178, 102, 0.12);
+  background-image:
+    radial-gradient(circle at 22px 18px, rgba(255, 224, 168, 0.45) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 66px 54px, rgba(240, 196, 128, 0.4) 0 2px, transparent 3.2px);
+  background-size: 88px 88px;
+}
+
+/* Seeded organic snow patches / frost spots on the ground. */
+.event-ground-spot {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(.75);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 2s ease, transform 2.4s ease;
+}
+
+.arena-event-ground.phase-starting .event-ground-spot.tier-0 {
+  opacity: .82;
+  transform: translate(-50%, -50%) scale(.92);
+}
+
+.arena-event-ground.phase-peak .event-ground-spot {
+  opacity: .95;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.arena-event-ground.phase-fading .event-ground-spot {
+  opacity: .42;
+  transform: translate(-50%, -50%) scale(.88);
+}
+
+.arena-event-ground.is-snowfall .event-ground-spot.variant-0 {
+  background: radial-gradient(circle at 45% 42%, rgba(255, 255, 255, 0.92) 0 38%, rgba(220, 243, 255, 0.58) 58%, transparent 74%);
+}
+
+.arena-event-ground.is-snowfall .event-ground-spot.variant-1 {
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+  background:
+    radial-gradient(circle at 34% 38%, rgba(255, 255, 255, 0.94) 0 32%, transparent 62%),
+    radial-gradient(circle at 66% 58%, rgba(232, 247, 255, 0.85) 0 30%, transparent 64%);
+}
+
+.arena-event-ground.is-snowfall .event-ground-spot.variant-2 {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.86) 0 26%, rgba(205, 236, 255, 0.42) 52%, transparent 72%),
+    radial-gradient(circle at 24% 68%, rgba(255, 255, 255, 0.78) 0 14%, transparent 32%),
+    radial-gradient(circle at 78% 30%, rgba(255, 255, 255, 0.75) 0 12%, transparent 28%);
+}
+
+.arena-event-ground.is-blue_sky .event-ground-spot {
+  background: radial-gradient(circle at 46% 44%, rgba(185, 252, 255, 0.78) 0 24%, rgba(0, 226, 255, 0.34) 52%, transparent 74%);
+}
+
+.arena-event-ground.is-sandstorm .event-ground-spot {
+  border-radius: 58% 42% 54% 46% / 44% 56% 44% 56%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(247, 206, 140, 0.48) 0 35%, rgba(214, 158, 86, 0.24) 60%, transparent 78%);
+}
+
+/* === 2. Viewport sky particles & festive edge tint === */
+.arena-event-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.arena-event-overlay.phase-starting { opacity: .82; }
+.arena-event-overlay.phase-peak { opacity: 1; }
+.arena-event-overlay.phase-fading { opacity: .28; transition: opacity 3.6s ease; }
+
+.arena-event-vignette,
+.arena-event-sky {
+  position: absolute;
+  inset: 0;
+}
+
+.arena-event-overlay.is-snowfall .arena-event-vignette {
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(168, 224, 255, 0.2) 100%);
+}
+
+.arena-event-overlay.is-blue_sky .arena-event-vignette {
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 225, 255, 0.16) 100%);
+}
+
+.arena-event-overlay.is-sandstorm .arena-event-vignette {
+  background: linear-gradient(115deg, rgba(232, 168, 86, 0.18), rgba(214, 146, 68, 0.08) 55%, rgba(232, 168, 86, 0.2));
+}
+
+.event-particle {
+  position: absolute;
+  top: -18px;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform;
+}
+
+.arena-event-overlay.is-snowfall .event-particle {
+  opacity: .92;
+  background: radial-gradient(circle at 38% 38%, #ffffff 0 54%, #cceeff 80%, transparent 100%);
+  box-shadow: 0 0 6px rgba(205, 240, 255, 0.65);
+  animation: arena-snow-fall var(--fall-duration, 5.5s) linear var(--fall-delay, 0s) infinite;
+}
+
+.arena-event-overlay.is-snowfall .event-particle.size-s { width: 4px; height: 4px; opacity: .72; }
+.arena-event-overlay.is-snowfall .event-particle.size-m { width: 7px; height: 7px; opacity: .88; }
+.arena-event-overlay.is-snowfall .event-particle.size-l { width: 10px; height: 10px; opacity: .96; }
+
+.arena-event-overlay.is-blue_sky .event-particle {
+  opacity: .88;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #e5feff 0%, #00f0ff 55%, #0099c4 100%);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.72);
+  animation: arena-crystal-fall var(--fall-duration, 5.2s) linear var(--fall-delay, 0s) infinite;
+}
+
+.arena-event-overlay.is-blue_sky .event-particle.size-s { width: 4px; height: 6px; }
+.arena-event-overlay.is-blue_sky .event-particle.size-m { width: 6px; height: 9px; }
+.arena-event-overlay.is-blue_sky .event-particle.size-l { width: 8px; height: 11px; }
+
+.arena-event-overlay.is-sandstorm .event-particle {
+  opacity: .68;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 146, 0.85), transparent);
+  animation: arena-sand-sweep calc(var(--fall-duration, 4s) * 0.55) linear var(--fall-delay, 0s) infinite;
+}
+
+.arena-event-overlay.is-sandstorm .event-particle.size-s { width: 22px; height: 2px; }
+.arena-event-overlay.is-sandstorm .event-particle.size-m { width: 38px; height: 3px; }
+.arena-event-overlay.is-sandstorm .event-particle.size-l { width: 54px; height: 3px; }
+
+@keyframes arena-snow-fall {
+  0% { transform: translate3d(0, -16px, 0); }
+  50% { transform: translate3d(var(--fall-drift, 16px), 52vh, 0); }
+  100% { transform: translate3d(calc(var(--fall-drift, 16px) * -0.5), 106vh, 0); }
+}
+
+@keyframes arena-crystal-fall {
+  0% { transform: translate3d(0, -16px, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--fall-drift, 12px), 106vh, 0) rotate(240deg); }
+}
+
+@keyframes arena-sand-sweep {
+  0% { transform: translate3d(-18vw, -6vh, 0) rotate(14deg); }
+  100% { transform: translate3d(42vw, 108vh, 0) rotate(14deg); }
+}
+
+/* === 3. Compact non-blocking Event Announcement Banner === */
+.arena-event-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(16, 23, 28, 0.9);
+  border: 1px solid #6b8896;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(5px);
+  white-space: nowrap;
+  animation: arena-event-toast 4.2s ease both;
+}
+
+.arena-event-banner.is-snowfall {
+  border-color: #9be2ff;
+  box-shadow: 0 8px 24px rgba(105, 200, 255, 0.25);
+}
+
+.arena-event-banner.is-blue_sky {
+  border-color: #00f0ff;
+  box-shadow: 0 8px 24px rgba(0, 240, 255, 0.24);
+}
+
+.arena-event-banner.is-sandstorm {
+  border-color: #ffc966;
+  box-shadow: 0 8px 24px rgba(255, 190, 82, 0.24);
+}
+
+.arena-event-badge {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e6f8ff;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.arena-event-banner.is-blue_sky .arena-event-badge { color: #00f0ff; }
+.arena-event-banner.is-sandstorm .arena-event-badge { color: #ffd073; }
+
+.arena-event-copy {
+  display: grid;
+  gap: 1px;
+}
+
+.arena-event-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #f4fbff;
+  line-height: 1.15;
+}
+
+.arena-event-subtitle {
+  font-size: 11px;
+  color: #b7ccd6;
+  line-height: 1.2;
+}
+
+@keyframes arena-event-toast {
+  0% { opacity: 0; transform: translate(-50%, -10px) scale(.96); }
+  10%, 84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) scale(.98); }
+}
+
+/* === 4. Twinkling Christmas fairy lights along the arena edges during Snowfall === */
+.arena-christmas-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+.arena-christmas-garland.top { top: 2px; }
+.arena-christmas-garland.bottom { bottom: 2px; }
+
+.arena-event-ground.is-snowfall.phase-starting .arena-christmas-garland,
+.arena-event-ground.is-snowfall.phase-peak .arena-christmas-garland {
+  opacity: .92;
+}
+
+.arena-event-ground.is-snowfall.phase-fading .arena-christmas-garland {
+  opacity: .25;
+}
+
+.garland-bulb {
+  position: absolute;
+  top: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: garland-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.garland-bulb.bulb-red { background: #ff5964; box-shadow: 0 0 8px 2px rgba(255, 89, 100, 0.72); }
+.garland-bulb.bulb-gold { background: #ffd859; box-shadow: 0 0 8px 2px rgba(255, 216, 89, 0.75); }
+.garland-bulb.bulb-green { background: #38e27a; box-shadow: 0 0 8px 2px rgba(56, 226, 122, 0.7); }
+.garland-bulb.bulb-ice { background: #9ceeff; box-shadow: 0 0 8px 2px rgba(156, 238, 255, 0.75); }
+
+@keyframes garland-twinkle {
+  0% { opacity: .48; transform: translateX(-50%) scale(.88); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1.12); }
+}
+
+/* Frosty gift halo on pickups during Christmas Snowfall. */
+.arena-fullscreen[data-match-event="snowfall"] .pickup {
+  box-shadow: 0 0 10px 2px rgba(175, 236, 255, 0.55);
+}
+
+/* Freeze falling particles when match or replay is paused. */
+.arena-fullscreen[data-pause-phase="paused"] .event-particle,
+.arena-fullscreen[data-pause-phase="countdown"] .event-particle,
+.arena-fullscreen[data-pause-phase="paused"] .arena-event-banner,
+.arena-fullscreen[data-pause-phase="countdown"] .arena-event-banner,
+.arena-fullscreen[data-pause-phase="paused"] .garland-bulb,
+.arena-fullscreen[data-pause-phase="countdown"] .garland-bulb,
+.replay-container:not([data-playback-status="playing"]) .event-particle,
+.replay-container:not([data-playback-status="playing"]) .arena-event-banner,
+.replay-container:not([data-playback-status="playing"]) .garland-bulb {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: hide falling particles while keeping calm floor spots & banner. */
+.arena-fullscreen[data-reduced-motion="true"] .arena-event-sky { display: none; }
+.arena-fullscreen[data-reduced-motion="true"] .garland-bulb { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .arena-event-sky { display: none; }
+  .garland-bulb { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .arena-event-banner {
+    top: 56px;
+    padding: 5px 10px;
+    gap: 7px;
+  }
+  .arena-event-subtitle { display: none; }
+}

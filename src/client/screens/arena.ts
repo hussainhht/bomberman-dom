@@ -24,6 +24,8 @@ import { isGameplayPaused, type ArenaMenuState, type PauseMenuState } from "./ar
 import { bindingActions, displayKey, movementHint } from "../input/settings.js";
 import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
 import type { Direction } from "../input/controller.js";
+import type { MatchEventState } from "../arena/match-events.js";
+import { createArenaEventGround, createArenaEventSky } from "./arena-events.js";
 
 export interface ArenaCommands extends RoomChatCommands, Pick<TouchCommands, "pad">, Omit<ArenaMenuCommands, "openChat"> {
   handleMenuKey: KeyboardHandler;
@@ -41,6 +43,7 @@ export interface ArenaStateProps extends RoomChatState {
   players: readonly RoomPlayerSummary[];
   matchId: string | null;
   matchTime: string;
+  matchEvent: MatchEventState;
   sceneEntities: FixtureEntity[];
   arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
   outcome: AuthoritativeOutcomeRecord | null;
@@ -105,6 +108,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     tabIndex: -1,
     "data-hud-layout": derive(() => fit.value.mode),
     "data-arena-map": derive(state => state.arenaMap.settingId),
+    "data-match-event": derive(state => state.matchEvent.kind),
     "data-reduced-motion": derive(state => state.settings.display.reducedMotion ? "true" : null),
     "data-pause-phase": derive(state => state.pauseMenu.phase),
     style: { "--arena-board-left": derive(() => `${fit.value.left}px`) },
@@ -150,6 +154,12 @@ export function createArenaScreen<TState extends ArenaStateProps>(
             style: { transform: cell.derive(() => frameTransform(cellCenter(cell.value.column, cell.value.row), "floor")) },
           })),
         ),
+        createArenaEventGround(context, state => ({
+          matchId: state.matchId,
+          columns: state.arenaMap.columns,
+          rows: state.arenaMap.rows,
+          event: state.matchEvent,
+        })),
 
         div({ class: "entity-layer" },
           keyed(context.bind.sceneEntities, entity => entity.id, entity => {
@@ -250,6 +260,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
       ),
     ),
+    createArenaEventSky(context, state => state.matchEvent),
     context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")),
     touchEnabled ? context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state) && !localEliminated.value),
       pad => touchControls(commands, pad.derive(s => s.padDirection), true)) : null,

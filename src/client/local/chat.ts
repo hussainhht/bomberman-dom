@@ -49,6 +49,7 @@ export function crewReply(text: string, bots: Speaker[], turn: number, scene: Sc
   if (/هههه|\b(lol|haha+|lmao)\b|😂/u.test(words)) return say("ههههه ضحكتني 😂", "Haha, fair 😂");
   if (/كفو|عاش|مبروك|\b(gg|nice|wp)\b/u.test(words)) return say("كفو عليك، لعبك حلو!", "GG, well played!");
   if (/قنبل|بوم|\bbombs?\b/u.test(words)) return say("خل لك مخرج قبل ما تحطها!", "Leave yourself a way out!");
+  if (/ثلج|كرسمس|كريسمس|شتاء|\b(snow|christmas|xmas|winter|jingle)\b/u.test(words)) return say("❄️ الثلج نزل على الساحة! كل عام وأنت بخير!", "❄️ Snow's coming down — Merry Christmas!");
   if (match?.outcome) return say("نلعب جولة ثانية؟", "One more round?");
   return match ? line([
     ["سمعتك، عيني عليك!", "Got you in my sights!"], ["دير بالك من الزوايا.", "Watch those corners."], ["خلنا نشوف خطتك.", "Let's see your strategy."],

@@ -5,6 +5,7 @@ import "./arena/map-pieces.css";
 import "./arena/effects.css";
 import "./screens/screens.css";
 import "./screens/arena-stage.css";
+import "./screens/arena-events.css";
 import { readArtReview } from "./arena/art-review.js";
 
 const host = document.getElementById("app");

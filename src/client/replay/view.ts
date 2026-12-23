@@ -10,6 +10,8 @@ import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
 import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "../screens/arena-stage.js";
+import { evaluateMatchEvent } from "../arena/match-events.js";
+import { createArenaEventGround, createArenaEventSky } from "../screens/arena-events.js";
 import type {
   AuthoritativeMatchState,
 } from "./match-schema.js";
@@ -202,6 +204,7 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
     }));
   });
   const remainingTime = (state: DeepReadonly<S>) => formatRemainingMatchTime(state.matchTimeMs, MATCH_TIME_LIMIT_MS);
+  const replayEvent = context.computed(state => evaluateMatchEvent(state.matchId, state.matchTimeMs));
 
   const hud = fit ? createArenaHud(context, {
     fit: () => fit.value,
@@ -262,6 +265,12 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
           style: { transform: cell.derive(() => frameTransform(cellCenter(cell.value.column, cell.value.row), "floor")) },
         })),
       ),
+      createArenaEventGround(context, state => ({
+        matchId: state.matchId,
+        columns: state.map.columns,
+        rows: state.map.rows,
+        event: replayEvent.value,
+      })),
       div({ class: "entity-layer" },
         keyed(derive(() => entities.value), entity => entity.id, entity => {
           const isPlayer = entity.value.kind === "player";
@@ -338,6 +347,7 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
     class: fit ? "replay-stage arena-fullscreen" : "replay-stage design-stage",
     "data-hud-layout": fit ? derive(() => fit.value.mode) : null,
     "data-arena-map": fit ? derive(state => state.map.settingId) : null,
+    "data-match-event": derive(() => replayEvent.value.kind),
   },
     hud,
     element("section", {
@@ -347,5 +357,6 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
         ? derive(() => arenaBoardStyle(fit.value))
         : { transform: derive(state => `scale(${arenaMapScale(state.map.rows)})`), transformOrigin: "top left" },
     }, fit ? div({ class: "arena-board-layers" }, artwork) : artwork),
+    createArenaEventSky(context, () => replayEvent.value),
   );
 }

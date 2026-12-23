@@ -28,6 +28,7 @@ import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
 import { remainingSeconds } from "./countdown.js";
 import { bindingActions, defaultSettings, type PlayerSettings } from "./input/settings.js";
 import { initialArenaMenu, initialPauseMenu, type ArenaMenuState, type PauseMenuState } from "./screens/arena-menu-state.js";
+import { INITIAL_MATCH_EVENT, type MatchEventState } from "./arena/match-events.js";
 
 export type KeyboardPartnerStatus = "off" | "connecting" | "joined" | "in_match" | "failed";
 
@@ -78,6 +79,7 @@ export interface ClientAppState {
   arenaMap: { settingId: string; columns: number; rows: number; walls: readonly string[]; artwork: boolean };
   matchId: string | null;
   matchTime: string;
+  matchEvent: MatchEventState;
   outcome: AuthoritativeOutcomeRecord | null;
   settings: PlayerSettings;
   arenaMenu: ArenaMenuState;
@@ -146,6 +148,7 @@ export function initialClientAppState(): ClientAppState {
     arenaMap: initialArenaMap(),
     matchId: null,
     matchTime: "05:00",
+    matchEvent: { ...INITIAL_MATCH_EVENT },
     outcome: null,
     settings: defaultSettings(),
     arenaMenu: initialArenaMenu(),
@@ -251,6 +254,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.sceneEntities = [];
       draft.arenaMap = initialArenaMap();
       draft.matchTime = "05:00";
+      draft.matchEvent = { ...INITIAL_MATCH_EVENT };
       draft.outcome = null;
       draft.arenaShake = 0;
     }
@@ -377,6 +381,19 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   updateMatchTime: action((val: unknown): val is string => typeof val === "string", (draft, time) => {
     draft.matchTime = time;
   }),
+
+  setMatchEvent: action(
+    (value: unknown): value is MatchEventState => {
+      if (typeof value !== "object" || value === null) return false;
+      const e = value as Partial<MatchEventState>;
+      const validKind = e.kind === null || e.kind === "snowfall" || e.kind === "sandstorm" || e.kind === "blue_sky";
+      const validPhase = e.phase === "none" || e.phase === "starting" || e.phase === "peak" || e.phase === "fading";
+      return validKind && validPhase && typeof e.announce === "boolean" && typeof e.occurrence === "number" && Number.isSafeInteger(e.occurrence);
+    },
+    (draft, event) => {
+      draft.matchEvent = { ...event };
+    },
+  ),
 
   setOutcome: action(
     (val: unknown): val is AuthoritativeOutcomeRecord | null => typeof val === "object",
