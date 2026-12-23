@@ -1,3 +1,4 @@
+import { assetRoot } from "../local/mode.js";
 import walter from "../../../public/assets/players/walter_white/sprite.json" with { type: "json" };
 import jesse from "../../../public/assets/players/jesse/sprite.json" with { type: "json" };
 import mike from "../../../public/assets/players/mike/sprite.json" with { type: "json" };
@@ -32,7 +33,7 @@ export function lobbySprite(appearance: Appearance, facing: Facing, moving: bool
   const sheet = moving ? metadata.sheets.walk : metadata.sheets.idle;
   const frame = animationFrameAt(elapsedMs, sheet);
   return {
-    spriteImage: `url("/assets/players/${folder}/${sheet.file}")`,
+    spriteImage: `url("${assetRoot}players/${folder}/${sheet.file}")`,
     spritePosition: `${-frame * metadata.frameWidthPx}px ${-metadata.directionRows.indexOf(facing) * metadata.frameHeightPx}px`,
     spriteSize: `${sheet.columns * metadata.frameWidthPx}px ${sheet.rows * metadata.frameHeightPx}px`,
     frameWidth: metadata.frameWidthPx, frameHeight: metadata.frameHeightPx, anchorX: metadata.anchorPx.x, anchorY: metadata.anchorPx.y,

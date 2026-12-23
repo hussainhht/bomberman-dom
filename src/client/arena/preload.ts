@@ -1,12 +1,13 @@
+import { assetRoot } from "../local/mode.js";
 import type { MapId } from "../../shared/constants.js";
 
 /** Art every match needs in its first seconds. Each URL must match the one in the stylesheets. */
 export const MATCH_ART: Readonly<Record<MapId | "shared", readonly string[]>> = {
-  super_meth_lab: ["block", "border", "floor"].map(piece => `/assets/arena/super_meth_lab/${piece}.png`),
-  desert_rv: ["block", "border", "border-frame", "floor"].map(piece => `/assets/arena/desert_rv/${piece}.png`),
+  super_meth_lab: ["block", "border", "floor"].map(piece => `${assetRoot}arena/super_meth_lab/${piece}.png`),
+  desert_rv: ["block", "border", "border-frame", "floor"].map(piece => `${assetRoot}arena/desert_rv/${piece}.png`),
   shared: [
-    ...["bomb", "flame-a", "flame-b", "target"].map(effect => `/assets/effects/${effect}.png`),
-    ...["fulminated_mercury", "flame_range", "speed", "poison"].map(pickup => `/assets/powerups/${pickup}.png`),
+    ...["bomb", "flame-a", "flame-b", "target"].map(effect => `${assetRoot}effects/${effect}.png`),
+    ...["fulminated_mercury", "flame_range", "speed", "poison"].map(pickup => `${assetRoot}powerups/${pickup}.png`),
   ],
 };
 

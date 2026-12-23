@@ -83,3 +83,7 @@
   .entry-scene-rv { display: none; }
 }
 @media (max-height: 620px) { .entry-card { gap: 11px; padding: 18px; } .entry-layout { padding-block: 14px; } }
+
+.entry-match-options { display: grid; grid-template-columns: minmax(0, 1fr) 106px; gap: 12px; }
+.entry-match-options .entry-input { padding: 8px; font-size: 14px; font-weight: 400; }
+@media (max-width: 420px) { .entry-match-options { grid-template-columns: 1fr; } }

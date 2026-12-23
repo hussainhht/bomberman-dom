@@ -1,4 +1,7 @@
 import { createApp, element, type KeyboardHandler } from "Rel3c";
+import { localPlay } from "./local/mode.js";
+import { createLocalConnection, type LocalOptions } from "./local/connection.js";
+import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE } from "../shared/constants.js";
 import { createConnection } from "./network/connection.js";
 import { ClientSessionController } from "./session/lifecycle.js";
 import { AuthoritativeMatchConsumer, MATCH_TIME_LIMIT_MS } from "./arena/match-consumer.js";
@@ -57,11 +60,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
     : "ws://127.0.0.1:5173/ws";
 
   const url = options.wsUrl ?? defaultWsUrl;
-  const connection = createConnection({ url });
+  const localOptions: LocalOptions = { mapId: DEFAULT_MAP_ID, mapSize: DEFAULT_MAP_SIZE };
+  const connection = localPlay ? createLocalConnection(localOptions) : createConnection({ url });
   const startingState = initialClientAppState();
   startingState.settings = loadPlayerSettings();
   startingState.nickname = loadNickname();
-  if (typeof window !== "undefined") startingState.roomCodeInput = invitedRoomCode(window.location.search);
+  if (!localPlay && typeof window !== "undefined") startingState.roomCodeInput = invitedRoomCode(window.location.search);
 
   return createApp({
     initialState: startingState,
@@ -171,6 +175,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const sound = createSoundPlayer(() => live && context.state.settings.display.sound);
       const sceneEvents = createSceneEventTracker();
       const preloadArt = createArtPreloader();
+      if (localPlay) preloadArt(localOptions.mapId);
       let sharedOrigin: string | null = null;
       let lastTickSecond = 0;
       let lobbyInputFrozen = false;
@@ -428,7 +433,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       queueMicrotask(() => {
         if (live) connection.connect();
       });
-      if (["localhost", "127.0.0.1", "[::1]"].includes(window.location?.hostname ?? "")) {
+      if (!localPlay && ["localhost", "127.0.0.1", "[::1]"].includes(window.location?.hostname ?? "")) {
         fetchSharedOrigin().then(origin => { sharedOrigin = origin; });
       }
 
@@ -555,6 +560,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         sound.play("tick");
       };
       const entryCommands = {
+        localOptions,
+        preloadArt,
         connect: () => connection.connect(),
         joinQuickPlay: (nickname: string) => { saveNickname(nickname); sessionController.joinQuickPlay(nickname); },
         createLobby: (nickname: string) => { saveNickname(nickname); sessionController.createLobby(nickname); },
@@ -586,6 +593,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       };
 
       const lobbyCommands = {
+        startMatch: () => {
+          const { roomId, screen } = sessionController.getState();
+          if (localPlay && roomId && screen === "waiting") {
+            connection.send({ protocolVersion: 1, type: "local:start", roomId, payload: {} });
+          }
+        },
         ...roomChatCommands,
         leaveRoom: () => {
           keyboardPartner.disconnect();
@@ -685,6 +698,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           resetKeyboardInput();
           keyboardPartner.disconnect();
           sessionController.leaveMatch();
+          if (localPlay) connection.connect();
         },
       };
 

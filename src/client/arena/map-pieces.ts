@@ -1,3 +1,4 @@
+import { assetRoot } from "../local/mode.js";
 import { createMatch } from '../../game/match.js';
 import { cellCenter } from './geometry.js';
 import type { FixtureObstacle } from './fixture.js';
@@ -38,7 +39,7 @@ export function selectMapPieces(settingId: string, preview: PieceMap | null = nu
 }
 
 export function pieceUrl(map: PieceMap, piece: Piece): string {
-  return `/assets/arena/${map}/${piece}.png`;
+  return `${assetRoot}arena/${map}/${piece}.png`;
 }
 
 export function wallsFromEntities(entities: readonly { kind: string; x: number; y: number }[], columns: number, rows: number): string[] {

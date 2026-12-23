@@ -1,3 +1,4 @@
+import { assetRoot, localPlay } from "../local/mode.js";
 import { button, div, element, input, p, span, type Definitions, type ViewContext } from "Rel3c";
 import { BOMB_FUSE_MS, MATCH_LIMIT_MS, STARTING_LIVES } from "../../game/match.js";
 import {
@@ -145,13 +146,13 @@ function instructionsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(s
       p(`Start with ${STARTING_LIVES} lives. Flames can cost a life. Lose them all and you spectate. The round ends when only one player survives, everyone is eliminated, or ${MATCH_LIMIT_MS / 60_000} minutes of play elapse.`),
       element("h3", "Crew chat"),
       p("Press ", span({ class: "arena-menu-key-inline" }, currentKey("chat")), " to open chat. Enter sends your message and Escape closes chat."),
-      element("h3", "Pause voting"),
-      p("Active players can request a pause. Play continues until every eligible player accepts. Any active player can start the resume countdown."),
+      ...(localPlay ? [] : [element("h3", "Pause voting"),
+      p("Active players can request a pause. Play continues until every eligible player accepts. Any active player can start the resume countdown.")]),
     ),
     element("h3", "Power-ups"),
     element("ul", { class: "arena-menu-power-ups" }, powerUps.map(pickup =>
       element("li",
-        element("img", { src: `/assets/powerups/${pickup.image}`, alt: "", width: 32, height: 32 }),
+        element("img", { src: `${assetRoot}powerups/${pickup.image}`, alt: "", width: 32, height: 32 }),
         div(element("strong", pickup.name), p(pickup.description)),
       ),
     )),
@@ -171,7 +172,7 @@ function mainPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: Vi
       button({ type: "button", class: "arena-menu-button",
         "aria-disabled": running.derive(state => !state.pauseMenu.canRequest),
         onClick: () => { if (running.state.pauseMenu.canRequest) commands.requestPause(); },
-      }, "Request Pause"),
+      }, localPlay ? "Pause Match" : "Request Pause"),
     ]),
     action("Settings", () => commands.showMenu("settings")),
     action("How to Play", () => commands.showMenu("instructions")),

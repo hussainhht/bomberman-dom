@@ -179,7 +179,26 @@ See [GAME_RULES.md](docs/product/GAME_RULES.md) for the complete specification.
 
 ## Play Over the Internet
 
-`npm run play` binds to your local network for LAN play. Hosting on the internet requires a platform that runs a continuous Node.js process with WebSocket support:
+### Solo play on GitHub Pages
+
+Run `npm ci` and `npm run play:pages`, then open **http://127.0.0.1:4180/**.
+Choose a nickname, arena and size. **Enter Lobby** opens the restaurant with
+three bots. Walk around, change the arena or size and press **Start** when ready.
+**Start** on the first screen skips the lobby. Each browser has its own lobby.
+Press **T** to chat and **Enter** to send. Mention Jesse, Hank or Gus to
+choose who replies. The bots use local Arabic and English phrases and can
+answer questions about their position, lives and the current map.
+The browser runs the match, results, rematches and replay. Use a keyboard to play.
+
+`npm run build:pages` writes the static site to `dist-pages/` with relative asset paths.
+To publish from GitHub, push the source and [workflow](.github/workflows/pages.yml)
+to the default branch. In **Settings → Pages**, select **GitHub Actions** as the
+source. In **Actions → Publish browser game**, choose **Run workflow**.
+Run it again whenever you want to publish a new build.
+
+### Online multiplayer
+
+`npm run play` binds to your local network for LAN play. Hosting multiplayer on the internet requires a platform that runs a continuous Node.js process with WebSocket support:
 
 ```sh
 npm ci

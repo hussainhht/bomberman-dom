@@ -20,6 +20,8 @@
     "start": "tsx src/server/main.ts",
     "play": "npm run build && tsx src/server/main.ts --lan",
     "build": "vite build",
+    "build:pages": "npm run build -- --mode pages --base ./ --outDir dist-pages",
+    "play:pages": "npm run build:pages && vite preview --outDir dist-pages --port 4180",
     "preview": "vite preview",
     "check": "tsc -p config/tsconfig.client.json && tsc -p config/tsconfig.client-tests.json && tsc -p config/tsconfig.server.json",
     "test": "tsx --test \"tests/**/*.test.ts\"",

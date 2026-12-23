@@ -1,9 +1,14 @@
+import { isMapId, isMapSize, MAP_IDS, MAP_LABELS, MAP_SIZES, type MapId } from "../../shared/constants.js";
+import type { LocalOptions } from "../local/connection.js";
+import { localPlay } from "../local/mode.js";
 import { button, div, element, input as textInput, label, p, span, type ViewContext } from "Rel3c";
 import { validateNickname } from "../../shared/nickname.js";
 import { displayKey, movementHint, type PlayerSettings } from "../input/settings.js";
 import "./entry.css";
 
 export interface EntryCommands {
+  localOptions?: LocalOptions;
+  preloadArt?(id: MapId): void;
   connect(): void;
   joinQuickPlay(nickname: string): void;
   createLobby(nickname: string): void;
@@ -28,9 +33,11 @@ export function createEntryScreen<TState extends EntryStateProps>(
   commands: EntryCommands,
 ) {
   const { derive } = context;
+  const options = commands.localOptions;
 
   const nickname = context.computed(state => validateNickname(state.nickname));
   const ready = (state: Pick<EntryStateProps, "connectionStatus">) => state.connectionStatus === "open" && nickname.value.ok;
+  const primary = localPlay ? commands.createLobby : commands.joinQuickPlay;
   const submitted = (event: any) => event.nativeEvent.key === "Enter" && !event.nativeEvent.isComposing;
   const joinByCode = () => {
     const { state } = context;
@@ -50,7 +57,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
           element("li", span({ class: "entry-key" }, derive(state => displayKey(state.settings.bindings.bomb[0]!))), "Drop a bomb"),
           element("li", span({ class: "entry-key" }, derive(state => displayKey(state.settings.bindings.chat[0]!))), "Chat"),
         ),
-        p({ class: "entry-facts" }, "2–4 players · 3 lives · 5-minute rounds"),
+        p({ class: "entry-facts" }, localPlay ? "3 opponents · 3 lives · 5-minute rounds" : "2–4 players · 3 lives · 5-minute rounds"),
       ),
 
       div({ class: "entry-card" },
@@ -69,7 +76,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
               keydown: (e: any) => {
                 // An invite link fills the code, so Enter goes to that room.
                 if (!submitted(e) || joinByCode()) return;
-                if (ready(context.state)) commands.joinQuickPlay(context.state.nickname);
+                if (ready(context.state)) primary(context.state.nickname);
               },
             },
           }),
@@ -79,53 +86,72 @@ export function createEntryScreen<TState extends EntryStateProps>(
           })),
         ),
 
+        localPlay && options ? div({ class: "entry-match-options" },
+          label({ class: "entry-field-group field-label" }, "Arena",
+            element("select", { class: "entry-input", value: options.mapId,
+              on: { change: e => {
+                if (e.target instanceof HTMLSelectElement && isMapId(e.target.value)) {
+                  options.mapId = e.target.value;
+                  commands.preloadArt?.(options.mapId);
+                }
+              } },
+            }, MAP_IDS.map(id => element("option", { value: id }, MAP_LABELS[id])))),
+          label({ class: "entry-field-group field-label" }, "Size",
+            element("select", { class: "entry-input", value: String(options.mapSize),
+              on: { change: e => {
+                const size = e.target instanceof HTMLSelectElement ? Number(e.target.value) : null;
+                if (isMapSize(size)) options.mapSize = size;
+              } },
+            }, MAP_SIZES.map(size => element("option", { value: String(size) }, `${size} × ${size}`)))),
+        ) : null,
         div({ class: "entry-actions" },
           button({
             type: "button",
             class: "btn-entry btn-quick-play",
             disabled: derive(s => !ready(s)),
-            onClick: () => commands.joinQuickPlay(context.state.nickname),
-          }, "Quick Play"),
+            onClick: () => primary(context.state.nickname),
+          }, localPlay ? "Enter Lobby" : "Quick Play"),
           button({
             type: "button",
             class: "btn-entry btn-secondary btn-create-lobby",
             disabled: derive(s => !ready(s)),
-            onClick: () => commands.createLobby(context.state.nickname),
-          }, "Create Lobby"),
+            onClick: () => (localPlay ? commands.joinQuickPlay : commands.createLobby)(context.state.nickname),
+          }, localPlay ? "Start" : "Create Lobby"),
         ),
 
-        div({ class: "entry-divider" }, span({ class: "divider-text" }, "Have a room code?")),
+        ...(!localPlay ? [
+          div({ class: "entry-divider" }, span({ class: "divider-text" }, "Have a room code?")),
 
-        div({ class: "code-join-row" },
-          textInput({
-            id: "room-code-input",
-            class: "entry-input code-input",
-            type: "text",
-            maxLength: 6,
-            placeholder: "CODE",
-            autocomplete: "off",
-            "aria-label": "Room code",
-            value: derive(s => s.roomCodeInput),
-            on: {
-              input: (e: any) => commands.setRoomCode((e.target?.value ?? "").toUpperCase()),
-              keydown: (e: any) => { if (submitted(e)) joinByCode(); },
-            },
-          }),
-          button({
-            type: "button",
-            class: derive(s => `btn-entry btn-secondary btn-code-join${isValidCode(s.roomCodeInput) ? " is-ready" : ""}`),
-            disabled: derive(s => !ready(s) || !isValidCode(s.roomCodeInput)),
-            onClick: joinByCode,
-          }, "Join Code"),
-        ),
-
+          div({ class: "code-join-row" },
+            textInput({
+              id: "room-code-input",
+              class: "entry-input code-input",
+              type: "text",
+              maxLength: 6,
+              placeholder: "CODE",
+              autocomplete: "off",
+              "aria-label": "Room code",
+              value: derive(s => s.roomCodeInput),
+              on: {
+                input: (e: any) => commands.setRoomCode((e.target?.value ?? "").toUpperCase()),
+                keydown: (e: any) => { if (submitted(e)) joinByCode(); },
+              },
+            }),
+            button({
+              type: "button",
+              class: derive(s => `btn-entry btn-secondary btn-code-join${isValidCode(s.roomCodeInput) ? " is-ready" : ""}`),
+              disabled: derive(s => !ready(s) || !isValidCode(s.roomCodeInput)),
+              onClick: joinByCode,
+            }, "Join Code"),
+          ),
+        ] : []),
         context.when(derive(s => s.error !== null), () =>
           div({ class: "entry-error-banner", role: "alert" },
             p({ class: "error-message" }, derive(s => s.error ?? "")),
           )),
 
         div({ class: "entry-status-footer" },
-          span({
+          ...(!localPlay ? [span({
             class: derive(s => `status-dot ${s.connectionStatus === "open" ? "connected" : s.connectionStatus === "connecting" ? "connecting" : "offline"}`),
             "aria-hidden": "true",
           }),
@@ -137,7 +163,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
                 : "Connecting to server...",
           )),
           context.when(derive(s => s.connectionStatus === "closed"), () =>
-            button({ type: "button", class: "entry-link-button", onClick: commands.connect }, "Connect")),
+            button({ type: "button", class: "entry-link-button", onClick: commands.connect }, "Connect"))] : []),
           button({
             type: "button", class: "entry-link-button entry-sound",
             "aria-pressed": derive(s => s.settings.display.sound),

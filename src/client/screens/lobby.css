@@ -88,3 +88,11 @@
   .lobby-error { top: 175px; }
 }
 @media (max-height: 499px) and (min-width: 700px) { .lobby-hud { top: 8px; } .hud-plate { padding: 6px 10px; } .lobby-footer-hud { bottom: 6px; } }
+
+.lobby-screen-wrapper .lobby-start {
+  margin: 0; padding: 12px 26px; color: #231905; background: #ffc933;
+  border: 0; border-bottom: 4px solid #ae7916; border-radius: 7px;
+  font-size: 20px; font-weight: 700; pointer-events: auto; box-shadow: 0 4px 12px #0004;
+}
+.lobby-screen-wrapper .lobby-start:hover { background: #ffdc72; }
+.lobby-screen-wrapper .lobby-start:active { transform: translateY(2px); }

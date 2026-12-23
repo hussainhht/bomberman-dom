@@ -1,3 +1,4 @@
+import { localPlay } from "../local/mode.js";
 import { button, div, element, p, span, type Definitions, type ViewContext } from "Rel3c";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
 import { MAP_IDS, MAP_LABELS, MAP_SIZES, isMapId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
@@ -12,6 +13,7 @@ import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./roo
 import "./lobby.css";
 
 export interface LobbyCommands extends RoomChatCommands {
+  startMatch?(): void;
   leaveRoom(): void;
   setCopyFeedback(message: string | null): void;
   inviteLink(code: string): string;
@@ -69,7 +71,7 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     clearTimeout(copyTimer);
   });
 
-  return element("section", { class: "lobby-screen-wrapper", "aria-label": "Los Pollos Hermanos multiplayer lobby",
+  return element("section", { class: "lobby-screen-wrapper", "aria-label": localPlay ? "Los Pollos Hermanos lobby" : "Los Pollos Hermanos multiplayer lobby",
     on: commands.input.on,
     onKey: (key, event) => { if (!chat.handleKey(key, event)) commands.input.onKey(key, event); },
   },
@@ -80,7 +82,10 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     }) }, createLobbyEnvironment(context), createLobbyWorld(context)),
     div({ class: "lobby-atmosphere", "aria-hidden": "true" }),
     element("header", { class: "lobby-hud" },
-      div({ class: "lobby-hud-room hud-plate" },
+      localPlay ? div({ class: "lobby-hud-room hud-plate" },
+        div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW READY")),
+        div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(() => span({ class: "is-filled" }))),
+      ) : div({ class: "lobby-hud-room hud-plate" },
         span({ class: "lobby-hud-label" }, "ROOM CODE"),
         div({ class: "lobby-code-row" },
           span({ class: "room-code-value" }, derive(s => s.roomCode ?? "------")),
@@ -95,7 +100,9 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         ),
         span({ class: "lobby-copy-feedback", role: "status" }, derive(s => s.copyFeedback ?? "")),
       ),
-      div({ class: "lobby-hud-status hud-plate", role: "status" },
+      localPlay ? button({ type: "button", class: "lobby-hud-status lobby-start",
+        onClick: () => commands.startMatch?.(),
+      }, "Start") : div({ class: "lobby-hud-status hud-plate", role: "status" },
         div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW CONNECTED")),
         div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(index => span({ class: derive(s => index < s.players.length ? "is-filled" : "") }))),
         p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : s.lobbyDeadlineMs !== null ? "MORE CREW CAN JOIN FOR" : "WAITING FOR THE CREW")),

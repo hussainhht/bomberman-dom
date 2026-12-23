@@ -75,3 +75,5 @@ Desktop.ini
 /assets/source/environments/legacy-samples-*/
 
 # Keep lockfiles, shared documentation, sprites, and editable artwork tracked.
+
+/dist-pages/

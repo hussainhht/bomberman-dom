@@ -1,3 +1,4 @@
+import { assetRoot } from "../local/mode.js";
 import manifest from "../../../public/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/manifest.json" with { type: "json" };
 import { LOBBY_DOOR, LOBBY_OBJECTS, LOBBY_RESTAURANT_COLUMNS, type LobbyObject, type LobbyTile } from "../../shared/lobby-world.js";
 
@@ -5,7 +6,7 @@ export const LOBBY_TILE_PX = 56;
 export const LOBBY_ART_SCALE = LOBBY_TILE_PX / manifest.workingTileSizeCssPx;
 // Use the supplied, already optimized runtime exports in place. Sources and the
 // historical /assets/lobby samples remain intact; no duplicate texture tree.
-export const LOBBY_ASSET_ROOT = "/assets/Bombing_Bad_Lobby_Asset_Pack/public/";
+export const LOBBY_ASSET_ROOT = assetRoot + "Bombing_Bad_Lobby_Asset_Pack/public/";
 const assets = new Map(manifest.assets.map(asset => [asset.id, asset]));
 export function lobbyArt(id: string) {
   const asset = assets.get(id);
