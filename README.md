@@ -190,8 +190,9 @@ choose who replies. The bots use local Arabic and English phrases and can
 answer questions about their position, lives and the current map.
 The browser runs the match, results, rematches and replay. **Help** on the
 start screen shows the controls, rules and pickups. **Sound** controls both
-the short intro and game effects. The music starts on interaction and stops
-when the match begins.
+the music and game effects. Music loops on the start screen after your first
+interaction. It stops when you enter the lobby or start a match and plays
+again when you return to the start screen with sound on.
 
 On phones, hold an arrow to move in the lobby or arena, slide to turn and lift
 to stop. Tap the yellow bomb with your other thumb to plant one while moving.

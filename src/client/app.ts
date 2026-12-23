@@ -178,6 +178,10 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
       const sound = createSoundPlayer(() => live && context.state.settings.display.sound);
       const intro = createIntroMusic();
+      const syncIntro = () => {
+        if (live && context.state.screen === "entry" && context.state.settings.display.sound) intro.play();
+        else intro.stop();
+      };
       const sceneEvents = createSceneEventTracker();
       const preloadArt = createArtPreloader();
       if (localPlay) preloadArt(localOptions.mapId);
@@ -314,7 +318,6 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const changedLobby = currentLobbyId !== null && state.roomId !== currentLobbyId;
           const active = host.ownerDocument.activeElement;
           const previousScreen = context.state.screen;
-          if (state.screen !== previousScreen && !isLobby && state.screen !== "entry") intro.stop();
           if (isLobby && typeof Image !== "undefined") preloadArt(state.mapId);
           if (isLobby && state.players.length > context.state.players.length) sound.play("join");
           const leavingLobby = (previousScreen === "waiting" || previousScreen === "countdown") && !isLobby;
@@ -365,6 +368,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
                 visibility: state.visibility, mapId: state.mapId,
                 mapSize: state.mapSize, error: state.error }) : "";
           if (!lobbyUi || lobbyUi !== previousLobbyUi) context.actions.updateFromSession(state);
+          if (state.screen !== previousScreen) syncIntro();
           chatActive = context.state.chatOpen;
           previousLobbyUi = lobbyUi;
           if (state.screen === "results" && matchConsumer.getOutcome()) {
@@ -566,14 +570,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         const settings = context.state.settings;
         const enabled = !settings.display.sound;
         updateSettings({ ...settings, display: { ...settings.display, sound: enabled } });
-        if (enabled) intro.play();
-        else intro.stop();
+        syncIntro();
         sound.play("tick");
       };
       const entryCommands = {
-        playIntro: () => {
-          if (live && context.state.screen === "entry" && context.state.settings.display.sound) intro.play();
-        },
+        playIntro: syncIntro,
         localOptions,
         preloadArt,
         connect: () => connection.connect(),

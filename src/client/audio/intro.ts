@@ -1,9 +1,8 @@
 import { assetRoot } from "../local/mode.js";
 
-// One short cue per visit, shared by the entry screen and the waiting room.
 // Keep media and the asynchronous play request outside Rel3c state/actions.
 export function createIntroMusic(
-  load: () => Pick<HTMLAudioElement, "play" | "pause" | "volume"> = () => new Audio(`${assetRoot}audio/desert-run.mp3`),
+  load: () => Pick<HTMLAudioElement, "play" | "pause" | "volume" | "loop"> = () => new Audio(`${assetRoot}audio/desert-run.mp3`),
 ) {
   let track: ReturnType<typeof load> | undefined;
   return {
@@ -11,6 +10,7 @@ export function createIntroMusic(
       if (track) return;
       const current = load();
       track = current;
+      current.loop = true;
       current.volume = 0.55;
       void current.play().catch(() => {
         // A browser may require another gesture. A late rejection after stop
