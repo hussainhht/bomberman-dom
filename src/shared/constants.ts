@@ -1,11 +1,19 @@
 export const MAX_PLAYERS = 4;
 
-export const MAP_IDS = ["super_meth_lab", "desert_rv"] as const;
+export const MAP_IDS = ["super_meth_lab", "desert_rv", "car_wash", "junkyard"] as const;
 export type MapId = (typeof MAP_IDS)[number];
 export const DEFAULT_MAP_ID: MapId = MAP_IDS[0];
 export const MAP_LABELS: Record<MapId, string> = {
   super_meth_lab: "Super Meth Lab",
   desert_rv: "Desert with Cooking RV",
+  car_wash: "A1A Car Wash",
+  junkyard: "Old Joe's Junkyard",
+};
+export const MAP_DESCRIPTIONS: Record<MapId, string> = {
+  super_meth_lab: "Underground steel pillars & industrial corridors",
+  desert_rv: "Sun-baked To'hajiilee canyon sand & sandstone cover",
+  car_wash: "Soapy concrete wash bays & A1A equipment stacks",
+  junkyard: "Crushed car cubes & oil-stained salvage alleys",
 };
 // Square grids including the border. Chosen by the host before the countdown.
 export const MAP_SIZES = [15, 13, 11] as const;
@@ -19,3 +27,30 @@ export const isMapId = (value: unknown): value is MapId =>
   MAP_IDS.some((id) => id === value);
 export const isRoomVisibility = (value: unknown): value is RoomVisibility =>
   ROOM_VISIBILITIES.some((visibility) => visibility === value);
+
+export const CHARACTER_IDS = ["walter_white", "jesse_s1", "mike", "hank", "gus_fring"] as const;
+export type CharacterId = (typeof CHARACTER_IDS)[number];
+export const DEFAULT_CHARACTER_ID: CharacterId = CHARACTER_IDS[0];
+export const CHARACTER_LABELS: Record<CharacterId, string> = {
+  walter_white: "Walter",
+  jesse_s1: "Jesse",
+  mike: "Mike",
+  hank: "Hank",
+  gus_fring: "Gus",
+};
+export const CHARACTER_FULL_NAMES: Record<CharacterId, string> = {
+  walter_white: "Walter White",
+  jesse_s1: "Jesse",
+  mike: "Mike",
+  hank: "Hank",
+  gus_fring: "Gus Fring",
+};
+export const CHARACTER_APPEARANCES: Record<CharacterId, "walter" | "jesse" | "mike" | "hank" | "gus"> = {
+  walter_white: "walter",
+  jesse_s1: "jesse",
+  mike: "mike",
+  hank: "hank",
+  gus_fring: "gus",
+};
+export const isCharacterId = (value: unknown): value is CharacterId =>
+  CHARACTER_IDS.some((id) => id === value);

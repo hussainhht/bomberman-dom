@@ -11,6 +11,8 @@ import type {
   LobbyControlMessage,
   LobbyControlCode,
 } from "../shared/protocol/lobby-controls.js";
+import type { MapVoteMessage } from "../shared/protocol/map-vote.js";
+import { createMapVote, resolveMapVoteWinner } from "../shared/map-vote.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
 import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
 import type { ErrorCode } from "../shared/protocol/room.js";
@@ -202,6 +204,43 @@ export function updateLobbyControl(
   return room;
 }
 
+export function voteRoomMap(
+  playerId: string,
+  message: MapVoteMessage,
+  nowMs: number,
+): Room {
+  const room = getRoom(message.roomId);
+  if (!room || !room.players.some((player) => player.id === playerId))
+    throw new LobbyControlError(
+      "FORBIDDEN_AUTHORITY",
+      "You are not a member of this lobby.",
+    );
+  if (
+    room.phase !== "countdown" ||
+    !room.mapVote ||
+    (room.deadlineMs !== null && nowMs >= room.deadlineMs)
+  )
+    throw new LobbyControlError(
+      "INVALID_REQUEST",
+      "Map voting is not open right now.",
+    );
+  if (!room.mapVote.candidates.includes(message.payload.mapId))
+    throw new LobbyControlError(
+      "INVALID_REQUEST",
+      "Choose one of the three maps up for vote.",
+    );
+  room.mapVote.votes[playerId] = message.payload.mapId;
+  return room;
+}
+
+function roomVoteSeed(room: Room, nowMs: number): number {
+  let hash = (Math.floor(nowMs) ^ (room.players.length * 2654435761)) >>> 0;
+  for (let i = 0; i < room.id.length; i++) {
+    hash = Math.imul(hash ^ room.id.charCodeAt(i), 16777619) >>> 0;
+  }
+  return hash;
+}
+
 // Map insertion order is server-owned creation order, independent of UUID text.
 export function findAvailableRoom(nowMs = 0): Room | undefined {
   applyRoomDeadlines(nowMs);
@@ -232,10 +271,12 @@ function membershipChanged(room: Room, nowMs: number): void {
   if (room.players.length < 2) {
     room.phase = "waiting";
     room.deadlineMs = null;
+    delete room.mapVote;
   } else if (room.phase === "waiting") {
     if (room.players.length === MAX_PLAYERS) {
       room.phase = "countdown";
       room.deadlineMs = nowMs + COUNTDOWN_MS;
+      room.mapVote = createMapVote(roomVoteSeed(room, nowMs), room.deadlineMs);
     } else if (room.deadlineMs === null) room.deadlineMs = nowMs + WAIT_MS;
   }
 }
@@ -318,6 +359,7 @@ export function removePlayer(
 
   if (room.players.some((player) => player.id === playerId)) {
     room.players = room.players.filter((player) => player.id !== playerId);
+    if (room.mapVote) delete room.mapVote.votes[playerId];
     membershipChanged(room, nowMs);
     releaseReturnEligibility(playerId);
   }
@@ -352,6 +394,7 @@ function dropRoom(roomId: string): void {
   state.room.hostPlayerId = null;
   state.room.deadlineMs = null;
   delete state.room.lobby;
+  delete state.room.mapVote;
   roomCodes.delete(state.room.code);
   rooms.delete(roomId);
 }
@@ -402,8 +445,13 @@ export function applyRoomDeadlines(nowMs: number, onExpired?: (room: Room) => vo
           room.phase = "countdown";
           // A delayed maintenance callback must not extend either deadline.
           room.deadlineMs += COUNTDOWN_MS;
+          room.mapVote = createMapVote(roomVoteSeed(room, nowMs), room.deadlineMs);
         }
         if (nowMs >= room.deadlineMs!) {
+          if (room.mapVote) {
+            room.mapId = resolveMapVoteWinner(room.mapVote, room.mapId);
+            delete room.mapVote;
+          }
           room.phase = "playing";
           room.deadlineMs = null;
           delete room.lobby;

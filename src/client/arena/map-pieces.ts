@@ -5,7 +5,7 @@ import type { FixtureObstacle } from './fixture.js';
 
 /** Per-map artwork: standalone one-cell wall and block PNGs, plus two seamless textures:
  * the floor and the border band drawn along the outer ring. */
-export const PIECE_MAPS = ['desert_rv', 'super_meth_lab'] as const;
+export const PIECE_MAPS = ['desert_rv', 'super_meth_lab', 'car_wash', 'junkyard'] as const;
 export type PieceMap = typeof PIECE_MAPS[number];
 export type Piece = 'floor' | 'wall' | 'block' | 'border';
 
@@ -13,6 +13,8 @@ export type Piece = 'floor' | 'wall' | 'block' | 'border';
 export const MAP_PIECES: Record<PieceMap, { live: boolean }> = {
   desert_rv: { live: true },
   super_meth_lab: { live: true },
+  car_wash: { live: true },
+  junkyard: { live: true },
 };
 
 export interface TerrainInput {
@@ -40,6 +42,10 @@ export function selectMapPieces(settingId: string, preview: PieceMap | null = nu
 
 export function pieceUrl(map: PieceMap, piece: Piece): string {
   return `${assetRoot}arena/${map}/${piece}.png`;
+}
+
+export function mapPreviewUrl(map: PieceMap): string {
+  return `${assetRoot}arena/${map}/preview.png`;
 }
 
 export function wallsFromEntities(entities: readonly { kind: string; x: number; y: number }[], columns: number, rows: number): string[] {

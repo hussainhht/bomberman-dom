@@ -13,6 +13,7 @@ import {
   appendChat,
   joinRematch,
   updateLobbyControl,
+  voteRoomMap,
   LobbyControlError,
   rematchSourceForPlayer,
 } from "./rooms.js";
@@ -40,6 +41,7 @@ import { createChatAllowance } from "./chat.js";
 import type { MatchManager } from "./matches.js";
 import { hasMovementAuthorityClaims, isPlayerMoveMessage } from "../shared/protocol/game.js";
 import { createLobbyControlResult, isLobbyControlMessage, type LobbyControlResult } from "../shared/protocol/lobby-controls.js";
+import { isMapVoteMessage } from "../shared/protocol/map-vote.js";
 import { isPlayAgainRequest, type PlayAgainResult } from "../shared/protocol/lifecycle.js";
 import { isLobbyMove } from "../shared/protocol/lobby-movement.js";
 import type { LobbyMovement } from "./lobby-movement.js";
@@ -133,6 +135,10 @@ function requestMeaning(
     return JSON.stringify([message.type, message.roomId ?? null, message.payload.inputSeq ?? null, message.payload.direction ?? null, isLobbyMove(message)]);
   if (message.type === "room:play-again")
     return JSON.stringify([message.type, message.roomId ?? null, isPlayAgainRequest(message)]);
+  if (message.type === "room:vote-map")
+    return JSON.stringify([message.type, message.roomId ?? null, message.payload.mapId ?? null,
+      ["playerId", "hostPlayerId", "nickname", "host", "isHost"].some(key => Object.hasOwn(message, key) || Object.hasOwn(message.payload, key)),
+    ]);
   if (message.type === "room:set-map" || message.type === "room:set-map-size" || message.type === "room:set-visibility")
     return JSON.stringify([message.type, message.roomId ?? null,
       message.type === "room:set-map" ? message.payload.mapId ?? null
@@ -247,7 +253,9 @@ export function handleRoomRequests(
       "room:join",
       "player:leave",
       "room:set-map",
+      "room:set-map-size",
       "room:set-visibility",
+      "room:vote-map",
       "chat:send",
       "player:move",
       "room:play-again",
@@ -389,6 +397,27 @@ export function handleRoomRequests(
       for (const member of room.players) {
         const peer = connections.get(member.id);
         if (peer) send(peer.socket, delivered);
+      }
+      return;
+    }
+    if (message.type === "room:vote-map") {
+      if (!requestId) {
+        reject("INVALID_MESSAGE", "Map votes require a valid request ID.");
+        return;
+      }
+      if (!isMapVoteMessage(message)) {
+        reply(createLobbyControlResult(requestId, { code: "INVALID_REQUEST", message: "Send a valid room and map vote without identity claims." }));
+        return;
+      }
+      const at = nowMs();
+      deadlines(at);
+      try {
+        const room = voteRoomMap(playerId, message, at);
+        reply(createLobbyControlResult(requestId));
+        broadcast(room);
+      } catch (error) {
+        if (!(error instanceof LobbyControlError)) throw error;
+        reply(createLobbyControlResult(requestId, { code: error.code, message: error.message }));
       }
       return;
     }

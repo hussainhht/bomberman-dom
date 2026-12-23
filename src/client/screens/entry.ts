@@ -1,4 +1,4 @@
-import { isMapId, isMapSize, MAP_IDS, MAP_LABELS, MAP_SIZES, type MapId } from "../../shared/constants.js";
+import { isMapId, isMapSize, MAP_IDS, MAP_LABELS, MAP_SIZES, type CharacterId, type MapId } from "../../shared/constants.js";
 import type { LocalOptions } from "../local/connection.js";
 import { localPlay } from "../local/mode.js";
 import { button, div, element, input as textInput, label, p, span, type FrameworkEvent, type ViewContext } from "Rel3c";
@@ -6,6 +6,7 @@ import { validateNickname } from "../../shared/nickname.js";
 import { instructionsPanel } from "./arena-menu.js";
 import { touchEnabled } from "../input/touch.js";
 import type { PlayerSettings } from "../input/settings.js";
+import { createEntryCharacterPicker } from "./character-picker.js";
 import "./entry.css";
 
 export interface EntryCommands {
@@ -16,6 +17,7 @@ export interface EntryCommands {
   createLobby(nickname: string): void;
   joinByCode(nickname: string, code: string): void;
   setNickname(nickname: string): void;
+  setCharacter(characterId: CharacterId): void;
   setRoomCode(code: string): void;
   toggleSound(): void;
   playIntro(): void;
@@ -23,6 +25,7 @@ export interface EntryCommands {
 
 export interface EntryStateProps {
   nickname: string;
+  preferredCharacterId: CharacterId;
   roomCodeInput: string;
   connectionStatus: string;
   error: string | null;
@@ -125,6 +128,11 @@ export function createEntryScreen<TState extends EntryStateProps>(
             const validation = nickname.value;
             return state.nickname && !validation.ok ? validation.message : "";
           })),
+        ),
+
+        div({ class: "entry-field-group" },
+          span({ class: "field-label" }, "Character"),
+          createEntryCharacterPicker(context, commands.setCharacter),
         ),
 
         localPlay && options ? div({ class: "entry-match-options" },

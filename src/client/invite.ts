@@ -1,6 +1,8 @@
+import { DEFAULT_CHARACTER_ID, isCharacterId, type CharacterId } from "../shared/constants.js";
 import { isRoomCode } from "../shared/room-code.js";
 
 const NICKNAME_KEY = "bombing-bad:nickname";
+const CHARACTER_KEY = "bombing-bad:character";
 
 /** Room code carried by an invite link, or an empty string. */
 export function invitedRoomCode(search: string): string {
@@ -30,4 +32,17 @@ export function loadNickname(storage?: Pick<Storage, "getItem">): string {
 
 export function saveNickname(nickname: string, storage?: Pick<Storage, "setItem">): void {
   try { (storage ?? window.localStorage).setItem(NICKNAME_KEY, nickname); } catch { /* The name still works for this visit. */ }
+}
+
+export function loadCharacter(storage?: Pick<Storage, "getItem">): CharacterId {
+  try {
+    const saved = (storage ?? window.localStorage).getItem(CHARACTER_KEY);
+    return isCharacterId(saved) ? saved : DEFAULT_CHARACTER_ID;
+  } catch {
+    return DEFAULT_CHARACTER_ID;
+  }
+}
+
+export function saveCharacter(characterId: CharacterId, storage?: Pick<Storage, "setItem">): void {
+  try { (storage ?? window.localStorage).setItem(CHARACTER_KEY, characterId); } catch { /* Choice still works for this visit. */ }
 }

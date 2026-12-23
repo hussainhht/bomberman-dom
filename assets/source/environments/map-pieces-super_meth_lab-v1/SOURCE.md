@@ -56,6 +56,15 @@ suggests Gemini. It was identified as the lab border by its content.
 
 `original-border.png` and `original-floor.jpg` are kept as history.
 
+## Floor v3 upgrade — 2026-12-23
+
+Upgraded `public/assets/arena/super_meth_lab/floor.png` from `original-floor-v3.jpg`
+(SHA-1 `bb9eefc2a3f10d707fda2059de29fd64df5da98e`, generated with built-in Nano Banana
+`gemini-nano-banana-3` matching `wall.png` linework and slate-grey palette): one smooth
+recessed-bevel steel-concrete floor panel with four flush corner rivets and calm low
+contrast (0.84 contrast balance, seamless edge cross-blend, Lanczos 256 × 256,
+SHA-1 `297c9a77be9d99b5848f844a22a84291517bef7c`). `original-floor-v2.jpg` is kept as history.
+
 ## Checks
 
 - `npm run check:pieces`: no failures or warnings. Floor edge difference is

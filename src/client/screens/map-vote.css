@@ -1,0 +1,309 @@
+/* 10-second random 3-map voting overlay during pre-match countdown. */
+.map-vote-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: clamp(78px, 11vh, 118px) 16px clamp(76px, 10vh, 96px);
+  background: radial-gradient(ellipse at center, rgba(13, 18, 22, 0.66), rgba(8, 11, 14, 0.84));
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  overflow-y: auto;
+}
+
+.map-vote-panel {
+  width: min(940px, 100%);
+  padding: clamp(14px, 2.2vw, 22px);
+  border-radius: 12px;
+  background: linear-gradient(170deg, #1d2429f5 0%, #13181cf7 100%);
+  border: 1px solid #59677080;
+  border-top: 3px solid #ffc933;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62);
+  color: #eef3f5;
+  display: grid;
+  gap: 14px;
+}
+
+.map-vote-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.map-vote-eyebrow {
+  display: block;
+  color: #ffc933;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.map-vote-title-group h2 {
+  margin: 2px 0 0;
+  font: 400 clamp(22px, 3vw, 32px)/1.08 "Black Ops One", "Noto Sans", system-ui, sans-serif;
+  letter-spacing: .01em;
+  color: #fff6dc;
+}
+
+.map-vote-timer-box {
+  display: grid;
+  justify-items: end;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #0e1317;
+  border: 1px solid #48565f;
+  min-width: 96px;
+}
+
+.map-vote-timer-label {
+  color: #9cb0b8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.map-vote-timer-digits {
+  font: 400 24px/1.15 "DSEG7-Classic", ui-monospace, monospace;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.map-vote-timer-digits.is-urgent {
+  color: #ff7b6b;
+}
+
+.map-vote-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #273036;
+  overflow: hidden;
+}
+
+.map-vote-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #ffc933, #00f0ff);
+  transition: transform .25s linear;
+}
+
+.map-vote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lobby-screen-wrapper .map-vote-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 2px solid #3f4b54;
+  background: #141a1f;
+  color: #edf2f4;
+  text-align: start;
+  transition: transform .12s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.lobby-screen-wrapper .map-vote-card:hover:enabled {
+  transform: translateY(-2px);
+  border-color: #9ec0ce;
+  background: #192127;
+}
+
+.lobby-screen-wrapper .map-vote-card:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.lobby-screen-wrapper .map-vote-card.is-leading {
+  border-color: #ffc933;
+  box-shadow: 0 0 0 1px #ffc93359, 0 8px 20px rgba(255, 201, 51, 0.14);
+}
+
+.lobby-screen-wrapper .map-vote-card.is-picked {
+  border-color: var(--cyan);
+  background: #132229;
+  box-shadow: 0 0 0 1px #00f0ff70, 0 10px 24px rgba(0, 240, 255, 0.18);
+}
+
+.map-vote-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7 / 4;
+  background: #0d1216;
+  overflow: hidden;
+}
+
+.map-vote-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+
+.map-vote-hotkey {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: rgba(12, 16, 20, 0.88);
+  border: 1px solid #6b7b86;
+  color: #ffdf80;
+  font: 700 12px/1 ui-monospace, monospace;
+}
+
+.map-vote-count-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(12, 16, 20, 0.88);
+  border: 1px solid #5c6d78;
+  color: #e6eef2;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-vote-card.is-leading .map-vote-count-pill {
+  background: #ffc933;
+  border-color: #ffc933;
+  color: #1c1506;
+}
+
+.map-vote-body {
+  display: grid;
+  gap: 6px;
+  padding: 11px 12px 12px;
+}
+
+.map-vote-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.map-vote-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff6de;
+}
+
+.map-vote-your-tag {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--cyan);
+  color: #09171b;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.map-vote-your-tag:empty {
+  display: none;
+}
+
+.map-vote-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #9fb1ba;
+}
+
+.map-vote-share {
+  height: 4px;
+  border-radius: 999px;
+  background: #253038;
+  overflow: hidden;
+}
+
+.map-vote-share-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: #ffc933;
+  transition: transform .18s ease;
+}
+
+.map-vote-card.is-picked .map-vote-share-fill {
+  background: var(--cyan);
+}
+
+.map-vote-voters {
+  min-height: 16px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #c2d1d8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-vote-footer {
+  margin: 0;
+  font-size: 12px;
+  color: #b4c3ca;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .map-vote-layer {
+    padding: 72px 10px 68px;
+    align-items: start;
+  }
+  .map-vote-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .lobby-screen-wrapper .map-vote-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .map-vote-media {
+    width: 132px;
+    flex: none;
+    aspect-ratio: auto;
+  }
+  .map-vote-body {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .map-vote-name {
+    font-size: 14px;
+  }
+  .map-vote-desc {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-vote-media {
+    width: 104px;
+  }
+  .map-vote-count-pill {
+    top: 4px;
+    right: 4px;
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+}

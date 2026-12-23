@@ -1,4 +1,5 @@
 import type { MapId, MapSize, RoomVisibility } from "./constants.js";
+import type { MapVoteState } from "./map-vote.js";
 import type { LobbyPositions } from "./protocol/lobby-movement.js";
 // Minimal room-storage types; these are not an approved wire snapshot schema.
 export type RoomPhase = "waiting" | "countdown" | "playing" | "finished";
@@ -20,4 +21,5 @@ export type Room = {
   players: Player[];
   phase: RoomPhase;
   lobby?: LobbyPositions;
+  mapVote?: MapVoteState;
 };

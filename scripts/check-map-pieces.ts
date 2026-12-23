@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
-export const MAPS = ['desert_rv', 'super_meth_lab'] as const;
+export const MAPS = ['desert_rv', 'super_meth_lab', 'car_wash', 'junkyard'] as const;
 export const PIECES = ['floor', 'wall', 'block', 'border'] as const;
 export type PieceName = typeof PIECES[number];
 export interface Image { width: number; height: number; rgba: Uint8Array }

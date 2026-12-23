@@ -12,7 +12,16 @@ import type { FixtureEntity } from "./arena/fixture.js";
 import { sameSceneValue, isSceneFrameChanges, patchSceneRow } from "./arena/scene-equality.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
-import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
+import {
+  DEFAULT_CHARACTER_ID,
+  DEFAULT_MAP_ID,
+  DEFAULT_MAP_SIZE,
+  isCharacterId,
+  type CharacterId,
+  type MapId,
+  type MapSize,
+} from "../shared/constants.js";
+import { cloneMapVote, type MapVoteState } from "../shared/map-vote.js";
 import type { ReplayReadiness } from "./replay/types.js";
 import type { RoomChatPatch } from "./screens/room-chat.js";
 import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
@@ -32,6 +41,7 @@ export interface ClientAppState {
   screen: ScreenId;
   connectionStatus: ConnectionStatus;
   nickname: string;
+  preferredCharacterId: CharacterId;
   roomCodeInput: string;
   error: string | null;
 
@@ -47,6 +57,7 @@ export interface ClientAppState {
   lobbyAvatars: LobbyAvatar[];
   lobbyDeadlineMs: number | null;
   sceneTimeMs: number | null;
+  mapVote: MapVoteState | null;
   visibility: "public" | "private";
   mapId: MapId;
   mapSize: MapSize;
@@ -105,6 +116,7 @@ export function initialClientAppState(): ClientAppState {
     screen: "entry",
     connectionStatus: "idle",
     nickname: "",
+    preferredCharacterId: DEFAULT_CHARACTER_ID,
     roomCodeInput: "",
     error: null,
     roomId: null,
@@ -118,6 +130,7 @@ export function initialClientAppState(): ClientAppState {
     lobbyAvatars: [],
     lobbyDeadlineMs: null,
     sceneTimeMs: null,
+    mapVote: null,
     visibility: "public",
     mapId: DEFAULT_MAP_ID,
     mapSize: DEFAULT_MAP_SIZE,
@@ -185,6 +198,10 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
 
   setNickname: action((val: unknown): val is string => typeof val === "string", (draft, name) => {
     draft.nickname = name;
+  }),
+
+  setPreferredCharacter: action(isCharacterId, (draft, characterId) => {
+    draft.preferredCharacterId = characterId;
   }),
 
   setRoomCodeInput: action((val: unknown): val is string => typeof val === "string", (draft, code) => {
@@ -269,12 +286,17 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     }
     draft.playerId = session.playerId;
     draft.lobby = isLobby ? session.lobby : null;
+    draft.mapVote = session.screen === "countdown" && session.mapVote ? cloneMapVote(session.mapVote) : null;
     const lobbyDeadline = isLobby ? session.countdownEndsAtMs ?? session.waitEndsAtMs : null;
     if (draft.lobbyDeadlineMs !== lobbyDeadline) draft.sceneTimeMs = null;
     draft.lobbyDeadlineMs = lobbyDeadline;
     draft.visibility = session.visibility;
     draft.mapId = session.mapId;
     draft.mapSize = session.mapSize;
+    const localMember = session.playerId ? session.players.find(p => p.id === session.playerId) : undefined;
+    if (localMember && isCharacterId(localMember.characterId)) {
+      draft.preferredCharacterId = localMember.characterId;
+    }
     if (session.error !== undefined) {
       draft.error = session.error;
       if (session.error && draft.postMatch.rematchStatus === "pending") {

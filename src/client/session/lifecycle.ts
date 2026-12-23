@@ -16,8 +16,20 @@ import { createClockSync } from "../network/clock.js";
 import { createClockPingMessage, isClockPongMessage } from "../../shared/protocol/clock.js";
 import { createLobbyMove, readLobbyPositions, type LobbyPositions } from "../../shared/protocol/lobby-movement.js";
 import type { MoveDirection } from "../../shared/protocol/game.js";
-import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, isMapId, isMapSize, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
+import {
+  DEFAULT_MAP_ID,
+  DEFAULT_MAP_SIZE,
+  isMapId,
+  isMapSize,
+  type CharacterId,
+  type MapId,
+  type MapSize,
+  type RoomVisibility,
+} from "../../shared/constants.js";
 import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
+import { createMapVoteMessage } from "../../shared/protocol/map-vote.js";
+import { createCharacterSelectMessage } from "../../shared/protocol/character.js";
+import { readMapVote, type MapVoteState } from "../../shared/map-vote.js";
 import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 import { isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
 
@@ -61,6 +73,7 @@ export interface ClientSessionState {
   countdownEndsAtMs: number | null;
   lobby: LobbyPositions | null;
   lobbyServerTimeMs: number | null;
+  mapVote: MapVoteState | null;
   visibility: "public" | "private";
   mapId: MapId;
   mapSize: MapSize;
@@ -127,6 +140,7 @@ export class ClientSessionController {
     countdownEndsAtMs: null,
     lobby: null,
     lobbyServerTimeMs: null,
+    mapVote: null,
     visibility: "public",
     mapId: DEFAULT_MAP_ID,
     mapSize: DEFAULT_MAP_SIZE,
@@ -301,6 +315,7 @@ export class ClientSessionController {
         countdownEndsAtMs?: number | null;
         countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
         lobby?: unknown;
+        mapVote?: unknown;
         visibility?: "public" | "private";
         mapId?: unknown;
         mapSize?: unknown;
@@ -318,6 +333,8 @@ export class ClientSessionController {
         const ids = Array.isArray(payload.players) ? payload.players.map(p => p.id) : Object.keys(payload.players ?? {});
         const lobby = payload.lobby === undefined ? null : readLobbyPositions(payload.lobby, ids);
         if (payload.lobby !== undefined && !lobby) return;
+        const mapVote = payload.mapVote === undefined ? null : readMapVote(payload.mapVote, ids);
+        if (payload.mapVote !== undefined && !mapVote) return;
         if (typeof message.revision === "number") this.roomRevision = message.revision;
         if (typeof message.serverTimeMs === "number") this.serverAnchor = { serverMs: message.serverTimeMs, browserMs: performance.now() };
         const roomCode = payload.roomCode ?? this.state.roomCode;
@@ -364,6 +381,7 @@ export class ClientSessionController {
           countdownEndsAtMs: deadline,
           lobby: lobby ?? null,
           lobbyServerTimeMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : null,
+          mapVote: phase === "countdown" ? (mapVote ?? null) : null,
           visibility: payload.visibility ?? this.state.visibility,
           mapId: isMapId(payload.mapId) ? payload.mapId : this.state.mapId,
           mapSize: isMapSize(payload.mapSize) ? payload.mapSize : this.state.mapSize,
@@ -580,6 +598,7 @@ export class ClientSessionController {
       countdownEndsAtMs: null,
       lobby: null,
       lobbyServerTimeMs: null,
+      mapVote: null,
       chatMessages: [],
       error: null,
     });
@@ -588,22 +607,27 @@ export class ClientSessionController {
   /**
    * Sends player:join for quick play matchmaking.
    */
-  joinQuickPlay(nickname: string): boolean {
-    return this.joinLobby(nickname, "quick_play");
+  joinQuickPlay(nickname: string, characterId?: CharacterId): boolean {
+    return this.joinLobby(nickname, "quick_play", undefined, characterId);
   }
 
   /**
    * Sends player:join for a shared rematch lobby.
    */
-  joinRematch(nickname: string): boolean {
-    return this.joinLobby(nickname, "rematch");
+  joinRematch(nickname: string, characterId?: CharacterId): boolean {
+    return this.joinLobby(nickname, "rematch", undefined, characterId);
   }
 
-  createLobby(nickname: string): boolean {
-    return this.joinLobby(nickname, "create_lobby");
+  createLobby(nickname: string, characterId?: CharacterId): boolean {
+    return this.joinLobby(nickname, "create_lobby", undefined, characterId);
   }
 
-  private joinLobby(nickname: string, mode: "quick_play" | "create_lobby" | "code" | "rematch", code?: string): boolean {
+  private joinLobby(
+    nickname: string,
+    mode: "quick_play" | "create_lobby" | "code" | "rematch",
+    code?: string,
+    characterId?: CharacterId,
+  ): boolean {
     if (this.disposed || this.pendingJoinRequestId !== null) return false;
     const trimmed = nickname.trim();
     if (trimmed.length < 1 || trimmed.length > 16) {
@@ -619,6 +643,7 @@ export class ClientSessionController {
         nickname: trimmed,
         mode,
         ...(code !== undefined ? { code } : {}),
+        ...(characterId !== undefined ? { characterId } : {}),
       },
     };
     this.pendingJoinRequestId = requestId;
@@ -635,13 +660,13 @@ export class ClientSessionController {
   /**
    * Sends player:join with a specific 6-letter room code.
    */
-  joinByCode(nickname: string, roomCode: string): boolean {
+  joinByCode(nickname: string, roomCode: string, characterId?: CharacterId): boolean {
     const code = roomCode.trim().replace(/[a-z]/g, letter => letter.toUpperCase());
     if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
       this.setError("Room code must be six letters, excluding I and O");
       return false;
     }
-    return this.joinLobby(nickname, "code", code);
+    return this.joinLobby(nickname, "code", code, characterId);
   }
 
   /**
@@ -716,6 +741,21 @@ export class ClientSessionController {
     if (!this.state.roomId || !this.state.isHost || (this.state.screen !== "waiting" && this.state.screen !== "countdown")) return false;
     const sent = this.connection.send(createVisibilityMessage(this.state.roomId, visibility, this.requestIdAllocator.next()));
     if (!sent.ok) this.setError(`Failed to change room visibility: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  voteMap(mapId: MapId): boolean {
+    if (!this.state.roomId || this.state.screen !== "countdown" || !this.state.mapVote) return false;
+    if (!this.state.mapVote.candidates.includes(mapId)) return false;
+    const sent = this.connection.send(createMapVoteMessage(this.state.roomId, mapId, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to cast map vote: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  selectCharacter(characterId: CharacterId): boolean {
+    if (!this.state.roomId || (this.state.screen !== "waiting" && this.state.screen !== "countdown")) return false;
+    const sent = this.connection.send(createCharacterSelectMessage(this.state.roomId, characterId, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to switch character: ${sent.kind}`);
     return sent.ok;
   }
 

@@ -7,6 +7,7 @@ import { isRoomCode } from "../room-code.js";
 import type { GameServerMessage } from "./game.js";
 import type { PlayAgainResult, RoomExpiredMessage } from "./lifecycle.js";
 import { readLobbyPositions } from "./lobby-movement.js";
+import { cloneMapVote, readMapVote } from "../map-vote.js";
 import {
   isCounterId,
   isPlayerId,
@@ -101,6 +102,7 @@ export function createRoomUpdateMessage(room: Room, revision?: number): LobbyRoo
       hostPlayerId: room.hostPlayerId,
       deadlineMs: room.deadlineMs,
       ...(room.lobby ? { lobby: structuredClone(room.lobby) } : {}),
+      ...(room.mapVote ? { mapVote: cloneMapVote(room.mapVote) } : {}),
       players: room.players.map((player) => ({
         id: player.id,
         nickname: player.nickname,
@@ -187,6 +189,7 @@ export function isRoomUpdateMessage(
     names.add(nicknameKey(player.nickname));
   }
   if (message.payload.lobby !== undefined && readLobbyPositions(message.payload.lobby, [...ids]) === undefined) return false;
+  if (message.payload.mapVote !== undefined && readMapVote(message.payload.mapVote, [...ids]) === undefined) return false;
   return (
     hostPlayerId === undefined ||
     (players.length === 0

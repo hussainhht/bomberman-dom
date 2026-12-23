@@ -54,6 +54,11 @@ slightly toned copies of `original-border.png` along the outer ring, over a dark
 `original-border-band.png` backing, and adds a soft cast shadow. No new AI image was
 generated. The game shows this frame in place of `border.png`.
 
+On 2026-12-23, `assets/source/environments/export-new-maps.py` added matching square
+rock frames (`border-frame-11.png`, `border-frame-13.png`, `border-frame-15.png`)
+from the same original sources so all playable match sizes (11×11, 13×13, 15×15)
+display the sculpted rock border in live matches and replays.
+
 ## Checks
 
 - `npm run check:pieces`: no failures or warnings. Floor edge difference is

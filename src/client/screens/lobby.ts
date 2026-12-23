@@ -1,7 +1,8 @@
 import { localPlay } from "../local/mode.js";
 import { button, div, element, p, span, type Definitions, type KeyboardHandler, type ViewContext } from "Rel3c";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
-import { MAP_IDS, MAP_LABELS, MAP_SIZES, isMapId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
+import { MAP_IDS, MAP_LABELS, MAP_SIZES, isMapId, type CharacterId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
+import type { MapVoteState } from "../../shared/map-vote.js";
 import { createLobbyWorld, type LobbyWorldState } from "./lobby-world.js";
 import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "./lobby-viewport.js";
 import type { keyboardScope } from "../input/rel3c.js";
@@ -11,6 +12,8 @@ import { displayKey, movementHint } from "../input/settings.js";
 import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
 import { settingsPanel, type SettingsCommands } from "./arena-menu.js";
 import type { ArenaMenuState } from "./arena-menu-state.js";
+import { createLobbyCharacterPicker } from "./character-picker.js";
+import { createMapVoteOverlay } from "./map-vote.js";
 import "./lobby.css";
 import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
 import type { Direction } from "../input/controller.js";
@@ -24,6 +27,8 @@ export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<
   setMapSize(size: MapSize): boolean;
   setMap(mapId: MapId): boolean;
   setVisibility(visibility: RoomVisibility): boolean;
+  voteMap(mapId: MapId): boolean;
+  selectCharacter(characterId: CharacterId): boolean;
   input: ReturnType<typeof keyboardScope>;
   addKeyboardPartner(): void;
 }
@@ -35,10 +40,12 @@ export interface LobbyStateProps extends LobbyWorldState, RoomChatState {
   visibility: RoomVisibility;
   mapId: MapId;
   mapSize: MapSize;
+  mapVote: MapVoteState | null;
   isHost: boolean;
   connectionStatus: string;
   roomCode: string | null;
   roomId: string | null;
+  playerId: string | null;
   countdownSeconds: number;
   players: RoomPlayerSummary[];
   copyFeedback: string | null;
@@ -88,6 +95,16 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     onKey: (key, event) => {
       if (context.state.chatOpen && key.type !== "reset") { chat.handleKey(key, event); return; }
       if (commands.handleMenuKey(key, event)) return;
+      if (key.type === "keydown" && !key.repeat && context.state.arenaMenu.page === null &&
+        context.state.phase === "countdown" && context.state.mapVote !== null &&
+        (key.key === "1" || key.key === "2" || key.key === "3")) {
+        const chosen = context.state.mapVote.candidates[Number(key.key) - 1];
+        if (chosen) {
+          event.preventDefault();
+          commands.voteMap(chosen);
+          return;
+        }
+      }
       if (key.type === "reset" || (context.state.arenaMenu.page === null && !chat.handleKey(key, event))) commands.input.onKey(key, event);
     },
   },
@@ -148,7 +165,11 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         }, "Start") : null,
       ),
     ),
-    touchEnabled ? context.when(derive(s => !s.chatOpen && s.arenaMenu.page === null && s.connectionStatus === "open" &&
+    context.when(derive(s => !s.chatOpen && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
+      (s.phase !== "countdown" || s.countdownSeconds > 3)), () =>
+      createLobbyCharacterPicker(context, commands.selectCharacter, localPlay)),
+    createMapVoteOverlay(context, commands.voteMap),
+    touchEnabled ? context.when(derive(s => !s.chatOpen && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
       (s.phase !== "countdown" || s.countdownSeconds > 3)), pad =>
       touchControls(commands, pad.derive(s => s.padDirection), false)) : null,
     chat.overlay,

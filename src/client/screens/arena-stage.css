@@ -11,7 +11,15 @@
 }
 
 .arena-fullscreen[data-arena-map="desert_rv"] {
-  background: radial-gradient(ellipse at center, #41372b, #1d1a17 62%, #131312);
+  background: radial-gradient(ellipse at center, #4b3a29, #201a15 62%, #131110);
+}
+
+.arena-fullscreen[data-arena-map="car_wash"] {
+  background: radial-gradient(ellipse at center, #1e3b47, #101e25 62%, #0b1216);
+}
+
+.arena-fullscreen[data-arena-map="junkyard"] {
+  background: radial-gradient(ellipse at center, #3f2f24, #1c1612 62%, #110f0d);
 }
 
 .arena-fullscreen .arena {

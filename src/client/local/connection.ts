@@ -1,6 +1,21 @@
 import { clearMatchMovement, createMatch, getMatchSnapshot, stepMatch, STEP_INTERVAL_MS,
   type MatchInput, type MatchState, type StepMatchResult } from "../../game/match.js";
-import type { MapId, MapSize } from "../../shared/constants.js";
+import {
+  CHARACTER_IDS,
+  CHARACTER_LABELS,
+  DEFAULT_CHARACTER_ID,
+  isCharacterId,
+  type CharacterId,
+  type MapId,
+  type MapSize,
+} from "../../shared/constants.js";
+import {
+  cloneMapVote,
+  createMapVote,
+  MAP_VOTE_DURATION_MS,
+  resolveMapVoteWinner,
+  type MapVoteState,
+} from "../../shared/map-vote.js";
 import { nicknameKey, validateNickname } from "../../shared/nickname.js";
 import { createClockPongMessage, isClockPingMessage } from "../../shared/protocol/clock.js";
 import { isCounterId, type CommonMessage } from "../../shared/protocol/common.js";
@@ -9,21 +24,50 @@ import { readPauseRequest, type MatchPauseState } from "../../shared/protocol/pa
 import type { BrowserConnection, ConnectionNotification, ConnectionStatus } from "../network/connection.js";
 import { isLobbyMove } from "../../shared/protocol/lobby-movement.js";
 import { isLobbyControlMessage } from "../../shared/protocol/lobby-controls.js";
+import { isMapVoteMessage } from "../../shared/protocol/map-vote.js";
+import { isCharacterSelectMessage } from "../../shared/protocol/character.js";
 import { createLocalLobby } from "./lobby.js";
 import { botInputs } from "./bots.js";
 import { crewReply } from "./chat.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 
-export interface LocalOptions { mapId: MapId; mapSize: MapSize }
+export interface LocalOptions {
+  mapId: MapId;
+  mapSize: MapSize;
+  characterId?: CharacterId;
+}
+
+const DEFAULT_BOT_ORDER: readonly CharacterId[] = ["jesse_s1", "hank", "gus_fring", "mike", "walter_white"];
+
+function botNickname(characterId: CharacterId, humanNickname: string): string {
+  const base = CHARACTER_LABELS[characterId];
+  return nicknameKey(humanNickname) === nicknameKey(base) ? `${base} CPU` : base;
+}
+
+function buildLocalRoster(playerId: string, humanNickname: string, chosenCharacter: CharacterId) {
+  const botCharacters = DEFAULT_BOT_ORDER.filter(id => id !== chosenCharacter).slice(0, 3);
+  return [
+    { id: playerId, nickname: humanNickname, characterId: chosenCharacter },
+    ...botCharacters.map(characterId => ({
+      id: crypto.randomUUID(),
+      characterId,
+      nickname: botNickname(characterId, humanNickname),
+    })),
+  ];
+}
 
 // Keep the existing session, prediction, replay and results consumers on one protocol.
 export function createLocalConnection(options: LocalOptions): BrowserConnection {
   const listeners = new Set<(event: ConnectionNotification) => void>();
   let status: ConnectionStatus = "idle";
   let frame = 0, last = 0, debt = 0, seq = 0, revision = 0, generation = 0;
-  let roomId = "", playerId = "";
+  let roomId = "", playerId = "", humanNickname = "";
   let match: MatchState | undefined;
   let lobby: ReturnType<typeof createLocalLobby> | undefined;
+  let lobbyPhase: "waiting" | "countdown" = "waiting";
+  let countdownEndsAtMs: number | null = null;
+  let mapVote: MapVoteState | undefined;
+  let botVotes: Array<{ playerId: string; mapId: MapId; atMs: number }> = [];
   let roomRevision = 0;
   let chatId = 0, replyTurn = 0;
   let replyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -44,6 +88,10 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     chatId = replyTurn = 0;
     match = undefined;
     lobby = undefined;
+    lobbyPhase = "waiting";
+    countdownEndsAtMs = null;
+    mapVote = undefined;
+    botVotes = [];
     roomRevision = 0;
     paths.clear();
     pending.length = 0;
@@ -92,22 +140,95 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
   }
   function publishLobby() {
     if (!lobby) return;
-    message("room:update", { players: lobby.roster, hostPlayerId: playerId, lobby: lobby.positions,
-      phase: "waiting", ...options }, { roomId, revision: ++roomRevision, serverTimeMs: performance.now() });
+    message("room:update", {
+      players: lobby.roster.map(member => ({ ...member })),
+      hostPlayerId: playerId,
+      lobby: lobby.positions,
+      phase: lobbyPhase,
+      countdownEndsAtMs,
+      ...(mapVote ? { mapVote: cloneMapVote(mapVote) } : {}),
+      mapId: options.mapId,
+      mapSize: options.mapSize,
+    }, { roomId, revision: ++roomRevision, serverTimeMs: performance.now() });
+  }
+  function beginMapVote() {
+    if (!lobby || lobbyPhase === "countdown") return;
+    const now = performance.now();
+    const seeds = crypto.getRandomValues(new Uint32Array(4));
+    countdownEndsAtMs = now + MAP_VOTE_DURATION_MS;
+    mapVote = createMapVote(seeds[0]!, countdownEndsAtMs);
+    lobbyPhase = "countdown";
+    const bots = lobby.roster.filter(member => member.id !== playerId);
+    botVotes = bots.map((bot, index) => {
+      const roll = seeds[(index + 1) % seeds.length]!;
+      const chosen = mapVote!.candidates[roll % mapVote!.candidates.length]!;
+      const delayMs = 1400 + index * 1450 + (roll % 700);
+      return { playerId: bot.id, mapId: chosen, atMs: now + delayMs };
+    });
+    publishLobby();
   }
   function startMatch() {
     if (!lobby) return;
+    if (mapVote) {
+      options.mapId = resolveMapVoteWinner(mapVote, options.mapId);
+      mapVote = undefined;
+    }
+    lobbyPhase = "waiting";
+    countdownEndsAtMs = null;
+    botVotes = [];
     const seeds = crypto.getRandomValues(new Uint32Array(2));
-    match = createMatch({ matchId: "match_" + crypto.randomUUID(), roster: lobby.roster, ...options,
+    match = createMatch({ matchId: "match_" + crypto.randomUUID(), roster: lobby.roster, mapId: options.mapId, mapSize: options.mapSize,
       seeds: { map: seeds[0]!, drops: seeds[1]! } });
     lobby = undefined;
     publish(match);
     last = performance.now();
   }
+  function selectCharacter(requestId: string | undefined, nextCharacter: CharacterId) {
+    if (!lobby) {
+      if (requestId) message("request:result", { status: "rejected", code: "INVALID_REQUEST", message: "Characters are locked once the match starts." }, { requestId });
+      return;
+    }
+    const human = lobby.roster.find(member => member.id === playerId);
+    if (!human) return;
+    const previous = human.characterId as CharacterId;
+    if (previous !== nextCharacter) {
+      const occupant = lobby.roster.find(member => member.id !== playerId && member.characterId === nextCharacter);
+      human.characterId = nextCharacter;
+      if (occupant) {
+        const used = new Set(lobby.roster.map(member => member.characterId));
+        const replacement = (!used.has(previous) ? previous : CHARACTER_IDS.find(id => !used.has(id))) ?? previous;
+        occupant.characterId = replacement;
+        occupant.nickname = botNickname(replacement, humanNickname);
+      }
+      options.characterId = nextCharacter;
+    }
+    if (requestId) message("request:result", { status: "accepted", data: { characterId: nextCharacter } }, { requestId });
+    publishLobby();
+  }
   function advance(now: number) {
     if (lobby) {
+      let dirty = false;
+      if (lobbyPhase === "countdown" && mapVote && countdownEndsAtMs !== null) {
+        if (botVotes.length > 0) {
+          const remaining: typeof botVotes = [];
+          for (const entry of botVotes) {
+            if (entry.atMs <= now) {
+              mapVote.votes[entry.playerId] = entry.mapId;
+              dirty = true;
+            } else {
+              remaining.push(entry);
+            }
+          }
+          botVotes = remaining;
+        }
+        if (now >= countdownEndsAtMs) {
+          startMatch();
+          frame = requestAnimationFrame(advance);
+          return;
+        }
+      }
       frame = requestAnimationFrame(advance);
-      if (lobby.advance(now)) publishLobby();
+      if (lobby.advance(now) || dirty) publishLobby();
       return;
     }
     if (!match || match.outcome) return;
@@ -158,19 +279,31 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       reset();
       roomId = "room_" + crypto.randomUUID();
       playerId = crypto.randomUUID();
-      const roster = [{ id: playerId, nickname: name.nickname, characterId: "walter_white" },
-        ...([["Jesse", "jesse_s1"], ["Hank", "hank"], ["Gus", "gus_fring"]] as const).map(([nick, characterId]) => ({
-          id: crypto.randomUUID(), characterId, nickname: nicknameKey(name.nickname) === nicknameKey(nick) ? nick + " CPU" : nick,
-        }))];
+      humanNickname = name.nickname;
+      const chosen: CharacterId = isCharacterId(payload.characterId)
+        ? payload.characterId
+        : (options.characterId ?? DEFAULT_CHARACTER_ID);
+      options.characterId = chosen;
+      const roster = buildLocalRoster(playerId, name.nickname, chosen);
       lobby = createLocalLobby(roster, performance.now());
-      message("request:result", { status: "accepted", data: { playerId, roomId, nickname: name.nickname } }, { requestId });
+      message("request:result", { status: "accepted", data: { playerId, roomId, nickname: name.nickname, characterId: chosen } }, { requestId });
       publishLobby();
-      if (payload.mode !== "create_lobby") startMatch();
+      if (payload.mode !== "create_lobby") beginMapVote();
       frame = requestAnimationFrame(advance);
     } else if (type === "chat:send" && msg.roomId === roomId && isCounterId(requestId, "req") && typeof payload.text === "string") {
       chat(requestId, payload.text);
     } else if (lobby && msg.roomId === roomId && type === "local:start") {
-      startMatch();
+      beginMapVote();
+    } else if (lobby && msg.roomId === roomId && isMapVoteMessage(msg)) {
+      if (lobbyPhase !== "countdown" || !mapVote || !mapVote.candidates.includes(msg.payload.mapId)) {
+        message("request:result", { status: "rejected", code: "INVALID_REQUEST", message: "Choose one of the three maps up for vote." }, { requestId });
+        return;
+      }
+      mapVote.votes[playerId] = msg.payload.mapId;
+      message("request:result", { status: "accepted", data: {} }, { requestId });
+      publishLobby();
+    } else if (lobby && msg.roomId === roomId && isCharacterSelectMessage(msg)) {
+      selectCharacter(msg.requestId, msg.payload.characterId);
     } else if (lobby && msg.roomId === roomId && isLobbyMove(msg)) {
       lobby.move(msg.payload, performance.now());
     } else if (lobby && msg.roomId === roomId && isLobbyControlMessage(msg)) {

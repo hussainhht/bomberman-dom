@@ -190,8 +190,10 @@ test("countdown locks maps at the exact wait deadline; visibility preserves coun
   at(wait);
   // Due phase publication precedes rejection, even with no maintenance callback.
   host.socket.send(JSON.stringify(createMapChoiceMessage(room.id, "super_meth_lab", host.id())));
-  const locked = { ...beforeCountdown, phase: "countdown" as const, deadlineMs: wait + 10_000 };
   for (const member of members) assert.deepEqual(update(await member.next()), roomPublication(room));
+  const locked = { ...beforeCountdown, phase: "countdown" as const, deadlineMs: wait + 10_000, mapVote: structuredClone(room.mapVote!) };
+  assert.equal(locked.mapVote.candidates.length, 3);
+  assert.equal(locked.mapVote.endsAtMs, wait + 10_000);
   result(await host.next(), "rejected", "INVALID_REQUEST");
   assert.deepEqual(room, locked);
   result(await host.request(createMapChoiceMessage(room.id, "super_meth_lab", host.id())), "rejected", "INVALID_REQUEST");
@@ -228,8 +230,10 @@ test("fourth admission starts countdown without changing the chosen map or exist
   for (const member of members) await member.next();
   const before = structuredClone(room);
   at(1500); const fourth = await add("Fourth");
-  const expected = { ...before, lobby: structuredClone(room.lobby!), phase: "countdown" as const, deadlineMs: 11_500,
+  const expected = { ...before, lobby: structuredClone(room.lobby!), mapVote: structuredClone(room.mapVote!), phase: "countdown" as const, deadlineMs: 11_500,
     players: [...before.players, { id: fourth.member.playerId, nickname: "Fourth" }] };
+  assert.equal(expected.mapVote.candidates.length, 3);
+  assert.equal(expected.mapVote.endsAtMs, 11_500);
   assert.equal(fourth.roomId, before.id);
   assert.deepEqual(room, expected);
   assert.deepEqual(fourth.snapshot, roomPublication(room));

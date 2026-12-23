@@ -6,7 +6,9 @@ type Speaker = { id: string; nickname: string; characterId: string };
 type Scene = { match: MatchState } | { lobby: LobbyPositions };
 
 const names: Record<string, RegExp> = {
+  walter_white: /\b(?:walter|walt|heisenberg)\b|والتر|ولتر|هايزنبرغ|هايزنبيرغ/u,
   jesse_s1: /\b(?:jesse|jessie)\b|جيسي|جسي/u,
+  mike: /\bmike\b|مايك/u,
   hank: /\bhank\b|هانك/u,
   gus_fring: /\b(?:gus|fring)\b|غاس|غوس|قاس|جاس|فرينغ/u,
 };
@@ -51,6 +53,6 @@ export function crewReply(text: string, bots: Speaker[], turn: number, scene: Sc
   return match ? line([
     ["سمعتك، عيني عليك!", "Got you in my sights!"], ["دير بالك من الزوايا.", "Watch those corners."], ["خلنا نشوف خطتك.", "Let's see your strategy."],
   ]) : line([
-    ["أنا بانتظارك عند المطعم.", "I'm hanging out at the restaurant."], ["شنو رايك نلعب في الصحراء؟", "How about a desert round?"], ["خذ راحتك، إحنا جاهزين.", "Take your time. We're ready."],
+    ["أنا بانتظارك عند المطعم.", "I'm hanging out at the restaurant."], ["شنو رايك نصوّت لمغسلة السيارات أو السكراب؟", "How about voting for the Car Wash or Junkyard?"], ["خذ راحتك، إحنا جاهزين.", "Take your time. We're ready."],
   ]);
 }

@@ -1,7 +1,7 @@
 import { createApp, element, type KeyboardHandler } from "Rel3c";
 import { localPlay } from "./local/mode.js";
 import { createLocalConnection, type LocalOptions } from "./local/connection.js";
-import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE } from "../shared/constants.js";
+import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type CharacterId } from "../shared/constants.js";
 import { createConnection } from "./network/connection.js";
 import { ClientSessionController } from "./session/lifecycle.js";
 import { AuthoritativeMatchConsumer, MATCH_TIME_LIMIT_MS } from "./arena/match-consumer.js";
@@ -37,7 +37,7 @@ import { createArtPreloader } from "./arena/preload.js";
 import { createSoundPlayer } from "./audio/sound.js";
 import { createIntroMusic } from "./audio/intro.js";
 import { touchEnabled } from "./screens/touch.js";
-import { fetchSharedOrigin, invitedRoomCode, inviteLink, loadNickname, saveNickname } from "./invite.js";
+import { fetchSharedOrigin, invitedRoomCode, inviteLink, loadCharacter, loadNickname, saveCharacter, saveNickname } from "./invite.js";
 
 import {
   initialClientAppState,
@@ -62,11 +62,13 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
     : "ws://127.0.0.1:5173/ws";
 
   const url = options.wsUrl ?? defaultWsUrl;
-  const localOptions: LocalOptions = { mapId: DEFAULT_MAP_ID, mapSize: DEFAULT_MAP_SIZE };
+  const savedCharacter = loadCharacter();
+  const localOptions: LocalOptions = { mapId: DEFAULT_MAP_ID, mapSize: DEFAULT_MAP_SIZE, characterId: savedCharacter };
   const connection = localPlay ? createLocalConnection(localOptions) : createConnection({ url });
   const startingState = initialClientAppState();
   startingState.settings = loadPlayerSettings();
   startingState.nickname = loadNickname();
+  startingState.preferredCharacterId = savedCharacter;
   if (!localPlay && typeof window !== "undefined") startingState.roomCodeInput = invitedRoomCode(window.location.search);
 
   return createApp({
@@ -332,7 +334,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const changedLobby = currentLobbyId !== null && state.roomId !== currentLobbyId;
           const active = host.ownerDocument.activeElement;
           const previousScreen = context.state.screen;
-          if (isLobby && typeof Image !== "undefined") preloadArt(state.mapId);
+          if (isLobby && typeof Image !== "undefined") {
+            preloadArt(state.mapId);
+            if (state.mapVote) {
+              for (const candidate of state.mapVote.candidates) preloadArt(candidate);
+            }
+          }
           if (isLobby && state.players.length > context.state.players.length) sound.play("join");
           const leavingLobby = (previousScreen === "waiting" || previousScreen === "countdown") && !isLobby;
           const wasMatch = previousScreen === "arena" || previousScreen === "results" || previousScreen === "replay";
@@ -380,7 +387,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             ? JSON.stringify({ screen: state.screen, connectionStatus: state.connectionStatus, nickname: state.nickname,
                 roomId: state.roomId, roomCode: state.roomCode, isHost: state.isHost, players: state.players,
                 playerId: state.playerId, waitEndsAtMs: state.waitEndsAtMs, countdownEndsAtMs: state.countdownEndsAtMs,
-                visibility: state.visibility, mapId: state.mapId,
+                mapVote: state.mapVote, visibility: state.visibility, mapId: state.mapId,
                 mapSize: state.mapSize, error: state.error }) : "";
           if (!lobbyUi || lobbyUi !== previousLobbyUi) context.actions.updateFromSession(state);
           if (state.screen !== previousScreen) syncIntro();
@@ -593,11 +600,25 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         localOptions,
         preloadArt,
         connect: () => connection.connect(),
-        joinQuickPlay: (nickname: string) => { saveNickname(nickname); sessionController.joinQuickPlay(nickname); },
-        createLobby: (nickname: string) => { saveNickname(nickname); sessionController.createLobby(nickname); },
-        joinByCode: (nickname: string, code: string) => { saveNickname(nickname); sessionController.joinByCode(nickname, code); },
+        joinQuickPlay: (nickname: string) => {
+          saveNickname(nickname);
+          sessionController.joinQuickPlay(nickname, context.state.preferredCharacterId);
+        },
+        createLobby: (nickname: string) => {
+          saveNickname(nickname);
+          sessionController.createLobby(nickname, context.state.preferredCharacterId);
+        },
+        joinByCode: (nickname: string, code: string) => {
+          saveNickname(nickname);
+          sessionController.joinByCode(nickname, code, context.state.preferredCharacterId);
+        },
         toggleSound,
         setNickname: (name: string) => context.actions.setNickname(name),
+        setCharacter: (characterId: CharacterId) => {
+          saveCharacter(characterId);
+          localOptions.characterId = characterId;
+          context.actions.setPreferredCharacter(characterId);
+        },
         setRoomCode: (code: string) => context.actions.setRoomCodeInput(code),
       };
 
@@ -665,6 +686,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         setMapSize: (size: Parameters<ClientSessionController["setMapSize"]>[0]) => sessionController.setMapSize(size),
         setMap: (mapId: Parameters<ClientSessionController["setMap"]>[0]) => sessionController.setMap(mapId),
         setVisibility: (visibility: Parameters<ClientSessionController["setVisibility"]>[0]) => sessionController.setVisibility(visibility),
+        voteMap: (mapId: Parameters<ClientSessionController["voteMap"]>[0]) => sessionController.voteMap(mapId),
+        selectCharacter: (characterId: CharacterId) => {
+          saveCharacter(characterId);
+          localOptions.characterId = characterId;
+          return sessionController.selectCharacter(characterId);
+        },
       };
 
       const sendPause = (type: PauseCommand, vote?: boolean) => {
@@ -705,7 +732,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           context.actions.setRematchStatus({ status: "pending" });
           keyboardPartner.disconnect();
           const nick = sessionController.getState().nickname ?? "Player";
-          if (!sessionController.joinRematch(nick) && context.state.postMatch.rematchStatus === "pending") {
+          if (!sessionController.joinRematch(nick, context.state.preferredCharacterId) && context.state.postMatch.rematchStatus === "pending") {
             context.actions.setRematchStatus({ status: "failed", error: sessionController.getState().error ?? "Could not request a rematch." });
           }
         },

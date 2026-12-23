@@ -25,16 +25,27 @@
 /* Optional baked frame over the ring: a map with one replaces the flat band look. */
 .map-pieces-frame { position:absolute; display:none; background-size:100% 100%; image-rendering:auto; }
 .map-pieces-desert_rv.map-pieces-native-frame .map-pieces-frame { display:block; background-image:url('/assets/arena/desert_rv/border-frame.png'); }
+.map-pieces-desert_rv.map-pieces-frame-11 .map-pieces-frame { background-image:url('/assets/arena/desert_rv/border-frame-11.png'); }
+.map-pieces-desert_rv.map-pieces-frame-13 .map-pieces-frame { background-image:url('/assets/arena/desert_rv/border-frame-13.png'); }
+.map-pieces-desert_rv.map-pieces-frame-15 .map-pieces-frame { background-image:url('/assets/arena/desert_rv/border-frame-15.png'); }
 .map-pieces-desert_rv .map-pieces-floor { background-image:url('/assets/arena/desert_rv/floor.png'); box-shadow:none; }
 .map-pieces-super_meth_lab .map-pieces-floor { background-image:url('/assets/arena/super_meth_lab/floor.png'); }
+.map-pieces-car_wash .map-pieces-floor { background-image:url('/assets/arena/car_wash/floor.png'); }
+.map-pieces-junkyard .map-pieces-floor { background-image:url('/assets/arena/junkyard/floor.png'); }
 /* The desert ring shows sand under its uneven rock edge; the frame draws the wall itself. */
 .map-pieces-desert_rv .map-pieces-border { background-image:url('/assets/arena/desert_rv/border.png'); background-size:44px 44px; }
 .map-pieces-desert_rv.map-pieces-native-frame .map-pieces-border { background-image:url('/assets/arena/desert_rv/floor.png'); border-radius:0; box-shadow:none; }
 .map-pieces-desert_rv.map-pieces-native-frame .map-pieces-border::before, .map-pieces-desert_rv.map-pieces-native-frame .map-pieces-border::after { display:none; }
 .map-pieces-super_meth_lab .map-pieces-border { background-image:url('/assets/arena/super_meth_lab/border.png'); background-color:#3b3e44;
   --border-outline:#14161a; --border-face:rgba(10,12,16,.55); }
+.map-pieces-car_wash .map-pieces-border { background-image:url('/assets/arena/car_wash/border.png'); background-color:#26464f;
+  --border-outline:#102229; --border-face:rgba(11,34,42,.58); }
+.map-pieces-junkyard .map-pieces-border { background-image:url('/assets/arena/junkyard/border.png'); background-color:#352c26;
+  --border-outline:#18120e; --border-face:rgba(28,16,10,.6); }
 .map-pieces-desert_rv .block .obstacle-shape { background-image:url('/assets/arena/desert_rv/block.png'); }
 .map-pieces-super_meth_lab .block .obstacle-shape { background-image:url('/assets/arena/super_meth_lab/block.png'); }
+.map-pieces-car_wash .block .obstacle-shape { background-image:url('/assets/arena/car_wash/block.png'); }
+.map-pieces-junkyard .block .obstacle-shape { background-image:url('/assets/arena/junkyard/block.png'); }
 .map-pieces-tools { position:absolute; left:32px; top:280px; width:200px; display:flex; flex-direction:column; gap:8px; z-index:3; }
 .map-pieces-tools button, .map-pieces-tools a { margin:0; text-align:center; }
 .map-pieces-tools a { color:var(--cyan); font-size:14px; }

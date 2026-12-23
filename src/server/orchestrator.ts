@@ -28,8 +28,19 @@ import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/c
 import { isMoveDirection } from "../shared/protocol/game.js";
 import { createRoomExpiredMessage } from "../shared/protocol/lifecycle.js";
 import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
-import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, MAX_PLAYERS, type MapId, type MapSize } from "../shared/constants.js";
+import {
+  CHARACTER_IDS,
+  DEFAULT_MAP_ID,
+  DEFAULT_MAP_SIZE,
+  MAX_PLAYERS,
+  isCharacterId,
+  type MapId,
+  type MapSize,
+} from "../shared/constants.js";
 import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
+import { isMapVoteMessage } from "../shared/protocol/map-vote.js";
+import { isCharacterSelectMessage } from "../shared/protocol/character.js";
+import { cloneMapVote, createMapVote, resolveMapVoteWinner, type MapVoteState } from "../shared/map-vote.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
 import { createChatAllowance, type ChatAllowance } from "./chat.js";
 import { createHeartbeat } from "./heartbeat.js";
@@ -88,6 +99,7 @@ export interface ServerRoom {
   revision: number;
   players: ServerRoomPlayer[];
   lobby?: LobbyPositions;
+  mapVote?: MapVoteState | undefined;
   waitTimer?: NodeJS.Timeout | undefined;
   waitEndsAtMs?: number | undefined;
   countdownTimer?: NodeJS.Timeout | undefined;
@@ -136,7 +148,7 @@ function rejectPause(code: string, message: string): RequestResult {
   return { status: "rejected", code, message };
 }
 
-const CHARACTERS = ["walter_white", "jesse_s1", "hank", "gus_fring"] as const;
+const CHARACTERS = CHARACTER_IDS;
 // Only combat intentions are asynchronous in this dispatcher. The other
 // requests settle in their receipt handler before another is dispatched.
 const MAX_PENDING_COMBAT_INPUTS_PER_CONNECTION = 32;
@@ -345,7 +357,70 @@ export class GameOrchestrator {
       this.handlePlayerLeave(client, requestId, receivedAtMs);
     } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" || msg.type === "room:set-visibility") {
       this.handleLobbyControl(client, msg, requestId);
+    } else if (msg.type === "room:vote-map") {
+      this.handleMapVote(client, msg, requestId);
+    } else if (msg.type === "room:select-character") {
+      this.handleSelectCharacter(client, msg, requestId);
     }
+  }
+
+  private handleMapVote(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
+    if (!requestId || !isMapVoteMessage(msg)) {
+      if (requestId) this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid map vote." });
+      else this.sendError(client.socket, null, "INVALID_REQUEST", "Map votes require a request ID.");
+      return;
+    }
+    const room = this.rooms.get(msg.roomId);
+    if (!room || !client.playerId || client.roomId !== room.id) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
+      return;
+    }
+    if (room.phase !== "countdown" || !room.mapVote) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Map voting is not open right now." });
+      return;
+    }
+    if (!room.mapVote.candidates.includes(msg.payload.mapId)) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Choose one of the three maps up for vote." });
+      return;
+    }
+    room.mapVote.votes[client.playerId] = msg.payload.mapId;
+    this.sendResult(client.socket, requestId, { status: "accepted", data: {} });
+    this.publishRoomUpdate(room);
+  }
+
+  private handleSelectCharacter(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
+    if (!requestId || !isCharacterSelectMessage(msg)) {
+      if (requestId) this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid character selection." });
+      else this.sendError(client.socket, null, "INVALID_REQUEST", "Character selection requires a request ID.");
+      return;
+    }
+    const room = this.rooms.get(msg.roomId);
+    if (!room || !client.playerId || client.roomId !== room.id) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
+      return;
+    }
+    if (room.phase !== "waiting" && room.phase !== "countdown") {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Characters are locked once the match starts." });
+      return;
+    }
+    const member = room.players.find((p) => p.id === client.playerId);
+    if (!member) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
+      return;
+    }
+    const nextCharacter = msg.payload.characterId;
+    if (member.characterId === nextCharacter) {
+      this.sendResult(client.socket, requestId, { status: "accepted", data: { characterId: nextCharacter } });
+      return;
+    }
+    if (room.players.some((p) => p.id !== member.id && p.characterId === nextCharacter)) {
+      this.sendResult(client.socket, requestId, { status: "rejected", code: "CHARACTER_TAKEN", message: "That character is already taken." });
+      return;
+    }
+    member.characterId = nextCharacter;
+    client.characterId = nextCharacter;
+    this.sendResult(client.socket, requestId, { status: "accepted", data: { characterId: nextCharacter } });
+    this.publishRoomUpdate(room);
   }
 
   private handleLobbyControl(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
@@ -583,7 +658,10 @@ export class GameOrchestrator {
     // Assign server UUID and character
     const playerId = client.playerId ?? randomUUID();
     const usedChars = new Set(room.players.map((p) => p.characterId));
-    const characterId = CHARACTERS.find((c) => !usedChars.has(c)) ?? CHARACTERS[0];
+    const preferred = isCharacterId(payload.characterId) ? payload.characterId : undefined;
+    const characterId = (preferred && !usedChars.has(preferred) ? preferred : undefined)
+      ?? CHARACTERS.find((c) => !usedChars.has(c))
+      ?? CHARACTERS[0];
 
     client.playerId = playerId;
     client.roomId = room.id;
@@ -633,6 +711,7 @@ export class GameOrchestrator {
     this.clearStartTimers(room);
     room.phase = "countdown";
     room.countdownEndsAtMs = this.nowMs() + this.countdownDurationMs;
+    room.mapVote = createMapVote(this.createSeed(), room.countdownEndsAtMs);
     room.countdownTimer = setTimeout(() => this.startMatch(room), this.countdownDurationMs);
   }
 
@@ -643,6 +722,7 @@ export class GameOrchestrator {
     room.waitEndsAtMs = undefined;
     room.countdownTimer = undefined;
     room.countdownEndsAtMs = undefined;
+    room.mapVote = undefined;
   }
 
   private createRematchRoom(finishedRoom: ServerRoom): ServerRoom {
@@ -703,6 +783,7 @@ export class GameOrchestrator {
         mapId: room.mapId,
         mapSize: room.mapSize,
         ...(room.lobby ? { lobby: room.lobby } : {}),
+        ...(room.mapVote ? { mapVote: cloneMapVote(room.mapVote) } : {}),
       },
     });
   }
@@ -978,6 +1059,10 @@ export class GameOrchestrator {
   }
 
   private startMatch(room: ServerRoom): void {
+    if (room.mapVote) {
+      room.mapId = resolveMapVoteWinner(room.mapVote, room.mapId);
+      room.mapVote = undefined;
+    }
     this.clearStartTimers(room);
     room.phase = "playing";
     this.lobbyMovement.forget(room.id);
@@ -1182,6 +1267,7 @@ export class GameOrchestrator {
     } else {
       // Remove from room
       room.players = room.players.filter((p) => p.id !== client.playerId);
+      if (room.mapVote) delete room.mapVote.votes[client.playerId];
       room.revision++;
 
       if (room.players.length === 0) {

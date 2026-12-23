@@ -24,8 +24,12 @@ test('real match layouts have a full outer wall ring and every inner wall gets e
 });
 test('pieces appear only in preview or once a map is marked live',()=>{
   assert.equal(piecesPreview('?fixture=arena&mapArt=super_meth_lab'),'super_meth_lab');
+  assert.equal(piecesPreview('?fixture=arena&mapArt=car_wash'),'car_wash');
+  assert.equal(piecesPreview('?fixture=arena&mapArt=junkyard'),'junkyard');
   assert.equal(piecesPreview('?mapArt=desert'),null);
   assert.equal(selectMapPieces('desert_rv',null),MAP_PIECES.desert_rv.live?'desert_rv':null);
+  assert.equal(selectMapPieces('car_wash',null),MAP_PIECES.car_wash.live?'car_wash':null);
+  assert.equal(selectMapPieces('junkyard',null),MAP_PIECES.junkyard.live?'junkyard':null);
   assert.equal(selectMapPieces('super_meth_lab','desert_rv'),'desert_rv');
   assert.equal(selectMapPieces('unknown',null),null);
 });
