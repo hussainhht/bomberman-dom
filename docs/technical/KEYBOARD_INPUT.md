@@ -88,7 +88,7 @@ was introduced. The sibling framework checkout was left untouched.
 
 ## Exercise the fixture
 
-Follow the [root setup/run instructions](../../README.md#run-the-frontend-shell).
+Follow the [setup/run instructions](DEVELOPMENT.md#run-the-frontend-shell).
 No backend is required. Click the arena (or Tab to it), then:
 
 1. Hold W, press S, release S: direction changes up → down → up. Release W:

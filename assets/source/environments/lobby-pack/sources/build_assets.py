@@ -9,7 +9,9 @@ import numpy as np
 import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
-ART = ROOT / 'public/assets/lobby'
+# Runtime images ship with the game; these sources do not.
+PUBLIC = ROOT.parents[3] / 'public/assets/Bombing_Bad_Lobby_Asset_Pack/public'
+ART = PUBLIC / 'assets/lobby'
 SRC = ROOT / 'sources'
 PNG_SRC = SRC / 'generated'
 SVG_SRC = SRC / 'vector'
@@ -28,7 +30,7 @@ def save(im, path):
 def write(group, name, im, size, footprint, description, source, anchor=None, collision=None):
     path = ART / group / (name + '.png')
     save(im, path)
-    entry = dict(id=name, path=path.relative_to(ROOT / 'public').as_posix(),
+    entry = dict(id=name, path=path.relative_to(PUBLIC).as_posix(),
                  group=group, description=description, width=im.width, height=im.height,
                  displayCssPx=list(size), suggestedTileFootprint=list(footprint),
                  visualAnchorCssPx=anchor if anchor is not None else [size[0]/2, size[1]],
@@ -427,7 +429,7 @@ def contact_sheet():
             cy=top+42+(i//cols)*(card_h+gap)
             d.rounded_rectangle((x,cy,x+card_w,cy+card_h),radius=9,fill='#262720',outline='#514636')
             d.rounded_rectangle((x+8,cy+8,x+card_w-8,cy+111),radius=5,fill='#42433a' if group=='tiles' else '#8b8675')
-            im=Image.open(ROOT/'public'/item['path']).convert('RGBA')
+            im=Image.open(PUBLIC/item['path']).convert('RGBA')
             if group=='tiles':
                 im=im.resize((31,31),RESAMPLE)
                 tiled=Image.new('RGBA',(93,93))
@@ -449,7 +451,7 @@ def contact_sheet():
 
 def check():
     for a in MANIFEST:
-        path=ROOT/'public'/a['path']
+        path=PUBLIC/a['path']
         im=Image.open(path)
         im.verify()
         im=Image.open(path)

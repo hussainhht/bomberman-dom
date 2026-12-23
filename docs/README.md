@@ -1,5 +1,23 @@
 # Project documentation
 
+**2026-12-23 playable release:** `npm run play` builds the game and serves it on
+the local network. Added invite links, a remembered nickname, synthesized sound
+with a toggle, new bomb/flame art and entry/results screens, map art preloading,
+fresh map and drop seeds per match, the 20-second wait for more players, and the
+heartbeat in the live server. Sound,
+invite links and nickname memory are [Proposed](planning/OPEN_DECISIONS.md) for
+Bader; art review and internet hosting are still pending. Run and preview notes
+moved to the [development guide](technical/DEVELOPMENT.md).
+
+Checks on 2026-12-23, Windows 11, Node 24.21.0: 759 of 759 Node tests, all three
+type checks and the build passed. The classic lobby-to-rematch browser suite and
+the replay suite passed in headless Chromium 161 and Firefox 159. With one
+rendering client and three scripted players, frame pacing in Chromium 159 matched
+the previous build (56 and 54 FPS) while other heavy programs were using most of
+the CPU, so this is a comparison and not the required 60 FPS qualification. Play
+between separate computers, sound by ear, and an idle-machine 60 FPS profile
+remain unchecked.
+
 **2026-11-30 client consolidation:** Classic Entry and Classic Lobby at `/`
 lead to the fullscreen arena, results, and offline replay in one Rel3c client.
 The architecture decision records the retired routes and the retained
@@ -49,7 +67,7 @@ provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tas
 Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
 client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
 Vite proxy and common-contract helpers exist, with experimental match/replay
-integration. Complete gameplay/protocol and browser qualification remain pending. See the root [startup instructions](../README.md#run-the-frontend-shell).
+integration. Complete gameplay/protocol and browser qualification remain pending. See the [startup instructions](technical/DEVELOPMENT.md#run-the-frontend-shell).
 
 ## Document authority
 
@@ -142,6 +160,7 @@ browser/performance qualification remain pending.
 | Product | [LOBBIES.md](product/LOBBIES.md) | Approved codes/allocation tuning, host/map controls, Los Pollos lobby, free walking/automatic RV boarding/departure timing, and manual recovery |
 | Product | [POST_MATCH.md](product/POST_MATCH.md) | Results, returning opponents, replay access, and room cleanup |
 | Technical | [ARCHITECTURE.md](technical/ARCHITECTURE.md) | Selected stack, planned code structure, boundaries, and setup tasks |
+| Technical | [DEVELOPMENT.md](technical/DEVELOPMENT.md) | Run, preview, environment variables, browser tests, Rel3c pin and backend notes |
 | Technical | [INTERFACES.md](technical/INTERFACES.md) | Contract entry point, module boundaries, validation/lifecycle, and integration review |
 | Technical | [CONVENTIONS.md](technical/CONVENTIONS.md) | Approved envelope, identity, coordinates, and request/chat identifiers |
 | Technical | [TIMING.md](technical/TIMING.md) | Approved clocks/input delivery/confirmation, stepping/catch-up, heartbeat, and browser clock alignment |
@@ -198,6 +217,7 @@ docs/
 │   └── POST_MATCH.md
 ├── technical/
 │   ├── ARCHITECTURE.md
+│   ├── DEVELOPMENT.md
 │   ├── INTERFACES.md
 │   ├── CONVENTIONS.md
 │   ├── TIMING.md

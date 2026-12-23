@@ -28,7 +28,7 @@ reference-acceptance decision was made.
 
 ## View and compare in the arena
 
-Use the [existing frontend run instructions](../../README.md#run-the-frontend-shell).
+Use the [existing frontend run instructions](../technical/DEVELOPMENT.md#run-the-frontend-shell).
 No backend is required. Ordinary URLs retain the two/four-player placeholder
 fixture. **Show four players** and **Apply sample update** select corners/crowd.
 Keys still deliver mock intentions without moving players or placing bombs.

@@ -117,7 +117,9 @@ corner assignments, bombs, combat collision or replay capture.
 This task preserves the current default orchestrator's ten-second countdown
 triggered by the second player. The preview's separate provisional 20-second
 wait / ten-second countdown policy remains separate. This is not a claim that
-those older timing policies have been unified. Existing preview host map and
+those older timing policies have been unified.
+**Update 2026-12-23:** the live server now applies the 20-second wait before that
+countdown; see [GAME_RULES section 1](../product/GAME_RULES.md#1-selected-provisional-lobby-policy). Existing preview host map and
 visibility controls remain there; this task adds no new default host controls.
 
 ## Changed files

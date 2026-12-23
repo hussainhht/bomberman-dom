@@ -6,10 +6,10 @@ rematch/expiry and provisional lobby work. The user's provisional geometry/layou
 authorization is not Bader approval. Schema/resource tuning, shared art review,
 evaluator clarification and integrated browser/gameplay gates remain Open.
 
-**Updated:** 2026-11-30. Keep approved and unresolved initial-release decisions
+**Updated:** 2026-12-23. Keep approved and unresolved initial-release decisions
 visible here. Existing proposals are starting points, not approvals.
 
-**Decision status:** Mixed — 82 Approved, 1 Provisional, 7 Proposed, and 8 Open decisions (82/98 approved).
+**Decision status:** Mixed — 83 Approved, 1 Provisional, 9 Proposed, and 8 Open decisions (83/101 approved).
 **Implementation status:** The Classic Client uses one live session for entry,
 lobby, combat and results, and plays completed recordings locally. Full
 protocol, gameplay and integration qualification remains pending.
@@ -21,19 +21,19 @@ describe the subject, not whether every choice inside is approved.
 
 | Mark | Decision status | Count | Meaning |
 | --- | --- | --- | --- |
-| ✅ | Approved | 82 | Bader/team chose this behavior; record approver and date where known |
+| ✅ | Approved | 83 | Bader/team chose this behavior; record approver and date where known |
 | 🟨 | Provisional | 1 | Selected for development with an explicit condition still to resolve |
-| 📝 | Proposed | 7 | A concrete recommendation exists but has not been approved |
+| 📝 | Proposed | 9 | A concrete recommendation exists but has not been approved |
 | ⬜ | Open | 8 | A choice still needs to be made; options or partial recommendations may exist |
-| **Total** | | **98** | **82 Approved** across sections 1–6 (16 pending resolution) |
+| **Total** | | **101** | **83 Approved** across sections 1–6 (18 pending resolution) |
 
 ### Approved decision count by section
 
 - **Section 1 (Movement and playable maps):** 6 approved / 7 tracked (1 proposed)
-- **Section 2 (Bombs, lives, upgrades, and outcomes):** 8 approved / 8 tracked (100% approved)
-- **Section 3 (Rooms, player names, chat, and results):** 21 approved / 23 tracked (1 provisional, 1 open)
+- **Section 2 (Bombs, lives, upgrades, and outcomes):** 9 approved / 9 tracked (100% approved)
+- **Section 3 (Rooms, player names, chat, and results):** 21 approved / 24 tracked (1 provisional, 1 proposed, 1 open)
 - **Section 4 (Shared data and update timing):** 34 approved / 41 tracked (5 proposed, 2 open)
-- **Section 5 (Shared artwork and screen presentation):** 7 approved / 9 tracked (2 open)
+- **Section 5 (Shared artwork and screen presentation):** 7 approved / 10 tracked (1 proposed, 2 open)
 - **Section 6 (Setup details, ownership, and delivery):** 6 approved / 10 tracked (1 proposed, 3 open)
 
 **Mixed** in a document header means it contains decisions with different statuses;
@@ -112,7 +112,7 @@ Agree these before the relevant session/screen behavior. Record policies in
 | ✅ | Code allocation tuning | Approved by Bader on 2026-10-10: [bounded allocation policy](../product/LOBBIES.md#approved-code-allocation-tuning), at most 16 candidates total, atomic unique code/room creation, clean failure with explicit retry, preserved old membership/results on rematch failure, and request deduplication. Implemented/checked for admission and server rematch API; [evidence](../technical/LOBBY_ADMISSION_CHECKS.md); full rematch UI/protocol pending; other numeric budgets and protocol fields remain Open | Hussain + Bader + Qasim |
 | ✅ | Public lobby-list scope | Approved by Bader on 2026-10-10: defer a searchable/browsable list; keep Quick play/Create lobby/Join by code/Copy code for the initial release; see [LOBBIES.md](../product/LOBBIES.md#approved-public-lobby-list-scope); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Rejoining and connection failure | Approved by Bader on 2026-10-10: explicit manual rejoining with preserved nickname/code drafts, new UUIDs, normal code admission, and deferred automatic reconnection/session restoration; see [LOBBIES.md](../product/LOBBIES.md#approved-connection-recovery). Active-match forfeiture/no reconnect and manual results fallback remain Approved; schemas/implementation/checks pending | Hussain + Bader + Qasim |
-| ✅ | Heartbeat and disconnect detection | Approved by Bader on 2026-10-10; [TIMING.md](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection). Implemented 2026-10-27 with supplied-time and real-loopback ping/pong/timeout checks; [handoff](../technical/HUSSAIN_NETWORKING.md). Cross-machine/load timing and full-rule forfeiture integration remain pending; congestion budgets remain Open | Hussain + Qasim + Bader |
+| ✅ | Heartbeat and disconnect detection | Approved by Bader on 2026-10-10; [TIMING.md](../technical/TIMING.md#approved-heartbeat-and-disconnect-detection). Connected to the live `/ws` orchestrator 2026-12-23. Implemented 2026-10-27 with supplied-time and real-loopback ping/pong/timeout checks; [handoff](../technical/HUSSAIN_NETWORKING.md). Cross-machine/load timing and full-rule forfeiture integration remain pending; congestion budgets remain Open | Hussain + Qasim + Bader |
 | ✅ | Unique nickname requirement | Bader requires no duplicate nicknames on 2026-10-10; see [section 8](../product/GAME_RULES.md#8-nickname-and-chat-decisions). Scope/comparison are separately Approved below | Hussain + Bader |
 | ✅ | Visible player identification | Approved by Bader on 2026-10-10: remove P1–P4 badges; use unique nicknames/distinct characters plus a separate Host label and keep internal UUIDs. Supersedes the previous badge display decision; see [GAME_RULES.md](../product/GAME_RULES.md#approved-visible-player-identification); implementation/checks pending | All three |
 | ✅ | Nickname uniqueness scope and comparison | Approved by Bader on 2026-10-10 under [the policy](../product/GAME_RULES.md#approved-nickname-uniqueness). Room-local normalized conflicts, membership-owned names, protected eligible rematch names, atomic transfer, and departure/expiry/deletion release implemented/checked at the server/API boundary by the user-authorized 2026-10-12 task; [evidence](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check). C2/C7 protocol/UI integration remains pending | Hussain + Bader; Qasim reviews rematches |
@@ -123,6 +123,7 @@ Agree these before the relevant session/screen behavior. Record policies in
 | ✅ | Shared rematch lobby policy | Approved by Bader on 2026-10-10: create one shared new lobby; reserve eligible returning players' seats until decisions/60 seconds; inherit visibility; keep provisional lobby timing; explicitly offer Find a new game when unavailable; see [POST_MATCH.md](../product/POST_MATCH.md#approved-shared-rematch-lobby-policy); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Room transition and reset | Approved by Bader on 2026-10-10: transfer one membership after validation, confirm before switching screens, handle duplicate/pending/failed admissions, retain nickname/connection/player UUID, reset live state and new-match settings, preserve completed results/replay; see [POST_MATCH.md](../product/POST_MATCH.md#approved-room-transition-and-reset); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Finished-room lifetime and replay integration | Approved by Bader on 2026-10-10; [POST_MATCH.md](../product/POST_MATCH.md#approved-finished-room-lifetime-and-replay-integration). Wire transfer/expiry/healthy late-return cleanup implemented and checked 2026-10-27 using authoritative fixtures; full rule outcomes, results/replay UI and browser integration remain pending; [handoff](../technical/HUSSAIN_NETWORKING.md) | Hussain + Bader + Qasim |
+| 📝 | Invite links and remembered nickname | Implemented 2026-12-23, awaiting Bader: the lobby **Invite link** button copies `<address>/?room=CODE`, opening it prefills the room code (Join stays explicit), and the nickname is remembered on the device. Would replace the invite-link deferral in [LOBBIES.md](../product/LOBBIES.md#approved-code-policy) | Bader + Hussain |
 
 ## 4. Shared data and update timing
 
@@ -254,6 +255,7 @@ Chrome/Firefox, DPR/zoom and performance qualification remain pending.
 | ✅ | UI typography and font delivery | Approved by Bader on 2026-10-11: [STYLE_GUIDE.md policy](../art/STYLE_GUIDE.md#approved-typography-and-font-delivery), Noto Sans/Noto Sans Arabic body text, Black Ops One large fixed headings, DSEG7 Classic timer digits, self-hosted WOFF2 and usable fallback, source/license records, and Arabic/mixed-text review. [Reviewed font sources](../art/FONT_ASSETS.md) and [combined arena component evidence](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16) recorded; live/replay/full browser/performance/team acceptance remains pending | Bader + Hussain + Qasim |
 | ⬜ | Remaining HUD and RV display/export sizes | Review replacement top-down floor/wall/flame/pedestal sizes/anchors in [ASSETS.md](../art/ASSETS.md#top-down-export-migration), plus HUD icons, card/font metrics and RV placement/export bounds against the retained stage composition before full production | Bader + Qasim + Hussain |
 | ✅ | Export and animation contract | Initial contract Approved on 2026-10-10 and [six-frame walk revision](../art/ASSETS.md#approved-six-frame-walk-revision) on 2026-10-15. Bader’s 2026-10-29 [top-down revision](../art/ASSETS.md#top-down-export-migration) retains formats, four cardinal directions, static idle, six-frame walk and timing; replacement floor/wall/flame/pedestal footprint boxes/anchors remain Open. Earlier Walter exports stay retired; smooth/cartoon southeast samples are style references, with new four-cardinal idle candidates prepared for camera/style/proportion review before animation production. Historical [v3](../art/WALTER_V3_REVIEW.md)/[v4](../art/WALTER_V4_REVIEW.md) evidence and the [capacity estimate](PROJECT_PLAN.md#six-frame-production-capacity-estimate) do not qualify the new view. Mixed-asset acceptance, full runtime migration and browser/performance checks remain pending | All three |
+| 📝 | Synthesized sound effects | Implemented 2026-12-23, awaiting Bader: sounds are generated with WebAudio (no audio files), on by default, with a toggle on the entry screen, lobby and in-game settings. Cues follow confirmed scenes and never change the match | Bader |
 
 **2026-10-30 Walter animated idle:** Bader explicitly requested slight movement,
 breathing and blinking, superseding Walter's previous static-idle scope. See
@@ -333,7 +335,7 @@ Record setup choices in [ARCHITECTURE.md](../technical/ARCHITECTURE.md), real co
 | ✅ | Exact version pins | Approved by Bader on 2026-10-11: Node/npm/Vite/Rel3c/ws baseline in [ARCHITECTURE.md](../technical/ARCHITECTURE.md#approved-runtime-and-dependency-pins). Implemented in setup files/lockfile; clean installation and startup/transport checks passed. Bader approved publishing/adopting the localized Rel3c fallback-key reset fix on 2026-10-15; the historical pin and evidence are in that source. On 2026-11-01 Bader selected the published recorder fix for adoption; [current pin/checks and the missing fallback-key-fix limitation](../technical/ARCHITECTURE.md#published-recorder-fix-adoption--2026-11-01) are recorded separately. New TypeScript/declaration tooling pins and check evidence are recorded in the adoption setup; teammate review and full game qualification remain pending | Bader + team |
 | ✅ | Local runtime configuration | Approved by Bader on 2026-10-11: ports/environment, Node startup/shutdown, built serving, and Vite `/ws` proxy. The 2026-11-30 client consolidation removed the separate preview route from runtime. Earlier startup evidence applies to its recorded workload. Teammate review and full game qualification remain pending. [Runtime setup and checks](../technical/ARCHITECTURE.md#local-runtime-configuration) | Bader + Hussain |
 | ✅ | Sole supported client | Approved by Bader on 2026-11-30 to remove duplicate presentation and routing. Classic at `/` owns entry and lobby and uses the existing shared arena, results, replay and `/ws` session. Old client-selection links open Classic, and arena/art fixtures remain available. Full submission qualification remains pending. [Client decision](../technical/ARCHITECTURE.md#approved-single-classic-client) | Bader |
-| ⬜ | Hosting and deployment configuration | Select a host supporting a continuous Node process and WebSockets, then define TLS/proxy/process/environment setup and verify real deployment. Local runtime configuration and the single-origin deployment shape are separately Approved | Bader + Hussain |
+| ⬜ | Hosting and deployment configuration | Select a host supporting a continuous Node process and WebSockets, then define TLS/proxy/process/environment setup and verify real deployment. Local-network play now works through `npm run play` (2026-12-23); internet hosting stays Open. Local runtime configuration and the single-origin deployment shape are separately Approved | Bader + Hussain |
 | ✅ | Coding and shared-file ownership | Approved by Bader on 2026-10-11: [ARCHITECTURE.md contract](../technical/ARCHITECTURE.md#coding-ownership-recommendation), Bader client/game/replay/root setup, Qasim rules/shared gameplay values, Hussain server/network/lobby/chat/protocol, named reviewers, coordinated shared-file edits, and each owner responsible for real integration. Capacity/task handoff/integration checks pending; sprite ownership remains Approved | All three |
 | ⬜ | Calendar and capacity | Actual kickoff/deadline dates, available hours, milestone demonstration dates, and whether estimates fit available time including assets/replay | Bader + team |
 | 📝 | Review and daily coordination | Review [PROJECT_PLAN.md recommendation](PROJECT_PLAN.md#daily-coordination-and-review-recommendation): one GitHub Issues/Project board, four task columns, small reviewed branches/changes, acceptance evidence before Done, and asynchronous daily completed/next/blocker updates. Bader postponed review on 2026-10-11; keep unapproved. Approval/real board URL/access/adoption checks pending; milestone dates/capacity remain Open | All three |

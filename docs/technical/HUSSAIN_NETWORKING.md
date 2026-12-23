@@ -4,6 +4,8 @@
 retired in the 2026-11-30 consolidation. Classic at `/` uses the live
 `/ws` orchestrator. [Current routing](ARCHITECTURE.md#approved-single-classic-client)
 
+**2026-12-23:** The live orchestrator now runs this heartbeat itself; `trackConnections`, described below, is not used by the live server.
+
 **2026-11-07 connected lobby/arena follow-up:** `?client=lobby` kept its
 original lobby layout on the default `/ws` arena client. Host map-size,
 destination and visibility controls published through that room. The selected

@@ -14,20 +14,20 @@ The earlier red booth is the visual reference. The game repository, current lobb
 | `decorations/` | 14 | Editable sign plates, menu board, clock, bin, plant, tray, drink dispenser, condiments, vents, poster, light, mat |
 | `rv/` | 7 | Body, closed and open door leaves, front step and jamb, shadow, and two fully composited states |
 
-- Runtime files and `manifest.json` live in `public/assets/lobby/`. The manifest lists the path, PNG size, intended CSS size, visual anchor, suggested tile span, collision guidance, and source for every image.
+- Runtime files and `manifest.json` ship from [`public/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/`](../../../../public/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/). This folder holds only what the game does not serve. The manifest lists the path, PNG size, intended CSS size, visual anchor, suggested tile span, collision guidance, and source for every image.
 - The tile textures are opaque 88 × 88 PNGs. Props and vehicle parts are RGBA PNGs. Runtime images use a 2× texture scale and embed an sRGB profile.
 - `sources/generated/` holds the full-resolution raster originals. `sources/vector/` holds editable modular art and registered RV details. `sources/build_assets.py` rebuilds the runtime files, validates them, and rebuilds the contact sheet. It requires Python 3, Pillow, NumPy, Inkscape, and DejaVu fonts.
 - `preview/contact-sheet.png` shows the full pack and `preview/scene-layout.png` shows the sample composition. `preview/index.html` provides a separate DOM layout with a visual boarding and departure demonstration.
 
 ## Preview
 
-Unzip the pack and run this from the folder containing this README.
+Run this from the repository root.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open [the preview](http://localhost:8000/preview/) and try **Open door**, **Board test marker**, **Depart**, and **Reset**. Four sample markers indicate scale and overlap. They represent neither the live sprites nor live multiplayer state.
+Open [the preview](http://localhost:8000/assets/source/environments/lobby-pack/preview/) and try **Open door**, **Board test marker**, **Depart**, and **Reset**. Four sample markers indicate scale and overlap. They represent neither the live sprites nor live multiplayer state.
 
 ## Integrate into the game
 

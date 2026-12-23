@@ -23,6 +23,9 @@ making the counter longer does not enlarge its depth or equipment. The RV is
 visible in its compact reserved bay throughout waiting. A marked exit, mat,
 forecourt transition and departure gate connect it to the restaurant.
 
+**2026-12-23:** Pack sources and preview now live in
+[`assets/source/environments/lobby-pack/`](../../assets/source/environments/lobby-pack/README.md).
+
 All PNGs retain their original paths in
 [`public/assets/Bombing_Bad_Lobby_Asset_Pack/`](../../public/assets/Bombing_Bad_Lobby_Asset_Pack/).
 Reused art includes cream/kitchen/pavement/transition tiles; wall, glass and trim

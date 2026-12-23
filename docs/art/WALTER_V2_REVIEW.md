@@ -31,7 +31,7 @@ and metadata remain byte-for-byte v1. No other character or portrait was made.
 
 ## View and compare
 
-Use the [existing frontend run instructions](../../README.md#run-the-frontend-shell).
+Use the [existing frontend run instructions](../technical/DEVELOPMENT.md#run-the-frontend-shell).
 The ordinary URL retains the two/four-player placeholder fixtures. Each link
 below animates in place; keyboard input still produces mock intentions only.
 Change `pose=walk` to `pose=idle` for the preserved static idle in each facing.

@@ -35,7 +35,10 @@ Firefox sessions ([record](../technical/LOBBY_ADMISSION_CHECKS.md#waiting-page-p
 added the full supplied-time transition matrix, forged-client-message, stale-maintenance
 and late-joiner checks, and re-ran separate Chrome and Firefox sessions against the real
 server ([record](../technical/LOBBY_ADMISSION_CHECKS.md#c4-shared-countdown-audit)).
-Gameplay initialization and full lobby integration remain pending; **the evaluator's
+**2026-12-23:** the live orchestrator, which had started the countdown as soon as a
+second player joined, now follows the table below. `room:update` carries
+`waitEndsAtMs` so every client shows the same wait
+([tests](../../tests/server/live-play.test.ts)). **The evaluator's
 answer has not been received**, so R04 is not signed off and the policy stays Provisional.
 
 The server owns room membership, phase, timer deadlines, and match start.

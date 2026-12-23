@@ -588,7 +588,7 @@ remaining network checks are recorded separately. [Timing tests](../../tests/ser
 ### Approved heartbeat and disconnect detection
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Not started; transport/server/browser checks pending.
+**Implementation status:** Connected to the live `/ws` orchestrator on 2026-12-23; cross-machine and browser checks pending.
 
 **Approved policy:** Let the authoritative server detect lost connections using
 WebSocket control-frame ping/pong. Probe every **5,000 ms** while no probe is

@@ -59,7 +59,7 @@ tracks the current selection; shared reference acceptance remains Open.
 
 ## View it in the actual arena
 
-Follow the [existing run instructions](../../README.md#run-the-frontend-shell).
+Follow the [existing run instructions](../technical/DEVELOPMENT.md#run-the-frontend-shell).
 No backend is required. The preview is opt-in; the ordinary URL keeps all CSS
 placeholders and starts no sample animation clock. **Show four players** and
 **Apply sample update** still exercise corner/crowd scenes.

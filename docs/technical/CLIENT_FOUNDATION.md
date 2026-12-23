@@ -81,7 +81,7 @@ context/order checks. Real integration must verify each side together.
 
 ## Verification and limits
 
-The [root setup instructions](../../README.md#run-the-frontend-shell) remain the
+The [setup instructions](DEVELOPMENT.md#run-the-frontend-shell) remain the
 single startup reference. On macOS **27.0.1** (build **26A434**), Darwin **27.0.0**
 arm64, commands explicitly selected
 Node **24.21.0** from a temporary local extraction of the cached npm runtime

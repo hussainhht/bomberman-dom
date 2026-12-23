@@ -89,7 +89,7 @@ same-origin font files, licensing, shaping, and font-loading checks remain work.
 
 ## Run and repeat checks
 
-Follow the [root setup/run instructions](../../README.md#run-the-frontend-shell).
+Follow the [setup/run instructions](DEVELOPMENT.md#run-the-frontend-shell).
 For this local display only, `npm run dev` is sufficient; open
 http://127.0.0.1:5173/ and use **Apply sample update** / **Reset sample**.
 `npm run build` followed by `npm run preview` serves the built fixture on port 4173.

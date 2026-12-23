@@ -694,6 +694,8 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Setting | Selected behavior |
 | --- | --- |
 | Backend | `SERVER_HOST` defaults to `127.0.0.1`; `SERVER_PORT` defaults to 3000 and must be an integer from 1 through 65535 |
+| Added 2026-12-23: port and LAN | `PORT` is used when `SERVER_PORT` is unset (hosting platforms). `--lan` (in `npm run play`) binds `0.0.0.0` unless `SERVER_HOST` is set and prints the address for other computers on the network |
+| Added 2026-12-23: HTTP | `GET /share-origin` returns that address (or null) for invite links. Built files carry ETags (304 on match), text is gzipped, and hashed JS/CSS is cached as immutable; other files use `no-cache` |
 | Vite development/preview | Loopback ports 5173/4173; strict ports; both proxy exactly `/ws` (including a query string) to the configured backend with WebSocket support |
 | Environment | Process environment only; no environment file loaded. Set backend overrides consistently on backend and Vite commands. Wildcard bind addresses use loopback as the proxy target |
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
@@ -708,12 +710,15 @@ and built serving; [main.ts](../../src/server/main.ts) attaches the PR's
 owns signal shutdown. This preserves nickname/lobby admission, room updates,
 chat and supplied-time countdown handling on the same `/ws` transport.
 The former fixed-port backend and the separate startup implementation are now
-integrated. Paths resolve from the entry file. Heartbeat scheduling and gameplay
-dispatch remain pending.
+integrated. Paths resolve from the entry file.
+
+**Update 2026-12-23:** `main.ts` now enables the
+[orchestrator](../../src/server/orchestrator.ts), which handles gameplay dispatch
+and runs the Approved heartbeat; `trackConnections` is not part of the live server.
 
 **Reason/impact:** Preserve both main's Approved runtime behavior and the PR's
 user-authorized lobby work. No schema, gameplay or tuning decision changes.
-The root [README commands](../../README.md#run-the-frontend-shell) describe the
+The [development guide commands](DEVELOPMENT.md#run-the-frontend-shell) describe the
 integrated startup. Hosting, TLS/deploy configuration, remaining protocol work,
 four-player gameplay and performance qualification remain open. S1 is not fully Done.
 

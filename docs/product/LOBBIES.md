@@ -20,7 +20,8 @@ and collision, and the final-three-second boarding/departure into the existing
 real arena over `/ws`. Geometry and the simple DOM/CSS RV remain provisional.
 The current default ten-second countdown at two players was preserved in
 that update. See the [implementation and evidence](../technical/INTERACTIVE_LOBBY.md)
-for scope and performance limits. Older status paragraphs below retain their
+for scope and performance limits. Since 2026-12-23 the live server also applies the
+provisional 20-second wait before that countdown. Older status paragraphs below retain their
 decision-history context.
 
 **Updated:** 2026-10-16.
@@ -221,6 +222,10 @@ Planned acceptance checks; none have run:
 six-letter code format, and a new code for each rematch room.
 Invite links, URL-based prefill, and Copy invite link are outside initial scope.
 This supersedes the earlier code/link entry direction and invite-link proposal.
+
+**2026-12-23:** Invite links with code prefill are now implemented but only
+**Proposed**; Bader's decision is pending in the
+[checklist](../planning/OPEN_DECISIONS.md#3-rooms-player-names-chat-and-results).
 
 **Implementation status:** Implemented and checked for live admission and the
 server rematch API; [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Full rematch

@@ -14,6 +14,10 @@ left the former alternate client and the logical map as they were at the time.
 Source pack: [`public/assets/Bombing_Bad_Lobby_Asset_Pack/`](../../public/assets/Bombing_Bad_Lobby_Asset_Pack/).
 The supplied [`manifest.json`](../../public/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/manifest.json)
 is imported by the client adapter; paths, image sizes and anchors come from it.
+
+**2026-12-23:** The pack's sources, preview and README moved to
+[`assets/source/environments/lobby-pack/`](../../assets/source/environments/lobby-pack/README.md)
+and are no longer shipped. Runtime PNGs stayed in place.
 All images were opened with Pillow, and the contact sheet, illustrative scene,
 old RV sample and actual browser output were visually inspected.
 

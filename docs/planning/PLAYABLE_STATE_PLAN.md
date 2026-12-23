@@ -370,7 +370,9 @@ The floor, furniture, and RV images from `lobby-art.ts` stay. Change the
 lobby fit height from 840 to 720 and tighten the header, options, world, and
 chat until `.lobby-container` lies inside the stage at 1920×1080, 1280×720,
 and 1024×576. Drop the remaining `filter: drop-shadow` rules on furniture
-and details. Move the pack’s `sources/generated/` rasters out of `public/`.  
+and details. Move the pack’s `sources/generated/` rasters out of `public/`.
+(2026-12-23: moved; pack sources, preview and README are now in
+`assets/source/environments/lobby-pack/`.)
 Files: `lobby-world.css`, `lobby.ts`, `screens.css`,
 `public/assets/Bombing_Bad_Lobby_Asset_Pack/sources/generated/`.  
 Depends on: none. Can run beside 1.2.  

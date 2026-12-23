@@ -1,5 +1,14 @@
 # Combat display — A6 local component
 
+## Board effects in the live arena
+
+**2026-12-23:** Bombs, flames and the warning target use
+[exported PNGs](DEVELOPMENT.md#effect-images); SVG backgrounds were redrawn from
+paths on every repaint. Do not animate `transform`, `opacity` or `filter` on board
+entities: the browser then lifts every crate above them into its own layer
+(measured: 5 layers before, 26 on average with such animations, 5 again after the
+fix). See [effects.css](../../src/client/arena/effects.css).
+
 **2026-10-30 style update:** Bombs, flames, pickups/pedestals and interface art
 must match the [smooth generated chibi direction](../art/STYLE_GUIDE.md#approved-smooth-art-direction-for-every-asset--2026-10-30).
 Existing glyph/pixel samples are development evidence; smooth replacement artwork
@@ -29,7 +38,7 @@ internal was edited. No commit, push, merge, external message or team acceptance
 
 ## Run and observe
 
-Use the existing [locked setup](../../README.md#run-the-frontend-shell). This
+Use the existing [locked setup](DEVELOPMENT.md#run-the-frontend-shell). This
 worktree has its own `node_modules`; no linked dependency directory can cause
 Vite to write into another worktree. Offline install lacked cached Vite, so the
 unchanged lock was installed with `npm ci --ignore-scripts` and a separate

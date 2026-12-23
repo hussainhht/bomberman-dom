@@ -9,7 +9,7 @@ const resetButton = byId('reset');
 const buttons = [doorButton, boardButton, departButton, resetButton];
 for (const button of buttons) button.disabled = true;
 
-const publicRoot = new URL('../public/', location.href);
+const publicRoot = new URL('../../../../../public/assets/Bombing_Bad_Lobby_Asset_Pack/public/', location.href);
 const rvPosition = [542, 166];
 const actorHomes = [[191, 250], [293, 280], [407, 209], [510, 289]];
 const coats = ['#607949', '#c78a42', '#69838c', '#a74c40'];

@@ -369,8 +369,8 @@ matching-source, alpha/anchor, small-size and browser checks before marking it r
 | Desert tiles and cooking RV | Hussain | Smooth floor, walls, blocks, decoration and RV match the shared look and agreed roles/layout | Earlier pixel/isometric samples preserved; smooth top-down exports pending |
 | Los Pollos Hermanos lobby environment | Hussain | Smooth matching restaurant/gathering scenery; exact dimensions/format record and layout agreed before export; all four avatars, controls and boarding routes readable | Earlier labelled pixel/isometric scene remains a development sample; smooth replacement pending |
 | Lobby RV/boarding scene | Hussain; Bader reviews integration | Smooth static alpha PNG body/door layering and recorded anchors fit the scene; character walk sheets enter the RV, vehicle departs via DOM translation, then arena spawn follows server start; final-3,000-ms departure timing Approved | Earlier labelled RV sample preserved; matching smooth body/door art, dimensions and checks pending |
-| Placed bomb | Qasim | Easy to see against floor tiles; agreed optional frames align | Not started |
-| Explosion cells | Qasim | Two-frame top-down square-cell flame covers each server-designated hazardous cell; revised export box/anchor pending; no separate ray/end sheets initially | Top-down artwork/export pending |
+| Placed bomb | Qasim | Easy to see against floor tiles; agreed optional frames align | Original vector art exported to PNG and used in the arena ([record](#board-effects-entry-background-and-favicon--2026-12-23)); team art review pending |
+| Explosion cells | Qasim | Two-frame top-down square-cell flame covers each server-designated hazardous cell; revised export box/anchor pending; no separate ray/end sheets initially | Two-frame top-down flame exported to PNG and used in the arena ([record](#board-effects-entry-background-and-favicon--2026-12-23)); team art review pending |
 | Bomb with small meth piece, blue meth, chili powder meth | Qasim | Bomb-capacity, speed, and flame-range pickups match their confirmed appearances and are distinguishable at game display size | Placeholder 32×40 PNGs are wired in the arena; production review pending |
 | Life markers and interface icons | Qasim | Exactly three heart slots, Bombing Bad HUD/button/logo/portrait frames, and icons match STYLE_GUIDE.md and remain clear in required screens | Not started |
 | Approved UI fonts | Bader; Hussain/Qasim review | Prepare the selected fonts and source/license records under STYLE_GUIDE.md's typography contract; Latin/Arabic/mixed text, timer, same-origin loading/fallback, and layout reviewed at Approved scales | Reviewed assets and combined arena integration; see [FONT_ASSETS.md](FONT_ASSETS.md) and [FONT_INTEGRATION.md](../technical/FONT_INTEGRATION.md#combined-arena-validation--2026-10-16). Live/replay/team/performance acceptance pending |
@@ -515,6 +515,23 @@ Record downloaded assets' original source, usage terms, and required attribution
 For AI assets, keep the tool, prompt/reference, and original outputs. Before
 delivery, check shared style, scale, backgrounds, frame alignment, and readability
 with the other groups. Display images through Rel3c with DOM images/CSS.
+
+### Board effects, entry background and favicon — 2026-12-23
+
+Original art made for this project with AI assistance (Claude) in December 2026.
+No third-party material, show logos or characters. It is project art with no
+outside license to carry. No separate image-generation prompt: the files are
+hand-editable SVG. Team art review is pending.
+
+| Asset | Source | Runtime file and size | Tool |
+| --- | --- | --- | --- |
+| Bomb | `assets/source/effects/bomb.svg` | `public/assets/effects/bomb.png`, 192 × 192 (48 px at 4×) | `scripts/art/export-effects.mjs` |
+| Flame, two frames | `assets/source/effects/flame-a.svg`, `flame-b.svg` | `public/assets/effects/flame-a.png`, `flame-b.png`, 176 × 176 (44 px at 4×) | `scripts/art/export-effects.mjs` |
+| Warning target | `assets/source/effects/target.svg` | `public/assets/effects/target.png`, 192 × 192 (48 px at 4×) | `scripts/art/export-effects.mjs` |
+| Entry background | `public/assets/ui/entry-dusk.svg` | Same file, viewBox 1600 × 900 | Written as SVG |
+| Favicon | `public/favicon.svg` | Same file, viewBox 64 × 64 | Written as SVG |
+
+Regeneration steps are in the [development guide](../technical/DEVELOPMENT.md#effect-images).
 
 ## 7. Approved export and animation contract
 

@@ -16,7 +16,7 @@ remain [Proposed](MESSAGES.md#final-match-outcome-recommendation).
 
 ## Run and inspect
 
-Use the pinned Node/npm setup in the [root README](../../README.md#run-the-frontend-shell)
+Use the pinned Node/npm setup in the [development guide](DEVELOPMENT.md#run-the-frontend-shell)
 and `npm run dev`. No backend is needed for this fixture. The existing combined
 review server is at <http://127.0.0.1:5196/>. For combined artwork/typography use
 <http://127.0.0.1:5196/?art=walter-v4&pose=walk&facing=down&typography=sample>.
