@@ -47,7 +47,7 @@ export interface RoomPlayerSummary {
   id: string;
   nickname: string;
   characterId: string;
-  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler";
   isHost: boolean;
 }
 
@@ -339,17 +339,22 @@ export class ClientSessionController {
         if (typeof message.serverTimeMs === "number") this.serverAnchor = { serverMs: message.serverTimeMs, browserMs: performance.now() };
         const roomCode = payload.roomCode ?? this.state.roomCode;
         const phase = payload.phase ?? "waiting";
-        const appearances: Array<"walter" | "jesse" | "hank" | "gus" | "mike"> = ["walter", "jesse", "mike", "hank", "gus"];
+        const appearances: Array<"walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler"> = [
+          "walter", "jesse", "mike", "hank", "gus", "saul", "tuco", "skyler",
+        ];
         const roster = Array.isArray(payload.players)
           ? payload.players
           : Object.entries(payload.players ?? {}).map(([id, player]) => ({ ...player, id }));
         const players: RoomPlayerSummary[] = roster.map((p, idx) => {
           const charId = p.characterId ?? "walter_white";
-          let appearance: "walter" | "jesse" | "hank" | "gus" | "mike" = appearances[idx % appearances.length]!;
+          let appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler" = appearances[idx % appearances.length]!;
           if (charId.includes("jesse")) appearance = "jesse";
           else if (charId.includes("mike")) appearance = "mike";
           else if (charId.includes("hank")) appearance = "hank";
           else if (charId.includes("gus")) appearance = "gus";
+          else if (charId.includes("saul")) appearance = "saul";
+          else if (charId.includes("tuco")) appearance = "tuco";
+          else if (charId.includes("skyler")) appearance = "skyler";
           else if (charId.includes("walter")) appearance = "walter";
           return {
             id: p.id,

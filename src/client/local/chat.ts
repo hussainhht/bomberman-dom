@@ -11,6 +11,9 @@ const names: Record<string, RegExp> = {
   mike: /\bmike\b|مايك/u,
   hank: /\bhank\b|هانك/u,
   gus_fring: /\b(?:gus|fring)\b|غاس|غوس|قاس|جاس|فرينغ/u,
+  saul_goodman: /\b(?:saul|goodman|jimmy|mcgill|better call saul)\b|سول|ساول|سوول|جيمي|محامي/u,
+  tuco: /\b(?:tuco|salamanca)\b|توكو|سالامانكا/u,
+  skyler_white: /\b(?:skyler|skylar)\b|سكايلر|سكيلر/u,
 };
 
 // Only the human's submissions reach this function. Replies never trigger each other.
@@ -49,6 +52,7 @@ export function crewReply(text: string, bots: Speaker[], turn: number, scene: Sc
   if (/هههه|\b(lol|haha+|lmao)\b|😂/u.test(words)) return say("ههههه ضحكتني 😂", "Haha, fair 😂");
   if (/كفو|عاش|مبروك|\b(gg|nice|wp)\b/u.test(words)) return say("كفو عليك، لعبك حلو!", "GG, well played!");
   if (/قنبل|بوم|\bbombs?\b/u.test(words)) return say("خل لك مخرج قبل ما تحطها!", "Leave yourself a way out!");
+  if (/محامي|قضية|\b(?:lawyer|sue|better call)\b/u.test(words)) return say("تحتاج محامي؟ Better Call Saul! ⚖️", "Need a lawyer? Better Call Saul! ⚖️");
   if (/ثلج|كرسمس|كريسمس|شتاء|\b(snow|christmas|xmas|winter|jingle)\b/u.test(words)) return say("❄️ الثلج نزل على الساحة! كل عام وأنت بخير!", "❄️ Snow's coming down — Merry Christmas!");
   if (match?.outcome) return say("نلعب جولة ثانية؟", "One more round?");
   return match ? line([

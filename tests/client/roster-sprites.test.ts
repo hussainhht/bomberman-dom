@@ -8,7 +8,7 @@ import type { AuthoritativeMatchState } from "../../src/client/replay/match-sche
 import { readFileSync } from "node:fs";
 
 test("every rebuilt player walk is installed with matching density and sheet metadata", () => {
-  for (const id of ["walter_white", "jesse", "mike", "hank"]) {
+  for (const id of ["walter_white", "jesse", "mike", "hank", "saul", "tuco", "skyler"]) {
     const base = new URL(`../../public/assets/players/${id}/`, import.meta.url);
     const metadata = JSON.parse(readFileSync(new URL("sprite.json", base), "utf8"));
     assert.equal(metadata.sourcePixelRatio, 4);
@@ -16,6 +16,9 @@ test("every rebuilt player walk is installed with matching density and sheet met
     const idle = readFileSync(new URL("idle.png", base));
     assert.equal(idle.readUInt32BE(16), metadata.sheets.idle.columns * 48 * 4);
     assert.equal(idle.readUInt32BE(20), 64 * 4 * 4);
+    const walk = readFileSync(new URL("walk.png", base));
+    assert.equal(walk.readUInt32BE(16), 6 * 48 * 4);
+    assert.equal(walk.readUInt32BE(20), 64 * 4 * 4);
   }
 });
 
@@ -36,12 +39,15 @@ test("getPlayerSpritePosition calculates correct sprite sheet offsets for idle a
   }
 });
 
-test("characterToAppearance maps all 5 Breaking Bad roster characters", () => {
+test("characterToAppearance maps all 8 Breaking Bad roster characters", () => {
   assert.equal(characterToAppearance("walter_white"), "walter");
   assert.equal(characterToAppearance("jesse_s1"), "jesse");
   assert.equal(characterToAppearance("mike"), "mike");
   assert.equal(characterToAppearance("hank"), "hank");
   assert.equal(characterToAppearance("gus_fring"), "gus");
+  assert.equal(characterToAppearance("saul_goodman"), "saul");
+  assert.equal(characterToAppearance("tuco"), "tuco");
+  assert.equal(characterToAppearance("skyler_white"), "skyler");
   assert.equal(characterToAppearance("unknown"), "walter"); // fallback
 });
 

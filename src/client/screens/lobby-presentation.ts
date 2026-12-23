@@ -4,6 +4,9 @@ import jesse from "../../../public/assets/players/jesse/sprite.json" with { type
 import mike from "../../../public/assets/players/mike/sprite.json" with { type: "json" };
 import hank from "../../../public/assets/players/hank/sprite.json" with { type: "json" };
 import gus from "../../../public/assets/players/gus/sprite.json" with { type: "json" };
+import saul from "../../../public/assets/players/saul/sprite.json" with { type: "json" };
+import tuco from "../../../public/assets/players/tuco/sprite.json" with { type: "json" };
+import skyler from "../../../public/assets/players/skyler/sprite.json" with { type: "json" };
 import { animationFrameAt, type SpriteAnimationSheet } from "../arena/player-animation.js";
 import { RemotePlayerInterpolator } from "../arena/movement-sync.js";
 import { lobbyBoardingRoute, lobbyBodyFits, LOBBY_SPAWNS, type LobbyPoint } from "../../shared/lobby-world.js";
@@ -20,6 +23,7 @@ interface SpriteMetadata {
 export const LOBBY_SPRITES: Record<Appearance, { folder: string; metadata: SpriteMetadata }> = {
   walter: { folder: "walter_white", metadata: walter }, jesse: { folder: "jesse", metadata: jesse },
   mike: { folder: "mike", metadata: mike }, hank: { folder: "hank", metadata: hank }, gus: { folder: "gus", metadata: gus },
+  saul: { folder: "saul", metadata: saul }, tuco: { folder: "tuco", metadata: tuco }, skyler: { folder: "skyler", metadata: skyler },
 };
 export interface LobbyAvatar extends RoomPlayerSummary {
   x: number; y: number; facing: Facing; moving: boolean; boarded: boolean; local: boolean;

@@ -33,7 +33,7 @@ export interface AuthoritativePlayerRecord {
   id: string;
   nickname: string;
   characterId: string;
-  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler";
   x: number;
   y: number;
   facing: "up" | "down" | "left" | "right";
@@ -701,7 +701,13 @@ export class AuthoritativeMatchConsumer {
               ? "Hank"
               : p.characterId.includes("mike")
                 ? "Mike"
-                : "Gus Fring",
+                : p.characterId.includes("saul")
+                  ? "Saul Goodman"
+                  : p.characterId.includes("tuco")
+                    ? "Tuco Salamanca"
+                    : p.characterId.includes("skyler")
+                      ? "Skyler White"
+                      : "Gus Fring",
         appearance: p.appearance,
         lives: p.lives,
         eliminated: p.eliminated || p.lives === 0,

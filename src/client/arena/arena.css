@@ -159,13 +159,19 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .hank { --identity-color: var(--muted); }
 .gus { --identity-color: var(--yellow); }
 .mike { --identity-color: #415a77; }
+.saul { --identity-color: #a855f7; }
+.tuco { --identity-color: #38bdf8; }
+.skyler { --identity-color: #14b8a6; }
 
 /* Character portraits: the front-facing first frame of each idle sheet. */
 .identity.jesse { --sheet-columns: 6; color: var(--yellow); background-color: #49401d; background-image: url("/assets/players/jesse/idle.png?v=fidgets-v1"); }
 .identity.hank { --sheet-columns: 1; color: var(--muted); background-color: #353d42; background-image: url("/assets/players/hank/idle.png?v=topdown-v2"); }
 .identity.gus { --sheet-columns: 4; color: var(--yellow); background-color: #463b22; background-image: url("/assets/players/gus/idle.png?v=parade-camera-v3"); }
 .identity.mike { --sheet-columns: 1; color: #6d8bad; background-color: #27323f; background-image: url("/assets/players/mike/idle.png?v=topdown-v2"); }
-.identity:is(.jesse, .hank, .gus, .mike) {
+.identity.saul { --sheet-columns: 1; color: #c084fc; background-color: #311d42; background-image: url("/assets/players/saul/idle.png?v=roster-v3"); }
+.identity.tuco { --sheet-columns: 1; color: #38bdf8; background-color: #1e2d3b; background-image: url("/assets/players/tuco/idle.png?v=roster-v3"); }
+.identity.skyler { --sheet-columns: 1; color: #2dd4bf; background-color: #163737; background-image: url("/assets/players/skyler/idle.png?v=roster-v3"); }
+.identity:is(.jesse, .hank, .gus, .mike, .saul, .tuco, .skyler) {
   border-radius: 0; background-repeat: no-repeat; background-size: calc(var(--sheet-columns) * 64px) auto;
   background-position: calc(50% + (var(--sheet-columns) - 1) * 32px) var(--portrait-top, -184px);
 }
@@ -199,6 +205,15 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
 .mike .player-sprite.idle { background-image: url("/assets/players/mike/idle.png?v=topdown-v2"); background-size: 48px 256px; }
 .mike .player-sprite.walk { background-image: url("/assets/players/mike/walk.png?v=topdown-v2"); background-size: 288px 256px; }
+
+.saul .player-sprite.idle { background-image: url("/assets/players/saul/idle.png?v=roster-v3"); background-size: 48px 256px; }
+.saul .player-sprite.walk { background-image: url("/assets/players/saul/walk.png?v=roster-v3"); background-size: 288px 256px; }
+
+.tuco .player-sprite.idle { background-image: url("/assets/players/tuco/idle.png?v=roster-v3"); background-size: 48px 256px; }
+.tuco .player-sprite.walk { background-image: url("/assets/players/tuco/walk.png?v=roster-v3"); background-size: 288px 256px; }
+
+.skyler .player-sprite.idle { background-image: url("/assets/players/skyler/idle.png?v=roster-v3"); background-size: 48px 256px; }
+.skyler .player-sprite.walk { background-image: url("/assets/players/skyler/walk.png?v=roster-v3"); background-size: 288px 256px; }
 
 /* Six generated breathing/blink poses; frame timing comes from the display clock. */
 .walter .player-sprite.idle { background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6"); background-size: 288px 256px; image-rendering: auto; }

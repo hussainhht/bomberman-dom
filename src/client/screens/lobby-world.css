@@ -27,6 +27,12 @@
 .pollos-sprite-hank.walking { background-image: url("/assets/players/hank/walk.png?v=topdown-v2"); }
 .pollos-sprite-gus { background-image: url("/assets/players/gus/idle.png?v=parade-camera-v3"); }
 .pollos-sprite-gus.walking { background-image: url("/assets/players/gus/walk.png?v=topdown-v3"); }
+.pollos-sprite-saul { background-image: url("/assets/players/saul/idle.png?v=roster-v3"); }
+.pollos-sprite-saul.walking { background-image: url("/assets/players/saul/walk.png?v=roster-v3"); }
+.pollos-sprite-tuco { background-image: url("/assets/players/tuco/idle.png?v=roster-v3"); }
+.pollos-sprite-tuco.walking { background-image: url("/assets/players/tuco/walk.png?v=roster-v3"); }
+.pollos-sprite-skyler { background-image: url("/assets/players/skyler/idle.png?v=roster-v3"); }
+.pollos-sprite-skyler.walking { background-image: url("/assets/players/skyler/walk.png?v=roster-v3"); }
 .pollos-avatar-name {
   position: absolute; bottom: 53px; left: 0; transform: translateX(-50%);
   max-width: 175px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

@@ -37,7 +37,16 @@ export interface LocalOptions {
   characterId?: CharacterId;
 }
 
-const DEFAULT_BOT_ORDER: readonly CharacterId[] = ["jesse_s1", "hank", "gus_fring", "mike", "walter_white"];
+const DEFAULT_BOT_ORDER: readonly CharacterId[] = [
+  "saul_goodman",
+  "jesse_s1",
+  "tuco",
+  "skyler_white",
+  "gus_fring",
+  "hank",
+  "mike",
+  "walter_white",
+];
 
 function botNickname(characterId: CharacterId, humanNickname: string): string {
   const base = CHARACTER_LABELS[characterId];

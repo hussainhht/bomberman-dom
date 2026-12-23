@@ -1,7 +1,7 @@
 /* Compact, clean character portrait picker for Entry and Lobby. */
 .character-picker-entry {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -71,7 +71,7 @@
   background-position: calc(50% + 160px) -184px;
 }
 
-.character-portrait.identity:is(.jesse, .hank, .gus, .mike) {
+.character-portrait.identity:is(.jesse, .hank, .gus, .mike, .saul, .tuco, .skyler) {
   border-radius: 4px;
 }
 
@@ -141,7 +141,7 @@
 
 .character-picker-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(56px, 68px));
+  grid-template-columns: repeat(8, minmax(48px, 58px));
   gap: 5px;
 }
 
@@ -173,16 +173,16 @@
     display: none;
   }
   .character-picker-row {
-    grid-template-columns: repeat(5, minmax(44px, 56px));
+    grid-template-columns: repeat(4, minmax(44px, 56px));
     gap: 4px;
   }
   .character-picker-lobby .character-option {
-    min-height: 48px;
+    min-height: 46px;
     font-size: 10px;
   }
   .character-picker-lobby .character-portrait {
-    width: 26px;
-    height: 28px;
+    width: 24px;
+    height: 26px;
   }
 }
 

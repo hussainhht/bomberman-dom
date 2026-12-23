@@ -28,8 +28,18 @@ export const isMapId = (value: unknown): value is MapId =>
 export const isRoomVisibility = (value: unknown): value is RoomVisibility =>
   ROOM_VISIBILITIES.some((visibility) => visibility === value);
 
-export const CHARACTER_IDS = ["walter_white", "jesse_s1", "mike", "hank", "gus_fring"] as const;
+export const CHARACTER_IDS = [
+  "walter_white",
+  "jesse_s1",
+  "mike",
+  "hank",
+  "gus_fring",
+  "saul_goodman",
+  "tuco",
+  "skyler_white",
+] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
+export type CharacterAppearance = "walter" | "jesse" | "mike" | "hank" | "gus" | "saul" | "tuco" | "skyler";
 export const DEFAULT_CHARACTER_ID: CharacterId = CHARACTER_IDS[0];
 export const CHARACTER_LABELS: Record<CharacterId, string> = {
   walter_white: "Walter",
@@ -37,6 +47,9 @@ export const CHARACTER_LABELS: Record<CharacterId, string> = {
   mike: "Mike",
   hank: "Hank",
   gus_fring: "Gus",
+  saul_goodman: "Saul",
+  tuco: "Tuco",
+  skyler_white: "Skyler",
 };
 export const CHARACTER_FULL_NAMES: Record<CharacterId, string> = {
   walter_white: "Walter White",
@@ -44,13 +57,19 @@ export const CHARACTER_FULL_NAMES: Record<CharacterId, string> = {
   mike: "Mike",
   hank: "Hank",
   gus_fring: "Gus Fring",
+  saul_goodman: "Saul Goodman",
+  tuco: "Tuco Salamanca",
+  skyler_white: "Skyler White",
 };
-export const CHARACTER_APPEARANCES: Record<CharacterId, "walter" | "jesse" | "mike" | "hank" | "gus"> = {
+export const CHARACTER_APPEARANCES: Record<CharacterId, CharacterAppearance> = {
   walter_white: "walter",
   jesse_s1: "jesse",
   mike: "mike",
   hank: "hank",
   gus_fring: "gus",
+  saul_goodman: "saul",
+  tuco: "tuco",
+  skyler_white: "skyler",
 };
 export const isCharacterId = (value: unknown): value is CharacterId =>
   CHARACTER_IDS.some((id) => id === value);

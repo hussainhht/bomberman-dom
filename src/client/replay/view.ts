@@ -17,12 +17,18 @@ import type {
 } from "./match-schema.js";
 import type { FixtureEntity, FixturePlayer } from "../arena/fixture.js";
 
-const CHARACTER_DISPLAY: Record<string, "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike"> = {
+const CHARACTER_DISPLAY: Record<
+  string,
+  "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike" | "Saul Goodman" | "Tuco Salamanca" | "Skyler White"
+> = {
   walter: "Walter White",
   jesse: "Jesse",
   hank: "Hank",
   gus: "Gus Fring",
   mike: "Mike",
+  saul: "Saul Goodman",
+  tuco: "Tuco Salamanca",
+  skyler: "Skyler White",
 };
 
 /**

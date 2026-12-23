@@ -91,13 +91,15 @@ test("map vote and character selection protocol messages reject authority claims
     assert.equal(isMapVoteMessage({ ...vote, payload: { ...vote.payload, [key]: playerA } }), false);
   }
 
-  const pick = createCharacterSelectMessage(roomId, "mike", "req_2");
+  const pick = createCharacterSelectMessage(roomId, "saul_goodman", "req_2");
   assert.equal(isCharacterSelectMessage(pick), true);
-  assert.equal(isCharacterSelectMessage({ ...pick, payload: { characterId: "saul" } }), false);
+  assert.equal(isCharacterSelectMessage(createCharacterSelectMessage(roomId, "tuco", "req_3")), true);
+  assert.equal(isCharacterSelectMessage(createCharacterSelectMessage(roomId, "skyler_white", "req_4")), true);
+  assert.equal(isCharacterSelectMessage({ ...pick, payload: { characterId: "unknown_character" } }), false);
   for (const key of ["playerId", "hostPlayerId", "nickname", "host", "isHost"]) {
     assert.equal(isCharacterSelectMessage({ ...pick, payload: { ...pick.payload, [key]: playerA } }), false);
   }
-  assert.equal(CHARACTER_IDS.length, 5);
+  assert.equal(CHARACTER_IDS.length, 8);
 });
 
 test("orchestrator supports character selection/switching and 3-map voting into game:start", { timeout: 5000 }, async (t) => {
@@ -153,15 +155,15 @@ test("orchestrator supports character selection/switching and 3-map voting into 
   const code = join1Res.payload.data.roomCode as string;
   const createdRoomId = join1Res.payload.data.roomId as string;
 
-  // Player 1 switches to "gus_fring" while waiting
+  // Player 1 switches to "saul_goodman" while waiting
   const switchId = c1.id();
-  c1.send(createCharacterSelectMessage(createdRoomId, "gus_fring", switchId));
+  c1.send(createCharacterSelectMessage(createdRoomId, "saul_goodman", switchId));
   const switchRes = await c1.nextOf(m => m.type === "request:result" && m.requestId === switchId);
   assert.equal(switchRes.payload.status, "accepted");
 
-  // Player 2 joins by code requesting "gus_fring" (taken) -> gets first free character ("walter_white")
+  // Player 2 joins by code requesting "saul_goodman" (taken) -> gets first free character ("walter_white")
   const join2Id = c2.id();
-  c2.send({ protocolVersion: 1, type: "player:join", requestId: join2Id, payload: { nickname: "Bob", mode: "code", code, characterId: "gus_fring" } });
+  c2.send({ protocolVersion: 1, type: "player:join", requestId: join2Id, payload: { nickname: "Bob", mode: "code", code, characterId: "saul_goodman" } });
   const join2Res = await c2.nextOf(m => m.type === "request:result" && m.requestId === join2Id);
   assert.equal(join2Res.payload.status, "accepted");
   assert.equal(join2Res.payload.data.characterId, "walter_white");
@@ -172,9 +174,9 @@ test("orchestrator supports character selection/switching and 3-map voting into 
   assert.equal(candidates.length, 3);
   assert.equal(new Set(candidates).size, 3);
 
-  // Player 2 tries to take Player 1's "gus_fring" -> rejected
+  // Player 2 tries to take Player 1's "saul_goodman" -> rejected
   const takenId = c2.id();
-  c2.send(createCharacterSelectMessage(createdRoomId, "gus_fring", takenId));
+  c2.send(createCharacterSelectMessage(createdRoomId, "saul_goodman", takenId));
   const takenRes = await c2.nextOf(m => m.type === "request:result" && m.requestId === takenId);
   assert.equal(takenRes.payload.status, "rejected");
   assert.equal(takenRes.payload.code, "CHARACTER_TAKEN");
@@ -191,6 +193,6 @@ test("orchestrator supports character selection/switching and 3-map voting into 
   const startMsg = await c1.nextOf(m => m.type === "game:start");
   assert.equal(startMsg.payload.map.settingId, targetMap);
   const startedPlayers = Object.values(startMsg.payload.state.players) as Array<{ nickname: string; characterId: string }>;
-  assert.equal(startedPlayers.find(p => p.nickname === "Alice")?.characterId, "gus_fring");
+  assert.equal(startedPlayers.find(p => p.nickname === "Alice")?.characterId, "saul_goodman");
   assert.equal(startedPlayers.find(p => p.nickname === "Bob")?.characterId, "walter_white");
 });

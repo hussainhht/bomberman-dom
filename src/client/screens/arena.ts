@@ -60,7 +60,7 @@ export interface ArenaStateProps extends RoomChatState {
   };
 }
 
-const characterOrder = ["walter", "jesse", "mike", "hank", "gus"];
+const characterOrder = ["walter", "jesse", "mike", "hank", "gus", "saul", "tuco", "skyler"];
 
 function arenaCells(columns: number, rows: number): FixtureCell[] {
   return Array.from({ length: columns * rows }, (_, index) => {

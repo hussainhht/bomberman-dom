@@ -34,8 +34,8 @@ export interface FixturePlayer extends Point {
   id: string;
   kind: "player";
   name: string;
-  character: "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike";
-  appearance: "walter" | "jesse" | "hank" | "gus" | "mike";
+  character: "Walter White" | "Jesse" | "Hank" | "Gus Fring" | "Mike" | "Saul Goodman" | "Tuco Salamanca" | "Skyler White";
+  appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler";
   // Presentation-only label offset. Player/frame anchors remain fixed.
   nameOffset?: Point;
   // Included only while inspecting the latest authoritative combat footprint.

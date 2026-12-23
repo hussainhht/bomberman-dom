@@ -288,13 +288,27 @@ export function settleFrozenDepartures(state: MatchState, departedPlayerIds: rea
   return { ...state, players, outcome: determineOutcome(players, state.matchTimeMs) };
 }
 
-const DEFAULT_CHARACTERS = ["walter_white", "jesse_s1", "mike", "hank", "gus_fring"] as const;
+const DEFAULT_CHARACTERS = [
+  "walter_white",
+  "jesse_s1",
+  "mike",
+  "hank",
+  "gus_fring",
+  "saul_goodman",
+  "tuco",
+  "skyler_white",
+] as const;
 
-export function characterToAppearance(characterId: string): "walter" | "jesse" | "hank" | "gus" | "mike" {
+export function characterToAppearance(
+  characterId: string,
+): "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler" {
   if (characterId.startsWith("jesse")) return "jesse";
   if (characterId.startsWith("mike")) return "mike";
   if (characterId.startsWith("hank")) return "hank";
   if (characterId.startsWith("gus")) return "gus";
+  if (characterId.startsWith("saul")) return "saul";
+  if (characterId.startsWith("tuco")) return "tuco";
+  if (characterId.startsWith("skyler")) return "skyler";
   return "walter";
 }
 
