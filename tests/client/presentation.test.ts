@@ -47,9 +47,21 @@ test("preloaded match art exists and is the art the stylesheets request", () => 
   }
 });
 
+test("board effects stay cheap to repaint", () => {
+  const css = readFileSync("src/client/arena/effects.css", "utf8");
+  assert.doesNotMatch(css, /url\([^)]*\.svg/, "an SVG background is redrawn from its paths on every repaint");
+  const cues = [...css.matchAll(/^\.(?:bomb|flame|warning|pickup|player)[^{]*\{[^}]*?animation: ([\w-]+)/gm)].map(match => match[1]!);
+  assert.deepEqual([...new Set(cues)].sort(), ["bomb-breathe", "flame-flicker", "fuse-spark", "warning-pulse"]);
+  for (const name of cues) {
+    const keyframes = css.split("\n").find(line => line.startsWith(`@keyframes ${name} `));
+    assert.ok(keyframes, name);
+    assert.doesNotMatch(keyframes, /transform|translate|scale|opacity|filter/, `${name} would lift the crates above it into their own layers`);
+  }
+});
+
 test("each image is requested once and a failed one is retried", async () => {
   const requested: string[] = [];
-  let failing = "/assets/effects/bomb.svg";
+  let failing = "/assets/effects/bomb.png";
   const preload = createArtPreloader(() => {
     let source = "";
     return {
@@ -63,7 +75,7 @@ test("each image is requested once and a failed one is retried", async () => {
   requested.length = 0;
   failing = "";
   preload("desert_rv");
-  assert.deepEqual(requested, ["/assets/effects/bomb.svg"]);
+  assert.deepEqual(requested, ["/assets/effects/bomb.png"]);
 });
 
 test("invite links carry a valid room code and an address other people can open", () => {

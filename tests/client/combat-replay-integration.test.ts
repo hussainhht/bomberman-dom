@@ -15,7 +15,7 @@ import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../
 test("four real clients share combat and reproduce the final world offline", { timeout: 15_000 }, async t => {
   // Accelerated wall-clock scheduling only; the rules still use 60 logical steps/s.
   const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: {
-    countdownDurationMs: 250, stepIntervalMs: 2,
+    lobbyWaitMs: 0, countdownDurationMs: 250, stepIntervalMs: 2,
   } });
   const clients: WebSocket[] = [];
   const capture = new MatchCaptureSession();

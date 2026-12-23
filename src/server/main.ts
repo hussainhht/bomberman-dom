@@ -1,12 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { createApplication } from "./application.js";
-import { readServerConfig, serverUrl, shareOrigin } from "./config.js";
+import { readServerConfig, routedAddress, serverUrl, shareOrigins } from "./config.js";
 
 let application: Awaited<ReturnType<typeof createApplication>> | undefined;
 try {
   // --lan opens the server to other computers on this network.
   const config = readServerConfig(process.argv.includes("--lan") ? { SERVER_HOST: "0.0.0.0", ...process.env } : process.env);
-  const publicOrigin = shareOrigin(config);
+  const [publicOrigin = null, ...otherOrigins] = shareOrigins(config, await routedAddress());
   application = await createApplication({
     frontendDir: process.argv.includes("--dev") ? null : fileURLToPath(new URL("../../dist/", import.meta.url)),
     enableOrchestrator: true,
@@ -16,6 +16,7 @@ try {
   console.log(`Bombing Bad server: ${serverUrl(config)} (${process.argv.includes("--dev") ? "development transport" : "built frontend"})`);
   if (publicOrigin) {
     console.log(`\n  Friends on the same Wi-Fi can play at:  ${publicOrigin}`);
+    if (otherOrigins.length > 0) console.log(`  On another network or hotspot, try:     ${otherOrigins.join("  ")}`);
     console.log("  If the page does not open for them, allow Node.js through the firewall on this computer.\n");
   }
   const shutdown = async () => {

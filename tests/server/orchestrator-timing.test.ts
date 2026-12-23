@@ -27,7 +27,7 @@ type Frame = {
 async function fixture(t: TestContext) {
   let now = EPOCH;
   const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: {
-    countdownDurationMs: 160, nowMs: () => now, workMs: () => 0, autoScheduleMatches: false,
+    lobbyWaitMs: 0, countdownDurationMs: 160, nowMs: () => now, workMs: () => 0, autoScheduleMatches: false,
   } });
   const server = app.orchestrator!;
   const peers: WebSocket[] = [];

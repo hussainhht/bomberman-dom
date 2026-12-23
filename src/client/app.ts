@@ -27,6 +27,7 @@ import type { RoomChatCommands } from "./screens/room-chat.js";
 import { defaultSettings, gameplayKeyMap, loadPlayerSettings, savePlayerSettings, tryRebind, type PlayerSettings } from "./input/settings.js";
 import type { ArenaMenuPage, ArenaMenuState } from "./screens/arena-menu-state.js";
 import { createPauseClient, type PauseCommand } from "./arena/pause-client.js";
+import { remainingSeconds } from "./countdown.js";
 import { formatRemainingMatchTime } from "./hud/match-timer.js";
 import { createSceneEventTracker } from "./arena/scene-events.js";
 import { createArtPreloader } from "./arena/preload.js";
@@ -349,7 +350,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const lobbyUi = isLobby
             ? JSON.stringify({ screen: state.screen, connectionStatus: state.connectionStatus, nickname: state.nickname,
                 roomId: state.roomId, roomCode: state.roomCode, isHost: state.isHost, players: state.players,
-                playerId: state.playerId, countdownEndsAtMs: state.countdownEndsAtMs,
+                playerId: state.playerId, waitEndsAtMs: state.waitEndsAtMs, countdownEndsAtMs: state.countdownEndsAtMs,
                 visibility: state.visibility, mapId: state.mapId,
                 mapSize: state.mapSize, error: state.error }) : "";
           if (!lobbyUi || lobbyUi !== previousLobbyUi) context.actions.updateFromSession(state);
@@ -458,14 +459,16 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
               snapshotTimeMs: state.lobbyServerTimeMs, nowMs: serverNow,
               reducedMotion: motionPreference.matches || context.state.settings.display.reducedMotion,
             });
-            if (frozen || avatars.length !== previousAvatars.length || avatars.some((avatar, index) => avatar !== previousAvatars[index])) {
+            // The number must keep moving even when every avatar stands still.
+            const startStep = state.countdownEndsAtMs ?? state.waitEndsAtMs;
+            const second = startStep === null ? 0 : remainingSeconds(startStep, serverNow);
+            if (frozen || second !== lastTickSecond || avatars.length !== previousAvatars.length || avatars.some((avatar, index) => avatar !== previousAvatars[index])) {
               context.actions.showLobbyFrame({ time: serverNow, avatars });
               previousAvatars = avatars;
             }
-            const second = phase === "countdown" ? context.state.countdownSeconds : 0;
             if (second !== lastTickSecond) {
               lastTickSecond = second;
-              if (second > 0 && second <= 5) sound.play("tick");
+              if (phase === "countdown" && second > 0 && second <= 5) sound.play("tick");
             }
           }
         }
@@ -587,6 +590,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         leaveRoom: () => {
           keyboardPartner.disconnect();
           sessionController.leaveRoom();
+          // Enter on the next screen should start a new game, not return here.
+          context.actions.setRoomCodeInput("");
         },
         setCopyFeedback: (message: string | null) => context.actions.setCopyFeedback(message),
         inviteLink: (code: string) => inviteLink(window.location.origin, sharedOrigin, code),

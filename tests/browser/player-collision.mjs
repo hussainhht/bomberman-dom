@@ -27,7 +27,7 @@ const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? "playwright";
 const automation = await import(isAbsolute(modulePath) ? pathToFileURL(modulePath).href : modulePath);
 const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : process.env.CHROME_EXECUTABLE;
 const app = await createApplication({ frontendDir: mode === "production" ? resolve("dist") : null, enableOrchestrator: true,
-  orchestratorOptions: { countdownDurationMs: 1200, autoScheduleMatches: false } });
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 1200, autoScheduleMatches: false } });
 const delay = ms => new Promise(done => setTimeout(done, ms));
 async function until(condition, label, timeout = 10000) {
   const deadline = performance.now() + timeout;

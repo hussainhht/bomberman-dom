@@ -56,6 +56,8 @@ export interface ClientSessionState {
   roomCode: string | null;
   players: RoomPlayerSummary[];
   countdownRemainingMs: number | null;
+  /** When the wait for more players ends and the countdown begins. */
+  waitEndsAtMs: number | null;
   countdownEndsAtMs: number | null;
   lobby: LobbyPositions | null;
   lobbyServerTimeMs: number | null;
@@ -121,6 +123,7 @@ export class ClientSessionController {
     roomCode: null,
     players: [],
     countdownRemainingMs: null,
+    waitEndsAtMs: null,
     countdownEndsAtMs: null,
     lobby: null,
     lobbyServerTimeMs: null,
@@ -294,6 +297,7 @@ export class ClientSessionController {
         roomCode?: string;
         hostPlayerId?: string;
         phase?: "waiting" | "countdown";
+        waitEndsAtMs?: unknown;
         countdownEndsAtMs?: number | null;
         countdown?: { remainingMs?: number; deadlineServerTimeMs?: number };
         lobby?: unknown;
@@ -356,6 +360,7 @@ export class ClientSessionController {
           roomCode,
           players,
           countdownRemainingMs,
+          waitEndsAtMs: phase === "waiting" && typeof payload.waitEndsAtMs === "number" ? payload.waitEndsAtMs : null,
           countdownEndsAtMs: deadline,
           lobby: lobby ?? null,
           lobbyServerTimeMs: typeof message.serverTimeMs === "number" ? message.serverTimeMs : null,
@@ -491,7 +496,7 @@ export class ClientSessionController {
       roomId: context?.roomId !== undefined ? context.roomId : this.state.roomId,
       matchId: lobbyScreen || screen === "entry" ? null : context?.matchId ?? this.state.matchId,
       isHost: context?.isHost !== undefined ? context.isHost : this.state.isHost,
-      ...(!lobbyScreen ? { lobby: null, lobbyServerTimeMs: null, countdownEndsAtMs: null, countdownRemainingMs: null } : {}),
+      ...(!lobbyScreen ? { lobby: null, lobbyServerTimeMs: null, waitEndsAtMs: null, countdownEndsAtMs: null, countdownRemainingMs: null } : {}),
       error: null,
     });
   }
@@ -571,6 +576,7 @@ export class ClientSessionController {
       isHost: false,
       players: [],
       countdownRemainingMs: null,
+      waitEndsAtMs: null,
       countdownEndsAtMs: null,
       lobby: null,
       lobbyServerTimeMs: null,

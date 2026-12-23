@@ -8,11 +8,11 @@ import { gunzipSync } from "node:zlib";
 import { request, type IncomingHttpHeaders } from "node:http";
 import WebSocket, { type ClientOptions } from "ws";
 import { createApplication } from "../../src/server/application.js";
-import { readServerConfig, shareOrigin } from "../../src/server/config.js";
+import { readServerConfig, routedAddress, shareOrigins } from "../../src/server/config.js";
 import type { OrchestratorOptions } from "../../src/server/orchestrator.js";
 
 async function live(t: TestContext, orchestratorOptions: OrchestratorOptions = {}) {
-  const application = await createApplication({ enableOrchestrator: true, orchestratorOptions: { countdownDurationMs: 40, ...orchestratorOptions } });
+  const application = await createApplication({ enableOrchestrator: true, orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 40, ...orchestratorOptions } });
   const sockets: WebSocket[] = [];
   t.after(async () => {
     for (const socket of sockets) socket.terminate();
@@ -61,6 +61,46 @@ test("supplied seeds still reproduce a match exactly", { timeout: 10_000 }, asyn
   assert.equal(layouts[0], layouts[1]);
 });
 
+const roomWith = (count: number, phase: string) => (message: any) => message.type === "room:update"
+  && message.payload.phase === phase && Object.keys(message.payload.players).length === count;
+
+test("two or three players wait for others before the shared countdown", { timeout: 10_000 }, async t => {
+  const join = await live(t, { lobbyWaitMs: 700, countdownDurationMs: 600_000 });
+  const first = await join("Walter");
+  assert.equal((await first.next(roomWith(1, "waiting"))).payload.waitEndsAtMs, null, "one player starts no timer");
+  await join("Jesse");
+  const waiting = (await first.next(roomWith(2, "waiting"))).payload;
+  assert.equal(typeof waiting.waitEndsAtMs, "number");
+  assert.equal(waiting.countdownEndsAtMs, null);
+  await join("Gus");
+  assert.equal((await first.next(roomWith(3, "waiting"))).payload.waitEndsAtMs, waiting.waitEndsAtMs, "a third arrival keeps the deadline");
+  const counting = await first.next(roomWith(3, "countdown"));
+  assert.ok(counting.serverTimeMs >= waiting.waitEndsAtMs - 20);
+  assert.equal(counting.payload.waitEndsAtMs, null);
+});
+
+test("the fourth arrival ends the wait at once", { timeout: 10_000 }, async t => {
+  const join = await live(t, { lobbyWaitMs: 600_000, countdownDurationMs: 600_000 });
+  const first = await join("Walter");
+  for (const name of ["Jesse", "Gus", "Mike"]) await join(name);
+  const { payload } = await first.next(roomWith(4, "countdown"));
+  assert.equal(typeof payload.countdownEndsAtMs, "number");
+});
+
+test("dropping below two players cancels the wait and a later arrival gets a full one", { timeout: 10_000 }, async t => {
+  let now = 1_000;
+  const join = await live(t, { lobbyWaitMs: 20_000, nowMs: () => now });
+  const first = await join("Walter");
+  const second = await join("Jesse");
+  assert.equal((await first.next(roomWith(2, "waiting"))).payload.waitEndsAtMs, 21_000);
+  first.seen.length = 0;
+  second.socket.close();
+  assert.equal((await first.next(roomWith(1, "waiting"))).payload.waitEndsAtMs, null);
+  now = 6_000;
+  await join("Gus");
+  assert.equal((await first.next(roomWith(2, "waiting"))).payload.waitEndsAtMs, 26_000);
+});
+
 test("a player whose network vanished leaves the room without closing the socket", { timeout: 15_000 }, async t => {
   let skippedMs = 0;
   const join = await live(t, { countdownDurationMs: 600_000, nowMs: () => performance.now() + skippedMs });
@@ -83,11 +123,21 @@ test("hosted ports and shared addresses come from the environment and the networ
   assert.equal(readServerConfig({ PORT: "8080" }).port, 8080);
   assert.equal(readServerConfig({ PORT: "8080", SERVER_PORT: "4000" }).port, 4000);
   const address = (value: string, internal = false) => [{ address: value, internal, family: "IPv4" as const, netmask: "", mac: "", cidr: null }];
-  const interfaces = { "vEthernet (WSL)": address("172.20.0.1"), Loopback: address("127.0.0.1", true), "Wi-Fi": address("192.168.1.20") };
-  assert.equal(shareOrigin({ host: "0.0.0.0", port: 3000 }, interfaces), "http://192.168.1.20:3000");
-  assert.equal(shareOrigin({ host: "0.0.0.0", port: 3000 }, { "vEthernet (WSL)": address("172.20.0.1") }), "http://172.20.0.1:3000");
-  assert.equal(shareOrigin({ host: "0.0.0.0", port: 3000 }, { Loopback: address("127.0.0.1", true) }), null);
-  assert.equal(shareOrigin({ host: "127.0.0.1", port: 3000 }, interfaces), null);
+  const interfaces = {
+    "Radmin VPN": address("26.1.2.3"), "Local Area Connection* 2": address("192.168.137.1"),
+    Loopback: address("127.0.0.1", true), "Wi-Fi": address("192.168.1.20"), Ethernet: address("169.254.9.9"),
+  };
+  const lan = { host: "0.0.0.0", port: 3000 };
+  assert.deepEqual(shareOrigins(lan, null, interfaces), ["http://192.168.1.20:3000", "http://26.1.2.3:3000", "http://192.168.137.1:3000"]);
+  // The routed address wins whatever its adapter is called.
+  assert.equal(shareOrigins(lan, "192.168.137.1", interfaces)[0], "http://192.168.137.1:3000");
+  assert.deepEqual(shareOrigins(lan, null, { Loopback: address("127.0.0.1", true) }), []);
+  assert.deepEqual(shareOrigins({ host: "127.0.0.1", port: 3000 }, null, interfaces), []);
+});
+
+test("finding the network address settles with or without a network", async () => {
+  const address = await routedAddress();
+  assert.ok(address === null || /^\d+(\.\d+){3}$/.test(address));
 });
 
 test("built files revalidate, compress and expose the invite address", async t => {

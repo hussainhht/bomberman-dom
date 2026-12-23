@@ -18,7 +18,7 @@ const source = process.env.PERF_SERVER_SOURCE
   ? pathToFileURL(resolve(process.env.PERF_SERVER_SOURCE, 'server/application.ts')).href
   : new URL('../../src/server/application.ts', import.meta.url).href;
 const { createApplication } = await import(source);
-const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { countdownDurationMs: 600 } });
+const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 600 } });
 const server = app.orchestrator;
 const histogram = monitorEventLoopDelay({ resolution: 5 });
 const peers = [];

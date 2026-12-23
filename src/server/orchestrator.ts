@@ -28,7 +28,7 @@ import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/c
 import { isMoveDirection } from "../shared/protocol/game.js";
 import { createRoomExpiredMessage } from "../shared/protocol/lifecycle.js";
 import { isLobbySolid, LOBBY_SPAWNS } from "../shared/lobby-world.js";
-import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../shared/constants.js";
+import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, MAX_PLAYERS, type MapId, type MapSize } from "../shared/constants.js";
 import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
 import { createChatAllowance, type ChatAllowance } from "./chat.js";
@@ -88,6 +88,8 @@ export interface ServerRoom {
   revision: number;
   players: ServerRoomPlayer[];
   lobby?: LobbyPositions;
+  waitTimer?: NodeJS.Timeout | undefined;
+  waitEndsAtMs?: number | undefined;
   countdownTimer?: NodeJS.Timeout | undefined;
   countdownEndsAtMs?: number | undefined;
   match?: MatchState | undefined;
@@ -101,6 +103,8 @@ export interface ServerRoom {
 }
 
 export interface OrchestratorOptions {
+  // How long two or three players wait for others before the countdown. Zero skips it.
+  lobbyWaitMs?: number;
   countdownDurationMs?: number;
   // Test-only wall pacing. Each executed logical step still advances one tick.
   stepIntervalMs?: number;
@@ -174,6 +178,7 @@ export class GameOrchestrator {
   private clients = new Map<WebSocket, ConnectedClient>();
   private rooms = new Map<string, ServerRoom>();
   private roomByCode = new Map<string, string>();
+  private lobbyWaitMs: number;
   private countdownDurationMs: number;
   private stepIntervalMs: number;
   private publishIntervalTicks: number;
@@ -194,6 +199,7 @@ export class GameOrchestrator {
 
   constructor(wss: WebSocketServer, options: OrchestratorOptions = {}) {
     this.wss = wss;
+    this.lobbyWaitMs = options.lobbyWaitMs ?? 20_000;
     this.countdownDurationMs = options.countdownDurationMs ?? 10_000;
     this.stepIntervalMs = options.stepIntervalMs ?? STEP_INTERVAL_MS;
     if (!Number.isFinite(this.stepIntervalMs) || this.stepIntervalMs <= 0) throw new Error("Invalid match scheduler interval");
@@ -603,16 +609,40 @@ export class GameOrchestrator {
       },
     });
 
-    if (room.players.length >= 2 && room.phase === "waiting") {
-      room.phase = "countdown";
-      room.countdownEndsAtMs = this.nowMs() + this.countdownDurationMs;
-      room.countdownTimer = setTimeout(() => {
-        this.startMatch(room!);
-      }, this.countdownDurationMs);
-    }
+    this.scheduleStart(room);
 
     // Broadcast room:update to all room members
     this.publishRoomUpdate(room);
+  }
+
+  /** GAME_RULES section 1: wait from the second arrival, count down at once for four. */
+  private scheduleStart(room: ServerRoom): void {
+    if (room.phase !== "waiting" || room.players.length < 2) return;
+    if (room.players.length >= MAX_PLAYERS || this.lobbyWaitMs <= 0) {
+      this.beginCountdown(room);
+    } else if (room.waitEndsAtMs === undefined) {
+      room.waitEndsAtMs = this.nowMs() + this.lobbyWaitMs;
+      room.waitTimer = setTimeout(() => {
+        this.beginCountdown(room);
+        this.publishRoomUpdate(room);
+      }, this.lobbyWaitMs);
+    }
+  }
+
+  private beginCountdown(room: ServerRoom): void {
+    this.clearStartTimers(room);
+    room.phase = "countdown";
+    room.countdownEndsAtMs = this.nowMs() + this.countdownDurationMs;
+    room.countdownTimer = setTimeout(() => this.startMatch(room), this.countdownDurationMs);
+  }
+
+  private clearStartTimers(room: ServerRoom): void {
+    clearTimeout(room.waitTimer);
+    clearTimeout(room.countdownTimer);
+    room.waitTimer = undefined;
+    room.waitEndsAtMs = undefined;
+    room.countdownTimer = undefined;
+    room.countdownEndsAtMs = undefined;
   }
 
   private createRematchRoom(finishedRoom: ServerRoom): ServerRoom {
@@ -667,6 +697,7 @@ export class GameOrchestrator {
         players: playersObj,
         playerCount: room.players.length,
         maxPlayers: 4,
+        waitEndsAtMs: room.waitEndsAtMs ?? null,
         countdownEndsAtMs: room.countdownEndsAtMs ?? null,
         visibility: room.visibility,
         mapId: room.mapId,
@@ -947,14 +978,9 @@ export class GameOrchestrator {
   }
 
   private startMatch(room: ServerRoom): void {
-    if (room.countdownTimer) {
-      clearTimeout(room.countdownTimer);
-      room.countdownTimer = undefined;
-    }
-
+    this.clearStartTimers(room);
     room.phase = "playing";
     this.lobbyMovement.forget(room.id);
-    room.countdownEndsAtMs = undefined;
     room.matchSeq = 1;
 
     const matchId = `match_${randomUUID()}`;
@@ -1126,7 +1152,7 @@ export class GameOrchestrator {
 
   private deleteRoom(room: ServerRoom): void {
     this.stopMatch(room);
-    clearTimeout(room.countdownTimer);
+    this.clearStartTimers(room);
     clearTimeout(room.expiryTimer);
     this.rooms.delete(room.id);
     this.lobbyMovement.forget(room.id);
@@ -1161,13 +1187,10 @@ export class GameOrchestrator {
       if (room.players.length === 0) {
         this.deleteRoom(room);
       } else {
-        if (room.phase === "countdown" && room.players.length < 2) {
-          if (room.countdownTimer) {
-            clearTimeout(room.countdownTimer);
-            room.countdownTimer = undefined;
-          }
+        // A finished room also empties as its players move on to a rematch.
+        if (room.players.length < 2 && (room.phase === "waiting" || room.phase === "countdown")) {
+          this.clearStartTimers(room);
           room.phase = "waiting";
-          room.countdownEndsAtMs = undefined;
         }
         this.publishRoomUpdate(room);
       }

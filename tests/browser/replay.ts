@@ -180,7 +180,7 @@ const application = await createApplication({
   enableOrchestrator: true,
   // Accelerate wall scheduling while keeping sustained capture within the real worker queue.
   // The server still runs each ordinary 60 Hz logical step.
-  orchestratorOptions: { countdownDurationMs: 250, stepIntervalMs: length === "full" ? 12 : 4, finishedRoomExpiryMs: 120_000 },
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 250, stepIntervalMs: length === "full" ? 12 : 4, finishedRoomExpiryMs: 120_000 },
 });
 let browser: Browser | undefined;
 let vite: Awaited<ReturnType<typeof createServer>> | undefined;

@@ -8,7 +8,7 @@ async function createServerFixture(t: TestContext, options = {}) {
   const application = await createApplication({
     enableOrchestrator: true,
     orchestratorOptions: {
-      countdownDurationMs: 60, // Short countdown for fast test execution
+      lobbyWaitMs: 0, countdownDurationMs: 60, // Short countdown for fast test execution
       stepIntervalMs: 16,
       publishIntervalTicks: 2,
       ...options,

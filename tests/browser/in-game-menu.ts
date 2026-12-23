@@ -94,7 +94,7 @@ const output = resolve(`test-results/in-game-menu/${engine}-${count}`);
 await mkdir(output, { recursive: true });
 
 const app = await createApplication({ frontendDir: resolve("dist"), enableOrchestrator: true,
-  orchestratorOptions: { countdownDurationMs: 1500, pauseVoteDurationMs: 3000,
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 1500, pauseVoteDurationMs: 3000,
     pauseRequestCooldownMs: 1500, maxPauseDurationMs: 6200 } });
 let browser: Browser | undefined;
 let stage = "startup";

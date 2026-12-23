@@ -265,7 +265,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     }
     draft.playerId = session.playerId;
     draft.lobby = isLobby ? session.lobby : null;
-    const lobbyDeadline = isLobby ? session.countdownEndsAtMs : null;
+    const lobbyDeadline = isLobby ? session.countdownEndsAtMs ?? session.waitEndsAtMs : null;
     if (draft.lobbyDeadlineMs !== lobbyDeadline) draft.sceneTimeMs = null;
     draft.lobbyDeadlineMs = lobbyDeadline;
     draft.visibility = session.visibility;

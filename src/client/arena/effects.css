@@ -1,20 +1,25 @@
 /* Bombs, flames, warnings and status cues shared by live play and replay.
-   Timing here is cosmetic: the server decides every detonation and hit. */
+   Timing here is cosmetic: the server decides every detonation and hit.
+
+   These cells repaint whenever a player moves, so keep them cheap to draw:
+   - Use the exported PNGs. An SVG background is redrawn from its paths each time.
+   - Never animate transform, translate, opacity or filter on a board entity. The
+     browser then lifts it, and every crate drawn above it, into its own layer.
+     Stepped background-size and visibility changes repaint one cell instead. */
 .bomb .combat-glyph,
 .flame .combat-glyph,
 .warning .combat-glyph { position: absolute; font-size: 0; color: transparent; }
 
 .bomb .combat-glyph {
   left: 0; top: 6px; width: 48px; height: 48px;
-  background: url("/assets/effects/bomb.svg") center / contain no-repeat;
-  transform-origin: 24px 42px;
-  animation: bomb-breathe .72s ease-in-out infinite alternate;
+  background: url("/assets/effects/bomb.png") 50% 88% / 100% 100% no-repeat;
+  animation: bomb-breathe .6s steps(4, jump-none) infinite alternate;
 }
 /* Fuse spark, on the tip of the drawn fuse. */
 .bomb .combat-glyph::before {
   content: ""; position: absolute;
-  left: 34px; top: 4px; width: 12px; height: 12px; border-radius: 50%;
-  background: radial-gradient(circle, #fffbe2 0 26%, #ffcf4d 34% 54%, #ff6a1f 62% 74%, transparent 78%);
+  left: 34px; top: 4px; width: 12px; height: 12px;
+  background: radial-gradient(circle closest-side, #fffbe2 0 30%, #ffcf4d 40% 66%, #ff6a1f 76% 92%, transparent) center / 100% 100% no-repeat;
   animation: fuse-spark .16s steps(2, jump-none) infinite alternate;
 }
 .bomb.urgent .combat-glyph { animation-duration: .13s; filter: brightness(1.7) saturate(1.5) sepia(.35) hue-rotate(-22deg); }
@@ -22,42 +27,40 @@
 .flame .combat-glyph {
   left: 0; top: 0; width: 44px; height: 44px;
   border-radius: 5px;
-  background: url("/assets/effects/flame-a.svg") center / 100% 100% no-repeat;
+  background: url("/assets/effects/flame-a.png") center / 100% 100% no-repeat;
 }
 .flame .combat-glyph::after {
   content: ""; position: absolute; inset: 0; border-radius: 5px;
-  background: url("/assets/effects/flame-b.svg") center / 100% 100% no-repeat;
-  animation: flame-flicker .18s steps(2, jump-none) infinite;
+  background: url("/assets/effects/flame-b.png") center / 100% 100% no-repeat;
+  animation: flame-flicker .18s linear infinite;
 }
 
 .warning .combat-glyph {
   left: 0; top: 16px; width: 48px; height: 48px;
-  background: url("/assets/effects/target.svg") center / contain no-repeat;
-  animation: warning-pulse .4s ease-in-out infinite alternate;
+  background: url("/assets/effects/target.png") center / 100% 100% no-repeat;
+  animation: warning-pulse .4s steps(4, jump-none) infinite alternate;
 }
 
-.pickup { border-radius: 7px; animation: pickup-bob .8s ease-in-out infinite alternate; }
+.pickup { border-radius: 7px; }
 
 /* Status reads from a ring on the ground, never a box around the artwork. */
-.player.protected .player-sprite { animation: protected-blink .24s steps(2, jump-none) infinite alternate; }
+.player.protected .player-sprite { opacity: .62; }
 .player-shadow::after {
-  content: ""; position: absolute; inset: -3px; border-radius: 50%;
-  border: 2.5px solid transparent;
+  content: ""; position: absolute; inset: -3px;
+  /* A gradient ring. An elliptical border is redrawn as a path on every step. */
+  background: radial-gradient(closest-side, var(--ring-fill, transparent) 80%, var(--ring, transparent) 84% 96%, transparent);
 }
-.player.is-local .player-shadow::after { border-color: #75efed; }
-.player.poisoned .player-shadow::after { border-color: #9be36f; background: #85c66c59; }
-.player.protected .player-shadow::after { border-color: #fff; }
-.player.eliminated .player-shadow::after { border-color: transparent; background: none; }
+.player.is-local .player-shadow::after { --ring: #75efed; }
+.player.poisoned .player-shadow::after { --ring: #9be36f; --ring-fill: #85c66c59; }
+.player.protected .player-shadow::after { --ring: #fff; }
+.player.eliminated .player-shadow::after { background: none; }
 /* The anchor is a measuring aid. Keep its box for the geometry checks. */
 .arena-fullscreen .ground-anchor { visibility: hidden; }
 
-@keyframes bomb-breathe { from { transform: scale(.94); } to { transform: scale(1.05); } }
-@keyframes fuse-spark { from { transform: scale(.7); } to { transform: scale(1.15); } }
-@keyframes flame-flicker { from { opacity: 0; } to { opacity: 1; } }
-@keyframes warning-pulse { from { transform: scale(.82); } to { transform: scale(1); } }
-/* The separate translate property leaves the board transform untouched. */
-@keyframes pickup-bob { from { translate: 0 0; } to { translate: 0 -3px; } }
-@keyframes protected-blink { from { opacity: 1; } to { opacity: .45; } }
+@keyframes bomb-breathe { from { background-size: 90% 90%; } to { background-size: 100% 100%; } }
+@keyframes fuse-spark { from { background-size: 66% 66%; } to { background-size: 100% 100%; } }
+@keyframes flame-flicker { 0%, 49% { visibility: hidden; } 50%, 100% { visibility: visible; } }
+@keyframes warning-pulse { from { background-size: 82% 82%; } to { background-size: 100% 100%; } }
 
 /* Small kick when a new explosion lands. Two names restart it back to back. */
 .arena-board-layers.shake-odd { animation: board-shake-odd .2s linear; }
@@ -82,9 +85,9 @@
 .arena-clock.is-ending .match-time-digits { color: #ff8a7a; }
 
 /* A paused match or replay freezes every cue with it. */
-.arena-fullscreen[data-pause-phase="paused"] :is(.combat-glyph, .pickup, .player-sprite),
-.arena-fullscreen[data-pause-phase="countdown"] :is(.combat-glyph, .pickup, .player-sprite),
-.replay-container:not([data-playback-status="playing"]) :is(.combat-glyph, .pickup, .player-sprite) { animation-play-state: paused; }
+.arena-fullscreen[data-pause-phase="paused"] .combat-glyph,
+.arena-fullscreen[data-pause-phase="countdown"] .combat-glyph,
+.replay-container:not([data-playback-status="playing"]) .combat-glyph { animation-play-state: paused; }
 .arena-fullscreen[data-pause-phase="paused"] .combat-glyph::before,
 .arena-fullscreen[data-pause-phase="paused"] .combat-glyph::after,
 .arena-fullscreen[data-pause-phase="countdown"] .combat-glyph::before,
@@ -92,12 +95,12 @@
 .replay-container:not([data-playback-status="playing"]) .combat-glyph::before,
 .replay-container:not([data-playback-status="playing"]) .combat-glyph::after { animation-play-state: paused; }
 
-.arena-fullscreen[data-reduced-motion="true"] :is(.combat-glyph, .pickup, .player-sprite, .arena-board-layers, .arena-confetti span) { animation: none; }
+.arena-fullscreen[data-reduced-motion="true"] :is(.combat-glyph, .arena-board-layers) { animation: none; }
 .arena-fullscreen[data-reduced-motion="true"] .combat-glyph::before,
 .arena-fullscreen[data-reduced-motion="true"] .combat-glyph::after { animation: none; }
 .arena-fullscreen[data-reduced-motion="true"] :is(.arena-go, .arena-confetti) { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .combat-glyph, .combat-glyph::before, .combat-glyph::after, .pickup, .player.protected .player-sprite,
+  .combat-glyph, .combat-glyph::before, .combat-glyph::after,
   .arena-board-layers.shake-odd, .arena-board-layers.shake-even { animation: none !important; }
   .arena-go, .arena-confetti { display: none; }
 }

@@ -5,7 +5,7 @@ export const MATCH_ART: Readonly<Record<MapId | "shared", readonly string[]>> = 
   super_meth_lab: ["block", "border", "floor"].map(piece => `/assets/arena/super_meth_lab/${piece}.png`),
   desert_rv: ["block", "border", "border-frame", "floor"].map(piece => `/assets/arena/desert_rv/${piece}.png`),
   shared: [
-    ...["bomb", "flame-a", "flame-b", "target"].map(effect => `/assets/effects/${effect}.svg`),
+    ...["bomb", "flame-a", "flame-b", "target"].map(effect => `/assets/effects/${effect}.png`),
     ...["fulminated_mercury", "flame_range", "speed", "poison"].map(pickup => `/assets/powerups/${pickup}.png`),
   ],
 };

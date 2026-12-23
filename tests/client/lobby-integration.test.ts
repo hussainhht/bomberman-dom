@@ -5,7 +5,7 @@ import { createConnection } from "../../src/client/network/connection.js";
 import { ClientSessionController, type ClientSessionState } from "../../src/client/session/lifecycle.js";
 
 async function fixture(t: TestContext, countdownDurationMs = 60_000) {
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { countdownDurationMs } });
+  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs } });
   const address = await app.listen({ host: "127.0.0.1", port: 0 });
   const clients: ClientSessionController[] = [];
   t.after(async () => {

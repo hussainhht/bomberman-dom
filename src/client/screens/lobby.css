@@ -47,6 +47,7 @@
 .lobby-crew-slots .is-filled { background: #80d6c9; }
 .lobby-wait-state { color: #c9d2bc; font-size: 10px; letter-spacing: 1px; }
 .lobby-screen-wrapper .countdown-number { display: block; color: var(--cyan); font: 24px/1.25 "DSEG7-Classic", monospace; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.lobby-screen-wrapper .countdown-number.is-waiting { color: #c9d2bc; }
 .lobby-hud-destination { justify-self: end; width: 236px; }
 .lobby-destination-name { color: #f4e5b4; font-size: 15px; font-weight: 700; margin: 3px 0 7px; }
 .lobby-map-control { display: grid; gap: 4px; }

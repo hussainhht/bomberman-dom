@@ -23,7 +23,7 @@ await mkdir(output, { recursive: true });
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null,
   enableOrchestrator: true,
-  orchestratorOptions: { countdownDurationMs: 24000, finishedRoomExpiryMs: roomExpiryMs },
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 24000, finishedRoomExpiryMs: roomExpiryMs },
 });
 const delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms));
 async function until(read, label, timeout = 12000) {
