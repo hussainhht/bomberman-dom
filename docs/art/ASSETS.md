@@ -528,7 +528,7 @@ hand-editable SVG. Team art review is pending.
 | Bomb | `assets/source/effects/bomb.svg` | `public/assets/effects/bomb.png`, 192 × 192 (48 px at 4×) | `scripts/art/export-effects.mjs` |
 | Flame, two frames | `assets/source/effects/flame-a.svg`, `flame-b.svg` | `public/assets/effects/flame-a.png`, `flame-b.png`, 176 × 176 (44 px at 4×) | `scripts/art/export-effects.mjs` |
 | Warning target | `assets/source/effects/target.svg` | `public/assets/effects/target.png`, 192 × 192 (48 px at 4×) | `scripts/art/export-effects.mjs` |
-| Entry background | `public/assets/ui/entry-dusk.svg` | Same file, viewBox 1600 × 900 | Written as SVG |
+| Entry sky and desert | `public/assets/ui/entry-dusk.svg`, `entry-mesas.svg`, `entry-hills.svg`, `entry-scrub.svg` | Original 1600 × 900 scene split into sky and three repeating strips | Handwritten SVG and CSS. The road and existing lobby RV stop moving when reduced motion is enabled. |
 | Favicon | `public/favicon.svg` | Same file, viewBox 64 × 64 | Written as SVG |
 
 Regeneration steps are in the [development guide](../technical/DEVELOPMENT.md#effect-images).
