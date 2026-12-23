@@ -1,12 +1,45 @@
 # Los Pollos restaurant redesign
 
+## Current restaurant and forecourt, 2026-12-23
+
+The user requested a new restaurant and a clearer dining layout. The shared
+20 × 10 grid still uses 56 CSS pixels per tile. Two static paintings cover the
+15-column restaurant and five-column forecourt. See the [source files,
+generation prompts and WebP exports](../../assets/source/environments/pollos-restaurant/SOURCE.md).
+The layered RV and keyed players remain independent of the paintings. The
+camera scales them together to cover the screen and follows the local player
+on cropped axes. The local round toolbar remains at the top. Touch controls
+float over the floor. The logical 200 tiles remain available to movement and tests.
+
+Esc or the gear opens sound, display, key bindings and Leave Lobby. The
+settings panel shares the arena preferences. Opening it releases movement.
+Esc closes chat first when typing. Lobby settings do not pause the countdown.
+
+Four red booths sit in two rows by the windows. The counter occupies the
+northeast corner. The old dividers, columns, loose chairs and pickup extension
+have no remaining collision. Local bots walk along the counter, lower dining
+aisle and exit side. Ordinary walking stops inside the restaurant. Boarding
+uses the east doorway at (14.5, 6.5), crosses the stripes and turns up to the
+RV door. The server still owns multiplayer movement and match start. The
+browser-only build uses the same footprints and retains immediate Start.
+
+The [shared geometry](../../src/shared/lobby-world.ts) defines collision in
+whole cells. Check the [swept movement and boarding tests](../../tests/client/lobby-world.test.ts)
+and [art sizing tests](../../tests/client/lobby-art.test.ts) when replacing
+either painting. The [browser test](../../tests/browser/lobby-game.ts) checks
+image decoding, persistent nodes, viewport coverage, settings, boarding and departure.
+
+## Historical layout and verification, November 2026
+
+The following record describes the earlier modular artwork and geometry.
+
 Implemented 2026-11-09 under the user's follow-up restaurant redesign request,
 using the supplied current-lobby screenshot and restaurant photograph. This
 replaces the earlier 12 × 8 composition documented in
 [the fullscreen record](FULLSCREEN_LOBBY.md). It is a user-authorized lobby
 layout, with final shared-art acceptance still pending.
 
-## Composition and artwork
+### Composition and artwork
 
 The shared lobby is 20 × 10 tiles at 56 CSS pixels per tile. Its western 15
 columns form the restaurant; the eastern five form the RV forecourt: 75/25 of
@@ -49,7 +82,7 @@ extra viewport space. The previous outside booths and red service yard are gone.
 Portrait fits the entire wide scene at a small scale; it is a fallback, not a
 separate mobile composition.
 
-## Movement, layers and lifetime
+### Movement, layers and lifetime
 
 `src/shared/lobby-world.ts` owns furniture/wall footprints, spawns, exit and RV
 anchors. The default server still calls the same sequenced movement stepper and
@@ -73,7 +106,7 @@ keep separate responsibilities. No new frame driver, listeners, subscription,
 network message, framework or dependency was added. Existing chat acknowledgements,
 focus/input resets, host permissions, cancellation and disposal remain in use.
 
-## Changed files
+### Changed files
 
 | Files | Purpose |
 | --- | --- |
@@ -86,7 +119,7 @@ focus/input resets, host permissions, cancellation and disposal remain in use.
 | `tests/browser/lobby-game.ts` | New tile count, selectable destination and separate artifacts |
 | `README.md`, `docs/README.md`, `docs/product/LOBBIES.md`, `docs/technical/INTERACTIVE_LOBBY.md`, `FULLSCREEN_LOBBY.md`, `LOBBY_ASSET_INTEGRATION.md`, this record | Current implementation pointers and superseded historical geometry |
 
-## Verification
+### Verification
 
 Checks use Node 24.21.0 / npm 11.16.0 and the built frontend served by the Node
 application. No dependency/lockfile changes. Artifacts remain ignored under
@@ -132,7 +165,7 @@ Screenshots and machine-readable reports:
 The independent preview's previously recorded constrained-height chat overlap
 remains outside this redesign; see [the earlier evidence](FULLSCREEN_LOBBY.md).
 
-## Restored onto current main — 2026-11-27
+### Restored onto current main — 2026-11-27
 
 Requested by Hussain. `ee07e32` and `ae43289` were applied as a three-way patch
 onto `6ea4d36` on branch `recover/restaurant-lobby`. The verification table above

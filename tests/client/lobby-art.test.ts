@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { LOBBY_DOOR, LOBBY_OBJECTS, LOBBY_TILES } from "../../src/shared/lobby-world.js";
+import { LOBBY_DOOR, LOBBY_COLUMNS, LOBBY_RESTAURANT_COLUMNS, LOBBY_ROWS } from "../../src/shared/lobby-world.js";
 import manifest from "../../public/assets/Bombing_Bad_Lobby_Asset_Pack/public/assets/lobby/manifest.json" with { type: "json" };
-import { LOBBY_TILE_PX, LOBBY_DETAILS, lobbyArtUrl, lobbyFloorArt, lobbyObjectArt,
+import { LOBBY_TILE_PX, LOBBY_SCENERY, lobbyArtUrl,
   RV_ART, RV_FRAME, RV_SCALE, rvPassengerTransform } from "../../src/client/screens/lobby-art.js";
 
 test("the supplied manifest resolves every runtime PNG at its actual export size", () => {
@@ -16,9 +16,16 @@ test("the supplied manifest resolves every runtime PNG at its actual export size
     assert.equal(png.readUInt32BE(16), asset.width, asset.id);
     assert.equal(png.readUInt32BE(20), asset.height, asset.id);
   }
-  for (const tile of LOBBY_TILES) assert.ok(lobbyArtUrl(lobbyFloorArt(tile)));
-  for (const object of LOBBY_OBJECTS.filter(object => object.kind !== "rv")) assert.ok(lobbyArtUrl(lobbyObjectArt(object).id));
-  for (const detail of LOBBY_DETAILS) assert.ok(lobbyArtUrl(detail.id));
+});
+
+test("the restaurant and parking artwork fit their shared footprints without stretching", () => {
+  assert.deepEqual(LOBBY_SCENERY.map(art => art.id), ["dining-room", "forecourt"]);
+  for (const { id, src } of LOBBY_SCENERY) {
+    const image = readFileSync(new URL(`../../public${src}`, import.meta.url));
+    assert.equal(image.subarray(8, 16).toString(), "WEBPVP8 ");
+    const columns = id === "dining-room" ? LOBBY_RESTAURANT_COLUMNS : LOBBY_COLUMNS - LOBBY_RESTAURANT_COLUMNS;
+    assert.equal(image.readUInt16LE(26) * LOBBY_ROWS, image.readUInt16LE(28) * columns, id);
+  }
 });
 
 test("registered RV layers pin the threshold and cabin passenger to the forecourt door", () => {

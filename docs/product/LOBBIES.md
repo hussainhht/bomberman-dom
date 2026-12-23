@@ -1,5 +1,10 @@
 # Lobby discovery and codes
 
+**2026-12-23 restaurant update** — The browser-only and multiplayer rooms
+share the [redesigned dining room and forecourt](../technical/RESTAURANT_LOBBY.md).
+Players can walk between the four booths and along the service counter.
+The striped crossing is reserved for the departure sequence.
+
 **2026-11-30 client consolidation:** Classic Lobby at `/` is the supported
 waiting room. It uses the tiled Los Pollos world, Host map size, destination
 and visibility controls, and shared room chat. The authoritative `game:start`

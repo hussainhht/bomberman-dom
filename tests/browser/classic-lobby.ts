@@ -170,6 +170,7 @@ try {
   const publicCode = await guest.page.locator(".room-code-value").textContent();
   assert.notEqual(publicCode, code, "private room is excluded from Quick Play");
   await until(() => roomUpdate(guest)?.payload.visibility === "public" ? true : undefined, "Quick Play public room");
+  await guest.page.getByRole("button", { name: "Settings", exact: true }).click();
   await guest.page.getByRole("button", { name: "Leave Lobby", exact: true }).click();
   await guest.page.locator("#nickname-input").waitFor();
   assert.equal(await guest.page.locator("#nickname-input").inputValue(), "Qasim");
@@ -237,7 +238,7 @@ try {
   await until(() => guest.sockets.size === 1 && guest.connectionCount === 2 ? true : undefined, "new socket opens on explicit Connect");
   await guest.page.getByRole("button", { name: "Quick Play", exact: true }).click();
   await guest.page.locator(".pollos-world").waitFor();
-  assert.equal(await guest.page.locator(".pollos-tile").count(), 200);
+  assert.equal(await guest.page.locator(".pollos-floor img").count(), 2);
   await host.page.getByRole("button", { name: "Play Again", exact: true }).click();
   await host.page.locator(".pollos-world").waitFor();
   const rematch = await host.page.locator(".room-code-value").textContent();

@@ -185,6 +185,9 @@ Run `npm ci` and `npm run play:pages`, then open **http://127.0.0.1:4180/**.
 Choose a nickname, arena and size. **Enter Lobby** opens the restaurant with
 three bots. Walk around, change the arena or size and press **Start** when ready.
 **Start** on the first screen skips the lobby. Each browser has its own lobby.
+The restaurant fills the space below the round controls. The camera follows
+you on smaller screens. Press **Esc** or tap the gear in the top bar to open
+sound and display settings, change key bindings or leave the lobby.
 Press **T** to chat and **Enter** to send. Mention Jesse, Hank or Gus to
 choose who replies. The bots use local Arabic and English phrases and can
 answer questions about their position, lives and the current map.
@@ -196,8 +199,8 @@ again when you return to the start screen with sound on.
 
 On phones, hold an arrow to move in the lobby or arena, slide to turn and lift
 to stop. Tap the yellow bomb with your other thumb to plant one while moving.
-**Chat** opens the composer and **Menu** opens match controls. The pad moves
-beside the board in landscape.
+The speech bubble opens lobby chat and **Menu** opens match controls.
+The lobby pad floats over the floor. In landscape combat the pad moves beside the board.
 
 `npm run build:pages` writes the static site to `dist-pages/` with relative asset paths.
 To publish from GitHub, push the source and [workflow](.github/workflows/pages.yml)

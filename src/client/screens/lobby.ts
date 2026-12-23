@@ -1,25 +1,26 @@
 import { localPlay } from "../local/mode.js";
-import { button, div, element, p, span, type Definitions, type ViewContext } from "Rel3c";
+import { button, div, element, p, span, type Definitions, type KeyboardHandler, type ViewContext } from "Rel3c";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
 import { MAP_IDS, MAP_LABELS, MAP_SIZES, isMapId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
 import { createLobbyWorld, type LobbyWorldState } from "./lobby-world.js";
-import { createLobbyEnvironment } from "./lobby-environment.js";
 import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "./lobby-viewport.js";
 import type { keyboardScope } from "../input/rel3c.js";
 import type { KeyboardPartnerView } from "../state.js";
 import { PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 import { displayKey, movementHint } from "../input/settings.js";
 import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
+import { settingsPanel, type SettingsCommands } from "./arena-menu.js";
+import type { ArenaMenuState } from "./arena-menu-state.js";
 import "./lobby.css";
 import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
 import type { Direction } from "../input/controller.js";
 
-export interface LobbyCommands extends RoomChatCommands, Pick<TouchCommands, "pad"> {
+export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<TouchCommands, "pad"> {
   startMatch?(): void;
   leaveRoom(): void;
   setCopyFeedback(message: string | null): void;
   inviteLink(code: string): string;
-  toggleSound(): void;
+  handleMenuKey: KeyboardHandler;
   setMapSize(size: MapSize): boolean;
   setMap(mapId: MapId): boolean;
   setVisibility(visibility: RoomVisibility): boolean;
@@ -28,6 +29,7 @@ export interface LobbyCommands extends RoomChatCommands, Pick<TouchCommands, "pa
 }
 
 export interface LobbyStateProps extends LobbyWorldState, RoomChatState {
+  arenaMenu: ArenaMenuState;
   padDirection: Direction;
   layout: { width: number; height: number };
   visibility: RoomVisibility;
@@ -49,6 +51,11 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
 ) {
   const { derive } = context;
   const chat = createRoomChat(context, commands);
+  const shortcuts = div({ class: "lobby-shortcuts" }, chat.trigger,
+    button({ type: "button", class: "lobby-settings-button", "aria-label": "Settings", "aria-keyshortcuts": "Escape",
+      title: touchEnabled ? "Settings" : "Settings (Esc)", disabled: derive(s => s.chatOpen),
+      onClick: () => commands.showMenu("settings") }),
+  );
   const localKeys = context.computed(state => movementHint(state.settings, ["joined", "in_match"].includes(state.keyboardPartner.status)));
   let live = true;
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -78,20 +85,24 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     "data-touch": touchEnabled ? "true" : null,
     "aria-label": localPlay ? "Los Pollos Hermanos lobby" : "Los Pollos Hermanos multiplayer lobby",
     on: commands.input.on,
-    onKey: (key, event) => { if (!chat.handleKey(key, event)) commands.input.onKey(key, event); },
+    onKey: (key, event) => {
+      if (context.state.chatOpen && key.type !== "reset") { chat.handleKey(key, event); return; }
+      if (commands.handleMenuKey(key, event)) return;
+      if (key.type === "reset" || (context.state.arenaMenu.page === null && !chat.handleKey(key, event))) commands.input.onKey(key, event);
+    },
   },
     div({ class: "lobby-camera", style: derive(s => {
-      const fit = fitLobbyViewport(s.layout.width, s.layout.height);
+      const fit = fitLobbyViewport(s.layout.width, s.layout.height, localPlay, s.lobbyAvatars.find(player => player.local));
       return { width: `${LOBBY_WORLD_WIDTH}px`, height: `${LOBBY_WORLD_HEIGHT}px`,
         transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})` };
-    }) }, createLobbyEnvironment(context), createLobbyWorld(context)),
-    div({ class: "lobby-atmosphere", "aria-hidden": "true" }),
+    }) }, createLobbyWorld(context)),
     element("header", { class: "lobby-hud" },
       localPlay ? div({ class: "lobby-venue" },
         element("h1", "Los Pollos Hermanos"),
+        shortcuts,
         p({ role: "status" }, derive(s => `${s.players.length} / 4 players · ${Math.max(0, s.players.length - 1)} bots`)),
       ) : div({ class: "lobby-hud-room hud-plate" },
-        span({ class: "lobby-hud-label" }, "ROOM CODE"),
+        div({ class: "lobby-room-title" }, span({ class: "lobby-hud-label" }, "ROOM CODE"), shortcuts),
         div({ class: "lobby-code-row" },
           span({ class: "room-code-value" }, derive(s => s.roomCode ?? "------")),
           button({ type: "button", class: "lobby-hud-button", onClick: () => copy("code"), title: "Copy room code" }, "Copy"),
@@ -137,29 +148,33 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         }, "Start") : null,
       ),
     ),
-    touchEnabled ? context.when(derive(s => !s.chatOpen && s.connectionStatus === "open" &&
+    touchEnabled ? context.when(derive(s => !s.chatOpen && s.arenaMenu.page === null && s.connectionStatus === "open" &&
       (s.phase !== "countdown" || s.countdownSeconds > 3)), pad =>
       touchControls(commands, pad.derive(s => s.padDirection), false)) : null,
     chat.overlay,
     context.when(derive(s => s.error !== null || s.connectionStatus !== "open"), () => div({ class: "lobby-error", role: "alert" }, derive(s => s.error ?? "Connection lost. Leave the lobby to reconnect."))),
-    element("footer", { class: "lobby-footer-hud" },
-      div({ class: "lobby-key-hints" }, span({ class: "lobby-move-hint" }, element("span", { class: "lobby-keycap" }, derive(() => localKeys.value)), " Move"), chat.trigger),
-      localPlay ? null : div({ class: "lobby-location", "aria-hidden": "true" }, span("LOS POLLOS HERMANOS"), element("small", "ALBUQUERQUE, NEW MEXICO")),
-      div({ class: "lobby-footer-actions" },
-        button({ type: "button", class: "lobby-hud-button lobby-sound-button", "aria-pressed": derive(s => s.settings.display.sound),
-          onClick: commands.toggleSound }, derive(s => s.settings.display.sound ? "Sound on" : "Sound off")),
-        // A development aid: players each bring their own keyboard.
-        !import.meta.env?.DEV ? null : element("details", { class: "lobby-test-tools" }, element("summary", "Keyboard test"),
-          div({ class: "lobby-test-popover" }, p(TESTING_DISCLAIMER),
-            p(derive(state => `You: ${localKeys.value} move, ${displayKey(state.settings.bindings.bomb[0]!)} bomb in combat`)),
-            p(PARTNER_KEY_LINE),
-            button({ type: "button", class: "lobby-hud-button", "aria-disabled": derive(s => !s.roomCode || ["connecting", "joined", "in_match"].includes(s.keyboardPartner.status)),
-              onClick: () => { if (context.state.roomCode && !["connecting", "joined", "in_match"].includes(context.state.keyboardPartner.status)) commands.addKeyboardPartner(); },
-            }, "Add second player on this keyboard"),
-            p({ role: "status" }, derive(s => s.keyboardPartner.detail)),
-          )),
-        button({ type: "button", class: "btn-leave-lobby", onClick: commands.leaveRoom }, "Leave Lobby"),
-      ),
-    ),
+    context.when(derive(s => s.arenaMenu.page === "settings"), menu =>
+      div({ class: "arena-menu-layer is-open" },
+        element("section", { id: "arena-menu-panel", class: "arena-menu-panel arena-menu-settings lobby-settings",
+          role: "dialog", "aria-modal": "true", "aria-labelledby": "arena-menu-heading" },
+          div({ class: "lobby-settings-title" },
+            element("h2", { id: "arena-menu-heading", tabindex: -1 }, "Settings"),
+            button({ type: "button", class: "arena-menu-button", onClick: commands.backMenu },
+              menu.derive(s => s.arenaMenu.capture ? "Cancel Rebind" : "Back")),
+          ),
+          div({ class: "arena-settings-sections" }, settingsPanel(menu, commands, "lobby")),
+          // A development aid: players each bring their own keyboard.
+          !import.meta.env?.DEV ? null : element("details", { class: "lobby-test-tools" }, element("summary", "Keyboard test"),
+            div({ class: "lobby-test-popover" }, p(TESTING_DISCLAIMER),
+              p(derive(state => `You: ${localKeys.value} move, ${displayKey(state.settings.bindings.bomb[0]!)} bomb in combat`)),
+              p(PARTNER_KEY_LINE),
+              button({ type: "button", class: "lobby-hud-button", "aria-disabled": derive(s => !s.roomCode || ["connecting", "joined", "in_match"].includes(s.keyboardPartner.status)),
+                onClick: () => { if (context.state.roomCode && !["connecting", "joined", "in_match"].includes(context.state.keyboardPartner.status)) commands.addKeyboardPartner(); },
+              }, "Add second player on this keyboard"),
+              p({ role: "status" }, derive(s => s.keyboardPartner.detail)),
+            )),
+          button({ type: "button", class: "arena-menu-button btn-leave-lobby", onClick: commands.leaveRoom }, "Leave Lobby"),
+        ),
+      )),
   );
 }

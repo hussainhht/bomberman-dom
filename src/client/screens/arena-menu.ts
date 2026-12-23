@@ -92,8 +92,15 @@ function votePanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: Vi
   );
 }
 
-function settingsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: ViewContext<S, D>, commands: ArenaMenuCommands) {
-  return [
+type SettingsProps = Pick<ArenaMenuProps, "settings" | "arenaMenu">;
+export type SettingsCommands = Pick<ArenaMenuCommands, "captureBinding" | "resetBindings" | "updateDisplay" | "backMenu" | "showMenu">;
+
+export function settingsPanel<S extends SettingsProps, D extends Definitions<S>>(
+  scope: ViewContext<S, D>, commands: SettingsCommands, location: "lobby" | "arena" = "arena",
+) {
+  const lobby = location === "lobby";
+  const options: DisplaySetting[] = lobby ? ["sound", ...displaySettings.filter(key => key !== "sound")] : displaySettings;
+  const sections = [
     element("section", { class: "arena-menu-section", "aria-labelledby": "arena-control-heading" },
       element("h3", { id: "arena-control-heading" }, "Controls"),
       div({ class: "arena-settings-bindings" },
@@ -101,7 +108,7 @@ function settingsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope
           span(bindingLabels[actionId]),
           ...Array.from({ length: bindingCount(actionId) }, (_, index) => {
             const slot: BindingSlot = { action: actionId, index: index === 0 ? 0 : 1 };
-            const selected = (state: ArenaMenuProps) => state.arenaMenu.capture?.action === actionId && state.arenaMenu.capture.index === index;
+            const selected = (state: SettingsProps) => state.arenaMenu.capture?.action === actionId && state.arenaMenu.capture.index === index;
             return button({
               type: "button", class: "arena-menu-button arena-menu-key",
               "aria-label": scope.derive(state => `${bindingLabels[actionId]}, ${index === 0 ? "Primary" : "Secondary"}: ${displayKey(state.settings.bindings[actionId][index]!)}`),
@@ -115,8 +122,8 @@ function settingsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope
       action("Reset to Defaults", commands.resetBindings),
     ),
     element("section", { class: "arena-menu-section", "aria-labelledby": "arena-display-heading" },
-      element("h3", { id: "arena-display-heading" }, "Display and interface"),
-      div({ class: "arena-settings-toggles" }, displaySettings.map(key =>
+      element("h3", { id: "arena-display-heading" }, lobby ? "Sound and display" : "Display and interface"),
+      div({ class: "arena-settings-toggles" }, options.map(key =>
         element("label", { class: "arena-settings-toggle" },
           span(displayLabels[key]),
           input({ type: "checkbox", checked: scope.derive(state => state.settings.display[key]),
@@ -128,6 +135,7 @@ function settingsPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope
       )),
     ),
   ];
+  return lobby ? sections.reverse() : sections;
 }
 
 export function instructionsPanel<S extends Pick<ArenaMenuProps, "settings" | "keyboardPartner">, D extends Definitions<S>>(scope: ViewContext<S, D>) {

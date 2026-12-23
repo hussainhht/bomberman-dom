@@ -1,5 +1,5 @@
-/* The controls occupy space reserved by the two camera fits. Only the
-   gameplay targets suppress native gestures. Chat and menus still scroll. */
+/* The lobby pad floats over the floor. Only gameplay targets suppress native
+   gestures so chat and menus can still scroll. */
 .touch-controls {
   position: absolute; z-index: 4; inset: auto 0 max(12px, env(safe-area-inset-bottom));
   display: flex; align-items: center; justify-content: space-between;
@@ -41,7 +41,8 @@
   background: #ffc933 url("/assets/effects/bomb.png") center / 74% no-repeat;
 }
 .touch-controls .touch-bomb:active { transform: translateY(3px); background-color: #ffe098; }
-.lobby-screen-wrapper .touch-controls { bottom: 64px; }
+.lobby-screen-wrapper .touch-controls { justify-content: flex-start; }
+.lobby-screen-wrapper .touch-pad:not(:active) { opacity: .72; }
 [data-touch] .lobby-move-hint, [data-touch] .lobby-keycap,
 [data-touch] .arena-wordmark { display: none; }
 [data-touch] .room-chat-heading .room-chat-close { min-height: 42px; padding-inline: 14px; font-size: 14px; }
@@ -70,7 +71,6 @@
 @media (min-width: 560px) and (orientation: landscape) {
   [data-touch] .touch-controls { bottom: 8px; padding-inline: 10px; }
   [data-touch] .touch-pad { width: 144px; height: 144px; }
-  .lobby-screen-wrapper[data-touch] .touch-controls { bottom: 62px; justify-content: flex-start; }
   [data-touch].arena-fullscreen[data-hud-layout="sides"] .arena-roster {
     inset: 54px 8px auto; height: auto; grid-template-columns: repeat(2, 148px);
     align-content: start; justify-content: space-between;

@@ -258,7 +258,7 @@ try {
   }));
   const lobbyMessage = "Hello";
   phase = "lobby chat previews";
-  await exchangeChatWhileMoving({ name: "lobby", scene: "#lobby-world", sceneAnchor: ".pollos-tile",
+  await exchangeChatWhileMoving({ name: "lobby", scene: "#lobby-world", sceneAnchor: ".pollos-floor img",
     moveType: "lobby:move", key: "KeyD", direction: "right", message: lobbyMessage, reply: "Ready for departure" });
   phase = "match admission";
   const start = await until(() => host.received.find(m => m.type === "game:start"), "authoritative match start", 45000);
@@ -454,6 +454,8 @@ try {
     assert.equal(await preview.count(), 1, "new room has one live preview");
     await openChat(guest, "#lobby-world");
     assert.equal(await history(guest).locator(".room-chat-message").count(), 1, "returning to the lobby adds no duplicate handlers");
+    await guest.page.keyboard.press("Escape");
+    await guest.page.getByRole("button", { name: "Settings", exact: true }).click();
     await guest.page.getByRole("button", { name: "Leave Lobby", exact: true }).click();
     await guest.page.locator("#nickname-input").waitFor();
     assert.equal(await guest.page.locator(".room-chat-overlay, .room-chat-preview, .room-chat-toggle").count(), 0);

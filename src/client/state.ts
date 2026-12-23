@@ -238,7 +238,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.arenaShake = 0;
     }
     if (session.screen !== "arena" || session.connectionStatus !== "open" || draft.matchId !== session.matchId) {
-      if (draft.arenaMenu.page !== null) draft.arenaMenu = initialArenaMenu();
+      if (draft.arenaMenu.page !== null && !(wasLobby && isLobby && !changedRoom)) draft.arenaMenu = initialArenaMenu();
       if (draft.pauseMenu.phase !== "running" || draft.pauseMenu.notice !== null || draft.pauseMenu.canRequest) {
         draft.pauseMenu = initialPauseMenu();
       }

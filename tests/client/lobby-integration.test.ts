@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
+import { LOBBY_EXIT } from "../../src/shared/lobby-world.js";
 import { createApplication } from "../../src/server/application.js";
 import { createConnection } from "../../src/client/network/connection.js";
 import { ClientSessionController, type ClientSessionState } from "../../src/client/session/lifecycle.js";
@@ -113,7 +114,7 @@ test("real clients share restaurant collisions and stop at the closed RV boardin
     finally { clearInterval(refresh); host.controller.sendLobbyMovement("none", ++sequence); }
     await host.until(state => state.lobby!.positions[id]!.settledInputSeq === sequence);
   }
-  await walk("down", state => state.lobby!.positions[id]!.y >= 5.5);
+  await walk("down", state => state.lobby!.positions[id]!.y >= LOBBY_EXIT.y);
   await walk("right", state => state.lobby!.positions[id]!.x >= 14.75 - 1e-8);
   const stopped = host.controller.getState().lobby!.positions[id]!;
   const shared = await guest.until(state => state.lobby!.positions[id]!.settledInputSeq === sequence);

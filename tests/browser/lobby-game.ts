@@ -83,14 +83,14 @@ try {
     assert.equal(await host.page.evaluate<string>("navigator.clipboard.readText()"), code);
   }
   const hostId = await host.page.locator(".pollos-avatar.is-local").getAttribute("data-player-id"); assert.ok(hostId);
-  assert.equal(await host.page.locator(".pollos-tile").count(), 200);
+  assert.equal(await host.page.locator(".pollos-floor img").count(), 2);
   assert.equal(await host.page.evaluate<boolean>(`(() => {
     const art = [...document.querySelectorAll('#lobby-world img')];
-    return Promise.all([...new Set(art.map(img => img.src))].map(src => new Promise(resolve => {
-      const img = new Image(); img.onload = () => resolve(img.naturalWidth > 0); img.onerror = () => resolve(false); img.src = src;
-    }))).then(loaded => loaded.length >= 25 && loaded.every(Boolean));
-  })()`), true, "every actual floor and prop texture loads");
-  await host.page.evaluate("window.retainedLobbyNodes = [...document.querySelectorAll('.pollos-tile, .pollos-object, .pollos-avatar')]");
+    const expected = ['dining-room', 'forecourt', 'ground-shadow', 'body', 'door-closed', 'door-open', 'foreground-occlusion'];
+    return Promise.all(art.map(img => img.decode())).then(() =>
+      art.length === expected.length && art.every((img, i) => img.dataset.art === expected[i] && img.naturalWidth > 0));
+  })()`), true, "both paintings and all five RV layers load");
+  await host.page.evaluate("window.retainedLobbyNodes = [...document.querySelectorAll('.pollos-floor img, .pollos-object, .pollos-avatar')]");
   checkpoint = "resize";
   assert.equal(await host.page.locator('#room-chat-input').count(), 0, "composer is closed initially");
   for (const size of [{ width: 1024, height: 576 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1080 }, { width: 600, height: 900 }, { width: 390, height: 844 }]) {
@@ -98,11 +98,20 @@ try {
     await host.page.waitForFunction(`(() => {
       const w = document.querySelector('.pollos-world').getBoundingClientRect(), c = document.querySelector('.lobby-screen-wrapper').getBoundingClientRect();
       const m = new DOMMatrix(getComputedStyle(document.querySelector('.lobby-camera')).transform);
-      return w.left >= 0 && w.top >= 0 && w.right <= innerWidth && w.bottom <= innerHeight && c.left === 0 && c.top === 0 && c.width === innerWidth && c.height === innerHeight && m.a === m.d && document.documentElement.scrollHeight === innerHeight;
+      return w.left <= 1 && w.top <= 1 && w.right >= innerWidth - 1 && w.bottom >= innerHeight - 1 && c.left === 0 && c.top === 0 && c.width === innerWidth && c.height === innerHeight && m.a === m.d && document.documentElement.scrollHeight === innerHeight;
     })()`);
     await host.page.screenshot({ path: `test-results/${artifact}-${size.width}.png`, fullPage: true });
   }
   await host.page.setViewportSize({ width: 1280, height: 720 });
+  checkpoint = "lobby settings";
+  assert.equal(await host.page.locator(".lobby-footer-hud, .btn-leave-lobby").count(), 0);
+  await host.page.locator("#lobby-world").click();
+  await host.page.keyboard.press("Escape");
+  await host.page.waitForFunction("document.activeElement?.id === 'arena-menu-heading'");
+  assert.ok(await host.page.locator(".arena-menu-key").count() > 0);
+  assert.ok(await host.page.locator(".arena-settings-toggle input").count() > 0);
+  await host.page.keyboard.press("Escape");
+  await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#arena-menu-panel')");
   checkpoint = "host settings";
   await host.page.locator('#lobby-map-select').selectOption(destination);
   await until(() => room(host).message.payload.mapId === destination ? true : undefined, 'authoritative destination');
@@ -121,7 +130,7 @@ try {
     await until(async () => await host.page.locator('.pollos-avatar.is-local').getAttribute('data-facing') === facing ? true : undefined, `facing ${facing}`);
   }
   assert.ok(room(host).lobby.positions[hostId]!.x >= 1.35);
-  await host.page.waitForFunction("window.retainedLobbyNodes.every(node => node.isConnected) && document.querySelectorAll('.pollos-tile').length === 200");
+  await host.page.waitForFunction("window.retainedLobbyNodes.every(node => node.isConnected) && document.querySelectorAll('.pollos-floor img').length === 2");
   // Chat focus and the native blur reset must release held keys.
   checkpoint = "keyboard chat";
   await host.page.keyboard.down("ArrowRight"); await delay(160);
@@ -202,6 +211,7 @@ try {
   const movementBeforeBoard = guest.sent.filter(message => message.type === "lobby:move").length;
   await guest.page.keyboard.down("ArrowLeft"); await guest.page.keyboard.up("ArrowLeft"); await delay(80);
   assert.equal(guest.sent.filter(message => message.type === "lobby:move").length, movementBeforeBoard);
+  await guest.page.getByRole("button", { name: "Settings", exact: true }).click();
   await guest.page.getByRole("button", { name: "Leave Lobby", exact: true }).click();
   await until(() => room(host).message.payload.phase === "waiting" ? true : undefined, "countdown cancellation");
   await host.page.waitForFunction("document.querySelector('#lobby-world').dataset.stage === 'gathering' && document.querySelector('.pollos-avatar').dataset.boarded === 'false'");
@@ -298,7 +308,7 @@ try {
   const sorted = intervals.slice(1).sort((a, b) => a - b);
   const callbackDurations = trace.flatMap(event => event !== null && typeof event === "object" && "name" in event && event.name === "FireAnimationFrame" &&
     "ph" in event && event.ph === "X" && "dur" in event && typeof event.dur === "number" ? [event.dur / 1000] : []);
-  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/tiles/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/hitbox visibility/bomb/retained moving player nodes",
+  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/camera/settings/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/hitbox visibility/bomb/retained moving player nodes",
     developerArenaTools,
     displaySample: { samples: sorted.length, medianMs: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * .95)], over25Ms: sorted.filter(ms => ms > 25).length },
     capturedRafCallbacks: { count: callbackDurations.length, maxMs: callbackDurations.length ? Math.max(...callbackDurations) : null, scope: "individual traced callbacks, not complete frame cost" },

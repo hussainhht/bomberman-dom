@@ -23,13 +23,12 @@ lead to the fullscreen arena, results, and offline replay in one Rel3c client.
 The architecture decision records the retired routes and the retained
 development fixtures. [Approved single Classic Client](technical/ARCHITECTURE.md#approved-single-classic-client)
 
-**2026-11-09 restaurant redesign:** The default fullscreen lobby now has indoor
-blue/red booths, dividers, a long service counter and a compact right-side RV bay.
-Shared 20 × 10 lobby geometry replaces the earlier 12 × 8 layout; the HUD, chat,
-server movement owner and countdown are retained. See
+**2026-12-23 restaurant redesign** — New dining room and forecourt paintings
+show four red booths, a service counter and a striped crossing to the RV.
+The shared 20 × 10 collision grid follows the new furniture and doorway. See
 [implementation and verification](technical/RESTAURANT_LOBBY.md).
 
-**2026-11-07 lobby artwork integration:** The default interactive lobby now uses
+**2026-11-07 lobby artwork integration** — The previous lobby used
 35 images from the supplied pack, including layered RV boarding. See the
 [inventory, placement, verification and limitations](technical/LOBBY_ASSET_INTEGRATION.md).
 
@@ -180,7 +179,7 @@ browser/performance qualification remain pending.
 | Technical | [LOBBY_ADMISSION_CHECKS.md](technical/LOBBY_ADMISSION_CHECKS.md) | Implemented entry paths, protocol/client/server coverage, verification evidence, and limits |
 | Technical | [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) | C5 browser connection, movement hookup to Qasim's rules, evidence, and limits |
 | Technical | [UI_CHECKS.md](technical/UI_CHECKS.md) | Historical entry/lobby/movement preview interaction evidence |
-| Technical | [RESTAURANT_LOBBY.md](technical/RESTAURANT_LOBBY.md) | Current restaurant composition, shared collision/boarding geometry, reused artwork and browser evidence |
+| Technical | [RESTAURANT_LOBBY.md](technical/RESTAURANT_LOBBY.md) | Current restaurant paintings, shared collision and boarding geometry, browser checks and layout history |
 | Planning | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md) | Two-week tasks, Approved coding ownership, integration gates, and replay checks |
 | Planning | [OPEN_DECISIONS.md](planning/OPEN_DECISIONS.md) | Decision checklist and shared status definitions |
 | Technical | [FONT_INTEGRATION.md](technical/FONT_INTEGRATION.md) | Dated isolated font evidence and combined Walter/font validation with loading/fallback limits |

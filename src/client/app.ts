@@ -200,13 +200,14 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         inputController.replaceDestination({ contextId: roomId, combat: false,
           usable: () => {
             const state = sessionController.getState();
-            return !chatActive && connection.getStatus() === "open" && state.roomId === roomId && (state.screen === "waiting" || state.screen === "countdown") &&
+            return !chatActive && !menuOpen && connection.getStatus() === "open" && state.roomId === roomId && (state.screen === "waiting" || state.screen === "countdown") &&
               departurePresentation({ phase: state.screen === "countdown" ? "countdown" : "waiting", deadlineMs: state.countdownEndsAtMs }, sessionController.getServerTimeMs()).stage === "gathering";
           }, commands: { move: (direction, seq) => sessionController.sendLobbyMovement(direction, seq), bomb() {} },
         });
       };
 
       const activeArena = () => context.state.screen === "arena" && context.state.connectionStatus === "open";
+      const activeLobby = () => context.state.screen === "waiting" || context.state.screen === "countdown";
       const pauseIdentity = () => {
         const { roomId, matchId, playerId } = context.state;
         return activeArena() && roomId && matchId && playerId ? { roomId, matchId, playerId } : null;
@@ -227,10 +228,23 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         }
       };
       const setMenu = (next: ArenaMenuState, moveFocus = true) => {
-        if (!activeArena()) return;
+        if (!activeArena() && !activeLobby()) return;
         if (next.page !== null && !menuOpen) resetKeyboardInput();
         menuOpen = next.page !== null;
+        if (activeLobby() && !menuOpen) {
+          // Move focus before removing the dialog. Native blur during a Rel3c
+          // render would re-enter the lobby's focus handlers.
+          queueMicrotask(() => {
+            if (live && activeLobby() && !menuOpen) focus("#lobby-world");
+          });
+        }
         context.actions.setArenaMenu(next);
+        if (activeLobby()) {
+          if (moveFocus && menuOpen) context.schedule("frame", () => queueMicrotask(() => {
+            if (live && activeLobby() && menuOpen && !context.state.chatOpen) focus("#arena-menu-heading");
+          }));
+          return;
+        }
         if (moveFocus && !context.state.chatOpen) {
           const active = host.ownerDocument.activeElement;
           queueMicrotask(() => {
@@ -245,7 +259,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         if (menu.capture) {
           setMenu({ ...menu, capture: null, error: null }, false);
         } else if (menu.page && menu.page !== "main") {
-          showMenu(matchFrozen ? null : "main");
+          showMenu(activeLobby() || matchFrozen ? null : "main");
         } else if (menu.page || !matchFrozen) {
           showMenu(null);
         }
@@ -256,12 +270,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         savePlayerSettings(settings);
       };
       const handleMenuKey: KeyboardHandler = (key, event) => {
-        if (key.type !== "keydown" || !activeArena() || key.isComposing || key.altKey || key.ctrlKey || key.metaKey) return false;
+        if (key.type !== "keydown" || (!activeArena() && !activeLobby()) || key.isComposing || key.altKey || key.ctrlKey || key.metaKey) return false;
         const menu = context.state.arenaMenu;
-        if (key.key === "Escape" && (menuOpen || matchFrozen || !editable(event.target))) {
+        if (key.key === "Escape" && (activeLobby() || menuOpen || matchFrozen || !editable(event.target))) {
           if (!key.repeat) {
             if (menuOpen || matchFrozen) backMenu();
-            else showMenu("main");
+            else showMenu(activeLobby() ? "settings" : "main");
           }
           event.preventDefault();
           return true;
@@ -291,7 +305,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             ? (activeIndex < 1 ? focusable.length - 1 : activeIndex - 1)
             : (activeIndex + 1) % focusable.length;
           queueMicrotask(() => {
-            if (live && activeArena() && (menuOpen || matchFrozen)) focusable[nextIndex]?.focus();
+            if (live && (activeArena() || activeLobby()) && (menuOpen || matchFrozen)) focusable[nextIndex]?.focus();
           });
           event.preventDefault();
           return true;
@@ -339,6 +353,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             matchFrozen = false;
           }
           if (leavingLobby || changedLobby) {
+            menuOpen = false;
             lobbyPresenter.clear();
             previousAvatars = [];
             lobbyInputFrozen = false;
@@ -607,7 +622,25 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         },
       };
 
+      const settingsCommands: Pick<ArenaCommands, "showMenu" | "backMenu" | "handleMenuKey" | "captureBinding" | "resetBindings" | "updateDisplay"> = {
+        showMenu,
+        backMenu,
+        handleMenuKey,
+        captureBinding: capture => {
+          resetKeyboardInput();
+          setMenu({ page: "settings", capture, error: null }, false);
+        },
+        resetBindings: () => {
+          updateSettings({ ...context.state.settings, bindings: defaultSettings().bindings });
+          setMenu({ page: "settings", capture: null, error: null }, false);
+        },
+        updateDisplay: (key, value) => {
+          const settings = context.state.settings;
+          updateSettings({ ...settings, display: { ...settings.display, [key]: value } });
+        },
+      };
       const lobbyCommands = {
+        ...settingsCommands,
         pad: inputController,
         startMatch: () => {
           const { roomId, screen } = sessionController.getState();
@@ -624,7 +657,6 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         },
         setCopyFeedback: (message: string | null) => context.actions.setCopyFeedback(message),
         inviteLink: (code: string) => inviteLink(window.location.origin, sharedOrigin, code),
-        toggleSound,
         input: splitKeyboardScope(inputController, partnerController),
         addKeyboardPartner: () => {
           const code = context.state.roomCode;
@@ -644,21 +676,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const arenaCommands: ArenaCommands = {
         pad: inputController,
         ...roomChatCommands,
-        showMenu,
-        backMenu,
-        handleMenuKey,
-        captureBinding: capture => {
-          resetKeyboardInput();
-          setMenu({ page: "settings", capture, error: null }, false);
-        },
-        resetBindings: () => {
-          updateSettings({ ...context.state.settings, bindings: defaultSettings().bindings });
-          setMenu({ page: "settings", capture: null, error: null }, false);
-        },
-        updateDisplay: (key, value) => {
-          const settings = context.state.settings;
-          updateSettings({ ...settings, display: { ...settings.display, [key]: value } });
-        },
+        ...settingsCommands,
         requestPause: () => {
           if (context.state.pauseMenu.canRequest) sendPause("game:pause-request");
         },

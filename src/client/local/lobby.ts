@@ -9,7 +9,8 @@ const collision = { isSolid: isLobbySolid, hasBomb: () => false };
 // Short, staggered walks between the counter, the aisle and the dining area.
 function patrol(index: number, tick: number): Direction {
   const phase = tick % (120 + 30 * index);
-  const [out, back] = index < 3 ? ["up", "down"] as const : ["right", "left"] as const;
+  const [out, back] = index === 1 ? ["up", "down"] as const
+    : index === 2 ? ["left", "right"] as const : ["right", "left"] as const;
   const duration = [0, 15, 20, 18][index]!;
   if (phase >= 12 * index && phase < 12 * index + duration) return out;
   if (phase >= 90 && phase < 90 + duration) return back;

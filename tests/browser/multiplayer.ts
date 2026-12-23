@@ -127,6 +127,7 @@ try {
     await until(() => client.received.find(m => m.type === "room:update" && m.payload.playerCount === 4), "four-player roster");
     assert.equal(client.roomId, first.roomId);
   }
+  await fifth.page.getByRole("button", { name: "Settings", exact: true }).click();
   await fifth.page.getByRole("button", { name: "Leave Lobby", exact: true }).click();
   await fifth.page.locator("#room-code-input").fill(code);
   await fifth.page.getByRole("button", { name: "Join Code", exact: true }).click();
