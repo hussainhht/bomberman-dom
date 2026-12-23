@@ -1,67 +1,223 @@
 # Bombing Bad
 
-A Breaking Bad-themed, Bomberman-style browser game for 2 to 4 players, drawn
-with DOM and CSS using [Rel3c](https://github.com/l3acler/Rel3c).
+A *Breaking Bad*–themed, **2–4 player real-time multiplayer Bomberman** browser game built for the **Reboot01** `bomberman-dom` assignment.
+
+Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l3acler/Rel3c) (no `<canvas>`, no WebGL), powered by an **authoritative Node.js + WebSocket server** and **deterministic TypeScript game rules**.
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.21.0-339933?logo=node.js&logoColor=white)](.nvmrc)
+[![Rel3c](https://img.shields.io/badge/Framework-Rel3c-0E5E4B)](https://github.com/l3acler/Rel3c)
+[![Vite](https://img.shields.io/badge/Bundler-Vite_8.3.4-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![WebSocket](https://img.shields.io/badge/Transport-WebSocket_(ws_8.22.0)-222222)](#tech-stack)
+[![DOM Rendering](https://img.shields.io/badge/Rendering-DOM_%2F_CSS_Only-E34F26)](#architecture)
 
 ![Four players in the Super Meth Lab arena while bombs go off](docs/images/gameplay.jpg)
 
-## Play
+---
 
-You need Git, npm and Node.js (version in [.nvmrc](.nvmrc), currently 24).
-Players need a computer with a keyboard; there are no touch controls.
+## Project Origin & Affiliation
 
+| | |
+| --- | --- |
+| **Program** | [Reboot01](https://learn.reboot01.com) — `bomberman-dom` team project |
+| **Primary Repository** | [`learn.reboot01.com/git/balafoo/bomberman-dom`](https://learn.reboot01.com/git/balafoo/bomberman-dom) |
+| **Public Mirror** | [`github.com/hussainhht/bomberman-dom`](https://github.com/hussainhht/bomberman-dom) |
+| **Team** | **Bader Alafoo** (Project Lead) · **Qasim Alnashaba** · **Hussain Ali** |
+| **Status** | Playable local/LAN release merged to `main`; full R01–R14 qualification and internet hosting remain open |
+
+> **Design note:** The project follows documented team decision statuses (*Approved*, *Provisional*, *Proposed*, *Open*). Where a feature is provisional or proposed (noted below), it is tracked in [OPEN_DECISIONS.md](docs/planning/OPEN_DECISIONS.md).
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Quick Start (Play Locally / LAN)](#quick-start-play-locally--lan)
+- [Controls](#controls)
+- [Rules in Short](#rules-in-short)
+- [Play Over the Internet](#play-over-the-internet)
+- [Development & Verification](#development--verification)
+- [Project Structure](#project-structure)
+- [Verification Status](#verification-status)
+- [Team & Ownership](#team--ownership)
+- [Documentation](#documentation)
+- [Art, Audio & Licenses](#art-audio--licenses)
+
+---
+
+## Features
+
+### Multiplayer & Lobby
+- **2–4 player real-time rooms** with **Quick Play** (public matchmaking) and **Create Lobby** (private rooms).
+- **6-letter room codes** and one-click **Invite links** *(Proposed)* pointing to a reachable LAN address resolved from the host's routing table.
+- **Remembered player nicknames** *(Proposed)* for quick re-entry.
+- **Host-controlled map & size selection** before countdown locks:
+  - **Maps:** *Super Meth Lab* and *Desert with Cooking RV*
+  - **Arena sizes:** `15×15`, `13×13`, or `11×11` (square grids including borders)
+- **Live WebSocket room chat** across the lobby, combat arena, and results screens.
+- **Server heartbeat & disconnect detection** so dropped players are removed rather than left as ghosts.
+- **Provisional lobby timer:** A second player starts a 20-second wait for others, followed by a 10-second countdown; a fourth player triggers the countdown immediately.
+
+### Gameplay
+- **Pure DOM/CSS top-down arena** with preloaded map art, PNG-exported bomb/flame effects, and zero `<canvas>` or WebGL usage.
+- **Smooth illustrated *Breaking Bad* roster** — **Walter White**, **Jesse**, **Gus**, **Mike**, and **Hank** — with directional walking sheets and custom idle animations (Walter purity check, Jesse restless fidgets, Gus parade rest & service fidgets).
+- **Fresh seeded maps per match** with fixed indestructible walls, randomized destructible crates, and guaranteed safe corner spawns.
+- **Bombs & chain reactions** with a 3-second fuse, 4-directional blast propagation, and 500 ms flame lifetime.
+- **4 pickups:** Bomb Capacity (`+1` bomb), Flame Range (`+1` reach, up to 5), Speed (up to level 2), and Poison (4 s slow to `0.8×`).
+- **Provisional Bomb Rain:** Every 20 seconds, 3 marked cells receive a 1.5 s warning before falling bombs drop.
+- **Consensual multiplayer pause voting**, in-game menu, **remappable controls**, and toggleable sound.
+
+### Audio, Results & Replay
+- **Synthesized Web Audio SFX** *(Proposed)* — bomb placement, explosions, pickups, poison, damage, elimination, countdown ticks, and win/lose/draw fanfares generated directly in the browser with no audio asset downloads.
+- **Post-match results & instant rematch** (*Play Again*).
+- **Offline Replay Viewer** powered by Rel3c and **Web Workers** for lossless match capture and playback (play/pause, restart, return to results) without needing a live server.
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Details |
+| --- | --- | --- |
+| **Language** | TypeScript `5.9.3` | `strict: true`, ES modules; separate `tsconfig` checks for client, client tests, and server |
+| **Frontend Framework** | [Rel3c](https://github.com/l3acler/Rel3c) | Git-pinned commit `d67b47759843bae998599505c12cc1b64350e8e0`; owns state, lifecycle, DOM, and events |
+| **Rendering** | DOM & CSS only | Top-down illustrated sprites, PNG effect assets, CSS animations tuned to avoid extra layer splits; **no Canvas/WebGL** |
+| **Audio** | Web Audio API | Procedurally synthesized sound cues with dynamic compression (zero shipped audio files) |
+| **Typography** | Self-hosted WOFF2 (OFL) | *Black Ops One*, *DSEG7 Classic*, *Noto Sans*, and *Noto Sans Arabic* |
+| **Backend Runtime** | Node.js `24.21.0` LTS | Pinned in [.nvmrc](.nvmrc); serves built frontend and WebSocket endpoint from one origin |
+| **Transport** | `ws` `8.22.0` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
+| **Build & Tooling** | Vite `8.3.4`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
+| **Testing** | Node Test Runner (`node:test`) | 82 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
+| **Background Workers** | Web Workers | Off-main-thread lossless replay capture and playback |
+
+---
+
+## Architecture
+
+The project keeps **authoritative server orchestration**, **pure deterministic game rules**, and a **single Rel3c browser client** cleanly separated:
+
+```mermaid
+flowchart LR
+    subgraph Client["Browser Client (Rel3c · DOM/CSS Only)"]
+        UI["Entry · Lobby · Arena · Results"]
+        Audio["Web Audio Synth"]
+        Input["Keyboard Input & Settings"]
+        Worker["Replay Capture & Playback Workers"]
+    end
+
+    subgraph Server["Node.js 24 Server (Authoritative)"]
+        WS["WebSocket Transport (/ws)"]
+        Orch["Orchestrator · Rooms · Chat · Heartbeat"]
+        Rules["Deterministic Game Rules (src/game)"]
+    end
+
+    UI <-->|"Validated JSON envelopes (namespace:event)"| WS
+    Input --> UI
+    UI --> Audio
+    UI <--> Worker
+    WS <--> Orch
+    Orch -->|"Seeded PRNG · Inputs · Logical Time"| Rules
+```
+
+### Key Engineering Choices
+- **Authoritative server:** Clients send *intentions* only; player identity, room authority, and validation always derive from the WebSocket connection.
+- **Deterministic, pure rules (`src/game/`):** Seeded randomness, supplied identities, inputs, and logical time — no DOM, network, or ambient clock dependencies, making rules straightforward to unit-test.
+- **Dual clock model:** A monotonic server clock (`serverTimeMs`) drives lobby waits, countdowns, chat limits, pause votes, and room cleanup; each match owns a separate logical clock (`matchTimeMs`) starting at `0` with a fixed `1000 / 60 ms` (60 Hz) simulation step.
+- **Single Rel3c client at `/`:** Entry, Lobby, Arena, Results, and Offline Replay share one session controller and one `/ws` connection.
+- **Runtime validation (`src/shared/protocol/`):** Every inbound/outbound message envelope is checked synchronously at runtime (strict TypeScript types do not replace validation).
+- **No automatic bomb resends:** Bomb placement requests are sent once to prevent unintended double-placements on reconnect or jitter.
+
+---
+
+## Quick Start (Play Locally / LAN)
+
+### Prerequisites
+- **Git**, **npm** (`11.16.0`), and **Node.js** (version in [.nvmrc](.nvmrc), currently `24.21.0`).
+- Players need a computer with a **keyboard** (no touch controls).
+
+### Run
 ```sh
 npm ci
 npm run play
 ```
 
-1. Open **http://127.0.0.1:3000** on the computer running the game.
-2. Enter a nickname and press **Create Lobby**.
-3. Press **Invite link** and send the link to your friends.
-4. Friends on the same Wi-Fi open it, enter a nickname and join. If their page
-   does not open, allow Node.js through the firewall on your computer.
+1. Open **http://127.0.0.1:3000** on the computer running the server.
+2. Enter a nickname and press **Create Lobby** (or **Quick Play** for a public room).
+3. Press **Invite link** and share the link with friends on the **same Wi-Fi**.
+4. Friends open the link, enter a nickname, and join automatically.
+   - *Tip:* If their page does not load, allow **Node.js** through your firewall.
+   - *Solo check:* Open the invite link in a second browser window to test a 2-player match locally.
+5. Press `Ctrl+C` in the terminal to stop the server.
 
-A match needs at least two players. The second player starts a 20-second wait for
-others, then a 10-second countdown. A fourth player starts the countdown at once.
-The host can change the map until the countdown begins. To try it alone, open the invite link in a second browser window.
-Stop the server with Ctrl+C.
+---
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| W A S D or arrow keys | Move |
-| Space | Place a bomb |
-| T | Chat |
-| Escape | Menu: settings (change keys, sound), how to play, pause vote |
+| `W` `A` `S` `D` or Arrow Keys | Move |
+| `Space` | Place a bomb |
+| `T` | Open chat |
+| `Escape` | Menu (settings, key remapping, sound toggle, how to play, pause vote) |
 
-## Rules in short
+---
 
-- Each player has 3 lives. Any blast hurts, including your own.
-- A match lasts at most 5 minutes. The last player standing wins. If several
-  players survive the time limit, it is a draw.
-- Bombs explode after 3 seconds in four directions and can set off other bombs.
-- Destroyed crates can drop power-ups: more bombs, longer flames, more speed, or
-  a poison that slows you for a short time.
-- Every 20 seconds, marked cells may receive falling bombs. This "bomb rain" is
-  a provisional extra.
-- After a match you can Play Again or Watch Replay.
+## Rules in Short
 
-Full rules: [GAME_RULES.md](docs/product/GAME_RULES.md).
+- Each player starts with **3 lives**. Any blast hurts — **including your own**.
+- After losing a life, players recover in place with **1.5 seconds** of damage protection.
+- Matches last up to **5 minutes** (`300,000 ms`). The last player standing wins; multiple survivors at timeout result in a **draw**.
+- Bombs detonate after **3 seconds** in four directions (flames last **0.5 seconds**) and trigger **chain reactions**.
+- Destroyed crates drop **Bomb Capacity**, **Flame Range**, **Speed**, or **Poison** (4 s slow to `0.8×`).
+- Every **20 seconds**, 3 marked cells receive **falling bombs** after a 1.5 s warning *(provisional extra)*.
+- After a match ends, players can **Play Again** or **Watch Replay**.
 
-## Play over the internet
+See [GAME_RULES.md](docs/product/GAME_RULES.md) for the complete specification.
 
-`npm run play` is for one local network. Internet play needs a host that runs a
-continuous Node.js process and supports WebSockets. Run `npm ci` and
-`npm run build`, then `npm start` with `SERVER_HOST=0.0.0.0`; the port is read
-from `PORT`. Which host to use is still an
-[open decision](docs/planning/OPEN_DECISIONS.md#6-setup-details-ownership-and-delivery),
-and no internet deployment has been checked.
+---
 
-## Develop
+## Play Over the Internet
 
-Run `npm run dev:server` and `npm run dev` in two terminals, then open
-http://127.0.0.1:5173. Before sharing changes, run:
+`npm run play` binds to your local network for LAN play. Hosting on the internet requires a platform that runs a continuous Node.js process with WebSocket support:
+
+```sh
+npm ci
+npm run build
+SERVER_HOST=0.0.0.0 PORT=3000 npm start
+```
+
+The server reads its bind address from `SERVER_HOST` (default `127.0.0.1`) and its port from `SERVER_PORT` or `PORT` (default `3000`). Hosting provider selection remains an [open decision](docs/planning/OPEN_DECISIONS.md#6-setup-details-ownership-and-delivery), and no public internet deployment has been verified yet.
+
+---
+
+## Development & Verification
+
+Run the server and Vite frontend in two terminals during development, then open **http://127.0.0.1:5173**:
+
+```sh
+npm run dev:server   # Authoritative Node/WebSocket server (tsx watch)
+npm run dev          # Vite dev server with /ws proxy
+```
+
+### Available npm Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run check:dependencies` | Verify pinned dependencies (runs automatically before `check`, `build`, `dev`, `start`) |
+| `npm run check` | Run all three strict TypeScript checks (`client`, `client-tests`, `server`) |
+| `npm test` | Run all Node unit & integration tests (`tests/**/*.test.ts`) |
+| `npm run build` | Build production frontend into `dist/` with Vite |
+| `npm run preview` | Preview the built frontend with Vite |
+| `npm start` | Start the Node server against the built frontend |
+| `npm run play` | Build frontend and launch server with `--lan` for local network play |
+| `npm run test:browser` | Run multiplayer browser check (requires separate Playwright install) |
+| `npm run test:browser:lobby` | Run lobby-to-game browser check |
+| `npm run test:browser:classic` | Run Classic Lobby → Arena → Rematch browser suite |
+| `npm run test:browser:replay` | Run offline replay browser suite |
+| `npm run check:pieces` | Validate map tile art pieces |
+
+Before sharing changes:
 
 ```sh
 npm run check
@@ -69,21 +225,81 @@ npm test
 npm run build
 ```
 
-See the [development guide](docs/technical/DEVELOPMENT.md), the
-[documentation index](docs/README.md) and [AGENTS.md](AGENTS.md).
+See [DEVELOPMENT.md](docs/technical/DEVELOPMENT.md) for preview fixtures (`?fixture=arena`), environment variables, and regenerating effect PNGs.
 
-| Need | Source |
+---
+
+## Project Structure
+
+```text
+bomberman-dom/
+├── src/
+│   ├── client/              # Single Rel3c browser client (DOM/CSS only)
+│   │   ├── arena/           # Top-down renderer, animations, preloading, effects CSS
+│   │   ├── audio/           # Synthesized Web Audio SFX engine
+│   │   ├── hud/             # Match timer & HUD helpers
+│   │   ├── input/           # Keyboard intentions, focus handling, remappable settings
+│   │   ├── network/         # WebSocket session, authoritative sync, clock alignment
+│   │   ├── replay/          # Lossless capture/playback + Web Workers & overlay UI
+│   │   ├── screens/         # Entry, Lobby, Arena, Menu, Room Chat, Results
+│   │   ├── session/         # Connection/session lifecycle controller
+│   │   └── invite.ts        # Room invite link parsing & generation
+│   ├── game/                # Pure deterministic rules, map gen, swept movement, collisions
+│   ├── server/              # Authoritative Node/ws server, orchestrator, heartbeat, fixed step
+│   └── shared/              # Constants, types, nickname/room-code rules, protocol validators
+├── tests/                   # 82 *.test.ts suites + Playwright browser & replay harnesses
+├── public/assets/           # Served runtime sprites, map pieces, effects PNGs, OFL fonts
+├── assets/source/           # Source SVGs, generation prompts, metadata & archival art records
+├── scripts/                 # Dependency check, map-piece checker, art export & perf scripts
+├── config/                  # Separate tsconfig files (client, client-tests, server)
+├── docs/                    # PRD, rules, architecture, protocol contracts, art guides & plans
+└── AGENTS.md                # Contributor/agent authority & hard constraints
+```
+
+---
+
+## Verification Status
+
+Recorded checks from **2026-12-23** (Windows 11, Node `24.21.0`):
+
+- **Passed:** `759 / 759` Node unit and integration tests across `82` test files.
+- **Passed:** All three strict TypeScript checks (`client`, `client-tests`, `server`) and production Vite build.
+- **Passed:** Classic lobby-to-rematch and replay browser suites in headless **Chromium 161** and **Firefox 159**.
+- **Comparison note:** Frame pacing in Chromium 159 (1 rendering client + 3 scripted players) matched the previous build (**56 vs. 54 FPS**) while other heavy processes occupied most of the CPU.
+- **Still unchecked:** Idle-machine 60 FPS profiling, cross-machine LAN play across separate computers, listening to synthesized sound by ear, and public internet deployment.
+
+---
+
+## Team & Ownership
+
+Coding and asset ownership follow [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md#approved-coding-and-shared-file-ownership):
+
+| Area | Primary Maintainer |
 | --- | --- |
-| Requirements and acceptance R01-R14 | [PRD.md](docs/product/PRD.md) |
-| Gameplay rules | [GAME_RULES.md](docs/product/GAME_RULES.md) |
-| Lobby and results | [LOBBIES.md](docs/product/LOBBIES.md), [POST_MATCH.md](docs/product/POST_MATCH.md) |
-| Stack and ownership | [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) |
-| Formats, timing, messages and replay | [INTERFACES.md](docs/technical/INTERFACES.md) |
-| Plan and decisions | [PROJECT_PLAN.md](docs/planning/PROJECT_PLAN.md), [OPEN_DECISIONS.md](docs/planning/OPEN_DECISIONS.md) |
-| Visual style | [STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md) |
+| Project coordination, Rel3c client, arena/results/replay UI, input, root build config, character art | **Bader Alafoo** |
+| Deterministic game rules (`src/game/`), movement & collision, shared constants, equipment/UI art | **Qasim Alnashaba** |
+| Authoritative server (`src/server/`), networking/rooms/chat, protocol validators, lobby/entry UI, map & lobby art | **Hussain Ali** |
 
-## Art and licenses
+---
 
-Art sources, prompts and licenses are recorded in [ASSETS.md](docs/art/ASSETS.md);
-fonts and their notices are in [FONT_ASSETS.md](docs/art/FONT_ASSETS.md). Sound
-effects are generated in the browser, so there are no audio files.
+## Documentation
+
+| Subject | Document |
+| --- | --- |
+| Documentation index & task map | [docs/README.md](docs/README.md) |
+| Requirements & acceptance (R01–R14) | [PRD.md](docs/product/PRD.md) |
+| Complete gameplay rules | [GAME_RULES.md](docs/product/GAME_RULES.md) |
+| Lobby, admission & post-match | [LOBBIES.md](docs/product/LOBBIES.md), [POST_MATCH.md](docs/product/POST_MATCH.md) |
+| Architecture, stack & ownership | [ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) |
+| Development & preview fixtures | [DEVELOPMENT.md](docs/technical/DEVELOPMENT.md) |
+| Contracts, timing, sync & replay | [INTERFACES.md](docs/technical/INTERFACES.md), [TIMING.md](docs/technical/TIMING.md), [REPLAY.md](docs/technical/REPLAY.md) |
+| Project plan & open decisions | [PROJECT_PLAN.md](docs/planning/PROJECT_PLAN.md), [OPEN_DECISIONS.md](docs/planning/OPEN_DECISIONS.md) |
+| Visual style guide | [STYLE_GUIDE.md](docs/art/STYLE_GUIDE.md) |
+
+---
+
+## Art, Audio & Licenses
+
+- Artwork sources, generation prompts, and licenses are recorded in [ASSETS.md](docs/art/ASSETS.md).
+- Self-hosted fonts and their SIL Open Font License notices are documented in [FONT_ASSETS.md](docs/art/FONT_ASSETS.md).
+- All sound effects are synthesized procedurally in [sound.ts](src/client/audio/sound.ts); no external audio files are bundled.
