@@ -4,7 +4,8 @@ import type { Point } from "./geometry.js";
 
 // Local display examples, NOT wire/entity schemas or authoritative rule state.
 // Positions below are already-normalized cell centers; the renderer adds no .5.
-export interface FixtureBomb extends Point { id: string; kind: "bomb" }
+/** `urgent` marks the last moments of the confirmed fuse. Display only. */
+export interface FixtureBomb extends Point { id: string; kind: "bomb"; urgent?: boolean }
 export interface FixtureFlame extends Point { id: string; kind: "flame" }
 export type FixturePickupType = "bomb_capacity" | "flame_range" | "speed" | "poison";
 export type PickupSkin = "meth" | "fulminated_mercury";
@@ -17,6 +18,9 @@ export interface FixtureCombatSample {
   removedBlockIds: string[];
   players: FixtureLifeSample[];
 }
+/** Fuse time left when a placed bomb switches to its warning look. */
+export const URGENT_FUSE_MS = 700;
+
 export const COMBAT_STAGES = [
   { title: "Ready", detail: "Three lives. Initial upgrades: 0/1 bombs, range 1, speed 0." },
   { title: "Placed bombs", detail: "Two supplied bombs. Space sends mock intentions only. Placed bombs: 1/1." },
@@ -41,6 +45,7 @@ export function combatEntityClass(entity: {
   eliminated?: boolean;
   pickup?: FixturePickupType;
   skin?: PickupSkin;
+  urgent?: boolean;
 }): string {
   if (entity.kind === "player") {
     return `entity player ${entity.appearance ?? ""}${entity.protected ? " protected" : ""}${entity.poisoned ? " poisoned" : ""}${entity.eliminated ? " eliminated" : ""}`;
@@ -51,7 +56,7 @@ export function combatEntityClass(entity: {
     return `entity combat-entity pickup ${entity.pickup}${skin}`;
   }
   if (entity.kind === "warning") return "entity combat-entity warning";
-  if (entity.kind === "bomb") return "entity combat-entity bomb stationary";
+  if (entity.kind === "bomb") return `entity combat-entity bomb stationary${entity.urgent ? " urgent" : ""}`;
   return `entity combat-entity ${entity.kind}`;
 }
 

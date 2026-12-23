@@ -5,7 +5,7 @@ import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse
 import { div, element, p, span, type Child, type DeepReadonly, type Definitions, type ViewContext } from "Rel3c";
 import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, getPlayerSpritePosition } from "../arena/geometry.js";
 import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform, placeCombatLabels } from "../arena/combat-presentation.js";
-import { combatEntityClass, PICKUP_GLYPHS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
+import { combatEntityClass, PICKUP_GLYPHS, URGENT_FUSE_MS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
@@ -54,6 +54,7 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
       id,
       kind: "bomb",
       ...cellCenter(bomb.x, bomb.y),
+      ...(bomb.explodeAtMs - state.matchTimeMs <= URGENT_FUSE_MS ? { urgent: true } : {}),
     });
   }
 
@@ -316,7 +317,7 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
               dir: "auto",
               title: player.item.name,
               style: {
-                width: player.derive(() => `${combatLabelWidth(player.value.name)}px`),
+                width: player.derive(() => `${combatLabelWidth(player.value)}px`),
                 transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
               },
             }, player.item.name),

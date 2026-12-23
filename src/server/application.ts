@@ -1,9 +1,11 @@
 import { createReadStream } from "node:fs";
-import { realpath, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo, ListenOptions } from "node:net";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import { createGameWebSocketServer } from "./websocket.js";
 import { createGameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
 
@@ -20,12 +22,19 @@ const contentTypes: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+const compress = promisify(gzip);
+const compressible = new Set([".html", ".js", ".css", ".json", ".svg"]);
+// Vite puts a content hash in these names, so a changed file has a new URL.
+const hashedAsset = /^\/assets\/[^/]+-[\w-]{8}\.(?:js|css)$/;
+
 function finish(response: ServerResponse, status: number) {
   response.writeHead(status);
   response.end();
 }
 
-async function serveFrontend(root: string | null, request: IncomingMessage, response: ServerResponse) {
+type CompressedFiles = Map<string, { etag: string; body: Buffer }>;
+
+async function serveFrontend(root: string | null, compressed: CompressedFiles, request: IncomingMessage, response: ServerResponse) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.setHeader("Allow", "GET, HEAD");
     finish(response, 405);
@@ -67,12 +76,29 @@ async function serveFrontend(root: string | null, request: IncomingMessage, resp
     }
     throw error;
   }
-  response.writeHead(200, {
-    "Content-Type": contentTypes[extname(file)] ?? "application/octet-stream",
-    "Content-Length": info.size,
-    "X-Content-Type-Options": "nosniff",
-    "Cache-Control": "no-cache",
-  });
+  const extension = extname(file);
+  const zipped = compressible.has(extension) && /\bgzip\b/.test(String(request.headers["accept-encoding"] ?? ""));
+  const etag = `"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}${zipped ? "-gz" : ""}"`;
+  response.setHeader("Cache-Control", hashedAsset.test(pathname) ? "public, max-age=31536000, immutable" : "no-cache");
+  response.setHeader("ETag", etag);
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  if (compressible.has(extension)) response.setHeader("Vary", "Accept-Encoding");
+  if (request.headers["if-none-match"] === etag) {
+    finish(response, 304);
+    return;
+  }
+  response.setHeader("Content-Type", contentTypes[extension] ?? "application/octet-stream");
+  if (zipped) {
+    let entry = compressed.get(file);
+    if (entry?.etag !== etag) {
+      entry = { etag, body: await compress(await readFile(file)) };
+      compressed.set(file, entry);
+    }
+    response.writeHead(200, { "Content-Encoding": "gzip", "Content-Length": entry.body.length });
+    response.end(request.method === "HEAD" ? undefined : entry.body);
+    return;
+  }
+  response.writeHead(200, { "Content-Length": info.size });
   if (request.method === "HEAD") response.end();
   else await pipeline(createReadStream(file), response);
 }
@@ -81,10 +107,13 @@ export async function createApplication({
   frontendDir = null,
   enableOrchestrator = false,
   orchestratorOptions,
+  shareOrigin = null,
 }: {
   frontendDir?: string | null;
   enableOrchestrator?: boolean;
   orchestratorOptions?: OrchestratorOptions;
+  /** Network address shown in invite links when the host itself plays on localhost. */
+  shareOrigin?: string | null;
 } = {}) {
   let root: string | null = null;
   if (frontendDir !== null) {
@@ -95,13 +124,19 @@ export async function createApplication({
       throw new Error("Built frontend not found. Run npm run build before npm start.", { cause });
     }
   }
+  const compressed: CompressedFiles = new Map();
   const server = createServer((request, response) => {
     if (request.method === "GET" && request.url === "/health") {
       response.writeHead(200, { "Content-Type": "application/json" });
       response.end(JSON.stringify({ status: "ok" }));
       return;
     }
-    serveFrontend(root, request, response).catch(error => {
+    if (request.method === "GET" && request.url === "/share-origin") {
+      response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      response.end(JSON.stringify({ origin: shareOrigin }));
+      return;
+    }
+    serveFrontend(root, compressed, request, response).catch(error => {
       if (response.destroyed) return;
       console.error("Frontend request failed:", error.message);
       if (response.headersSent) response.destroy();

@@ -54,16 +54,16 @@
 .pollos-avatar { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
 .pollos-avatar-shadow { position: absolute; left: -15px; top: -5px; width: 30px; height: 12px; border-radius: 50%; background: #302c2659; }
 .pollos-avatar-sprite { position: absolute; background-repeat: no-repeat; image-rendering: auto; }
-.pollos-sprite-walter { background-image: url("/assets/players/walter_white/idle.png"); }
-.pollos-sprite-walter.walking { background-image: url("/assets/players/walter_white/walk.png"); }
-.pollos-sprite-jesse { background-image: url("/assets/players/jesse/idle.png"); }
-.pollos-sprite-jesse.walking { background-image: url("/assets/players/jesse/walk.png"); }
-.pollos-sprite-mike { background-image: url("/assets/players/mike/idle.png"); }
-.pollos-sprite-mike.walking { background-image: url("/assets/players/mike/walk.png"); }
-.pollos-sprite-hank { background-image: url("/assets/players/hank/idle.png"); }
-.pollos-sprite-hank.walking { background-image: url("/assets/players/hank/walk.png"); }
-.pollos-sprite-gus { background-image: url("/assets/players/gus/idle.png"); }
-.pollos-sprite-gus.walking { background-image: url("/assets/players/gus/walk.png"); }
+.pollos-sprite-walter { background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6"); }
+.pollos-sprite-walter.walking { background-image: url("/assets/players/walter_white/walk.png?v=topdown-v2"); }
+.pollos-sprite-jesse { background-image: url("/assets/players/jesse/idle.png?v=fidgets-v1"); }
+.pollos-sprite-jesse.walking { background-image: url("/assets/players/jesse/walk.png?v=topdown-v2"); }
+.pollos-sprite-mike { background-image: url("/assets/players/mike/idle.png?v=topdown-v2"); }
+.pollos-sprite-mike.walking { background-image: url("/assets/players/mike/walk.png?v=topdown-v2"); }
+.pollos-sprite-hank { background-image: url("/assets/players/hank/idle.png?v=topdown-v2"); }
+.pollos-sprite-hank.walking { background-image: url("/assets/players/hank/walk.png?v=topdown-v2"); }
+.pollos-sprite-gus { background-image: url("/assets/players/gus/idle.png?v=parade-camera-v3"); }
+.pollos-sprite-gus.walking { background-image: url("/assets/players/gus/walk.png?v=topdown-v3"); }
 .pollos-avatar-name { position: absolute; top: -75px; left: 0; transform: translateX(-50%); max-width: 175px; white-space: nowrap; background: #272c28e8; border: 1px solid #dbcb9b77; border-radius: 4px; padding: 3px 5px; color: #f8edc7; font-size: 10px; line-height: 13px; }
 .pollos-avatar.is-local .pollos-avatar-name { border-color: var(--cyan); color: #bafaff; }
 .pollos-avatar.is-local .pollos-avatar-shadow { outline: 1px solid #00f0ffb3; }

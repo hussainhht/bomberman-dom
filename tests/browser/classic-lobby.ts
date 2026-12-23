@@ -166,7 +166,7 @@ try {
 
   const guest = await client("?client=lobby&source=browser-test");
   await guest.page.locator("#nickname-input").pressSequentially("Qasim");
-  await guest.page.getByRole("button", { name: "Quick Play (Matchmaking)", exact: true }).click();
+  await guest.page.getByRole("button", { name: "Quick Play", exact: true }).click();
   const publicCode = await guest.page.locator(".room-code-value").textContent();
   assert.notEqual(publicCode, code, "private room is excluded from Quick Play");
   await until(() => roomUpdate(guest)?.payload.visibility === "public" ? true : undefined, "Quick Play public room");
@@ -235,7 +235,7 @@ try {
   assert.equal(guest.connectionCount, 1, "no automatic socket replacement after results Leave");
   await guest.page.getByRole("button", { name: "Connect", exact: true }).click();
   await until(() => guest.sockets.size === 1 && guest.connectionCount === 2 ? true : undefined, "new socket opens on explicit Connect");
-  await guest.page.getByRole("button", { name: "Quick Play (Matchmaking)", exact: true }).click();
+  await guest.page.getByRole("button", { name: "Quick Play", exact: true }).click();
   await guest.page.locator(".pollos-world").waitFor();
   assert.equal(await guest.page.locator(".pollos-tile").count(), 200);
   await host.page.getByRole("button", { name: "Play Again", exact: true }).click();

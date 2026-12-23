@@ -41,9 +41,14 @@ export function createArenaResults<S extends ArenaStateProps, D extends Definiti
         const current = state.postMatch.replayReadiness;
         return current?.matchId === state.matchId ? current : null;
       });
+      // Winner first, then by lives left.
       const players = results.derive(state => state.sceneEntities.filter(
         (entity): entity is FixturePlayer => entity.kind === "player",
-      ));
+      ).sort((a, b) => Number(b.id === state.outcome?.winnerPlayerId) - Number(a.id === state.outcome?.winnerPlayerId)
+        || b.lives - a.lives || (a.id < b.id ? -1 : 1)));
+      const localWon = (state: Pick<ArenaStateProps, "outcome" | "playerId">) =>
+        state.outcome?.kind === "winner" && state.outcome.winnerPlayerId === state.playerId;
+      const verdict = results.derive(state => localWon(state) ? "You win" : state.outcome?.kind === "winner" ? "Round over" : "Draw");
       const heading = results.derive(state => {
         if (state.outcome?.kind === "winner") {
           const winner = state.sceneEntities.find(
@@ -67,9 +72,12 @@ export function createArenaResults<S extends ArenaStateProps, D extends Definiti
 
       return [
         div({ class: "arena-results-overlay", hidden: results.derive(state => state.postMatch.replayActive) },
+          results.when(results.derive(localWon), () =>
+            div({ class: "arena-confetti", "aria-hidden": "true" }, Array.from({ length: 18 }, () => span()))),
           element("section", { class: "post-match-panel arena-results-card", "aria-labelledby": "match-results-heading" },
             div({ class: "arena-results-outcome", role: "status" },
-              element("h2", { class: "finish-heading", id: "match-results-heading", dir: "auto", tabindex: -1 }, heading),
+              p({ class: results.derive(state => `arena-results-verdict${localWon(state) ? " is-win" : ""}`) }, verdict),
+              element("h2", { class: "finish-heading", id: "match-results-heading", tabindex: -1 }, heading),
               p({ class: "finish-reason" }, reason),
             ),
             element("ul", { class: "arena-final-roster", "aria-label": "Final player lives" },

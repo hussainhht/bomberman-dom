@@ -13,7 +13,7 @@
 // - Connection closure and departure forfeiture.
 
 import type { WebSocket, WebSocketServer } from "ws";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isCounterId, parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
@@ -32,6 +32,8 @@ import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type MapId, type MapSize } from "../s
 import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
 import { createChatAllowance, type ChatAllowance } from "./chat.js";
+import { createHeartbeat } from "./heartbeat.js";
+import { generateRoomCode } from "./room-codes.js";
 import { createFixedStepDriver, createFixedStepTimeline, STEP_INTERVAL_MS, type FixedStepRoom, type StepInterval } from "./fixed-step.js";
 import { isPauseRequestType, readPauseRequest, type MatchPauseState, type PauseRequest } from "../shared/protocol/pause.js";
 
@@ -111,6 +113,8 @@ export interface OrchestratorOptions {
   pauseRequestCooldownMs?: number;
   maxPauseDurationMs?: number;
   resumeCountdownMs?: number;
+  // Seeds one match's block layout and drops. Tests supply a fixed value.
+  createSeed?: () => number;
 }
 
 const PAUSE_DEFAULTS = {
@@ -165,15 +169,6 @@ function takeStepInputs(active: ActiveMatch, startMs: number): MatchInput[] {
   return departures.concat(intentions);
 }
 
-export function generateRoomCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  let code = "";
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
-}
-
 export class GameOrchestrator {
   private wss: WebSocketServer;
   private clients = new Map<WebSocket, ConnectedClient>();
@@ -185,6 +180,11 @@ export class GameOrchestrator {
   private finishedRoomExpiryMs: number;
   private pauseConfig: typeof PAUSE_DEFAULTS;
   private nowMs: () => number;
+  private createSeed: () => number;
+  private sockets = new Map<string, WebSocket>();
+  private nextSocketId = 1;
+  private heartbeat: ReturnType<typeof createHeartbeat>;
+  private heartbeatTimer: ReturnType<typeof setInterval>;
   private matchScheduler: ReturnType<typeof createFixedStepDriver>;
   private lobbyMovement = createLobbyStepper<ServerRoom>(DEFAULT_LOBBY_MOTION, {
     getRoom: id => this.rooms.get(id), deadline: room => room.countdownEndsAtMs ?? null,
@@ -209,6 +209,19 @@ export class GameOrchestrator {
       throw new Error("Invalid match pause timing");
     }
     this.nowMs = options.nowMs ?? (() => performance.now());
+    this.createSeed = options.createSeed ?? (() => randomInt(2 ** 32));
+    // A lost network never closes the socket by itself. Terminating an
+    // unresponsive one runs the normal departure path, so no idle player remains.
+    this.heartbeat = createHeartbeat({
+      nowMs: this.nowMs,
+      ping: (id, token) => {
+        const socket = this.sockets.get(id);
+        if (socket?.readyState === 1 /* OPEN */) socket.ping(token);
+      },
+      expire: id => this.sockets.get(id)?.terminate(),
+    });
+    this.heartbeatTimer = setInterval(() => this.heartbeat.maintain(), 1_000);
+    this.heartbeatTimer.unref();
     this.matchScheduler = createFixedStepDriver({
       nowMs: this.nowMs, workMs: options.workMs ?? (() => performance.now()), autoSchedule: options.autoScheduleMatches ?? true,
     });
@@ -233,14 +246,21 @@ export class GameOrchestrator {
         completedPauseRequests: new Map(),
       };
       this.clients.set(socket, client);
+      const socketId = String(this.nextSocketId++);
+      this.sockets.set(socketId, socket);
+      this.heartbeat.add(socketId);
+      socket.on("pong", data => this.heartbeat.pong(socketId, data.toString()));
 
       socket.on("message", (data) => {
+        if (!this.heartbeat.allow(socketId)) return;
         const receivedAtMs = this.nowMs();
         const text = typeof data === "string" ? data : data.toString("utf8");
         this.handleRawMessage(client, text, receivedAtMs);
       });
 
       socket.on("close", () => {
+        this.heartbeat.remove(socketId);
+        this.sockets.delete(socketId);
         this.handleClientDeparture(client, this.nowMs());
         this.clients.delete(socket);
       });
@@ -943,6 +963,7 @@ export class GameOrchestrator {
       roster: room.players,
       mapId: room.mapId,
       mapSize: room.mapSize,
+      seeds: { map: this.createSeed(), drops: this.createSeed() },
     });
     room.match = match;
 
@@ -1168,6 +1189,9 @@ export class GameOrchestrator {
 
   public dispose(): void {
     clearInterval(this.lobbyTimer);
+    clearInterval(this.heartbeatTimer);
+    this.heartbeat.dispose();
+    this.sockets.clear();
     this.lobbyMovement.dispose();
     this.matchScheduler.dispose();
     for (const room of this.rooms.values()) this.deleteRoom(room);

@@ -34,7 +34,10 @@
 .lobby-room-meta { display: flex; align-items: center; gap: 10px; }
 .lobby-visibility { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #c5cebd; }
 .lobby-visibility-button { border: 0; background: none; color: #91d3ca; text-decoration: underline; text-underline-offset: 3px; padding: 0; min-height: 24px; width: auto; margin: 0; font-size: 10px !important; }
-.lobby-copy-feedback { display: block; font-size: 11px; color: #a6f0d3; }
+.lobby-copy-feedback { display: block; max-width: 270px; font-size: 11px; color: #a6f0d3; overflow-wrap: anywhere; user-select: all; }
+.lobby-code-row .lobby-hud-button { white-space: nowrap; }
+.lobby-code-row .lobby-invite-button { margin-left: -6px; background: #f5d564; border-color: #f5d564; color: #1d1a0c; font-weight: 600; }
+.lobby-code-row .lobby-invite-button:hover { background: #ffe58a; }
 .lobby-copy-feedback:empty { display: none; }
 .lobby-hud-status { min-width: 210px; text-align: center; border-top-color: var(--cyan); }
 .lobby-crew-count { display: flex; align-items: center; justify-content: center; gap: 10px; }

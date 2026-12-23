@@ -18,6 +18,7 @@
     "dev": "vite",
     "dev:server": "tsx watch src/server/main.ts --dev",
     "start": "tsx src/server/main.ts",
+    "play": "npm run build && tsx src/server/main.ts --lan",
     "build": "vite build",
     "preview": "vite preview",
     "check": "tsc -p config/tsconfig.client.json && tsc -p config/tsconfig.client-tests.json && tsc -p config/tsconfig.server.json",

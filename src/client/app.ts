@@ -28,6 +28,10 @@ import { defaultSettings, gameplayKeyMap, loadPlayerSettings, savePlayerSettings
 import type { ArenaMenuPage, ArenaMenuState } from "./screens/arena-menu-state.js";
 import { createPauseClient, type PauseCommand } from "./arena/pause-client.js";
 import { formatRemainingMatchTime } from "./hud/match-timer.js";
+import { createSceneEventTracker } from "./arena/scene-events.js";
+import { createArtPreloader } from "./arena/preload.js";
+import { createSoundPlayer } from "./audio/sound.js";
+import { fetchSharedOrigin, invitedRoomCode, inviteLink, loadNickname, saveNickname } from "./invite.js";
 
 import {
   initialClientAppState,
@@ -55,6 +59,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
   const connection = createConnection({ url });
   const startingState = initialClientAppState();
   startingState.settings = loadPlayerSettings();
+  startingState.nickname = loadNickname();
+  if (typeof window !== "undefined") startingState.roomCodeInput = invitedRoomCode(window.location.search);
 
   return createApp({
     initialState: startingState,
@@ -161,6 +167,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       let chatActive = false;
       const lobbyPresenter = new LobbyPresenter();
       const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const sound = createSoundPlayer(() => live && context.state.settings.display.sound);
+      const sceneEvents = createSceneEventTracker();
+      const preloadArt = createArtPreloader();
+      let sharedOrigin: string | null = null;
+      let lastTickSecond = 0;
       let lobbyInputFrozen = false;
       let previousAvatars: readonly LobbyAvatar[] = [];
       let previousLobbyUi = "";
@@ -292,6 +303,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const changedLobby = currentLobbyId !== null && state.roomId !== currentLobbyId;
           const active = host.ownerDocument.activeElement;
           const previousScreen = context.state.screen;
+          if (isLobby && typeof Image !== "undefined") preloadArt(state.mapId);
+          if (isLobby && state.players.length > context.state.players.length) sound.play("join");
           const leavingLobby = (previousScreen === "waiting" || previousScreen === "countdown") && !isLobby;
           const wasMatch = previousScreen === "arena" || previousScreen === "results" || previousScreen === "replay";
           const leavingMatch = wasMatch && state.screen !== "arena" && state.screen !== "results" && state.screen !== "replay";
@@ -344,6 +357,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           previousLobbyUi = lobbyUi;
           if (state.screen === "results" && matchConsumer.getOutcome()) {
             context.actions.setOutcome(matchConsumer.getOutcome());
+          }
+          if (enteringResults) {
+            const outcome = matchConsumer.getOutcome();
+            sound.play(outcome?.kind !== "winner" ? "draw" : outcome.winnerPlayerId === state.playerId ? "win" : "lose");
+          } else if (state.screen === "arena" && previousScreen !== "arena") {
+            sound.play("start");
           }
           if (enteringResults || ((relinquishMatchFocus || relinquishChatFocus) && state.screen === "results")) focusResultsAfterFrame();
           if (losingMatchConnection && state.screen === "arena") {
@@ -408,6 +427,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       queueMicrotask(() => {
         if (live) connection.connect();
       });
+      if (["localhost", "127.0.0.1", "[::1]"].includes(window.location?.hostname ?? "")) {
+        fetchSharedOrigin().then(origin => { sharedOrigin = origin; });
+      }
 
       // 5. Authoritative match sync frame loop
       let frameHandle = 0;
@@ -440,6 +462,11 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
               context.actions.showLobbyFrame({ time: serverNow, avatars });
               previousAvatars = avatars;
             }
+            const second = phase === "countdown" ? context.state.countdownSeconds : 0;
+            if (second !== lastTickSecond) {
+              lastTickSecond = second;
+              if (second > 0 && second <= 5) sound.play("tick");
+            }
           }
         }
         if (currentScreen === "arena" || currentScreen === "results") {
@@ -447,6 +474,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           if (matchId !== sceneMatchId) {
             previousScene = [];
             sceneMatchId = matchId;
+            sceneEvents.reset();
             frozenSceneSeq = null;
             const map = matchConsumer.getMapPresentation();
             hasMapArtwork = Boolean(selectMapPieces(map.settingId, piecesPreview()));
@@ -463,7 +491,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             // Keyed reconciliation observes membership/order, independent of coordinates.
             const entities = matchConsumer.getSceneEntities(undefined, !hasMapArtwork, context.state.debugHitboxes, matchFrozen).sort(compareDepth);
             const changes = sceneFrameChanges(previousScene, entities);
-            if (changes) context.actions.patchSceneEntities(changes);
+            if (changes) {
+              context.actions.patchSceneEntities(changes);
+              const events = sceneEvents.update(entities, context.state.playerId);
+              for (const event of events) sound.play(event);
+              if (events.has("explosion")) context.actions.shakeArena();
+            }
             previousScene = entities;
           }
           frozenSceneSeq = matchFrozen ? sequence : null;
@@ -503,6 +536,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       context.onDispose(() => {
         live = false;
         cancelAnimationFrame(frameHandle);
+        sound.dispose();
         captureSession.dispose();
         keyboardPartner.dispose();
         partnerController.dispose();
@@ -512,11 +546,17 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       });
 
       // 6. User commands passed down to screens
+      const toggleSound = () => {
+        const settings = context.state.settings;
+        updateSettings({ ...settings, display: { ...settings.display, sound: !settings.display.sound } });
+        sound.play("tick");
+      };
       const entryCommands = {
         connect: () => connection.connect(),
-        joinQuickPlay: (nickname: string) => sessionController.joinQuickPlay(nickname),
-        createLobby: (nickname: string) => sessionController.createLobby(nickname),
-        joinByCode: (nickname: string, code: string) => sessionController.joinByCode(nickname, code),
+        joinQuickPlay: (nickname: string) => { saveNickname(nickname); sessionController.joinQuickPlay(nickname); },
+        createLobby: (nickname: string) => { saveNickname(nickname); sessionController.createLobby(nickname); },
+        joinByCode: (nickname: string, code: string) => { saveNickname(nickname); sessionController.joinByCode(nickname, code); },
+        toggleSound,
         setNickname: (name: string) => context.actions.setNickname(name),
         setRoomCode: (code: string) => context.actions.setRoomCodeInput(code),
       };
@@ -549,6 +589,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           sessionController.leaveRoom();
         },
         setCopyFeedback: (message: string | null) => context.actions.setCopyFeedback(message),
+        inviteLink: (code: string) => inviteLink(window.location.origin, sharedOrigin, code),
+        toggleSound,
         input: splitKeyboardScope(inputController, partnerController),
         addKeyboardPartner: () => {
           const code = context.state.roomCode;

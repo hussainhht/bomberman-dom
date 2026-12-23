@@ -22,6 +22,7 @@ import {
   RemotePlayerInterpolator,
 } from "./movement-sync.js";
 import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js";
+import { URGENT_FUSE_MS } from "./combat-fixture.js";
 import type { FixtureBomb, FixtureFlame, FixturePickup, FixtureWarning } from "./combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 
@@ -577,6 +578,7 @@ export class AuthoritativeMatchConsumer {
         id: bomb.id,
         kind: "bomb",
         ...cellCenter(Math.floor(bomb.x), Math.floor(bomb.y)),
+        ...(bomb.explodeAtMs - this.matchTimeMs <= URGENT_FUSE_MS ? { urgent: true } : {}),
       } as FixtureBomb);
     }
 

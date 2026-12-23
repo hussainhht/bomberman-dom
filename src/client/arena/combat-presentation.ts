@@ -12,8 +12,12 @@ const ART_HALF_WIDTH = 16;
 const ART_TOP = 40;
 const ART_BOTTOM = 6;
 
-export function combatLabelWidth(name: string): number {
-  return Math.min(MAX_LABEL_WIDTH, Math.max(44, 12 + 13 * name.length));
+// "ELIMINATED" and "PROTECTED" need this much room under a short name.
+const STATUS_LABEL_WIDTH = 74;
+
+export function combatLabelWidth(player: Readonly<Pick<FixturePlayer, "name" | "eliminated" | "protected">>): number {
+  const minimum = player.eliminated || player.protected ? STATUS_LABEL_WIDTH : 44;
+  return Math.min(MAX_LABEL_WIDTH, Math.max(minimum, 12 + 13 * player.name.length));
 }
 
 function labelHeight(player: Readonly<FixturePlayer>): number {
@@ -30,7 +34,7 @@ export function combatNamePlacement(player: Readonly<FixturePlayer>) {
   const { x, y } = placement;
   const groundX = placement.startX;
   const groundY = placement.startY + LABEL_CLEARANCE;
-  const half = combatLabelWidth(player.name) / 2;
+  const half = combatLabelWidth(player) / 2;
   const top = y - labelHeight(player);
   let startX = groundX;
   let startY = groundY - ART_TOP;
@@ -58,7 +62,7 @@ export function placeCombatLabels(entities: FixtureEntity[], firstPlayer: number
   });
 
   for (const player of players) {
-    const half = combatLabelWidth(player.name) / 2;
+    const half = combatLabelWidth(player) / 2;
     const height = labelHeight(player);
     const minX = ARENA.originX + LABEL_GAP + half;
     const maxX = ARENA.originX + columns * TILE_SIZE - LABEL_GAP - half;

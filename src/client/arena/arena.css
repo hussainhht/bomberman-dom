@@ -160,11 +160,15 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .gus { --identity-color: var(--yellow); }
 .mike { --identity-color: #415a77; }
 
-/* 32x32 character portraits */
-.identity.jesse { color: var(--yellow); background-image: url("/assets/players/jesse/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
-.identity.hank { color: var(--muted); background-image: url("/assets/players/hank/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
-.identity.gus { color: var(--yellow); background-image: url("/assets/players/gus/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
-.identity.mike { color: #415a77; background-image: url("/assets/players/mike/portrait.png"); background-size: cover; image-rendering: auto; border-radius: 0; }
+/* Character portraits: the front-facing first frame of each idle sheet. */
+.identity.jesse { --sheet-columns: 6; color: var(--yellow); background-color: #49401d; background-image: url("/assets/players/jesse/idle.png?v=fidgets-v1"); }
+.identity.hank { --sheet-columns: 1; color: var(--muted); background-color: #353d42; background-image: url("/assets/players/hank/idle.png?v=topdown-v2"); }
+.identity.gus { --sheet-columns: 4; color: var(--yellow); background-color: #463b22; background-image: url("/assets/players/gus/idle.png?v=parade-camera-v3"); }
+.identity.mike { --sheet-columns: 1; color: #6d8bad; background-color: #27323f; background-image: url("/assets/players/mike/idle.png?v=topdown-v2"); }
+.identity:is(.jesse, .hank, .gus, .mike) {
+  border-radius: 0; background-repeat: no-repeat; background-size: calc(var(--sheet-columns) * 64px) auto;
+  background-position: calc(50% + (var(--sheet-columns) - 1) * 32px) var(--portrait-top, -184px);
+}
 
 /* Production player sprite presentation */
 .player-body.player-sprite {
@@ -251,13 +255,10 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .timer-label { font-size: 14px; line-height: 18px; }
 .timer-digits { display: block; width: 144px; height: 42px; font: 400 32px/42px "DSEG7-Classic", monospace; color: var(--cyan); text-align: center; white-space: nowrap; unicode-bidi: isolate; }
 
-/* Fixture-only static combat placeholders. No fuse, flame or protection clock. */
+/* Combat frames. Artwork and motion for these live in effects.css. */
 .combat-entity { font-weight: 600; text-align: center; color: #101214; }
 .bomb { width: 48px; height: 48px; }
-.bomb .combat-glyph { position: absolute; left: 10px; top: 12px; width: 28px; height: 28px; border: 2px solid var(--yellow); border-radius: 50%; background: #101214; color: var(--text); font-size: 16px; line-height: 24px; }
-.bomb .combat-glyph::before { content: ""; position: absolute; left: 16px; top: -9px; width: 9px; height: 9px; border: solid var(--yellow); border-width: 3px 3px 0 0; }
 .flame { width: 44px; height: 44px; }
-.flame .combat-glyph { display: block; width: 44px; height: 44px; border-radius: 4px; background: repeating-linear-gradient(135deg,#ffdf77 0 5px,#ed6238 5px 10px); font-size: 23px; line-height: 44px; text-shadow: 1px 0 #ffdf77,-1px 0 #ffdf77; }
 .pickup { width: 32px; height: 40px; }
 .pickup::after { content: ""; position: absolute; left: 1px; top: 26px; width: 30px; height: 12px; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); background: var(--text); }
 .pickup .combat-glyph { position: absolute; left: 2px; top: 2px; width: 28px; height: 26px; border: 2px solid; font-size: 14px; line-height: 22px; z-index: 1; }
@@ -284,9 +285,6 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .pickup.speed::after,
 .pickup.poison::after { content: none; }
 .warning { width: 48px; height: 48px; }
-.warning .combat-glyph { position: absolute; left: 8px; top: 8px; width: 32px; height: 32px; border: 2px dashed var(--yellow); border-radius: 50%; background: rgba(255, 223, 119, 0.45); color: transparent; }
-.player.poisoned .player-body { outline: 3px solid #85C66C; outline-offset: 2px; }
-.player.protected .player-body { outline: 3px solid var(--cyan); outline-offset: 2px; }
 .player.eliminated .player-body { border-style: dashed; box-shadow: none; opacity: 0.35; filter: grayscale(1); }
 .combat-player-status { display: none; }
 .combat-enabled .combat-player-status { display: block; color: var(--muted); font-size: 12px; line-height: 1.1; }

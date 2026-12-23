@@ -1,0 +1,33 @@
+import { isRoomCode } from "../shared/room-code.js";
+
+const NICKNAME_KEY = "bombing-bad:nickname";
+
+/** Room code carried by an invite link, or an empty string. */
+export function invitedRoomCode(search: string): string {
+  const code = new URLSearchParams(search).get("room")?.trim().toUpperCase() ?? "";
+  return isRoomCode(code) ? code : "";
+}
+
+/** Links opened on the server's own computer need the address other people can reach. */
+export function inviteLink(pageOrigin: string, sharedOrigin: string | null, code: string): string {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(pageOrigin).hostname);
+  return `${local && sharedOrigin ? sharedOrigin : pageOrigin}/?room=${code}`;
+}
+
+export async function fetchSharedOrigin(): Promise<string | null> {
+  try {
+    const response = await fetch("/share-origin");
+    const body: unknown = response.ok ? await response.json() : null;
+    return typeof body === "object" && body !== null && "origin" in body && typeof body.origin === "string" ? body.origin : null;
+  } catch {
+    return null; // The development server has no such route.
+  }
+}
+
+export function loadNickname(storage?: Pick<Storage, "getItem">): string {
+  try { return (storage ?? window.localStorage).getItem(NICKNAME_KEY)?.slice(0, 32) ?? ""; } catch { return ""; }
+}
+
+export function saveNickname(nickname: string, storage?: Pick<Storage, "setItem">): void {
+  try { (storage ?? window.localStorage).setItem(NICKNAME_KEY, nickname); } catch { /* The name still works for this visit. */ }
+}

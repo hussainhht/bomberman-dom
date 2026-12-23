@@ -30,7 +30,7 @@ test("four crowded combat labels keep disjoint slots in bounds and leave player 
     const initial = players.map(({ x, y }) => ({ x, y }));
     placeCombatLabels(players, 0, 11, 11);
     assert.deepEqual(players.map(({ x, y }) => ({ x, y })), initial);
-    const slots = players.map(player => ({ id: player.id, half: combatLabelWidth(player.name) / 2, ...combatNamePlacement(player) }));
+    const slots = players.map(player => ({ id: player.id, half: combatLabelWidth(player) / 2, ...combatNamePlacement(player) }));
     for (const [i, a] of slots.entries()) {
       assert.ok(a.x >= ARENA.originX + a.half);
       assert.ok(a.y >= ARENA.originY + 22);

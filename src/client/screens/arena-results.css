@@ -60,7 +60,8 @@
 }
 
 .arena-final-player.is-winner { border-color: #eabc396d; }
-.arena-final-player .identity { width: 28px; height: 28px; border-width: 1px; }
+.arena-final-name { text-align: left; }
+.arena-final-player .identity { --portrait-top: -180px; width: 34px; height: 34px; border-width: 1px; }
 .arena-final-identity { display: grid; min-width: 0; }
 .arena-final-name { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
 .arena-final-character { color: #aebdc5; font-size: 11px; line-height: 1.15; }
@@ -110,3 +111,34 @@
   .arena-final-player .identity { display: none; }
   .arena-screen-wrapper .arena-result-action { font-size: 12px; }
 }
+
+.arena-results-verdict { margin: 0 0 4px; color: #b4c6cf; font-size: 14px; font-weight: 600; }
+.arena-results-verdict.is-win { color: #7fe3a5; }
+
+.arena-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.arena-confetti span {
+  position: absolute; top: -20px; left: var(--x, 50%); width: 9px; height: 15px; border-radius: 2px; background: #ffc933;
+  animation: confetti-fall 2.8s cubic-bezier(.3, .2, .7, 1) var(--delay, 0s) 2 both;
+}
+.arena-confetti span:nth-child(3n) { background: #ff6c5c; }
+.arena-confetti span:nth-child(3n + 1) { background: #6fe0e2; }
+.arena-confetti span:nth-child(4n) { width: 12px; height: 8px; background: #7fe3a5; }
+.arena-confetti span:nth-child(1) { --x: 10%; --delay: 0.00s; }
+.arena-confetti span:nth-child(2) { --x: 47%; --delay: 0.53s; }
+.arena-confetti span:nth-child(3) { --x: 84%; --delay: 0.16s; }
+.arena-confetti span:nth-child(4) { --x: 24%; --delay: 0.69s; }
+.arena-confetti span:nth-child(5) { --x: 61%; --delay: 0.32s; }
+.arena-confetti span:nth-child(6) { --x: 1%; --delay: 0.85s; }
+.arena-confetti span:nth-child(7) { --x: 38%; --delay: 0.48s; }
+.arena-confetti span:nth-child(8) { --x: 75%; --delay: 0.11s; }
+.arena-confetti span:nth-child(9) { --x: 15%; --delay: 0.64s; }
+.arena-confetti span:nth-child(10) { --x: 52%; --delay: 0.27s; }
+.arena-confetti span:nth-child(11) { --x: 89%; --delay: 0.80s; }
+.arena-confetti span:nth-child(12) { --x: 29%; --delay: 0.43s; }
+.arena-confetti span:nth-child(13) { --x: 66%; --delay: 0.06s; }
+.arena-confetti span:nth-child(14) { --x: 6%; --delay: 0.59s; }
+.arena-confetti span:nth-child(15) { --x: 43%; --delay: 0.22s; }
+.arena-confetti span:nth-child(16) { --x: 80%; --delay: 0.75s; }
+.arena-confetti span:nth-child(17) { --x: 20%; --delay: 0.38s; }
+.arena-confetti span:nth-child(18) { --x: 57%; --delay: 0.01s; }
+@keyframes confetti-fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(108vh) rotate(680deg); } }

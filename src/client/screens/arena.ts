@@ -44,6 +44,7 @@ export interface ArenaStateProps extends RoomChatState {
   arenaMenu: ArenaMenuState;
   pauseMenu: PauseMenuState;
   arenaFps: number;
+  arenaShake: number;
   keyboardPartner?: KeyboardPartnerView;
   postMatch: {
     rematchStatus: "idle" | "pending" | "failed";
@@ -136,7 +137,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
       on: inputScope.on,
       "aria-label": derive(state => `${state.arenaMap.columns} by ${state.arenaMap.rows} Bomberman arena`),
     },
-      div({ class: "arena-board-layers" },
+      div({ class: derive(state => `arena-board-layers${state.arenaShake === 0 ? "" : state.arenaShake % 2 ? " shake-odd" : " shake-even"}`) },
         terrain.view,
         div({ class: "floor-layer", "aria-hidden": "true" },
           keyed(derive(state => arenaCells(state.arenaMap.columns, state.arenaMap.rows)), cell => cell.id, cell => div({
@@ -150,7 +151,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           keyed(context.bind.sceneEntities, entity => entity.id, entity => {
             const isPlayer = entity.value.kind === "player";
             return div({
-              class: entity.derive(() => combatEntityClass(entity.value)),
+              class: entity.derive(state => `${combatEntityClass(entity.value)}${isPlayer && entity.value.id === state.playerId ? " is-local" : ""}`),
               "data-entity": entity.item.id,
               style: {
                 transform: entity.derive(() => isPlayer ? combatPlayerTransform(entity.value) : frameTransform(entity.value, entityFrame(entity.value.kind))),
@@ -187,7 +188,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               div({ class: "ground-anchor", "aria-hidden": "true" }),
             ] : entity.value.kind === "wall" || entity.value.kind === "block" ? div({ class: "obstacle-shape" })
               : span({ class: "combat-glyph", "aria-hidden": "true" }, entity.derive(() => entity.value.kind === "pickup"
-                ? PICKUP_GLYPHS[entity.value.pickup] : entity.value.kind === "warning" ? "!" : entity.value.kind === "flame" ? "💥" : "💣")));
+                ? PICKUP_GLYPHS[entity.value.pickup] : "")));
           }),
         ),
 
@@ -231,7 +232,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
                 dir: "auto",
                 title: player.item.name,
                 style: {
-                  width: player.derive(() => `${combatLabelWidth(player.value.name)}px`),
+                  width: player.derive(() => `${combatLabelWidth(player.value)}px`),
                   transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
                 },
               }, player.item.name,
@@ -245,6 +246,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
       ),
     ),
+    context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")),
     context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>
       element("footer", { class: "arena-stage-controls", "aria-label": "Arena controls" },
         controls.when(controls.derive(() => localEliminated.value), () =>

@@ -35,7 +35,7 @@ try {
       workload, held: process.env.PERF_HELD === '1' });
     const page = await context.newPage(); page.on('pageerror', error => { errors.push(error.message); console.log('PAGE ERROR', error.message); });
     await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 120000 });
-    await page.getByRole('button', { name: 'Quick Play (Matchmaking)', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Quick Play', exact: true }).waitFor();
     await page.locator('#nickname-input').fill(`Perf${index}`);
     clients.push({ context, page });
   }

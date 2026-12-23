@@ -14,6 +14,8 @@ import "./lobby.css";
 export interface LobbyCommands extends RoomChatCommands {
   leaveRoom(): void;
   setCopyFeedback(message: string | null): void;
+  inviteLink(code: string): string;
+  toggleSound(): void;
   setMapSize(size: MapSize): boolean;
   setMap(mapId: MapId): boolean;
   setVisibility(visibility: RoomVisibility): boolean;
@@ -45,17 +47,21 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
   const localKeys = context.computed(state => movementHint(state.settings, ["joined", "in_match"].includes(state.keyboardPartner.status)));
   let live = true;
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
-  const copyCode = () => {
+  const copy = (what: "code" | "link") => {
     const code = context.state.roomCode;
     if (!code) return;
+    const text = what === "link" ? commands.inviteLink(code) : code;
+    // Browsers expose the clipboard on HTTPS and localhost only, so a guest on
+    // a plain network address sees the text to copy by hand.
+    const fallback = what === "link" ? text : "Select the code to copy it.";
     const report = (message: string) => {
       if (!live) return;
       commands.setCopyFeedback(message);
       clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => { if (live) commands.setCopyFeedback(null); }, 3500);
+      copyTimer = setTimeout(() => { if (live) commands.setCopyFeedback(null); }, message === text ? 20_000 : 3500);
     };
-    if (!navigator.clipboard) { report("Select the code to copy it."); return; }
-    navigator.clipboard.writeText(code).then(() => report("Code copied"), () => report("Select the code to copy it."));
+    if (!navigator.clipboard) { report(fallback); return; }
+    navigator.clipboard.writeText(text).then(() => report(what === "link" ? "Invite link copied. Send it to your friends." : "Code copied"), () => report(fallback));
   };
 
   context.onDispose(() => {
@@ -78,7 +84,8 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         span({ class: "lobby-hud-label" }, "ROOM CODE"),
         div({ class: "lobby-code-row" },
           span({ class: "room-code-value" }, derive(s => s.roomCode ?? "------")),
-          button({ type: "button", class: "lobby-hud-button", onClick: copyCode, title: "Copy room code" }, "Copy"),
+          button({ type: "button", class: "lobby-hud-button", onClick: () => copy("code"), title: "Copy room code" }, "Copy"),
+          button({ type: "button", class: "lobby-hud-button lobby-invite-button", onClick: () => copy("link"), title: "Copy a link that opens this room" }, "Invite link"),
         ),
         div({ class: "lobby-room-meta" },
           span({ class: "lobby-visibility" }, derive(s => s.visibility === "private" ? "PRIVATE · CODE ONLY" : "PUBLIC · OPEN TO CREW")),
@@ -92,7 +99,7 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW CONNECTED")),
         div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(index => span({ class: derive(s => index < s.players.length ? "is-filled" : "") }))),
         p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : "WAITING FOR THE CREW")),
-        context.when(derive(s => s.phase === "countdown"), () => span({ class: "countdown-number" }, derive(s => `${s.countdownSeconds}s`))),
+        context.when(derive(s => s.phase === "countdown"), () => span({ class: "countdown-number", role: "timer", "aria-label": derive(s => `${s.countdownSeconds} seconds`) }, derive(s => String(s.countdownSeconds)))),
       ),
       div({ class: "lobby-hud-destination hud-plate" },
         span({ class: "lobby-hud-label" }, "NEXT STOP"),
@@ -121,7 +128,10 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
       div({ class: "lobby-key-hints" }, span(element("span", { class: "lobby-keycap" }, derive(() => localKeys.value)), " · Move"), chat.trigger),
       div({ class: "lobby-location", "aria-hidden": "true" }, span("LOS POLLOS HERMANOS"), element("small", "ALBUQUERQUE, NEW MEXICO")),
       div({ class: "lobby-footer-actions" },
-        element("details", { class: "lobby-test-tools" }, element("summary", "Keyboard test"),
+        button({ type: "button", class: "lobby-hud-button lobby-sound-button", "aria-pressed": derive(s => s.settings.display.sound),
+          onClick: commands.toggleSound }, derive(s => s.settings.display.sound ? "Sound on" : "Sound off")),
+        // A development aid: players each bring their own keyboard.
+        !import.meta.env?.DEV ? null : element("details", { class: "lobby-test-tools" }, element("summary", "Keyboard test"),
           div({ class: "lobby-test-popover" }, p(TESTING_DISCLAIMER),
             p(derive(state => `You: ${localKeys.value} move, ${displayKey(state.settings.bindings.bomb[0]!)} bomb in combat`)),
             p(PARTNER_KEY_LINE),

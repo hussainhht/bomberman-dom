@@ -43,7 +43,7 @@ export function createArenaHud<S extends object, D extends Definitions<S>>(
     "aria-hidden": derive(state => options.ariaHidden?.(state) ? "true" : null),
   },
     options.replay ? null : element("h1", { class: "arena-wordmark" }, "Bombing Bad"),
-    div({ class: "arena-clock", role: "timer", "aria-label": options.replay
+    div({ class: derive(state => `arena-clock${options.time(state) <= "00:30" ? " is-ending" : ""}`), role: "timer", "aria-label": options.replay
       ? "Replay remaining match time" : "Authoritative match time remaining" },
       span({ class: "arena-clock-label" }, options.replay ? "REPLAY TIME" : "MATCH TIME"),
       span({ class: options.replay ? "match-time-digits clock-digits" : "match-time-digits", dir: "ltr" }, derive(options.time)),

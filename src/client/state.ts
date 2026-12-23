@@ -71,6 +71,8 @@ export interface ClientAppState {
   arenaMenu: ArenaMenuState;
   pauseMenu: PauseMenuState;
   arenaFps: number;
+  /** Counts displayed explosions so each one restarts the board shake. */
+  arenaShake: number;
 
   // TESTING ONLY same-keyboard second player. Remove before development.
   keyboardPartner: KeyboardPartnerView;
@@ -134,6 +136,7 @@ export function initialClientAppState(): ClientAppState {
     arenaMenu: initialArenaMenu(),
     pauseMenu: initialPauseMenu(),
     arenaFps: 0,
+    arenaShake: 0,
     keyboardPartner: {
       status: "off",
       detail: "Arrow keys also move you until the second player is added.",
@@ -166,6 +169,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   setArenaFps: action((value: unknown): value is number =>
     typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
     (draft, fps) => { draft.arenaFps = fps; }),
+  shakeArena: action(draft => { draft.arenaShake++; }),
   toggleHitboxes: action(draft => { draft.debugHitboxes = !draft.debugHitboxes; }),
   resize: action((val: unknown): val is ClientAppState["layout"] => {
     return typeof val === "object" && val !== null
@@ -227,6 +231,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.arenaMap = initialArenaMap();
       draft.matchTime = "05:00";
       draft.outcome = null;
+      draft.arenaShake = 0;
     }
     if (session.screen !== "arena" || session.connectionStatus !== "open" || draft.matchId !== session.matchId) {
       if (draft.arenaMenu.page !== null) draft.arenaMenu = initialArenaMenu();

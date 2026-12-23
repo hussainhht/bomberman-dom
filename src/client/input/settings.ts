@@ -34,6 +34,7 @@ export const displayLabels = {
   showFps: "Show FPS",
   reducedMotion: "Reduced Motion",
   chatHud: "Chat HUD Visibility",
+  sound: "Sound Effects",
 } as const;
 
 export type DisplaySetting = keyof typeof displayLabels;
@@ -47,7 +48,7 @@ export interface PlayerSettings {
 export function defaultSettings(): PlayerSettings {
   return {
     bindings: { ...defaults },
-    display: { showHints: true, showFps: false, reducedMotion: false, chatHud: true },
+    display: { showHints: true, showFps: false, reducedMotion: false, chatHud: true, sound: true },
   };
 }
 
@@ -154,6 +155,8 @@ function parseSettings(value: unknown): PlayerSettings | null {
   }
   for (const setting of displaySettings) {
     const enabled = display[setting];
+    // Added after the first saved version; keep those players' other choices.
+    if (setting === "sound" && enabled === undefined) continue;
     if (typeof enabled !== "boolean") return null;
     result.display[setting] = enabled;
   }
