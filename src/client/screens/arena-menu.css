@@ -128,17 +128,8 @@
 }
 .arena-settings-toggle input { margin: 0; min-width: 15px; min-height: 15px; accent-color: var(--cyan); }
 
-.arena-menu-instruction-list { margin: 0 0 14px; }
-.arena-menu-instruction-list h3 { margin: 9px 0 2px; }
-.arena-menu-instruction-list p,
-.arena-menu-power-ups p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.45; }
 .arena-menu-key-inline { color: var(--yellow); font: inherit; font-weight: 700; }
 .arena-menu-name { unicode-bidi: isolate; }
-.arena-menu-movement { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.arena-menu-power-ups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; padding: 0; margin: 0 0 14px; list-style: none; }
-.arena-menu-power-ups li { display: flex; align-items: center; gap: 6px; padding: 6px; background: #111719; border: 1px solid #475254; font-size: 12px; }
-.arena-menu-power-ups img { flex: 0 0 auto; object-fit: contain; }
-.arena-menu-power-ups p { font-size: 11px; color: var(--muted); }
 
 .arena-pause-vote { margin: 0 0 12px; padding: 10px; border: 1px solid #62787b; background: #172327; }
 .arena-pause-vote h3 { margin-bottom: 3px; }

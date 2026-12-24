@@ -1,17 +1,25 @@
 import { cellCenter } from "./geometry.js";
 import { createFixture, samplePlayers, type FixtureEntity, type FixtureMode, type FixturePlayer, type FixtureUpgrades, DEFAULT_FIXTURE_UPGRADES } from "./fixture.js";
 import type { Point } from "./geometry.js";
+import type { AbilityEffectKind } from "../../shared/abilities.js";
 
 // Local display examples, NOT wire/entity schemas or authoritative rule state.
 // Positions below are already-normalized cell centers; the renderer adds no .5.
 /** `urgent` marks the last moments of the confirmed fuse. Display only. */
-export interface FixtureBomb extends Point { id: string; kind: "bomb"; urgent?: boolean }
+export interface FixtureBomb extends Point {
+  id: string; kind: "bomb"; urgent?: boolean;
+  variant?: "remote" | "blowout";
+  /** Set only on the screen of the player who left it. Everyone else sees a bomb. */
+  ownFake?: boolean;
+}
+/** A short mark left by a signature ability. Cosmetic. */
+export interface FixtureEffect extends Point { id: string; kind: "effect"; effect: AbilityEffectKind; pickup?: FixturePickupType }
 export interface FixtureFlame extends Point { id: string; kind: "flame" }
 export type FixturePickupType = "bomb_capacity" | "flame_range" | "speed" | "poison";
 export type PickupSkin = "meth" | "fulminated_mercury";
 export interface FixturePickup extends Point { id: string; kind: "pickup"; pickup: FixturePickupType; skin?: PickupSkin }
 export interface FixtureWarning extends Point { id: string; kind: "warning" }
-export type FixtureCombatEntity = FixtureBomb | FixtureFlame | FixturePickup | FixtureWarning;
+export type FixtureCombatEntity = FixtureBomb | FixtureFlame | FixturePickup | FixtureWarning | FixtureEffect;
 export interface FixtureLifeSample { id: string; lives: number; protected: boolean; eliminated: boolean; upgrades?: FixtureUpgrades | undefined }
 export interface FixtureCombatSample {
   entities: FixtureCombatEntity[];
@@ -46,9 +54,15 @@ export function combatEntityClass(entity: {
   pickup?: FixturePickupType;
   skin?: PickupSkin;
   urgent?: boolean;
+  variant?: string;
+  ownFake?: boolean;
+  effect?: string;
+  hasted?: boolean;
+  slowed?: boolean;
+  surging?: boolean;
 }): string {
   if (entity.kind === "player") {
-    return `entity player ${entity.appearance ?? ""}${entity.protected ? " protected" : ""}${entity.poisoned ? " poisoned" : ""}${entity.eliminated ? " eliminated" : ""}`;
+    return `entity player ${entity.appearance ?? ""}${entity.protected ? " protected" : ""}${entity.poisoned ? " poisoned" : ""}${entity.eliminated ? " eliminated" : ""}${entity.hasted ? " hasted" : ""}${entity.slowed ? " slowed" : ""}${entity.surging ? " surging" : ""}`;
   }
   if (entity.kind === "wall" || entity.kind === "block") return `entity obstacle ${entity.kind}`;
   if (entity.kind === "pickup" && entity.pickup) {
@@ -56,7 +70,8 @@ export function combatEntityClass(entity: {
     return `entity combat-entity pickup ${entity.pickup}${skin}`;
   }
   if (entity.kind === "warning") return "entity combat-entity warning";
-  if (entity.kind === "bomb") return `entity combat-entity bomb stationary${entity.urgent ? " urgent" : ""}`;
+  if (entity.kind === "bomb") return `entity combat-entity bomb stationary${entity.urgent ? " urgent" : ""}${entity.variant ? ` variant-${entity.variant}` : ""}${entity.ownFake ? " own-fake" : ""}`;
+  if (entity.kind === "effect") return `entity ability-effect effect-${entity.effect}${entity.pickup ? ` holds-${entity.pickup}` : ""}`;
   return `entity combat-entity ${entity.kind}`;
 }
 

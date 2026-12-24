@@ -6,6 +6,7 @@ import {
   type MapSize,
   type RoomVisibility,
 } from "../constants.js";
+import { isGameMode, type GameMode } from "../game-mode.js";
 import {
   isCounterId,
   isRoomId,
@@ -21,6 +22,7 @@ export type LobbyControlMessage = {
   | { type: "room:set-map"; payload: { mapId: MapId } }
   | { type: "room:set-map-size"; payload: { mapSize: MapSize } }
   | { type: "room:set-visibility"; payload: { visibility: RoomVisibility } }
+  | { type: "room:set-mode"; payload: { gameMode: GameMode } }
 );
 export type LobbyControlCode = "INVALID_REQUEST" | "FORBIDDEN_AUTHORITY";
 export type LobbyControlResult = {
@@ -48,8 +50,10 @@ export function isLobbyControlMessage(
       ? isMapId(message.payload.mapId)
       : message.type === "room:set-map-size"
         ? isMapSize(message.payload.mapSize)
-        : message.type === "room:set-visibility" &&
-          isRoomVisibility(message.payload.visibility))
+        : message.type === "room:set-mode"
+          ? isGameMode(message.payload.gameMode)
+          : message.type === "room:set-visibility" &&
+            isRoomVisibility(message.payload.visibility))
   );
 }
 export function createMapChoiceMessage(
@@ -89,6 +93,19 @@ export function createVisibilityMessage(
     requestId,
     roomId,
     payload: { visibility },
+  };
+}
+export function createGameModeMessage(
+  roomId: string,
+  gameMode: GameMode,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:set-mode",
+    requestId,
+    roomId,
+    payload: { gameMode },
   };
 }
 export function createLobbyControlResult(

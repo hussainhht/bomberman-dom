@@ -23,8 +23,11 @@ import {
 } from "./movement-sync.js";
 import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js";
 import { URGENT_FUSE_MS } from "./combat-fixture.js";
-import type { FixtureBomb, FixtureFlame, FixturePickup, FixtureWarning } from "./combat-fixture.js";
+import type { FixtureBomb, FixtureEffect, FixtureFlame, FixturePickup, FixtureWarning } from "./combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
+import type { AbilityEffectRecord, PlayerAbilityState } from "../../shared/abilities.js";
+import type { GameMode } from "../../shared/game-mode.js";
+import type { StandingRecord } from "../../shared/standings.js";
 
 export const MATCH_TIME_LIMIT_MS = 300_000;
 
@@ -55,6 +58,8 @@ export interface AuthoritativePlayerRecord {
   lastRequestedDirection?: "up" | "down" | "left" | "right" | "none" | undefined;
   turnBufferMs?: number | undefined;
   path?: Point[] | undefined;
+  /** Bad Blood only. Classic records never carry it. */
+  ability?: PlayerAbilityState | undefined;
 }
 
 export interface AuthoritativeBombRecord {
@@ -68,6 +73,8 @@ export interface AuthoritativeBombRecord {
   /** Placed bombs do not move. Rain bombs use the same stationary placement. */
   stationary?: boolean;
   source?: "player" | "rain";
+  /** Bad Blood only: a remote charge, or a longer blast. Fakes are never labelled. */
+  variant?: "remote" | "blowout" | undefined;
 }
 
 export interface AuthoritativeWarningRecord {
@@ -99,6 +106,8 @@ export interface AuthoritativeOutcomeRecord {
   winnerPlayerId: string | null;
   reason: "last_player_standing" | "no_survivors" | "time_limit";
   endedAtMatchTimeMs: number;
+  /** Final ranking, first place first. Older recordings lack it. */
+  standings?: readonly Readonly<StandingRecord>[] | undefined;
 }
 
 export interface AuthoritativeTransition {
@@ -112,6 +121,7 @@ export interface AuthoritativeTransition {
 
 export interface GameStartPayload {
   rulesVersion?: string;
+  gameMode?: GameMode;
   map: {
     settingId: string;
     columns: number;
@@ -126,6 +136,7 @@ export interface GameStartPayload {
     flames?: Record<string, AuthoritativeFlameRecord>;
     powerups?: Record<string, AuthoritativePickupRecord>;
     warnings?: Record<string, AuthoritativeWarningRecord>;
+    effects?: Record<string, AbilityEffectRecord>;
     outcome?: AuthoritativeOutcomeRecord | null;
   };
 }
@@ -138,6 +149,7 @@ export interface GameUpdatePayload {
     flames?: Record<string, AuthoritativeFlameRecord>;
     powerups?: Record<string, AuthoritativePickupRecord>;
     warnings?: Record<string, AuthoritativeWarningRecord>;
+    effects?: Record<string, AbilityEffectRecord>;
     outcome?: AuthoritativeOutcomeRecord | null;
   };
   transitions?: AuthoritativeTransition[] | undefined;
@@ -151,9 +163,27 @@ export interface GameEndPayload {
     flames?: Record<string, AuthoritativeFlameRecord>;
     powerups?: Record<string, AuthoritativePickupRecord>;
     warnings?: Record<string, AuthoritativeWarningRecord>;
+    effects?: Record<string, AbilityEffectRecord>;
     outcome: AuthoritativeOutcomeRecord;
   };
   transitions?: AuthoritativeTransition[] | undefined;
+}
+
+/** Shared by live play and replay. */
+export function abilityEffectEntities(effects: Iterable<Readonly<AbilityEffectRecord>>): FixtureEffect[] {
+  return Array.from(effects, effect => ({
+    id: effect.id, kind: "effect" as const, effect: effect.kind,
+    ...(effect.pickup ? { pickup: effect.pickup } : {}), ...cellCenter(effect.x, effect.y),
+  }));
+}
+
+export function abilityConditions(ability: Readonly<PlayerAbilityState> | undefined, matchTimeMs: number) {
+  if (!ability) return {};
+  return {
+    hasted: ability.hasteUntilMs > matchTimeMs,
+    slowed: ability.slowUntilMs > matchTimeMs,
+    surging: ability.surgeUntilMs > matchTimeMs,
+  };
 }
 
 /** Receives only the publications accepted by this consumer. */
@@ -209,6 +239,8 @@ export class AuthoritativeMatchConsumer {
   private flames = new Map<string, AuthoritativeFlameRecord>();
   private pickups = new Map<string, AuthoritativePickupRecord>();
   private warnings = new Map<string, AuthoritativeWarningRecord>();
+  private effects = new Map<string, AbilityEffectRecord>();
+  private readonly ownFakes = new Set<string>();
   private preservedTransitions: AuthoritativeTransition[] = [];
   private outcome: AuthoritativeOutcomeRecord | null = null;
 
@@ -293,6 +325,8 @@ export class AuthoritativeMatchConsumer {
     this.flames.clear();
     this.pickups.clear();
     this.warnings.clear();
+    this.effects.clear();
+    this.ownFakes.clear();
 
     if (this.captureSession) {
       this.captureSession.startCapture(matchId, seq, tick, matchTimeMs, payload);
@@ -453,6 +487,9 @@ export class AuthoritativeMatchConsumer {
         this.warnings.set(id, { ...warning, id });
       }
     }
+
+    this.effects.clear();
+    for (const [id, effect] of Object.entries(state.effects ?? {})) this.effects.set(id, { ...effect, id });
   }
 
   private applyPlayerSnapshot(players: GameUpdatePayload["state"]["players"], matchTimeMs: number): void {
@@ -593,8 +630,12 @@ export class AuthoritativeMatchConsumer {
         kind: "bomb",
         ...cellCenter(Math.floor(bomb.x), Math.floor(bomb.y)),
         ...(bomb.explodeAtMs - this.matchTimeMs <= URGENT_FUSE_MS ? { urgent: true } : {}),
+        ...(bomb.variant ? { variant: bomb.variant } : {}),
+        ...(this.ownFakes.has(bomb.id) ? { ownFake: true } : {}),
       } as FixtureBomb);
     }
+
+    entities.push(...abilityEffectEntities(this.effects.values()));
 
     // 4. Flames (expand multi-cell explosions)
     for (const flame of this.flames.values()) {
@@ -713,6 +754,7 @@ export class AuthoritativeMatchConsumer {
         eliminated: p.eliminated || p.lives === 0,
         protected: isProtected,
         poisoned: (p.poisonUntilMs ?? 0) > this.matchTimeMs,
+        ...abilityConditions(p.ability, this.matchTimeMs),
         upgrades,
         x,
         y,
@@ -752,6 +794,11 @@ export class AuthoritativeMatchConsumer {
 
     placeCombatLabels(entities, firstPlayerIndex, this.mapColumns, this.mapRows);
     return entities;
+  }
+
+  /** The server names a fake only to the player who left it. */
+  markOwnFake(bombId: string): void {
+    this.ownFakes.add(bombId);
   }
 
   getPlayers(): AuthoritativePlayerRecord[] {

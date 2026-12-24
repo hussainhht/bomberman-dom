@@ -15,6 +15,10 @@ Approved-contract alignment and complete qualification remain pending.
 [Current routing](ARCHITECTURE.md#approved-single-classic-client)
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
+**2026-12-24, Proposed:** `room:set-mode`, `player:ability` and the snapshot fields
+for Bad Blood and the ranking are listed in
+[GAME_MODES.md](../product/GAME_MODES.md#wire-additions).
+
 ## Implemented match pause contract
 
 The Classic Client uses the following additive, validated `/ws` messages for

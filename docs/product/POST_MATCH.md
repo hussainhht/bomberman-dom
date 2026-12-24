@@ -75,9 +75,10 @@ errors, match/update identifiers, and the replay capture-completeness contract.
 
 ## Player experience and decision status
 
-The live client shows the result and final lives from the terminal publication in
-a centered overlay over the frozen board. Watch Replay becomes available after
-the local capture worker finishes. Play Again and Leave Match can run during
+The live client plays the [victory scene](GAME_MODES.md#victory-scene), then shows
+the server's [ranking](GAME_MODES.md#ranking) (both Proposed, 2026-12-24). Watch
+Replay becomes available after
+the local capture worker finishes. Play Again and Leave Room can run during
 preparation. Finished-room expiry releases the online room and chat while keeping
 the local results and replay accessible. [Fullscreen arena implementation and
 checks](../technical/FULLSCREEN_ARENA.md)

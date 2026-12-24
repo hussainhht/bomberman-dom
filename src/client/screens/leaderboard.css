@@ -1,0 +1,338 @@
+@property --lb-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+
+.leaderboard {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  container-type: size;
+  box-sizing: border-box;
+  display: grid;
+  overflow: hidden;
+  color: #fff4d3;
+  font-family: "Noto Sans", system-ui, sans-serif;
+  background:
+    radial-gradient(90% 70% at 25% 40%, #3a2d1480, transparent 70%),
+    linear-gradient(#0c0d10, #171a20);
+  pointer-events: auto;
+  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.8vmin, 16px) clamp(10px, 3vw, 44px);
+}
+.leaderboard *, .leaderboard *::before, .leaderboard *::after { box-sizing: border-box; }
+.lb-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* screens.css pads .post-match-panel; percentages because a container cannot use its own cq units. */
+.leaderboard.post-match-panel {
+  padding: clamp(8px, 2.4vmin, 28px) max(10px, calc((100% - 1240px) / 2));
+}
+.lb-show { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; gap: clamp(4px, 1.4cqh, 14px); }
+.lb-board { grid-column: 2; grid-row: 1; display: grid; align-content: center; min-width: 0; min-height: 0; container-type: inline-size; }
+.lb-actions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lb-actions > * { margin: 0; }
+.lb-actions .post-match-controls { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.lb-actions .post-match-notice { width: 100%; margin: 0; text-align: center; font-size: 12px; color: #c1d0d8; }
+.lb-actions button {
+  width: auto;
+  min-width: min(150px, 29cqw);
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  color: #fff4d3;
+  background: #2d3238;
+  border: 1px solid #7b8a93;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  font: 700 14px/1.2 "Noto Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.lb-actions button.play-again-btn { color: #171508; background: #ffc933; border-color: #ffc933 #ffc933 #a9750a; }
+.lb-actions button:disabled { opacity: .5; cursor: default; }
+.lb-actions button:focus-visible, .winner-encore:focus-visible { outline: 3px solid #00f0ff; outline-offset: 2px; }
+/* Focus lands here for screen readers. There is nothing to operate. */
+.leaderboard .finish-heading:focus-visible { outline: none; }
+
+/* Title */
+.lb-title { position: relative; z-index: 3; flex: none; min-width: 0; text-align: center; }
+.lb-kicker { margin: 0; font-size: clamp(11px, 2cqh, 15px); font-weight: 700; color: #6fe0e2; }
+.leaderboard .finish-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: .3em;
+  margin: 0;
+  color: #ffc933;
+  font: 400 clamp(24px, min(7.4cqh, 3.4cqw), 56px)/1.1 "Black Ops One", "Noto Sans", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-shadow: 0 3px 0 #5c3b00;
+}
+.lb-win-name { max-width: 100%; padding-bottom: .14em; line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; unicode-bidi: isolate; }
+.lb-win-name:empty { display: none; }
+.lb-win-text { color: #fff4d3; }
+.leaderboard .finish-reason { margin: 0; font-size: clamp(12px, 2.1cqh, 16px); font-weight: 600; color: #c9bfa3; }
+
+/* Winner stage */
+.lb-stage {
+  --vp-height: clamp(84px, min(38cqh, 34cqw), 340px);
+  padding-top: calc(var(--vp-height) * .2);
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: min(100%, 460px);
+  align-self: center;
+  min-width: 0;
+}
+.lb-beam {
+  position: absolute;
+  z-index: -2;
+  left: 8%;
+  right: 8%;
+  top: -14px;
+  bottom: 22%;
+  background: linear-gradient(#ffe39a05, #ffd75e4d);
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+}
+.lb-podium-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; justify-items: center; }
+.lb-podium-top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: calc(var(--vp-height) * .95);
+  height: calc(var(--vp-height) * .16);
+  left: 50%;
+  margin-left: calc(var(--vp-height) * -.475);
+  margin-bottom: calc(var(--vp-height) * -.07);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffd75ea6, transparent);
+}
+.lb-performer {
+  grid-column: 2;
+  grid-row: 1;
+  width: calc(var(--vp-height) * .75);
+  height: var(--vp-height);
+  min-width: 0;
+}
+/* Beside a title there is less headroom than on the open stage. */
+.lb-performer .vp-gus .p-drape { --h: 70em; }
+.lb-performer .vp-saul .p-marquee, .lb-performer .vp-saul .p-bulbs { --w: 54em; --h: 27em; bottom: 52em; }
+.lb-performer .vp-saul .vp-word { font-size: 7.1em; }
+.lb-performer .vp-saul .p-spot { --h: 74em; }
+.lb-performer .vp-saul .p-signature { bottom: -2em; }
+.lb-performer .vp-tuco .p-fury { --w: 66em; --h: 70em; }
+.lb-performer .vp-tuco .p-cracks { --w: 104em; --h: 29em; bottom: -4em; }
+.lb-performer .vp-skyler .p-gleam { --w: 84em; --h: 84em; }
+/* The winner is a button: poke them and they do it all again. */
+.leaderboard .winner-encore { display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.leaderboard .winner-encore:hover { background: none; }
+.leaderboard .winner-encore:active { transform: scale(.97); }
+.lb-trophy { grid-column: 1; grid-row: 1; z-index: 2; justify-self: start; width: calc(var(--vp-height) * .27); }
+.lb-gold { grid-column: 3; grid-row: 1; z-index: 2; justify-self: end; align-self: end; width: calc(var(--vp-height) * .22); margin-bottom: calc(var(--vp-height) * -.12); }
+.lb-podium {
+  position: relative;
+  padding: clamp(8px, 1.6cqh, 14px) 8px clamp(6px, 1.4cqh, 14px);
+  text-align: center;
+  background: linear-gradient(#485058, #2d3238 14%, #1a1d20);
+  border-bottom: 4px solid #0b0c0e;
+}
+.lb-podium::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, #f5c400 0 9px, #1a1d20 9px 18px);
+}
+.lb-stage.is-you .lb-podium { box-shadow: inset 0 0 0 2px #00f0ff; }
+.lb-character { margin: 2px 0 4px; font-size: clamp(12px, 2.1cqh, 15px); font-weight: 700; color: #c9bfa3; }
+.lb-podium-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+
+/* Figures */
+.lb-figure {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: 5px;
+  min-width: 0;
+}
+.lb-icon { width: clamp(14px, 2.4cqh, 20px); height: clamp(14px, 2.4cqh, 20px); }
+.lb-value { display: flex; font: 700 clamp(15px, 3cqh, 24px)/1.15 "DSEG7-Classic", ui-monospace, monospace; color: #fff4d3; }
+.lb-label { grid-column: 1 / -1; justify-self: center; font-size: 11px; line-height: 1.3; color: #aeb6bd; white-space: nowrap; }
+.lb-count { --lb-n: var(--lb-target); }
+.lb-count::after { --lb-n: var(--lb-target); counter-reset: lb var(--lb-n); content: counter(lb); }
+.lb-seconds::after { content: counter(lb, decimal-leading-zero); }
+
+/* Ranked rows */
+.leaderboard-rows { display: grid; gap: clamp(5px, 1.4cqh, 14px); margin: 0; padding: 0; list-style: none; }
+.lb-row {
+  display: grid;
+  grid-template-columns: clamp(28px, 7cqi, 48px) auto minmax(0, 1fr) clamp(52px, 12cqi, 84px) clamp(58px, 15cqi, 100px);
+  align-items: center;
+  column-gap: clamp(5px, 1.8cqi, 14px);
+  min-height: clamp(56px, 13cqh, 108px);
+  padding: 4px clamp(6px, 2cqi, 16px) 4px clamp(5px, 1.6cqi, 12px);
+  background: linear-gradient(90deg, #343a41, #22262b);
+  border-left: 5px solid #8d97a3;
+  border-bottom: 3px solid #0b0c0e;
+}
+.lb-row:only-child { min-height: clamp(64px, 20cqh, 164px); }
+.leaderboard .lb-row:only-child .lb-portrait.identity { --lb-face: clamp(44px, min(14cqh, 15cqw), 108px); }
+.lb-row.place-1 { border-left-color: #ffc933; background: linear-gradient(90deg, #47381a, #262521); }
+.lb-row.place-3 { border-left-color: #c9763b; }
+.lb-row.place-4 { border-left-color: #485058; }
+.lb-row.is-you { border-left-color: #00f0ff; box-shadow: inset 0 0 0 2px #00f0ff; }
+.lb-row.is-left > :not(.lb-rank) { opacity: .5; }
+.lb-rank { display: grid; justify-items: center; }
+.lb-medal { width: 100%; max-height: 9cqh; }
+.lb-plain-rank { font: 400 clamp(22px, 4.6cqh, 34px)/1 "Black Ops One", "Noto Sans", sans-serif; color: #8d97a3; }
+
+.leaderboard .lb-portrait.identity {
+  --lb-face: clamp(42px, min(9.4cqh, 12cqw), 76px);
+  display: block;
+  width: var(--lb-face);
+  height: var(--lb-face);
+  border: 0;
+  border-bottom: 3px solid currentColor;
+  border-radius: 4px;
+  background-repeat: no-repeat;
+  background-size: calc(var(--sheet-columns) * var(--lb-face) * 1.2) auto;
+  background-position: calc(var(--lb-face) * -.1) calc(var(--lb-face) * -3.36);
+}
+.leaderboard .lb-portrait.identity.walter {
+  --sheet-columns: 6;
+  background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6");
+}
+
+.lb-who { min-width: 0; }
+.lb-name-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.lb-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; unicode-bidi: isolate; font-size: clamp(14px, 2.6cqh, 21px); font-weight: 700; line-height: 1.3; }
+.lb-you { flex: none; font: 400 clamp(11px, 1.9cqh, 14px)/1 "Black Ops One", "Noto Sans", sans-serif; color: #00f0ff; }
+.lb-sub { display: flex; gap: 6px; min-width: 0; font-size: clamp(11px, 1.9cqh, 13px); line-height: 1.3; color: #aeb6bd; }
+.lb-left { flex: none; font-weight: 700; color: #ff8d80; }
+.lb-character-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lb-minor { display: flex; gap: 10px; }
+.lb-figure.is-compact { column-gap: 3px; }
+.lb-figure.is-compact .lb-icon { width: 12px; height: 12px; }
+.lb-figure.is-compact .lb-value { font: 700 clamp(12px, 1.8cqh, 14px)/1.3 "Noto Sans", system-ui, sans-serif; }
+
+/* Draw: tied players share one wide podium */
+.lb-tie {
+  display: grid;
+  grid-template-columns: repeat(var(--lb-tied), minmax(0, 1fr));
+  align-self: center;
+  width: min(100%, 520px);
+  padding-top: 12px;
+}
+.lb-tied { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.lb-tied-base {
+  display: grid;
+  justify-items: center;
+  align-self: stretch;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 10px 4px 6px;
+  background: linear-gradient(#485058, #2d3238 18%, #1a1d20);
+  border-bottom: 4px solid #0b0c0e;
+}
+.leaderboard .lb-tied .lb-portrait.identity { --lb-face: clamp(48px, min(20cqh, calc(30cqw / var(--lb-tied))), 128px); }
+.leaderboard .lb-tied.is-you .lb-portrait { box-shadow: 0 0 0 3px #00f0ff; }
+.lb-tied-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; unicode-bidi: isolate; font-size: clamp(13px, 2.4cqh, 18px); font-weight: 700; }
+.lb-tied.is-you .lb-tied-name { color: #00f0ff; }
+.lb-tied-place { font: 400 clamp(16px, 3cqh, 26px)/1.2 "Black Ops One", "Noto Sans", sans-serif; color: #ffc933; }
+
+/* Confetti around the winner */
+.lb-confetti { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lb-confetti span { position: absolute; top: var(--y); left: var(--x); width: 7px; height: 12px; background: #ffc933; transform: rotate(var(--r)); }
+.lb-confetti span:nth-child(3n) { background: #e63946; }
+.lb-confetti span:nth-child(3n + 1) { background: #6fe0e2; }
+.lb-confetti span:nth-child(1) { --x: 6%; --y: 8%; --r: 24deg; }
+.lb-confetti span:nth-child(2) { --x: 17%; --y: 30%; --r: -40deg; }
+.lb-confetti span:nth-child(3) { --x: 27%; --y: 6%; --r: 65deg; }
+.lb-confetti span:nth-child(4) { --x: 11%; --y: 50%; --r: 12deg; }
+.lb-confetti span:nth-child(5) { --x: 72%; --y: 4%; --r: -18deg; }
+.lb-confetti span:nth-child(6) { --x: 84%; --y: 22%; --r: 48deg; }
+.lb-confetti span:nth-child(7) { --x: 93%; --y: 9%; --r: -60deg; }
+.lb-confetti span:nth-child(8) { --x: 77%; --y: 40%; --r: 33deg; }
+.lb-confetti span:nth-child(9) { --x: 90%; --y: 52%; --r: -12deg; }
+.lb-confetti span:nth-child(10) { --x: 33%; --y: 22%; --r: 80deg; }
+
+/* Entrance. Without .is-animated everything is already at its final value.
+   The winner walks over from the middle of the scene before anyone else appears. */
+.leaderboard.is-animated .lb-row { animation: lb-slide .42s cubic-bezier(.2, .9, .3, 1.15) var(--lb-delay) both; }
+.leaderboard.is-animated .lb-row .lb-count::after { animation: lb-count .7s ease-out var(--lb-delay) both; }
+.leaderboard.is-animated .lb-tie { animation: lb-rise .55s cubic-bezier(.2, .9, .3, 1.2) var(--lb-reveal) both; }
+.leaderboard.is-animated .lb-stage { animation: lb-take-place .75s cubic-bezier(.5, 0, .15, 1) both; }
+.leaderboard.is-animated .lb-podium { animation: lb-podium .45s cubic-bezier(.2, .9, .3, 1.25) .45s both; }
+.leaderboard.is-animated .lb-title { animation: lb-fade .4s ease-out .5s both; }
+.leaderboard.is-animated .lb-stage .lb-count::after { animation: lb-count .9s ease-out var(--lb-reveal) both; }
+.leaderboard.is-animated :is(.lb-trophy, .lb-gold) { animation: lb-pop .5s cubic-bezier(.2, .9, .3, 1.5) calc(var(--lb-reveal) + .3s) both; }
+.leaderboard.is-animated .lb-confetti span { animation: lb-confetti 1.6s cubic-bezier(.25, .5, .5, 1) var(--lb-reveal) both; }
+.leaderboard.is-animated .lb-beam { animation: lb-beam 6s ease-in-out infinite alternate; }
+@keyframes lb-slide { from { opacity: 0; transform: translateX(48px); } }
+@keyframes lb-count { from { --lb-n: 0; } to { --lb-n: var(--lb-target); } }
+@keyframes lb-take-place { from { transform: var(--lb-from, translate(26cqw, 9cqh) scale(1.16)); } }
+@keyframes lb-podium { from { opacity: 0; transform: translateY(40px); } }
+@keyframes lb-rise { from { opacity: 0; transform: translateY(28px) scale(.94); } }
+@keyframes lb-fade { from { opacity: 0; } }
+@keyframes lb-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes lb-confetti { from { opacity: 0; transform: translateY(-90px) rotate(-220deg); } }
+@keyframes lb-beam { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+/* Stacked for tall screens */
+@container (max-aspect-ratio: 4 / 5) {
+  .lb-show, .lb-board, .lb-actions { grid-column: 1 / -1; }
+  .lb-show { grid-row: 1; }
+  .lb-board { grid-row: 2; }
+  /* Leaves the corner below to the chat shortcut. */
+  .lb-actions { grid-row: 3; padding-bottom: 26px; }
+  .lb-stage { --vp-height: clamp(72px, calc(54cqh - 190px - var(--lb-rows, 3) * 14px), 300px); --lb-from: translate(0, 22cqh) scale(1.2); }
+  .leaderboard .finish-heading { font-size: clamp(22px, 8cqw, 44px); }
+  .leaderboard .lb-tied .lb-portrait.identity { --lb-face: clamp(48px, calc(70cqw / var(--lb-tied)), 112px); }
+  .lb-row { min-height: clamp(54px, 8cqh, 84px); }
+}
+
+/* Short landscape phones */
+@container (max-height: 460px) and (min-aspect-ratio: 4 / 5) {
+  .lb-stage { --vp-height: clamp(70px, calc(100cqh - 232px), 170px); }
+  .lb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lb-character { display: none; }
+  .lb-podium-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2px; }
+  .lb-row { min-height: 54px; }
+}
+
+/* Narrow rows and podiums stack each figure under its icon; hidden text still names it. */
+@container (max-width: 480px) {
+  .lb-row { grid-template-columns: 30px auto minmax(0, 1fr) 30px 52px; column-gap: 5px; }
+  .lb-row > .lb-figure { grid-template-columns: auto; justify-items: center; row-gap: 3px; }
+  .lb-row > .lb-figure .lb-label { display: none; }
+  .lb-row .lb-value { font-size: 15px; }
+}
+@container (max-width: 360px) {
+  .lb-character-name { display: none; }
+  .lb-podium-figures .lb-figure { grid-template-columns: auto; justify-items: center; row-gap: 2px; }
+  .lb-podium-figures .lb-label { display: none; }
+  .lb-character { display: none; }
+  .lb-actions button { min-width: 0; padding-inline: 10px; font-size: 13px; }
+}
+
+[data-reduced-motion="true"] .leaderboard *,
+[data-reduced-motion="true"] .leaderboard *::before,
+[data-reduced-motion="true"] .leaderboard *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard *, .leaderboard *::before, .leaderboard *::after { animation: none !important; }
+}

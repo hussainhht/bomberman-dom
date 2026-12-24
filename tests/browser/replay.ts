@@ -223,6 +223,7 @@ try {
   await viewer.goto(origin, { waitUntil: "domcontentloaded", timeout: 90_000 });
   await viewer.locator("#nickname-input").fill("Replay Host");
   await viewer.locator("button:has-text('Create Lobby')").click();
+  await viewer.locator("#mode-card-classic").click();
   const code = await viewer.locator(".room-code-value").textContent();
   assert.ok(code);
   await viewer.locator("#lobby-map-select").selectOption(map);
@@ -238,14 +239,16 @@ try {
   const bomber = Object.values(start.payload.state.players).find(player => player.nickname === "Replay Guest");
   assert.ok(mover && bomber);
   await viewer.locator(".arena-screen-wrapper .arena").click();
-  await viewer.keyboard.down("KeyD");
+  // Spawn corners are drawn at random, so walk away from the nearer side wall.
+  const heading = mover.x < start.payload.map.columns / 2 ? { key: "KeyD", sign: 1 } : { key: "KeyA", sign: -1 };
+  await viewer.keyboard.down(heading.key);
   const moved = await (async () => {
     try {
       // Live play paints the moving player's walk sheet before testing offline replay.
       await viewer.locator(`.arena-screen-wrapper .arena [data-entity="${mover.id}"] .player-sprite.walk`).waitFor();
-      return await until(() => received.find(frame => (frame.payload.state.players[mover.id]?.x ?? mover.x) > mover.x + 0.18), "recorded host movement");
+      return await until(() => received.find(frame => ((frame.payload.state.players[mover.id]?.x ?? mover.x) - mover.x) * heading.sign > 0.18), "recorded host movement");
     } finally {
-      await viewer.keyboard.up("KeyD");
+      await viewer.keyboard.up(heading.key);
     }
   })();
   checkpoints.move = { seq: moved.seq, time: moved.matchTimeMs };
@@ -370,7 +373,7 @@ try {
   await viewer.evaluate(selector => { window.replayProbe.arena = document.querySelector(selector); }, arena);
   const initialPosition = await moverPosition();
   const allPlayerSprites = Object.keys(start.payload.state.players).map(id => `${arena} [data-entity="${id}"] .player-sprite`);
-  const initialPieces = [arena + " .map-pieces-floor", arena + " .map-piece:first-of-type",
+  const initialPieces = [arena + " .map-pieces-frame", arena + " .map-piece:first-of-type",
     arena + " .block .obstacle-shape", ...allPlayerSprites];
   await checkPaint(initialImage, "initial", initialPieces);
 
@@ -431,7 +434,7 @@ try {
   await checkGeometry(1280, 255);
   assert.ok(await viewer.evaluate(selector => window.replayProbe.arena === document.querySelector(selector), arena),
     "resizing the replay retains the same board node");
-  await checkPaint(shortWindow, "short-window", [arena + " .map-pieces-floor", ...allPlayerSprites], 10);
+  await checkPaint(shortWindow, "short-window", [arena + " .map-pieces-frame", ...allPlayerSprites], 10);
   await viewer.setViewportSize({ width: 1440, height: 900 });
 
   // Close during the next real advance and deliver that old callback after reopening.

@@ -8,7 +8,7 @@ export const MATCH_ART: Readonly<Record<MapId | "shared", readonly string[]>> = 
   car_wash: ["block", "border", "floor"].map(piece => `${assetRoot}arena/car_wash/${piece}.png`),
   junkyard: ["block", "border", "floor"].map(piece => `${assetRoot}arena/junkyard/${piece}.png`),
   shared: [
-    ...["bomb", "flame-a", "flame-b", "target"].map(effect => `${assetRoot}effects/${effect}.png`),
+    ...["bomb", "flame-a", "flame-b", "target", "activate", "smoke", "defuse", "frost", "delivery", "evidence", "searched", "remote-light"].map(effect => `${assetRoot}effects/${effect}.png`),
     ...["fulminated_mercury", "flame_range", "speed", "poison"].map(pickup => `${assetRoot}powerups/${pickup}.png`),
   ],
 };

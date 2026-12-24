@@ -3,7 +3,8 @@ import type { LocalOptions } from "../local/connection.js";
 import { localPlay } from "../local/mode.js";
 import { button, div, element, input as textInput, label, p, span, type FrameworkEvent, type ViewContext } from "Rel3c";
 import { validateNickname } from "../../shared/nickname.js";
-import { instructionsPanel } from "./arena-menu.js";
+import { createHelp } from "./help.js";
+import type { HelpTopic } from "./help-topics.js";
 import { touchEnabled } from "../input/touch.js";
 import type { PlayerSettings } from "../input/settings.js";
 import { createEntryCharacterPicker } from "./character-picker.js";
@@ -21,6 +22,7 @@ export interface EntryCommands {
   setRoomCode(code: string): void;
   toggleSound(): void;
   playIntro(): void;
+  setHelpTopic(topic: HelpTopic): void;
 }
 
 export interface EntryStateProps {
@@ -30,6 +32,7 @@ export interface EntryStateProps {
   connectionStatus: string;
   error: string | null;
   settings: PlayerSettings;
+  helpTopic: HelpTopic;
 }
 
 const isValidCode = (code: string) => /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code.trim().toUpperCase());
@@ -90,16 +93,11 @@ export function createEntryScreen<TState extends EntryStateProps>(
       div({ id: "entry-help", role: "dialog", popover: "auto", class: "entry-help arena-menu-panel arena-menu-instructions",
         "aria-labelledby": "entry-help-title" },
         div({ class: "entry-help-heading" },
-          element("h2", { id: "entry-help-title" }, "How to Play"),
+          element("h2", { id: "entry-help-title" }, "Help"),
           button({ type: "button", class: "entry-help-close", popovertarget: "entry-help", popovertargetaction: "hide", autofocus: true,
             "aria-label": "Close help" }, "Close"),
         ),
-        p({ class: "entry-help-start" }, localPlay
-          ? "Enter Lobby to explore with three bots, or choose Start to jump straight into a match."
-          : "Choose Quick Play to find a crew, create a lobby for friends, or join with a room code."),
-        ...instructionsPanel(context),
-        p({ class: "entry-help-menu" }, touchEnabled ? "Tap Menu during a match for settings and help." :
-          "Press Esc during a match to open the menu and change your controls."),
+        createHelp(context, commands),
       ),
 
       div({ class: "entry-card" },

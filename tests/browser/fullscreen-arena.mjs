@@ -23,7 +23,7 @@ await mkdir(output, { recursive: true });
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null,
   enableOrchestrator: true,
-  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 24000, finishedRoomExpiryMs: roomExpiryMs },
+  orchestratorOptions: { lobbyWaitMs: peerCount === 4 ? 0 : 24000, countdownDurationMs: peerCount === 4 ? 24000 : 1000, finishedRoomExpiryMs: roomExpiryMs },
 });
 const delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms));
 async function until(read, label, timeout = 12000) {
@@ -247,6 +247,7 @@ try {
 
   phase = "admission";
   await page.getByRole("button", { name: "Create Lobby", exact: true }).click();
+  await page.locator("#mode-card-classic").click();
   const code = await page.locator(".room-code-value").textContent();
   assert.ok(code);
   await page.locator("#lobby-map-select").selectOption(map);
@@ -399,15 +400,18 @@ try {
   phase = "results";
   await page.bringToFront();
   const final = await until(() => host.received.find(m => m.type === "game:end"), "authoritative finish");
+  await page.locator(".victory-scene").waitFor();
+  await page.locator(".leaderboard").waitFor();
   await page.getByRole("heading", { name: `${host.name} wins`, exact: true }).waitFor();
-  assert.equal(await page.locator(".arena-final-player").count(), peerCount);
+  await page.locator(".victory-scene").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".leaderboard-rows .lb-row").count(), peerCount - 1, "everyone but the winner has a row");
   assert.equal(final.payload.state.outcome.winnerPlayerId, localId);
   assert.equal(await page.evaluate(() => window.firstTerrainNode === document.querySelector("#match-arena [data-cell]")), true);
   const clock = await page.locator(".match-time-digits").textContent();
   await screenshot("results");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator(".arena-results-card").waitFor();
-  for (const action of await page.locator(".arena-results-card .arena-result-action").all()) {
+  await page.locator(".leaderboard").waitFor();
+  for (const action of await page.locator(".leaderboard .arena-result-action").all()) {
     const box = await action.boundingBox();
     assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844);
   }
@@ -433,7 +437,7 @@ try {
     const play = page.getByRole("button", { name: "Play Again", exact: true });
     await play.click();
     await until(() => host.heldRematch, "intercepted admission request");
-    const pending = page.getByRole("button", { name: "Joining rematch…", exact: true });
+    const pending = page.getByRole("button", { name: "Joining…", exact: true });
     await pending.waitFor();
     await pending.press("Enter");
     await screenshot("rematch-pending");
@@ -473,7 +477,7 @@ try {
     assert.equal(await page.locator(".room-chat-overlay, .room-chat-preview, .room-chat-toggle").count(), 0);
     await page.getByRole("button", { name: "Back to Results", exact: true }).click();
     await page.waitForFunction(() => document.activeElement?.id === "match-results-heading");
-    await page.getByRole("button", { name: "Leave Match", exact: true }).click();
+    await page.getByRole("button", { name: "Leave Room", exact: true }).click();
     await page.locator("#nickname-input").waitFor();
     assert.equal(await page.locator("#nickname-input").inputValue(), host.name);
   }

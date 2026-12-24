@@ -130,11 +130,12 @@ export function namePlacement(point: Readonly<Point>, offset: Readonly<Point> = 
 // Ground hazards sit beneath solids/players at an equal footprint. The normal
 // ground-depth ordering still applies; this is presentation, not collision Z.
 function displayLayer(kind: string): number {
-  return kind === "flame" ? 0 : kind === "player" ? 2 : 1;
+  return kind === "flame" ? 0 : kind === "player" ? 2 : kind === "effect" ? 3 : 1;
 }
 
-export function entityFrame(kind: "wall" | "block" | "player" | "bomb" | "flame" | "pickup" | "warning"): keyof typeof FRAMES {
+export function entityFrame(kind: "wall" | "block" | "player" | "bomb" | "flame" | "pickup" | "warning" | "effect"): keyof typeof FRAMES {
   if (kind === "warning") return "bomb";
+  if (kind === "effect") return "floor";
   return kind === "wall" || kind === "block" ? "obstacle" : kind;
 }
 

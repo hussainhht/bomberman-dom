@@ -115,13 +115,6 @@
 }
 .entry-help-heading h2 { margin: 0; }
 .entry-help .entry-help-close { font-size: 14px; padding: 6px 12px; }
-.entry-help-start, .entry-help-menu { font-size: 14px; line-height: 1.5; margin: 0; }
-.entry-help .arena-menu-instruction-list h3 { margin-top: 14px; }
-.entry-help .arena-menu-key-inline { color: #ffc933; }
-.entry-help .arena-menu-lead { margin: 4px 0 0; }
-.entry-help .arena-menu-instruction-list p { line-height: 1.55; font-size: 14px; }
-.entry-help .arena-menu-power-ups li { border: 0; background: transparent; padding: 0; }
-@media (max-width: 560px) { .entry-help .arena-menu-power-ups { grid-template-columns: 1fr; gap: 10px; } }
 .field-hint:empty { display: none; }
 
 .entry-card {

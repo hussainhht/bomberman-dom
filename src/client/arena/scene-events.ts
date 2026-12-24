@@ -1,6 +1,9 @@
 import type { FixtureEntity, FixturePlayer } from "./fixture.js";
 
-export type SceneEvent = "bomb" | "explosion" | "pickup" | "poison" | "hurt" | "eliminated";
+/** Marks left by abilities. "evidence" markers come with their own "ability". */
+const effectCues = { activate: "ability", defuse: "defuse", smoke: "smoke", frost: "frost", delivery: "delivery", evidence: null } as const;
+
+export type SceneEvent = "ability" | "defuse" | "smoke" | "frost" | "delivery" | "bomb" | "explosion" | "pickup" | "poison" | "hurt" | "eliminated";
 
 interface PlayerStatus { lives: number; eliminated: boolean; poisoned: boolean; upgrades: number }
 
@@ -19,6 +22,7 @@ function status(player: Readonly<FixturePlayer>): PlayerStatus {
 export function createSceneEventTracker() {
   let bombs = new Set<string>();
   let flames = new Set<string>();
+  let effects = new Set<string>();
   let players = new Map<string, PlayerStatus>();
   let primed = false;
 
@@ -28,6 +32,7 @@ export function createSceneEventTracker() {
       const events = new Set<SceneEvent>();
       const nextBombs = new Set<string>();
       const nextFlames = new Set<string>();
+      const nextEffects = new Set<string>();
       const nextPlayers = new Map<string, PlayerStatus>();
       for (const entity of entities) {
         if (entity.kind === "bomb") {
@@ -36,6 +41,10 @@ export function createSceneEventTracker() {
         } else if (entity.kind === "flame") {
           nextFlames.add(entity.id);
           if (!flames.has(entity.id)) events.add("explosion");
+        } else if (entity.kind === "effect") {
+          nextEffects.add(entity.id);
+          const cue = effectCues[entity.effect];
+          if (cue && !effects.has(entity.id)) events.add(cue);
         } else if (entity.kind === "player") {
           const next = status(entity);
           const before = players.get(entity.id);
@@ -51,6 +60,7 @@ export function createSceneEventTracker() {
       }
       bombs = nextBombs;
       flames = nextFlames;
+      effects = nextEffects;
       players = nextPlayers;
       if (!primed) {
         primed = true;
@@ -61,6 +71,7 @@ export function createSceneEventTracker() {
     reset(): void {
       bombs = new Set();
       flames = new Set();
+      effects = new Set();
       players = new Map();
       primed = false;
     },

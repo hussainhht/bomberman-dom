@@ -225,7 +225,7 @@ confirmation path. Quick Play joins an eligible public room or creates one. A
 rejected Join Code keeps the nickname and code drafts. Nickname conflicts are
 local to the selected room. The server owns Host changes and deadlines; its
 `game:start` opens the arena at the same URL on the same socket. Leave Lobby and
-Leave Match return to Classic Entry. Play Again sends a rematch request. Watch
+Leave Match (Leave Room on the ranking) return to Classic Entry. Play Again sends a rematch request. Watch
 Replay opens the local recording.
 
 The [live lobby integration tests](../../tests/client/lobby-integration.test.ts) and

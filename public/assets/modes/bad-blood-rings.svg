@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <radialGradient id="blastGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b57" stop-opacity="0.54"/>
+      <stop offset="56%" stop-color="#e63946" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e63946" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 1. RED BLAST RING radiating around the central clash -->
+  <circle cx="296" cy="330" r="196" fill="url(#blastGlow)"/>
+  <circle cx="296" cy="330" r="164" stroke="#e63946" stroke-width="14" stroke-opacity="0.94"/>
+  <circle cx="296" cy="330" r="164" stroke="#ff9a8d" stroke-width="4" stroke-dasharray="48 26 20 30"/>
+  <circle cx="296" cy="330" r="134" stroke="#ffc933" stroke-width="5" stroke-opacity="0.8" stroke-dasharray="28 18"/>
+  <!-- Jagged fiery spikes erupting off the left arc of the blast ring -->
+  <path d="M132 308L88 282L138 260L108 218L164 226L152 178L202 198" fill="#e63946" stroke="#171a20" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M128 352L84 372L136 390L110 426L168 420" fill="#ff6238" stroke="#171a20" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- 2. SPRINT STREAK sweeping across from the left flank -->
+  <g stroke-linecap="round">
+    <path d="M-12 246C64 236 144 238 226 254" stroke="#ffc933" stroke-width="11"/>
+    <path d="M-20 272C72 260 154 264 238 282" stroke="#00f0ff" stroke-width="7.5"/>
+    <path d="M-10 304C58 298 128 302 198 318" stroke="#fff4d3" stroke-width="5"/>
+    <path d="M16 332C82 326 140 330 202 344" stroke="#ffc933" stroke-width="6.5"/>
+  </g>
+
+  <!-- 3. FROST CRYSTALS jutting cleanly from the right flank -->
+  <g stroke="#171a20" stroke-width="5.5" stroke-linejoin="round">
+    <!-- Tall outer ice crystal -->
+    <polygon points="528,162 568,236 544,376 488,368 474,242" fill="#00d8eb"/>
+    <polygon points="528,162 474,242 512,262" fill="#b8fbff" stroke="none"/>
+    <polygon points="568,236 544,376 512,262" fill="#0ba6be" stroke="none"/>
+    <!-- Mid angled crystal -->
+    <polygon points="452,216 494,250 478,366 430,356 422,262" fill="#2ee8f7"/>
+    <polygon points="452,216 422,262 456,274" fill="#d8fdff" stroke="none"/>
+    <!-- Lower foreground ice shard -->
+    <polygon points="566,294 606,338 582,452 522,438 524,344" fill="#0c9db5"/>
+    <polygon points="566,294 524,344 556,360" fill="#7ff6ff" stroke="none"/>
+    <!-- Clean sharp crystal spike -->
+    <polygon points="498,358 552,402 520,468 468,448" fill="#00f0ff"/>
+    <polygon points="498,358 468,448 504,412" fill="#a8fbff" stroke="none"/>
+  </g>
+
+  <!-- 4. REMOTE ANTENNA SIGNAL ARCS tightened inside core hero zone -->
+  <g stroke="#00f0ff" stroke-linecap="round">
+    <path d="M262 178C284 164 316 164 338 178" stroke-width="6.5" stroke-opacity="0.95"/>
+    <path d="M242 156C276 134 324 134 358 156" stroke-width="5.5" stroke-opacity="0.72"/>
+    <path d="M222 134C268 106 332 106 378 134" stroke-width="4.5" stroke-opacity="0.45"/>
+  </g>
+</svg>

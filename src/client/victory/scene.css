@@ -1,0 +1,89 @@
+/* The camera moves the finished board, everything else is drawn in screen space
+   above it. See timeline.ts for the beats and camera.ts for the framing. */
+.arena-fullscreen[data-victory] :is(.arena-hud, .arena-stage-controls, .label-layer, .arena-fps, .arena-dev-controls, .room-chat-toggle, .room-chat-preview, .ability-dock) {
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s;
+}
+.arena-fullscreen[data-victory="winner"] > .arena {
+  animation: victory-camera 1.05s cubic-bezier(.65, 0, .2, 1) .5s both;
+}
+@keyframes victory-camera { from { transform: var(--camera-from); } to { transform: var(--camera-to); } }
+/* Under the blackout the performer takes over from the board sprite. */
+.arena-fullscreen[data-victory="winner"] .player.is-winner { animation: victory-hand-over 1ms 1.6s both; }
+@keyframes victory-hand-over { from { visibility: visible; } to { visibility: hidden; } }
+
+.victory-scene {
+  position: absolute; inset: 0; z-index: 5; overflow: hidden; outline: none; cursor: default;
+  color: #fff4d3; font-family: "Noto Sans", system-ui, sans-serif;
+}
+.victory-scene > * { position: absolute; }
+.victory-dark {
+  inset: 0;
+  background: radial-gradient(ellipse calc(var(--vp-height) * 1.25) calc(var(--vp-height) * 1.05) at 50% calc(var(--v-mark-y) - var(--vp-height) * .42), #0b0d1000 38%, #0b0d10b8 72%, #0b0d10e6);
+  animation: victory-dim .9s ease-in-out calc(var(--v-impact) + .15s) both;
+}
+.is-draw .victory-dark { background: #0b0d10d9; animation-duration: .5s; animation-delay: .1s; }
+@keyframes victory-dim { from { opacity: 0; } to { opacity: 1; } }
+
+/* The lights cut out for a breath, then one lamp comes on. */
+.victory-blackout { inset: 0; background: #08090b; animation: victory-blackout 1.1s calc(var(--v-spot) - .15s) both; }
+@keyframes victory-blackout { 0% { opacity: 0; } 5%, 13% { opacity: 1; } 14% { opacity: .35; } 17% { opacity: .85; } 24%, 100% { opacity: .72; } }
+.victory-light {
+  left: 50%; top: 0; width: calc(var(--vp-height) * 2.5); height: calc(var(--v-mark-y) + var(--vp-height) * .16);
+  margin-left: calc(var(--vp-height) * -1.25);
+  animation: victory-lamp .5s var(--v-spot) both;
+}
+.victory-light::before {
+  content: ""; position: absolute; inset: 0 0 calc(var(--vp-height) * .16);
+  background: linear-gradient(#fff1c408, #ffe39a3d); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+}
+/* The pool on the floor also rounds off the end of the beam. */
+.victory-light::after {
+  content: ""; position: absolute; inset: auto 0 0; height: calc(var(--vp-height) * .32); border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe9ae85, #ffdf8a4d 70%, #ffe39a3d);
+  clip-path: inset(50% 0 0); /* the upper half already belongs to the beam */
+}
+.victory-light { filter: blur(.6px); }
+@keyframes victory-lamp { 0% { opacity: 0; } 20% { opacity: 1; } 35% { opacity: .4; } 60%, 100% { opacity: 1; } }
+
+.victory-mark {
+  left: 50%; top: var(--v-mark-y); width: calc(var(--vp-height) * .75); height: var(--vp-height);
+  margin: calc(var(--vp-height) * -.875) 0 0 calc(var(--vp-height) * -.375);
+  animation: victory-dim 1ms calc(var(--v-spot) - .02s) both;
+}
+
+.victory-bars { inset: 0; }
+.victory-bars::before, .victory-bars::after {
+  content: ""; position: absolute; inset-inline: 0; height: clamp(26px, 7.5vh, 76px); background: #08090b;
+  animation: victory-bar .7s cubic-bezier(.3, 0, .1, 1) calc(var(--v-impact) - .1s) both;
+}
+.victory-bars::before { top: 0; --off: -100%; }
+.victory-bars::after { bottom: 0; --off: 100%; }
+.is-draw .victory-bars::before, .is-draw .victory-bars::after { animation-delay: 0s; animation-duration: .4s; }
+@keyframes victory-bar { from { transform: translateY(var(--off)); } to { transform: none; } }
+
+.victory-caption { inset: auto 4% clamp(32px, 9.4vh, 96px); text-align: center; }
+.is-draw .victory-caption { inset: 0; display: grid; place-content: center; }
+.victory-name {
+  margin: 0; color: #ffc933; font: 400 clamp(30px, min(8.4vw, 9.4vh), 92px)/1.12 "Black Ops One", "Noto Sans", system-ui, sans-serif;
+  letter-spacing: 0; text-shadow: 0 4px 0 #5c3b00, 0 10px 26px #000c;
+  animation: victory-name .5s cubic-bezier(.15, 1.4, .4, 1) var(--v-name) both;
+}
+.victory-nickname { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: .06em .12em; unicode-bidi: isolate; }
+.victory-line {
+  margin: 0; font-size: clamp(14px, 2.4vh, 22px); font-weight: 700; color: #fff4d3; text-shadow: 0 2px 8px #000;
+  animation: victory-line .4s ease-out calc(var(--v-name) + .3s) both;
+}
+.is-draw :is(.victory-name, .victory-line) { animation-delay: .25s; }
+@keyframes victory-name { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: none; } }
+@keyframes victory-line { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.victory-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.victory-scene .victory-skip {
+  right: max(14px, env(safe-area-inset-right)); top: max(10px, calc(clamp(26px, 7.5vh, 76px) / 2 - 17px)); width: auto; min-height: 34px; margin: 0; padding: 4px 8px;
+  display: flex; align-items: center; gap: 8px; border: 0; background: none; color: #c9bfa3; font: 600 13px/1.2 "Noto Sans", system-ui, sans-serif; cursor: pointer;
+  animation: victory-dim .4s var(--v-skip) both;
+}
+.victory-scene .victory-skip:hover { color: #fff4d3; }
+.victory-skip .arena-keycap {
+  padding: 4px 6px 3px; border: 1px solid #586265; border-bottom: 2px solid #6b7779; background: #202628; color: #f1df9c; font: 600 11px/1 ui-monospace, monospace;
+}

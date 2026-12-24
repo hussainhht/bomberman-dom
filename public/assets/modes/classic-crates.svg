@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <!-- Ground shadows under crates -->
+  <ellipse cx="98" cy="466" rx="108" ry="26" fill="#120b07" fill-opacity="0.58"/>
+  <ellipse cx="504" cy="468" rx="108" ry="26" fill="#120b07" fill-opacity="0.58"/>
+
+  <!-- LEFT CRATE STACK -->
+  <!-- Upper back-left wooden crate -->
+  <g transform="translate(18 228) rotate(-4)">
+    <rect x="0" y="0" width="122" height="114" rx="8" fill="#b47532" stroke="#171a20" stroke-width="5.5"/>
+    <rect x="13" y="13" width="96" height="88" rx="3" fill="#9a6025" stroke="#171a20" stroke-width="4"/>
+    <line x1="13" y1="42" x2="109" y2="42" stroke="#171a20" stroke-width="3.5"/>
+    <line x1="13" y1="72" x2="109" y2="72" stroke="#171a20" stroke-width="3.5"/>
+    <!-- Diagonal brace -->
+    <polygon points="15,24 27,15 107,89 95,99" fill="#c9893f" stroke="#171a20" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Warm spotlight top-right rim -->
+    <path d="M9 7H113" stroke="#ffdf8a" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="9" cy="9" r="3" fill="#2b3137"/>
+    <circle cx="113" cy="9" r="3" fill="#2b3137"/>
+  </g>
+
+  <!-- Main foreground-left wooden crate -->
+  <g transform="translate(-14 316) rotate(3)">
+    <rect x="0" y="0" width="166" height="154" rx="10" fill="#ca893f" stroke="#171a20" stroke-width="6"/>
+    <!-- Top face bevel highlight -->
+    <path d="M10 10H156V26H10Z" fill="#e5ac5b"/>
+    <!-- Inner recessed planks -->
+    <rect x="18" y="20" width="130" height="114" rx="4" fill="#a86b2b" stroke="#171a20" stroke-width="4.5"/>
+    <line x1="18" y1="58" x2="148" y2="58" stroke="#171a20" stroke-width="4"/>
+    <line x1="18" y1="96" x2="148" y2="96" stroke="#171a20" stroke-width="4"/>
+    <!-- Diagonal timber plank -->
+    <polygon points="22,120 132,22 146,35 36,133" fill="#d99a4a" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Steel corner brackets -->
+    <path d="M3 28V6C3 4 4 3 6 3H28" stroke="#48525c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138 3H160C162 3 163 4 163 6V28" stroke="#5d6a76" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M163 126V148C163 150 162 151 160 151H138" stroke="#39414a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Spotlight rim along inner-right edge facing the lamp -->
+    <path d="M158 14V138" stroke="#ffe188" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Bolt heads -->
+    <circle cx="13" cy="13" r="3.5" fill="#171a20"/>
+    <circle cx="153" cy="13" r="3.5" fill="#171a20"/>
+    <circle cx="153" cy="141" r="3.5" fill="#171a20"/>
+  </g>
+
+  <!-- RIGHT CRATE STACK -->
+  <!-- Upper back-right wooden crate -->
+  <g transform="translate(466 244) rotate(5)">
+    <rect x="0" y="0" width="118" height="110" rx="8" fill="#b47532" stroke="#171a20" stroke-width="5.5"/>
+    <rect x="13" y="13" width="92" height="84" rx="3" fill="#9a6025" stroke="#171a20" stroke-width="4"/>
+    <line x1="13" y1="41" x2="105" y2="41" stroke="#171a20" stroke-width="3.5"/>
+    <line x1="13" y1="69" x2="105" y2="69" stroke="#171a20" stroke-width="3.5"/>
+    <polygon points="15,85 93,15 103,26 26,95" fill="#c9893f" stroke="#171a20" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M8 7H108" stroke="#ffdf8a" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Main foreground-right wooden crate -->
+  <g transform="translate(450 322) rotate(-3)">
+    <rect x="0" y="0" width="166" height="154" rx="10" fill="#ca893f" stroke="#171a20" stroke-width="6"/>
+    <path d="M10 10H156V26H10Z" fill="#e5ac5b"/>
+    <rect x="18" y="20" width="130" height="114" rx="4" fill="#a86b2b" stroke="#171a20" stroke-width="4.5"/>
+    <line x1="18" y1="58" x2="148" y2="58" stroke="#171a20" stroke-width="4"/>
+    <line x1="18" y1="96" x2="148" y2="96" stroke="#171a20" stroke-width="4"/>
+    <polygon points="20,35 34,22 146,120 132,133" fill="#d99a4a" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Steel brackets -->
+    <path d="M3 28V6C3 4 4 3 6 3H28" stroke="#5d6a76" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138 3H160C162 3 163 4 163 6V28" stroke="#48525c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M3 126V148C3 150 4 151 6 151H28" stroke="#39414a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Spotlight rim along inner-left edge facing the lamp -->
+    <path d="M8 14V138" stroke="#ffe188" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="13" cy="13" r="3.5" fill="#171a20"/>
+    <circle cx="153" cy="13" r="3.5" fill="#171a20"/>
+    <circle cx="13" cy="141" r="3.5" fill="#171a20"/>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+@property --dial { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+.ability-dock { position: relative; display: grid; justify-items: center; }
+.ability-button {
+  position: relative; box-sizing: border-box; width: var(--ability-size, 58px); height: var(--ability-size, 58px); margin: 0; padding: 0;
+  border: 3px solid #56626a; border-radius: 50%; background: #1c2327;
+  box-shadow: 0 3px 0 #0c0f11, 0 5px 12px #0009;
+}
+.ability-icon { position: absolute; inset: 6%; width: 88%; height: 88%; }
+.ability-button:is(.is-spent, .is-out) .ability-icon { filter: grayscale(.85) brightness(.62); }
+.ability-button.is-cooling .ability-icon { filter: grayscale(.9); opacity: .28; }
+.ability-dial {
+  position: absolute; inset: -3px; border-radius: 50%;
+  background: conic-gradient(#ffc933 var(--dial), #11161bcc 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: ability-dial var(--dial-length) var(--dial-start) steps(120) both;
+}
+@keyframes ability-dial { from { --dial: 0deg; } to { --dial: 360deg; } }
+.ability-seconds {
+  position: absolute; inset: 0; display: grid; place-items: center; color: #fff4d3;
+  font: 700 calc(var(--ability-size, 58px) * .36)/1 "DSEG7-Classic", ui-monospace, monospace; text-shadow: 0 0 5px #000, 0 2px 3px #000;
+}
+.ability-button.is-ready { border-color: #ffc933; animation: ability-ready .45s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes ability-ready { 0% { transform: scale(.82); } 45% { transform: scale(1.2) rotate(-6deg); } 100% { transform: none; } }
+.ability-pulse { position: absolute; inset: -3px; border-radius: 50%; pointer-events: none; opacity: 0; }
+.is-ready .ability-pulse { border: 3px solid #ffe28a; animation: ability-pulse .6s ease-out .05s both; }
+@keyframes ability-pulse { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.75); } }
+.ability-button.is-active { border-color: #fff4d3; box-shadow: 0 3px 0 #0c0f11, 0 0 16px 3px #ffc933b3; }
+.ability-button.is-armed { border-color: #ff3b46; box-shadow: 0 3px 0 #0c0f11, 0 0 14px 3px #ff3b46a6; }
+.is-armed .ability-pulse { border: 3px solid #ff5a63; animation: ability-pulse .8s ease-out infinite; }
+.ability-button.is-out { opacity: .5; }
+.ability-uses { position: absolute; left: 50%; bottom: -5px; display: flex; gap: 2px; transform: translateX(-50%); }
+.ability-uses span { width: 9px; height: 7px; border: 1px solid #0c0f11; border-radius: 2px; background: #454f56; }
+.ability-uses .is-left { background: #ffc933; }
+
+.ability-notice {
+  position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); padding: 4px 9px; border-radius: 4px;
+  background: #14191cf0; border: 1px solid #ff8d80; color: #ffd8d2; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; pointer-events: none;
+}
+.refused-odd { animation: ability-refused-odd .28s linear; }
+.refused-even { animation: ability-refused-even .28s linear; }
+@keyframes ability-refused-odd { 25% { transform: translateX(-5px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
+@keyframes ability-refused-even { 25% { transform: translateX(5px); } 55% { transform: translateX(-5px); } 80% { transform: translateX(2px); } }
+
+/* Desktop: the dial stands in the footer, over the solid outer wall. */
+.arena-stage-controls .ability-dock { grid-auto-flow: column; align-items: center; gap: 6px; height: 28px; align-content: end; }
+.arena-stage-controls .ability-button { align-self: end; pointer-events: none; }
+.arena-stage-controls .ability-notice { bottom: 66px; left: calc(var(--ability-size, 58px) / 2); }
+@media (max-width: 560px) { .arena-stage-controls .ability-name { position: absolute; clip-path: inset(50%); } }
+
+/* Touch: a second thumb button above the bomb. */
+.touch-actions { display: flex; align-items: flex-end; gap: 10px; margin-right: 4vw; }
+.touch-controls .touch-actions .touch-bomb { margin: 0; }
+.touch-actions .ability-dock { --ability-size: 68px; margin-bottom: 44px; }
+.touch-actions button.ability-button { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.touch-actions .ability-notice { left: auto; right: -96px; transform: none; }
+@media (min-width: 560px) and (orientation: landscape) {
+  [data-touch] .touch-actions { flex-direction: column; align-items: center; margin-right: 0; }
+  .touch-actions .ability-dock { margin-bottom: 0; }
+  .touch-actions .ability-notice { right: 0; }
+}
+
+.arena-fullscreen:is([data-pause-phase="paused"], [data-pause-phase="countdown"]) .ability-dial { animation-play-state: paused; }
+/* The dial is information, so it keeps moving. Everything else rests. */
+[data-reduced-motion="true"] :is(.ability-button, .ability-pulse) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ability-button, .ability-pulse { animation: none !important; } }

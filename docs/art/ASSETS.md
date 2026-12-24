@@ -533,6 +533,21 @@ hand-editable SVG. Team art review is pending.
 
 Regeneration steps are in the [development guide](../technical/DEVELOPMENT.md#effect-images).
 
+### Victory, medals, modes and abilities — 2026-12-24
+
+Original art made for this project with AI assistance in December 2026. It uses
+no third-party material, logos or scenes from television. The characters are the
+existing supplied sprites. Team art review is pending.
+
+| Asset | Files | Made with |
+| --- | --- | --- |
+| Ability effects | `assets/source/effects/{activate,smoke,defuse,frost,delivery,evidence,searched,remote-light}.svg`, exported to `public/assets/effects/*.png` | Claude, `scripts/art/export-effects.mjs` |
+| Victory props | `public/assets/victory/*.svg` | Claude, handwritten SVG |
+| Medals, trophy and result icons | `public/assets/medals/*.svg` | Claude, handwritten SVG |
+| Mode cards and ability icons | `public/assets/modes/*.svg`, `public/assets/abilities/*.svg` | Gemini, handwritten SVG |
+
+The SVG files are their own sources. No image-generation prompts were used.
+
 ## 7. Approved export and animation contract
 
 **Approved by Bader:** 2026-10-10; character walk frame count revised on

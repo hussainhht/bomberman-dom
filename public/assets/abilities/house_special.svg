@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <!-- Golden serving platter base -->
+  <path d="M8 74H88C86 81.5 78 85 68 85H28C18 85 10 81.5 8 74Z" fill="#ffc933" stroke="#171a20" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M18 78.5H78" stroke="#fff4d3" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Sneaky bomb sitting on platter, peeking clearly beneath lifted cloche -->
+  <circle cx="55" cy="60" r="18" fill="#435160" stroke="#171a20" stroke-width="4.4"/>
+  <path d="M38.5 63.5C45.5 68 64.5 68 71.5 63.5L70 70.5C63.5 74 46.5 74 40 70.5Z" fill="#ffc933" stroke="#171a20" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 54C45.5 48.5 50 46 55 45.5" stroke="#b0c2d2" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Bold curling smoke puff from fuse on right -->
+  <path d="M71 50C76 47 78 43 76 38" stroke="#171a20" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M71 50C76 47 78 43 76 38" stroke="#ebd094" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="80" cy="34" r="6" fill="#fff4d3" stroke="#171a20" stroke-width="3.4"/>
+  <circle cx="85" cy="23" r="4.2" fill="#fff4d3" stroke="#171a20" stroke-width="3"/>
+
+  <!-- Tilted silver diner cloche lifted up-left -->
+  <g transform="rotate(-23 36 44)">
+    <!-- Gold handle knob -->
+    <circle cx="44" cy="17" r="7" fill="#ffc933" stroke="#171a20" stroke-width="4.2"/>
+    <circle cx="42" cy="15" r="2.2" fill="#fff4d3"/>
+    <!-- Steel dome -->
+    <path d="M10 52C10 31 24 21 44 21C64 21 78 31 78 52H10Z" fill="#b4c3d0" stroke="#171a20" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Right side dome shadow -->
+    <path d="M56 24C68 29 74 39 75 50H60C61 38 59 29 56 24Z" fill="#778998"/>
+    <!-- Top-left bright specular reflection -->
+    <path d="M20 44C22 33 30 27 41 26" stroke="#f2f8fc" stroke-width="6" stroke-linecap="round"/>
+    <!-- Cloche rim lip -->
+    <rect x="6" y="49" width="76" height="8.5" rx="4" fill="#dce6ef" stroke="#171a20" stroke-width="4.2"/>
+  </g>
+</svg>

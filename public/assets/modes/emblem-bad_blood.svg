@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <!-- Crimson blast ring & burst -->
+  <path d="M18 3L21.5 10.5L29.5 6.8L26.2 14.5L33.5 18L26.2 21.5L29.5 29.2L21.5 25.5L18 33L14.5 25.5L6.5 29.2L9.8 21.5L2.5 18L9.8 14.5L6.5 6.8L14.5 10.5Z" fill="#e63946" stroke="#171a20" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Electric cyan clash bolt through center -->
+  <polygon points="21,6 11,19.5 17.5,19.5 14.5,30 25,16 18.5,16" fill="#00f0ff" stroke="#171a20" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19.5 9.5L14 17.5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

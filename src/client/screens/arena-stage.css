@@ -64,6 +64,9 @@
   pointer-events: none;
 }
 
+/* The ranking covers the finished match. */
+.arena-fullscreen:has(.leaderboard-layer:not([hidden])) :is(.arena-hud, .arena) { visibility: hidden; }
+
 .arena-wordmark {
   position: absolute;
   inset: 17px auto auto 17px;

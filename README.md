@@ -54,15 +54,16 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 - **6-letter room codes** and one-click **Invite links** *(Proposed)* pointing to a reachable LAN address resolved from the host's routing table.
 - **Remembered player nicknames** *(Proposed)* for quick re-entry.
 - **Host-controlled map & size selection** before countdown locks:
-  - **Maps:** *Super Meth Lab* and *Desert with Cooking RV*
+  - **Maps:** *Super Meth Lab*, *Desert with Cooking RV*, *A1A Car Wash* and *Old Joe's Junkyard*
   - **Arena sizes:** `15×15`, `13×13`, or `11×11` (square grids including borders)
+- **Two game modes** *(Proposed)* picked by the host: **Classic**, and **Bad Blood** with one signature ability per character.
 - **Live WebSocket room chat** across the lobby, combat arena, and results screens.
 - **Server heartbeat & disconnect detection** so dropped players are removed rather than left as ghosts.
 - **Provisional lobby timer:** A second player starts a 20-second wait for others, followed by a 10-second countdown; a fourth player triggers the countdown immediately.
 
 ### Gameplay
 - **Pure DOM/CSS top-down arena** with preloaded map art, PNG-exported bomb/flame effects, and zero `<canvas>` or WebGL usage.
-- **Smooth illustrated *Breaking Bad* roster** — **Walter White**, **Jesse**, **Gus**, **Mike**, and **Hank** — with directional walking sheets and custom idle animations (Walter purity check, Jesse restless fidgets, Gus parade rest & service fidgets).
+- **Smooth illustrated *Breaking Bad* roster** — **Walter White**, **Jesse**, **Gus**, **Mike**, **Hank**, **Saul**, **Tuco**, and **Skyler** — with directional walking sheets and custom idle animations (Walter purity check, Jesse restless fidgets, Gus parade rest & service fidgets).
 - **Fresh seeded maps per match** with fixed indestructible walls, randomized destructible crates, and guaranteed safe corner spawns.
 - **Bombs & chain reactions** with a 3-second fuse, 4-directional blast propagation, and 500 ms flame lifetime.
 - **4 pickups:** Bomb Capacity (`+1` bomb), Flame Range (`+1` reach, up to 5), Speed (up to level 2), and Poison (4 s slow to `0.8×`).
@@ -71,7 +72,8 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 
 ### Audio, Results & Replay
 - **Synthesized Web Audio SFX** *(Proposed)* — bomb placement, explosions, pickups, poison, damage, elimination, countdown ticks, and win/lose/draw fanfares generated directly in the browser with no audio asset downloads.
-- **Post-match results & instant rematch** (*Play Again*).
+- **Victory scene** *(Proposed)* with its own choreography for each of the eight characters, then a **server-computed ranking** with medals, survival time and eliminations.
+- **Instant rematch** (*Play Again*) that keeps the group and the mode together.
 - **Offline Replay Viewer** powered by Rel3c and **Web Workers** for lossless match capture and playback (play/pause, restart, return to results) without needing a live server.
 
 ---
@@ -158,8 +160,9 @@ npm run play
 | --- | --- |
 | `W` `A` `S` `D` or Arrow Keys | Move |
 | `Space` | Place a bomb |
+| `E` | Use your ability (Bad Blood) |
 | `T` | Open chat |
-| `Escape` | Menu (settings, key remapping, sound toggle, how to play, pause vote) |
+| `Escape` | Menu (settings, key remapping, sound toggle, help, pause vote) |
 
 ---
 
@@ -171,6 +174,7 @@ npm run play
 - Bombs detonate after **3 seconds** in four directions (flames last **0.5 seconds**) and trigger **chain reactions**.
 - Destroyed crates drop **Bomb Capacity**, **Flame Range**, **Speed**, or **Poison** (4 s slow to `0.8×`).
 - Every **20 seconds**, 3 marked cells receive **falling bombs** after a 1.5 s warning *(provisional extra)*.
+- In **Bad Blood**, each character has one ability with a cooldown; see [GAME_MODES.md](docs/product/GAME_MODES.md).
 - After a match ends, players can **Play Again** or **Watch Replay**.
 
 See [GAME_RULES.md](docs/product/GAME_RULES.md) for the complete specification.
@@ -274,11 +278,12 @@ bomberman-dom/
 │   │   ├── replay/          # Lossless capture/playback + Web Workers & overlay UI
 │   │   ├── screens/         # Entry, Lobby, Arena, Menu, Room Chat, Results
 │   │   ├── session/         # Connection/session lifecycle controller
+│   │   ├── victory/         # Victory scene: timeline, camera, one performance per character
 │   │   └── invite.ts        # Room invite link parsing & generation
-│   ├── game/                # Pure deterministic rules, map gen, swept movement, collisions
+│   ├── game/                # Pure deterministic rules, map gen, swept movement, collisions, abilities
 │   ├── server/              # Authoritative Node/ws server, orchestrator, heartbeat, fixed step
 │   └── shared/              # Constants, types, nickname/room-code rules, protocol validators
-├── tests/                   # 82 *.test.ts suites + Playwright browser & replay harnesses
+├── tests/                   # 97 *.test.ts suites + Playwright browser & replay harnesses
 ├── public/assets/           # Served runtime sprites, map pieces, effects PNGs, OFL fonts
 ├── assets/source/           # Source SVGs, generation prompts, metadata & archival art records
 ├── scripts/                 # Dependency check, map-piece checker, art export & perf scripts
@@ -291,11 +296,13 @@ bomberman-dom/
 
 ## Verification Status
 
-Recorded checks from **2026-12-23** (Windows 11, Node `24.21.0`):
+Recorded checks from **2026-12-24** (Windows 11, Node `22.19.0`; the project targets Node 24):
 
-- **Passed:** `759 / 759` Node unit and integration tests across `82` test files.
-- **Passed:** All three strict TypeScript checks (`client`, `client-tests`, `server`) and production Vite build.
-- **Passed:** Classic lobby-to-rematch and replay browser suites in headless **Chromium 161** and **Firefox 159**.
+- **Passed:** `828 / 828` Node unit and integration tests.
+- **Passed:** All three strict TypeScript checks (`client`, `client-tests`, `server`) and both production builds.
+- **Passed in Chromium 159:** the classic lobby, in-game menu, two-player fullscreen arena, multiplayer, collision and short replay browser suites. The classic lobby suite also passed in **Firefox 159**.
+- **Failing before and after the 2026-12-24 update:** `lobby-game.ts`, `player-contact-visual.mjs` and the four-player `fullscreen-arena.mjs`. The first and last still expect the lobby from before map voting.
+- **Known limit:** a local match that runs the full five minutes exceeds the replay recording limit, in both modes. Online matches fit.
 - **Comparison note:** Frame pacing in Chromium 159 (1 rendering client + 3 scripted players) matched the previous build (**56 vs. 54 FPS**) while other heavy processes occupied most of the CPU.
 - **Still unchecked:** Idle-machine 60 FPS profiling, cross-machine LAN play across separate computers, listening to synthesized sound by ear, and public internet deployment.
 

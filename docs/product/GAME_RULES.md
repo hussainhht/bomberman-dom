@@ -22,6 +22,9 @@ Other remaining decisions are listed in
 Hussain contributes lobby/session rules. Bader owns decisions and evaluator follow-up.
 See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and draft payloads.
 
+**2026-12-24, Proposed:** [GAME_MODES.md](GAME_MODES.md) adds the Bad Blood mode.
+Classic follows this document unchanged.
+
 ## 1. Selected provisional lobby policy
 
 **Decision status:** Provisional — selected by Bader on 2026-10-09; evaluator

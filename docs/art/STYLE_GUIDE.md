@@ -416,8 +416,8 @@ Approved; departure in the final 3,000 ms of countdown is also Approved in
 [LOBBIES.md](../product/LOBBIES.md#recommended-movement-and-departure-timing).
 The server deadline controls match start; local animation is presentation.
 
-The centered results card displays the server's winner or draw and final lives
-over the frozen board. Play Again, Watch Replay, and Leave Match follow
+The ranking after the [victory scene](../product/GAME_MODES.md#victory-scene)
+displays the server's result. Play Again, Watch Replay, and Leave Room follow
 [POST_MATCH.md](../product/POST_MATCH.md). Replay uses the same viewport fit with
 Play/Pause, Restart, and Back to Results in a compact control group. Chat access
 and limits follow the existing room membership and validation rules.

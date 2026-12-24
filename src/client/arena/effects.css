@@ -62,6 +62,72 @@
 @keyframes flame-flicker { 0%, 49% { visibility: hidden; } 50%, 100% { visibility: visible; } }
 @keyframes warning-pulse { from { background-size: 82% 82%; } to { background-size: 100% 100%; } }
 
+/* Signature abilities (Bad Blood only). Strips step one cell at a time, so they
+   follow the same repaint rule as everything above. */
+.bomb.variant-remote .combat-glyph { filter: saturate(.55) brightness(.95); }
+.bomb.variant-remote .combat-glyph::before { display: none; }
+.bomb.variant-remote .combat-glyph::after {
+  content: ""; position: absolute; inset: 0;
+  background: url("/assets/effects/remote-light.png") center / 100% 100% no-repeat;
+}
+.bomb.variant-remote::after {
+  content: ""; position: absolute; left: 17px; top: 29px; width: 14px; height: 14px;
+  background: radial-gradient(closest-side, #ffd5d7, #ff3b46 45%, #ff3b4600);
+  animation: remote-blink .8s steps(1) infinite;
+}
+.bomb.variant-blowout .combat-glyph { filter: sepia(1) saturate(5) hue-rotate(-32deg) brightness(1.05); }
+.bomb.variant-blowout::before {
+  content: ""; position: absolute; left: -4px; top: 2px; width: 56px; height: 56px;
+  background: radial-gradient(closest-side, #ff7b2599, #ff3b1f4d 60%, transparent) center / 100% 100% no-repeat;
+  animation: bomb-breathe .3s steps(3, jump-none) infinite alternate;
+}
+/* The owner's own fake. Nobody else's page is ever told. */
+.bomb.own-fake .combat-glyph { opacity: .62; }
+.bomb.own-fake::after {
+  content: ""; position: absolute; left: 4px; top: 12px; width: 40px; height: 40px;
+  border: 2px dashed #fff4d3; border-radius: 50%;
+}
+
+.ability-effect { width: 44px; height: 44px; }
+.ability-effect .combat-glyph {
+  position: absolute; left: -14px; top: -14px; width: 72px; height: 72px; font-size: 0; color: transparent;
+  background-repeat: no-repeat; background-size: calc(var(--frames) * 72px) 72px;
+  animation: effect-strip var(--life) steps(var(--frames), jump-none) both;
+}
+.effect-activate .combat-glyph { --frames: 6; --life: .5s; background-image: url("/assets/effects/activate.png"); }
+.effect-smoke .combat-glyph { --frames: 8; --life: .68s; background-image: url("/assets/effects/smoke.png"); }
+.effect-defuse .combat-glyph { --frames: 7; --life: .66s; background-image: url("/assets/effects/defuse.png"); }
+.effect-frost .combat-glyph { --frames: 9; --life: .88s; background-image: url("/assets/effects/frost.png"); }
+.effect-delivery .combat-glyph { --frames: 10; --life: 1.5s; top: -22px; background-image: url("/assets/effects/delivery.png"); }
+@keyframes effect-strip { from { background-position: 0 0; } to { background-position: calc((1 - var(--frames)) * 72px) 0; } }
+@keyframes remote-blink { 0%, 49% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+
+.effect-evidence .combat-glyph {
+  left: 0; top: 0; width: 44px; height: 44px; animation: none;
+  background: url("/assets/effects/evidence.png") center / 100% 100% no-repeat;
+}
+.effect-evidence .combat-glyph::after {
+  content: ""; position: absolute; left: 12px; top: 10px; width: 20px; height: 24px;
+  background: var(--find) center / contain no-repeat;
+}
+/* Searched and empty: a chalk cross instead of a tag. */
+.effect-evidence:not([class*="holds-"]) .combat-glyph { background: none; }
+.effect-evidence:not([class*="holds-"]) .combat-glyph::after {
+  left: 9px; top: 9px; width: 26px; height: 26px;
+  background: url("/assets/effects/searched.png") center / 100% 100% no-repeat;
+}
+.effect-evidence.holds-bomb_capacity { --find: url("/assets/powerups/fulminated_mercury.png"); }
+.effect-evidence.holds-flame_range { --find: url("/assets/powerups/flame_range.png"); }
+.effect-evidence.holds-speed { --find: url("/assets/powerups/speed.png"); }
+.effect-evidence.holds-poison { --find: url("/assets/powerups/poison.png"); }
+
+/* Conditions read from the ground ring, like protection and poison. */
+.player.hasted .player-shadow::after { --ring: #ffd33d; --ring-fill: #ffc93373; }
+.player.slowed .player-shadow::after { --ring: #9ff4ff; --ring-fill: #00d4e699; }
+.player.surging .player-shadow::after { --ring: #ff5a2c; --ring-fill: #ff3b1f80; }
+.player.slowed .player-sprite { filter: saturate(.5) brightness(1.12) sepia(.35) hue-rotate(150deg); }
+.player.surging .player-sprite { filter: saturate(1.35) brightness(1.08); }
+
 /* Small kick when a new explosion lands. Two names restart it back to back. */
 .arena-board-layers.shake-odd { animation: board-shake-odd .2s linear; }
 .arena-board-layers.shake-even { animation: board-shake-even .2s linear; }
@@ -85,6 +151,10 @@
 .arena-clock.is-ending .match-time-digits { color: #ff8a7a; }
 
 /* A paused match or replay freezes every cue with it. */
+.arena-fullscreen:is([data-pause-phase="paused"], [data-pause-phase="countdown"]) .bomb::before,
+.arena-fullscreen:is([data-pause-phase="paused"], [data-pause-phase="countdown"]) .bomb::after,
+.replay-container:not([data-playback-status="playing"]) .bomb::before,
+.replay-container:not([data-playback-status="playing"]) .bomb::after { animation-play-state: paused; }
 .arena-fullscreen[data-pause-phase="paused"] .combat-glyph,
 .arena-fullscreen[data-pause-phase="countdown"] .combat-glyph,
 .replay-container:not([data-playback-status="playing"]) .combat-glyph { animation-play-state: paused; }
@@ -96,11 +166,18 @@
 .replay-container:not([data-playback-status="playing"]) .combat-glyph::after { animation-play-state: paused; }
 
 .arena-fullscreen[data-reduced-motion="true"] :is(.combat-glyph, .arena-board-layers) { animation: none; }
+.arena-fullscreen[data-reduced-motion="true"] .bomb::before,
+.arena-fullscreen[data-reduced-motion="true"] .bomb::after,
 .arena-fullscreen[data-reduced-motion="true"] .combat-glyph::before,
 .arena-fullscreen[data-reduced-motion="true"] .combat-glyph::after { animation: none; }
-.arena-fullscreen[data-reduced-motion="true"] :is(.arena-go, .arena-confetti) { display: none; }
+.arena-fullscreen[data-reduced-motion="true"] .arena-go { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .combat-glyph, .combat-glyph::before, .combat-glyph::after,
+  .combat-glyph, .combat-glyph::before, .combat-glyph::after, .bomb::before, .bomb::after,
   .arena-board-layers.shake-odd, .arena-board-layers.shake-even { animation: none !important; }
-  .arena-go, .arena-confetti { display: none; }
+  .arena-go { display: none; }
+}
+/* Without motion a strip rests on its clearest frame. */
+.arena-fullscreen[data-reduced-motion="true"] .ability-effect:not(.effect-evidence) .combat-glyph { background-position: -216px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ability-effect:not(.effect-evidence) .combat-glyph { background-position: -216px 0; }
 }

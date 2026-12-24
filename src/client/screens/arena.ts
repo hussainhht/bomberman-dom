@@ -6,7 +6,7 @@ import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, p, span, type KeyboardHandler, type ViewContext } from "Rel3c";
 import { cellCenter, frameTransform, entityFrame, getPlayerSpritePosition } from "../arena/geometry.js";
 import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform } from "../arena/combat-presentation.js";
-import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "../arena/combat-fixture.js";
+import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS, type FixtureEffect } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { wallEntities } from "../arena/map-pieces.js";
 import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
@@ -18,6 +18,10 @@ import type { ReplayReadiness } from "../replay/types.js";
 import { PARTNER_KEY_LINE, TESTING_DISCLAIMER } from "../testing/same-keyboard.js";
 import { createRoomChat, type RoomChatCommands, type RoomChatState } from "./room-chat.js";
 import { createArenaResults } from "./arena-results.js";
+import { createAbilityButton, type AbilityButtonState } from "./ability-button.js";
+import { createVictoryScene, victoryScenePlaying, victoryWinner } from "../victory/scene.js";
+import { victoryCamera } from "../victory/camera.js";
+import type { HelpTopic } from "./help-topics.js";
 import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "./arena-stage.js";
 import { createArenaMenu, type ArenaMenuCommands } from "./arena-menu.js";
 import { isGameplayPaused, type ArenaMenuState, type PauseMenuState } from "./arena-menu-state.js";
@@ -33,9 +37,13 @@ export interface ArenaCommands extends RoomChatCommands, Pick<TouchCommands, "pa
   openReplay(): void;
   closeReplay(): void;
   leave(): void;
+  skipVictory(): void;
+  encore(): void;
+  returnToLobby(): void;
 }
 
-export interface ArenaStateProps extends RoomChatState {
+export interface ArenaStateProps extends RoomChatState, AbilityButtonState {
+  helpTopic: HelpTopic;
   padDirection: Direction;
   debugHitboxes?: boolean;
   layout: { width: number; height: number };
@@ -57,8 +65,23 @@ export interface ArenaStateProps extends RoomChatState {
     rematchError: string | null;
     replayActive: boolean;
     replayReadiness: ReplayReadiness | null;
+    stage: "scene" | "board";
+    animateBoard: boolean;
+    encores: number;
   };
 }
+
+const effectLabel = (effect: Pick<FixtureEffect, "effect" | "pickup">): string => {
+  const item = effect.pickup ? PICKUP_LABELS[effect.pickup] : "upgrade";
+  switch (effect.effect) {
+    case "evidence": return effect.pickup ? `Crate holds ${item}` : "Empty crate";
+    case "delivery": return `${item} arriving`;
+    case "defuse": return "Bomb removed";
+    case "smoke": return "The bomb was a fake";
+    case "frost": return "Player slowed";
+    case "activate": return "Ability used";
+  }
+};
 
 const characterOrder = ["walter", "jesse", "mike", "hank", "gus", "saul", "tuco", "skyler"];
 
@@ -100,6 +123,12 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     gameplay(state) && (state.arenaMenu.page !== null || isGameplayPaused(state.pauseMenu));
   const localEliminated = context.computed(state =>
     roster.value.find(player => player.id === state.playerId)?.eliminated === true);
+  // Follows the winner until the players settle, then holds.
+  const camera = context.computed(state => {
+    if (!victoryScenePlaying(state)) return null;
+    const winner = victoryWinner(state as ArenaStateProps);
+    return victoryCamera(state.layout, fit.value, winner);
+  });
   const partnerPlaying = (state: Pick<ArenaStateProps, "keyboardPartner">) => state.keyboardPartner?.status === "in_match";
 
   return div({
@@ -111,8 +140,10 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     "data-match-event": derive(state => state.matchEvent.kind),
     "data-reduced-motion": derive(state => state.settings.display.reducedMotion ? "true" : null),
     "data-pause-phase": derive(state => state.pauseMenu.phase),
+    "data-victory": derive(state => victoryScenePlaying(state) ? state.outcome?.kind === "winner" ? "winner" : "draw" : null),
     style: { "--arena-board-left": derive(() => `${fit.value.left}px`) },
     onKey: (key, event) => {
+      if (victoryScenePlaying(context.state) && !context.state.chatOpen && key.type !== "reset") return;
       if (context.state.chatOpen && key.type !== "reset") {
         if (key.key === "Tab" && commands.handleMenuKey(key, event)) return;
         chat.handleKey(key, event);
@@ -139,7 +170,8 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     element("section", {
       id: "match-arena",
       class: terrain.className,
-      style: derive(() => arenaBoardStyle(fit.value)),
+      style: derive(() => ({ ...arenaBoardStyle(fit.value),
+        ...(camera.value ? { "--camera-from": camera.value.from, "--camera-to": camera.value.to } : {}) })),
       tabIndex: derive(state => gameplay(state) && !menuVisible(state) ? 0 : -1),
       "aria-hidden": derive(state => state.postMatch.replayActive || menuVisible(state) ? "true" : null),
       on: inputScope.on,
@@ -165,15 +197,16 @@ export function createArenaScreen<TState extends ArenaStateProps>(
           keyed(context.bind.sceneEntities, entity => entity.id, entity => {
             const isPlayer = entity.value.kind === "player";
             return div({
-              class: entity.derive(state => `${combatEntityClass(entity.value)}${isPlayer && entity.value.id === state.playerId ? " is-local" : ""}`),
+              class: entity.derive(state => `${combatEntityClass(entity.value)}${isPlayer && entity.value.id === state.playerId ? " is-local" : ""}${isPlayer && entity.value.id === state.outcome?.winnerPlayerId ? " is-winner" : ""}`),
               "data-entity": entity.item.id,
               style: {
                 transform: entity.derive(() => isPlayer ? combatPlayerTransform(entity.value) : frameTransform(entity.value, entityFrame(entity.value.kind))),
                 transformOrigin: isPlayer ? COMBAT_PLAYER_ART_ORIGIN : null,
               },
-              "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" || entity.value.kind === "warning" ? entity.value.kind : null),
+              "data-combat": entity.derive(() => entity.value.kind === "bomb" || entity.value.kind === "flame" || entity.value.kind === "pickup" || entity.value.kind === "warning" || entity.value.kind === "effect" ? entity.value.kind : null),
               role: isPlayer || entity.value.kind === "wall" || entity.value.kind === "block" ? null : "img",
-              "aria-label": entity.derive(() => entity.value.kind === "bomb" ? "Placed bomb"
+              "aria-label": entity.derive(() => entity.value.kind === "bomb" ? entity.value.ownFake ? "Your fake bomb" : entity.value.variant === "remote" ? "Remote bomb" : "Placed bomb"
+                : entity.value.kind === "effect" ? effectLabel(entity.value)
                 : entity.value.kind === "warning" ? "Bomb rain warning"
                 : entity.value.kind === "flame" ? "Explosive flame hazard"
                 : entity.value.kind === "pickup" ? `Pickup: ${PICKUP_LABELS[entity.value.pickup]}` : null),
@@ -263,7 +296,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     createArenaEventSky(context, state => state.matchEvent),
     context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")),
     touchEnabled ? context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state) && !localEliminated.value),
-      pad => touchControls(commands, pad.derive(s => s.padDirection), true)) : null,
+      pad => touchControls(commands, pad.derive(s => s.padDirection), true, events => createAbilityButton(pad, events))) : null,
     context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>
       element("footer", { class: "arena-stage-controls", "aria-label": "Arena controls" },
         controls.when(controls.derive(() => localEliminated.value), () =>
@@ -275,6 +308,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
               span({ class: "arena-key-explanation" }, " Bomb")),
           ]),
         ),
+        touchEnabled ? null : createAbilityButton(controls),
         button({ type: "button", class: "arena-menu-shortcut", "aria-keyshortcuts": "Escape", onClick: () => commands.showMenu("main") },
           touchEnabled ? null : span({ class: "arena-keycap" }, "Esc"), " Menu"),
       ),
@@ -295,6 +329,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
         ),
       ),
     ),
+    createVictoryScene(context, () => fit.value, commands.skipVictory),
     createArenaResults(context, commands),
     createArenaMenu(context, { ...commands, openChat: chat.openChat }),
     chat.overlay,

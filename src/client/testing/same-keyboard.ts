@@ -19,7 +19,7 @@ import { defaultSettings, gameplayKeyMap } from "../input/settings.js";
 import { createPauseClient } from "../arena/pause-client.js";
 
 export const TESTING_DISCLAIMER = "Same-keyboard mode is for local development testing only.";
-export const PARTNER_KEY_LINE = "Second player on this PC: Arrow keys move, Enter bomb";
+export const PARTNER_KEY_LINE = "Second player on this PC: Arrow keys move, Enter bomb, / ability";
 export const PARTNER_IDLE_DETAIL = "Arrow keys also move you until the second player is added.";
 
 export const localTestKeys = gameplayKeyMap(defaultSettings(), true);
@@ -32,6 +32,7 @@ export const partnerTestKeys: GameplayKeyMap = {
     ArrowRight: "right",
     Enter: "bomb",
     NumpadEnter: "bomb",
+    Slash: "ability",
   },
   fallback: {
     ArrowUp: "up",
@@ -39,6 +40,7 @@ export const partnerTestKeys: GameplayKeyMap = {
     ArrowDown: "down",
     ArrowRight: "right",
     Enter: "bomb",
+    "/": "ability",
   },
 };
 
@@ -206,6 +208,7 @@ export function createKeyboardPartner(options: {
       context: { kind: "match", matchId },
       connection,
       requestAllocator: allocator,
+      ...(message.payload.gameMode === "bad_blood" ? { onAbility() {} } : {}),
     }));
     pauseClient = createPauseClient(connection, allocator);
     status = "in_match";

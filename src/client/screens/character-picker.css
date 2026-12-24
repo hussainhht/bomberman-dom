@@ -184,6 +184,10 @@
     width: 24px;
     height: 26px;
   }
+  /* No room beside the D-pad here: one strip along the bottom, with the pad above it. */
+  [data-touch] .character-picker-lobby { left: 8px; right: 8px; bottom: 8px; max-width: none; padding: 5px; }
+  [data-touch] .character-picker-row { flex: 1; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .lobby-screen-wrapper[data-touch] .touch-controls { bottom: 80px; }
 }
 
 @media (max-width: 420px) {

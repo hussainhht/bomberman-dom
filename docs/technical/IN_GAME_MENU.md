@@ -1,7 +1,7 @@
 # In-game menu and multiplayer pause
 
 The Classic Client keeps the arena and room connection active under the local
-Escape menu. Resume Game or Escape closes it. Escape in Settings, How to Play,
+Escape menu. Resume Game or Escape closes it. Escape in Settings, Help,
 or Leave Match returns to the parent. Leave Match asks for confirmation and uses
 the existing room departure path, including the forfeiture, bomb retention and
 outcome rules. The local menu keeps the match running and players remain vulnerable.
@@ -17,7 +17,7 @@ stop intent. Movement and bomb placement require fresh presses on return.
 Settings uses the versioned `bombing-bad:player-settings` localStorage record.
 Missing, unreadable, or invalid preferences recover to usable defaults. Movement
 has primary and secondary bindings, defaulting to WASD and arrows. Bomb and chat
-default to Space and T. The input controller, hints, and instructions share these
+default to Space and T, and the Bad Blood ability to E. The input controller, hints, and instructions share these
 bindings. Settings rejects conflicts, reserves Escape, and can reset bindings.
 Movement and bomb bindings accept letters, digits, arrow keys, and Space.
 Chat accepts letters and digits so arrows and Space can navigate controls.

@@ -1,12 +1,12 @@
-import { assetRoot, localPlay } from "../local/mode.js";
-import { touchEnabled } from "../input/touch.js";
+import { localPlay } from "../local/mode.js";
 import { button, div, element, input, p, span, type Definitions, type ViewContext } from "Rel3c";
-import { BOMB_FUSE_MS, MATCH_LIMIT_MS, STARTING_LIVES } from "../../game/match.js";
 import {
-  bindingActions, bindingCount, bindingLabels, directionHint, displayKey, displayLabels,
+  bindingActions, bindingCount, bindingLabels, displayKey, displayLabels,
   type BindingSlot, type DisplaySetting, type PlayerSettings,
 } from "../input/settings.js";
 import { isGameplayPaused, type ArenaMenuPage, type ArenaMenuState, type PauseMenuState } from "./arena-menu-state.js";
+import { createHelp } from "./help.js";
+import type { HelpTopic } from "./help-topics.js";
 import "./arena-menu.css";
 
 interface ArenaMenuProps {
@@ -14,6 +14,7 @@ interface ArenaMenuProps {
   connectionStatus: string;
   chatOpen: boolean;
   settings: PlayerSettings;
+  helpTopic: HelpTopic;
   arenaMenu: ArenaMenuState;
   pauseMenu: PauseMenuState;
   keyboardPartner?: { status: string; canVotePause?: boolean };
@@ -31,15 +32,10 @@ export interface ArenaMenuCommands {
   resumeMatch(): void;
   openChat(): void;
   leave(): void;
+  setHelpTopic(topic: HelpTopic): void;
 }
 
 const displaySettings = Object.keys(displayLabels) as DisplaySetting[];
-const powerUps = [
-  { image: "bomb_capacity.png", name: "Bomb capacity", description: "Place more bombs at a time." },
-  { image: "flame_range.png", name: "Flame range", description: "Extend the reach of your explosions." },
-  { image: "speed.png", name: "Speed", description: "Move faster through the arena." },
-];
-
 function active(state: ArenaMenuProps): boolean {
   return state.screen === "arena" && state.connectionStatus === "open";
 }
@@ -51,7 +47,7 @@ function menuVisible(state: ArenaMenuProps): boolean {
 function menuHeading(state: ArenaMenuProps): string {
   switch (state.arenaMenu.page) {
     case "settings": return "Settings";
-    case "instructions": return "How to Play";
+    case "instructions": return "Help";
     case "leave": return "Leave this match?";
     default: return isGameplayPaused(state.pauseMenu) ? "Match Paused" : "Match Menu";
   }
@@ -138,39 +134,6 @@ export function settingsPanel<S extends SettingsProps, D extends Definitions<S>>
   return lobby ? sections.reverse() : sections;
 }
 
-export function instructionsPanel<S extends Pick<ArenaMenuProps, "settings" | "keyboardPartner">, D extends Definitions<S>>(scope: ViewContext<S, D>) {
-  const currentKey = (actionId: "bomb" | "chat") => scope.derive(state => displayKey(state.settings.bindings[actionId][0]!));
-  const directions = ["up", "down", "left", "right"] as const;
-  return [
-    p({ class: "arena-menu-lead" }, "Be the last surviving player."),
-    div({ class: "arena-menu-instruction-list" },
-      element("h3", "Movement"),
-      touchEnabled ? p("Hold an arrow to move. Slide to turn and lift your thumb to stop.") :
-      p({ class: "arena-menu-movement" }, directions.map(direction =>
-        span(bindingLabels[direction], " ", span({ class: "arena-menu-key-inline" }, scope.derive(state =>
-          directionHint(state.settings, direction, state.keyboardPartner?.status === "in_match") || "—"))),
-      )),
-      element("h3", "Bombs and cover"),
-      p(touchEnabled ? "Tap the yellow bomb button" : ["Press ", span({ class: "arena-menu-key-inline" }, currentKey("bomb"))],
-        ` to place a bomb. Get out of its blast path before the ${BOMB_FUSE_MS / 1_000}-second fuse expires. Explosions break destructible blocks and stop at permanent walls.`),
-      element("h3", "Survival and time"),
-      p(`Start with ${STARTING_LIVES} lives. Flames can cost a life. Lose them all and you spectate. The round ends when only one player survives, everyone is eliminated, or ${MATCH_LIMIT_MS / 60_000} minutes of play elapse.`),
-      element("h3", "Crew chat"),
-      touchEnabled ? p("Tap Chat to write to your crew. Tap Send to post your message or Close to return to play.") :
-        p("Press ", span({ class: "arena-menu-key-inline" }, currentKey("chat")), " to open chat. Enter sends your message and Escape closes chat."),
-      ...(localPlay ? [] : [element("h3", "Pause voting"),
-      p("Active players can request a pause. Play continues until every eligible player accepts. Any active player can start the resume countdown.")]),
-    ),
-    element("h3", "Power-ups"),
-    element("ul", { class: "arena-menu-power-ups" }, powerUps.map(pickup =>
-      element("li",
-        element("img", { src: `${assetRoot}powerups/${pickup.image}`, alt: "", width: 32, height: 32 }),
-        div(element("strong", pickup.name), p(pickup.description)),
-      ),
-    )),
-  ];
-}
-
 function mainPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: ViewContext<S, D>, commands: ArenaMenuCommands) {
   return div({ class: "arena-menu-actions" },
     scope.when(scope.derive(state => isGameplayPaused(state.pauseMenu)), paused => [
@@ -187,7 +150,7 @@ function mainPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: Vi
       }, localPlay ? "Pause Match" : "Request Pause"),
     ]),
     action("Settings", () => commands.showMenu("settings")),
-    action("How to Play", () => commands.showMenu("instructions")),
+    action("Help", () => commands.showMenu("instructions")),
     action("Leave Match", () => commands.showMenu("leave"), "arena-menu-danger-outline"),
   );
 }
@@ -223,7 +186,7 @@ export function createArenaMenu<S extends ArenaMenuProps, D extends Definitions<
               settings.derive(state => state.arenaMenu.capture ? "Cancel Rebind" : "Back")),
           ]),
           menu.when(menu.derive(state => page(state) === "instructions"), instructions => [
-            ...instructionsPanel(instructions), action("Back", commands.backMenu),
+            createHelp(instructions, commands), action("Back", commands.backMenu),
           ]),
           menu.when(menu.derive(state => page(state) === "leave"), () => [
             p({ class: "arena-menu-lead" }, "You will forfeit the current match and will be unable to rejoin it."),

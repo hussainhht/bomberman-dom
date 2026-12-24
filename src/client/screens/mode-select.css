@@ -1,0 +1,975 @@
+/* ==========================================================================
+   HOST GAME-MODE SELECTION OVERLAY (FIGHT POSTER STYLE)
+   ========================================================================== */
+
+.mode-select-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.8dvh, 28px) clamp(12px, 2.5vw, 32px);
+  background: radial-gradient(ellipse at center, rgba(16, 18, 22, 0.72) 0%, rgba(9, 11, 14, 0.88) 100%);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms ease 230ms, visibility 0s linear 450ms;
+}
+
+.mode-select-layer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 200ms ease 0s, visibility 0s linear 0s;
+}
+
+/* Keeping the current mode settles cleanly without the 450ms surge delay. */
+.mode-select-layer.is-exiting:not(.is-picking-classic):not(.is-picking-bad_blood) {
+  transition: opacity 190ms ease 0s, visibility 0s linear 190ms;
+}
+
+.mode-select-stage {
+  width: min(1000px, 100%);
+  height: 100%;
+  max-height: 700px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 2.2dvh, 22px);
+}
+
+.mode-select-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 44px;
+  gap: 12px;
+  transition: opacity 180ms ease, transform 200ms ease;
+}
+
+.mode-select-layer:not(.is-open) .mode-select-header {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.mode-select-heading {
+  margin: 0;
+  font: 400 clamp(24px, 3.6vw, 42px) / 1.05 "Black Ops One", "Noto Sans", system-ui, sans-serif;
+  letter-spacing: 0.03em;
+  color: #fff4d3;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 4px 0 #171a20, 0 8px 22px rgba(0, 0, 0, 0.75);
+}
+
+.mode-select-heading:focus-visible {
+  outline: 2px solid var(--cyan, #00f0ff);
+  outline-offset: 4px;
+}
+
+.mode-select-layer .mode-select-keep {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 2px solid #6b7680;
+  border-bottom: 3px solid #171a20;
+  border-radius: 6px;
+  background: #232830;
+  color: #fff4d3;
+  font: 600 13px / 1.2 "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.mode-select-layer .mode-select-keep:hover {
+  background: #303742;
+  border-color: #ffc933;
+}
+
+.mode-select-layer .mode-select-keep:active {
+  transform: translateY(calc(-50% + 1px));
+}
+
+.mode-select-layer .mode-select-keep:focus-visible {
+  outline: 2px solid var(--cyan, #00f0ff);
+  outline-offset: 3px;
+}
+
+/* Poster Grid */
+.mode-select-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2.2vw, 28px);
+  align-items: stretch;
+}
+
+/* Reset global arena button rules so fight posters stand clean */
+.mode-select-layer .mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 3px solid #3c454e;
+  border-radius: 12px;
+  background: #171a20;
+  color: #fff4d3;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.68), inset 0 0 0 2px rgba(23, 26, 32, 0.85);
+  transition: transform 220ms cubic-bezier(0.2, 0.85, 0.25, 1), opacity 200ms ease, border-color 180ms ease;
+}
+
+.mode-select-layer .mode-card-classic {
+  border-color: #9e772e;
+}
+
+.mode-select-layer .mode-card-bad_blood {
+  border-color: #8f313b;
+}
+
+/* Reopened picker: mark the currently active ruleset cleanly via frame illumination */
+.mode-select-layer .mode-card.is-current.mode-card-classic {
+  border-color: #ffc933;
+  box-shadow: 0 0 0 2px #ffc933, 0 18px 42px rgba(0, 0, 0, 0.72);
+}
+
+.mode-select-layer .mode-card.is-current.mode-card-bad_blood {
+  border-color: #00f0ff;
+  box-shadow: 0 0 0 2px #00f0ff, 0 18px 42px rgba(0, 0, 0, 0.72);
+}
+
+/* Inner dark shadow veil when sibling card is hovered/focused (no lobby ghosting) */
+.mode-select-layer .mode-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #0a0c10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+/* Inner corner poster frame line */
+.mode-select-layer .mode-card::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid rgba(255, 244, 211, 0.14);
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.mode-select-layer .mode-card.is-current::after {
+  border-color: rgba(255, 244, 211, 0.44);
+}
+
+/* Hover / Focus: active card lifts & wakes up, sibling card steps back into shadow */
+.mode-select-cards:has(.mode-card:hover) .mode-card:not(:hover),
+.mode-select-cards:has(.mode-card:focus-visible) .mode-card:not(:focus-visible) {
+  transform: scale(0.975);
+}
+
+.mode-select-cards:has(.mode-card:hover) .mode-card:not(:hover)::before,
+.mode-select-cards:has(.mode-card:focus-visible) .mode-card:not(:focus-visible)::before {
+  opacity: 0.56;
+}
+
+.mode-select-layer .mode-card:hover:enabled,
+.mode-select-layer .mode-card:focus-visible:enabled {
+  transform: translateY(-6px) scale(1.018);
+  opacity: 1;
+  z-index: 2;
+}
+
+.mode-select-layer .mode-card-classic:hover:enabled,
+.mode-select-layer .mode-card-classic:focus-visible:enabled {
+  border-color: #ffc933;
+}
+
+.mode-select-layer .mode-card-bad_blood:hover:enabled,
+.mode-select-layer .mode-card-bad_blood:focus-visible:enabled {
+  border-color: #e63946;
+}
+
+.mode-select-layer .mode-card:focus-visible {
+  outline: 3px solid var(--cyan, #00f0ff);
+  outline-offset: 4px;
+}
+
+.mode-select-layer .mode-card:active:enabled {
+  transform: translateY(-2px) scale(1.005);
+}
+
+/* Press / Choose (~450ms): chosen card surges forward, other falls away */
+.mode-select-layer:not(.is-open) .mode-card.is-chosen {
+  z-index: 3;
+  transform: translateY(-14px) scale(1.075);
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease 180ms;
+}
+
+.mode-select-layer:not(.is-open) .mode-card.is-dismissed {
+  transform: translateY(38px) scale(0.88);
+  opacity: 0;
+  transition: transform 240ms cubic-bezier(0.4, 0, 1, 1), opacity 190ms ease;
+}
+
+.mode-select-layer:not(.is-open) .mode-card:not(.is-chosen):not(.is-dismissed) {
+  transform: scale(0.96);
+  opacity: 0;
+  transition: transform 180ms ease, opacity 160ms ease;
+}
+
+/* ==========================================================================
+   FULL-BLEED LAYERED POSTER ARTWORK
+   ========================================================================== */
+
+.mode-card-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #171a20;
+  pointer-events: none;
+}
+
+.mode-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  image-rendering: auto;
+  will-change: transform, opacity;
+  transition: transform 320ms cubic-bezier(0.2, 0.85, 0.25, 1), opacity 260ms ease;
+}
+
+.mode-layer-bg {
+  transform: scale(1.06);
+}
+
+.mode-layer-mid {
+  transform: scale(1.03);
+}
+
+.mode-layer-hero {
+  transform: scale(1.01);
+}
+
+.mode-layer-rings {
+  transform: scale(1.02);
+  transform-origin: 50% 45%;
+}
+
+.mode-layer-fx {
+  transform: scale(1.01);
+}
+
+/* Subtle idle life on sparks and energy */
+.mode-select-layer.is-open .mode-layer-sparks {
+  transform-origin: 69% 30%;
+  animation: mode-spark-idle 1.4s ease-in-out infinite alternate;
+}
+
+.mode-select-layer.is-open .mode-layer-rings {
+  animation: mode-ring-idle 2.6s ease-in-out infinite alternate;
+}
+
+/* Hover / focus parallax + energetic animations (transform & opacity only) */
+.mode-card:hover .mode-layer-bg,
+.mode-card:focus-visible .mode-layer-bg {
+  transform: translateY(6px) scale(1.09);
+}
+
+.mode-card:hover .mode-layer-mid,
+.mode-card:focus-visible .mode-layer-mid {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.mode-card:hover .mode-layer-hero,
+.mode-card:focus-visible .mode-layer-hero {
+  transform: translateY(-9px) scale(1.055);
+}
+
+.mode-card-classic:hover .mode-layer-sparks,
+.mode-card-classic:focus-visible .mode-layer-sparks {
+  animation: mode-spark-crackle 0.45s ease-in-out infinite alternate;
+}
+
+.mode-card-bad_blood:hover .mode-layer-rings,
+.mode-card-bad_blood:focus-visible .mode-layer-rings {
+  animation: mode-ring-pulse 0.95s ease-in-out infinite alternate;
+}
+
+.mode-card-bad_blood:hover .mode-layer-clash,
+.mode-card-bad_blood:focus-visible .mode-layer-clash {
+  animation: mode-clash-crackle 0.6s ease-in-out infinite alternate;
+}
+
+/* Clashing character sprites in Bad Blood (row 2 = front view, 192x256 cells) */
+.mode-fighters {
+  position: absolute;
+  left: 50%;
+  top: 38.5%;
+  width: min(86%, 430px);
+  aspect-ratio: 4 / 3;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 300ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.mode-fighter {
+  position: absolute;
+  bottom: 8%;
+  aspect-ratio: 3 / 4;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+  will-change: transform;
+  transition: transform 300ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+/* Grounding shadow beneath each fighter's boots so sprites sit in the scene */
+.mode-fighter::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 4%;
+  height: 11%;
+  border-radius: 50%;
+  background: rgba(8, 11, 15, 0.72);
+  z-index: -1;
+}
+
+/* Jesse (6 cols x 4 rows, row 2 front view) surging from the left sprint streak */
+.mode-fighter-jesse {
+  left: 2%;
+  width: 39%;
+  bottom: 11%;
+  background-image: url("/assets/players/jesse/idle.png");
+  background-size: 600% 400%;
+  background-position: 0% 66.6667%;
+  transform: rotate(-6deg);
+}
+
+/* Skyler (1 col x 4 rows, row 2 front view) framed by frost on the right */
+.mode-fighter-skyler {
+  right: 2%;
+  width: 39%;
+  bottom: 11%;
+  background-image: url("/assets/players/skyler/idle.png");
+  background-size: 100% 400%;
+  background-position: 0% 66.6667%;
+  transform: rotate(6deg);
+}
+
+/* Walter White (6 cols x 4 rows, row 2 front view) commanding center stage */
+.mode-fighter-walter {
+  left: 50%;
+  width: 46%;
+  bottom: 5%;
+  background-image: url("/assets/players/walter_white/idle.png");
+  background-size: 600% 400%;
+  background-position: 0% 66.6667%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.mode-card-bad_blood:hover .mode-fighter-jesse,
+.mode-card-bad_blood:focus-visible .mode-fighter-jesse {
+  transform: translate(-8px, -6px) rotate(-9deg) scale(1.05);
+}
+
+.mode-card-bad_blood:hover .mode-fighter-skyler,
+.mode-card-bad_blood:focus-visible .mode-fighter-skyler {
+  transform: translate(8px, -6px) rotate(9deg) scale(1.05);
+}
+
+.mode-card-bad_blood:hover .mode-fighter-walter,
+.mode-card-bad_blood:focus-visible .mode-fighter-walter {
+  transform: translateX(-50%) translateY(-10px) scale(1.07);
+}
+
+/* Foreground FX sits over fighters */
+.mode-layer-clash {
+  z-index: 3;
+}
+
+/* Grounded poster vignette scrim for crisp title contrast */
+.mode-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    to top,
+    rgba(17, 19, 24, 0.96) 0%,
+    rgba(17, 19, 24, 0.84) 24%,
+    rgba(17, 19, 24, 0.28) 46%,
+    rgba(17, 19, 24, 0) 64%
+  );
+}
+
+/* ==========================================================================
+   POSTER TITLE + TAGLINE
+   ========================================================================== */
+
+.mode-card-caption {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  gap: 5px;
+  padding: clamp(14px, 2.6dvh, 26px) clamp(16px, 2.4vw, 28px) clamp(16px, 2.8dvh, 28px);
+}
+
+.mode-card-title {
+  display: block;
+  font: 400 clamp(28px, 4.2vw, 52px) / 0.98 "Black Ops One", "Noto Sans", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 0 #171a20, 0 8px 18px rgba(0, 0, 0, 0.85);
+}
+
+.mode-card-classic .mode-card-title {
+  color: #ffc933;
+}
+
+.mode-card-bad_blood .mode-card-title {
+  color: #fff4d3;
+  text-shadow: 0 4px 0 #8a1824, 0 8px 20px rgba(0, 0, 0, 0.9);
+}
+
+.mode-card-tagline {
+  display: block;
+  font: 600 clamp(13px, 1.45vw, 17px) / 1.3 "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  color: #fff4d3;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.mode-card-bad_blood .mode-card-tagline {
+  color: #cfeef2;
+}
+
+/* ==========================================================================
+   KEYFRAMES (TRANSFORM & OPACITY ONLY)
+   ========================================================================== */
+
+@keyframes mode-spark-idle {
+  from {
+    transform: scale(0.98);
+    opacity: 0.88;
+  }
+  to {
+    transform: translateY(-2px) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes mode-spark-crackle {
+  0% {
+    transform: translateY(-7px) scale(1.04) rotate(-2deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(-11px) scale(1.13) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px) scale(1.07) rotate(-1deg);
+    opacity: 0.96;
+  }
+}
+
+@keyframes mode-ring-idle {
+  from {
+    transform: scale(1.0);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+}
+
+@keyframes mode-ring-pulse {
+  from {
+    transform: scale(1.02) rotate(-1deg);
+    opacity: 0.88;
+  }
+  to {
+    transform: scale(1.09) rotate(1.5deg);
+    opacity: 1;
+  }
+}
+
+@keyframes mode-clash-crackle {
+  from {
+    transform: translateY(-5px) scale(1.03);
+    opacity: 0.92;
+  }
+  to {
+    transform: translateY(-9px) scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE LAYOUTS (320px PORTRAIT TO 1920x1080 DESKTOP)
+   ========================================================================== */
+
+/* Portrait phones & narrow viewports: stack cards vertically */
+@media (max-width: 680px) and (orientation: portrait), (max-width: 520px) {
+  .mode-select-layer {
+    padding: 12px 12px 14px;
+  }
+
+  .mode-select-stage {
+    gap: 10px;
+    max-height: 100%;
+  }
+
+  .mode-select-header {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 8px;
+  }
+
+  .mode-select-heading {
+    font-size: clamp(18px, 5.4vw, 28px);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .mode-select-header:not(:has(.mode-select-keep)) {
+    justify-content: center;
+  }
+
+  .mode-select-header:not(:has(.mode-select-keep)) .mode-select-heading {
+    text-align: center;
+  }
+
+  .mode-select-layer .mode-select-keep {
+    position: static;
+    transform: none;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .mode-select-layer .mode-select-keep:active {
+    transform: translateY(1px);
+  }
+
+  .mode-select-cards {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .mode-layer {
+    object-position: center 42%;
+  }
+
+  .mode-fighters {
+    top: 39%;
+    width: min(74%, 290px);
+  }
+
+  .mode-card-caption {
+    padding: 12px 16px 14px;
+    gap: 3px;
+  }
+
+  .mode-card-title {
+    font-size: clamp(25px, 7.6vw, 36px);
+  }
+
+  .mode-card-tagline {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+}
+
+/* Very small portrait phones (320px wide) */
+@media (max-width: 360px) {
+  .mode-select-layer {
+    padding: 8px 10px 10px;
+  }
+
+  .mode-select-cards {
+    gap: 8px;
+  }
+
+  .mode-select-heading {
+    font-size: 17px;
+  }
+
+  .mode-select-layer .mode-select-keep {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .mode-card-caption {
+    padding: 8px 12px 10px;
+  }
+
+  .mode-card-title {
+    font-size: 22px;
+  }
+
+  .mode-card-tagline {
+    font-size: 11px;
+  }
+}
+
+/* Short landscape phones (e.g. 844x390, 640x360): keep two posters side by side */
+@media (max-height: 520px) and (min-width: 521px) {
+  .mode-select-layer {
+    padding: 10px 16px 12px;
+  }
+
+  .mode-select-stage {
+    gap: 8px;
+    max-height: 100%;
+  }
+
+  .mode-select-header {
+    min-height: 44px;
+  }
+
+  .mode-select-heading {
+    font-size: clamp(20px, 5.2dvh, 28px);
+  }
+
+  .mode-select-layer .mode-select-keep {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .mode-select-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .mode-layer {
+    object-position: center 35%;
+  }
+
+  .mode-fighters {
+    top: 37%;
+    width: min(60%, 224px);
+  }
+
+  .mode-card-caption {
+    padding: 10px 14px 12px;
+    gap: 2px;
+  }
+
+  .mode-card-title {
+    font-size: clamp(22px, 6.2dvh, 32px);
+  }
+
+  .mode-card-tagline {
+    font-size: clamp(11px, 3.1dvh, 13px);
+  }
+}
+
+/* ==========================================================================
+   LOBBY HUD MODE PLATE
+   ========================================================================== */
+
+.mode-plate {
+  pointer-events: auto;
+  min-width: 0;
+  background: #171d1ee6;
+  border: 1px solid #7d81645c;
+  border-top: 2px solid #c0a347;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+  color: #fff4d3;
+  font-family: "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+.mode-plate.is-mode-classic {
+  border-top-color: #ffc933;
+}
+
+.mode-plate.is-mode-bad_blood {
+  border-top-color: #e63946;
+}
+
+.mode-plate.is-pending {
+  border-top-color: #00f0ff;
+}
+
+/* Flush look if placed inside an existing .hud-plate container */
+.hud-plate .mode-plate {
+  background: #121719;
+  border-color: #4c5752;
+  box-shadow: none;
+  margin-top: 8px;
+}
+
+.mode-plate .mode-plate-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 11px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.mode-plate .mode-plate-trigger:hover:enabled {
+  background: rgba(255, 201, 51, 0.11);
+}
+
+.mode-plate.is-mode-bad_blood .mode-plate-trigger:hover:enabled {
+  background: rgba(230, 57, 70, 0.14);
+}
+
+.mode-plate .mode-plate-trigger:focus-visible {
+  outline: 2px solid var(--cyan, #00f0ff);
+  outline-offset: -2px;
+}
+
+.mode-plate .mode-plate-trigger:disabled {
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mode-plate-static {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 7px 11px;
+}
+
+.mode-plate-emblem-wrap {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.mode-plate-emblem {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.mode-plate-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.mode-plate-label {
+  display: block;
+  color: #b3bba9;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  line-height: 1.25;
+}
+
+.mode-plate-name {
+  display: block;
+  color: #fff4d3;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mode-plate.is-mode-classic .mode-plate-name {
+  color: #ffd966;
+}
+
+.mode-plate.is-mode-bad_blood .mode-plate-name {
+  color: #ff9fa6;
+}
+
+.mode-plate-action {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid #737b64;
+  background: #2b332d;
+  color: #eef2df;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mode-plate-trigger:hover:enabled .mode-plate-action {
+  border-color: #ffc933;
+  color: #fff4d3;
+  background: #3a4239;
+}
+
+/* Guest waiting copy: clean RTL / 16-char truncation */
+.mode-plate-waiting-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #d6dfd2;
+}
+
+.mode-plate-host {
+  display: inline-block;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: #ffc933;
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+
+.mode-plate-waiting-tail {
+  white-space: nowrap;
+}
+
+/* Gently ticking three-spark fuse indicator when host is choosing */
+.mode-plate-fuse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 26px;
+  height: 26px;
+}
+
+.mode-plate-spark {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #ffc933;
+  transform: rotate(45deg) scale(0.75);
+  opacity: 0.4;
+  animation: mode-plate-fuse-tick 1.05s ease-in-out infinite;
+}
+
+.mode-plate-spark-2 {
+  background: #ff8c33;
+  animation-delay: 0.22s;
+}
+
+.mode-plate-spark-3 {
+  background: #00f0ff;
+  animation-delay: 0.44s;
+}
+
+@keyframes mode-plate-fuse-tick {
+  0%, 100% {
+    transform: rotate(45deg) scale(0.7);
+    opacity: 0.35;
+  }
+  45% {
+    transform: rotate(45deg) scale(1.2);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 699px) {
+  .mode-plate .mode-plate-trigger,
+  .mode-plate-static {
+    padding: 6px 9px;
+    gap: 8px;
+  }
+
+  .mode-plate-name {
+    font-size: 13px;
+  }
+
+  .mode-plate-waiting-copy {
+    font-size: 11px;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION (ANCESTOR ATTRIBUTE & OS MEDIA QUERY)
+   ========================================================================== */
+
+[data-reduced-motion="true"] .mode-select-layer,
+[data-reduced-motion="true"] .mode-select-header,
+[data-reduced-motion="true"] .mode-select-keep,
+[data-reduced-motion="true"] .mode-card,
+[data-reduced-motion="true"] .mode-card::before,
+[data-reduced-motion="true"] .mode-layer,
+[data-reduced-motion="true"] .mode-fighters,
+[data-reduced-motion="true"] .mode-fighter,
+[data-reduced-motion="true"] .mode-plate-trigger,
+[data-reduced-motion="true"] .mode-plate-spark {
+  transition: none !important;
+  animation: none !important;
+}
+
+[data-reduced-motion="true"] .mode-plate-spark {
+  opacity: 0.9;
+  transform: rotate(45deg) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-select-layer,
+  .mode-select-header,
+  .mode-select-keep,
+  .mode-card,
+  .mode-card::before,
+  .mode-layer,
+  .mode-fighters,
+  .mode-fighter,
+  .mode-plate-trigger,
+  .mode-plate-spark {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .mode-plate-spark {
+    opacity: 0.9;
+    transform: rotate(45deg) scale(1);
+  }
+}

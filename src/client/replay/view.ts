@@ -7,7 +7,7 @@ import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, g
 import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform, placeCombatLabels } from "../arena/combat-presentation.js";
 import { combatEntityClass, PICKUP_GLYPHS, URGENT_FUSE_MS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
-import { MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
+import { abilityConditions, abilityEffectEntities, MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
 import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
 import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "../screens/arena-stage.js";
 import { evaluateMatchEvent } from "../arena/match-events.js";
@@ -63,8 +63,10 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
       kind: "bomb",
       ...cellCenter(bomb.x, bomb.y),
       ...(bomb.explodeAtMs - state.matchTimeMs <= URGENT_FUSE_MS ? { urgent: true } : {}),
+      ...(bomb.variant ? { variant: bomb.variant } : {}),
     });
   }
+  entities.push(...abilityEffectEntities(Object.values(state.effects ?? {})));
 
   // Flames
   for (const [flameId, flame] of Object.entries(state.flames ?? {})) {
@@ -130,6 +132,7 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
       eliminated: player.eliminated,
       protected: player.protectedUntilMs > state.matchTimeMs,
       poisoned: (player.poisonUntilMs ?? 0) > state.matchTimeMs,
+      ...abilityConditions(player.ability, state.matchTimeMs),
       upgrades: {
         bombCapacity: player.bombCapacity,
         placedBombs: player.placedBombs,

@@ -1,4 +1,5 @@
 import type { MapId, MapSize, RoomVisibility } from "./constants.js";
+import type { GameMode } from "./game-mode.js";
 import type { MapVoteState } from "./map-vote.js";
 import type { LobbyPositions } from "./protocol/lobby-movement.js";
 // Minimal room-storage types; these are not an approved wire snapshot schema.
@@ -15,6 +16,7 @@ export type Room = {
   visibility: RoomVisibility;
   mapId: MapId;
   mapSize: MapSize;
+  gameMode?: GameMode;
   hostPlayerId: string | null;
   // One server-process monotonic deadline: wait in waiting, start in countdown.
   deadlineMs: number | null;
