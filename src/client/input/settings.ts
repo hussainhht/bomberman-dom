@@ -9,6 +9,7 @@ export const bindingLabels = {
   left: "Move Left",
   right: "Move Right",
   bomb: "Place Bomb",
+  ability: "Use Ability",
   chat: "Open Chat",
 } as const;
 
@@ -17,7 +18,7 @@ export type BindingSlot = { action: BindingAction; index: 0 | 1 };
 type Bindings = Record<BindingAction, readonly string[]>;
 
 const movementActions = ["up", "down", "left", "right"] as const;
-const gameplayActions = [...movementActions, "bomb"] as const satisfies readonly GameplayIntention[];
+const gameplayActions = [...movementActions, "bomb", "ability"] as const satisfies readonly GameplayIntention[];
 export const bindingActions = [...gameplayActions, "chat"] as const satisfies readonly BindingAction[];
 
 const defaults: Bindings = {
@@ -26,6 +27,7 @@ const defaults: Bindings = {
   left: ["KeyA", "ArrowLeft"],
   right: ["KeyD", "ArrowRight"],
   bomb: ["Space"],
+  ability: ["KeyE"],
   chat: ["KeyT"],
 };
 
@@ -146,12 +148,17 @@ function parseSettings(value: unknown): PlayerSettings | null {
   const assigned = new Set<string>();
   for (const action of bindingActions) {
     const keys: unknown = bindings[action];
+    // Added after the first saved version. Placed below, around the saved keys.
+    if (action === "ability" && keys === undefined) continue;
     if (!Array.isArray(keys) || keys.length !== bindingCount(action) || !keys.every(validCode)) return null;
     for (const key of keys) {
       if (assigned.has(key) || (action === "chat" && !chatCode(key))) return null;
       assigned.add(key);
     }
     result.bindings[action] = keys;
+  }
+  if (bindings.ability === undefined) {
+    result.bindings.ability = [["KeyE", "KeyQ", "KeyF", "KeyR", "KeyX", "KeyC", "KeyV", "KeyG", "KeyZ", "KeyB", "KeyY"].find(code => !assigned.has(code))!];
   }
   for (const setting of displaySettings) {
     const enabled = display[setting];

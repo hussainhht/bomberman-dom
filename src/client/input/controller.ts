@@ -5,6 +5,8 @@ export type Direction = "up" | "down" | "left" | "right" | "none";
 export interface IntentionCommands {
   move(direction: Direction, inputSeq: number): void;
   bomb(): void;
+  /** Present only where the character can use one, so the key stays free elsewhere. */
+  ability?(): void;
 }
 export interface CommandDestination {
   contextId?: string | undefined;
@@ -36,7 +38,10 @@ export interface InputStatus {
   inputSeq: number;
 }
 
-export type GameplayIntention = Exclude<Direction, "none"> | "bomb";
+/** One press, one request. Never repeated by a held key. */
+type Press = "bomb" | "ability";
+export type GameplayIntention = Exclude<Direction, "none"> | Press;
+const isPress = (intention: Direction | Press): intention is Press => intention === "bomb" || intention === "ability";
 export interface GameplayKeyMap {
   physical: Readonly<Record<string, GameplayIntention>>;
   fallback: Readonly<Record<string, GameplayIntention>>;
@@ -72,7 +77,7 @@ export function createInputController({
 }) {
   let destination = initialDestination;
   let keyMap = keys;
-  const held = new Map<string, Direction | "bomb">();
+  const held = new Map<string, Direction | Press>();
   const contextSeqs = new Map<string, number>();
   let direction: Direction = "none";
   let focused = false;
@@ -145,8 +150,14 @@ export function createInputController({
     }
     report();
   }
+  const accepts = (intention: Direction | Press) =>
+    !isPress(intention) || (destination.combat && (intention === "bomb" || destination.commands.ability !== undefined));
+  function press(intention: Press) {
+    if (intention === "bomb") destination.commands.bomb();
+    else destination.commands.ability?.();
+  }
   function updateDirection() {
-    const newest = [...held.values()].reverse().find(value => value !== "bomb" && value !== "none") ?? "none";
+    const newest = [...held.values()].reverse().find((value): value is Direction => !isPress(value) && value !== "none") ?? "none";
     if (newest === direction) return;
     cancel();
     direction = newest;
@@ -160,17 +171,17 @@ export function createInputController({
   return {
     // A pointer owns one press. Sliding can change direction, never plant a
     // bomb or restore a press that was cleared by a menu or scene change.
-    pointerDown(pointerId: number, intention: Direction | "bomb") {
+    pointerDown(pointerId: number, intention: Direction | Press) {
       const id = `pointer:${pointerId}`;
-      if (!active() || held.has(id) || (intention === "bomb" && !destination.combat)) return;
+      if (!active() || held.has(id) || !accepts(intention)) return;
       held.set(id, intention);
-      if (intention === "bomb") destination.commands.bomb();
+      if (isPress(intention)) press(intention);
       else updateDirection();
     },
     pointerMove(pointerId: number, next: Direction) {
       const id = `pointer:${pointerId}`;
       const previous = held.get(id);
-      if (previous === undefined || previous === "bomb" || previous === next || !active()) return;
+      if (previous === undefined || isPress(previous) || previous === next || !active()) return;
       held.delete(id);
       held.set(id, next);
       updateDirection();
@@ -195,15 +206,15 @@ export function createInputController({
         if (key) held.delete(key.id);
         if (suppressed) reset();
         else updateDirection();
-        return !suppressed && key !== null && (key.intention !== "bomb" || destination.combat);
+        return !suppressed && key !== null && accepts(key.intention);
       }
       if (suppressed) { reset(); return false; }
-      if (!key || (key.intention === "bomb" && !destination.combat)) return false;
+      if (!key || !accepts(key.intention)) return false;
       // A repeat after focus/reset never restores held input. A new non-repeat
       // keydown is a fresh press even if its previous keyup happened off-scope.
       if (input.repeat || held.has(key.id)) return true;
       held.set(key.id, key.intention);
-      if (key.intention === "bomb") destination.commands.bomb();
+      if (isPress(key.intention)) press(key.intention);
       else updateDirection();
       return true;
     },

@@ -26,9 +26,10 @@ import {
   type MapSize,
   type RoomVisibility,
 } from "../../shared/constants.js";
-import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
+import { createGameModeMessage, createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
 import { createMapVoteMessage } from "../../shared/protocol/map-vote.js";
 import { createCharacterSelectMessage } from "../../shared/protocol/character.js";
+import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from "../../shared/game-mode.js";
 import { readMapVote, type MapVoteState } from "../../shared/map-vote.js";
 import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 import { isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
@@ -77,6 +78,8 @@ export interface ClientSessionState {
   visibility: "public" | "private";
   mapId: MapId;
   mapSize: MapSize;
+  /** This room's mode, or null while its host is still choosing. */
+  gameMode: GameMode | null;
   chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
@@ -144,6 +147,7 @@ export class ClientSessionController {
     visibility: "public",
     mapId: DEFAULT_MAP_ID,
     mapSize: DEFAULT_MAP_SIZE,
+    gameMode: null,
     chatMessages: [],
     matchId: null,
     isHost: false,
@@ -284,6 +288,7 @@ export class ClientSessionController {
             roomCode,
             isHost,
             chatMessages: sameRoom ? this.state.chatMessages : [],
+            ...(sameRoom ? {} : { gameMode: null, players: [] }),
             error: null,
           });
           if (this.state.screen === "entry" || this.state.screen === "results") {
@@ -319,6 +324,7 @@ export class ClientSessionController {
         visibility?: "public" | "private";
         mapId?: unknown;
         mapSize?: unknown;
+        gameMode?: unknown;
         players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
           | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
       } | undefined;
@@ -390,6 +396,7 @@ export class ClientSessionController {
           visibility: payload.visibility ?? this.state.visibility,
           mapId: isMapId(payload.mapId) ? payload.mapId : this.state.mapId,
           mapSize: isMapSize(payload.mapSize) ? payload.mapSize : this.state.mapSize,
+          gameMode: isGameMode(payload.gameMode) ? payload.gameMode : null,
           isHost: isLocalHost,
           error: null,
         });
@@ -441,6 +448,7 @@ export class ClientSessionController {
         raw.payload,
         this.state.playerId ?? "",
       );
+      this.updateState({ gameMode: isGameMode(raw.payload?.gameMode) ? raw.payload.gameMode : DEFAULT_GAME_MODE });
       this.transitionScreen("arena", {
         matchId: raw.matchId,
         roomId: raw.roomId,
@@ -732,6 +740,13 @@ export class ClientSessionController {
     if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return false;
     const sent = this.connection.send(createMapSizeMessage(this.state.roomId, mapSize, this.requestIdAllocator.next()));
     if (!sent.ok) this.setError(`Failed to change map size: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  setGameMode(gameMode: GameMode): boolean {
+    if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return false;
+    const sent = this.connection.send(createGameModeMessage(this.state.roomId, gameMode, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to change the mode: ${sent.kind}`);
     return sent.ok;
   }
 

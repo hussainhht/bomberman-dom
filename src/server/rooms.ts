@@ -18,6 +18,7 @@ import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
 import type { ErrorCode } from "../shared/protocol/room.js";
 import { generateRoomCode } from "./room-codes.js";
 import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
+import { isGameMode } from "../shared/game-mode.js";
 import { copyChatEntry, type ChatEntry } from "../shared/protocol/chat.js";
 
 const RESULTS_LIFETIME_MS = 60_000;
@@ -176,7 +177,9 @@ export function updateLobbyControl(
       ? !isMapId(message.payload.mapId)
       : message.type === "room:set-map-size"
         ? !isMapSize(message.payload.mapSize)
-        : !isRoomVisibility(message.payload.visibility)
+        : message.type === "room:set-mode"
+          ? !isGameMode(message.payload.gameMode)
+          : !isRoomVisibility(message.payload.visibility)
   )
     throw new LobbyControlError(
       "INVALID_REQUEST",
@@ -187,7 +190,7 @@ export function updateLobbyControl(
       "INVALID_REQUEST",
       "Lobby options are closed for this match.",
     );
-  if (message.type === "room:set-map" || message.type === "room:set-map-size") {
+  if (message.type !== "room:set-visibility") {
     if (
       room.phase !== "waiting" ||
       (room.deadlineMs !== null && nowMs >= room.deadlineMs)
@@ -196,9 +199,11 @@ export function updateLobbyControl(
         "INVALID_REQUEST",
         message.type === "room:set-map"
           ? "Destination is locked when the countdown begins."
+          : message.type === "room:set-mode" ? "The mode is locked when the countdown begins."
           : "Map size is locked when the countdown begins.",
       );
     if (message.type === "room:set-map") room.mapId = message.payload.mapId;
+    else if (message.type === "room:set-mode") room.gameMode = message.payload.gameMode;
     else room.mapSize = message.payload.mapSize;
   } else room.visibility = message.payload.visibility;
   return room;

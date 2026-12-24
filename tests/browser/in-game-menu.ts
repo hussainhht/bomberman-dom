@@ -155,6 +155,7 @@ try {
   assert.ok(host && responder);
   const page = host.page;
   await button(page, "Create Lobby").click();
+  await page.locator("#mode-card-classic").click();
   const code = await page.locator(".room-code-value").textContent();
   assert.ok(code);
   await Promise.all(clients.slice(1).map(async ({ page: guest }) => {
@@ -254,9 +255,10 @@ try {
   await refresh.close();
   await page.bringToFront();
   await press(page, "Escape");
-  await button(page, "How to Play").click();
-  await menu(page).getByRole("heading", { name: "How to Play", exact: true }).waitFor();
-  assert.match(await menu(page).innerText(), /chat[\s\S]*\bY\b/i);
+  await button(page, "Help").click();
+  await menu(page).getByRole("heading", { name: "Help", exact: true }).waitFor();
+  await menu(page).getByRole("tab", { name: "Controls", exact: true }).click();
+  await until(async () => /chat[\s\S]*\bY\b/i.test(await menu(page).innerText()), "Help shows the rebound chat key");
   await press(page, "Escape");
   await button(page, "Resume Game").click();
   await until(() => board(page).evaluate(node => document.activeElement === node), "arena focus restored after Resume Game");
@@ -386,11 +388,12 @@ try {
   stage = "fresh match in the same client";
   await host.context.setOffline(false);
   await button(page, "Back to Results").click();
-  await button(page, "Leave Match").click();
+  await button(page, "Leave Room").click();
   await page.locator("#nickname-input").waitFor();
   await page.locator("#nickname-input").fill(host.name);
   if (await button(page, "Connect").isVisible()) await button(page, "Connect").click();
   await button(page, "Create Lobby").click();
+  await page.locator("#mode-card-classic").click();
   const newCode = await page.locator(".room-code-value").textContent();
   assert.ok(newCode);
   await responder.page.locator("#nickname-input").fill(responder.name);

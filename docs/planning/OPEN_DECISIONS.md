@@ -31,7 +31,7 @@ describe the subject, not whether every choice inside is approved.
 
 - **Section 1 (Movement and playable maps):** 6 approved / 7 tracked (1 proposed)
 - **Section 2 (Bombs, lives, upgrades, and outcomes):** 9 approved / 9 tracked (100% approved)
-- **Section 3 (Rooms, player names, chat, and results):** 21 approved / 24 tracked (1 provisional, 1 proposed, 1 open)
+- **Section 3 (Rooms, player names, chat, and results):** 21 approved / 25 tracked (1 provisional, 2 proposed, 1 open)
 - **Section 4 (Shared data and update timing):** 34 approved / 41 tracked (5 proposed, 2 open)
 - **Section 5 (Shared artwork and screen presentation):** 7 approved / 10 tracked (1 proposed, 2 open)
 - **Section 6 (Setup details, ownership, and delivery):** 6 approved / 10 tracked (1 proposed, 3 open)
@@ -123,6 +123,7 @@ Agree these before the relevant session/screen behavior. Record policies in
 | ✅ | Shared rematch lobby policy | Approved by Bader on 2026-10-10: create one shared new lobby; reserve eligible returning players' seats until decisions/60 seconds; inherit visibility; keep provisional lobby timing; explicitly offer Find a new game when unavailable; see [POST_MATCH.md](../product/POST_MATCH.md#approved-shared-rematch-lobby-policy); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Room transition and reset | Approved by Bader on 2026-10-10: transfer one membership after validation, confirm before switching screens, handle duplicate/pending/failed admissions, retain nickname/connection/player UUID, reset live state and new-match settings, preserve completed results/replay; see [POST_MATCH.md](../product/POST_MATCH.md#approved-room-transition-and-reset); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Finished-room lifetime and replay integration | Approved by Bader on 2026-10-10; [POST_MATCH.md](../product/POST_MATCH.md#approved-finished-room-lifetime-and-replay-integration). Wire transfer/expiry/healthy late-return cleanup implemented and checked 2026-10-27 using authoritative fixtures; full rule outcomes, results/replay UI and browser integration remain pending; [handoff](../technical/HUSSAIN_NETWORKING.md) | Hussain + Bader + Qasim |
+| 📝 | Game modes, abilities, victory scene and ranking | Implemented 2026-12-24 on request, awaiting Bader: Classic stays unchanged; the host can pick Bad Blood with one ability per character; a local victory scene and a server-computed ranking replace the results card; see [GAME_MODES.md](../product/GAME_MODES.md). Pending: approval of rules, names and tuning, a balance playtest, and cross-machine checks | Bader + Qasim + Hussain |
 | 📝 | Invite links and remembered nickname | Implemented 2026-12-23, awaiting Bader: the lobby **Invite link** button copies `<address>/?room=CODE`, opening it prefills the room code (Join stays explicit), and the nickname is remembered on the device. Would replace the invite-link deferral in [LOBBIES.md](../product/LOBBIES.md#approved-code-policy) | Bader + Hussain |
 
 ## 4. Shared data and update timing

@@ -14,11 +14,13 @@ import { settingsPanel, type SettingsCommands } from "./arena-menu.js";
 import type { ArenaMenuState } from "./arena-menu-state.js";
 import { createLobbyCharacterPicker } from "./character-picker.js";
 import { createMapVoteOverlay } from "./map-vote.js";
+import { createModePlate, createModeSelect, modePickerVisible, type ModeSelectCommands } from "./mode-select.js";
+import type { GameMode } from "../../shared/game-mode.js";
 import "./lobby.css";
 import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
 import type { Direction } from "../input/controller.js";
 
-export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<TouchCommands, "pad"> {
+export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<TouchCommands, "pad">, ModeSelectCommands {
   startMatch?(): void;
   leaveRoom(): void;
   setCopyFeedback(message: string | null): void;
@@ -40,6 +42,8 @@ export interface LobbyStateProps extends LobbyWorldState, RoomChatState {
   visibility: RoomVisibility;
   mapId: MapId;
   mapSize: MapSize;
+  gameMode: GameMode | null;
+  modePickerOpen: boolean;
   mapVote: MapVoteState | null;
   isHost: boolean;
   connectionStatus: string;
@@ -159,17 +163,20 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
             "aria-pressed": derive(s => s.mapSize === size), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
             onClick: () => commands.setMapSize(size) }, `${size}×${size}`))),
         ), () => span({ class: "lobby-hud-label lobby-size-readout" }, derive(s => `MAP ${s.mapSize} × ${s.mapSize}`))),
+        localPlay ? createModePlate(context, commands) : null,
         localPlay ? button({ type: "button", class: "lobby-start",
           disabled: derive(s => !s.isHost || s.phase !== "waiting" || s.connectionStatus !== "open"),
           onClick: () => commands.startMatch?.(),
         }, "Start") : null,
       ),
+      localPlay ? null : createModePlate(context, commands),
     ),
-    context.when(derive(s => !s.chatOpen && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
+    context.when(derive(s => !s.chatOpen && !modePickerVisible(s) && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
       (s.phase !== "countdown" || s.countdownSeconds > 3)), () =>
       createLobbyCharacterPicker(context, commands.selectCharacter, localPlay)),
     createMapVoteOverlay(context, commands.voteMap),
-    touchEnabled ? context.when(derive(s => !s.chatOpen && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
+    createModeSelect(context, commands),
+    touchEnabled ? context.when(derive(s => !s.chatOpen && !modePickerVisible(s) && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
       (s.phase !== "countdown" || s.countdownSeconds > 3)), pad =>
       touchControls(commands, pad.derive(s => s.padDirection), false)) : null,
     chat.overlay,

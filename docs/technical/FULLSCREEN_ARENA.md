@@ -33,12 +33,11 @@ viewport decision is recorded in the [style guide](../art/STYLE_GUIDE.md#approve
 
 ## Match result and replay
 
-The accepted terminal publication shows the winner or draw, its reason, final
-lives, and frozen clock immediately. The centered card lightly dims the final
-arena. Play Again shows a pending label until authoritative admission to the
+The accepted terminal publication starts the
+[victory scene](../product/GAME_MODES.md#victory-scene), followed by the ranking. Play Again shows a pending label until authoritative admission to the
 shared Classic rematch lobby. Rejected requests stay on the result. Room
 expiry or connection loss leaves the completed result and local replay available
-and offers Leave Match for a fresh join. [Post-match policy](../product/POST_MATCH.md)
+and offers Leave Room for a fresh join. [Post-match policy](../product/POST_MATCH.md)
 
 Watch Replay becomes available for the current match after its capture worker
 finishes. The player sees preparation or an error while the existing playback

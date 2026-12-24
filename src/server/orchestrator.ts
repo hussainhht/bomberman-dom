@@ -17,6 +17,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isCounterId, parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
+import { DEFAULT_GAME_MODE, type GameMode } from "../shared/game-mode.js";
 import {
   clearMatchMovement, createMatch, getMatchSnapshot, settleFrozenDepartures, stepMatch,
   type MatchState, type MatchInput, type StepMatchResult,
@@ -72,14 +73,14 @@ export interface ServerRoomPlayer {
 }
 
 type QueuedMatchInput = { input: MatchInput; receivedAtMs: number };
-type PendingBombRequest = { playerId: string; socket: WebSocket; requestId: string };
+type PendingCombatRequest = { playerId: string; socket: WebSocket; requestId: string };
 type ActiveMatch = {
   scheduled: FixedStepRoom;
   timeline: ReturnType<typeof createFixedStepTimeline>;
   queuedInputs: QueuedMatchInput[];
   admittedMovementSeq: Map<string, number>;
   pendingInputCounts: Map<string, number>;
-  pendingBombRequests: Map<string, PendingBombRequest>;
+  pendingRequests: Map<string, PendingCombatRequest>;
   departedPlayerIds: Set<string>;
   // Confirmed route since the previous publication, not just the latest tick.
   movementPaths: Map<string, { x: number; y: number }[]>;
@@ -95,6 +96,8 @@ export interface ServerRoom {
   visibility: "public" | "private";
   mapId: MapId;
   mapSize: MapSize;
+  /** Null until this room's host has chosen. */
+  gameMode: GameMode | null;
   phase: "waiting" | "countdown" | "playing" | "results";
   revision: number;
   players: ServerRoomPlayer[];
@@ -153,7 +156,7 @@ const CHARACTERS = CHARACTER_IDS;
 // requests settle in their receipt handler before another is dispatched.
 const MAX_PENDING_COMBAT_INPUTS_PER_CONNECTION = 32;
 
-function bombRequestKey(playerId: string, requestId: string): string {
+function combatRequestKey(playerId: string, requestId: string): string {
   return `${playerId}:${requestId}`;
 }
 
@@ -350,12 +353,15 @@ export class GameOrchestrator {
     } else if (msg.type === "player:move") {
       this.handlePlayerMove(client, msg, receivedAtMs);
     } else if (msg.type === "player:bomb") {
-      this.handlePlayerBomb(client, msg, requestId, receivedAtMs);
+      this.handleCombatRequest("bomb", client, msg, requestId, receivedAtMs);
+    } else if (msg.type === "player:ability") {
+      this.handleCombatRequest("ability", client, msg, requestId, receivedAtMs);
     } else if (isPauseRequestType(msg.type)) {
       this.handlePauseRequest(client, msg, receivedAtMs);
     } else if (msg.type === "player:leave") {
       this.handlePlayerLeave(client, requestId, receivedAtMs);
-    } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" || msg.type === "room:set-visibility") {
+    } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" ||
+      msg.type === "room:set-visibility" || msg.type === "room:set-mode") {
       this.handleLobbyControl(client, msg, requestId);
     } else if (msg.type === "room:vote-map") {
       this.handleMapVote(client, msg, requestId);
@@ -440,6 +446,7 @@ export class GameOrchestrator {
     }
     if (msg.type === "room:set-map") room.mapId = msg.payload.mapId;
     else if (msg.type === "room:set-map-size") room.mapSize = msg.payload.mapSize;
+    else if (msg.type === "room:set-mode") room.gameMode = msg.payload.gameMode;
     else room.visibility = msg.payload.visibility;
     this.sendResult(client.socket, requestId, { status: "accepted", data: {} });
     this.publishRoomUpdate(room);
@@ -617,6 +624,7 @@ export class GameOrchestrator {
         visibility: mode === "create_lobby" ? "private" : "public",
         mapId: DEFAULT_MAP_ID,
         mapSize: DEFAULT_MAP_SIZE,
+        gameMode: null,
         phase: "waiting",
         revision: 0,
         players: [],
@@ -710,6 +718,8 @@ export class GameOrchestrator {
   private beginCountdown(room: ServerRoom): void {
     this.clearStartTimers(room);
     room.phase = "countdown";
+    // The countdown locks the mode, chosen or not.
+    room.gameMode ??= DEFAULT_GAME_MODE;
     room.countdownEndsAtMs = this.nowMs() + this.countdownDurationMs;
     room.mapVote = createMapVote(this.createSeed(), room.countdownEndsAtMs);
     room.countdownTimer = setTimeout(() => this.startMatch(room), this.countdownDurationMs);
@@ -741,6 +751,7 @@ export class GameOrchestrator {
       visibility: finishedRoom.visibility,
       mapId: finishedRoom.mapId,
       mapSize: finishedRoom.mapSize,
+      gameMode: finishedRoom.gameMode,
       phase: "waiting",
       revision: 0,
       players: [],
@@ -782,6 +793,7 @@ export class GameOrchestrator {
         visibility: room.visibility,
         mapId: room.mapId,
         mapSize: room.mapSize,
+        gameMode: room.gameMode,
         ...(room.lobby ? { lobby: room.lobby } : {}),
         ...(room.mapVote ? { mapVote: cloneMapVote(room.mapVote) } : {}),
       },
@@ -965,10 +977,10 @@ export class GameOrchestrator {
     room.match = clearMatchMovement(match, active.admittedMovementSeq);
     active.queuedInputs = active.queuedInputs.filter(({ input }) => input.kind === "departure");
     active.pendingInputCounts.clear();
-    for (const pending of active.pendingBombRequests.values()) {
-      this.sendResult(pending.socket, pending.requestId, rejectPause("MATCH_PAUSED", "The match paused before this bomb could be placed."));
+    for (const pending of active.pendingRequests.values()) {
+      this.sendResult(pending.socket, pending.requestId, rejectPause("MATCH_PAUSED", "The match paused before this could happen."));
     }
-    active.pendingBombRequests.clear();
+    active.pendingRequests.clear();
     const { voteId, requesterPlayerId, requesterNickname, eligiblePlayerIds } = vote;
     this.setPause(room, {
       phase: "paused", voteId, requesterPlayerId, requesterNickname, eligiblePlayerIds,
@@ -1032,7 +1044,8 @@ export class GameOrchestrator {
     }, receivedAtMs)) active.admittedMovementSeq.set(client.playerId, inputSeq);
   }
 
-  private handlePlayerBomb(client: ConnectedClient, msg: CommonMessage, requestId: string | null, receivedAtMs: number): void {
+  /** Bombs and abilities are single presses: one request, one private answer, never resent. */
+  private handleCombatRequest(kind: "bomb" | "ability", client: ConnectedClient, msg: CommonMessage, requestId: string | null, receivedAtMs: number): void {
     if (!client.roomId || !client.playerId || !requestId) return;
     const room = this.rooms.get(client.roomId);
     const active = room?.activeMatch;
@@ -1049,13 +1062,13 @@ export class GameOrchestrator {
       return;
     }
 
-    const key = bombRequestKey(client.playerId, requestId);
-    if (active.pendingBombRequests.has(key)) return;
-    if (!queueCombatInput(active, { kind: "bomb", playerId: client.playerId, requestId }, receivedAtMs)) {
+    const key = combatRequestKey(client.playerId, requestId);
+    if (active.pendingRequests.has(key)) return;
+    if (!queueCombatInput(active, { kind, playerId: client.playerId, requestId }, receivedAtMs)) {
       this.sendResult(client.socket, requestId, { status: "rejected", code: "SERVER_BUSY", message: "Too many pending match inputs." });
       return;
     }
-    active.pendingBombRequests.set(key, { playerId: client.playerId, socket: client.socket, requestId });
+    active.pendingRequests.set(key, { playerId: client.playerId, socket: client.socket, requestId });
   }
 
   private startMatch(room: ServerRoom): void {
@@ -1074,6 +1087,7 @@ export class GameOrchestrator {
       roster: room.players,
       mapId: room.mapId,
       mapSize: room.mapSize,
+      gameMode: room.gameMode ?? DEFAULT_GAME_MODE,
       seeds: { map: this.createSeed(), drops: this.createSeed() },
     });
     room.match = match;
@@ -1082,6 +1096,7 @@ export class GameOrchestrator {
     const state = getMatchSnapshot(match);
     const startPayload = {
       rulesVersion: "draft-1",
+      gameMode: match.gameMode,
       map: {
         settingId: match.map.settingId,
         columns: match.map.columns,
@@ -1109,7 +1124,7 @@ export class GameOrchestrator {
       },
       timeline: createFixedStepTimeline(this.nowMs(), this.stepIntervalMs),
       queuedInputs: [], admittedMovementSeq: new Map(), pendingInputCounts: new Map(),
-      pendingBombRequests: new Map(), departedPlayerIds: new Set(), movementPaths: new Map(),
+      pendingRequests: new Map(), departedPlayerIds: new Set(), movementPaths: new Map(),
       pause: { phase: "running" }, pauseRevision: 0, nextVoteId: 1, pauseRequestedAtMs: new Map(),
     };
     room.activeMatch = active;
@@ -1157,13 +1172,13 @@ export class GameOrchestrator {
     }
     room.match = stepResult.state;
 
-    // Send bomb request results
+    // Answer the bomb and ability requests resolved by this step.
     for (const res of stepResult.inputResults) {
-      if (res.kind === "bomb") {
-        const key = bombRequestKey(res.playerId, res.requestId);
-        const pending = active.pendingBombRequests.get(key);
+      if (res.kind !== "move") {
+        const key = combatRequestKey(res.playerId, res.requestId);
+        const pending = active.pendingRequests.get(key);
         if (pending) {
-          active.pendingBombRequests.delete(key);
+          active.pendingRequests.delete(key);
           if (res.status === "accepted") {
             this.sendResult(pending.socket, res.requestId, {
               status: "accepted",
@@ -1203,7 +1218,7 @@ export class GameOrchestrator {
       room.rematchEligiblePlayerIds = room.players.map(({ id }) => id);
       room.rematchReservedUntilMs = now + this.finishedRoomExpiryMs;
       room.expiryTimer = setTimeout(() => this.expireFinishedRoom(room), this.finishedRoomExpiryMs);
-      for (const pending of active.pendingBombRequests.values()) {
+      for (const pending of active.pendingRequests.values()) {
         this.sendResult(pending.socket, pending.requestId, rejectPause("MATCH_NOT_ACTIVE", "The match has ended."));
       }
     }
@@ -1256,9 +1271,9 @@ export class GameOrchestrator {
       active.departedPlayerIds.add(playerId);
       active.queuedInputs = active.queuedInputs.filter(entry => entry.input.playerId !== playerId);
       active.pendingInputCounts.delete(playerId);
-      for (const [key, pending] of active.pendingBombRequests) {
+      for (const [key, pending] of active.pendingRequests) {
         if (pending.playerId !== playerId) continue;
-        active.pendingBombRequests.delete(key);
+        active.pendingRequests.delete(key);
         this.sendResult(pending.socket, pending.requestId, { status: "rejected", code: "PLAYER_NOT_ACTIVE", message: "Player left the match." });
       }
       active.queuedInputs.push({ input: { kind: "departure", playerId }, receivedAtMs });

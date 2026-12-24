@@ -1,0 +1,116 @@
+/* Help topics, used by the entry dialog and the in-match menu. */
+.help { container-type: inline-size; min-width: 0; margin-block: 8px 14px; color: #fff4d3; text-align: start; }
+
+.help-tabs {
+  display: flex; gap: 2px; overflow-x: auto; padding: 3px 3px 0;
+  border-bottom: 2px solid #485058; scrollbar-width: none;
+}
+.help .help-tab {
+  flex: 1 0 auto; width: auto; min-height: 44px; margin: 0 0 -2px; padding: 6px 9px;
+  border: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; background: transparent;
+  color: #c9bfa4; font: 700 13px/1.2 "Noto Sans", system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+}
+/* Opens the strip on the selected tab where the browser supports it. */
+.help .help-tab[aria-selected="true"] { scroll-initial-target: nearest; }
+.help .help-tab:hover { background: #2d3238; color: #fff4d3; }
+.help .help-tab[aria-selected="true"] { border-bottom-color: #ffc933; background: #2d3238; color: #ffc933; }
+.help .help-tab:focus-visible { outline: 2px solid #00f0ff; outline-offset: -2px; }
+
+.help-panel { min-height: min(340px, 42dvh); padding-top: 14px; }
+.help-panel:focus-visible { outline: 2px solid #00f0ff; outline-offset: 3px; }
+.help-panel p { margin: 0; font-size: 14px; line-height: 1.5; }
+.help-panel ul, .help-panel ol { margin: 0; padding: 0; list-style: none; }
+.help .help-panel h3 {
+  margin: 0; color: #fff4d3; font: 700 15px/1.3 "Noto Sans", system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none;
+}
+.help-panel .help-lead { margin-bottom: 12px; color: #c9bfa4; }
+.help-panel .help-foot { margin-top: 12px; color: #c9bfa4; font-size: 13px; }
+.help .help-key {
+  display: inline-block; min-width: 26px; padding: 1px 7px; text-align: center;
+  border: 1px solid #6b747c; border-bottom-width: 3px; border-radius: 5px; background: #1a1d20; color: #ffc933;
+}
+
+.help-portrait-box { display: grid; place-items: center; width: 100%; height: 100%; }
+.help .help-portrait { width: 34px; height: 36px; transform: scale(var(--portrait-scale, 1.4)); }
+
+/* How to Play: four small scenes on the lab floor. */
+.help-panel .help-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+.help-step { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.help-scene {
+  --cell: 48px;
+  position: relative; height: calc(var(--cell) + 30px); margin-bottom: 4px; overflow: hidden;
+  border: 2px solid #485058; border-radius: 8px;
+  background: #2d3238 url("/assets/arena/super_meth_lab/floor.png") center / var(--cell) var(--cell);
+}
+.help-actor {
+  position: absolute; top: 18px; width: var(--cell); height: var(--cell); object-fit: contain;
+  left: calc(50% + (var(--at) - var(--middle, 1)) * var(--cell) - var(--cell) / 2);
+}
+.help-step:nth-child(1) .help-scene { --middle: .5; }
+.help-step:nth-child(2) .help-scene { --middle: 1.5; }
+/* A standing sprite is taller than its tile. */
+.help-actor.help-player { top: 2px; height: 64px; }
+/* Third sheet row faces the reader. */
+.help-player .player-sprite { background-position: 0 -128px; }
+.help-actor.is-pickup { padding: 5px; box-sizing: border-box; }
+.help-actor.is-out { filter: grayscale(1); opacity: .4; }
+.help-step h3 { display: flex; align-items: baseline; gap: 7px; }
+.help-step-number { color: #ffc933; font: 400 19px/1 "Black Ops One", "Noto Sans", sans-serif; }
+.help-note {
+  display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #485058;
+}
+.help-note img { flex: none; }
+.help-note strong { color: #ffc933; }
+
+.help-control {
+  display: grid; grid-template-columns: minmax(96px, 34%) 1fr; align-items: center; gap: 10px;
+  padding-block: 8px; border-bottom: 1px solid #485058; font-size: 14px; line-height: 1.6;
+}
+.help-term { font-weight: 700; }
+.help-only { display: block; color: #00f0ff; font-size: 12px; font-weight: 400; }
+
+.help-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.help-mode { padding: 14px; border-radius: 8px; background: #1a1d20; border-top: 4px solid #1fb255; }
+.help-mode[data-mode="bad_blood"] { border-top-color: #e63946; }
+.help .help-panel .help-mode h3 { font: 400 22px/1.2 "Black Ops One", "Noto Sans", sans-serif; }
+.help-panel .help-tagline { margin: 2px 0 8px; color: #ffc933; font-weight: 700; }
+
+.help-panel .help-characters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.help-character {
+  display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 11px;
+  border-radius: 8px; background: #1a1d20; border: 1px solid #3b434a;
+}
+.help-character-head { display: flex; align-items: center; gap: 12px; }
+.help-character-head > div { min-width: 0; }
+.help-character-head .help-portrait-box { flex: none; width: 46px; height: 48px; --portrait-scale: 1.3; }
+.help-panel .help-ability { display: flex; align-items: center; gap: 6px; color: #ffc933; font-weight: 700; }
+.help-ability img { flex: none; }
+.help-panel .help-counter { color: #c9bfa4; font-size: 13px; }
+.help-counter strong { color: #ff8f86; }
+.help-panel .help-facts {
+  display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 7px;
+  border-top: 1px solid #3b434a; font-size: 12px;
+}
+.help-facts li { display: flex; align-items: center; gap: 5px; }
+.help-facts li > span:first-child { color: #c9bfa4; }
+.help-facts strong { font-variant-numeric: tabular-nums; }
+
+.help-powerups li { display: flex; gap: 14px; align-items: flex-start; padding-block: 11px; border-bottom: 1px solid #485058; }
+.help-powerups img { flex: none; object-fit: contain; width: 40px; height: 50px; }
+.help-panel .help-limit { color: #00f0ff; font-size: 13px; }
+
+.help-winning li {
+  display: grid; grid-template-columns: minmax(96px, 26%) 1fr; gap: 10px;
+  padding-block: 10px; border-bottom: 1px solid #485058; font-size: 14px; line-height: 1.5;
+}
+.help-winning strong { color: #ffc933; font-weight: 700; }
+
+@container (max-width: 470px) {
+  .help-tabs { padding-inline-end: 28px; scroll-padding-inline: 28px; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .help-panel .help-characters, .help-modes { grid-template-columns: 1fr; }
+}
+@container (max-width: 380px) {
+  .help-panel .help-steps { grid-template-columns: 1fr; }
+  .help-winning li { grid-template-columns: 1fr; gap: 2px; }
+}

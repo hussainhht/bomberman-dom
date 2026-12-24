@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <!-- Parcel string loop -->
+  <path d="M19 25C10 18 11 9 21 10C28 11 31 18 28 24" stroke="#171a20" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M19 25C10 18 11 9 21 10C28 11 31 18 28 24" stroke="#fff4d3" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Tilted golden parcel tag -->
+  <g transform="rotate(-12 43 53)">
+    <path d="M18 33L31 22H70V74H18V33Z" fill="#ffc933" stroke="#171a20" stroke-width="4.5" stroke-linejoin="round"/>
+    <!-- Bottom/right shade -->
+    <path d="M62 24H68V72H20V66H62V24Z" fill="#d49c17"/>
+    <!-- Top-left edge gleam -->
+    <path d="M23 36L32 28H48" stroke="#ffe894" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Reinforced eyelet -->
+    <circle cx="30" cy="34" r="5" fill="#171a20"/>
+    <circle cx="30" cy="34" r="2.2" fill="#fff4d3"/>
+    <!-- Bold signature flourish (no text) -->
+    <path d="M26 58C31 49 36 62 42 54C47 47 51 60 58 55" stroke="#00f0ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 65H57" stroke="#171a20" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sleek fountain pen signing bottom-right -->
+  <g transform="rotate(38 69 44)">
+    <!-- Crimson barrel -->
+    <rect x="61" y="10" width="15" height="44" rx="5" fill="#e63946" stroke="#171a20" stroke-width="4.2"/>
+    <path d="M65 15V47" stroke="#ff828c" stroke-width="3" stroke-linecap="round"/>
+    <!-- Gold band -->
+    <rect x="61" y="45" width="15" height="8" fill="#ffc933" stroke="#171a20" stroke-width="3.5"/>
+    <!-- Metallic nib -->
+    <path d="M62 53H75L68.5 72L62 53Z" fill="#fff4d3" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M68.5 55V68" stroke="#171a20" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+</svg>

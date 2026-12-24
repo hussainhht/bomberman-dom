@@ -73,6 +73,7 @@ try {
   const host = clients[0]!, guest = clients[1]!;
   await host.page.bringToFront();
   await host.page.getByRole("button", { name: "Create Lobby", exact: true }).click();
+  await host.page.locator("#mode-card-classic").click();
   await host.page.locator(".is-local .pollos-avatar-sprite").waitFor();
   await host.page.getByRole("button", { name: "11×11", exact: true }).click();
   await until(() => room(host).message.payload.mapSize === 11 ? true : undefined, "host map size");

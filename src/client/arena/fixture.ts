@@ -44,6 +44,10 @@ export interface FixturePlayer extends Point {
   // Supplied display flags; never inferred from local damage or a timer.
   protected?: boolean;
   poisoned?: boolean;
+  // Bad Blood conditions.
+  hasted?: boolean;
+  slowed?: boolean;
+  surging?: boolean;
   eliminated?: boolean;
   upgrades?: FixtureUpgrades | undefined;
   facing?: "up" | "right" | "down" | "left" | undefined;

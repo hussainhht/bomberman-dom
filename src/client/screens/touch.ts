@@ -1,4 +1,4 @@
-import { button, div, type Binding, type FrameworkEvent, type NativeEvents } from "Rel3c";
+import { button, div, type Binding, type Child, type FrameworkEvent, type NativeEvents } from "Rel3c";
 import type { Direction, InputController } from "../input/controller.js";
 import "./touch.css";
 import { padDirection } from "../input/touch.js";
@@ -9,7 +9,7 @@ export interface TouchCommands {
   focusChatTarget(target: "game"): void;
 }
 
-export function touchControls(commands: TouchCommands, direction: Binding<Direction>, combat: boolean) {
+export function touchControls(commands: TouchCommands, direction: Binding<Direction>, combat: boolean, abilityButton: ((events: NativeEvents) => Child) | null = null) {
   const { pad } = commands;
   let lastPadDirection: Direction = "none";
   const release = (event: FrameworkEvent<PointerEvent>) => {
@@ -27,7 +27,7 @@ export function touchControls(commands: TouchCommands, direction: Binding<Direct
     lastPadDirection = next;
     return next;
   };
-  const events = (bomb: boolean): NativeEvents => ({
+  const events = (press: "bomb" | "ability" | null): NativeEvents => ({
     pointerdown: event => {
       const { pointerId, button } = event.nativeEvent;
       if (button !== 0 || !(event.currentTarget instanceof HTMLElement)) return;
@@ -35,9 +35,9 @@ export function touchControls(commands: TouchCommands, direction: Binding<Direct
       event.currentTarget.setPointerCapture(pointerId);
       commands.focusChatTarget("game");
       pad.setFocused(true);
-      pad.pointerDown(pointerId, bomb ? "bomb" : readDirection(event, false));
+      pad.pointerDown(pointerId, press ?? readDirection(event, false));
     },
-    pointermove: bomb ? null : event => {
+    pointermove: press ? null : event => {
       const { pointerId } = event.nativeEvent;
       if (event.currentTarget instanceof HTMLElement && event.currentTarget.hasPointerCapture(pointerId)) {
         pad.pointerMove(pointerId, readDirection(event, true));
@@ -49,10 +49,13 @@ export function touchControls(commands: TouchCommands, direction: Binding<Direct
     contextmenu: event => event.preventDefault(),
   });
   return div({ class: "touch-controls", role: "group", "aria-label": "Touch controls" },
-    div({ class: "touch-pad", "data-direction": direction, role: "group", "aria-label": "Move", on: events(false) },
+    div({ class: "touch-pad", "data-direction": direction, role: "group", "aria-label": "Move", on: events(null) },
       (["up", "left", "right", "down"] as const).map(side =>
         button({ type: "button", class: `touch-arrow touch-${side}`, tabindex: -1, "aria-label": `Move ${side}` })),
     ),
-    combat ? button({ type: "button", class: "touch-bomb", tabindex: -1, "aria-label": "Place bomb", on: events(true) }) : null,
+    combat ? div({ class: "touch-actions" },
+      abilityButton?.(events("ability")) ?? null,
+      button({ type: "button", class: "touch-bomb", tabindex: -1, "aria-label": "Place bomb", on: events("bomb") }),
+    ) : null,
   );
 }

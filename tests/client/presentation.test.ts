@@ -50,8 +50,8 @@ test("preloaded match art exists and is the art the stylesheets request", () => 
 test("board effects stay cheap to repaint", () => {
   const css = readFileSync("src/client/arena/effects.css", "utf8");
   assert.doesNotMatch(css, /url\([^)]*\.svg/, "an SVG background is redrawn from its paths on every repaint");
-  const cues = [...css.matchAll(/^\.(?:bomb|flame|warning|pickup|player)[^{]*\{[^}]*?animation: ([\w-]+)/gm)].map(match => match[1]!);
-  assert.deepEqual([...new Set(cues)].sort(), ["bomb-breathe", "flame-flicker", "fuse-spark", "warning-pulse"]);
+  const cues = [...css.matchAll(/^\.(?:bomb|flame|warning|pickup|player|ability-effect|effect-)[^{]*\{[^}]*?animation: ([\w-]+)/gm)].map(match => match[1]!).filter(name => name !== "none");
+  assert.deepEqual([...new Set(cues)].sort(), ["bomb-breathe", "effect-strip", "flame-flicker", "fuse-spark", "remote-blink", "warning-pulse"]);
   for (const name of cues) {
     const keyframes = css.split("\n").find(line => line.startsWith(`@keyframes ${name} `));
     assert.ok(keyframes, name);

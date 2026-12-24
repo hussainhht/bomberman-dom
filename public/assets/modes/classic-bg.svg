@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <radialGradient id="dinerGlow" cx="50%" cy="32%" r="62%">
+      <stop offset="0%" stop-color="#ffd973" stop-opacity="0.95"/>
+      <stop offset="36%" stop-color="#d48436" stop-opacity="0.72"/>
+      <stop offset="72%" stop-color="#5a3118" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#21130b"/>
+    </radialGradient>
+    <linearGradient id="lightCone" x1="300" y1="74" x2="300" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff0b5" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#ffc933" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#ffc933" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="floorFade" x1="300" y1="360" x2="300" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c4b27"/>
+      <stop offset="48%" stop-color="#3c2214"/>
+      <stop offset="100%" stop-color="#17110d"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="300" y1="0" x2="300" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c1a10"/>
+      <stop offset="100%" stop-color="#58331a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Warm diner backdrop -->
+  <rect width="600" height="720" fill="url(#wallGrad)"/>
+  <rect width="600" height="720" fill="url(#dinerGlow)"/>
+
+  <!-- Diner mid-wall trim stripes (warm ochre & red echoing Pollos dining room) -->
+  <rect x="0" y="218" width="600" height="24" fill="#a63026" fill-opacity="0.55"/>
+  <rect x="0" y="242" width="600" height="10" fill="#ffc933" fill-opacity="0.45"/>
+  <rect x="0" y="252" width="600" height="6" fill="#171a20" fill-opacity="0.55"/>
+
+  <!-- Subtle distant silhouetted crates along the back wall -->
+  <g opacity="0.45">
+    <rect x="36" y="266" width="88" height="84" rx="6" fill="#2d1a0f" stroke="#171a20" stroke-width="4"/>
+    <rect x="476" y="262" width="92" height="88" rx="6" fill="#2d1a0f" stroke="#171a20" stroke-width="4"/>
+    <rect x="134" y="286" width="64" height="64" rx="5" fill="#3a2213" stroke="#171a20" stroke-width="3.5"/>
+    <rect x="404" y="288" width="62" height="62" rx="5" fill="#3a2213" stroke="#171a20" stroke-width="3.5"/>
+  </g>
+
+  <!-- Perspective warm diner tile floor -->
+  <rect x="0" y="346" width="600" height="374" fill="url(#floorFade)"/>
+  <g stroke="#171a20" stroke-opacity="0.34" stroke-width="2.5">
+    <line x1="0" y1="346" x2="600" y2="346" stroke-width="4" stroke-opacity="0.65"/>
+    <line x1="0" y1="382" x2="600" y2="382"/>
+    <line x1="0" y1="428" x2="600" y2="428"/>
+    <line x1="0" y1="486" x2="600" y2="486"/>
+    <line x1="0" y1="560" x2="600" y2="560"/>
+    <!-- Radiating perspective tile seams -->
+    <line x1="300" y1="346" x2="300" y2="720"/>
+    <line x1="215" y1="346" x2="118" y2="720"/>
+    <line x1="385" y1="346" x2="482" y2="720"/>
+    <line x1="130" y1="346" x2="-70" y2="720"/>
+    <line x1="470" y1="346" x2="670" y2="720"/>
+  </g>
+
+  <!-- Warm terracotta diamond inlays on diner floor -->
+  <g fill="#2b9da6" fill-opacity="0.45" stroke="#171a20" stroke-opacity="0.45" stroke-width="2">
+    <polygon points="300,420 309,428 300,436 291,428"/>
+    <polygon points="196,420 205,428 196,436 187,428"/>
+    <polygon points="404,420 413,428 404,436 395,428"/>
+    <polygon points="300,478 311,486 300,494 289,486"/>
+  </g>
+
+  <!-- Floor spotlight pool -->
+  <ellipse cx="300" cy="436" rx="190" ry="62" fill="#ffc933" fill-opacity="0.22"/>
+  <ellipse cx="300" cy="436" rx="122" ry="38" fill="#fff2bf" fill-opacity="0.22"/>
+
+  <!-- Overhead enameled teal diner pendant lamp -->
+  <rect x="295" y="0" width="10" height="58" fill="#1d242a" stroke="#171a20" stroke-width="3"/>
+  <path d="M236 92C236 62 264 46 300 46C336 46 364 62 364 92H236Z" fill="#237d89" stroke="#171a20" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M250 84C254 66 272 55 294 53" stroke="#76d4dc" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="300" cy="92" rx="64" ry="11" fill="#ffe68a" stroke="#171a20" stroke-width="4"/>
+  <ellipse cx="300" cy="94" rx="28" ry="6" fill="#fffaf0"/>
+
+  <!-- Broad warm diner cone of light -->
+  <polygon points="238,96 362,96 520,560 80,560" fill="url(#lightCone)"/>
+</svg>

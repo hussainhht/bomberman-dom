@@ -156,6 +156,7 @@ browser/performance qualification remain pending.
 | --- | --- | --- |
 | Product | [PRD.md](product/PRD.md) | Requirements R01–R14, scope, and milestone gates |
 | Product | [GAME_RULES.md](product/GAME_RULES.md) | Movement, maps, bombs, lives, upgrades, room admission, names, chat, and approved map selection/defaults/lock and RV scenery role |
+| Product | [GAME_MODES.md](product/GAME_MODES.md) | Proposed: Classic and Bad Blood, signature abilities, victory scene, ranking and their wire fields |
 | Product | [LOBBIES.md](product/LOBBIES.md) | Approved codes/allocation tuning, host/map controls, Los Pollos lobby, free walking/automatic RV boarding/departure timing, and manual recovery |
 | Product | [POST_MATCH.md](product/POST_MATCH.md) | Results, returning opponents, replay access, and room cleanup |
 | Technical | [ARCHITECTURE.md](technical/ARCHITECTURE.md) | Selected stack, planned code structure, boundaries, and setup tasks |

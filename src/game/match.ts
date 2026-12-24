@@ -25,6 +25,10 @@ import type {
   AuthoritativeTransition,
   AuthoritativeWarningRecord,
 } from "../client/arena/match-consumer.js";
+import { abilitySpeedFactor, clearEvidence, initialAbilityState, smokeOut, useAbility, type AbilityBoard, type AbilityRejection } from "./abilities.js";
+import { ABILITY_TUNING, type AbilityEffectRecord } from "../shared/abilities.js";
+import { DEFAULT_GAME_MODE, type GameMode } from "../shared/game-mode.js";
+import { emptyMatchStats, rankStandings, type PlayerMatchStats } from "../shared/standings.js";
 
 export const COLUMNS = 13;
 export const ROWS = 11;
@@ -80,6 +84,13 @@ export function speedFromLevel(level: number): number {
 
 export function poisonedSpeed(level: number): number {
   return Math.round(speedFromLevel(level) * POISON_SPEED_FACTOR * 100) / 100;
+}
+
+/** One place decides walking speed, so poison and abilities always combine the same way. */
+export function currentSpeed(player: MatchPlayerState, matchTimeMs: number): number {
+  const base = (player.poisonUntilMs ?? 0) > matchTimeMs ? poisonedSpeed(player.speedLevel) : speedFromLevel(player.speedLevel);
+  const factor = abilitySpeedFactor(player, matchTimeMs);
+  return factor === 1 ? base : Math.round(base * factor * 100) / 100;
 }
 
 export interface PendingDrop {
@@ -174,6 +185,7 @@ export interface MatchPlayerState extends AuthoritativePlayerRecord {
 
 export interface MatchState {
   matchId: string;
+  gameMode: GameMode;
   mapId: string;
   tick: number;
   matchTimeMs: number;
@@ -193,6 +205,13 @@ export interface MatchState {
   pendingDrops: Record<string, PendingDrop>;
   warnings: Record<string, AuthoritativeWarningRecord>;
   outcome: AuthoritativeOutcomeRecord | null;
+  /** Counts for the final ranking, and who lit each flame. Published only with the outcome. */
+  stats: Record<string, PlayerMatchStats>;
+  flameOwners: Record<string, string>;
+  // Bad Blood only. Fakes and unopened crate contents stay on the server.
+  effects: Record<string, AbilityEffectRecord>;
+  decoys: Record<string, true>;
+  hiddenDrops: Record<string, { kind: PickupKind }>;
   prngState: {
     dropSeed: number;
     bonusSeed: number;
@@ -202,11 +221,13 @@ export interface MatchState {
     flame: number;
     pickup: number;
     warning: number;
+    effect: number;
   };
 }
 
 export interface CreateMatchOptions {
   matchId: string;
+  gameMode?: GameMode;
   roster: { id: string; nickname: string; characterId?: string }[];
   mapId?: string;
   mapSize?: MapSize;
@@ -217,11 +238,14 @@ export interface CreateMatchOptions {
 export type MatchInput =
   | { kind: "departure"; playerId: string }
   | { kind: "move"; playerId: string; direction: Direction; inputSeq: number; expiresAtServerTimeMs?: number }
-  | { kind: "bomb"; playerId: string; requestId: string };
+  | { kind: "bomb"; playerId: string; requestId: string }
+  | { kind: "ability"; playerId: string; requestId: string };
 
 export type InputResult =
   | { kind: "bomb"; playerId: string; requestId: string; status: "accepted"; data: { matchId: string; bombId: string } }
   | { kind: "bomb"; playerId: string; requestId: string; status: "rejected"; code: string; message: string }
+  | { kind: "ability"; playerId: string; requestId: string; status: "accepted"; data: { matchId: string; fakeBombId?: string } }
+  | { kind: "ability"; playerId: string; requestId: string; status: "rejected"; code: AbilityRejection; message: string }
   | { kind: "move"; playerId: string; status: "accepted"; inputSeq: number }
   | { kind: "move"; playerId: string; status: "rejected"; code: string; message: string };
 
@@ -240,11 +264,20 @@ export interface StepMatchResult {
   important: boolean;
 }
 
-function forfeitPlayer(player: MatchPlayerState | undefined): boolean {
+function forfeitPlayer(player: MatchPlayerState | undefined, stats: MatchState["stats"], matchTimeMs: number): boolean {
   if (!player || player.eliminated) return false;
   player.eliminated = true;
   player.lives = 0;
+  stats[player.id] = { ...(stats[player.id] ?? emptyMatchStats()), eliminatedAtMs: matchTimeMs, departed: true };
   return true;
+}
+
+function withStandings(outcome: AuthoritativeOutcomeRecord | null, players: MatchState["players"], stats: MatchState["stats"]) {
+  if (!outcome) return null;
+  return { ...outcome, standings: rankStandings(Object.values(players).map(player => ({
+    playerId: player.id, nickname: player.nickname, characterId: player.characterId, livesLeft: player.lives,
+    stats: stats[player.id] ?? emptyMatchStats(),
+  })), outcome.endedAtMatchTimeMs) };
 }
 
 function determineOutcome(players: MatchState["players"], matchTimeMs: number): AuthoritativeOutcomeRecord | null {
@@ -279,13 +312,14 @@ export function clearMatchMovement(state: MatchState, retiredSequences: Readonly
 export function settleFrozenDepartures(state: MatchState, departedPlayerIds: readonly string[]): MatchState {
   if (state.outcome || departedPlayerIds.length === 0) return state;
   const players = { ...state.players };
+  const stats = { ...state.stats };
   for (const id of departedPlayerIds) {
     const player = players[id];
     if (!player) continue;
     const departed = { ...player };
-    if (forfeitPlayer(departed)) players[id] = departed;
+    if (forfeitPlayer(departed, stats, state.matchTimeMs)) players[id] = departed;
   }
-  return { ...state, players, outcome: determineOutcome(players, state.matchTimeMs) };
+  return { ...state, players, stats, outcome: withStandings(determineOutcome(players, state.matchTimeMs), players, stats) };
 }
 
 const DEFAULT_CHARACTERS = [
@@ -323,6 +357,8 @@ export function createMatch(options: CreateMatchOptions): MatchState {
   const dropSeed = options.seeds?.drops ?? 67890;
   const bonusSeed = (dropSeed ^ 0xA5A5A5A5) >>> 0;
   const blockDensity = options.blockDensity ?? 0.7;
+
+  const gameMode = options.gameMode ?? DEFAULT_GAME_MODE;
 
   const mapPrng = createPrng(mapSeed);
   const walls = createStandardWalls(columns, rows);
@@ -363,6 +399,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
       turnBufferMs: 0,
       lastMovementAtMs: 0,
       bombExitAllowances: [],
+      ...(gameMode === "bad_blood" ? { ability: initialAbilityState(charId) } : {}),
     };
   });
 
@@ -383,8 +420,19 @@ export function createMatch(options: CreateMatchOptions): MatchState {
     }
   }
 
+  // Classic rolls a crate's contents when it breaks. Bad Blood decides them now,
+  // because Hank can look inside. The odds are the same.
+  const hiddenDrops: MatchState["hiddenDrops"] = {};
+  if (gameMode === "bad_blood") {
+    const contents = createPrng((dropSeed ^ 0x5bd1e995) >>> 0);
+    for (const id of Object.keys(blocks)) {
+      if (contents() < dropChanceForPlayerCount(options.roster.length)) hiddenDrops[id] = { kind: chooseDropKind(players, contents()) };
+    }
+  }
+
   return {
     matchId: options.matchId,
+    gameMode,
     mapId,
     tick: 0,
     matchTimeMs: 0,
@@ -404,6 +452,11 @@ export function createMatch(options: CreateMatchOptions): MatchState {
     pendingDrops: {},
     warnings: {},
     outcome: null,
+    stats: Object.fromEntries(options.roster.map(player => [player.id, emptyMatchStats()])),
+    flameOwners: {},
+    effects: {},
+    decoys: {},
+    hiddenDrops,
     prngState: {
       dropSeed,
       bonusSeed,
@@ -413,6 +466,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
       flame: 0,
       pickup: 0,
       warning: 0,
+      effect: 0,
     },
   };
 }
@@ -448,6 +502,7 @@ export function stepMatch(
       bombExitAllowances: p.bombExitAllowances ? [...p.bombExitAllowances] : [],
       collectedUpgrades: p.collectedUpgrades ? [...p.collectedUpgrades] : [],
       path: undefined,
+      ...(p.ability ? { ability: { ...p.ability } } : {}),
     };
   }
 
@@ -458,6 +513,10 @@ export function stepMatch(
   const pendingDrops = { ...state.pendingDrops };
   const warnings = { ...state.warnings };
   const counters = { ...state.counters };
+  const stats: MatchState["stats"] = Object.fromEntries(Object.entries(state.stats).map(([id, entry]) => [id, { ...entry }]));
+  const flameOwners = { ...state.flameOwners };
+  const effects = { ...state.effects };
+  const decoys = { ...state.decoys };
 
   const dropPrng = createPrng(state.prngState.dropSeed + nextTick);
   const bonusPrng = createPrng(state.prngState.bonusSeed + nextTick);
@@ -466,22 +525,45 @@ export function stepMatch(
   for (const p of Object.values(players)) {
     if ((p.poisonUntilMs ?? 0) > 0 && nextMatchTimeMs >= (p.poisonUntilMs ?? 0)) {
       p.poisonUntilMs = 0;
-      p.speedTilesPerSecond = speedFromLevel(p.speedLevel);
+      p.speedTilesPerSecond = currentSpeed(p, nextMatchTimeMs);
       important = true;
+    }
+    const ability = p.ability;
+    if (ability) {
+      if (ability.armedBombId && !bombs[ability.armedBombId]) ability.armedBombId = null;
+      for (const timer of ["hasteUntilMs", "slowUntilMs", "surgeUntilMs"] as const) {
+        if (ability[timer] > 0 && nextMatchTimeMs >= ability[timer]) {
+          ability[timer] = 0;
+          p.speedTilesPerSecond = currentSpeed(p, nextMatchTimeMs);
+          important = true;
+        }
+      }
     }
     if (p.protectedUntilMs > state.matchTimeMs && p.protectedUntilMs <= nextMatchTimeMs) important = true;
   }
   for (const flame of Object.values(flames)) {
     if (nextMatchTimeMs >= flame.endsAtMs) {
       delete flames[flame.id];
+      delete flameOwners[flame.id];
       important = true;
     }
+  }
+  for (const effect of Object.values(effects)) {
+    if (nextMatchTimeMs < effect.endsAtMs) continue;
+    delete effects[effect.id];
+    important = true;
+    if (effect.kind !== "delivery" || !effect.pickup) continue;
+    counters.pickup++;
+    const pickupId = `pickup_${counters.pickup}`;
+    pickups[pickupId] = { id: pickupId, x: effect.x, y: effect.y, kind: effect.pickup,
+      ...(effect.pickup === "bomb_capacity" ? { skin: "fulminated_mercury" as const } : {}) };
+    transitions.push({ kind: "pickup_spawned", matchTimeMs: nextMatchTimeMs, pickupId });
   }
 
   // 2. Apply departures and inputs/movement
   for (const input of stepData.inputs) {
     if (input.kind === "departure") {
-      if (forfeitPlayer(players[input.playerId])) important = true;
+      if (forfeitPlayer(players[input.playerId], stats, nextMatchTimeMs)) important = true;
     } else if (input.kind === "move") {
       const p = players[input.playerId];
       if (!p || p.eliminated) {
@@ -563,6 +645,17 @@ export function stepMatch(
     p.path = result.path;
   }
 
+  const bombRange = (p: MatchPlayerState) =>
+    (p.poisonUntilMs ?? 0) > nextMatchTimeMs ? Math.max(1, p.flameRange - 1) : p.flameRange;
+  const allowExit = (cell: { x: number; y: number }) => {
+    const key = `${cell.x},${cell.y}`;
+    for (const other of Object.values(players)) {
+      if (!bodyOverlapsCell(other, cell)) continue;
+      if (!other.bombExitAllowances) other.bombExitAllowances = [];
+      if (!other.bombExitAllowances.includes(key)) other.bombExitAllowances.push(key);
+    }
+  };
+
   // Bomb placement uses the position after this step's movement.
   for (const input of stepData.inputs) {
     if (input.kind === "bomb") {
@@ -624,7 +717,8 @@ export function stepMatch(
       // Valid placement
       counters.bomb++;
       const bombId = `bomb_${counters.bomb}`;
-      const poisoned = (p.poisonUntilMs ?? 0) > nextMatchTimeMs;
+      const surging = (p.ability?.surgeUntilMs ?? 0) > nextMatchTimeMs;
+      if (surging) p.ability!.surgeUntilMs = 0;
       bombs[bombId] = {
         id: bombId,
         ownerPlayerId: p.id,
@@ -632,23 +726,16 @@ export function stepMatch(
         y: bombCellY,
         placedAtMs: nextMatchTimeMs,
         explodeAtMs: nextMatchTimeMs + BOMB_FUSE_MS,
-        range: poisoned ? Math.max(1, p.flameRange - 1) : p.flameRange,
+        range: bombRange(p) + (surging ? ABILITY_TUNING.blowoutRangeBonus : 0),
         stationary: true,
         source: "player",
+        ...(surging ? { variant: "blowout" as const } : {}),
       };
 
       p.placedBombs++;
       important = true;
 
-      // Grant bomb exit allowance to overlapping players
-      for (const other of Object.values(players)) {
-        if (bodyOverlapsCell(other, { x: bombCellX, y: bombCellY })) {
-          if (!other.bombExitAllowances) other.bombExitAllowances = [];
-          if (!other.bombExitAllowances.includes(`${bombCellX},${bombCellY}`)) {
-            other.bombExitAllowances.push(`${bombCellX},${bombCellY}`);
-          }
-        }
-      }
+      allowExit({ x: bombCellX, y: bombCellY });
 
       inputResults.push({
         kind: "bomb",
@@ -684,13 +771,46 @@ export function stepMatch(
       stationary: true,
       source: "rain",
     };
-    for (const other of Object.values(players)) {
-      if (bodyOverlapsCell(other, warning)) {
-        if (!other.bombExitAllowances) other.bombExitAllowances = [];
-        const cellKey = `${warning.x},${warning.y}`;
-        if (!other.bombExitAllowances.includes(cellKey)) other.bombExitAllowances.push(cellKey);
-      }
-    }
+    allowExit(warning);
+  }
+
+  const breakBlock = (blockId: string, playerId: string | undefined) => {
+    const block = blocks[blockId];
+    if (!block) return;
+    delete blocks[blockId];
+    clearEvidence(effects, block);
+    transitions.push({ kind: "block_destroyed", matchTimeMs: nextMatchTimeMs, blockId });
+    const breaker = playerId === undefined ? undefined : stats[playerId];
+    if (breaker) breaker.cratesDestroyed++;
+    let kind: PickupKind | undefined;
+    if (state.gameMode === "bad_blood") kind = state.hiddenDrops[blockId]?.kind;
+    else if (dropPrng() < dropChanceForPlayerCount(state.matchStartPlayerCount)) kind = chooseDropKind(players, dropPrng());
+    if (kind) pendingDrops[blockId] = {
+      blockId, cell: { x: block.x, y: block.y }, kind,
+      skin: kind === "bomb_capacity" ? "fulminated_mercury" : undefined,
+    };
+  };
+
+  // Abilities act on this step's positions and new bombs, before anything explodes.
+  const board: AbilityBoard = {
+    now: nextMatchTimeMs, players, blocks, bombs, pickups, warnings, effects, decoys, counters,
+    hiddenDrops: state.hiddenDrops,
+    limits: { bombCapacity: BOMB_CAPACITY_MAX, flameRange: FLAME_RANGE_MAX, speedLevel: SPEED_LEVEL_MAX },
+    bombFuseMs: BOMB_FUSE_MS,
+    bombRange,
+    isWall: (x, y) => isWall(x, y, state.map.columns, state.map.rows),
+    allowExit,
+    breakBlock,
+    refreshSpeed: player => { player.speedTilesPerSecond = currentSpeed(player, nextMatchTimeMs); },
+  };
+  for (const input of stepData.inputs) {
+    if (input.kind !== "ability") continue;
+    const { playerId, requestId } = input;
+    const result = useAbility(board, players[playerId]);
+    if (result.ok) important = true;
+    inputResults.push(result.ok
+      ? { kind: "ability", playerId, requestId, status: "accepted", data: { matchId: state.matchId, ...(result.privateBombId ? { fakeBombId: result.privateBombId } : {}) } }
+      : { kind: "ability", playerId, requestId, status: "rejected", code: result.code, message: result.message });
   }
 
   // 3. Calculate due bombs and chain reactions using pre-explosion terrain snapshot
@@ -721,12 +841,19 @@ export function stepMatch(
     }
   }
 
-  const destroyedBlockIds = new Set<string>();
-  const newFlameCells: { x: number; y: number }[] = [];
+  // Each destroyed crate counts for the owner of the first bomb that reached it.
+  const destroyedBlocks = new Map<string, string>();
 
   while (bombQueue.length > 0) {
     const bombId = bombQueue.shift()!;
     const bomb = initialBombsSnapshot[bombId]!;
+    if (decoys[bombId]) {
+      delete decoys[bombId];
+      delete bombs[bombId];
+      smokeOut(board, bomb);
+      important = true;
+      continue;
+    }
 
     // Free capacity for a player's bomb. Rain bombs have no owner capacity.
     const owner = players[bomb.ownerPlayerId];
@@ -748,6 +875,7 @@ export function stepMatch(
     ];
 
     for (const d of dirs) {
+      let burnsThrough = bomb.variant === "blowout" ? 1 : 0;
       for (let dist = 1; dist <= bomb.range; dist++) {
         const cx = bx + d.dx * dist;
         const cy = by + d.dy * dist;
@@ -775,9 +903,8 @@ export function stepMatch(
         );
         if (hitBlock) {
           thisBombFlameCells.push({ x: cx, y: cy });
-          if (!destroyedBlockIds.has(hitBlock.id)) {
-            destroyedBlockIds.add(hitBlock.id);
-          }
+          if (!destroyedBlocks.has(hitBlock.id)) destroyedBlocks.set(hitBlock.id, bomb.ownerPlayerId);
+          if (burnsThrough-- > 0) continue;
           break; // Block stops ray
         }
 
@@ -793,6 +920,7 @@ export function stepMatch(
       startedAtMs: nextMatchTimeMs,
       endsAtMs: nextMatchTimeMs + FLAME_LIFETIME_MS,
     };
+    flameOwners[flameId] = bomb.ownerPlayerId;
 
     transitions.push({
       kind: "detonation",
@@ -800,34 +928,10 @@ export function stepMatch(
       bombId,
       flameCells: thisBombFlameCells,
     });
-
-    for (const cell of thisBombFlameCells) {
-      newFlameCells.push(cell);
-    }
   }
 
   // Remove destroyed blocks and roll for pickup drops
-  for (const blkId of Array.from(destroyedBlockIds).sort()) {
-    const blk = blocks[blkId];
-    if (blk) {
-      delete blocks[blkId];
-      transitions.push({
-        kind: "block_destroyed",
-        matchTimeMs: nextMatchTimeMs,
-        blockId: blkId,
-      });
-
-      if (dropPrng() < dropChanceForPlayerCount(state.matchStartPlayerCount)) {
-        const kind = chooseDropKind(players, dropPrng());
-        pendingDrops[blkId] = {
-          blockId: blkId,
-          cell: { x: blk.x, y: blk.y },
-          kind,
-          skin: kind === "bomb_capacity" ? "fulminated_mercury" : undefined,
-        };
-      }
-    }
-  }
+  for (const blockId of [...destroyedBlocks.keys()].sort()) breakBlock(blockId, destroyedBlocks.get(blockId));
 
   // 4. Resolve player damage
   const allActiveFlameCells: { x: number; y: number }[] = [];
@@ -852,6 +956,9 @@ export function stepMatch(
         if (p.lives <= 0) {
           p.eliminated = true;
           p.lives = 0;
+          stats[p.id]!.eliminatedAtMs = nextMatchTimeMs;
+          const credited = creditElimination(p.id, path, flames, flameOwners, players);
+          if (credited) stats[credited]!.eliminations++;
         }
       }
     }
@@ -908,6 +1015,7 @@ export function stepMatch(
       const collector = candidates[0]!;
       const gained = applyPickup(collector, pickup, nextMatchTimeMs);
       if (gained) {
+        stats[collector.id]!.powerupsCollected++;
         collector.collectedUpgrades = [...(collector.collectedUpgrades ?? []), gained];
       }
 
@@ -921,7 +1029,7 @@ export function stepMatch(
   }
 
   // 7. Evaluate outcome
-  const outcome = determineOutcome(players, nextMatchTimeMs);
+  const outcome = withStandings(determineOutcome(players, nextMatchTimeMs), players, stats);
 
   if (
     outcome === null &&
@@ -971,6 +1079,10 @@ export function stepMatch(
     pendingDrops,
     warnings,
     outcome,
+    stats,
+    flameOwners,
+    effects,
+    decoys,
     prngState: {
       dropSeed: state.prngState.dropSeed + 1,
       bonusSeed: state.prngState.bonusSeed + 1,
@@ -1005,8 +1117,26 @@ export function getMatchSnapshot(state: MatchState) {
     flames: state.flames,
     powerups: state.pickups,
     warnings: state.warnings,
+    // Absent in Classic, so its publications are unchanged.
+    ...(state.gameMode === "bad_blood" ? { effects: state.effects } : {}),
     outcome: state.outcome,
   };
+}
+
+/**
+ * The owner of the flame that took the last life. The newest flame wins when
+ * several overlap. Your own bombs and bomb rain credit nobody.
+ */
+function creditElimination(victimId: string, path: Point[], flames: MatchState["flames"],
+  owners: MatchState["flameOwners"], players: MatchState["players"]): string | null {
+  let credited: { owner: string; startedAtMs: number } | null = null;
+  for (const flame of Object.values(flames)) {
+    const owner = owners[flame.id];
+    if (!owner || owner === victimId || !players[owner]) continue;
+    if (credited && flame.startedAtMs <= credited.startedAtMs) continue;
+    if (flame.cells.some(cell => hurtboxPathTouchesCell(path, cell))) credited = { owner, startedAtMs: flame.startedAtMs };
+  }
+  return credited?.owner ?? null;
 }
 
 function applyPickup(
@@ -1027,11 +1157,10 @@ function applyPickup(
   if (pickup.kind === "speed") {
     const before = collector.speedLevel;
     collector.speedLevel = Math.min(SPEED_LEVEL_MAX, collector.speedLevel + 1);
-    const poisoned = (collector.poisonUntilMs ?? 0) > matchTimeMs;
-    collector.speedTilesPerSecond = poisoned ? poisonedSpeed(collector.speedLevel) : speedFromLevel(collector.speedLevel);
+    collector.speedTilesPerSecond = currentSpeed(collector, matchTimeMs);
     return collector.speedLevel > before ? "speed" : null;
   }
   collector.poisonUntilMs = matchTimeMs + POISON_DURATION_MS;
-  collector.speedTilesPerSecond = poisonedSpeed(collector.speedLevel);
+  collector.speedTilesPerSecond = currentSpeed(collector, matchTimeMs);
   return null;
 }

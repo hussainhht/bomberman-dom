@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <!-- Signal arcs from antenna tip -->
+  <path d="M53 10C62 6 72 9 78 16" stroke="#00f0ff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M57 20C62 18 68 19 71 24" stroke="#00f0ff" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Antenna mast -->
+  <path d="M47 35L55 17" stroke="#171a20" stroke-width="9.5" stroke-linecap="round"/>
+  <path d="M47 35L55 17" stroke="#b6c5d1" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Red beacon bulb at antenna tip -->
+  <circle cx="56" cy="15" r="8.5" fill="#e63946" stroke="#171a20" stroke-width="4"/>
+  <circle cx="53.5" cy="12.5" r="2.8" fill="#ffd8dc"/>
+
+  <!-- Brass bomb collar -->
+  <path d="M35 31L52 36L49 45L32 40Z" fill="#d9a43d" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M36.5 34L44 36.2L42.5 40.2L35 38Z" fill="#ffea99"/>
+
+  <!-- Bomb body (lifted mid-slate so silhouette pops on dark round buttons at 32px) -->
+  <circle cx="42" cy="61" r="27" fill="#3e4b59" stroke="#171a20" stroke-width="4.5"/>
+  <!-- Bottom-right cel shadow -->
+  <path d="M62 43A25 25 0 0 1 24 79A27 27 0 0 0 68 51A25 25 0 0 0 62 43Z" fill="#252e38"/>
+  <!-- Hazard yellow band -->
+  <path d="M16.5 64C28 70.5 56 70.5 67.5 64L65.8 72.5C54 78 30 78 18.2 72.5Z" fill="#ffc933" stroke="#171a20" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Top-left specular highlight -->
+  <path d="M24.5 53C26 44 32 38.5 40 37.5" stroke="#a8bac9" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="25.2" cy="59.5" r="2.6" fill="#c3d3e0"/>
+  <!-- Blinking red status LED on bomb face -->
+  <circle cx="55" cy="54" r="5.5" fill="#e63946" stroke="#171a20" stroke-width="3.2"/>
+  <circle cx="53.5" cy="52.5" r="1.8" fill="#fff4d3"/>
+</svg>

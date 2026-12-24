@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <radialGradient id="sparkAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffce0" stop-opacity="0.95"/>
+      <stop offset="32%" stop-color="#ffc933" stop-opacity="0.72"/>
+      <stop offset="68%" stop-color="#ff6b22" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ff6b22" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Centered cleanly on the fuse tip at (414, 214) -->
+  <circle cx="414" cy="214" r="68" fill="url(#sparkAura)"/>
+
+  <!-- Bold cel-shaded orange/gold spark burst -->
+  <path d="M414 166L421 196L448 178L431 206L462 214L431 222L447 248L421 230L414 260L407 230L381 247L397 222L368 214L397 206L382 180L407 196Z" fill="#ff7d26" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M414 180L419 202L438 190L425 209L446 214L425 219L437 237L419 225L414 246L409 225L391 236L403 219L384 214L403 209L392 192L409 202Z" fill="#ffc933"/>
+  <circle cx="414" cy="214" r="11" fill="#fffdf0"/>
+
+  <!-- Flying ember streaks & glowing sparks -->
+  <path d="M446 168L462 150" stroke="#ffc933" stroke-width="5" stroke-linecap="round"/>
+  <path d="M466 198L486 192" stroke="#ff8833" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M384 164L374 146" stroke="#ffe580" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M454 244L472 256" stroke="#ffc933" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Warm rising ember motes -->
+  <circle cx="436" cy="140" r="4.5" fill="#ffe680"/>
+  <circle cx="476" cy="168" r="3.5" fill="#ff8833"/>
+  <circle cx="394" cy="134" r="3.5" fill="#fff4d3"/>
+  <circle cx="490" cy="222" r="3" fill="#ffc933"/>
+  <circle cx="358" cy="158" r="3" fill="#ff8833"/>
+  <circle cx="456" cy="122" r="2.8" fill="#fff4d3"/>
+</svg>

@@ -181,6 +181,7 @@ try {
     await peer.page.locator("#nickname-input").fill(peer.name);
   }));
   await host.page.getByRole("button", { name: "Create Lobby", exact: true }).click();
+  await host.page.locator("#mode-card-classic").click();
   const code = await host.page.locator(".room-code-value").textContent();
   await host.page.locator("#lobby-map-select").selectOption(map);
   await host.page.getByRole("button", { name: size + "×" + size, exact: true }).click();

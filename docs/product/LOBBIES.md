@@ -59,6 +59,9 @@ controls are also implemented and checked; the full lobby scene, chat, and
 gameplay integration remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
+**2026-12-24, Proposed:** The host also picks the [game mode](GAME_MODES.md#modes)
+in a new room.
+
 ## Approved player experience
 
 Every lobby has a shareable code, including a lobby entered through Quick play.

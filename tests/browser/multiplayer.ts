@@ -71,9 +71,10 @@ try {
   const admit = async (index: number) => {
     const client = clients[index]!;
     // Keep acceptance clients out of rooms already open in a developer's browser.
-    if (index === 0 || index === 4)
+    if (index === 0 || index === 4) {
       await client.page.getByRole("button", { name: "Create Lobby", exact: true }).click();
-    else {
+      await client.page.locator("#mode-card-classic").click();
+    } else {
       assert.ok(isolatedCode);
       await client.page.locator("#room-code-input").fill(isolatedCode);
       await client.page.getByRole("button", { name: "Join Code", exact: true }).click();
@@ -137,7 +138,8 @@ try {
   await mkdir("test-results", { recursive: true });
   await first.page.screenshot({ path: `test-results/lobby-${choice}.png`, fullPage: true });
   await first.page.locator("#match-arena").waitFor({ timeout: 30000 });
-  assert.equal(await first.page.locator("#match-arena .entity-layer .player").count(), 4);
+  // The arena shell can appear a few frames before the first snapshot fills it.
+  await first.page.waitForFunction("document.querySelectorAll('#match-arena .entity-layer .player').length === 4");
   await first.page.screenshot({ path: `test-results/movement-${choice}.png`, fullPage: true });
   // In particular, the final-three-second sampler must cancel cleanly as all
   // four scene scopes are retired. Native rAF cancellation needs a Window call.

@@ -26,6 +26,10 @@ import type { ReplayReadiness } from "./replay/types.js";
 import type { RoomChatPatch } from "./screens/room-chat.js";
 import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
 import { remainingSeconds } from "./countdown.js";
+import type { GameMode } from "../shared/game-mode.js";
+import { copyStandings } from "../shared/standings.js";
+import type { AbilityHudState } from "./arena/ability-hud.js";
+import { HELP_TOPICS, type HelpTopic } from "./screens/help-topics.js";
 import { bindingActions, defaultSettings, type PlayerSettings } from "./input/settings.js";
 import { initialArenaMenu, initialPauseMenu, type ArenaMenuState, type PauseMenuState } from "./screens/arena-menu-state.js";
 import { INITIAL_MATCH_EVENT, type MatchEventState } from "./arena/match-events.js";
@@ -62,6 +66,10 @@ export interface ClientAppState {
   visibility: "public" | "private";
   mapId: MapId;
   mapSize: MapSize;
+  gameMode: GameMode | null;
+  /** The host reopened the mode cards. They open by themselves until a mode exists. */
+  modePickerOpen: boolean;
+  helpTopic: HelpTopic;
 
   // Chat
   chatMessages: ChatMessageSummary[];
@@ -88,6 +96,10 @@ export interface ClientAppState {
   padDirection: MoveDirection;
   /** Counts displayed explosions so each one restarts the board shake. */
   arenaShake: number;
+  /** Null in Classic, which has no ability button at all. */
+  abilityHud: AbilityHudState | null;
+  /** Why the last press was refused. `count` replays the shake. */
+  abilityNotice: { text: string; count: number };
 
   // TESTING ONLY same-keyboard second player. Remove before development.
   keyboardPartner: KeyboardPartnerView;
@@ -98,6 +110,12 @@ export interface ClientAppState {
     rematchError: string | null;
     replayActive: boolean;
     replayReadiness: ReplayReadiness | null;
+    /** The winner's scene plays once per match, then the ranking stays. */
+    stage: "scene" | "board";
+    /** The ranking builds up after a scene that was not skipped. */
+    animateBoard: boolean;
+    /** Each poke at the winner replays the performance. */
+    encores: number;
   };
 }
 
@@ -136,6 +154,9 @@ export function initialClientAppState(): ClientAppState {
     visibility: "public",
     mapId: DEFAULT_MAP_ID,
     mapSize: DEFAULT_MAP_SIZE,
+    gameMode: null,
+    modePickerOpen: false,
+    helpTopic: "play",
     chatMessages: [],
     chatDraft: "",
     chatOpen: false,
@@ -156,6 +177,8 @@ export function initialClientAppState(): ClientAppState {
     arenaFps: 0,
     padDirection: "none",
     arenaShake: 0,
+    abilityHud: null,
+    abilityNotice: { text: "", count: 0 },
     keyboardPartner: {
       status: "off",
       detail: "Arrow keys also move you until the second player is added.",
@@ -165,6 +188,9 @@ export function initialClientAppState(): ClientAppState {
       rematchError: null,
       replayActive: false,
       replayReadiness: null,
+      stage: "board",
+      animateBoard: true,
+      encores: 0,
     },
   };
 }
@@ -190,6 +216,22 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     typeof value === "number" && Number.isSafeInteger(value) && value >= 0,
     (draft, fps) => { draft.arenaFps = fps; }),
   shakeArena: action(draft => { draft.arenaShake++; }),
+  setModePicker: action((value: unknown): value is boolean => typeof value === "boolean", (draft, open) => { draft.modePickerOpen = open; }),
+  setHelpTopic: action((value: unknown): value is HelpTopic => HELP_TOPICS.some(topic => topic === value), (draft, topic) => { draft.helpTopic = topic; }),
+  setAbilityHud: action((value: unknown): value is AbilityHudState | null =>
+    value === null || (typeof value === "object" && "phase" in value && "cycle" in value),
+    (draft, hud) => { draft.abilityHud = hud && { ...hud }; }),
+  showAbilityNotice: action((value: unknown): value is string => typeof value === "string", (draft, text) => {
+    draft.abilityNotice = { text, count: draft.abilityNotice.count + (text ? 1 : 0) };
+  }),
+  setResultsStage: action((value: unknown): value is { stage: "scene" | "board"; animateBoard: boolean } =>
+    typeof value === "object" && value !== null && "stage" in value && (value.stage === "scene" || value.stage === "board")
+      && "animateBoard" in value && typeof value.animateBoard === "boolean",
+    (draft, { stage, animateBoard }) => {
+      draft.postMatch.stage = stage;
+      draft.postMatch.animateBoard = animateBoard;
+    }),
+  encore: action(draft => { draft.postMatch.encores++; }),
   toggleHitboxes: action(draft => { draft.debugHitboxes = !draft.debugHitboxes; }),
   resize: action((val: unknown): val is ClientAppState["layout"] => {
     return typeof val === "object" && val !== null
@@ -257,6 +299,10 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
       draft.matchEvent = { ...INITIAL_MATCH_EVENT };
       draft.outcome = null;
       draft.arenaShake = 0;
+      draft.abilityHud = null;
+      draft.abilityNotice = { text: "", count: 0 };
+      draft.postMatch.stage = "board";
+      draft.postMatch.encores = 0;
     }
     if (session.screen !== "arena" || session.connectionStatus !== "open" || draft.matchId !== session.matchId) {
       if (draft.arenaMenu.page !== null && !(wasLobby && isLobby && !changedRoom)) draft.arenaMenu = initialArenaMenu();
@@ -297,6 +343,8 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.visibility = session.visibility;
     draft.mapId = session.mapId;
     draft.mapSize = session.mapSize;
+    if (changedRoom || !session.isHost || session.screen !== "waiting" || draft.gameMode !== session.gameMode) draft.modePickerOpen = false;
+    draft.gameMode = session.gameMode;
     const localMember = session.playerId ? session.players.find(p => p.id === session.playerId) : undefined;
     if (localMember && isCharacterId(localMember.characterId)) {
       draft.preferredCharacterId = localMember.characterId;
@@ -398,7 +446,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   setOutcome: action(
     (val: unknown): val is AuthoritativeOutcomeRecord | null => typeof val === "object",
     (draft, outcome) => {
-      draft.outcome = outcome;
+      draft.outcome = outcome && { ...outcome, standings: copyStandings(outcome.standings ?? []) };
       if (outcome) {
         draft.screen = "results";
       }
@@ -409,6 +457,8 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.chatOpen = false;
     draft.chatPreviews = [];
     draft.postMatch.replayActive = true;
+    // Returning from the replay must not count everything up again.
+    draft.postMatch.animateBoard = false;
   }),
 
   setReplayReadiness: action((value: unknown): value is ReplayReadiness => {

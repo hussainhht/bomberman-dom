@@ -133,6 +133,7 @@ try {
   await nickname.pressSequentially("Bader");
   assert.equal(await nickname.inputValue(), "Bader");
   await create.click();
+  await host.page.locator("#mode-card-classic").click();
   const code = await host.page.locator(".room-code-value").textContent();
   assert.ok(code);
   assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
@@ -167,6 +168,7 @@ try {
   const guest = await client("?client=lobby&source=browser-test");
   await guest.page.locator("#nickname-input").pressSequentially("Qasim");
   await guest.page.getByRole("button", { name: "Quick Play", exact: true }).click();
+  await guest.page.locator("#mode-card-classic").click();
   const publicCode = await guest.page.locator(".room-code-value").textContent();
   assert.notEqual(publicCode, code, "private room is excluded from Quick Play");
   await until(() => roomUpdate(guest)?.payload.visibility === "public" ? true : undefined, "Quick Play public room");
@@ -229,7 +231,7 @@ try {
   await host.page.locator(".replay-restart-btn").click();
   await until(async () => (await replayClock.textContent()) === "05:00" ? true : undefined, "restart restores the initial clock");
   await host.page.locator(".replay-back-btn").click();
-  await guest.page.getByRole("button", { name: "Leave Match", exact: true }).click();
+  await guest.page.getByRole("button", { name: "Leave Room", exact: true }).click();
   await guest.page.locator("#nickname-input").waitFor();
   await until(() => guest.sockets.size === 0 ? true : undefined, "results Leave closes the old socket");
   assert.equal(await guest.page.locator("#nickname-input").inputValue(), "Qasim");

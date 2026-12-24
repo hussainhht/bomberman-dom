@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <!-- Flying debris shards -->
+  <polygon points="12,15 24,11 20,25" fill="#ffc933" stroke="#171a20" stroke-width="3.8" stroke-linejoin="round"/>
+  <polygon points="79,13 88,22 76,26" fill="#e63946" stroke="#171a20" stroke-width="3.8" stroke-linejoin="round"/>
+  <polygon points="80,72 89,80 76,85" fill="#ffc933" stroke="#171a20" stroke-width="3.8" stroke-linejoin="round"/>
+  <polygon points="10,72 21,76 13,86" fill="#e63946" stroke="#171a20" stroke-width="3.8" stroke-linejoin="round"/>
+
+  <!-- Outer fiery crimson blast starburst -->
+  <path d="M48 7L57 26L77 16L70 36L90 43L71 54L83 73L62 69L57 89L46 72L29 86L32 65L10 67L24 51L7 38L28 34L21 14L41 25Z" fill="#e63946" stroke="#171a20" stroke-width="4.5" stroke-linejoin="round"/>
+
+  <!-- Mid hazard-yellow shockwave burst -->
+  <path d="M48 19L54 34L70 28L62 43L77 49L62 56L69 70L54 64L48 78L42 64L27 70L34 56L19 49L34 43L26 28L42 34Z" fill="#ffc933" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- White-hot inner flash -->
+  <path d="M48 32L52 42L63 41L55 50L61 60L49 56L44 65L41 55L31 53L39 46L36 36L46 41Z" fill="#fff4d3"/>
+
+  <!-- Bold dark fracture cracks radiating from center -->
+  <path d="M48 48L34 31M48 48L68 35M48 48L61 69M48 48L29 61" stroke="#171a20" stroke-width="4.6" stroke-linecap="round"/>
+  <circle cx="48" cy="48" r="5.5" fill="#171a20"/>
+</svg>

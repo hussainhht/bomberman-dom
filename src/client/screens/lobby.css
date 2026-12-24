@@ -23,6 +23,8 @@
 .lobby-code-row .lobby-invite-button:hover { background: #ffe58a; }
 .lobby-copy-feedback:empty { display: none; }
 .lobby-hud-status { min-width: 210px; text-align: center; border-top-color: var(--cyan); }
+/* The rules hang under the crew count, where everyone looks while waiting. */
+.lobby-hud > .mode-plate { grid-column: 2; justify-self: stretch; pointer-events: auto; }
 .lobby-crew-count { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .lobby-crew-count > span:first-child { font: 700 22px/1.15 ui-monospace, monospace; color: #f8f2db; }
 .lobby-crew-slots { display: flex; gap: 5px; justify-content: center; margin: 6px 0; }
@@ -82,7 +84,7 @@
 }
 .lobby-round {
   display: grid; align-items: end; gap: 20px;
-  grid-template-columns: minmax(212px, 252px) 200px 128px;
+  grid-template-columns: minmax(180px, 230px) 180px minmax(170px, 210px) 116px;
 }
 .lobby-round .lobby-hud-label { color: #f2e9da; font-size: 13px; letter-spacing: 0; }
 .lobby-round .lobby-size-control { margin: 0; }
@@ -128,7 +130,7 @@
 .lobby-settings .arena-settings-toggle input { width: 18px; height: 18px; }
 @media (max-width: 1080px) { .lobby-venue h1 { max-width: 155px; } }
 @media (max-width: 900px) {
-  .lobby-round { grid-template-columns: minmax(150px, 206px) 158px 80px; gap: 8px; }
+  .lobby-round { grid-template-columns: minmax(120px, 180px) 140px minmax(130px, 160px) 72px; gap: 8px; }
   .lobby-round .lobby-size-button { padding-inline: 1px; font-size: 13px; }
   .lobby-venue h1 { max-width: 130px; font-size: 15px; }
   .lobby-venue p { font-size: 12px; }
@@ -139,12 +141,15 @@
   .lobby-shortcuts { order: 1; }
   .lobby-venue h1 { max-width: none; font-size: 16px; }
   .lobby-venue p { margin: 0; }
-  .lobby-round { grid-template-columns: minmax(0, 1fr) 170px 82px; gap: 10px; }
+  .lobby-round { grid-template-columns: minmax(0, 1fr) 150px minmax(130px, 150px) 74px; gap: 8px; }
 }
 @media (max-width: 519px) {
   [data-local] .lobby-hud { height: 206px; }
+  .lobby-hud > .mode-plate { grid-column: 1 / -1; grid-row: 3; }
   .lobby-venue h1 { max-width: 118px; font-size: 14px; }
   .lobby-venue p { font-size: 11px; }
-  .lobby-round { grid-template-columns: minmax(0, 1fr) 90px; }
-  .lobby-round .lobby-map-control { grid-column: 1 / -1; min-width: 0; }
+  .lobby-round { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 84px; }
+  .lobby-round .lobby-map-control { grid-column: 1; min-width: 0; }
+  .lobby-round .lobby-size-control { grid-column: 2 / -1; grid-row: 1; }
+  .lobby-round .mode-plate { grid-column: 1 / 3; }
 }

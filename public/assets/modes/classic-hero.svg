@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <radialGradient id="bombBody" cx="34%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#455362"/>
+      <stop offset="46%" stop-color="#252e37"/>
+      <stop offset="86%" stop-color="#151b21"/>
+      <stop offset="100%" stop-color="#0f1318"/>
+    </radialGradient>
+    <radialGradient id="bombHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffc933" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#ff9933" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#ff9933" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brassCollar" x1="308" y1="215" x2="364" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2cc68"/>
+      <stop offset="52%" stop-color="#be8a32"/>
+      <stop offset="100%" stop-color="#7c5419"/>
+    </linearGradient>
+    <linearGradient id="yellowBand" x1="196" y1="362" x2="404" y2="394" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe270"/>
+      <stop offset="45%" stop-color="#ffc933"/>
+      <stop offset="100%" stop-color="#d49312"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle warm golden aura behind the hero bomb -->
+  <circle cx="300" cy="340" r="168" fill="url(#bombHalo)"/>
+
+  <!-- Grounding contact shadow -->
+  <ellipse cx="300" cy="456" rx="116" ry="26" fill="#0d0805" fill-opacity="0.72"/>
+  <ellipse cx="300" cy="454" rx="76" ry="14" fill="#050302" fill-opacity="0.8"/>
+
+  <!-- Braided rope fuse curving gracefully up-right -->
+  <path d="M342 232C354 198 377 180 398 190C409 195 415 204 414 214" stroke="#171a20" stroke-width="24" stroke-linecap="round"/>
+  <path d="M342 232C354 198 377 180 398 190C409 195 415 204 414 214" stroke="#dfc184" stroke-width="12.5" stroke-linecap="round"/>
+  <!-- Rope twist notches -->
+  <path d="M352 214L361 218M364 196L372 203M382 186L386 196M398 189L398 199" stroke="#a68142" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Brass fuse collar -->
+  <g transform="rotate(30 338 242)">
+    <rect x="308" y="220" width="60" height="36" rx="6" fill="url(#brassCollar)" stroke="#171a20" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M317 228H340" stroke="#fff2b5" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Iconic glossy Bombing Bad bomb sphere -->
+  <circle cx="298" cy="346" r="112" fill="url(#bombBody)" stroke="#171a20" stroke-width="10"/>
+
+  <!-- Warm bounced diner rim light on bottom-left & top-right -->
+  <path d="M210 400C234 434 278 448 326 442" stroke="#d48a3b" stroke-opacity="0.32" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Classic hazard-yellow belly band -->
+  <path d="M194 374C244 404 352 404 402 374L394 404C344 432 252 432 202 404Z" fill="url(#yellowBand)" stroke="#171a20" stroke-width="6.5" stroke-linejoin="round"/>
+  <!-- Warm specular accent on band -->
+  <path d="M216 389C245 404 282 409 318 408" stroke="#fff4c4" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.72"/>
+
+  <!-- Signature curved top-left specular gleam (matching bomb.png) -->
+  <path d="M222 328C226 286 254 258 292 252" stroke="#cfdbe6" stroke-width="16" stroke-linecap="round" stroke-opacity="0.82"/>
+  <circle cx="222" cy="355" r="7" fill="#cfdbe6" fill-opacity="0.75"/>
+</svg>

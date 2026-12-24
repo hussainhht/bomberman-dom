@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <radialGradient id="ledGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5a66" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#e63946" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#e63946" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Foreground REMOTE-ANTENNA BOMB anchored cleanly in front of the fighters -->
+  <ellipse cx="300" cy="496" rx="68" ry="16" fill="#080b0f" fill-opacity="0.82"/>
+
+  <!-- Radio pulse arcs off the bomb's remote antenna -->
+  <path d="M354 348C376 344 396 352 408 368" stroke="#00f0ff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M350 365C365 363 379 368 387 379" stroke="#ffc933" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Antenna mast -->
+  <path d="M322 412L343 364" stroke="#171a20" stroke-width="14" stroke-linecap="round"/>
+  <path d="M322 412L343 364" stroke="#aebcc7" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Glowing crimson remote beacon bulb -->
+  <circle cx="345" cy="359" r="28" fill="url(#ledGlow)"/>
+  <circle cx="345" cy="359" r="11" fill="#e63946" stroke="#171a20" stroke-width="4.5"/>
+  <circle cx="341.5" cy="355.5" r="3.5" fill="#ffd8dc"/>
+
+  <!-- Bomb collar -->
+  <path d="M298 402L334 414L327 432L291 420Z" fill="#c99536" stroke="#171a20" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M302 409L317 414" stroke="#fff2b5" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Bomb sphere -->
+  <circle cx="300" cy="452" r="45" fill="#252f3a" stroke="#171a20" stroke-width="6.5"/>
+  <path d="M257 462C276 474 324 474 343 462L339 477C320 488 280 488 261 477Z" fill="#e63946" stroke="#171a20" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M269 442C272 427 283 418 298 416" stroke="#93a7ba" stroke-width="7.5" stroke-linecap="round"/>
+  <!-- Armed red LED on bomb shell -->
+  <circle cx="322" cy="443" r="7.5" fill="#e63946" stroke="#171a20" stroke-width="3.5"/>
+  <circle cx="320" cy="441" r="2.2" fill="#fff4d3"/>
+
+  <!-- Foreground crackling electric lightning -->
+  <path d="M96 196L128 214L114 232L152 248" stroke="#ffc933" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M492 178L468 206L486 218L456 248" stroke="#00f0ff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Flying crimson embers (left) and sparkling frost motes (right, clear of crystals) -->
+  <polygon points="74,394 94,382 88,406" fill="#ffc933" stroke="#171a20" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="116,440 134,434 128,452" fill="#e63946" stroke="#171a20" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="434,458 450,450 444,468" fill="#00f0ff" stroke="#171a20" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="152" cy="184" r="5" fill="#ffc933"/>
+  <circle cx="446" cy="170" r="5" fill="#00f0ff"/>
+  <circle cx="206" cy="462" r="4" fill="#ff737d"/>
+  <circle cx="398" cy="458" r="4" fill="#7cf7ff"/>
+  <circle cx="422" cy="202" r="3.5" fill="#b8fbff"/>
+</svg>

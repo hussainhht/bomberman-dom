@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <defs>
+    <linearGradient id="clashSky" x1="0" y1="0" x2="600" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b0f18"/>
+      <stop offset="48%" stop-color="#141b25"/>
+      <stop offset="100%" stop-color="#0b2530"/>
+    </linearGradient>
+    <radialGradient id="redSurge" cx="20%" cy="38%" r="54%">
+      <stop offset="0%" stop-color="#e63946" stop-opacity="0.78"/>
+      <stop offset="52%" stop-color="#9e1929" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#141820" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanSurge" cx="82%" cy="36%" r="54%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.68"/>
+      <stop offset="52%" stop-color="#0a6d85" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#141820" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arenaFloor" x1="300" y1="352" x2="300" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#26303d"/>
+      <stop offset="55%" stop-color="#171d26"/>
+      <stop offset="100%" stop-color="#0e1217"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Midnight arena steel base -->
+  <rect width="600" height="720" fill="url(#clashSky)"/>
+
+  <!-- Bold diagonal clash beams -->
+  <polygon points="0,0 328,0 242,410 0,410" fill="#e63946" fill-opacity="0.14"/>
+  <polygon points="348,0 600,0 600,410 264,410" fill="#00f0ff" fill-opacity="0.13"/>
+  <polygon points="326,0 352,0 266,410 240,410" fill="#ffc933" fill-opacity="0.2"/>
+
+  <!-- Split crimson vs cyan atmospheric glow -->
+  <rect width="600" height="720" fill="url(#redSurge)"/>
+  <rect width="600" height="720" fill="url(#cyanSurge)"/>
+
+  <!-- Background jagged shattered crate silhouettes -->
+  <g fill="#121821" stroke="#171a20" stroke-width="4" opacity="0.72">
+    <polygon points="16,256 108,248 122,354 16,354"/>
+    <polygon points="484,252 586,262 586,354 474,354"/>
+  </g>
+
+  <!-- Perspective cracked concrete arena floor -->
+  <rect x="0" y="352" width="600" height="368" fill="url(#arenaFloor)"/>
+  <g stroke="#0a0e13" stroke-opacity="0.55" stroke-width="2.5">
+    <line x1="0" y1="352" x2="600" y2="352" stroke-width="4"/>
+    <line x1="0" y1="388" x2="600" y2="388"/>
+    <line x1="0" y1="436" x2="600" y2="436"/>
+    <line x1="0" y1="496" x2="600" y2="496"/>
+    <line x1="300" y1="352" x2="300" y2="720"/>
+    <line x1="215" y1="352" x2="118" y2="720"/>
+    <line x1="385" y1="352" x2="482" y2="720"/>
+    <line x1="130" y1="352" x2="-70" y2="720"/>
+    <line x1="470" y1="352" x2="670" y2="720"/>
+  </g>
+
+  <!-- Glowing energy fissures cracked into the arena floor -->
+  <path d="M180 442L126 470L92 464L42 504" stroke="#e63946" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+  <path d="M418 438L474 468L512 458L558 498" stroke="#00f0ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+  <path d="M294 460L270 506L308 532" stroke="#ffc933" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.55"/>
+
+  <!-- Floor clash glow pool -->
+  <ellipse cx="220" cy="434" rx="140" ry="44" fill="#e63946" fill-opacity="0.24"/>
+  <ellipse cx="384" cy="434" rx="140" ry="44" fill="#00f0ff" fill-opacity="0.22"/>
+</svg>

@@ -16,6 +16,7 @@ import {
   resolveMapVoteWinner,
   type MapVoteState,
 } from "../../shared/map-vote.js";
+import { DEFAULT_GAME_MODE, type GameMode } from "../../shared/game-mode.js";
 import { nicknameKey, validateNickname } from "../../shared/nickname.js";
 import { createClockPongMessage, isClockPingMessage } from "../../shared/protocol/clock.js";
 import { isCounterId, type CommonMessage } from "../../shared/protocol/common.js";
@@ -35,6 +36,8 @@ export interface LocalOptions {
   mapId: MapId;
   mapSize: MapSize;
   characterId?: CharacterId;
+  /** The next rematch waits in the lobby instead of going straight to the map vote. */
+  stayInLobby?: boolean;
 }
 
 const DEFAULT_BOT_ORDER: readonly CharacterId[] = [
@@ -76,8 +79,10 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
   let lobbyPhase: "waiting" | "countdown" = "waiting";
   let countdownEndsAtMs: number | null = null;
   let mapVote: MapVoteState | undefined;
+  let gameMode: GameMode | null = null;
   let botVotes: Array<{ playerId: string; mapId: MapId; atMs: number }> = [];
   let roomRevision = 0;
+  let quickStart = false;
   let chatId = 0, replyTurn = 0;
   let replyTimer: ReturnType<typeof setTimeout> | undefined;
   let pause: MatchPauseState = { phase: "running" };
@@ -100,8 +105,10 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     lobbyPhase = "waiting";
     countdownEndsAtMs = null;
     mapVote = undefined;
+    gameMode = null;
     botVotes = [];
     roomRevision = 0;
+    quickStart = false;
     paths.clear();
     pending.length = 0;
     seq = revision = debt = 0;
@@ -143,7 +150,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     }
     paths.clear();
     message(start ? "game:start" : outcome ? "game:end" : "game:update", {
-      ...(start ? { rulesVersion: "draft-1", map: { ...state.map, blocks: snapshot.blocks } } : {}),
+      ...(start ? { rulesVersion: "draft-1", gameMode: state.gameMode, map: { ...state.map, blocks: snapshot.blocks } } : {}),
       state: snapshot, transitions, pause, pauseRevision: revision,
     }, { roomId, matchId, tick, matchTimeMs, seq: ++seq, serverTimeMs: performance.now() });
   }
@@ -158,6 +165,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       ...(mapVote ? { mapVote: cloneMapVote(mapVote) } : {}),
       mapId: options.mapId,
       mapSize: options.mapSize,
+      gameMode,
     }, { roomId, revision: ++roomRevision, serverTimeMs: performance.now() });
   }
   function beginMapVote() {
@@ -167,6 +175,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     countdownEndsAtMs = now + MAP_VOTE_DURATION_MS;
     mapVote = createMapVote(seeds[0]!, countdownEndsAtMs);
     lobbyPhase = "countdown";
+    gameMode ??= DEFAULT_GAME_MODE;
     const bots = lobby.roster.filter(member => member.id !== playerId);
     botVotes = bots.map((bot, index) => {
       const roll = seeds[(index + 1) % seeds.length]!;
@@ -187,7 +196,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     botVotes = [];
     const seeds = crypto.getRandomValues(new Uint32Array(2));
     match = createMatch({ matchId: "match_" + crypto.randomUUID(), roster: lobby.roster, mapId: options.mapId, mapSize: options.mapSize,
-      seeds: { map: seeds[0]!, drops: seeds[1]! } });
+      gameMode: gameMode ?? DEFAULT_GAME_MODE, seeds: { map: seeds[0]!, drops: seeds[1]! } });
     lobby = undefined;
     publish(match);
     last = performance.now();
@@ -268,7 +277,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
         paths.set(p.id, path);
       }
       for (const reply of result.inputResults) {
-        if (reply.kind === "bomb" && reply.playerId === playerId) {
+        if (reply.kind !== "move" && reply.playerId === playerId) {
           message("request:result", reply, { requestId: reply.requestId });
         }
       }
@@ -287,6 +296,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
         message("request:result", { status: "rejected", message: name.message }, { requestId });
         return;
       }
+      const previousMode = gameMode;
       reset();
       roomId = "room_" + crypto.randomUUID();
       playerId = crypto.randomUUID();
@@ -297,9 +307,14 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       options.characterId = chosen;
       const roster = buildLocalRoster(playerId, name.nickname, chosen);
       lobby = createLocalLobby(roster, performance.now());
+      // A rematch keeps the mode it was played in and goes straight on.
+      if (payload.mode === "rematch") gameMode = previousMode;
       message("request:result", { status: "accepted", data: { playerId, roomId, nickname: name.nickname, characterId: chosen } }, { requestId });
       publishLobby();
-      if (payload.mode !== "create_lobby") beginMapVote();
+      const wait = payload.mode === "create_lobby" || options.stayInLobby === true;
+      options.stayInLobby = false;
+      if (!wait && gameMode !== null) beginMapVote();
+      quickStart = !wait && gameMode === null;
       frame = requestAnimationFrame(advance);
     } else if (type === "chat:send" && msg.roomId === roomId && isCounterId(requestId, "req") && typeof payload.text === "string") {
       chat(requestId, payload.text);
@@ -320,7 +335,10 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     } else if (lobby && msg.roomId === roomId && isLobbyControlMessage(msg)) {
       if (msg.type === "room:set-map") options.mapId = msg.payload.mapId;
       if (msg.type === "room:set-map-size") options.mapSize = msg.payload.mapSize;
+      if (msg.type === "room:set-mode" && lobbyPhase === "waiting") gameMode = msg.payload.gameMode;
       publishLobby();
+      // Quick Play only waited for this answer.
+      if (quickStart && gameMode !== null) { quickStart = false; beginMapVote(); }
     } else if (type === "player:leave") reset();
     else if (match && !match.outcome && match.matchId === msg.matchId) {
       const command = readPauseRequest(msg);
@@ -341,8 +359,8 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
         const { direction, inputSeq } = payload;
         if (type === "player:move" && isMoveDirection(direction) && isInputSeq(inputSeq)) {
           pending.push({ kind: "move", playerId, direction, inputSeq });
-        } else if (type === "player:bomb" && typeof requestId === "string") {
-          pending.push({ kind: "bomb", playerId, requestId });
+        } else if ((type === "player:bomb" || type === "player:ability") && typeof requestId === "string") {
+          pending.push({ kind: type === "player:bomb" ? "bomb" : "ability", playerId, requestId });
         }
       }
     }
