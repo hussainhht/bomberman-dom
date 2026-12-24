@@ -2,6 +2,7 @@ import { createClientApp } from "./app.js";
 import { createArenaFixtureApp } from "./arena/app.js";
 import "./arena/arena.css";
 import "./arena/map-pieces.css";
+import "./arena/original-maps.css";
 import "./arena/effects.css";
 import "./screens/screens.css";
 import "./screens/arena-stage.css";

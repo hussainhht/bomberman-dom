@@ -93,7 +93,7 @@ export function createKeyboardPartner(options: {
   }
 
   function closeSocket() {
-    const current = connection;
+    const current = connection, seat = roomId, leaveId = allocator?.next() ?? "";
     connection = null;
     allocator = null;
     joinRequestId = null;
@@ -103,6 +103,10 @@ export function createKeyboardPartner(options: {
     pauseClient = null;
     canVotePause = false;
     if (!current) return;
+    // Without this the server would hold the seat for someone coming back.
+    if (seat && current.getStatus() === "open") {
+      current.send({ protocolVersion: PROTOCOL_VERSION, type: "player:leave", requestId: leaveId, roomId: seat, payload: {} });
+    }
     suppressClose = true;
     current.dispose();
     suppressClose = false;

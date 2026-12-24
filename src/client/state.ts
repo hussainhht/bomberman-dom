@@ -27,7 +27,8 @@ import type { RoomChatPatch } from "./screens/room-chat.js";
 import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
 import { remainingSeconds } from "./countdown.js";
 import type { GameMode } from "../shared/game-mode.js";
-import type { BotCount } from "../shared/bots.js";
+import { DEFAULT_BOT_DIFFICULTY, type BotCount, type BotDifficulty } from "../shared/bots.js";
+import type { JoinRequestSummary, RoomListing } from "../shared/protocol/rooms.js";
 import { copyStandings } from "../shared/standings.js";
 import type { AbilityHudState } from "./arena/ability-hud.js";
 import { HELP_TOPICS, type HelpTopic } from "./screens/help-topics.js";
@@ -53,6 +54,14 @@ export interface ClientAppState {
   roomCodeInput: string;
   error: string | null;
 
+  // Rooms on the start screen
+  rooms: RoomListing[];
+  roomSearch: string;
+  /** The private room whose host has not answered yet. */
+  askingRoomId: string | null;
+  /** A refresh or a lost connection is being put back in its seat. */
+  resuming: boolean;
+
   // Room & Lobby
   roomId: string | null;
   roomCode: string | null;
@@ -71,6 +80,9 @@ export interface ClientAppState {
   mapSize: MapSize;
   gameMode: GameMode | null;
   botCount: BotCount;
+  botDifficulty: BotDifficulty;
+  /** People asking this private room's host to let them in. */
+  joinRequests: JoinRequestSummary[];
   /** The host reopened the mode cards. They open by themselves until a mode exists. */
   modePickerOpen: boolean;
   helpTopic: HelpTopic;
@@ -144,6 +156,10 @@ export function initialClientAppState(): ClientAppState {
     preferredCharacterId: DEFAULT_CHARACTER_ID,
     roomCodeInput: "",
     error: null,
+    rooms: [],
+    roomSearch: "",
+    askingRoomId: null,
+    resuming: false,
     roomId: null,
     roomCode: null,
     isHost: false,
@@ -161,6 +177,8 @@ export function initialClientAppState(): ClientAppState {
     mapSize: DEFAULT_MAP_SIZE,
     gameMode: null,
     botCount: 0,
+    botDifficulty: DEFAULT_BOT_DIFFICULTY,
+    joinRequests: [],
     modePickerOpen: false,
     helpTopic: "play",
     chatMessages: [],
@@ -261,6 +279,10 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.roomCodeInput = code;
   }),
 
+  setRoomSearch: action((val: unknown): val is string => typeof val === "string", (draft, text) => {
+    draft.roomSearch = text;
+  }),
+
   setChatDraft: action((val: unknown): val is string => typeof val === "string", (draft, text) => {
     draft.chatDraft = text;
   }),
@@ -354,6 +376,11 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     if (changedRoom || !session.isHost || session.screen !== "waiting" || draft.gameMode !== session.gameMode) draft.modePickerOpen = false;
     draft.gameMode = session.gameMode;
     draft.botCount = session.botCount;
+    draft.botDifficulty = session.botDifficulty;
+    draft.joinRequests = isLobby ? session.joinRequests.map(request => ({ ...request })) : [];
+    draft.rooms = session.rooms.map(room => ({ ...room }));
+    draft.askingRoomId = session.askingRoomId;
+    draft.resuming = session.resuming;
     const localMember = session.playerId ? session.players.find(p => p.id === session.playerId) : undefined;
     if (localMember && isCharacterId(localMember.characterId)) {
       draft.preferredCharacterId = localMember.characterId;

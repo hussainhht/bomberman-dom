@@ -32,15 +32,30 @@ ranking. Everything else in [GAME_RULES.md](GAME_RULES.md) applies to both modes
 
 - Bots work in both modes and use the same rules, speed and abilities as people.
 - Only the host changes the number, and only while the room is waiting.
-- An online match needs two real people. Bots never start one alone.
+- An online match starts by itself only with two or more people. One person with bots
+  presses **Ready**.
 - Bots only fill empty seats. When a person joins a full room, a bot leaves. When
   the person leaves again, a bot comes back.
 - A bot gives up its character if a person wants it.
 - People and bots that fill all four seats start the countdown at once.
 - Bots do not vote for the map or on a pause.
 - A rematch keeps the number of bots.
-- The match ends as soon as only bots are left (`only_bots_left`). If one bot is
-  left, it wins. Several bots share first place. This also applies to solo play.
+- The match ends as soon as only bots are left (`only_bots_left`), and the
+  [ranking](#ranking) picks the winner. This also applies to solo play.
+- When a person leaves a match, a bot takes over their character. It keeps the lives,
+  upgrades and position. The person gets it back if they return.
+
+### Difficulty
+
+The host, or the person playing alone, picks one level for all bots.
+
+| Level | How it plays |
+| --- | --- |
+| Easy | Wanders, notices other people's bombs 1.5 s before the blast, plants few bombs, never hunts anyone and never uses an ability |
+| Hard (default) | Goes after players and pickups, dodges at once and uses its ability |
+
+Both levels follow the same rules, speed and lives as people. In 30 automatic
+matches between the two levels, hard won 27.
 
 Seating lives in `src/shared/bots.ts`, decisions in `src/game/bots.ts`.
 
@@ -50,6 +65,22 @@ The arena is chosen only on the three cards shown during the countdown. The host
 no longer has an arena list in the lobby, but still sets the map size. The most
 votes win. If nobody votes, the room plays its current map when that is one of the
 cards, and otherwise the first card.
+
+The three cards are drawn at random from all seven maps. *Midnight Freight*, *The
+Money Stash* and *The Laundry* were added on request on 2026-12-24 and await Bader's
+review. Maps differ in art only: the walls, block density and rules are the same.
+
+## Match events
+
+Snowfall, Desert Dust Storm and Blue Sky Shower are weather effects on the board.
+They change nothing in the rules.
+
+- 70% of matches get events. The others stay clear.
+- The first starts 8–45 s into the match. The next follows 15–50 s after the last
+  one ends, never the same kind twice in a row.
+- The match ID decides all of it, so every player and the replay see the same.
+
+The schedule lives in `src/client/arena/match-events.ts`.
 
 ## Signature abilities
 
@@ -91,7 +122,7 @@ the server, so nobody waits for it and it changes nothing. It plays once.
 | 5,000 ms | The winner steps over to the ranking |
 
 - Click, Enter or Escape skips it after 1.2 s, for that player only.
-- A draw shows "Draw" for 1.3 s. Reduced motion goes straight to the ranking.
+- Reduced motion goes straight to the ranking, and so does a refresh.
 - Click the winner on the ranking for an encore.
 
 To add a character: add an entry in `src/client/victory/scenes.ts` and its
@@ -102,13 +133,12 @@ choreography in `victory.css`.
 The server ranks the players once, when the match ends, and sends the result as
 `outcome.standings`.
 
-1. Players who are still in come first.
-2. The rest rank by how long they survived.
-3. Players eliminated at the same moment share a place.
-4. Someone who left ranks below someone eliminated at that moment.
+1. Players who are still in come first, then those who survived longer.
+2. If that is equal: more lives left, then more eliminations, crates and power-ups.
+3. If everything is equal, the earlier seat. People are seated before bots.
 
-Eliminations never change the order. The owner of the bomb gets the credit, but
-not for their own elimination. Each row also shows survival time, crates broken
+Every player has their own place, so first place is never shared. The owner of the
+bomb gets the credit for an elimination, but not for their own. Each row also shows survival time, crates broken
 and power-ups collected. Nothing is stored between matches.
 
 Online, **Play Again** already takes everyone to one shared lobby, so there is no
@@ -122,6 +152,7 @@ to the map vote, and Return to Lobby waits.
 | `room:set-mode` | Client to server | `roomId`, `requestId`, `{ "gameMode": "classic" }` or `"bad_blood"`. Same authority and lock as `room:set-map` |
 | `room:set-bots` | Client to server | `roomId`, `requestId`, `{ "botCount": 2 }`, a whole number from 0 to 3. Host only, while waiting |
 | `botCount` and `players[id].bot` | Room updates | The number the host asked for, and `true` for a bot |
+| `room:set-bot-difficulty` | Client to server | `roomId`, `requestId`, `{ "botDifficulty": "easy" }` or `"hard"`. Host only, while waiting |
 | `player:ability` | Client to server | `matchId`, `requestId`, `{}`. The server picks the ability from the character |
 | `gameMode` | Room updates and `game:start` | The mode, or `null` in a room that has not chosen |
 | `state.players[id].ability` | Snapshots, Bad Blood only | Cooldown, uses left and active timers, in match time |
@@ -146,5 +177,8 @@ Checked on 2026-12-24 with Node 22.19 on Windows 11:
   motion, a phone-sized touch screen and the Pages build.
 - Bots in Chrome 159: solo on a desktop, on a phone-sized screen, over a LAN address
   and with the server stopped, and two people with two bots through a rematch.
+- After the Proposed update of the same day: two levels of bots, weather and the
+  winner rules have unit tests. Chrome 159 played a solo refresh, a bot taking over
+  after a person left, and online matches with two and four people.
 
 Open: playtesting the balance and the bots with people, cross-machine play, and Bader's approval.

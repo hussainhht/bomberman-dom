@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { COMBAT_PLAYER_GROUND_OFFSET } from "../../src/client/arena/combat-presentation.js";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { fitArenaViewport, TILE_SIZE } from "../../src/client/arena/geometry.js";
@@ -42,7 +43,7 @@ test("the camera brings any winner's feet to the same mark on any screen", () =>
       const [left, top, scale] = [...to.matchAll(/-?[\d.]+/g)].map(match => Number(match[0])) as [number, number, number];
       assert.ok(scale >= fit.scale, "it never zooms out");
       assert.ok(Math.abs(left + winner.x * TILE_SIZE * scale - mark.x) < 0.01);
-      assert.ok(Math.abs(top + winner.y * TILE_SIZE * scale - mark.y) < 0.01);
+      assert.ok(Math.abs(top + (winner.y + COMBAT_PLAYER_GROUND_OFFSET) * TILE_SIZE * scale - mark.y) < 0.01);
     }
   }
 });
@@ -59,6 +60,9 @@ test("the line under the winner's name is always true", () => {
   });
   const loser = record({ placement: 2 });
   assert.equal(victoryLine([]), "");
+  assert.equal(victoryLine([record({ livesLeft: 0 }), loser], "no_survivors"), "Nobody survived. The best score takes it");
+  assert.equal(victoryLine([record({ livesLeft: 3 }), loser], "time_limit"), "Time ran out. The best score takes it");
+  assert.equal(victoryLine([record({ livesLeft: 2, eliminations: 1 }), loser, loser], "last_player_standing"), "Last one standing");
   assert.equal(victoryLine([record({ livesLeft: 2 }), { ...loser, departed: true }]), "Everyone else walked away");
   assert.equal(victoryLine([record({ livesLeft: 2, eliminations: 2 }), loser, loser]), "Took out every last one");
   assert.equal(victoryLine([record({ livesLeft: 3, eliminations: 1 }), loser, loser]), "Without a scratch");

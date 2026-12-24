@@ -1,13 +1,13 @@
-import { MAP_LABELS, type MapId } from "../../src/shared/constants.js";
+import { MAP_IDS, MAP_LABELS, type MapId } from "../../src/shared/constants.js";
 
 interface VotePage {
   locator(selector: string): { waitFor(): Promise<void>; count(): Promise<number>; click(): Promise<void> };
 }
 
-/** Votes for the wanted arena. If it is not offered, the lab or the desert always is. */
+/** Votes for the wanted arena, or for the first one offered when it is not among the cards. */
 export async function voteForMap(page: VotePage, wanted: MapId): Promise<MapId> {
   await page.locator(".map-vote-grid").waitFor();
-  for (const id of [wanted, "super_meth_lab", "desert_rv"] as const) {
+  for (const id of [wanted, ...MAP_IDS]) {
     const card = page.locator(`.map-vote-card:has(.map-vote-name:text-is("${MAP_LABELS[id]}"))`);
     if (await card.count() === 0) continue;
     await card.click();

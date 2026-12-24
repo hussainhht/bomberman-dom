@@ -6,6 +6,7 @@
 // - Screen transitions cleanly retire movement contexts and clear local prediction buffers.
 // - Native events, sockets, DOM nodes, Promises, and network effects stay outside Rel3c state.
 
+import type { SeatStore } from "./seat.js";
 import type { BrowserConnection, ConnectionStatus } from "../network/connection.js";
 import type { InputController } from "../input/controller.js";
 import type { LocalMovementPredictor, RemotePlayerInterpolator } from "../arena/movement-sync.js";
@@ -26,11 +27,17 @@ import {
   type MapSize,
   type RoomVisibility,
 } from "../../shared/constants.js";
-import { createGameModeMessage, createBotCountMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
+import {
+  createAnswerJoinMessage, createBotCountMessage, createBotDifficultyMessage, createGameModeMessage, createMapSizeMessage, createVisibilityMessage,
+} from "../../shared/protocol/lobby-controls.js";
+import {
+  createCancelJoin, createReadyMessage, createResumeMessage, createWatchRooms, readJoinRequests, readRoomList,
+  type JoinRequestSummary, type RoomListing,
+} from "../../shared/protocol/rooms.js";
 import { createMapVoteMessage } from "../../shared/protocol/map-vote.js";
 import { createCharacterSelectMessage } from "../../shared/protocol/character.js";
 import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from "../../shared/game-mode.js";
-import { isBotCount, type BotCount } from "../../shared/bots.js";
+import { DEFAULT_BOT_DIFFICULTY, isBotCount, isBotDifficulty, type BotCount, type BotDifficulty } from "../../shared/bots.js";
 import { readMapVote, type MapVoteState } from "../../shared/map-vote.js";
 import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 import { isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
@@ -53,6 +60,10 @@ export interface RoomPlayerSummary {
   isHost: boolean;
   /** A server bot in an online room. */
   isBot?: boolean;
+  /** Pressed Ready. The countdown starts once every connected person has. */
+  isReady?: boolean;
+  /** The connection dropped; the seat is held for a moment. */
+  isAway?: boolean;
 }
 
 export interface ChatMessageSummary {
@@ -85,6 +96,15 @@ export interface ClientSessionState {
   gameMode: GameMode | null;
   /** How many bots this room's host wants. */
   botCount: BotCount;
+  botDifficulty: BotDifficulty;
+  /** People asking this private room's host to let them in. */
+  joinRequests: JoinRequestSummary[];
+  /** Rooms shown on the start screen. */
+  rooms: RoomListing[];
+  /** The private room whose host has not answered yet. */
+  askingRoomId: string | null;
+  /** A refresh or a lost connection is being put back in its seat. */
+  resuming: boolean;
   chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
@@ -104,6 +124,9 @@ export interface ScreenContext {
 
 type SessionStateChange = (state: Readonly<ClientSessionState>, changes: Readonly<Partial<ClientSessionState>>) => void;
 
+/** Waits between attempts to return after a lost connection, about a minute in all. */
+const RECONNECT_DELAYS_MS = [250, 750, 1_500, 3_000, 5_000, 8_000, 10_000, 15_000, 15_000] as const;
+
 export interface ClientSessionControllerOptions {
   connection: BrowserConnection;
   inputController?: InputController | undefined;
@@ -114,6 +137,7 @@ export interface ClientSessionControllerOptions {
   onAuthoritativeMessage?: ((message: CommonMessage) => void) | undefined;
   handleCommandReply?: ((message: CommonMessage) => boolean) | undefined;
   requestIdAllocator?: RequestIdAllocator | undefined;
+  seats?: SeatStore | undefined;
 }
 
 export class ClientSessionController {
@@ -125,6 +149,13 @@ export class ClientSessionController {
   private requestIdAllocator: RequestIdAllocator;
   private handleCommandReply?: ((message: CommonMessage) => boolean) | undefined;
   private pendingJoinRequestId: string | null = null;
+  private seats: SeatStore | undefined;
+  private seatToken: string | null;
+  private resumeRequestId: string | null = null;
+  /** The next game:start shows a match that is already running or over. */
+  private returningToMatch = false;
+  private reconnectAttempt = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   private pendingChat: { requestId: string; roomId: string; complete?: ((result: ChatSubmission) => void) | undefined; timer: ReturnType<typeof setTimeout> } | null = null;
   private retiredChatRequests = new Set<string>();
 
@@ -154,6 +185,11 @@ export class ClientSessionController {
     mapSize: DEFAULT_MAP_SIZE,
     gameMode: null,
     botCount: 0,
+    botDifficulty: DEFAULT_BOT_DIFFICULTY,
+    joinRequests: [],
+    rooms: [],
+    askingRoomId: null,
+    resuming: false,
     chatMessages: [],
     matchId: null,
     isHost: false,
@@ -210,6 +246,9 @@ export class ClientSessionController {
     this.onAuthoritativeMessage = options.onAuthoritativeMessage;
     this.handleCommandReply = options.handleCommandReply;
     this.requestIdAllocator = options.requestIdAllocator ?? createRequestIdAllocator();
+    this.seats = options.seats;
+    this.seatToken = this.seats?.load()?.token ?? null;
+    this.state.resuming = this.seatToken !== null;
 
     this.bindConnection(this.connection);
   }
@@ -229,21 +268,74 @@ export class ClientSessionController {
       if (this.disposed) return;
 
       if (event.kind === "status") {
-        if (event.status === "open") this.clock.start();
+        if (event.status === "open") this.openSession();
         else {
           this.clock.stop(); this.inputController?.reset();
           this.pendingJoinRequestId = null;
+          this.resumeRequestId = null;
           this.serverAnchor = null;
           this.finishChat({ ok: false, message: "Connection lost. Your message may not have arrived." });
         }
-        this.updateState({ connectionStatus: event.status });
+        if (event.status === "closed") this.scheduleReconnect();
+        this.updateState({ connectionStatus: event.status, askingRoomId: null });
       } else if (event.kind === "message") {
         this.handleMessage(event.message);
       } else if (event.kind === "invalid_message") {
         this.updateState({ error: `Protocol validation error (${event.direction})` });
       }
     });
-    if (conn.getStatus() === "open") this.clock.start();
+    if (conn.getStatus() === "open") this.openSession();
+  }
+
+  /** A fresh connection belongs to nobody yet: watch the open rooms, and claim the old seat if there is one. */
+  private openSession(): void {
+    this.clock.start();
+    this.reconnectAttempt = 0;
+    this.connection.send(createWatchRooms());
+    if (!this.seatToken) return;
+    this.resumeRequestId = this.requestIdAllocator.next();
+    this.connection.send(createResumeMessage(this.seatToken, this.resumeRequestId));
+  }
+
+  private scheduleReconnect(): void {
+    clearTimeout(this.reconnectTimer);
+    if (!this.seatToken || this.disposed) return;
+    const delay = RECONNECT_DELAYS_MS[this.reconnectAttempt++];
+    this.state.resuming = delay !== undefined;
+    if (delay === undefined) return;
+    this.reconnectTimer = setTimeout(() => this.connection.connect(), delay);
+    const timer: unknown = this.reconnectTimer;
+    if (timer && typeof timer === "object" && "unref" in timer && typeof timer.unref === "function") timer.unref();
+  }
+
+  private giveUpSeat(): void {
+    clearTimeout(this.reconnectTimer);
+    this.seatToken = null;
+    this.returningToMatch = false;
+    this.seats?.clear();
+  }
+
+  private enterSeat(data: Record<string, unknown>): void {
+    if (typeof data.seatToken !== "string") return;
+    this.seatToken = data.seatToken;
+    this.seats?.save({ token: data.seatToken, roomCode: typeof data.roomCode === "string" ? data.roomCode : null });
+  }
+
+  /** The server put this connection back in its seat; its next messages rebuild the screen. */
+  private resumeSeat(data: { roomId: string; roomCode?: unknown; playerId: string; nickname: string; phase?: unknown }): void {
+    const sameRoom = data.roomId === this.state.roomId;
+    const inMatch = data.phase === "playing" || data.phase === "results";
+    // The results this page already shows need no second delivery.
+    this.returningToMatch = inMatch && !(data.phase === "results" && this.state.screen === "results");
+    this.updateState({
+      playerId: data.playerId, nickname: data.nickname, roomId: data.roomId,
+      roomCode: typeof data.roomCode === "string" ? data.roomCode : null,
+      ...(sameRoom ? {} : { gameMode: null, players: [], chatMessages: [] }),
+      error: null,
+    });
+    if (this.returningToMatch) return;
+    if (!inMatch) this.transitionScreen("waiting", { roomId: data.roomId });
+    this.updateState({ resuming: false });
   }
 
   /**
@@ -278,9 +370,25 @@ export class ClientSessionController {
         }
         return;
       }
+      if (this.resumeRequestId !== null && message.requestId === this.resumeRequestId) {
+        this.resumeRequestId = null;
+        if (payload?.status === "accepted") return this.resumeSeat(payload.data);
+        this.giveUpSeat();
+        // The finished match and its replay stay readable without a room.
+        if (this.state.screen === "results") this.updateState({ roomId: null, roomCode: null, players: [], isHost: false, resuming: false });
+        else {
+          if (this.state.screen !== "entry") this.returnToEntry();
+          this.updateState({ resuming: false, error: payload?.message ?? "That game is over." });
+        }
+        return;
+      }
       const isJoinResult = this.pendingJoinRequestId !== null && message.requestId === this.pendingJoinRequestId;
-      if (isJoinResult) this.pendingJoinRequestId = null;
+      if (isJoinResult) {
+        this.pendingJoinRequestId = null;
+        if (this.state.askingRoomId !== null) this.updateState({ askingRoomId: null });
+      }
       if (payload?.status === "accepted" && isJoinResult) {
+        this.enterSeat(payload.data);
         if (payload.data?.playerId) {
           this.setIdentity(payload.data.playerId, payload.data.nickname ?? this.state.nickname ?? "");
         }
@@ -294,14 +402,14 @@ export class ClientSessionController {
             roomCode,
             isHost,
             chatMessages: sameRoom ? this.state.chatMessages : [],
-            ...(sameRoom ? {} : { gameMode: null, players: [] }),
+            ...(sameRoom ? {} : { gameMode: null, players: [], joinRequests: [] }),
             error: null,
           });
           if (this.state.screen === "entry" || this.state.screen === "results") {
             this.transitionScreen("waiting", { roomId: payload.data.roomId, isHost });
           }
         }
-      } else if (payload?.status === "rejected") {
+      } else if (payload?.status === "rejected" && payload.code !== "JOIN_CANCELLED") {
         this.setError(payload.message ?? payload.reason ?? payload.code ?? "Request rejected");
       }
     } else if (raw.type === "system:error") {
@@ -315,7 +423,15 @@ export class ClientSessionController {
       if (this.state.screen !== "results" || message.roomId !== this.state.roomId) return;
       this.pendingJoinRequestId = null;
       this.cancelPendingChat();
+      this.giveUpSeat();
       this.updateState({ roomId: null, roomCode: null, players: [], isHost: false, chatMessages: [], error: null });
+    } else if (raw.type === "rooms:list") {
+      const rooms = readRoomList(message);
+      if (rooms) this.updateState({ rooms });
+    } else if (raw.type === "seat:moved") {
+      this.giveUpSeat();
+      this.returnToEntry();
+      this.setError("You opened this game in another tab, so it continues there.");
     } else if (raw.type === "room:update") {
       const payload = raw.payload as {
         roomId?: string;
@@ -332,8 +448,10 @@ export class ClientSessionController {
         mapSize?: unknown;
         gameMode?: unknown;
         botCount?: unknown;
-        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string; bot?: boolean }>
-          | Record<string, { nickname: string; isHost?: boolean; characterId?: string; bot?: boolean }>;
+        botDifficulty?: unknown;
+        joinRequests?: unknown;
+        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string; bot?: boolean; ready?: boolean; away?: boolean }>
+          | Record<string, { nickname: string; isHost?: boolean; characterId?: string; bot?: boolean; ready?: boolean; away?: boolean }>;
       } | undefined;
 
       if (payload) {
@@ -376,6 +494,8 @@ export class ClientSessionController {
             appearance,
             isHost: payload.hostPlayerId !== undefined ? p.id === payload.hostPlayerId : Boolean(p.isHost),
             ...(p.bot === true ? { isBot: true } : {}),
+            ...(p.ready === true ? { isReady: true } : {}),
+            ...(p.away === true ? { isAway: true } : {}),
           };
         });
 
@@ -406,6 +526,8 @@ export class ClientSessionController {
           mapSize: isMapSize(payload.mapSize) ? payload.mapSize : this.state.mapSize,
           gameMode: isGameMode(payload.gameMode) ? payload.gameMode : null,
           botCount: isBotCount(payload.botCount) ? payload.botCount : 0,
+          botDifficulty: isBotDifficulty(payload.botDifficulty) ? payload.botDifficulty : DEFAULT_BOT_DIFFICULTY,
+          joinRequests: readJoinRequests(payload.joinRequests),
           isHost: isLocalHost,
           error: null,
         });
@@ -447,8 +569,9 @@ export class ClientSessionController {
         this.updateState({ chatMessages: nextMessages });
       }
     } else if (raw.type === "game:start" && raw.matchId && typeof raw.seq === "number") {
-      if ((this.state.screen !== "waiting" && this.state.screen !== "countdown") ||
+      if ((this.state.screen !== "waiting" && this.state.screen !== "countdown" && !this.returningToMatch) ||
         !this.state.roomId || raw.roomId !== this.state.roomId) return;
+      this.returningToMatch = false;
       this.matchConsumer?.applyGameStart(
         raw.matchId,
         raw.seq,
@@ -462,6 +585,8 @@ export class ClientSessionController {
         matchId: raw.matchId,
         roomId: raw.roomId,
       });
+      // A finished match follows with its result at once; see game:end.
+      if (this.state.resuming && raw.payload?.over !== true) this.updateState({ resuming: false });
     } else if (raw.type === "game:update" && raw.matchId && typeof raw.seq === "number") {
       if (this.state.screen !== "arena" || raw.matchId !== this.state.matchId ||
         (raw.roomId !== undefined && raw.roomId !== this.state.roomId)) return;
@@ -488,6 +613,7 @@ export class ClientSessionController {
         matchId: this.state.matchId ?? undefined,
         roomId: this.state.roomId ?? undefined,
       });
+      if (this.state.resuming) this.updateState({ resuming: false });
     }
 
     // Deliver message to handler if within current context
@@ -576,21 +702,7 @@ export class ClientSessionController {
     });
   }
 
-  /** Leave an active match or its results and preserve the nickname. */
-  leaveMatch(): void {
-    if (this.state.screen === "arena" && this.state.roomId) {
-      this.connection.send({
-        protocolVersion: 1,
-        type: "player:leave",
-        requestId: this.requestIdAllocator.next(),
-        roomId: this.state.roomId,
-        payload: {},
-      });
-    }
-    this.returnToEntry(true);
-  }
-
-  private returnToEntry(closeConnection = false): void {
+  private returnToEntry(): void {
     if (this.disposed) return;
     this.cancelPendingChat();
     this.pendingJoinRequestId = null;
@@ -605,11 +717,10 @@ export class ClientSessionController {
     this.remoteInterpolator?.clear();
     this.matchConsumer?.clear();
 
-    if (closeConnection) this.connection.disconnect();
-
     this.updateState({
       screen: "entry",
-      ...(closeConnection ? { playerId: null } : {}),
+      resuming: false,
+      joinRequests: [],
       roomId: null,
       roomCode: null,
       matchId: null,
@@ -640,15 +751,27 @@ export class ClientSessionController {
     return this.joinLobby(nickname, "rematch", undefined, characterId);
   }
 
+  /** Enters a room from the list. A private room's host has to agree first. */
+  joinRoom(nickname: string, roomId: string, characterId?: CharacterId): boolean {
+    if (!this.joinLobby(nickname, "room", undefined, characterId, roomId)) return false;
+    if (this.state.rooms.some(room => room.roomId === roomId && room.visibility === "private")) this.updateState({ askingRoomId: roomId });
+    return true;
+  }
+
+  cancelJoin(): void {
+    if (this.state.askingRoomId !== null) this.connection.send(createCancelJoin());
+  }
+
   createLobby(nickname: string, characterId?: CharacterId): boolean {
     return this.joinLobby(nickname, "create_lobby", undefined, characterId);
   }
 
   private joinLobby(
     nickname: string,
-    mode: "quick_play" | "create_lobby" | "code" | "rematch",
+    mode: "quick_play" | "create_lobby" | "code" | "room" | "rematch",
     code?: string,
     characterId?: CharacterId,
+    roomId?: string,
   ): boolean {
     if (this.disposed || this.pendingJoinRequestId !== null) return false;
     const trimmed = nickname.trim();
@@ -665,6 +788,7 @@ export class ClientSessionController {
         nickname: trimmed,
         mode,
         ...(code !== undefined ? { code } : {}),
+        ...(roomId !== undefined ? { roomId } : {}),
         ...(characterId !== undefined ? { characterId } : {}),
       },
     };
@@ -766,6 +890,27 @@ export class ClientSessionController {
     return sent.ok;
   }
 
+  setBotDifficulty(botDifficulty: BotDifficulty): boolean {
+    if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return false;
+    const sent = this.connection.send(createBotDifficultyMessage(this.state.roomId, botDifficulty, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to change the bots: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  setReady(ready: boolean): boolean {
+    if (!this.state.roomId || this.state.screen !== "waiting") return false;
+    const sent = this.connection.send(createReadyMessage(this.state.roomId, ready, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to send Ready: ${sent.kind}`);
+    return sent.ok;
+  }
+
+  answerJoin(joinRequestId: string, accept: boolean): boolean {
+    if (!this.state.roomId || !this.state.isHost) return false;
+    const sent = this.connection.send(createAnswerJoinMessage(this.state.roomId, joinRequestId, accept, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to answer: ${sent.kind}`);
+    return sent.ok;
+  }
+
   setVisibility(visibility: RoomVisibility): boolean {
     if (!this.state.roomId || !this.state.isHost || (this.state.screen !== "waiting" && this.state.screen !== "countdown")) return false;
     const sent = this.connection.send(createVisibilityMessage(this.state.roomId, visibility, this.requestIdAllocator.next()));
@@ -788,9 +933,7 @@ export class ClientSessionController {
     return sent.ok;
   }
 
-  /**
-   * Leaves current room and transitions to entry.
-   */
+  /** Leaves the lobby, match or results for good, and keeps the nickname for the next game. */
   leaveRoom(): void {
     if (this.state.roomId) {
       const requestId = this.requestIdAllocator.next();
@@ -802,7 +945,10 @@ export class ClientSessionController {
         payload: {},
       });
     }
+    this.giveUpSeat();
     this.returnToEntry();
+    // After a lost connection the start screen needs a new one.
+    if (this.connection.getStatus() === "closed") this.connection.connect();
   }
 
   /**
@@ -864,6 +1010,7 @@ export class ClientSessionController {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    clearTimeout(this.reconnectTimer);
     this.cancelPendingChat();
     this.retiredChatRequests.clear();
     this.clock.stop();

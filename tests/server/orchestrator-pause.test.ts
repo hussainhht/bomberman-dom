@@ -220,7 +220,7 @@ test("three clients enforce rejection, expiry, cooldown, eligibility and stale r
   assert.equal((await guest.request("game:pause-request", {}, context, "req_12")).code, "PLAYER_NOT_ACTIVE");
 });
 
-test("departure cancels a vote, and a paused two-client match finishes at frozen time with bombs intact", async t => {
+test("leaving cancels a vote, and a paused match waits for whoever is still here with its bombs intact", async t => {
   const f = await fixture(t, { maxPauseDurationMs: 80, resumeCountdownMs: 40 });
   const { players, host, room, context, ids } = await f.match(3);
   const [, guest, third] = players as [typeof host, typeof host, typeof host];
@@ -252,17 +252,18 @@ test("departure cancels a vote, and a paused two-client match finishes at frozen
   await second.request("game:pause-vote", { voteId: vote.data.voteId, accept: true }, realPair.context);
   const frozen = structuredClone(realPair.room.match!);
   assert.equal((await second.request("player:leave", {}, realPair.context)).status, "accepted");
+  await first.find(frame => frame.type === "game:pause-state" && frame.payload.pause.phase === "paused" && frame.payload.pause.eligiblePlayerIds.length === 1);
   f.advance(0);
-  const final = await first.find(frame => frame.type === "game:end");
-  assert.equal(final.tick, frozen.tick);
-  assert.equal(final.matchTimeMs, frozen.matchTimeMs);
-  assert.ok(final.payload.state.bombs[bombId]);
-  assert.equal(final.payload.state.outcome.winnerPlayerId, realPair.ids[0]);
-  assert.deepEqual(final.payload.pause, { phase: "running" });
-  assert.equal(room.match!.players[ids[2]!]!.eliminated, true);
+  const paused = realPair.room.match!;
+  assert.equal(paused.outcome, null, "nobody loses or wins because someone left");
+  assert.equal(paused.tick, frozen.tick);
+  assert.ok(paused.bombs[bombId]);
+  assert.deepEqual(paused.bots, [realPair.ids[1]], "a bot takes the empty seat");
+  assert.equal(room.match!.players[ids[2]!]!.eliminated, false);
+  assert.ok(room.match!.bots.includes(ids[2]!));
 });
 
-test("disconnecting all active players in the same paused boundary produces a draw for spectators", async t => {
+test("a pause runs out by itself when every player who could end it has dropped", async t => {
   const f = await fixture(t);
   const { players, host, room, context, ids } = await f.match(3);
   const [, guest, spectator] = players as [typeof host, typeof host, typeof host];
@@ -276,16 +277,16 @@ test("disconnecting all active players in the same paused boundary produces a dr
   host.socket.close();
   guest.socket.close();
   const expires = performance.now() + 3000;
-  while (room.activeMatch!.departedPlayerIds.size < 2) {
+  while (room.players.filter(member => member.away).length < 2) {
     assert.ok(performance.now() < expires, "Disconnects did not reach the server");
     await wait(2);
   }
-  f.advance(0);
-  const final = await spectator.find(frame => frame.type === "game:end");
-  assert.equal(final.tick, pause.tick);
-  assert.equal(final.matchTimeMs, pause.matchTimeMs);
-  assert.equal(final.payload.state.outcome.kind, "draw");
-  assert.equal(final.payload.state.outcome.reason, "no_survivors");
+  f.advance(60_000);
+  assert.equal(room.match!.tick, pause.tick);
+  f.advance(3_000);
+  f.advance(100);
+  assert.ok(room.match!.tick > pause.tick, "the spectator still gets a match to watch");
+  assert.equal(room.match!.outcome, null);
 });
 
 test("the live scheduler wakes an otherwise idle paused room and resumes after one countdown", async t => {

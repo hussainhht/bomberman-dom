@@ -38,6 +38,8 @@ export interface FixturePlayer extends Point {
   appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler";
   // Presentation-only label offset. Player/frame anchors remain fixed.
   nameOffset?: Point;
+  /** Lines the name moved up to stay clear of another name. */
+  nameLift?: number;
   // Included only while inspecting the latest authoritative combat footprint.
   collisionCenter?: Point;
   lives: number;

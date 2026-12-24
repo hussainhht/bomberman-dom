@@ -1,6 +1,7 @@
-import { element, type Definitions, type ViewContext } from "Rel3c";
+import { element, span, type Definitions, type ViewContext } from "Rel3c";
 import { LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_RESTAURANT_COLUMNS } from "../../shared/lobby-world.js";
 import type { LobbyAvatar } from "./lobby-presentation.js";
+import type { RoomPlayerSummary } from "../session/lifecycle.js";
 import { departurePresentation } from "./lobby-scene.js";
 import { LOBBY_TILE_PX, LOBBY_SCENERY, lobbyArtUrl,
   RV_FRAME, RV_DEPTH, RV_PORTAL_CLIP, rvPassengerTransform } from "./lobby-art.js";
@@ -11,7 +12,11 @@ export interface LobbyWorldState {
   solo: boolean;
   phase: "waiting" | "countdown"; lobbyDeadlineMs: number | null; sceneTimeMs: number | null;
   lobbyAvatars: LobbyAvatar[];
+  /** Ready and away come from the roster: a sampled avatar keeps flags that were since removed. */
+  players: readonly RoomPlayerSummary[];
 }
+const member = (state: { players: readonly RoomPlayerSummary[] }, id: unknown) => state.players.find(player => player.id === id);
+
 export function createLobbyWorld<S extends LobbyWorldState, D extends Definitions<S>>(
   context: ViewContext<S, D>,
 ) {
@@ -46,7 +51,7 @@ export function createLobbyWorld<S extends LobbyWorldState, D extends Definition
       element("img", { class: "pollos-art pollos-rv-open", "data-art": "foreground-occlusion", src: lobbyArtUrl("foreground-occlusion"), alt: "", draggable: false }),
       ),
       context.keyed(context.derive(state => state.lobbyAvatars), avatar => avatar.id, row => element("div", {
-        class: row.derive(() => `pollos-avatar${row.value.local ? " is-local" : ""}`), "data-player-id": row.key,
+        class: row.derive(s => `pollos-avatar${row.value.local ? " is-local" : ""}${member(s, row.key)?.isAway ? " is-away" : ""}`), "data-player-id": row.key,
         "data-character": row.item.characterId, "data-facing": row.derive(() => row.value.facing), "data-moving": row.derive(() => row.value.moving),
         "data-boarded": row.derive(() => row.value.boarded),
         style: {
@@ -61,8 +66,19 @@ export function createLobbyWorld<S extends LobbyWorldState, D extends Definition
         left: row.derive(() => `${-row.value.anchorX}px`), top: row.derive(() => `${-row.value.anchorY}px`),
         backgroundPosition: row.derive(() => row.value.spritePosition), backgroundSize: row.derive(() => row.value.spriteSize),
       } }),
-      element("span", { class: "pollos-avatar-name", dir: "auto" }, row.derive(() =>
-        `${row.value.nickname}${row.value.local ? " · YOU" : ""}${row.value.isHost && !solo ? " · HOST" : ""}`)),
+      element("div", { class: "pollos-avatar-name" },
+        span({ class: "pollos-name-line" },
+          solo ? null : row.when(row.derive(() => row.value.isHost), () =>
+            span({ class: "pollos-name-host", role: "img", "aria-label": "Host" })),
+          span({ class: "pollos-name-text", dir: "auto" }, row.derive(() => row.value.nickname)),
+          row.when(row.derive(() => row.value.local), () => span({ class: "lobby-sr" }, " (you)")),
+          solo ? null : row.when(row.derive(s => {
+            const player = member(s, row.key);
+            return Boolean(player?.isReady && !player.isAway && !player.isBot);
+          }), () => span({ class: "pollos-name-ready", role: "img", "aria-label": "Ready" })),
+        ),
+        row.when(row.derive(s => Boolean(member(s, row.key)?.isAway)), () => span({ class: "pollos-name-away" }, "reconnecting…")),
+      ),
       )),
     ),
   );

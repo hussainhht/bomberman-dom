@@ -16,9 +16,13 @@ export const VICTORY_TIMELINE = {
 } as const;
 
 /** How the match was won, told by its own numbers. */
-export function victoryLine(standings: readonly Readonly<StandingRecord>[]): string {
+export function victoryLine(standings: readonly Readonly<StandingRecord>[], reason?: string): string {
   const winner = standings[0];
   if (!winner) return "";
+  // First place was decided by the ranking, not by being the last one alive.
+  if (reason === "no_survivors") return "Nobody survived. The best score takes it";
+  if (reason === "time_limit") return "Time ran out. The best score takes it";
+  if (reason === "only_bots_left") return "Only bots were left";
   const rivals = standings.length - 1;
   const seconds = Math.round(winner.survivalMs / 1_000);
   if (standings.slice(1).every(player => player.departed)) return "Everyone else walked away";

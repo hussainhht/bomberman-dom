@@ -3,6 +3,11 @@
 The legacy stage and reserved chat space described here belong to the development
 fixture. See [fullscreen arena](FULLSCREEN_ARENA.md) for live play and replay.
 
+**Names and sprite position — 2026-12-24:** A character now stands inside the tile
+the rules put it in: the sprite sits 0.35 tile lower than before. Names are outlined
+text without a box, keep a readable size on phones, and move up when two would
+overlap ([combat-names.ts](../../src/client/arena/combat-names.ts)).
+
 **Map-size update — 2026-11-07:** Bader retained host-selectable 15×15, 13×13,
 and 11×11 including the border, superseding the fixed 15×13 decision;
 see [map rules](../product/GAME_RULES.md#7-approved-map-rules-and-layout-direction).

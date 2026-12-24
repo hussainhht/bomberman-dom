@@ -50,7 +50,7 @@ interface Locator {
 }
 interface Page {
   goto(url: string, options: { waitUntil: "domcontentloaded"; timeout: number }): Promise<unknown>;
-  keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void> };
+  keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> };
   setViewportSize(size: { width: number; height: number }): Promise<void>;
   locator(selector: string): Locator;
   evaluate<T, A = undefined>(fn: (args: A) => T | Promise<T>, args?: A): Promise<T>;
@@ -182,7 +182,7 @@ const application = await createApplication({
   enableOrchestrator: true,
   // Accelerate wall scheduling while keeping sustained capture within the real worker queue.
   // The server still runs each ordinary 60 Hz logical step.
-  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 5000, stepIntervalMs: length === "full" ? 12 : 4, finishedRoomExpiryMs: 120_000 },
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 5000, stepIntervalMs: length === "full" ? 12 : 4, rematchReservationMs: 120_000, seatHoldMs: 1 },
 });
 let browser: Browser | undefined;
 let vite: Awaited<ReturnType<typeof createServer>> | undefined;
@@ -271,6 +271,11 @@ try {
     const expires = flame.endsAtMs;
     await until(() => received.find(frame => frame.matchTimeMs > expires), "expiry of the recorded flames");
     guest.close();
+    // A bot stands in for the guest, so the match ends once the last person is out.
+    await until(async () => {
+      await viewer.keyboard.press("Space");
+      return received.some(frame => frame.type === "game:end") ? true : undefined;
+    }, "last person out", 60_000);
   }
   const end = await until(() => received.find((frame): frame is Extract<Frame, { type: "game:end" }> =>
     frame.type === "game:end"), "real game:end", 270_000);
@@ -374,7 +379,9 @@ try {
   await viewer.evaluate(selector => { window.replayProbe.arena = document.querySelector(selector); }, arena);
   const initialPosition = await moverPosition();
   const allPlayerSprites = Object.keys(start.payload.state.players).map(id => `${arena} [data-entity="${id}"] .player-sprite`);
-  const initialPieces = [arena + " .map-pieces-frame", arena + " .map-piece:first-of-type",
+  // Some arenas draw their border as one frame, others from single wall pieces.
+  const frame = await viewer.evaluate(selector => getComputedStyle(document.querySelector(selector)!).display !== "none", arena + " .map-pieces-frame") ? [arena + " .map-pieces-frame"] : [];
+  const initialPieces = [...frame, arena + " .map-piece:first-of-type",
     arena + " .block .obstacle-shape", ...allPlayerSprites];
   await checkPaint(initialImage, "initial", initialPieces);
 
@@ -435,7 +442,7 @@ try {
   await checkGeometry(1280, 255);
   assert.ok(await viewer.evaluate(selector => window.replayProbe.arena === document.querySelector(selector), arena),
     "resizing the replay retains the same board node");
-  await checkPaint(shortWindow, "short-window", [arena + " .map-pieces-frame", ...allPlayerSprites], 10);
+  await checkPaint(shortWindow, "short-window", [...frame, ...allPlayerSprites], 10);
   await viewer.setViewportSize({ width: 1440, height: 900 });
 
   // Close during the next real advance and deliver that old callback after reopening.

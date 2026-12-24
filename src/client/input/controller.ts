@@ -1,7 +1,8 @@
+import { combineHeadings, headingsOf, type Direction, type Heading } from "../../game/movement.js";
 import { defaultSettings, gameplayKeyMap } from "./settings.js";
 
 // Local command boundary, not a wire message, request allocator, or simulation.
-export type Direction = "up" | "down" | "left" | "right" | "none";
+export type { Direction } from "../../game/movement.js";
 export interface IntentionCommands {
   move(direction: Direction, inputSeq: number): void;
   bomb(): void;
@@ -40,7 +41,7 @@ export interface InputStatus {
 
 /** One press, one request. Never repeated by a held key. */
 type Press = "bomb" | "ability";
-export type GameplayIntention = Exclude<Direction, "none"> | Press;
+export type GameplayIntention = Heading | Press;
 const isPress = (intention: Direction | Press): intention is Press => intention === "bomb" || intention === "ability";
 export interface GameplayKeyMap {
   physical: Readonly<Record<string, GameplayIntention>>;
@@ -157,10 +158,13 @@ export function createInputController({
     else destination.commands.ability?.();
   }
   function updateDirection() {
-    const newest = [...held.values()].reverse().find((value): value is Direction => !isPress(value) && value !== "none") ?? "none";
-    if (newest === direction) return;
+    // Two held keys on different axes make a diagonal. Opposite keys keep the newer one.
+    const headings = [...held.values()].reverse().flatMap(value => isPress(value) ? [] : headingsOf(value));
+    const newest = headings[0];
+    const next = newest ? headings.map(older => combineHeadings(newest, older)).find(pair => pair !== newest) ?? newest : "none";
+    if (next === direction) return;
     cancel();
-    direction = newest;
+    direction = next;
     const epoch = generation;
     const seq = allocateSeq(destination);
     destination.commands.move(direction, seq);

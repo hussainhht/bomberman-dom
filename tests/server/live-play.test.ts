@@ -94,16 +94,16 @@ test("dropping below two players cancels the wait and a later arrival gets a ful
   const second = await join("Jesse");
   assert.equal((await first.next(roomWith(2, "waiting"))).payload.waitEndsAtMs, 21_000);
   first.seen.length = 0;
-  second.socket.close();
+  second.socket.send(JSON.stringify({ protocolVersion: 1, type: "player:leave", requestId: "leave", payload: {} }));
   assert.equal((await first.next(roomWith(1, "waiting"))).payload.waitEndsAtMs, null);
   now = 6_000;
   await join("Gus");
   assert.equal((await first.next(roomWith(2, "waiting"))).payload.waitEndsAtMs, 26_000);
 });
 
-test("a player whose network vanished leaves the room without closing the socket", { timeout: 15_000 }, async t => {
+test("a player whose network vanished is marked away, then gives up the seat, without closing the socket", { timeout: 15_000 }, async t => {
   let skippedMs = 0;
-  const join = await live(t, { countdownDurationMs: 600_000, nowMs: () => performance.now() + skippedMs });
+  const join = await live(t, { countdownDurationMs: 600_000, seatHoldMs: 100, nowMs: () => performance.now() + skippedMs });
   const present = await join("Walter");
   const vanished = await join("Jesse", { autoPong: false });
   await present.next(message => message.type === "room:update" && Object.keys(message.payload.players).length === 2);
@@ -114,6 +114,7 @@ test("a player whose network vanished leaves the room without closing the socket
   await new Promise(resolve => setTimeout(resolve, 1_200));
   skippedMs += 6_000;
   await closed;
+  await present.next(message => message.type === "room:update" && Object.values<{ away?: true }>(message.payload.players).some(player => player.away));
   const update = await present.next(message => message.type === "room:update" && Object.keys(message.payload.players).length === 1);
   assert.deepEqual(Object.values<{ nickname: string }>(update.payload.players).map(player => player.nickname), ["Walter"]);
   assert.equal(present.socket.readyState, WebSocket.OPEN);

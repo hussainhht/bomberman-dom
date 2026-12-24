@@ -67,7 +67,7 @@ export function createVictoryScene<S extends VictorySceneState, D extends Defini
             span({ class: "victory-nickname", dir: "auto" }, winner.name),
             span({ class: "victory-hidden" }, " wins"),
           ),
-          p({ class: "victory-line" }, victoryLine(scope.state.outcome?.standings ?? [])),
+          p({ class: "victory-line" }, victoryLine(scope.state.outcome?.standings ?? [], scope.state.outcome?.reason)),
         ] : [
           element("h2", { class: "victory-name" }, "Draw"),
           p({ class: "victory-line" }, reason === "time_limit" ? "Time ran out" : reason === "only_bots_left" ? "Only bots were left" : "Nobody walked away"),

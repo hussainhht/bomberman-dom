@@ -7,6 +7,11 @@ movement slice until the real rule port is connected. See [the handoff](HUSSAIN_
 and report (removed; see HUSSAIN_NETWORKING.md). No snapshot retry-budget,
 prediction, backpressure or full gameplay qualification is approved by this work.
 
+**2026-12-24, Proposed:** Someone who refreshes or loses the connection sends
+[`player:resume`](MESSAGES.md#rooms-ready-and-returning-messages) and receives a
+`game:start` with the current state. The client takes it as the new baseline and
+plays on. It has not seen the beginning, so it offers no replay of that match.
+
 **Decision status:** Approved room-update revisions, match ordering/full-snapshot recovery, network publication, and movement display; snapshot-recovery timeout/retry budget is Proposed; exact schemas and other resource budgets remain Open.
 **Implementation status:** Movement-only start (seq 0) and routine every-third-step
 `game:update` publication are implemented for C5, with room-isolated delivery and

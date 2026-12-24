@@ -28,8 +28,8 @@ const playerA = "11111111-1111-4111-8111-111111111111";
 const playerB = "22222222-2222-4222-8222-222222222222";
 const playerC = "33333333-3333-4333-8333-333333333333";
 
-test("all four Breaking Bad maps are registered with valid pieces, previews and desert square rock frames", () => {
-  assert.deepEqual([...MAP_IDS], ["super_meth_lab", "desert_rv", "car_wash", "junkyard"]);
+test("every map is registered with valid pieces, a preview and square frames where it has them", () => {
+  assert.deepEqual([...MAP_IDS], ["super_meth_lab", "desert_rv", "car_wash", "junkyard", "night_freight", "cash_storage", "laundry"]);
   for (const map of MAP_IDS) {
     assert.ok(MAP_LABELS[map].length > 0);
     assert.ok(MAP_DESCRIPTIONS[map].length > 0);
@@ -40,8 +40,14 @@ test("all four Breaking Bad maps are registered with valid pieces, previews and 
       assert.ok(!findings.some(f => f.level === "fail"), `${map}/${piece}.png has no failures`);
     }
   }
-  for (const size of [11, 13, 15] as const) {
-    const frame = decodePng(readFileSync(`public/assets/arena/desert_rv/border-frame-${size}.png`));
+  for (const map of ["night_freight", "cash_storage", "laundry"] as const) {
+    for (const piece of ["wall-2", "wall-3", "block-2", "block-3"] as const) {
+      const findings = checkPiece(piece.startsWith("wall") ? "wall" : "block", decodePng(readFileSync(`public/assets/arena/${map}/${piece}.png`)));
+      assert.ok(!findings.some(f => f.level === "fail"), `${map}/${piece}.png has no failures`);
+    }
+  }
+  for (const map of ["desert_rv", "night_freight", "cash_storage", "laundry"] as const) for (const size of [11, 13, 15] as const) {
+    const frame = decodePng(readFileSync(`public/assets/arena/${map}/border-frame-${size}.png`));
     assert.equal(frame.width, size * 88);
     assert.equal(frame.height, size * 88);
   }
@@ -58,6 +64,8 @@ test("deterministic map voting picks 3 unique random maps and resolves winners c
     seen.add(picks.join(","));
   }
   assert.ok(seen.size > 4, "different seeds produce varied 3-map combinations");
+  const offered = new Set(Array.from({ length: 200 }, (_, seed) => pickVoteCandidates(seed)).flat());
+  assert.deepEqual([...offered].sort(), [...MAP_IDS].sort(), "old and new maps all come up in the vote");
   assert.deepEqual(pickVoteCandidates(42), pickVoteCandidates(42));
 
   const vote = createMapVote(7, 10_000);

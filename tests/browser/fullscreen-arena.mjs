@@ -12,7 +12,6 @@ const mode = option("mode", "dev");
 const engine = option("browser", "chromium");
 const peerCount = Number(option("players", "4"));
 let map = option("map", peerCount === 4 ? "super_meth_lab" : "desert_rv");
-const roomExpiryMs = Number(option("expiry-ms", "10000"));
 assert.ok(["dev", "production"].includes(mode));
 assert.ok(["chromium", "firefox"].includes(engine));
 assert.ok([2, 4].includes(peerCount));
@@ -24,7 +23,7 @@ await mkdir(output, { recursive: true });
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null,
   enableOrchestrator: true,
-  orchestratorOptions: { lobbyWaitMs: peerCount === 4 ? 60000 : 24000, countdownDurationMs: peerCount === 4 ? 5000 : 1000, finishedRoomExpiryMs: roomExpiryMs },
+  orchestratorOptions: { lobbyWaitMs: peerCount === 4 ? 60000 : 24000, countdownDurationMs: peerCount === 4 ? 5000 : 1000 },
 });
 const delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms));
 async function until(read, label, timeout = 12000) {
@@ -71,6 +70,7 @@ try {
     // The intercepted connections forward the real server's messages. Hold a
     // single rematch request at its boundary to exercise pending admission.
     await page.routeWebSocket(/\/ws$/, socket => {
+      if (client.offline) { void socket.close(); return; }
       const server = socket.connectToServer();
       client.socket = server;
       socket.onMessage(raw => {
@@ -374,17 +374,19 @@ try {
     const card = page.locator(`[data-player-card="${guestId}"]`);
     await card.getByLabel(`${guestLives - 1} lives remaining`).waitFor();
   }
+  const eliminate = async client => {
+    const read = () => Object.values(latest(host).payload.state.players).find(player => player.nickname === client.name);
+    for (let remaining = read().lives - 1; remaining >= 0; remaining--) {
+      await until(() => {
+        const player = read();
+        return latest(host).matchTimeMs >= player.protectedUntilMs && player.placedBombs === 0;
+      }, `${client.name} vulnerable and ready to place a bomb`);
+      await client.page.locator("#match-arena").press("Space");
+      await until(() => read().lives <= remaining, `${client.name} reduced to ${remaining} lives`);
+    }
+  };
   await guest.page.bringToFront();
-  const livesAtStart = latest(host).payload.state.players[guestId].lives;
-  for (let remaining = livesAtStart - 1; remaining >= 0; remaining--) {
-    await until(() => {
-      const state = latest(host);
-      const player = state?.payload.state.players[guestId];
-      return player && state.matchTimeMs >= player.protectedUntilMs && player.placedBombs === 0;
-    }, "guest vulnerable and ready to place a bomb");
-    await guest.page.locator("#match-arena").press("Space");
-    await until(() => latest(host)?.payload.state.players[guestId]?.lives === remaining, `guest reduced to ${remaining} lives`);
-  }
+  await eliminate(guest);
   if (peerCount === 4) {
     await guest.page.bringToFront();
     await guest.page.locator(`[data-player-card="${guestId}"]`).getByText("Eliminated", { exact: false }).waitFor();
@@ -394,11 +396,16 @@ try {
     await guestChat.fill("Still here");
     await guestChat.press("Enter");
     await until(() => host.received.some(m => m.type === "chat:message" && m.payload.text === "Still here"), "eliminated player's chat");
+    guest.offline = true;
     await guest.socket.close();
-    await guest.page.getByRole("heading", { name: "Connection lost" }).waitFor();
+    const lost = guest.page.getByRole("heading", { name: "Connection lost" });
+    await lost.waitFor();
     assert.equal(await guest.page.locator(".room-chat-overlay, .room-chat-preview, .room-chat-toggle").count(), 0);
     await screenshot("connection-lost", guest.page);
-    await Promise.all(clients.slice(2).map(client => client.socket.close()));
+    guest.offline = false;
+    await lost.waitFor({ state: "detached", timeout: 20000 });
+    await guest.page.locator(`[data-player-card="${guestId}"]`).getByText("Eliminated", { exact: false }).waitFor();
+    await Promise.all(clients.slice(2).map(eliminate));
   }
 
   phase = "results";
@@ -468,14 +475,13 @@ try {
     await guest.page.locator("#nickname-input").waitFor();
     assert.equal(await guest.page.locator(".room-chat-overlay, .room-chat-preview, .room-chat-toggle").count(), 0);
   } else {
-    phase = "room expiry and Leave";
-    await until(() => host.received.some(m => m.type === "room:expired" && m.roomId === final.roomId), "finished room expired", roomExpiryMs + 4000);
-    await page.getByText("This room has expired.", { exact: false }).waitFor();
-    assert.equal(await page.locator(".room-chat-overlay, .room-chat-preview, .room-chat-toggle").count(), 0);
-    assert.equal(await page.getByRole("button", { name: "Play Again", exact: true }).isEnabled(), false);
+    phase = "finished room stays open, then Leave";
+    await delay(3000);
+    assert.equal(await page.locator(".room-chat-toggle").count(), 1, "the finished room keeps its chat");
+    assert.equal(await page.getByRole("button", { name: "Play Again", exact: true }).isEnabled(), true);
     const watch = page.locator(".watch-replay-btn:enabled");
     await watch.waitFor();
-    await screenshot("expired");
+    await screenshot("results-open");
     await watch.click();
     await page.locator(`.replay-stage-host .map-pieces-${map}`).waitFor();
     assert.equal(await page.locator(".room-chat-overlay, .room-chat-preview, .room-chat-toggle").count(), 0);
@@ -486,7 +492,7 @@ try {
     assert.equal(await page.locator("#nickname-input").inputValue(), host.name);
   }
   assert.deepEqual(errors, []);
-  await writeFile(resolve(output, "results.json"), JSON.stringify({ mode, engine, version: browser.version(), peerCount, map, roomExpiryMs,
+  await writeFile(resolve(output, "results.json"), JSON.stringify({ mode, engine, version: browser.version(), peerCount, map,
     sizes, chatEvidence, final: { matchTimeMs: final.matchTimeMs, clock, outcome: final.payload.state.outcome }, errors }, null, 2));
   console.log(`${mode} ${engine} ${browser.version()}, ${peerCount} players, ${map}: ${phase} passed`);
 } catch (error) {

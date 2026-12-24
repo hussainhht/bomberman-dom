@@ -46,6 +46,8 @@ export const MATCH_EVENT_COPY: Record<MatchEventKind, MatchEventCopy> = {
   },
 };
 
+const EVENT_KINDS = Object.keys(MATCH_EVENT_COPY) as MatchEventKind[];
+
 export const INITIAL_MATCH_EVENT: MatchEventState = {
   kind: null,
   phase: "none",
@@ -54,10 +56,14 @@ export const INITIAL_MATCH_EVENT: MatchEventState = {
 };
 
 const ANNOUNCE_MS = 4_200;
-const FIRST_EVENT_START_MS = 12_000;
-const SNOWFALL_DURATION_MS = 27_000;
-const STANDARD_DURATION_MS = 22_000;
-const GAP_BETWEEN_EVENTS_MS = 11_000;
+/** Share of matches that get any event at all. */
+export const EVENT_MATCH_SHARE = 0.7;
+const DURATIONS_MS: Record<MatchEventKind, number> = { snowfall: 27_000, sandstorm: 22_000, blue_sky: 22_000 };
+/** Early enough that a short match still sees its event. */
+const FIRST_START_MS = [8_000, 45_000] as const;
+const GAP_MS = [15_000, 50_000] as const;
+/** Covers the longest match. */
+const EVENTS_PER_MATCH = 10;
 const STARTING_MS = 4_000;
 const FADING_MS = 5_000;
 
@@ -78,50 +84,49 @@ function nextUnit(seed: number): [number, number] {
   return [((t ^ (t >>> 14)) >>> 0) / 4294967296, next];
 }
 
-/** Deterministic event rotation: Christmas Snowfall always arrives first, then cycles cleanly. */
-function eventKindForOccurrence(matchId: string, occurrence: number): MatchEventKind {
-  if (occurrence === 1) return "snowfall";
-  const flip = (hashString(matchId) & 1) === 1;
-  const cycle: readonly MatchEventKind[] = flip
-    ? ["blue_sky", "sandstorm", "snowfall"]
-    : ["sandstorm", "blue_sky", "snowfall"];
-  return cycle[(occurrence - 2) % cycle.length]!;
+interface ScheduledEvent { kind: MatchEventKind; startMs: number; endMs: number }
+let latest: { matchId: string; events: readonly ScheduledEvent[] } | undefined;
+
+/** Random kinds at random times, but the same ones for everybody who knows the match ID. */
+function matchEvents(matchId: string): readonly ScheduledEvent[] {
+  if (latest?.matchId === matchId) return latest.events;
+  let state = hashString(`${matchId}:events`);
+  const roll = () => {
+    const [value, next] = nextUnit(state);
+    state = next;
+    return value;
+  };
+  const between = ([from, to]: readonly [number, number]) => Math.round(from + roll() * (to - from));
+  const events: ScheduledEvent[] = [];
+  if (roll() < EVENT_MATCH_SHARE) {
+    let startMs = between(FIRST_START_MS);
+    while (events.length < EVENTS_PER_MATCH) {
+      const kinds = EVENT_KINDS.filter(kind => kind !== events.at(-1)?.kind);
+      const kind = kinds[Math.floor(roll() * kinds.length)]!;
+      const endMs = startMs + DURATIONS_MS[kind];
+      events.push({ kind, startMs, endMs });
+      startMs = endMs + between(GAP_MS);
+    }
+  }
+  latest = { matchId, events };
+  return events;
 }
 
 /** Compute the active mid-match event state from match identity and logical elapsed time. */
 export function evaluateMatchEvent(matchId: string | null, matchTimeMs: number): MatchEventState {
-  if (!matchId || !Number.isFinite(matchTimeMs) || matchTimeMs < FIRST_EVENT_START_MS) {
-    return INITIAL_MATCH_EVENT;
-  }
-
-  let cursor = FIRST_EVENT_START_MS;
-  let occurrence = 1;
-  while (occurrence <= 32) {
-    const kind = eventKindForOccurrence(matchId, occurrence);
-    const duration = kind === "snowfall" ? SNOWFALL_DURATION_MS : STANDARD_DURATION_MS;
-    const end = cursor + duration;
-    if (matchTimeMs < end) {
-      const elapsed = matchTimeMs - cursor;
-      const remaining = end - matchTimeMs;
-      const phase: MatchEventPhase = elapsed < STARTING_MS
-        ? "starting"
-        : remaining <= FADING_MS
-          ? "fading"
-          : "peak";
-      return {
-        kind,
-        phase,
-        announce: elapsed < ANNOUNCE_MS,
-        occurrence,
-      };
-    }
-    cursor = end + GAP_BETWEEN_EVENTS_MS;
-    if (matchTimeMs < cursor) {
-      return { kind: null, phase: "none", announce: false, occurrence };
-    }
-    occurrence++;
-  }
-  return INITIAL_MATCH_EVENT;
+  if (!matchId || !Number.isFinite(matchTimeMs)) return INITIAL_MATCH_EVENT;
+  const events = matchEvents(matchId);
+  const occurrence = events.filter(event => event.startMs <= matchTimeMs).length;
+  const event = events[occurrence - 1];
+  if (!event) return INITIAL_MATCH_EVENT;
+  if (matchTimeMs >= event.endMs) return { kind: null, phase: "none", announce: false, occurrence };
+  const elapsed = matchTimeMs - event.startMs;
+  return {
+    kind: event.kind,
+    phase: elapsed < STARTING_MS ? "starting" : event.endMs - matchTimeMs <= FADING_MS ? "fading" : "peak",
+    announce: elapsed < ANNOUNCE_MS,
+    occurrence,
+  };
 }
 
 export function sameMatchEvent(a: MatchEventState, b: MatchEventState): boolean {

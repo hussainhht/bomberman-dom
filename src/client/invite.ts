@@ -4,9 +4,10 @@ import { isRoomCode } from "../shared/room-code.js";
 const NICKNAME_KEY = "bombing-bad:nickname";
 const CHARACTER_KEY = "bombing-bad:character";
 
-/** Room code carried by an invite link, or an empty string. */
-export function invitedRoomCode(search: string): string {
-  const code = new URLSearchParams(search).get("room")?.trim().toUpperCase() ?? "";
+/** Room code carried by an invite link or by the address of a lobby or match, or an empty string. */
+export function invitedRoomCode(search: string, pathname = "/"): string {
+  const asked = new URLSearchParams(search).get("room") ?? /^\/(?:lobby|match|results)\/([a-z]{6})\/?$/i.exec(pathname)?.[1];
+  const code = asked?.trim().toUpperCase() ?? "";
   return isRoomCode(code) ? code : "";
 }
 

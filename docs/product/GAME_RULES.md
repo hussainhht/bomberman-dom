@@ -24,12 +24,15 @@ See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and 
 
 **2026-12-24, Proposed:** [GAME_MODES.md](GAME_MODES.md) adds the Bad Blood mode.
 Classic follows this document, except that a match also ends once
-[only bots are left](GAME_MODES.md#playing-with-bots).
+[only bots are left](GAME_MODES.md#playing-with-bots). [Section 13](#13-proposed-update-2026-12-24)
+changes the wait, movement, damage, outcomes and departures. The game already plays
+by it; sections 1, 4 and 5 keep the Approved text until Bader decides.
 
 ## 1. Selected provisional lobby policy
 
 **Decision status:** Provisional — selected by Bader on 2026-10-09; evaluator
-clarification required before R04 sign-off.
+clarification required before R04 sign-off. The live server currently waits 60 s
+instead of 20 s and has a Ready button ([Proposed](#13-proposed-update-2026-12-24)).
 **Implementation status:** Supplied-time wait/countdown phase/deadline transitions
 are implemented for admission and checked independently and through sockets;
 [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Countdown expiry closes admission
@@ -1434,3 +1437,35 @@ and active-match forfeiture; section 6 settles automatic room assignment and
 admission. The separate lobby policy remains provisional until
 evaluator clarification. Keep remaining choices in OPEN_DECISIONS.md and record
 their decisions in the relevant source document when approved.
+
+## 13. Proposed update, 2026-12-24
+
+**Decision status:** Proposed. Requested by Hussain on 2026-12-24, awaiting Bader.
+**Implementation status:** Implemented in [src/game](../../src/game) and covered by its
+tests; two- and four-player matches were played in Chrome 159.
+
+| Topic | Approved or provisional rule | Rule in the game now |
+| --- | --- | --- |
+| Lobby wait | 20 s | 60 s, or as soon as everyone is ready; see [LOBBIES.md](LOBBIES.md#ready-and-the-wait) |
+| Directions | Four | Eight. Two held keys move diagonally at the same total speed. Against a wall the player slides along the free side |
+| Movement body | 0.5 tile for terrain, 0.7 for players | One 0.7 tile body for walls, crates, bombs and players |
+| Corner assistance | Up to 0.2 tile | Up to 0.35 tile, half the body, so a turn into a corridor does not catch |
+| Damage | A 0.7 tile hurtbox and its path | A player is in exactly one tile, the one under their centre. Only a flame in that tile hurts |
+| Pickups | Contact with the collision square | Standing in the pickup's tile |
+| Bomb placement | The tile under the centre | The same |
+| Winner | A draw is possible | Always one winner, and one person per place |
+| Leaving a match | Immediate forfeit | A bot takes over the character and the match goes on |
+| Refresh or lost connection | Forfeit | The seat waits; see [LOBBIES.md](LOBBIES.md#returning-to-a-seat) |
+
+**Order for places:** who survived longer, then lives left, eliminations, crates broken
+and power-ups collected. If all of that is equal, the earlier seat is first, and
+people are seated before bots. The [ranking](GAME_MODES.md#ranking) lists the same order.
+
+**When a match ends:** one player is left, nobody is left, five minutes pass, or only
+bots are left. The first in the order above wins in every case.
+
+**Reason:** A player should see from the board alone whether a flame reaches them, a
+match should name one winner, and one person's page must not end the game for others.
+
+**Pending:** Bader's approval, a balance check of diagonal escapes with people, and the
+R04 answer about the wait.

@@ -16,7 +16,13 @@ export { PLAYER_COLLISION_SIZE, playerBodiesOverlap, playerBodyPathBlocked } fro
  * The exported types are PROPOSED, pending agreement with Bader and Hussain.
  */
 
-export type Direction = "up" | "down" | "left" | "right" | "none";
+/** One straight heading. Characters always face one of these. */
+export type Heading = "up" | "down" | "left" | "right";
+/** Two headings held together. The first is the newer press and moves first. */
+export type Diagonal =
+  | "up-left" | "up-right" | "down-left" | "down-right"
+  | "left-up" | "left-down" | "right-up" | "right-down";
+export type Direction = Heading | Diagonal | "none";
 
 /** Integer cell: column `x`, row `y`. */
 export type Cell = { x: number; y: number };
@@ -35,8 +41,8 @@ export type MovementState = {
   x: number;
   y: number;
   bombExitCells: readonly Cell[];
-  /** Last direction that advanced the player; used only for an early perpendicular turn. */
-  lastTravelDirection?: Direction;
+  /** Last heading that advanced the player; used only for an early perpendicular turn. */
+  lastTravelDirection?: Heading | "none";
   lastRequestedDirection?: Direction;
   turnBufferMs?: number;
 };
@@ -74,15 +80,14 @@ export type MovePlayerResult = {
   path: PathSegment[];
 };
 
-// Both boxes share the logical player centre. Art, shadows and head overhang
-// never enlarge the movement footprint.
-export const BODY_SIZE = 0.5;
+// The movement body matches the drawn character, so nobody overlaps a wall or
+// stops short of one. Its centre decides which single cell the player is in.
+export const BODY_SIZE = 0.7;
 export const BODY_HALF_SIZE = BODY_SIZE / 2;
-export const HURTBOX_SIZE = 0.7;
-export const HURTBOX_HALF_SIZE = HURTBOX_SIZE / 2;
 export const BASE_SPEED_TILES_PER_SECOND = 3;
-// Maximum sideways distance actually travelled to clear a corridor entrance.
-export const CORNER_ASSIST_MAX_OFFSET = 0.2;
+// Maximum sideways distance travelled to clear a corridor entrance. Half a body
+// means a turn works whenever the player's centre is in the opening's own cell.
+export const CORNER_ASSIST_MAX_OFFSET = BODY_HALF_SIZE;
 export const SOFT_ALIGN_MAX_OFFSET = 0.16;
 export const SOFT_ALIGN_BUDGET_FRACTION = 0.2;
 export const EARLY_TURN_BUFFER_MS = 140;
@@ -95,12 +100,43 @@ const EPSILON = 1e-9;
 type Axis = "x" | "y";
 type Sign = 1 | -1;
 
-const MOVES: Record<Exclude<Direction, "none">, { axis: Axis; sign: Sign }> = {
+const MOVES: Record<Heading, { axis: Axis; sign: Sign }> = {
   up: { axis: "y", sign: -1 },
   down: { axis: "y", sign: 1 },
   left: { axis: "x", sign: -1 },
   right: { axis: "x", sign: 1 },
 };
+
+const HEADINGS: Readonly<Record<Direction, readonly Heading[]>> = {
+  none: [], up: ["up"], down: ["down"], left: ["left"], right: ["right"],
+  "up-left": ["up", "left"], "up-right": ["up", "right"], "down-left": ["down", "left"], "down-right": ["down", "right"],
+  "left-up": ["left", "up"], "left-down": ["left", "down"], "right-up": ["right", "up"], "right-down": ["right", "down"],
+};
+export const DIRECTIONS = Object.freeze(Object.keys(HEADINGS)) as readonly Direction[];
+
+/** The straight headings in a direction, the leading one first. */
+export function headingsOf(direction: Direction): readonly Heading[] {
+  return HEADINGS[direction];
+}
+
+/** Combine a newer heading with an older one. Opposite or equal headings keep the newer. */
+export function combineHeadings(newer: Heading, older?: Heading): Direction {
+  return older && MOVES[newer].axis !== MOVES[older].axis ? `${newer}-${older}` as Diagonal : newer;
+}
+
+/**
+ * Which way a character looks. A diagonal faces the axis it really advanced on,
+ * so someone sliding along a wall looks where they are going.
+ */
+export function travelFacing(direction: Direction, previous: Heading, moved: Point = { x: 0, y: 0 }): Heading {
+  const headings = HEADINGS[direction];
+  if (headings.length < 2) return headings[0] ?? previous;
+  const lead = headings[0]!;
+  const other = headings[1]!;
+  const difference = Math.abs(moved[MOVES[lead].axis]) - Math.abs(moved[MOVES[other].axis]);
+  if (Math.abs(difference) > 1e-6) return difference > 0 ? lead : other;
+  return headings.includes(previous) ? previous : lead;
+}
 
 /**
  * Move one body for `elapsedMs` of logical time. The body is swept cell by cell
@@ -117,8 +153,76 @@ function moveAlongTerrain(
   participants?: readonly MovePlayerInput[],
   stationaryBodies?: readonly Point[],
 ): MovePlayerResult {
+  assertValidInput(input.movement, input.direction, input.speed, input.elapsedMs);
+  const [heading, second] = HEADINGS[input.direction];
+  return second ? moveFreely(input, [heading!, second]) : moveStraight(input, heading ?? "none", participants, stationaryBodies);
+}
+
+/** Longest slice of logical time in which both axes of a diagonal alternate. */
+const DIAGONAL_SLICE_MS = 1000 / 60;
+
+/**
+ * Two held headings. Each axis moves on its own, so a wall in one direction
+ * still lets the body slide along it at full speed and turn into the next opening.
+ * The path stays axis-aligned: alternating short steps, the leading axis first.
+ */
+function moveFreely(input: MovePlayerInput, headings: readonly Heading[]): MovePlayerResult {
   const { movement, direction, speed, elapsedMs, collision } = input;
-  assertValidInput(movement, direction, speed, elapsedMs);
+  let pos: Point = { x: movement.x, y: movement.y };
+  let exits = overlappingCells(pos, movement.bombExitCells);
+  const path: PathSegment[] = [];
+  const blocksCell = (cellX: number, cellY: number): boolean =>
+    collision.isSolid(cellX, cellY) ||
+    (collision.hasBomb(cellX, cellY) && !exits.some((c) => c.x === cellX && c.y === cellY));
+  /** Returns the travelled share of `distance`, from 0 to 1. */
+  const travel = (heading: Heading, distance: number): number => {
+    if (distance <= EPSILON) return 1;
+    const { axis, sign } = MOVES[heading];
+    const { value } = slide(axis, sign, distance, pos, blocksCell);
+    const moved = Math.abs(value - pos[axis]);
+    const next: Point = axis === "x" ? { x: value, y: pos.y } : { x: pos.x, y: value };
+    recordSegment(path, pos, next);
+    pos = next;
+    exits = overlappingCells(pos, exits);
+    return Math.min(1, moved / distance);
+  };
+
+  const lead = headings[0]!;
+  const other = headings[1];
+  const slices = Math.ceil(elapsedMs / DIAGONAL_SLICE_MS - EPSILON);
+  for (let index = 0; index < slices; index++) {
+    const full = (speed * elapsedMs) / 1000 / slices;
+    const share = full * Math.SQRT1_2;
+    if (!other) { travel(lead, share); continue; }
+    // While one axis is stopped the other one has the whole speed.
+    const leadFree = travel(lead, share);
+    const otherFree = travel(other, share * leadFree + full * (1 - leadFree));
+    if (leadFree >= 1 - EPSILON && otherFree < 1 - EPSILON) travel(lead, (full - share) * (1 - otherFree));
+  }
+
+  const steering = beginSteering(movement, direction);
+  const moved = { x: pos.x - movement.x, y: pos.y - movement.y };
+  const advanced = Math.abs(moved.x) + Math.abs(moved.y) > EPSILON;
+  return {
+    movement: {
+      x: pos.x, y: pos.y, bombExitCells: exits,
+      ...(movement.lastRequestedDirection !== undefined || movement.lastTravelDirection !== undefined ? {
+        lastRequestedDirection: direction,
+        lastTravelDirection: advanced ? travelFacing(direction, lead, moved) : steering.lastTravelDirection,
+        turnBufferMs: 0,
+      } : {}),
+    },
+    path,
+  };
+}
+
+function moveStraight(
+  input: MovePlayerInput,
+  direction: Heading | "none",
+  participants?: readonly MovePlayerInput[],
+  stationaryBodies?: readonly Point[],
+): MovePlayerResult {
+  const { movement, speed, elapsedMs, collision } = input;
 
   let pos: Point = { x: movement.x, y: movement.y };
   let exits = overlappingCells(pos, movement.bombExitCells);
@@ -262,14 +366,29 @@ export function movePlayers(inputs: readonly MovePlayerInput[], stationaryBodies
   if (!playersMayContact(inputs, stationaryBodies)) return inputs.map(movePlayer);
 
   const results = inputs.map(input => moveAlongTerrain(input, inputs, stationaryBodies));
-  const paths: PlayerPath[] = inputs.map((input, index) => ({
-    origin: input.movement,
-    path: results[index]!.path,
-    speed: input.speed,
-  }));
-  for (const origin of stationaryBodies) paths.push({ origin, path: [], speed: 0 });
-
-  const stops = resolvePlayerPaths(paths);
+  const resolve = () => resolvePlayerPaths([
+    ...inputs.map((input, index): PlayerPath => ({
+      origin: input.movement,
+      path: results[index]!.path,
+      // A diagonal alternates two axes that really advance together.
+      speed: HEADINGS[input.direction].length > 1 ? input.speed * Math.SQRT2 : input.speed,
+    })),
+    ...stationaryBodies.map((origin): PlayerPath => ({ origin, path: [], speed: 0 })),
+  ]);
+  let stops = resolve();
+  // A diagonal that runs into someone keeps the axis that is still free, so
+  // players slide past each other instead of sticking.
+  let retry = false;
+  inputs.forEach((input, index) => {
+    const headings = HEADINGS[input.direction];
+    const stop = stops[index];
+    if (headings.length < 2 || !stop) return;
+    const { from, to } = results[index]!.path[stop.segment]!;
+    const blockedAxis: Axis = from.x !== to.x ? "x" : "y";
+    results[index] = moveFreely(input, headings.filter(heading => MOVES[heading].axis !== blockedAxis));
+    retry = true;
+  });
+  if (retry) stops = resolve();
   for (let index = 0; index < stops.length; index++) {
     const stop = stops[index];
     if (!stop) continue;
@@ -281,13 +400,21 @@ export function movePlayers(inputs: readonly MovePlayerInput[], stationaryBodies
     let exits = overlappingCells(input.movement, input.movement.bombExitCells);
     for (const { to } of path) exits = overlappingCells(to, exits);
     const movement: MovementState = { ...proposal.movement, ...stop.point, bombExitCells: exits };
-    if (movement.lastTravelDirection !== undefined && input.direction !== "none") {
+    const headings = HEADINGS[input.direction];
+    const heading = headings[0];
+    if (movement.lastTravelDirection !== undefined && heading) {
       const steering = beginSteering(input.movement, input.direction);
-      const { axis, sign } = MOVES[input.direction];
+      const { axis, sign } = MOVES[heading];
       const travelled = path.some(({ from, to }) => sign * (to[axis] - from[axis]) > EPSILON);
-      movement.lastTravelDirection = travelled || (path.length > 0 && steering.turnBufferMs === 0)
-        ? input.direction : steering.lastTravelDirection;
-      movement.turnBufferMs = travelled ? 0 : Math.max(0, steering.turnBufferMs - input.elapsedMs);
+      if (headings.length > 1) {
+        const moved = { x: movement.x - input.movement.x, y: movement.y - input.movement.y };
+        movement.lastTravelDirection = path.length > 0 ? travelFacing(input.direction, heading, moved) : steering.lastTravelDirection;
+        movement.turnBufferMs = 0;
+      } else {
+        movement.lastTravelDirection = travelled || (path.length > 0 && steering.turnBufferMs === 0)
+          ? heading : steering.lastTravelDirection;
+        movement.turnBufferMs = travelled ? 0 : Math.max(0, steering.turnBufferMs - input.elapsedMs);
+      }
     }
     results[index] = { movement, path };
   }
@@ -309,16 +436,19 @@ function playersMayContact(inputs: readonly MovePlayerInput[], stationaryBodies:
 }
 
 function beginSteering(movement: MovementState, direction: Direction): {
-  lastTravelDirection: Direction;
+  lastTravelDirection: Heading | "none";
   turnBufferMs: number;
 } {
   const lastTravelDirection = movement.lastTravelDirection ?? "none";
-  if (direction === "none") return { lastTravelDirection: "none", turnBufferMs: 0 };
+  const [heading, second] = HEADINGS[direction];
+  if (!heading) return { lastTravelDirection: "none", turnBufferMs: 0 };
+  // Two held headings turn by themselves; there is no turn to remember.
+  if (second) return { lastTravelDirection, turnBufferMs: 0 };
   let turnBufferMs = movement.turnBufferMs ?? 0;
   if (movement.lastRequestedDirection !== undefined && movement.lastRequestedDirection !== "none" &&
     direction !== movement.lastRequestedDirection) {
     const previous = lastTravelDirection === "none" ? undefined : MOVES[lastTravelDirection];
-    turnBufferMs = previous && previous.axis !== MOVES[direction].axis ? EARLY_TURN_BUFFER_MS : 0;
+    turnBufferMs = previous && previous.axis !== MOVES[heading].axis ? EARLY_TURN_BUFFER_MS : 0;
   }
   return { lastTravelDirection, turnBufferMs };
 }
@@ -333,25 +463,16 @@ export function bodyOverlapsCell(point: Point, cell: Cell): boolean {
   );
 }
 
-/** The preserved 0.7-tile damage footprint, independent of movement clearance. */
-export function hurtboxOverlapsCell(point: Point, cell: Cell): boolean {
-  return point.x + HURTBOX_HALF_SIZE > cell.x + EPSILON &&
-    point.x - HURTBOX_HALF_SIZE < cell.x + 1 - EPSILON &&
-    point.y + HURTBOX_HALF_SIZE > cell.y + EPSILON &&
-    point.y - HURTBOX_HALF_SIZE < cell.y + 1 - EPSILON;
+/**
+ * The one cell a player is in. Damage, pickups and bomb placement all use it, so
+ * a flame in a neighbouring cell never reaches someone who is not standing there.
+ */
+export function occupiedCell(point: Point): Cell {
+  return { x: Math.floor(point.x + EPSILON), y: Math.floor(point.y + EPSILON) };
 }
 
-/** Swept hurtbox contact along the server's axis-aligned movement path. */
-export function hurtboxPathTouchesCell(path: readonly Point[], cell: Cell): boolean {
-  for (let i = 0; i < path.length; i++) {
-    const from = path[i]!;
-    const to = path[i + 1] ?? from;
-    if (Math.max(from.x, to.x) + HURTBOX_HALF_SIZE > cell.x + EPSILON &&
-      Math.min(from.x, to.x) - HURTBOX_HALF_SIZE < cell.x + 1 - EPSILON &&
-      Math.max(from.y, to.y) + HURTBOX_HALF_SIZE > cell.y + EPSILON &&
-      Math.min(from.y, to.y) - HURTBOX_HALF_SIZE < cell.y + 1 - EPSILON) return true;
-  }
-  return false;
+export function occupiesCell(point: Point, cell: Cell): boolean {
+  return Math.floor(point.x + EPSILON) === cell.x && Math.floor(point.y + EPSILON) === cell.y;
 }
 
 /**
@@ -368,7 +489,7 @@ export function grantBombExit(movement: MovementState, cell: Cell): MovementStat
 
 /**
  * Cells the movement body overlapped (positive area) along `path`, sorted by
- * row then column. Damage checks use the independent swept hurtbox instead.
+ * row then column. Damage uses the single occupied cell instead.
  */
 export function getPathCells(path: readonly PathSegment[]): Cell[] {
   const seen = new Map<string, Cell>();
@@ -458,7 +579,7 @@ function assertValidInput(
   if (!Number.isFinite(movement.x) || !Number.isFinite(movement.y)) {
     throw new RangeError("movement position must be finite");
   }
-  if (direction !== "none" && !Object.hasOwn(MOVES, direction)) {
+  if (direction !== "none" && !Object.hasOwn(HEADINGS, direction)) {
     throw new RangeError(`unknown direction: ${String(direction)}`);
   }
   if (!Number.isFinite(speed) || speed < 0) throw new RangeError("speed must be finite and >= 0");

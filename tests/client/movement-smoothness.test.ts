@@ -77,10 +77,12 @@ test("walk animation steps immediately from idle and scales cadence with speed u
   assert.equal(step2.frame, 2);
 });
 
-test("touch padDirection holds current direction cleanly across slight 45-degree diagonal jitter", () => {
-  // Without hysteresis, (0.60, 0.65) switches to down; with current="right", slight diagonal stays "right"
-  assert.equal(padDirection(0.60, 0.65), "down");
-  assert.equal(padDirection(0.60, 0.65, "right"), "right");
+test("the touch pad gives eight directions and jitter near a border does not flip them", () => {
+  assert.equal(padDirection(0.60, 0.65), "down-right");
+  assert.equal(padDirection(0.60, 0.65, "right"), "down-right", "the thumb added down to a held right");
+  // Between the two thresholds the thumb keeps what it had.
+  assert.equal(padDirection(0.80, 0.44, "right"), "right");
+  assert.equal(padDirection(0.80, 0.44, "down-right"), "down-right");
   // A decisive downward thumb move cleanly switches to "down"
   assert.equal(padDirection(0.40, 0.85, "right"), "down");
   // Center deadzone still stops movement

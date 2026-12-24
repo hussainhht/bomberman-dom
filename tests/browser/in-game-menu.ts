@@ -93,7 +93,7 @@ const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : p
 const output = resolve(`test-results/in-game-menu/${engine}-${count}`);
 await mkdir(output, { recursive: true });
 
-const app = await createApplication({ frontendDir: resolve("dist"), enableOrchestrator: true,
+const app = await createApplication({ frontendDir: resolve(process.env.ARENA_TEST_DIST ?? "dist"), enableOrchestrator: true,
   orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 1500, pauseVoteDurationMs: 3000,
     pauseRequestCooldownMs: 1500, maxPauseDurationMs: 6200 } });
 let browser: Browser | undefined;
@@ -197,7 +197,7 @@ try {
   await until(() => combatCount(host, "player:move") > moves, "fresh movement after menu");
   assert.ok(update(host).matchTimeMs > initialClock);
   assert.equal(await originalBoard.evaluate((node, selector) => node === document.querySelector(selector), "#match-arena"), true);
-  assert.equal(page.url(), `${origin}/`);
+  assert.match(page.url().slice(origin.length), /^\/match\/[A-Z]{6}$/, "the address names the match, so a refresh returns to it");
   assert.equal(host.sockets, 1);
   assert.equal(host.connectionsClosed, 0);
 
@@ -372,10 +372,16 @@ try {
     await guest.locator("#nickname-input").waitFor();
   }
   await menu(page).waitFor({ state: "hidden" });
-  const end = await until(() => latest(host, "game:end"), "authoritative match end");
-  assert.equal(end.matchTimeMs, departurePause.matchTimeMs);
-  assert.equal((end.payload as unknown as GameEndPayload).state.outcome.kind, "winner");
   await page.bringToFront();
+  await until(() => update(host).matchTimeMs > departurePause.matchTimeMs + 1000, "the match goes on after everyone else left");
+  assert.equal(latest(host, "game:end"), undefined, "bots stand in for the players who left");
+  await board(page).focus();
+  const end = await until(async () => {
+    await page.keyboard.press("Space");
+    await delay(400);
+    return latest(host, "game:end");
+  }, "match end once the last person is out", 60_000);
+  assert.equal((end.payload as unknown as GameEndPayload).state.outcome.kind, "winner");
   const watch = button(page, "Watch Replay");
   await until(() => watch.isEnabled(), "complete capture");
   await host.context.setOffline(true);
@@ -383,7 +389,7 @@ try {
   await page.locator(".replay-overlay").waitFor();
   await page.locator(".replay-overlay").getByRole("button", { name: "Play", exact: true }).click();
   await until(async () => (await page.locator(".replay-overlay .match-time-digits").innerText()) !== "05:00", "replay advances");
-  await page.locator(".replay-overlay .replay-outcome-banner").waitFor({ timeout: departurePause.matchTimeMs + 6000 });
+  await page.locator(".replay-overlay .replay-outcome-banner").waitFor({ timeout: Number(end.matchTimeMs) + 6000 });
 
   stage = "fresh match in the same client";
   await host.context.setOffline(false);

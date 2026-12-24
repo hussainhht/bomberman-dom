@@ -244,8 +244,26 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .gus .player-body:not(.player-sprite)::after { content: ""; position: absolute; left: 10px; top: 6px; width: 3px; height: 24px; background: #101214; }
 .label-layer { z-index: 2; }
 .name-leader { position: absolute; left: 0; top: 0; height: 1px; background: var(--identity-color); transform-origin: 0 0; }
-.player-name.combat-player-name { box-sizing: border-box; text-align: center; padding: 1px 5px; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.35; }
-.combat-player-name .world-status { font-size: 9px; }
+/* Bare text with a dark edge: readable on every map without covering it. */
+.combat-player-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 9em;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+  color: color-mix(in srgb, var(--identity-color) 40%, #fff);
+  /* The board is scaled as a whole. On a phone that would shrink the names too. */
+  font-size: clamp(12px, 10px / var(--arena-scale, 1), 18px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 1px 0 1px #1b130d, -1px 0 1px #1b130d, 0 1px 1px #1b130d, 0 -1px 1px #1b130d, 0 0 4px #1b130dcc;
+}
+.combat-player-name.is-local { color: #fff; font-weight: 800; }
+.combat-player-name.eliminated { opacity: .5; }
 
 /* Opt-in candidate art review keeps the approved frame/foot anchor and
    logical scene; other characters retain their normal presentation. */

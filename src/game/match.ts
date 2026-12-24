@@ -13,7 +13,7 @@
 // Overlapping flames still remove one life. Placed bombs stay on their cell.
 
 import { movePlayers, type Point, type MovementCollision, type MovePlayerParams, type Direction } from "./movement-compat.js";
-import { bodyOverlapsCell, hurtboxPathTouchesCell } from "./movement.js";
+import { bodyOverlapsCell, headingsOf, occupiedCell, occupiesCell, travelFacing } from "./movement.js";
 import { MOVEMENT_INPUT_EXPIRY_MS } from "./movementSnapshot.js";
 import { type MapSize } from "../shared/constants.js";
 import type {
@@ -205,7 +205,7 @@ export interface MatchState {
   pendingDrops: Record<string, PendingDrop>;
   warnings: Record<string, AuthoritativeWarningRecord>;
   outcome: AuthoritativeOutcomeRecord | null;
-  /** Players nobody controls. Never published. */
+  /** Seats no person plays, including those a bot took over. Never published. */
   bots: readonly string[];
   /** Counts for the final ranking, and who lit each flame. Published only with the outcome. */
   stats: Record<string, PlayerMatchStats>;
@@ -256,7 +256,6 @@ type MovementInterval = {
   endMs: number;
   // Clear stale control before draining past intervals after a catch-up delay.
   catchUpNowMs?: number;
-  departingPlayerIds: ReadonlySet<string>;
 };
 
 export interface StepMatchResult {
@@ -274,31 +273,56 @@ function forfeitPlayer(player: MatchPlayerState | undefined, stats: MatchState["
   return true;
 }
 
-function withStandings(outcome: AuthoritativeOutcomeRecord | null, players: MatchState["players"], stats: MatchState["stats"]) {
-  if (!outcome) return null;
-  return { ...outcome, standings: rankStandings(Object.values(players).map(player => ({
+/** Every finished match has exactly one winner: whoever the ranking puts first. */
+function settleOutcome(reason: AuthoritativeOutcomeRecord["reason"] | null, players: MatchState["players"],
+  stats: MatchState["stats"], matchTimeMs: number): AuthoritativeOutcomeRecord | null {
+  if (!reason) return null;
+  const standings = rankStandings(Object.values(players).map(player => ({
     playerId: player.id, nickname: player.nickname, characterId: player.characterId, livesLeft: player.lives,
     stats: stats[player.id] ?? emptyMatchStats(),
-  })), outcome.endedAtMatchTimeMs) };
+  })), matchTimeMs);
+  const winner = standings[0];
+  return { kind: winner ? "winner" : "draw", winnerPlayerId: winner?.playerId ?? null, reason, endedAtMatchTimeMs: matchTimeMs, standings };
 }
 
-function determineOutcome(players: MatchState["players"], bots: readonly string[], matchTimeMs: number): AuthoritativeOutcomeRecord | null {
+function finishReason(players: MatchState["players"], bots: readonly string[], matchTimeMs: number): AuthoritativeOutcomeRecord["reason"] | null {
   const roster = Object.values(players);
   const survivors = roster.filter(player => !player.eliminated);
-  if (survivors.length === 1 && (roster.length > 1 || matchTimeMs >= MATCH_LIMIT_MS)) return {
-    kind: "winner", winnerPlayerId: survivors[0]!.id, reason: "last_player_standing", endedAtMatchTimeMs: matchTimeMs,
-  };
-  if (survivors.length === 0) return {
-    kind: "draw", winnerPlayerId: null, reason: "no_survivors", endedAtMatchTimeMs: matchTimeMs,
-  };
-  if (matchTimeMs >= MATCH_LIMIT_MS) return {
-    kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: matchTimeMs,
-  };
+  if (survivors.length === 1 && (roster.length > 1 || matchTimeMs >= MATCH_LIMIT_MS)) return "last_player_standing";
+  if (survivors.length === 0) return "no_survivors";
+  if (matchTimeMs >= MATCH_LIMIT_MS) return "time_limit";
   // Bots can dodge each other for minutes. Nobody should have to wait for that.
-  if (bots.length > 0 && survivors.every(player => bots.includes(player.id))) return {
-    kind: "draw", winnerPlayerId: null, reason: "only_bots_left", endedAtMatchTimeMs: matchTimeMs,
-  };
+  if (bots.length > 0 && survivors.every(player => bots.includes(player.id))) return "only_bots_left";
   return null;
+}
+
+/**
+ * Someone left for good. A bot takes over their character where it stands, so the
+ * match goes on for everyone else instead of ending under them.
+ */
+export function standInForPlayer(state: MatchState, playerId: string): MatchState {
+  const player = state.players[playerId];
+  if (!player || state.outcome || state.bots.includes(playerId)) return state;
+  return {
+    ...state,
+    bots: [...state.bots, playerId],
+    // Someone already out of lives keeps the result they earned.
+    stats: player.eliminated ? state.stats : { ...state.stats, [playerId]: { ...(state.stats[playerId] ?? emptyMatchStats()), departed: true } },
+  };
+}
+
+/** The player is back in their seat with a fresh connection, whose input numbers start again. */
+export function returnPlayer(state: MatchState, playerId: string): MatchState {
+  const player = state.players[playerId];
+  if (!player) return state;
+  const stats = state.stats[playerId];
+  return {
+    ...state,
+    bots: state.bots.filter(id => id !== playerId),
+    stats: stats?.departed ? { ...state.stats, [playerId]: { ...stats, departed: false } } : state.stats,
+    players: { ...state.players, [playerId]: { ...player, ackSeq: 0, heldDirection: "none", lastTravelDirection: "none",
+      lastRequestedDirection: "none", turnBufferMs: 0, movementExpiresAtServerTimeMs: undefined } },
+  };
 }
 
 // Clear server-held control at the completed simulation boundary. Admit no old
@@ -325,7 +349,7 @@ export function settleFrozenDepartures(state: MatchState, departedPlayerIds: rea
     const departed = { ...player };
     if (forfeitPlayer(departed, stats, state.matchTimeMs)) players[id] = departed;
   }
-  return { ...state, players, stats, outcome: withStandings(determineOutcome(players, state.bots, state.matchTimeMs), players, stats) };
+  return { ...state, players, stats, outcome: settleOutcome(finishReason(players, state.bots, state.matchTimeMs), players, stats, state.matchTimeMs) };
 }
 
 const DEFAULT_CHARACTERS = [
@@ -592,7 +616,7 @@ export function stepMatch(
       p.heldDirection = expired ? "none" : input.direction;
       p.lastMovementAtMs = state.matchTimeMs;
       p.movementExpiresAtServerTimeMs = expiry;
-      if (p.heldDirection !== "none") p.facing = p.heldDirection;
+      p.facing = travelFacing(p.heldDirection, p.facing);
 
       inputResults.push({
         kind: "move",
@@ -613,7 +637,7 @@ export function stepMatch(
   const movers: MatchPlayerState[] = [];
   const movementRequests: MovePlayerParams[] = [];
   for (const p of Object.values(players)) {
-    if (p.eliminated || p.lives <= 0 || movementInterval?.departingPlayerIds.has(p.id)) { p.heldDirection = "none"; continue; }
+    if (p.eliminated || p.lives <= 0) { p.heldDirection = "none"; continue; }
     const serverExpiry = p.movementExpiresAtServerTimeMs;
     const logicalExpiry = p.lastMovementAtMs + MOVEMENT_INPUT_EXPIRY_MS;
     let movementMs = Math.max(0, Math.min(elapsedMs, logicalExpiry - state.matchTimeMs));
@@ -643,13 +667,17 @@ export function stepMatch(
   for (let index = 0; index < movers.length; index++) {
     const p = movers[index]!;
     const result = resolvedMovement[index]!;
+    const { direction } = movementRequests[index]!;
+    const diagonal = headingsOf(direction).length > 1;
+    if (diagonal) p.facing = travelFacing(direction, p.facing, { x: result.movement.x - p.x, y: result.movement.y - p.y });
     p.x = result.movement.x;
     p.y = result.movement.y;
     p.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
     p.lastTravelDirection = result.movement.lastTravelDirection;
     p.lastRequestedDirection = result.movement.lastRequestedDirection;
     p.turnBufferMs = result.movement.turnBufferMs;
-    p.path = result.path;
+    // A diagonal is displayed as one straight stretch, not as its tiny alternating steps.
+    p.path = diagonal && result.path.length > 2 ? [result.path[0]!, result.path.at(-1)!] : result.path;
   }
 
   const bombRange = (p: MatchPlayerState) =>
@@ -691,8 +719,7 @@ export function stepMatch(
         continue;
       }
 
-      const bombCellX = Math.floor(p.x);
-      const bombCellY = Math.floor(p.y);
+      const { x: bombCellX, y: bombCellY } = occupiedCell(p);
 
       if (isWall(bombCellX, bombCellY, state.map.columns, state.map.rows) || Object.values(blocks).some((b) => b.x === bombCellX && b.y === bombCellY)) {
         inputResults.push({
@@ -951,9 +978,8 @@ export function stepMatch(
   for (const p of Object.values(players)) {
     if (p.eliminated) continue;
 
-    // Match movement supplies the ordered path; a stationary player has one point.
-    const path: Point[] = p.path?.length ? p.path : [{ x: p.x, y: p.y }];
-    const touchesFlame = allActiveFlameCells.some(cell => hurtboxPathTouchesCell(path, cell));
+    // A player is in exactly one cell. A flame hurts only whoever stands in its cell.
+    const touchesFlame = allActiveFlameCells.some(cell => occupiesCell(p, cell));
 
     if (touchesFlame) {
       if (nextMatchTimeMs >= p.protectedUntilMs) {
@@ -964,7 +990,7 @@ export function stepMatch(
           p.eliminated = true;
           p.lives = 0;
           stats[p.id]!.eliminatedAtMs = nextMatchTimeMs;
-          const credited = creditElimination(p.id, path, flames, flameOwners, players);
+          const credited = creditElimination(p, flames, flameOwners, players);
           if (credited) stats[credited]!.eliminations++;
         }
       }
@@ -1006,7 +1032,7 @@ export function stepMatch(
   // 6. Resolve pickup collection
   for (const [pickupId, pickup] of Object.entries(pickups)) {
     const candidates = Object.values(players).filter(
-      (p) => !p.eliminated && Math.abs(p.x - (pickup.x + 0.5)) < 0.7 && Math.abs(p.y - (pickup.y + 0.5)) < 0.7,
+      (p) => !p.eliminated && occupiesCell(p, pickup),
     );
 
     if (candidates.length > 0) {
@@ -1036,7 +1062,7 @@ export function stepMatch(
   }
 
   // 7. Evaluate outcome
-  const outcome = withStandings(determineOutcome(players, state.bots, nextMatchTimeMs), players, stats);
+  const outcome = settleOutcome(finishReason(players, state.bots, nextMatchTimeMs), players, stats, nextMatchTimeMs);
 
   if (
     outcome === null &&
@@ -1134,14 +1160,14 @@ export function getMatchSnapshot(state: MatchState) {
  * The owner of the flame that took the last life. The newest flame wins when
  * several overlap. Your own bombs and bomb rain credit nobody.
  */
-function creditElimination(victimId: string, path: Point[], flames: MatchState["flames"],
+function creditElimination(victim: Point & { id: string }, flames: MatchState["flames"],
   owners: MatchState["flameOwners"], players: MatchState["players"]): string | null {
   let credited: { owner: string; startedAtMs: number } | null = null;
   for (const flame of Object.values(flames)) {
     const owner = owners[flame.id];
-    if (!owner || owner === victimId || !players[owner]) continue;
+    if (!owner || owner === victim.id || !players[owner]) continue;
     if (credited && flame.startedAtMs <= credited.startedAtMs) continue;
-    if (flame.cells.some(cell => hurtboxPathTouchesCell(path, cell))) credited = { owner, startedAtMs: flame.startedAtMs };
+    if (flame.cells.some(cell => occupiesCell(victim, cell))) credited = { owner, startedAtMs: flame.startedAtMs };
   }
   return credited?.owner ?? null;
 }

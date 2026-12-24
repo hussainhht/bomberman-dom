@@ -39,6 +39,18 @@ the checker and as the band fallback.
 Files go in `public/assets/arena/desert_rv/` or `public/assets/arena/super_meth_lab/`.
 Replace the placeholders there and keep the same names.
 
+## Maps drawn in code
+
+*Midnight Freight*, *The Money Stash* and *The Laundry* are drawn as vectors in
+[original-maps-v1](../../assets/source/environments/original-maps-v1/SOURCE.md), not
+generated. They add three things that the pieces above do not have:
+
+- **Three walls and three blocks per map.** `pieceVariant` picks one from the cell
+  position, so all players and the replay see the same board.
+- **A floor that repeats every two cells,** so the rail tracks follow the open rows.
+- **Moving scenery:** a train, loose notes, and a garment rail with steam. It stays on
+  the ring or under the players, never blocks anything, and stops with reduced motion.
+
 ## Generating the pieces
 
 1. **One style sheet first.** In one image, ask for all four pieces as separate

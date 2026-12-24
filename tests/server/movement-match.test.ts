@@ -97,22 +97,22 @@ test("movement into free space succeeds and one second of server time covers thr
 test("walls and map edges stop the body flush; further steps never penetrate", () => {
   const match = create();
   hold(match, bader, "left", 1, 60);
-  assert.ok(Math.abs(position(match).x - 1.25) < NEAR);
+  assert.ok(Math.abs(position(match).x - 1.35) < NEAR);
   hold(match, bader, "up", 100, 60, 60);
-  assert.ok(Math.abs(position(match).y - 1.25) < NEAR);
+  assert.ok(Math.abs(position(match).y - 1.35) < NEAR);
   const { columns, rows } = match.startMessage().payload.map;
   // The opposite-corner player cannot leave the grid to the right or the bottom.
   hold(match, qasim, "right", 1, 60, 120);
   hold(match, qasim, "down", 100, 60, 180);
   const q = position(match, qasim);
-  assert.ok(Math.abs(q.x - (columns - 1 - 0.25)) < NEAR && Math.abs(q.y - (rows - 1 - 0.25)) < NEAR, JSON.stringify(q));
+  assert.ok(Math.abs(q.x - (columns - 1 - 0.35)) < NEAR && Math.abs(q.y - (rows - 1 - 0.35)) < NEAR, JSON.stringify(q));
 });
 
 test("an intact block stops the body flush and the block stays impassable", () => {
   const match = create(BLOCK_SEED);
   assert.ok(match.startMessage().payload.map.blocks.some(b => b.x === 4 && b.y === 1));
   hold(match, bader, "right", 1, 120);
-  assert.ok(Math.abs(position(match).x - (4 - 0.25)) < NEAR, String(position(match).x));
+  assert.ok(Math.abs(position(match).x - (4 - 0.35)) < NEAR, String(position(match).x));
   assert.equal(position(match).y, 1.5);
 });
 
@@ -127,7 +127,7 @@ test("corner assistance is decided by the rule module and slides past a pillar",
   const { x, y } = position(match);
   assert.ok(x > 2.5, `expected to pass the pillar, x = ${x}`);
   // The rule module slid the body out of the pillar's row; the adapter added nothing.
-  assert.ok(y < 1.8 - NEAR && y + 0.25 <= 2 + NEAR, `expected to clear row 2, y = ${y}`);
+  assert.ok(y < 1.8 - NEAR && y + 0.35 <= 2 + NEAR, `expected to clear row 2, y = ${y}`);
 });
 
 test("distance depends on supplied server time, not on how many packets or passes carried it", () => {

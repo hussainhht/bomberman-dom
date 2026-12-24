@@ -13,14 +13,23 @@ test("survival decides the place, never eliminations", () => {
   assert.deepEqual(rows.map(row => row.survivalMs), [60_000, 50_000, 10_000]);
 });
 
-test("players caught in the same moment share a place and the next one is skipped", () => {
+test("players caught in the same moment are separated by what they achieved", () => {
   const rows = rankStandings([entry("winner", null), entry("a", 5_000), entry("b", 5_000, { eliminations: 1 }), entry("c", 1_000)], 5_000);
-  assert.deepEqual(places(rows), ["1:winner", "2:b", "2:a", "4:c"]);
+  assert.deepEqual(places(rows), ["1:winner", "2:b", "3:a", "4:c"]);
 });
 
-test("a draw leaves everyone who tied in first place", () => {
-  assert.deepEqual(places(rankStandings([entry("a", 9_000), entry("b", 9_000)], 9_000)), ["1:a", "1:b"]);
-  assert.deepEqual(places(rankStandings([entry("a", null), entry("b", null), entry("c", 100)], MATCH_LIMIT_MS)), ["1:a", "1:b", "3:c"]);
+test("first place is never shared: lives, eliminations, crates and power-ups decide, then the earlier seat", () => {
+  const first = (...entries: StandingEntry[]) => {
+    const rows = rankStandings(entries, MATCH_LIMIT_MS);
+    assert.deepEqual(rows.map(row => row.placement), entries.map((_, index) => index + 1));
+    return rows[0]!.playerId;
+  };
+  assert.equal(first(entry("a", null), { ...entry("b", null), livesLeft: 2 }), "b");
+  assert.equal(first(entry("a", null), entry("b", null, { eliminations: 1 })), "b");
+  assert.equal(first(entry("a", null), entry("b", null, { cratesDestroyed: 1 })), "b");
+  assert.equal(first(entry("a", null, { cratesDestroyed: 2 }), entry("b", null, { eliminations: 1 })), "b");
+  assert.equal(first(entry("a", null), entry("b", null, { powerupsCollected: 1 })), "b");
+  assert.equal(first(entry("a", 9_000), entry("b", 9_000), entry("c", 100)), "a");
 });
 
 test("leaving ranks below being eliminated at the same moment", () => {
@@ -47,13 +56,13 @@ test("the match credits the bomb's owner and publishes the ranking with the outc
   assert.ok(second!.survivalMs >= BOMB_FUSE_MS && second!.survivalMs < BOMB_FUSE_MS + 100);
 });
 
-test("your own bomb is never an elimination, and one blast for the last two is a draw", () => {
+test("your own bomb is never an elimination, and one blast for the last two still has one winner", () => {
   const state = play(2, match => {
     match.players.p0!.lives = 1;
     Object.assign(match.players.p1!, { x: 2.5, y: 1.5, lives: 1 });
   }, [[{ kind: "bomb", playerId: "p0", requestId: "req_1" }]], match => match.outcome !== null);
-  assert.equal(state.outcome?.kind, "draw");
-  assert.deepEqual(state.outcome!.standings!.map(row => [row.playerId, row.placement, row.eliminations]), [["p0", 1, 1], ["p1", 1, 0]]);
+  assert.deepEqual([state.outcome?.kind, state.outcome?.reason, state.outcome?.winnerPlayerId], ["winner", "no_survivors", "p0"]);
+  assert.deepEqual(state.outcome!.standings!.map(row => [row.playerId, row.placement, row.eliminations]), [["p0", 1, 1], ["p1", 2, 0]]);
 });
 
 test("a player who leaves is marked, and the survivor wins", () => {

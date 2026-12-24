@@ -1,5 +1,5 @@
 import { TILE_SIZE, type ArenaViewportFit, type Point } from "../arena/geometry.js";
-import { COMBAT_PLAYER_ART_SCALE } from "../arena/combat-presentation.js";
+import { COMBAT_PLAYER_ART_SCALE, COMBAT_PLAYER_GROUND_OFFSET } from "../arena/combat-presentation.js";
 
 /** A sprite frame is 64 logical pixels tall. */
 const FRAME_HEIGHT = 64;
@@ -15,7 +15,7 @@ export function victoryCamera(viewport: { width: number; height: number }, fit: 
   const mark = { x: viewport.width / 2, y: viewport.height * 0.67 };
   const from = `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})`;
   const to = winner
-    ? `translate(${mark.x - winner.x * TILE_SIZE * scale}px, ${mark.y - winner.y * TILE_SIZE * scale}px) scale(${scale})`
+    ? `translate(${mark.x - winner.x * TILE_SIZE * scale}px, ${mark.y - (winner.y + COMBAT_PLAYER_GROUND_OFFSET) * TILE_SIZE * scale}px) scale(${scale})`
     : from;
   return { performerHeight, mark, from, to };
 }

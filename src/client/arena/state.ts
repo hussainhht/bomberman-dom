@@ -8,6 +8,7 @@ import { artSheet, type ArtFrame, type ArtReview } from "./art-review.js";
 import { jesseIdleSheet, type JesseIdlePose } from "./jesse-idle.js";
 import { WALTER_IDLE_TRAVEL_PX } from "./player-animation.js";
 import type { Direction, InputStatus } from "../input/controller.js";
+import { DIRECTIONS } from "../../game/movement.js";
 import { isPieceMap, piecesLayout } from "./map-pieces.js";
 
 export type MockLabel = "A" | "B";
@@ -17,7 +18,7 @@ type MockObservation = { destination: MockLabel } & (
 );
 
 function isDirection(value: unknown): value is Direction {
-  return value === "up" || value === "down" || value === "left" || value === "right" || value === "none";
+  return DIRECTIONS.some(direction => direction === value);
 }
 function isInputStatus(value: unknown): value is InputStatus {
   return typeof value === "object" && value !== null

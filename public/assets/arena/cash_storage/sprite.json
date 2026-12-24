@@ -1,0 +1,38 @@
+{
+  "assetFormatVersion": 1,
+  "mapId": "cash_storage",
+  "status": "live; awaiting Bader's review",
+  "source": "assets/source/environments/original-maps-v1/SOURCE.md",
+  "tiles": {
+    "floor": {
+      "file": "floor.png",
+      "cellsPerRepeat": 2
+    },
+    "wall": {
+      "files": [
+        "wall.png",
+        "wall-2.png",
+        "wall-3.png"
+      ]
+    },
+    "block": {
+      "files": [
+        "block.png",
+        "block-2.png",
+        "block-3.png"
+      ]
+    },
+    "border": {
+      "file": "border.png",
+      "frames": [
+        "border-frame.png",
+        "border-frame-11.png",
+        "border-frame-13.png",
+        "border-frame-15.png"
+      ]
+    }
+  },
+  "ambience": {
+    "file": "notes.png"
+  }
+}

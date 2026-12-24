@@ -6,7 +6,7 @@ import type { FixtureEntity } from "./fixture.js";
 
 /** Logical footprints, independent of sprite frames and cosmetic animation. */
 export function hitboxStyle(entity: Readonly<FixtureEntity>, playerBodySize = PLAYER_COLLISION_SIZE) {
-  const size = entity.kind === "player" ? playerBodySize : entity.kind === "pickup" ? 1.4 : 1;
+  const size = entity.kind === "player" ? playerBodySize : 1;
   const center = entity.kind === "player" ? entity.collisionCenter ?? entity : entity;
   return {
     width: `${size * TILE_SIZE}px`,

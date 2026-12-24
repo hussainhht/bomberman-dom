@@ -84,11 +84,13 @@ const MODE_TEXT: Record<GameMode, string> = {
 };
 
 const WINNING: [string, string][] = [
-  ["Winner", "The last player standing."],
-  ["Draw", "Nobody is left, or time runs out with two or more alive."],
-  ["Ranking", "Whoever survives longer places higher. Players caught in the same blast tie."],
-  ["Eliminations", "Shown on the results, never used to break a tie. You get one when your bomb's flame takes a player's last life."],
-  ["Leaving", "You rank at the moment you left."],
+  ["Winner", "The last player standing. Only one player takes first place."],
+  ["No one left", "When time runs out or everyone falls, the best ranked player wins."],
+  ["Ranking", "Whoever survives longer places higher. If that is equal, lives left decide, then eliminations, crates and power-ups."],
+  ["Eliminations", "You get one when your bomb's flame takes a player's last life."],
+  ["Damage", "You stand in one tile at a time. Only a flame in your tile hurts you."],
+  ["Refreshing", "Refresh the page or lose the connection, and you return to your place."],
+  ["Leaving", "Leave, and a bot takes over your character. The match goes on for the others."],
 ];
 
 const portrait = (appearance: string) =>
@@ -129,7 +131,7 @@ function controlsPanel<S extends HelpState>(scope: ViewContext<S, any>) {
   const bound = (action: "bomb" | "ability" | "chat") => key(derive(s => displayKey(s.settings.bindings[action][0]!)));
   if (touchEnabled) {
     return [element("ul", { class: "help-controls" },
-      row("Move", "Hold an arrow. Slide to turn, lift to stop."),
+      row("Move", "Hold an arrow. Slide between two arrows to go diagonally, lift to stop."),
       row(bindingLabels.bomb, "Tap the yellow bomb button."),
       row(bindingLabels.ability, "Tap the ability button.", "Bad Blood only"),
       row(bindingLabels.chat, "Tap Chat, then Send or Close."),
@@ -147,7 +149,7 @@ function controlsPanel<S extends HelpState>(scope: ViewContext<S, any>) {
     row("Menu", key("Esc")),
     row("Map vote", [key("1"), " ", key("2"), " ", key("3")]),
   ),
-  p({ class: "help-foot" }, "Change keys in Settings."),
+  p({ class: "help-foot" }, "Hold two arrows to go diagonally. Change keys in Settings."),
   pauseNote(scope.state.solo)];
 }
 
@@ -162,8 +164,8 @@ function modesPanel() {
         p({ class: "help-tagline" }, GAME_MODE_TAGLINES[mode]),
         p(MODE_TEXT[mode]),
       ))),
-    p({ class: "help-foot" }, "The host chooses the mode. It locks when the countdown starts."),
-    p({ class: "help-foot" }, "Alone? Choose Play vs Bots on the start screen. With friends, the host can add up to three bots in the lobby. A bot gives up its seat when another person joins."),
+    p({ class: "help-foot" }, "The host chooses the mode. It locks when the countdown starts. The countdown starts after a minute, or sooner when everyone is ready."),
+    p({ class: "help-foot" }, "Alone? Choose Play vs Bots on the start screen. With friends, the host can add up to three bots in the lobby. A bot gives up its seat when another person joins. Easy bots wander, notice bombs late and use no abilities. Hard bots hunt you."),
   ];
 }
 

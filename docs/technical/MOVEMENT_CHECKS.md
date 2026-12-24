@@ -1,5 +1,14 @@
 # C5 browser connection and movement hookup: implementation and checks
 
+**Diagonal movement and one body — 2026-12-24, Proposed:** Two held keys move
+diagonally at the same total speed, and a player slides along a wall. Terrain,
+bombs and players share one 0.7-tile body. The separate damage hurtbox is gone: a
+player is in one tile, and a flame hurts only in that tile. Older sizes and
+the last-key-wins rule below are history. See
+[GAME_RULES.md section 13](../product/GAME_RULES.md#13-proposed-update-2026-12-24),
+the [movement tests](../../tests/game/movement.test.ts) and the
+[match tests](../../tests/game/match.test.ts).
+
 **Fluid movement follow-up — 2026-11-09:** The shared swept movement helper now
 keeps the 0.5-tile movement collider separate from the 0.7-tile damage hurtbox,
 adds narrow-lane soft alignment, and carries a short early-turn buffer in the

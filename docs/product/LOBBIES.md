@@ -61,7 +61,75 @@ Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-gu
 
 **2026-12-24, Proposed:** The host also picks the [game mode](GAME_MODES.md#modes)
 in a new room and can add [bots](GAME_MODES.md#playing-with-bots). The arena comes
-from a [map vote](GAME_MODES.md#map-vote) instead of a host control.
+from a [map vote](GAME_MODES.md#map-vote) instead of a host control. The room list,
+join requests, Ready and [returning to a seat](#room-list-ready-and-returning) below
+are also Proposed. Where they differ from an Approved section here, the
+server follows the Proposed text until Bader decides.
+
+## Room list, Ready and returning
+
+**Decision status:** Proposed. Requested by Hussain on 2026-12-24, awaiting Bader.
+**Implementation status:** Implemented on the live `/ws` server and in the client.
+Checked by [seats](../../tests/server/seats.test.ts), [room list](../../tests/server/room-list.test.ts),
+[client seat](../../tests/client/seat.test.ts) and [room browser](../../tests/client/room-browser.test.ts)
+tests, and in Chrome 159 with two real pages.
+
+This would replace the Approved [deferral of a public list](#approved-public-lobby-list-scope)
+and the manual-only [connection recovery](#approved-connection-recovery).
+
+### Room list and join requests
+
+The start screen lists the rooms that are waiting, counting down or playing, with
+the host's name, the people and bots, the mode and a Public or Private badge.
+People can search by host or mode.
+
+| Room | What a person can do |
+| --- | --- |
+| Public, with space | **Join** at once |
+| Private, with space | **Ask to join**. The host sees the name and character, and lets them in or not |
+| Full or playing | See it in the list only |
+
+- The list never contains a room code, and the server never sends one to a person
+  who is not in the room.
+- The server checks space, phase and nickname again when the host says yes.
+- One open request per person, eight per room. After a refusal, a person
+  waits 15 s before asking again. They can cancel at any time.
+- Someone with the code still enters a private room directly.
+- The host changes who can join with two labelled buttons, a globe for Public and
+  a lock for Private.
+
+### Ready and the wait
+
+The second person starts a wait of **60 s**, then the ten-second countdown follows.
+The countdown starts sooner when everyone connected presses **Ready**, or when all
+four seats are taken. One person with bots can press Ready to start alone. The rest of the
+[provisional policy](GAME_RULES.md#1-selected-provisional-lobby-policy) is unchanged.
+
+The assignment states 20 s, so this value needs the evaluator's or Bader's
+agreement before R04 sign-off. It is one server option, `lobbyWaitMs`.
+
+### Returning to a seat
+
+A refresh or a lost connection does not remove anyone.
+
+| Where | What happens |
+| --- | --- |
+| Lobby | The seat is held for 30 s and marked as away. An away person does not hold up Ready |
+| Match | The character stays on the board. After 30 s a bot plays it. The person can still return until the match ends |
+| Results | The final board comes back. The replay is not kept, because it lives in the closed page |
+| Solo game | It is saved in the tab when the page closes, and continues where it stopped |
+
+- The page connects again by itself for about a minute, then offers to leave.
+- The seat belongs to a secret from the join result, kept in the tab's
+  session storage. A name or a room code never gives access to a seat.
+- Opening the same seat in a second tab moves it there.
+- **Leave** gives the seat up for good. In a match a bot takes the character over, and
+  the others play on. The server never closes a room while a person is in it.
+- If the server restarts, its rooms are gone and the page returns to the start screen.
+
+The address follows the screen: `/lobby/CODE`, `/match/CODE`, `/results/CODE` and
+`/solo`. Someone without a seat who opens one of these gets the start screen with
+the code filled in.
 
 ## Approved player experience
 

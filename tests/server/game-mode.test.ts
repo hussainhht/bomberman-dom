@@ -63,8 +63,8 @@ for (const gameMode of ["classic", "bad_blood"] as const) {
     f.advance(17);
     assert.equal((await ability).code, gameMode === "classic" ? "ABILITIES_DISABLED" : "ABILITY_NOT_READY");
 
-    // One player leaves, which ends the match.
-    await guest.request("player:leave", {});
+    const loser = f.server.getRooms().get(f.roomId)!.match!.players;
+    Object.assign(Object.values(loser)[1]!, { lives: 0, eliminated: true });
     f.advance(34);
     const end = await f.host.find(frame => frame.type === "game:end");
     assert.equal(end.payload.state.outcome.standings.length, 2);

@@ -146,9 +146,9 @@ try {
     await host.page.getByRole("button", { name: `${size}×${size}`, exact: true }).click();
     await until(() => roomUpdate(host)?.payload.mapSize === size ? true : undefined, `host map size ${size}`);
   }
-  await host.page.getByRole("button", { name: "Make public", exact: true }).click();
+  await host.page.locator('.lobby-visibility-option[data-visibility="public"]').click();
   await until(() => roomUpdate(host)?.payload.visibility === "public" ? true : undefined, "public setting");
-  await host.page.getByRole("button", { name: "Make private", exact: true }).click();
+  await host.page.locator('.lobby-visibility-option[data-visibility="private"]').click();
   await until(() => roomUpdate(host)?.payload.visibility === "private" ? true : undefined, "private setting");
 
   const hostId = await host.page.locator(".pollos-avatar.is-local").getAttribute("data-player-id");
@@ -191,7 +191,12 @@ try {
   await until(() => guest.received.find(message => message.type === "chat:message" && message.payload.text === "Hello Qasim"), "Classic chat delivered");
   await guest.page.locator(".room-chat-preview .room-chat-message:has-text('Hello Qasim')").waitFor();
   assert.equal(await guest.page.locator("#room-chat-input").count(), 0);
-  await until(() => roomUpdate(host)?.payload.phase === "countdown" ? true : undefined, "server countdown");
+  assert.equal(roomUpdate(host)?.payload.phase, "waiting");
+  for (const participant of [guest, host]) {
+    await participant.page.bringToFront();
+    await participant.page.locator(".lobby-ready-button").click();
+  }
+  await until(() => roomUpdate(host)?.payload.phase === "countdown" ? true : undefined, "server countdown once both are ready");
   map = await voteForMap(host.page, map);
   const start = await until(() => host.received.find(message => message.type === "game:start"), "authoritative game start");
   assert.equal(start.tick, 0);
@@ -202,8 +207,8 @@ try {
   assert.equal(initial.map.settingId, map);
   assert.equal(new Set(Object.values(initial.state.players).map(player => player.characterId)).size, 2);
   await host.page.locator(".arena-screen-wrapper").waitFor({ timeout: 5000 });
-  assert.equal(await host.page.evaluate<string>("location.pathname + location.search"), "/");
-  assert.equal(await guest.page.evaluate<string>("location.pathname + location.search"), "/?source=browser-test");
+  assert.equal(await host.page.evaluate<string>("location.pathname"), `/match/${code}`);
+  assert.equal(await guest.page.evaluate<string>("location.pathname"), `/match/${code}`);
   assert.equal(await host.page.locator(`.map-pieces-${map}`).count(), 1);
   assert.equal(await host.page.locator(".floor-layer .tile").count(), 121);
   await guest.page.locator(".arena-screen-wrapper").waitFor();
@@ -236,11 +241,9 @@ try {
   await host.page.locator(".replay-back-btn").click();
   await guest.page.getByRole("button", { name: "Leave Room", exact: true }).click();
   await guest.page.locator("#nickname-input").waitFor();
-  await until(() => guest.sockets.size === 0 ? true : undefined, "results Leave closes the old socket");
   assert.equal(await guest.page.locator("#nickname-input").inputValue(), "Qasim");
-  assert.equal(guest.connectionCount, 1, "no automatic socket replacement after results Leave");
-  await guest.page.getByRole("button", { name: "Connect", exact: true }).click();
-  await until(() => guest.sockets.size === 1 && guest.connectionCount === 2 ? true : undefined, "new socket opens on explicit Connect");
+  await until(async () => await guest.page.evaluate<string>("location.pathname") === "/" ? true : undefined, "results Leave returns to the start page");
+  assert.equal(guest.sockets.size, 1, "results Leave keeps the healthy socket");
   await guest.page.getByRole("button", { name: "Quick Play", exact: true }).click();
   await guest.page.locator(".pollos-world").waitFor();
   assert.equal(await guest.page.locator(".pollos-floor img").count(), 2);
@@ -250,7 +253,7 @@ try {
   assert.ok(rematch && rematch !== code);
   assert.equal(host.connectionCount, 1, "rematch retains the healthy original socket");
   assert.equal(host.sockets.size, 1);
-  assert.equal(guest.connectionCount, 2, "only the initial connection and manual recovery opened sockets");
+  assert.equal(guest.connectionCount, 1, "leaving and joining again reuses the first socket");
   assert.equal(guest.sockets.size, 1);
   assert.deepEqual(errors, []);
   console.log(`${engine} ${browser.version()} ${map}: Classic root and obsolete URL, keyboard entry, admission, host controls, lobby movement/chat, distinct assigned characters, countdown, arena, replay, results Leave/rejoin, rematch and fullscreen lobby passed.`);

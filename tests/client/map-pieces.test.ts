@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { deflateSync } from 'node:zlib';
+import { combatEntityClass } from '../../src/client/arena/combat-fixture.js';
+import { pieceVariant } from '../../src/client/arena/piece-variant.js';
 import { MAP_PIECES,piecesPreview,selectMapPieces,wallPieces,piecesLayout } from '../../src/client/arena/map-pieces.js';
 import { createMatch } from '../../src/game/match.js';
 import { createApp } from 'Rel3c';
@@ -21,6 +23,15 @@ test('real match layouts have a full outer wall ring and every inner wall gets e
   assert.equal(pieces.length,walls.slice(1,-1).join('').split('').filter(v=>v==='#').length-2*(walls.length-2));
   assert.ok(pieces.every(p=>walls[p.row]![p.column]==='#'));
   assert.equal(new Set(pieces.map(p=>p.id)).size,pieces.length);
+});
+test('the original maps mix three looks that depend only on the cell',()=>{
+  const {walls}=createMatch({matchId:'looks',roster:[],mapId:'laundry',seeds:{map:7}}).map;
+  const pieces=wallPieces(walls,'laundry');
+  assert.deepEqual([...new Set(pieces.map(p=>p.src.split('/').pop()))].sort(),['wall-2.png','wall-3.png','wall.png']);
+  assert.deepEqual(wallPieces(walls,'laundry'),pieces);
+  const looks=new Set(Array.from({length:169},(_,i)=>pieceVariant(i%13+1,Math.floor(i/13)+1)));
+  assert.deepEqual([...looks].sort(),[0,1,2]);
+  assert.equal(combatEntityClass({kind:'block',x:3.5,y:4.5}),`entity obstacle block look-${pieceVariant(3,4)}`);
 });
 test('pieces appear only in preview or once a map is marked live',()=>{
   assert.equal(piecesPreview('?fixture=arena&mapArt=super_meth_lab'),'super_meth_lab');

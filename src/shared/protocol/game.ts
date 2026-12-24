@@ -1,4 +1,4 @@
-import type { Direction } from "../../game/movement.js";
+import { DIRECTIONS, type Direction } from "../../game/movement.js";
 import type { Facing, MovementConfirmation } from "../../game/movementSnapshot.js";
 import { MAX_PLAYERS, isMapId, type MapId } from "../constants.js";
 import { nicknameKey, validateNickname } from "../nickname.js";
@@ -18,8 +18,9 @@ import {
 // slices implement movement and the limit only, so bombs, flames, lives, pickups, block
 // changes and outcomes are absent and not claimed. Those need Qasim's B3-B6 rule output.
 
-export const MOVE_DIRECTIONS = ["up", "down", "left", "right", "none"] as const satisfies readonly Direction[];
-export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
+/** Four headings, their eight ordered pairs for two held keys, and "none". */
+export const MOVE_DIRECTIONS = DIRECTIONS;
+export type MoveDirection = Direction;
 const FACINGS = ["up", "down", "left", "right"] as const satisfies readonly Facing[];
 
 export const isMoveDirection = (value: unknown): value is MoveDirection =>

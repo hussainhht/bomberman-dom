@@ -23,8 +23,10 @@ uses the east doorway at (14.5, 6.5), crosses the stripes and turns up to the
 RV door. The server still owns multiplayer movement and match start. The
 browser-only build uses the same footprints and retains immediate Start.
 
-The [shared geometry](../../src/shared/lobby-world.ts) defines collision in
-whole cells. Check the [swept movement and boarding tests](../../tests/client/lobby-world.test.ts)
+Since 2026-12-24 the [shared geometry](../../src/shared/lobby-world.ts) measures each
+wall, booth, plant and the counter on the painting, in fractions of a tile, and a
+person's feet are 0.54 × 0.26 tile. Nobody walks over furniture or stops in front of
+empty floor. Names stand above the characters without a box. Check the [swept movement and boarding tests](../../tests/client/lobby-world.test.ts)
 and [art sizing tests](../../tests/client/lobby-art.test.ts) when replacing
 either painting. The [browser test](../../tests/browser/lobby-game.ts) checks
 image decoding, persistent nodes, viewport coverage, settings, boarding and departure.

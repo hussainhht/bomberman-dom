@@ -509,7 +509,7 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
   controller.dispose();
 });
 
-test("leaveMatch and manualRecovery transition to entry and preserve prefilled nickname", t => {
+test("leaving a match and manualRecovery transition to entry and preserve prefilled nickname", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });
   t.after(() => { controller.dispose(); connection.dispose(); });
@@ -521,14 +521,13 @@ test("leaveMatch and manualRecovery transition to entry and preserve prefilled n
   controller.transitionScreen("results", { roomId: "r-1", matchId: "m-1" });
 
   // Leave match
-  controller.leaveMatch();
+  controller.leaveRoom();
   assert.equal(controller.getState().screen, "entry");
   assert.equal(controller.getState().nickname, "Bader", "Nickname must be preserved for prefill");
   assert.equal(controller.getState().roomId, null);
   assert.equal(controller.getState().matchId, null);
-  assert.equal(controller.getState().playerId, null);
-  assert.equal(controller.getState().connectionStatus, "closed");
-  assert.equal(socket.readyState, 3);
+  assert.equal(JSON.parse(socket.sentData.at(-1)!).type, "player:leave", "the server frees the seat at once");
+  assert.equal(controller.getState().connectionStatus, "open", "the start screen keeps a live room list");
 
   // Manual recovery
   const newConnection = createMockConnection();
@@ -568,6 +567,7 @@ test("stale terminal packets and room expiry cannot move the wrong screen or clo
   assert.equal(controller.getState().matchId, matchId);
   assert.equal(controller.getState().roomId, null);
   assert.equal(controller.getState().connectionStatus, "open");
-  controller.leaveMatch();
-  assert.equal(socket.readyState, 3, "Leave closes the socket after expiry, too");
+  controller.leaveRoom();
+  assert.equal(controller.getState().screen, "entry");
+  assert.equal(controller.getState().connectionStatus, "open");
 });

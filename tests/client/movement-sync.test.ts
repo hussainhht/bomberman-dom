@@ -61,10 +61,10 @@ test("local prediction uses the same buffered turn sweep as the authoritative ru
       (row === 2 && col !== 3),
   };
   const predictor = new LocalMovementPredictor();
-  predictor.init({ x: 2.95, y: 1.5, speed: 3, lastTravelDirection: "right",
+  predictor.init({ x: 3.05, y: 1.5, speed: 3, lastTravelDirection: "right",
     lastRequestedDirection: "right", turnBufferMs: 0 });
   predictor.recordInput(1, "down");
-  let authority = { x: 2.95, y: 1.5, bombExitAllowances: [],
+  let authority = { x: 3.05, y: 1.5, bombExitAllowances: [],
     lastTravelDirection: "right" as const, lastRequestedDirection: "right" as const,
     turnBufferMs: 0 };
   for (let i = 0; i < 5; i++) {
