@@ -190,6 +190,15 @@
   .lobby-screen-wrapper[data-touch] .touch-controls { bottom: 80px; }
 }
 
+/* An upright tablet fits the dock but not the pad beside it. */
+@media (min-width: 700px) and (max-width: 899px) and (orientation: portrait) {
+  .lobby-screen-wrapper[data-touch] .touch-controls { bottom: 104px; }
+}
+
+@media (max-width: 359px) {
+  .character-picker-lobby .character-option { padding-inline: 0; font-size: 9px; }
+}
+
 @media (max-width: 420px) {
   .character-picker-entry {
     gap: 4px;

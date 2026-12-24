@@ -85,9 +85,25 @@ export function createReadyControl<S extends ControlState, D extends Definitions
   );
 }
 
+/** Solo play has nobody to wait for, so one button takes Ready's place. */
+export function createStartControl<S extends ControlState, D extends Definitions<S>>(
+  context: ViewContext<S, D>, start: () => void,
+) {
+  const { derive } = context;
+  const open = (s: { connectionStatus: string; phase: string; isHost: boolean }) =>
+    s.isHost && s.phase === "waiting" && s.connectionStatus === "open";
+  // Faded, never removed, for the same reason as Ready.
+  return div({ class: derive(s => `lobby-ready is-solo${s.phase === "waiting" ? "" : " is-gone"}`) },
+    button({ type: "button", class: "lobby-ready-button lobby-start",
+      "aria-disabled": derive(s => !open(s)),
+      onClick: () => { if (open(context.state)) start(); },
+    }, "Start"),
+  );
+}
+
 const DIFFICULTY = {
-  easy: { word: "Easy", hint: "slow to react, rarely attacks" },
-  hard: { word: "Hard", hint: "hunts you" },
+  easy: { word: "Easy", hint: "Slow to react, rarely attacks" },
+  hard: { word: "Hard", hint: "Hunts you" },
 } as const;
 
 export function createDifficultyControl<S extends ControlState, D extends Definitions<S>>(

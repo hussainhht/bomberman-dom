@@ -8,8 +8,8 @@ The user requested a new restaurant and a clearer dining layout. The shared
 generation prompts and WebP exports](../../assets/source/environments/pollos-restaurant/SOURCE.md).
 The layered RV and keyed players remain independent of the paintings. The
 camera scales them together to cover the screen and follows the local player
-on cropped axes. The local round toolbar remains at the top. Touch controls
-float over the floor. The logical 200 tiles remain available to movement and tests.
+on cropped axes. Solo play uses the same floating plates
+as an online room, with **Start** in place of Ready and no room code. Touch controls float over the floor. The logical 200 tiles remain available to movement and tests.
 
 Esc or the gear opens sound, display, key bindings and Leave Lobby. The
 settings panel shares the arena preferences. Opening it releases movement.

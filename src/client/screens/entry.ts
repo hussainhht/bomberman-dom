@@ -1,5 +1,4 @@
-import { isMapSize, MAP_SIZES, type CharacterId } from "../../shared/constants.js";
-import type { LocalOptions } from "../local/connection.js";
+import type { CharacterId } from "../../shared/constants.js";
 import { localPlay } from "../local/mode.js";
 import { button, div, element, input as textInput, label, p, span, type FrameworkEvent, type ViewContext } from "Rel3c";
 import { validateNickname } from "../../shared/nickname.js";
@@ -13,7 +12,6 @@ import { createRoomBrowser } from "./room-browser.js";
 import "./entry.css";
 
 export interface EntryCommands {
-  localOptions?: LocalOptions;
   connect(): void;
   joinQuickPlay(nickname: string): void;
   createLobby(nickname: string): void;
@@ -53,7 +51,6 @@ export function createEntryScreen<TState extends EntryStateProps>(
   commands: EntryCommands,
 ) {
   const { derive } = context;
-  const options = commands.localOptions;
 
   const nickname = context.computed(state => validateNickname(state.nickname));
   const ready = (state: Pick<EntryStateProps, "connectionStatus">) => state.connectionStatus === "open" && nickname.value.ok;
@@ -91,6 +88,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
     div({ class: derive(s => `entry-layout${!localPlay && !s.resuming ? " has-room-browser" : ""}${s.resuming ? " is-resuming" : ""}`) },
       element("header", { class: "entry-header" },
         element("h1", { class: "entry-title" }, span("Bombing"), " ", span({ class: "entry-title-accent" }, "Bad")),
+        localPlay ? p({ class: "entry-tagline" }, "You against three bots. Last one standing wins.") : null,
         div({ class: "entry-tools" },
           button({ type: "button", class: "entry-help-button", popovertarget: "entry-help",
             "aria-haspopup": "dialog" }, span({ "aria-hidden": "true" }, "?"), "Help"),
@@ -151,15 +149,6 @@ export function createEntryScreen<TState extends EntryStateProps>(
               createEntryCharacterPicker(context, commands.setCharacter),
             ),
 
-            localPlay && options ? div({ class: "entry-match-options" },
-              label({ class: "entry-field-group field-label" }, "Map size",
-                element("select", { class: "entry-input", value: String(options.mapSize),
-                  on: { change: e => {
-                    const size = e.target instanceof HTMLSelectElement ? Number(e.target.value) : null;
-                    if (isMapSize(size)) options.mapSize = size;
-                  } },
-                }, MAP_SIZES.map(size => element("option", { value: String(size) }, `${size} × ${size}`)))),
-            ) : null,
             div({ class: "entry-actions" },
               button({
                 type: "button",
@@ -172,7 +161,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
                 class: "btn-entry btn-secondary btn-create-lobby",
                 disabled: derive(s => !ready(s)),
                 onClick: () => (localPlay ? commands.joinQuickPlay : commands.createLobby)(context.state.nickname),
-              }, localPlay ? "Start" : "Create Lobby"),
+              }, localPlay ? "Quick Start" : "Create Lobby"),
               // Needs a name but no server.
               localPlay ? null : button({
                 type: "button",

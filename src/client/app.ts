@@ -738,7 +738,6 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       };
       const entryCommands = {
         playIntro: syncIntro,
-        localOptions,
         connect: () => connection.connect(),
         joinQuickPlay: (nickname: string) => {
           saveNickname(nickname);
