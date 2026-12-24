@@ -189,7 +189,8 @@ export function createArenaMenu<S extends ArenaMenuProps, D extends Definitions<
             createHelp(instructions, commands), action("Back", commands.backMenu),
           ]),
           menu.when(menu.derive(state => page(state) === "leave"), () => [
-            p({ class: "arena-menu-lead" }, "You will forfeit the current match and will be unable to rejoin it."),
+            p({ class: "arena-menu-lead" }, context.state.solo ? "This game ends here."
+              : "A bot takes over your character and the others play on. You cannot come back to this match."),
             div({ class: "arena-menu-actions arena-menu-actions-split" },
               action("Cancel", commands.backMenu),
               action("Leave Match", commands.leave, "arena-menu-danger"),

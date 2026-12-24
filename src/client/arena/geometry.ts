@@ -51,6 +51,7 @@ export function arenaBoardStyle(fit: ArenaViewportFit) {
   return {
     "--arena-origin-x": `${ARENA.originX}px`,
     "--arena-origin-y": `${ARENA.originY}px`,
+    "--arena-scale": String(fit.scale),
     width: `${fit.boardWidth}px`,
     height: `${fit.boardHeight}px`,
     transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})`,

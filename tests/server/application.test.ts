@@ -98,6 +98,18 @@ test("built frontend serves the entry and assets with GET and HEAD", async t => 
   assert.equal(post.headers.allow, "GET, HEAD");
 });
 
+test("the address of a lobby, match, result or solo game opens the page itself", async t => {
+  const app = await fixture(t);
+  for (const path of ["/lobby/KQMPTR", "/match/KQMPTR", "/results/KQMPTR?x=1", "/lobby/kqmptr/", "/solo"]) {
+    const response = await get(app.origin, path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.body, "<h1>Bombing Bad</h1>", path);
+  }
+  for (const path of ["/lobby", "/lobby/ABC", "/lobby/KQMPTR/app.js", "/solo/x", "/other/KQMPTR"]) {
+    assert.equal((await get(app.origin, path)).status, 404, path);
+  }
+});
+
 test("unknown paths, traversal, directories, and escaping symlinks expose no source", async t => {
   const app = await fixture(t);
   for (const path of ["/missing", "/package.json", "/assets/", "/../private/secret.txt", "/%2e%2e/private/secret.txt", "/assets/%2e%2e/%2e%2e/private/secret.txt", "/leak/secret.txt"]) {

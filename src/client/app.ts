@@ -1,10 +1,11 @@
 import { createApp, element, type KeyboardHandler } from "Rel3c";
 import { localPlay } from "./local/mode.js";
-import { createLocalConnection, type LocalOptions } from "./local/connection.js";
+import { createLocalConnection, SOLO_SEAT, type LocalOptions } from "./local/connection.js";
 import { createSwitchableConnection } from "./local/switch.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type CharacterId } from "../shared/constants.js";
 import { createConnection } from "./network/connection.js";
 import { ClientSessionController } from "./session/lifecycle.js";
+import { createSeatStore, screenPath } from "./session/seat.js";
 import { AuthoritativeMatchConsumer, MATCH_TIME_LIMIT_MS } from "./arena/match-consumer.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "./arena/movement-sync.js";
 import { WorkerMatchCapture } from "./replay/worker-capture.js";
@@ -75,11 +76,17 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
   const localOptions: LocalOptions = { mapId: DEFAULT_MAP_ID, mapSize: DEFAULT_MAP_SIZE, characterId: savedCharacter };
   const connection = createSwitchableConnection(createConnection({ url }), createLocalConnection(localOptions));
   const startingState = initialClientAppState();
-  startingState.solo = localPlay;
   startingState.settings = loadPlayerSettings();
   startingState.nickname = loadNickname();
   startingState.preferredCharacterId = savedCharacter;
-  if (!localPlay && typeof window !== "undefined") startingState.roomCodeInput = invitedRoomCode(window.location.search);
+  if (!localPlay && typeof window !== "undefined") startingState.roomCodeInput = invitedRoomCode(window.location.search, window.location.pathname);
+  const seats = createSeatStore();
+  // A link to another room wins over the seat this tab still had.
+  if (startingState.roomCodeInput && seats.load()?.roomCode !== startingState.roomCodeInput) seats.clear();
+  const startingSeat = seats.load();
+  startingState.resuming = startingSeat !== null;
+  const startsSolo = localPlay || startingSeat?.token === SOLO_SEAT;
+  startingState.solo = startsSolo;
 
   return createApp({
     initialState: startingState,
@@ -182,6 +189,18 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         },
       });
 
+      /** The address follows the screen, so a refresh or a copied link leads back here. */
+      const showPath = () => {
+        if (localPlay || !live) return;
+        const { screen, roomCode, solo } = context.state;
+        const address = new URL(window.location.href);
+        const path = screenPath({ screen, roomCode, solo });
+        if (address.pathname === path && !address.searchParams.has("room")) return;
+        address.pathname = path;
+        address.searchParams.delete("room");
+        window.history.replaceState(window.history.state, "", address);
+      };
+      let matchStartsHere = true;
       let matchInputEliminated = false;
       const pendingAbilities = new Set<string>();
       let abilityNoticeUntil = 0;
@@ -213,8 +232,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const intro = createIntroMusic();
       const eventMusic = createEventMusic(() => live && context.state.settings.display.sound);
       const syncIntro = () => {
-        if (live && context.state.screen === "entry" && context.state.settings.display.sound) intro.play();
-        else intro.stop();
+        if (!live || !context.state.settings.display.sound) intro.stop();
+        else if (context.state.screen === "entry") intro.play();
+        else intro.finish();
       };
       const sceneEvents = createSceneEventTracker();
       let sceneCue = 0;
@@ -377,6 +397,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         movementPredictor,
         remoteInterpolator,
         matchConsumer,
+        seats,
         onStateChange: (state, changes) => {
           if (!live) return;
           if (changes.chatMessages && Object.keys(changes).length === 1) {
@@ -400,6 +421,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           const leavingMatch = wasMatch && state.screen !== "arena" && state.screen !== "results" && state.screen !== "replay";
           const enteringResults = previousScreen === "arena" && state.screen === "results";
           const losingMatchConnection = wasMatch && context.state.connectionStatus === "open" && state.connectionStatus !== "open";
+          // The notice goes away under the focus it was given when the connection dropped.
+          const matchConnectionBack = previousScreen === "arena" && state.screen === "arena" && state.connectionStatus === "open" &&
+            active instanceof HTMLElement && active.closest(".arena-connection-notice") !== null;
+          if (state.screen === "arena" && previousScreen !== "arena") matchStartsHere = !state.resuming;
+          const pathChanged = previousScreen !== state.screen || context.state.roomCode !== state.roomCode || (context.state.resuming && !state.resuming);
+          const lostSoloGame = context.state.solo && context.state.resuming && !state.resuming && state.screen === "entry";
           const roomChatUnavailable = context.state.roomId !== state.roomId || state.connectionStatus !== "open";
           const relinquishMatchFocus = active instanceof HTMLElement && (
             ((leavingMatch || enteringResults) && active.closest(".arena-screen-wrapper") !== null) ||
@@ -426,7 +453,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           }
           const disablingSize = active instanceof HTMLElement && active.matches(".lobby-size-button") && (state.screen !== "waiting" || state.connectionStatus !== "open");
           const disablingControl = state.connectionStatus !== "open" && active instanceof HTMLElement && active.matches(".lobby-screen-wrapper button, .lobby-screen-wrapper select");
-          if (leavingLobby || disablingSize || disablingControl || relinquishMatchFocus || relinquishChatFocus) {
+          if (leavingLobby || disablingSize || disablingControl || relinquishMatchFocus || relinquishChatFocus || matchConnectionBack) {
             // Disabling/removing a focused native control emits blur. Hand focus
             // to the stable shell before the next Rel3c render applies it.
             queueMicrotask(() => {
@@ -441,9 +468,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
                 roomId: state.roomId, roomCode: state.roomCode, isHost: state.isHost, players: state.players,
                 playerId: state.playerId, waitEndsAtMs: state.waitEndsAtMs, countdownEndsAtMs: state.countdownEndsAtMs,
                 mapVote: state.mapVote, visibility: state.visibility, mapId: state.mapId,
-                mapSize: state.mapSize, gameMode: state.gameMode, botCount: state.botCount, error: state.error }) : "";
+                mapSize: state.mapSize, gameMode: state.gameMode, botCount: state.botCount, botDifficulty: state.botDifficulty,
+                joinRequests: state.joinRequests, resuming: state.resuming, error: state.error }) : "";
           if (!lobbyUi || lobbyUi !== previousLobbyUi) changeModePicker(() => context.actions.updateFromSession(state));
           if (state.screen !== previousScreen) syncIntro();
+          if (pathChanged) showPath();
+          if (lostSoloGame) queueMicrotask(() => { if (live) endSolo(); });
           chatActive = context.state.chatOpen;
           previousLobbyUi = lobbyUi;
           if (state.screen === "results" && matchConsumer.getOutcome()) {
@@ -451,16 +481,18 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           }
           if (enteringResults) {
             // Purely local: the server finished the match before this begins.
-            const scene = matchConsumer.getOutcome() !== null && !calmMotion();
+            // Someone coming back to a finished match already saw it, or missed it.
+            const scene = matchConsumer.getOutcome() !== null && !calmMotion() && !state.resuming;
             sceneStartedAt = scene ? performance.now() : null;
             sceneCue = 0;
             context.actions.setResultsStage({ stage: scene ? "scene" : "board", animateBoard: false });
-            sound.play(scene ? "finale" : resultCue());
+            if (!state.resuming) sound.play(scene ? "finale" : resultCue());
             context.actions.setAbilityHud(null);
-          } else if (state.screen === "arena" && previousScreen !== "arena") {
+          } else if (state.screen === "arena" && previousScreen !== "arena" && !state.resuming) {
             sound.play("start");
           }
           if (enteringResults || ((relinquishMatchFocus || relinquishChatFocus) && state.screen === "results")) focusResultsAfterFrame();
+          if (matchConnectionBack) focusArenaAfterFrame();
           if (losingMatchConnection && state.screen === "arena") {
             context.schedule("frame", () => {
               queueMicrotask(() => {
@@ -532,7 +564,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       // 4. Connect session on startup (queued outside view mounting/frame lane to avoid ACTION_REENTRANT)
       queueMicrotask(() => {
         if (!live) return;
-        if (localPlay) connection.playSolo();
+        if (startsSolo) connection.playSolo();
         else connection.connect();
       });
       if (!localPlay && ["localhost", "127.0.0.1", "[::1]"].includes(window.location?.hostname ?? "")) {
@@ -700,8 +732,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       const setHelpTopic = (topic: HelpTopic) => context.actions.setHelpTopic(topic);
       /** Back at the start screen, the normal game returns to its server. */
       const endSolo = () => {
-        if (localPlay) { connection.connect(); return; }
-        if (!context.state.solo) return;
+        if (localPlay || !context.state.solo) return;
         context.actions.setSolo(false);
         connection.playOnline();
       };
@@ -727,6 +758,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           saveNickname(nickname);
           sessionController.joinByCode(nickname, code, context.state.preferredCharacterId);
         },
+        joinRoom: (nickname: string, roomId: string) => {
+          saveNickname(nickname);
+          sessionController.joinRoom(nickname, roomId, context.state.preferredCharacterId);
+        },
+        cancelJoin: () => sessionController.cancelJoin(),
+        setRoomSearch: (text: string) => context.actions.setRoomSearch(text),
         toggleSound,
         setNickname: (name: string) => context.actions.setNickname(name),
         setCharacter: (characterId: CharacterId) => {
@@ -803,6 +840,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         },
         setMapSize: (size: Parameters<ClientSessionController["setMapSize"]>[0]) => sessionController.setMapSize(size),
         setBotCount: (count: Parameters<ClientSessionController["setBotCount"]>[0]) => sessionController.setBotCount(count),
+        setBotDifficulty: (difficulty: Parameters<ClientSessionController["setBotDifficulty"]>[0]) => sessionController.setBotDifficulty(difficulty),
+        setReady: (ready: boolean) => sessionController.setReady(ready),
+        answerJoin: (joinRequestId: string, accept: boolean) => sessionController.answerJoin(joinRequestId, accept),
         setVisibility: (visibility: Parameters<ClientSessionController["setVisibility"]>[0]) => sessionController.setVisibility(visibility),
         chooseGameMode: (mode: GameMode) => {
           closeModePicker();
@@ -829,6 +869,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
       };
       const arenaCommands: ArenaCommands = {
         pad: inputController,
+        startsHere: () => matchStartsHere,
         ...roomChatCommands,
         ...settingsCommands,
         requestPause: () => {
@@ -901,7 +942,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         leave: () => {
           resetKeyboardInput();
           keyboardPartner.disconnect();
-          sessionController.leaveMatch();
+          sessionController.leaveRoom();
           endSolo();
         },
       };

@@ -144,7 +144,6 @@ async function replayInteraction(round, label, { cancel = false, expiry = false 
   const restartReadyMs = performance.now() - restart;
   await snapshot(label + '-restart-ready', round);
   if (expiry) {
-    await page.waitForFunction(() => window.__perf.roomExpiredAt !== null, null, { timeout: 75000 });
     assert.equal(await overlay.count(), 1);
     await host.context.setOffline(true);
     await play.click();

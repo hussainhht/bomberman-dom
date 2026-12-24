@@ -1,8 +1,8 @@
-import { movePlayer } from "../game/movement.js";
+import { movePlayer, type Direction } from "../game/movement.js";
 import { lobbyPatrol } from "../game/lobby-patrol.js";
 import type { LobbyMoveRequest, LobbyPosition, LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { getRoom } from "./rooms.js";
-import { LOBBY_COLUMNS, LOBBY_ROWS } from "../shared/lobby-world.js";
+import { LOBBY_COLUMNS, LOBBY_ROWS, type LobbyPoint } from "../shared/lobby-world.js";
 
 // User-authorized provisional gathering geometry/tuning, separate from combat.
 export const DEFAULT_LOBBY_MOTION = Object.freeze({ columns: LOBBY_COLUMNS, rows: LOBBY_ROWS, speed: 3, stepMs: 1000 / 30, maxCatchUpSteps: 5, queueLimit: 16 });
@@ -19,8 +19,11 @@ export function lobbyWalkingAllowed(room: { phase: string; deadlineMs: number | 
 export function createLobbyMovement(settings: LobbyMotionConfig = { ...DEFAULT_LOBBY_MOTION, columns: 12, rows: 8 }) {
   // The historical preview retains its empty bounds and sample slots; applying
   // furniture to its old isometric background would create invisible blockers.
-  return createLobbyStepper(settings, { getRoom, deadline: room => room.deadlineMs,
-    isSolid: () => false, spawn: index => ({ x: 1.5 + index * 2, y: 3.5 }),
+  const collision = { isSolid: (x: number, y: number) => x < 0 || y < 0 || x >= settings.columns || y >= settings.rows, hasBomb: () => false };
+  return createLobbyStepper(settings, { getRoom, deadline: room => room.deadlineMs, spawn: index => ({ x: 1.5 + index * 2, y: 3.5 }),
+    move: (from, direction, distance) => movePlayer({
+      movement: { ...from, bombExitCells: [] }, direction, speed: distance, elapsedMs: 1000, collision,
+    }).movement,
   });
 }
 
@@ -28,7 +31,9 @@ export function createLobbyMovement(settings: LobbyMotionConfig = { ...DEFAULT_L
 // sequenced movement engine without transferring ownership of either room store.
 export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotionConfig, registry: {
   getRoom(id: string): R | undefined; deadline(room: R): number | null;
-  isSolid(x: number, y: number): boolean; spawn(index: number): { x: number; y: number };
+  /** Walk up to `distance` tiles and stop at whatever is in the way. */
+  move(from: LobbyPoint, direction: Direction, distance: number): LobbyPoint;
+  spawn(index: number): LobbyPoint;
 }) {
   const config = Object.freeze({ ...settings });
   if (![config.columns, config.rows, config.queueLimit, config.maxCatchUpSteps].every(value => Number.isSafeInteger(value) && value > 0) ||
@@ -108,12 +113,9 @@ export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotion
                 member.position.direction = input.direction; member.position.settledInputSeq = input.inputSeq;
               }
               const elapsedMs = member.bot ? config.stepMs : Math.max(0, Math.min(config.stepMs, member.receivedAtMs + 500 - scene.atMs));
-              const moved = movePlayer({
-                movement: { x: member.position.x, y: member.position.y, bombExitCells: [] },
-                direction: member.position.direction, speed: config.speed, elapsedMs,
-                collision: { isSolid: (x, y) => x < 0 || y < 0 || x >= config.columns || y >= config.rows || registry.isSolid(x, y), hasBomb: () => false },
-              });
-              member.position.x = moved.movement.x; member.position.y = moved.movement.y;
+              const { x, y, direction } = member.position;
+              const moved = registry.move({ x, y }, direction, config.speed * elapsedMs / 1000);
+              member.position.x = moved.x; member.position.y = moved.y;
             }
             scene.atMs += config.stepMs;
             scene.steps++;
@@ -123,6 +125,11 @@ export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotion
         if (JSON.stringify(room.lobby) !== before) changed.push(room);
       }
       return changed;
+    },
+    /** A new connection numbers its inputs from the start again. */
+    restart(roomId: string, playerId: string): void {
+      const member = scenes.get(roomId)?.members.get(playerId);
+      if (member) Object.assign(member, { acceptedSeq: 0, queue: [], position: { ...member.position, direction: "none", settledInputSeq: 0 } });
     },
     nextDeadlineMs(): number {
       let next = Infinity;

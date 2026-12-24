@@ -30,8 +30,8 @@
 .touch-right::before { transform: rotate(90deg); }
 .touch-down { grid-area: 3 / 2; }
 .touch-down::before { transform: rotate(180deg); }
-[data-direction="up"] .touch-up, [data-direction="down"] .touch-down,
-[data-direction="left"] .touch-left, [data-direction="right"] .touch-right {
+[data-direction*="up"] .touch-up, [data-direction*="down"] .touch-down,
+[data-direction*="left"] .touch-left, [data-direction*="right"] .touch-right {
   background: #ffce4d; border-color: #b07818; color: #201907;
 }
 .touch-controls .touch-bomb {

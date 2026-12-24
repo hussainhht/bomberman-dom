@@ -4,46 +4,50 @@ import { createApp } from "Rel3c";
 import { createFixture, samplePlayers } from "../../src/client/arena/fixture.js";
 import { ARENA, FRAMES, TILE_SIZE, cellCenter, compareDepth, fitArenaViewport, fitStage, framePosition, project, namePlacement } from "../../src/client/arena/geometry.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
-import { COMBAT_PLAYER_ART_ORIGIN, COMBAT_PLAYER_ART_SCALE, combatLabelWidth, combatNamePlacement,
+import { COMBAT_PLAYER_ART_ORIGIN, COMBAT_PLAYER_ART_SCALE, COMBAT_PLAYER_GROUND_OFFSET, combatLabelWidth, combatNamePosition,
   combatPlayerTransform, placeCombatLabels } from "../../src/client/arena/combat-presentation.js";
 import { PLAYER_COLLISION_SIZE } from "../../src/game/player-collision.js";
 import { hitboxStyle, terrainHitboxSize } from "../../src/client/arena/hitboxes.js";
 
-test("combat art fits the measured horizontal silhouette overhang at contact and keeps the same ground anchor", () => {
+test("combat art fits its own box: narrow enough at contact, feet at the bottom and hair at the top", () => {
   const contactWidth = PLAYER_COLLISION_SIZE * TILE_SIZE;
   assert.ok(42.25 * COMBAT_PLAYER_ART_SCALE < contactWidth);
   assert.ok(36 * COMBAT_PLAYER_ART_SCALE < contactWidth);
   assert.equal(COMBAT_PLAYER_ART_ORIGIN, `${FRAMES.player.anchorX}px ${FRAMES.player.anchorY}px`);
-  assert.equal(combatPlayerTransform({ x: 1.5, y: 1.5 }), `translate(322px, 102px) scale(${COMBAT_PLAYER_ART_SCALE})`);
+  assert.equal(combatPlayerTransform({ x: 1.5, y: 1.5 }), `translate(322px, 117.4px) scale(${COMBAT_PLAYER_ART_SCALE})`);
+  const feet = COMBAT_PLAYER_GROUND_OFFSET * TILE_SIZE;
+  assert.ok(feet <= TILE_SIZE / 2, "the feet stand inside the box that counts for damage");
+  assert.ok(FRAMES.player.anchorY * COMBAT_PLAYER_ART_SCALE - feet <= TILE_SIZE * 0.6, "the head does not reach into the next box");
   const player = samplePlayers(false)[0]!;
   const body = hitboxStyle({ ...player, collisionCenter: { x: 1.5, y: 1.5 } });
   assert.equal(body.width, `${contactWidth}px`);
   assert.equal(body.transform, `translate(${ARENA.originX + 66 - contactWidth / 2}px, ${ARENA.originY + 66 - contactWidth / 2}px)`);
-  assert.equal(terrainHitboxSize, "22px");
+  assert.equal(terrainHitboxSize, body.width, "one body for walls and for other players");
 });
 
-test("four crowded combat labels keep disjoint slots in bounds and leave player positions fixed", () => {
-  const spread = [{ x: 1.25, y: 1.25 }, { x: 1.95, y: 1.25 }, { x: 1.25, y: 1.95 }, { x: 1.95, y: 1.95 }];
+test("names stay above their own head and crowded ones move up a line instead of covering each other", () => {
+  const spread = [{ x: 1.5, y: 1.5 }, { x: 2.2, y: 1.5 }, { x: 1.5, y: 2.2 }, { x: 2.2, y: 2.2 }];
   const run = (reverse: boolean) => {
     const players = samplePlayers(false, "four").map((player, index) => ({ ...player, ...spread[index] }));
     if (reverse) players.reverse();
     const initial = players.map(({ x, y }) => ({ x, y }));
-    placeCombatLabels(players, 0, 11, 11);
+    placeCombatLabels(players, 0);
     assert.deepEqual(players.map(({ x, y }) => ({ x, y })), initial);
-    const slots = players.map(player => ({ id: player.id, half: combatLabelWidth(player) / 2, ...combatNamePlacement(player) }));
-    for (const [i, a] of slots.entries()) {
-      assert.ok(a.x >= ARENA.originX + a.half);
-      assert.ok(a.y >= ARENA.originY + 22);
-      for (const b of slots.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= a.half + b.half || Math.abs(a.y - b.y) >= 22);
-      for (const player of players) {
-        const x = ARENA.originX + player.x * TILE_SIZE;
-        const y = ARENA.originY + player.y * TILE_SIZE;
-        assert.ok(Math.abs(a.x - x) >= a.half + 16 || a.y <= y - 40 || a.y - 22 >= y + 6);
+    const names = players.map(player => ({ id: player.id, width: combatLabelWidth(player), ...combatNamePosition(player) }));
+    for (const [index, name] of names.entries()) {
+      const player = players[index]!;
+      assert.equal(name.x, ARENA.originX + player.x * TILE_SIZE, "a name never slides to the side");
+      assert.ok(name.y <= ARENA.originY + (player.y - 0.5) * TILE_SIZE + 1e-9, "the name stays out of its own box");
+      for (const other of names.slice(index + 1)) {
+        assert.ok(Math.abs(name.x - other.x) >= (name.width + other.width) / 2 || Math.abs(name.y - other.y) >= 15 - 1e-9);
       }
     }
-    return slots.sort((a, b) => a.id.localeCompare(b.id));
+    return names.sort((a, b) => a.id.localeCompare(b.id));
   };
   assert.deepEqual(run(false), run(true));
+  const alone = samplePlayers(false)[0]!;
+  placeCombatLabels([alone], 0);
+  assert.equal(alone.nameLift, undefined);
 });
 
 test("approved centers and anchors project without a second half-tile offset", () => {

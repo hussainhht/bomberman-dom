@@ -1,6 +1,6 @@
 export const MAX_PLAYERS = 4;
 
-export const MAP_IDS = ["super_meth_lab", "desert_rv", "car_wash", "junkyard"] as const;
+export const MAP_IDS = ["super_meth_lab", "desert_rv", "car_wash", "junkyard", "night_freight", "cash_storage", "laundry"] as const;
 export type MapId = (typeof MAP_IDS)[number];
 export const DEFAULT_MAP_ID: MapId = MAP_IDS[0];
 export const MAP_LABELS: Record<MapId, string> = {
@@ -8,12 +8,18 @@ export const MAP_LABELS: Record<MapId, string> = {
   desert_rv: "Desert with Cooking RV",
   car_wash: "A1A Car Wash",
   junkyard: "Old Joe's Junkyard",
+  night_freight: "Midnight Freight",
+  cash_storage: "The Money Stash",
+  laundry: "The Laundry",
 };
 export const MAP_DESCRIPTIONS: Record<MapId, string> = {
   super_meth_lab: "Underground steel pillars & industrial corridors",
   desert_rv: "Sun-baked To'hajiilee canyon sand & sandstone cover",
   car_wash: "Soapy concrete wash bays & A1A equipment stacks",
   junkyard: "Crushed car cubes & oil-stained salvage alleys",
+  night_freight: "A moonlit rail yard where the tanker train keeps rolling",
+  cash_storage: "A storage unit paved with banded cash",
+  laundry: "Spotless tiles, hot steam & yellow suits on the rail",
 };
 // Square grids including the border. Chosen by the host before the countdown.
 export const MAP_SIZES = [15, 13, 11] as const;

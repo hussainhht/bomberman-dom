@@ -1,4 +1,4 @@
-import { clearMatchMovement, createMatch, getMatchSnapshot, stepMatch, STEP_INTERVAL_MS,
+import { clearMatchMovement, createMatch, getMatchSnapshot, returnPlayer, stepMatch, STEP_INTERVAL_MS,
   type MatchInput, type MatchState, type StepMatchResult } from "../../game/match.js";
 import {
   CHARACTER_IDS,
@@ -29,7 +29,8 @@ import { isMapVoteMessage } from "../../shared/protocol/map-vote.js";
 import { isCharacterSelectMessage } from "../../shared/protocol/character.js";
 import { createLocalLobby } from "./lobby.js";
 import { botInputs } from "../../game/bots.js";
-import { BOT_CHARACTER_ORDER } from "../../shared/bots.js";
+import { BOT_CHARACTER_ORDER, DEFAULT_BOT_DIFFICULTY, type BotDifficulty } from "../../shared/bots.js";
+
 import { crewReply } from "./chat.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 
@@ -37,8 +38,32 @@ export interface LocalOptions {
   mapId: MapId;
   mapSize: MapSize;
   characterId?: CharacterId;
+  botDifficulty?: BotDifficulty;
   /** The next rematch waits in the lobby instead of going straight to the map vote. */
   stayInLobby?: boolean;
+}
+
+/** The seat of solo play. Its game is kept in this tab instead of on a server. */
+export const SOLO_SEAT = "solo";
+const SAVE_KEY = "bombing-bad:solo";
+
+/** Everything needed to go on after a refresh. Times are kept as time left, because the page clock restarts. */
+interface SavedGame {
+  version: 1;
+  roomId: string;
+  playerId: string;
+  nickname: string;
+  options: Pick<LocalOptions, "mapId" | "mapSize" | "characterId" | "botDifficulty">;
+  gameMode: GameMode | null;
+  lobby: {
+    roster: ReturnType<typeof buildLocalRoster>;
+    positions: ReturnType<typeof createLocalLobby>["positions"]["positions"];
+    countdownLeftMs: number | null;
+    mapVote: MapVoteState | null;
+    quickStart: boolean;
+  } | null;
+  match: MatchState | null;
+  pauseLeftMs: number | null;
 }
 
 // crypto.randomUUID needs HTTPS or localhost. Someone on a LAN address has neither.
@@ -68,7 +93,7 @@ function buildLocalRoster(playerId: string, humanNickname: string, chosenCharact
 }
 
 // Keep the existing session, prediction, replay and results consumers on one protocol.
-export function createLocalConnection(options: LocalOptions): BrowserConnection {
+export function createLocalConnection(options: LocalOptions, storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">): BrowserConnection {
   const listeners = new Set<(event: ConnectionNotification) => void>();
   let status: ConnectionStatus = "idle";
   let frame = 0, last = 0, debt = 0, seq = 0, revision = 0, generation = 0;
@@ -140,6 +165,53 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       if (reply) postChat(reply.speaker, reply.text);
     }, 850 + (replyTurn % 3) * 180);
   }
+  function save() {
+    try {
+      const store = storage ?? window.sessionStorage;
+      if (!lobby && !match) return store.removeItem(SAVE_KEY);
+      const now = performance.now();
+      const { mapId, mapSize, characterId, botDifficulty } = options;
+      const saved: SavedGame = {
+        version: 1, roomId, playerId, nickname: humanNickname, gameMode,
+        options: { mapId, mapSize, ...(characterId ? { characterId } : {}), ...(botDifficulty ? { botDifficulty } : {}) },
+        lobby: lobby ? {
+          roster: lobby.roster as ReturnType<typeof buildLocalRoster>, positions: lobby.positions.positions, quickStart,
+          countdownLeftMs: countdownEndsAtMs === null ? null : Math.max(0, countdownEndsAtMs - now), mapVote: mapVote ?? null,
+        } : null,
+        match: match ?? null,
+        pauseLeftMs: pause.phase === "running" ? null : Math.max(0, pause.deadlineMs - now),
+      };
+      store.setItem(SAVE_KEY, JSON.stringify(saved));
+    } catch { /* Without storage a refresh simply ends solo play. */ }
+  }
+  function restore(): boolean {
+    let saved: SavedGame | null;
+    try { saved = JSON.parse((storage ?? window.sessionStorage).getItem(SAVE_KEY) ?? "null"); } catch { return false; }
+    if (saved?.version !== 1 || (!saved.lobby && !saved.match)) return false;
+    reset();
+    const now = performance.now();
+    ({ roomId, playerId, nickname: humanNickname, gameMode } = saved);
+    Object.assign(options, saved.options);
+    if (saved.match) {
+      match = returnPlayer(saved.match, playerId);
+      if (saved.pauseLeftMs !== null) pause = pausedFor(match, saved.pauseLeftMs);
+    } else if (saved.lobby) {
+      const { roster, positions, countdownLeftMs, mapVote: vote } = saved.lobby;
+      lobby = createLocalLobby(roster, now, positions);
+      quickStart = saved.lobby.quickStart;
+      if (vote && countdownLeftMs !== null) {
+        countdownEndsAtMs = now + countdownLeftMs;
+        mapVote = { ...vote, endsAtMs: countdownEndsAtMs };
+        lobbyPhase = "countdown";
+      }
+    }
+    last = now;
+    return true;
+  }
+  function pausedFor(state: MatchState, leftMs: number): MatchPauseState {
+    return { phase: "paused", requesterPlayerId: playerId, requesterNickname: state.players[playerId]!.nickname,
+      eligiblePlayerIds: [playerId], deadlineMs: performance.now() + leftMs, voteId: revision + 1 };
+  }
   function publish(state: MatchState, transitions: StepMatchResult["transitions"] = []) {
     const snapshot = getMatchSnapshot(state);
     const { matchId, tick, matchTimeMs, outcome } = state;
@@ -149,7 +221,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     }
     paths.clear();
     message(start ? "game:start" : outcome ? "game:end" : "game:update", {
-      ...(start ? { rulesVersion: "draft-1", gameMode: state.gameMode, map: { ...state.map, blocks: snapshot.blocks } } : {}),
+      ...(start ? { rulesVersion: "draft-1", gameMode: state.gameMode, map: { ...state.map, blocks: snapshot.blocks }, ...(outcome ? { over: true } : {}) } : {}),
       state: snapshot, transitions, pause, pauseRevision: revision,
     }, { roomId, matchId, tick, matchTimeMs, seq: ++seq, serverTimeMs: performance.now() });
   }
@@ -165,6 +237,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       mapId: options.mapId,
       mapSize: options.mapSize,
       gameMode,
+      botDifficulty: options.botDifficulty ?? DEFAULT_BOT_DIFFICULTY,
     }, { roomId, revision: ++roomRevision, serverTimeMs: performance.now() });
   }
   function beginMapVote() {
@@ -266,7 +339,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       debt -= STEP_INTERVAL_MS;
       const inputs = pending.splice(0);
       for (const player of Object.values(match.players)) {
-        if (player.id !== playerId) inputs.push(...botInputs(match, player));
+        if (player.id !== playerId) inputs.push(...botInputs(match, player, options.botDifficulty));
       }
       const result = stepMatch(match, { tick: match.tick + 1, inputs });
       match = result.state;
@@ -289,6 +362,17 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     const { type, payload, requestId } = msg;
     if (isClockPingMessage(msg)) {
       notify({ kind: "message", message: createClockPongMessage(msg.requestId, performance.now(), performance.now()) });
+    } else if (type === "player:resume") {
+      if (!restore()) {
+        message("request:result", { status: "rejected", code: "SEAT_GONE", message: "That game is over." }, { requestId });
+        return;
+      }
+      message("request:result", { status: "accepted", data: { playerId, roomId, nickname: humanNickname, seatToken: SOLO_SEAT,
+        phase: match ? match.outcome ? "results" : "playing" : lobbyPhase } }, { requestId });
+      if (match) publish(match);
+      if (match?.outcome) publish(match);
+      publishLobby();
+      frame = requestAnimationFrame(advance);
     } else if (type === "player:join") {
       const name = validateNickname(String(payload.nickname ?? ""));
       if (!name.ok) {
@@ -308,7 +392,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       lobby = createLocalLobby(roster, performance.now());
       // A rematch keeps the mode it was played in and goes straight on.
       if (payload.mode === "rematch") gameMode = previousMode;
-      message("request:result", { status: "accepted", data: { playerId, roomId, nickname: name.nickname, characterId: chosen } }, { requestId });
+      message("request:result", { status: "accepted", data: { playerId, roomId, nickname: name.nickname, characterId: chosen, seatToken: SOLO_SEAT } }, { requestId });
       publishLobby();
       const wait = payload.mode === "create_lobby" || options.stayInLobby === true;
       options.stayInLobby = false;
@@ -333,6 +417,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       lobby.move(msg.payload, performance.now());
     } else if (lobby && msg.roomId === roomId && isLobbyControlMessage(msg)) {
       if (msg.type === "room:set-map-size") options.mapSize = msg.payload.mapSize;
+      if (msg.type === "room:set-bot-difficulty") options.botDifficulty = msg.payload.botDifficulty;
       if (msg.type === "room:set-mode" && lobbyPhase === "waiting") gameMode = msg.payload.gameMode;
       publishLobby();
       // Quick Play only waited for this answer.
@@ -342,8 +427,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       const command = readPauseRequest(msg);
       if (command && command.roomId === roomId) {
         if (command.type === "game:pause-request" && pause.phase === "running") {
-          pause = { phase: "paused", requesterPlayerId: playerId, requesterNickname: match.players[playerId]!.nickname,
-            eligiblePlayerIds: [playerId], deadlineMs: performance.now() + 60000, voteId: revision + 1 };
+          pause = pausedFor(match, 60_000);
           match = clearMatchMovement(match, new Map());
           pending.length = 0;
         } else if (command.type === "game:resume-request" && pause.phase === "paused") {
@@ -363,6 +447,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       }
     }
   }
+  if (typeof window !== "undefined") window.addEventListener?.("pagehide", save);
   return {
     connect() {
       if (status === "disposed" || status === "open") return;
@@ -383,6 +468,9 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       queueMicrotask(() => { if (token === generation) handle(msg); });
       return { ok: true };
     },
-    dispose() { reset(); status = "disposed"; listeners.clear(); },
+    dispose() {
+      if (typeof window !== "undefined") window.removeEventListener?.("pagehide", save);
+      reset(); status = "disposed"; listeners.clear();
+    },
   };
 }

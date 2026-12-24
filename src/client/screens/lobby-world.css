@@ -35,14 +35,26 @@
 .pollos-sprite-skyler.walking { background-image: url("/assets/players/skyler/walk.png?v=roster-v3"); }
 .pollos-avatar-name {
   position: absolute; bottom: 53px; left: 0; transform: translateX(-50%);
-  max-width: 175px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  background: #251b17ed; border: 1px solid #ffe3a199; border-radius: 5px;
-  padding: 3px 6px; color: #fff5de; font-size: 11px; font-weight: 600; line-height: 1.25;
+  display: flex; flex-direction: column; align-items: center; width: max-content; max-width: 175px;
+  color: #fff8e6; font-size: 12px; font-weight: 700; line-height: 1.25;
+  /* No plate: a tight dark outline plus a soft halo reads on the bright floor and on the RV. */
+  text-shadow: 0 0 2px #140d09, 0 0 2px #140d09, 0 1px 2px #140d09, 0 0 6px #140d09;
 }
-.pollos-avatar.is-local .pollos-avatar-name { border-color: var(--cyan); color: #bafaff; }
+.pollos-name-line { display: flex; align-items: center; gap: .25em; max-width: 100%; }
+.pollos-name-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .2em; }
+.pollos-name-host, .pollos-name-ready { flex: none; filter: drop-shadow(0 0 1px #140d09) drop-shadow(0 0 2px #140d09); }
+.pollos-name-host::before { content: ""; display: block; width: 1.1em; height: 1.1em; background: #ffd34d; mask: url("./crown.svg") center / contain no-repeat; }
+.pollos-name-ready { width: .45em; height: .85em; margin: 0 .2em .15em; border: solid #7ff0a8; border-width: 0 .24em .24em 0; transform: rotate(45deg); }
+.pollos-name-away { font-size: .85em; font-weight: 600; color: #ffd9a8; white-space: nowrap; }
+.pollos-avatar.is-away .pollos-avatar-sprite { opacity: .45; filter: grayscale(.7); }
+.pollos-avatar.is-local .pollos-avatar-name { color: #8ff8ff; }
+.pollos-avatar.is-local .pollos-avatar-name::after {
+  content: ""; border: .35em solid transparent; border-top-color: #00f0ff; border-bottom: 0;
+  filter: drop-shadow(0 0 1px #140d09) drop-shadow(0 0 2px #140d09);
+}
 .pollos-avatar.is-local .pollos-avatar-shadow { outline: 1px solid #00f0ffb3; }
 @media (max-height: 540px) {
-  .pollos-avatar-name { bottom: 63px; padding: 4px 8px; font-size: 21px; border-radius: 8px; }
+  .pollos-avatar-name { bottom: 63px; max-width: 250px; font-size: 21px; text-shadow: 0 0 3px #140d09, 0 0 3px #140d09, 0 0 3px #140d09, 0 2px 4px #140d09; }
   .pollos-avatar > .pollos-avatar-sprite { transform-origin: center bottom; transform: scale(1.25); }
   .pollos-avatar.is-local .pollos-avatar-shadow { outline-width: 3px; }
 }

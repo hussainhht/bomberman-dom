@@ -22,6 +22,18 @@
   background: radial-gradient(ellipse at center, #3f2f24, #1c1612 62%, #110f0d);
 }
 
+.arena-fullscreen[data-arena-map="night_freight"] {
+  background: radial-gradient(ellipse at 70% 0%, #3a4a86, #171b38 58%, #0a0c1c);
+}
+
+.arena-fullscreen[data-arena-map="cash_storage"] {
+  background: radial-gradient(ellipse at center, #5a4322, #1d2a22 60%, #0c1310);
+}
+
+.arena-fullscreen[data-arena-map="laundry"] {
+  background: radial-gradient(ellipse at center, #7c4646, #33202a 62%, #1a1118);
+}
+
 .arena-fullscreen .arena {
   top: 0;
   left: 0;
@@ -45,17 +57,6 @@
   outline: 1px solid #81f5fc8c;
   outline-offset: 3px;
 }
-
-.arena-fullscreen .player-name {
-  padding: 1px 5px;
-  max-inline-size: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.arena-fullscreen .world-status { font-size: 9px; }
 
 .arena-hud {
   position: absolute;
@@ -152,7 +153,7 @@
 }
 
 /* Walter's existing sheet supplies the front-facing first frame. */
-.arena-fullscreen .identity.walter {
+.arena-hud .identity.walter {
   border-radius: 0;
   background-color: #29342a;
   background-image: url("/assets/players/walter_white/idle.png?v=neckmask-v6");

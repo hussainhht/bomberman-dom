@@ -115,11 +115,11 @@ test("real clients share restaurant collisions and stop at the closed RV boardin
     await host.until(state => state.lobby!.positions[id]!.settledInputSeq === sequence);
   }
   await walk("down", state => state.lobby!.positions[id]!.y >= LOBBY_EXIT.y);
-  await walk("right", state => state.lobby!.positions[id]!.x >= 14.75 - 1e-8);
+  await walk("right", state => state.lobby!.positions[id]!.x >= 14.68 - 1e-6);
   const stopped = host.controller.getState().lobby!.positions[id]!;
   const shared = await guest.until(state => state.lobby!.positions[id]!.settledInputSeq === sequence);
   assert.deepEqual(shared.lobby!.positions[id], stopped);
-  assert.ok(Math.abs(stopped.x - 14.75) < 1e-8, "the 0.5-tile body stops before the decorative exterior");
+  assert.ok(Math.abs(stopped.x - 14.68) < 1e-6, "the feet stop on the doorstep, before the decorative exterior");
 });
 
 test("Quick play applies the real server roster and keeps confirmed room membership", { timeout: 5000 }, async t => {

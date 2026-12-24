@@ -226,6 +226,12 @@ Bader obtains the evaluator's answer before final approval and R04 sign-off.
 The server owns phase/deadlines; clients display them. Payload/clock details
 remain open in INTERFACES.md.
 
+**2026-12-24, Proposed:** On Hussain's request the live server waits **60 s** instead of
+20 s, and a Ready button starts the countdown sooner. This departs from the
+assignment's 20 s in R04 and needs an answer before sign-off. Details:
+[GAME_RULES.md section 13](GAME_RULES.md#13-proposed-update-2026-12-24). The same
+section replaces R13's draws with one winner per match.
+
 ### Team-owned gameplay and product decisions
 
 **Gameplay approved by Bader on 2026-10-10:** The initial bomb/damage/upgrade

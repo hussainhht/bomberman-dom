@@ -98,6 +98,10 @@ All use common JSON preflight, then per-event/context/authority validation.
 | rejected rematch result | `{status:"rejected",code:"REMATCH_UNAVAILABLE",message}`. Keep old results membership if it exists. No automatic Quick play fallback, retry or speculative view transfer |
 | `room:expired` | Top-level finished `roomId`; payload `{reason:"finished_timeout"}`. Revoke membership/chat at the existing 60-second deadline, retain a healthy socket and local result/replay. The notice is context checked and never authorizes admission |
 
+**2026-12-24, Proposed:** The live `/ws` server no longer sends `room:expired`. A
+finished room stays open until its last person leaves, and a closed connection keeps
+its seat; see [the messages](MESSAGES.md#rooms-ready-and-returning-messages).
+
 Request retention stays at the Approved 256 completed results / 30,000 ms, and
 existing chat limits remain unchanged. Duplicate rematch requests replay their
 cached outcome and never transfer twice; changed meaning reuses no operation.

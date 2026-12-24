@@ -1,20 +1,25 @@
 import { assetRoot } from "../local/mode.js";
 import { createMatch } from '../../game/match.js';
 import { cellCenter } from './geometry.js';
+import { pieceVariant } from './piece-variant.js';
 import type { FixtureObstacle } from './fixture.js';
 
 /** Per-map artwork: standalone one-cell wall and block PNGs, plus two seamless textures:
  * the floor and the border band drawn along the outer ring. */
-export const PIECE_MAPS = ['desert_rv', 'super_meth_lab', 'car_wash', 'junkyard'] as const;
+export const PIECE_MAPS = ['desert_rv', 'super_meth_lab', 'car_wash', 'junkyard', 'night_freight', 'cash_storage', 'laundry'] as const;
 export type PieceMap = typeof PIECE_MAPS[number];
-export type Piece = 'floor' | 'wall' | 'block' | 'border';
+export type Piece = 'floor' | 'wall' | 'wall-2' | 'wall-3' | 'block' | 'border';
 
 // Set `live` only after `npm run check:pieces` passes and Bader approves the look.
-export const MAP_PIECES: Record<PieceMap, { live: boolean }> = {
+// `variants` maps mix three walls and three blocks instead of repeating one of each.
+export const MAP_PIECES: Record<PieceMap, { live: boolean; variants?: true }> = {
   desert_rv: { live: true },
   super_meth_lab: { live: true },
   car_wash: { live: true },
   junkyard: { live: true },
+  night_freight: { live: true, variants: true },
+  cash_storage: { live: true, variants: true },
+  laundry: { live: true, variants: true },
 };
 
 export interface TerrainInput {
@@ -44,6 +49,8 @@ export function pieceUrl(map: PieceMap, piece: Piece): string {
   return `${assetRoot}arena/${map}/${piece}.png`;
 }
 
+const WALL_VARIANTS = ['wall', 'wall-2', 'wall-3'] as const;
+
 export function mapPreviewUrl(map: PieceMap): string {
   return `${assetRoot}arena/${map}/preview.png`;
 }
@@ -64,7 +71,7 @@ export function wallPieces(walls: readonly string[], map: PieceMap) {
   const rows = walls.length;
   return walls.flatMap((line, row) => [...line].flatMap((value, column) => {
     const ring = row === 0 || column === 0 || row === rows - 1 || column === line.length - 1;
-    return value === '#' && !ring ? [{ id: `${column},${row}`, column, row, src: pieceUrl(map, 'wall') }] : [];
+    return value === '#' && !ring ? [{ id: `${column},${row}`, column, row, src: pieceUrl(map, MAP_PIECES[map].variants ? WALL_VARIANTS[pieceVariant(column, row)] : 'wall') }] : [];
   }));
 }
 

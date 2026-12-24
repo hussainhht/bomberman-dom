@@ -90,7 +90,7 @@ test("touch respects resets, scene changes, keyboard priority and lobby restrict
   input.reset();
   input.pointerMove(6, "right");
   clock.advance(200);
-  assert.deepEqual(sent, ["A:up:1", "A:right:2", "A:up:3", "A:left:4", "A:none:5", "A:right:6", "A:none:7", "B:up:1", "B:none:2"]);
+  assert.deepEqual(sent, ["A:up:1", "A:right-up:2", "A:up:3", "A:left-up:4", "A:none:5", "A:right:6", "A:none:7", "B:up:1", "B:none:2"]);
   assert.equal(clock.tasks.size, 0);
 });
 
@@ -114,7 +114,7 @@ test("physical mapping wins, with only the Approved missing/Unidentified-code ke
   assert.equal(gameplayKey(key("Numpad8", { key: "ArrowUp" })), null);
 });
 
-test("newest fresh direction wins; opposing keys and release fallback never emit diagonals", () => {
+test("two axes make a diagonal; opposing keys keep the newer one and a release falls back", () => {
   const { input, sent, clock } = fixture();
   input.handle(key("KeyW"));
   input.handle(key("KeyS"));
@@ -124,7 +124,7 @@ test("newest fresh direction wins; opposing keys and release fallback never emit
   input.handle(key("KeyD", { type: "keyup" }));
   input.handle(key("KeyS", { type: "keyup" }));
   input.handle(key("KeyW", { type: "keyup" }));
-  assert.deepEqual(sent, ["A:up:1", "A:down:2", "A:right:3", "A:down:4", "A:up:5", "A:none:6"]);
+  assert.deepEqual(sent, ["A:up:1", "A:down:2", "A:right-down:3", "A:down:4", "A:up:5", "A:none:6"]);
   assert.equal(clock.tasks.size, 0);
   input.dispose();
 });
@@ -137,7 +137,7 @@ test("separate aliases of one direction retain physical priority and release ind
   input.handle(key("ArrowUp", { type: "keyup" }));
   input.handle(key("KeyA", { type: "keyup" }));
   input.handle(key("KeyW", { type: "keyup" }));
-  assert.deepEqual(sent, ["A:up:1", "A:left:2", "A:up:3", "A:left:4", "A:up:5", "A:none:6"]);
+  assert.deepEqual(sent, ["A:up:1", "A:left-up:2", "A:up-left:3", "A:left-up:4", "A:up:5", "A:none:6"]);
   sent.length = 0;
   input.handle(key("KeyW"));
   input.handle(key("ArrowUp"));
@@ -154,7 +154,7 @@ test("fallback identities distinguish aliases and normalize WASD case across rel
   input.handle(key("Unidentified", { key: "ArrowRight" }));
   input.handle(key("Unidentified", { key: "ArrowRight", type: "keyup" }));
   input.handle(key("Unidentified", { key: "w", type: "keyup" }));
-  assert.deepEqual(sent, ["A:up:1", "A:right:2", "A:up:3", "A:none:4"]);
+  assert.deepEqual(sent, ["A:up:1", "A:right-up:2", "A:up:3", "A:none:4"]);
   input.dispose();
 });
 
@@ -198,7 +198,7 @@ test("100-ms refresh uses one timer; late delivery sends once and starts a new i
   assert.equal(sent.length, 4);
   assert.equal(sent.at(-1), "A:up:4");
   input.handle(key("KeyD"));
-  assert.equal(sent.at(-1), "A:right:5");
+  assert.equal(sent.at(-1), "A:right-up:5");
   assert.equal(clock.tasks.size, 1);
   input.setFocused(false);
   assert.equal(sent.at(-1), "A:none:6");

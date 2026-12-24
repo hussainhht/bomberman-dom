@@ -10,35 +10,50 @@ import {
 import { createEventMusic } from "../../src/client/audio/event-music.js";
 import { crewReply } from "../../src/client/local/chat.js";
 
-test("Christmas snowfall arrives first mid-match, ramps through starting/peak/fading, and cycles deterministically", () => {
+/** Every event a match shows, sampled the way a client sees it. */
+function timeline(matchId: string) {
+  const events: Array<{ kind: string; startMs: number; phases: string[] }> = [];
+  for (let time = 0; time <= 300_000; time += 250) {
+    const { kind, phase, occurrence } = evaluateMatchEvent(matchId, time);
+    if (kind === null) continue;
+    const event = events[occurrence - 1] ??= { kind, startMs: time, phases: [] };
+    assert.equal(event.kind, kind);
+    if (event.phases.at(-1) !== phase) event.phases.push(phase);
+  }
+  return events;
+}
+
+test("about seven matches in ten have events, with random kinds at random times", () => {
+  const matches = Array.from({ length: 1500 }, (_, index) => {
+    const [first] = [0, 8_000, 45_000].map(time => evaluateMatchEvent(`match_${index}`, time)).filter(event => event.occurrence > 0);
+    return first !== undefined;
+  });
+  const share = matches.filter(Boolean).length / matches.length;
+  assert.ok(share > 0.66 && share < 0.74, `share was ${share}`);
+
+  const seen = Array.from({ length: 60 }, (_, index) => timeline(`match_${index}`)).filter(events => events.length > 0);
+  for (const events of seen) {
+    assert.ok(events[0]!.startMs >= 8_000 && events[0]!.startMs <= 45_250, "the first one comes while people still play");
+    for (const [index, event] of events.entries()) {
+      if (index > 0) assert.notEqual(event.kind, events[index - 1]!.kind);
+      if (index < events.length - 1) assert.deepEqual(event.phases, ["starting", "peak", "fading"]);
+    }
+  }
+  assert.deepEqual([...new Set(seen.map(events => events[0]!.kind))].sort(), ["blue_sky", "sandstorm", "snowfall"]);
+  assert.ok(new Set(seen.map(events => events[0]!.startMs)).size > 25, "no fixed start time");
+});
+
+test("everyone in a match and its replay sees the same event", () => {
   assert.deepEqual(evaluateMatchEvent(null, 20_000), INITIAL_MATCH_EVENT);
-  assert.deepEqual(evaluateMatchEvent("match_xmas_1", 5_000), INITIAL_MATCH_EVENT);
-
-  const start = evaluateMatchEvent("match_xmas_1", 12_500);
-  assert.equal(start.kind, "snowfall");
-  assert.equal(start.phase, "starting");
-  assert.equal(start.announce, true);
-  assert.equal(start.occurrence, 1);
-
-  const peak = evaluateMatchEvent("match_xmas_1", 20_000);
-  assert.equal(peak.kind, "snowfall");
-  assert.equal(peak.phase, "peak");
-  assert.equal(peak.announce, false);
-
-  const fading = evaluateMatchEvent("match_xmas_1", 36_000);
-  assert.equal(fading.kind, "snowfall");
-  assert.equal(fading.phase, "fading");
-
-  const gap = evaluateMatchEvent("match_xmas_1", 42_000);
-  assert.equal(gap.kind, null);
-  assert.equal(gap.phase, "none");
-
-  const second = evaluateMatchEvent("match_xmas_1", 55_000);
-  assert.ok(second.kind === "blue_sky" || second.kind === "sandstorm");
-  assert.equal(second.occurrence, 2);
-
-  // Same matchId + timestamp always yields identical state across clients and replays.
-  assert.equal(sameMatchEvent(second, evaluateMatchEvent("match_xmas_1", 55_000)), true);
+  const matchId = Array.from({ length: 20 }, (_, index) => `match_${index}`).find(id => timeline(id).length > 0)!;
+  const { startMs } = timeline(matchId)[0]!;
+  const live = evaluateMatchEvent(matchId, startMs + 1_000);
+  assert.equal(live.phase, "starting");
+  assert.equal(live.announce, true);
+  assert.equal(live.occurrence, 1);
+  evaluateMatchEvent("another match", 60_000);
+  assert.equal(sameMatchEvent(live, evaluateMatchEvent(matchId, startMs + 1_000)), true);
+  assert.equal(evaluateMatchEvent(matchId, startMs + 10_000).announce, false);
   assert.ok(MATCH_EVENT_COPY.snowfall.title.includes("Snowfall"));
 });
 

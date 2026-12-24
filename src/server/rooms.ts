@@ -179,8 +179,8 @@ export function updateLobbyControl(
         ? !isMapSize(message.payload.mapSize)
         : message.type === "room:set-mode"
           ? !isGameMode(message.payload.gameMode)
-          // The historical preview has no matches for bots to play in.
-          : message.type === "room:set-bots" || !isRoomVisibility(message.payload.visibility)
+          // The historical preview has no bots and nobody asks to join.
+          : message.type !== "room:set-visibility" || !isRoomVisibility(message.payload.visibility)
   )
     throw new LobbyControlError(
       "INVALID_REQUEST",

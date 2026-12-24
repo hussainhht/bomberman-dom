@@ -123,7 +123,7 @@ test("movement with direction 'none' or zero elapsedMs does not advance", () => 
 
 test("movement stops at border walls and obstacles without penetrating", () => {
   // Border wall at col 0 (x spans [0, 1)).
-  // Movement body is 0.5 wide; minimum x is 1 + 0.25 = 1.25.
+  // Movement body is 0.7 wide; minimum x is 1 + 0.35 = 1.35.
   const collision = createEmptyMap();
   const start = { x: 1.5, y: 1.5 };
 
@@ -136,7 +136,7 @@ test("movement stops at border walls and obstacles without penetrating", () => {
     collision,
   });
 
-  assert.ok(Math.abs(leftResult.movement.x - 1.25) < 1e-6);
+  assert.ok(Math.abs(leftResult.movement.x - 1.35) < 1e-6);
   assert.equal(leftResult.movement.y, 1.5);
 
   // Moving further left stays against the wall.
@@ -147,7 +147,7 @@ test("movement stops at border walls and obstacles without penetrating", () => {
     elapsedMs: 100,
     collision,
   });
-  assert.ok(Math.abs(furtherLeft.movement.x - 1.25) < 1e-6);
+  assert.ok(Math.abs(furtherLeft.movement.x - 1.35) < 1e-6);
 
   // Interior block at (3, 1): x spans [3, 4).
   const blocked = new Set<string>(["3,1"]);
@@ -161,7 +161,7 @@ test("movement stops at border walls and obstacles without penetrating", () => {
     collision: mapWithBlock,
   });
 
-  assert.ok(Math.abs(blockResult.movement.x - 2.75) < 1e-6);
+  assert.ok(Math.abs(blockResult.movement.x - 2.65) < 1e-6);
 });
 
 test("upgraded speed scales travel distance and respects collision", () => {
@@ -179,7 +179,7 @@ test("upgraded speed scales travel distance and respects collision", () => {
 
   assert.ok(Math.abs(result.movement.x - 1.98) < 1e-6);
 
-  // Large step hits the block at (5, 1) and stops at 4.75.
+  // Large step hits the block at (5, 1) and stops at 4.65.
   const bigStep = movePlayer({
     movement: { x: 1.5, y: 1.5 },
     direction: "right",
@@ -188,7 +188,7 @@ test("upgraded speed scales travel distance and respects collision", () => {
     collision,
   });
 
-  assert.ok(Math.abs(bigStep.movement.x - 4.75) < 1e-6);
+  assert.ok(Math.abs(bigStep.movement.x - 4.65) < 1e-6);
 });
 
 test("corner assistance nudges only far enough to clear a blocked neighbour", () => {
@@ -196,34 +196,34 @@ test("corner assistance nudges only far enough to clear a blocked neighbour", ()
   const collision = createCustomMap(blocked);
 
   const result = movePlayer({
-    movement: { x: 2.9, y: 1.75 },
+    movement: { x: 2.9, y: 1.65 },
     direction: "down",
     speed: 3.0,
     elapsedMs: 100,
     collision,
   });
 
-  assert.ok(Math.abs(result.movement.x - 2.75) < 1e-6);
-  assert.ok(Math.abs(result.movement.y - 1.9) < 1e-6);
+  assert.ok(Math.abs(result.movement.x - 2.65) < 1e-6);
+  assert.ok(Math.abs(result.movement.y - 1.7) < 1e-6);
   assert.equal(result.path.length, 3);
-  assert.deepEqual(result.path[0], { x: 2.9, y: 1.75 });
-  assert.deepEqual(result.path[1], { x: 2.75, y: 1.75 });
+  assert.deepEqual(result.path[0], { x: 2.9, y: 1.65 });
+  assert.deepEqual(result.path[1], { x: 2.65, y: 1.65 });
 });
 
-test("corner assistance refuses a nudge beyond the 0.2-tile budget", () => {
+test("corner assistance refuses a nudge from outside the opening's own cell", () => {
   const blocked = new Set<string>(["1,2", "3,2"]);
   const collision = createCustomMap(blocked);
 
   const result = movePlayer({
-    movement: { x: 2.98, y: 1.75 },
+    movement: { x: 3.02, y: 1.65 },
     direction: "down",
     speed: 3.0,
     elapsedMs: 100,
     collision,
   });
 
-  assert.equal(result.movement.x, 2.98);
-  assert.equal(result.movement.y, 1.75);
+  assert.equal(result.movement.x, 3.02);
+  assert.equal(result.movement.y, 1.65);
 });
 
 test("corner assistance is rejected when destination corridor is also blocked", () => {
@@ -232,7 +232,7 @@ test("corner assistance is rejected when destination corridor is also blocked", 
   const collision = createCustomMap(blocked);
 
   const result = movePlayer({
-    movement: { x: 2.9, y: 1.75 },
+    movement: { x: 2.9, y: 1.65 },
     direction: "down",
     speed: 3.0,
     elapsedMs: 100,
@@ -241,7 +241,7 @@ test("corner assistance is rejected when destination corridor is also blocked", 
 
   // Cannot align because destination corridor (2, 2) is blocked
   assert.equal(result.movement.x, 2.9);
-  assert.equal(result.movement.y, 1.75);
+  assert.equal(result.movement.y, 1.65);
 });
 
 test("bomb-exit allowance allows player to walk off placed bomb and clears once exited", () => {
@@ -285,7 +285,7 @@ test("bomb-exit allowance allows player to walk off placed bomb and clears once 
   assert.deepEqual(step2.movement.bombExitAllowances, []);
 
   // Step 3: Player tries to walk back left into the bomb cell (1, 1).
-  // Bomb blocks movement at x = 2.0 + 0.25 = 2.25.
+  // Bomb blocks movement at x = 2.0 + 0.35 = 2.35.
   const step3 = movePlayer({
     movement: step2.movement,
     direction: "left",
@@ -294,7 +294,7 @@ test("bomb-exit allowance allows player to walk off placed bomb and clears once 
     collision,
   });
 
-  assert.ok(Math.abs(step3.movement.x - 2.25) < 1e-4);
+  assert.ok(Math.abs(step3.movement.x - 2.35) < 1e-4);
 });
 
 test("bomb without allowance blocks other players from entering", () => {
@@ -310,5 +310,5 @@ test("bomb without allowance blocks other players from entering", () => {
     collision,
   });
 
-  assert.ok(Math.abs(result.movement.x - 2.75) < 1e-4);
+  assert.ok(Math.abs(result.movement.x - 2.65) < 1e-4);
 });

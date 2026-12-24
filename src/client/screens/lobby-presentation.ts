@@ -9,6 +9,7 @@ import tuco from "../../../public/assets/players/tuco/sprite.json" with { type: 
 import skyler from "../../../public/assets/players/skyler/sprite.json" with { type: "json" };
 import { animationFrameAt, type SpriteAnimationSheet } from "../arena/player-animation.js";
 import { RemotePlayerInterpolator } from "../arena/movement-sync.js";
+import { travelFacing } from "../../game/movement.js";
 import { lobbyBoardingRoute, lobbyBodyFits, LOBBY_SPAWNS, type LobbyPoint } from "../../shared/lobby-world.js";
 import type { LobbyPositions } from "../../shared/protocol/lobby-movement.js";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
@@ -79,11 +80,14 @@ export class LobbyPresenter {
       this.routes.clear(); this.boarding = false; this.deadlineMs = options.deadlineMs;
     }
     if (options.lobby !== this.snapshot) {
+      const previous = this.snapshot;
       this.snapshot = options.lobby;
       if (options.lobby && options.snapshotTimeMs !== null) {
         for (const [playerId, position] of Object.entries(options.lobby.positions)) {
           this.interpolation.addSample(playerId, { ...position, matchTimeMs: options.snapshotTimeMs });
-          if (position.direction !== "none") this.facings.set(playerId, position.direction);
+          const before = previous?.positions[playerId] ?? position;
+          this.facings.set(playerId, travelFacing(position.direction, this.facings.get(playerId) ?? "down",
+            { x: position.x - before.x, y: position.y - before.y }));
         }
       }
     }

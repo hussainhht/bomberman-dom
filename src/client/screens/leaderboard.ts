@@ -55,8 +55,8 @@ export function headingParts(outcome: LeaderboardView["outcome"], standings: rea
 export function reasonText(outcome: LeaderboardView["outcome"]): string {
   switch (outcome?.reason) {
     case "last_player_standing": return "Last one standing";
-    case "no_survivors": return "Nobody survived";
-    case "time_limit": return "Time ran out";
+    case "no_survivors": return outcome.kind === "winner" ? "Nobody survived. The best score wins" : "Nobody survived";
+    case "time_limit": return outcome.kind === "winner" ? "Time ran out. The best score wins" : "Time ran out";
     case "only_bots_left": return "Only bots were left";
     default: return "";
   }

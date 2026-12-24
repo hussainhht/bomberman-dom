@@ -14,7 +14,7 @@ test("lobby movement reuses collision, respects receipt order and bounds, stops 
   assert.equal(motion.submit(id, createLobbyMove(room.id, 1, "left", "req_1"), 40), true);
   motion.advance(50); assert.equal(room.lobby!.positions[id]!.x, 1.5); // not before receipt
   for (let at = 100; at <= 450; at += 50) motion.advance(at);
-  assert.ok(Math.abs(room.lobby!.positions[id]!.x - 0.25) < 0.00001); // movement body boundary
+  assert.ok(Math.abs(room.lobby!.positions[id]!.x - 0.35) < 0.00001); // movement body boundary
   assert.equal(motion.submit(id, createLobbyMove(room.id, 1, "right", "req_2"), 450), false);
   motion.advance(600); assert.equal(room.lobby!.positions[id]!.direction, "none");
   room.phase = "countdown"; room.deadlineMs = 10_000; motion.sync(room, 600);

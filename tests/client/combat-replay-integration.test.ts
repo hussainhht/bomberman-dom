@@ -12,7 +12,7 @@ import { matchStateToEntities } from "../../src/client/replay/view.js";
 import { RemotePlayerInterpolator } from "../../src/client/arena/movement-sync.js";
 import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/client/arena/match-consumer.js";
 
-test("four real clients share combat and reproduce the final world offline", { timeout: 15_000 }, async t => {
+test("four real clients share combat and reproduce the final world offline", { timeout: 30_000 }, async t => {
   // Accelerated wall-clock scheduling only; the rules still use 60 logical steps/s.
   const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: {
     lobbyWaitMs: 0, countdownDurationMs: 250, stepIntervalMs: 2,
@@ -33,7 +33,7 @@ test("four real clients share combat and reproduce the final world offline", { t
     if (existing) return existing;
     return new Promise((resolve, reject) => {
       const socket = clients[index]!;
-      const timer = setTimeout(() => { socket.off("message", check); reject(new Error("Missing combat publication")); }, 5000);
+      const timer = setTimeout(() => { socket.off("message", check); reject(new Error("Missing combat publication")); }, 10_000);
       function check() {
         const frame = received[index]!.find(predicate);
         if (frame) { clearTimeout(timer); socket.off("message", check); resolve(frame); }
@@ -112,8 +112,21 @@ test("four real clients share combat and reproduce the final world offline", { t
     frame => frame.type === "game:update" && frame.payload.state.players[dropper]?.lives === 2)));
   for (const frame of damage) assert.deepEqual(frame, damage[0]);
   assert.ok(Object.keys(damage[0]!.payload.state.flames).length > 0);
-  // Departures exercise the real forfeiture/outcome path, leaving client four.
-  for (const socket of clients.slice(0, 3)) socket.close();
+  // Three players stand on their own bombs, leaving client four.
+  // A bomb planted in the last flames would go off at once, while its owner is still protected.
+  const losesTo = async (index: number, lives: number) => {
+    const { payload: { state } } = await until(index, frame =>
+      (frame.type === "game:update" || frame.type === "game:end") && frame.payload.state.players[players[index]!]?.lives === lives);
+    if (lives > 0) await until(index, frame => frame.type === "game:update" && frame.matchTimeMs > state.players[players[index]!].protectedUntilMs);
+  };
+  await Promise.all([0, 1, 2].map(async index => {
+    if (index === 0) await losesTo(0, 2);
+    for (let lives = index === 0 ? 1 : 2; lives >= 0; lives--) {
+      clients[index]!.send(JSON.stringify({ protocolVersion: 1, type: "player:bomb", requestId: `last_${index}_${lives}`,
+        matchId: start.matchId, payload: {} }));
+      await losesTo(index, lives);
+    }
+  }));
   const final = await until(3, frame => frame.type === "game:end");
   assert.equal(final.payload.state.outcome.winnerPlayerId, players[3]);
   const stored = replayStore.getLatestCompleteReplay();

@@ -269,7 +269,7 @@ test("reconciliation uses bodies and bombs from the same publication", () => {
       },
     },
   });
-  assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.75) < 1e-9,
+  assert.ok(Math.abs(predictor.getPredictedPosition().x - 1.65) < 1e-9,
     "the newly confirmed bomb still blocks after the remote body is removed");
 });
 

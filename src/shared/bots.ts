@@ -6,6 +6,12 @@ export const BOT_COUNTS = [0, 1, 2, 3] as const;
 export type BotCount = (typeof BOT_COUNTS)[number];
 export const isBotCount = (value: unknown): value is BotCount => BOT_COUNTS.some(count => count === value);
 
+/** Hard plays to win. Easy wanders, notices bombs late and never hunts anyone. */
+export const BOT_DIFFICULTIES = ["easy", "hard"] as const;
+export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number];
+export const DEFAULT_BOT_DIFFICULTY: BotDifficulty = "hard";
+export const isBotDifficulty = (value: unknown): value is BotDifficulty => BOT_DIFFICULTIES.some(level => level === value);
+
 export const BOT_CHARACTER_ORDER: readonly CharacterId[] = [
   "saul_goodman",
   "jesse_s1",

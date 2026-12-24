@@ -1,6 +1,7 @@
 import { button, div, element, p, span, type Definitions, type KeyboardHandler, type ViewContext } from "Rel3c";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
-import { BOT_COUNTS, type BotCount } from "../../shared/bots.js";
+import { BOT_COUNTS, type BotCount, type BotDifficulty } from "../../shared/bots.js";
+import type { JoinRequestSummary } from "../../shared/protocol/rooms.js";
 import { MAP_SIZES, type CharacterId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
 import type { MapVoteState } from "../../shared/map-vote.js";
 import { createLobbyWorld, type LobbyWorldState } from "./lobby-world.js";
@@ -16,6 +17,7 @@ import { createLobbyCharacterPicker } from "./character-picker.js";
 import { createMapVoteOverlay } from "./map-vote.js";
 import { createModePlate, createModeSelect, modePickerVisible, type ModeSelectCommands } from "./mode-select.js";
 import type { GameMode } from "../../shared/game-mode.js";
+import { createDifficultyControl, createJoinRequests, createReadyControl, createVisibilityControl, waitLine } from "./lobby-controls.js";
 import "./lobby.css";
 import { touchControls, touchEnabled, type TouchCommands } from "./touch.js";
 import type { Direction } from "../input/controller.js";
@@ -28,6 +30,9 @@ export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<
   handleMenuKey: KeyboardHandler;
   setMapSize(size: MapSize): boolean;
   setBotCount(count: BotCount): boolean;
+  setBotDifficulty(difficulty: BotDifficulty): boolean;
+  setReady(ready: boolean): boolean;
+  answerJoin(joinRequestId: string, accept: boolean): boolean;
   setVisibility(visibility: RoomVisibility): boolean;
   voteMap(mapId: MapId): boolean;
   selectCharacter(characterId: CharacterId): boolean;
@@ -44,10 +49,13 @@ export interface LobbyStateProps extends LobbyWorldState, RoomChatState {
   mapSize: MapSize;
   gameMode: GameMode | null;
   botCount: BotCount;
+  botDifficulty: BotDifficulty;
+  joinRequests: JoinRequestSummary[];
   modePickerOpen: boolean;
   mapVote: MapVoteState | null;
   isHost: boolean;
   connectionStatus: string;
+  resuming: boolean;
   roomCode: string | null;
   roomId: string | null;
   playerId: string | null;
@@ -132,19 +140,23 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
           button({ type: "button", class: "lobby-hud-button", onClick: () => copy("code"), title: "Copy room code" }, "Copy"),
           button({ type: "button", class: "lobby-hud-button lobby-invite-button", onClick: () => copy("link"), title: "Copy a link that opens this room" }, "Invite link"),
         ),
-        div({ class: "lobby-room-meta" },
-          span({ class: "lobby-visibility" }, derive(s => s.visibility === "private" ? "PRIVATE · CODE ONLY" : "PUBLIC · OPEN TO CREW")),
-          context.when(derive(s => s.isHost), () => button({ type: "button", class: "lobby-visibility-button",
-            disabled: derive(s => s.connectionStatus !== "open"), onClick: () => commands.setVisibility(context.state.visibility === "private" ? "public" : "private"),
-          }, derive(s => s.visibility === "private" ? "Make public" : "Make private"))),
-        ),
+        createVisibilityControl(context, commands.setVisibility),
         span({ class: "lobby-copy-feedback", role: "status" }, derive(s => s.copyFeedback ?? "")),
       ),
-      solo ? null : div({ class: "lobby-hud-status hud-plate", role: "status" },
-        div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW CONNECTED")),
-        div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(index => span({ class: derive(s => index < s.players.length ? "is-filled" : "") }))),
-        p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : s.lobbyDeadlineMs !== null ? "MORE CREW CAN JOIN FOR" : s.botCount > 0 ? "NEEDS ONE MORE REAL PLAYER" : "WAITING FOR THE CREW")),
-        context.when(derive(s => s.lobbyDeadlineMs !== null), () => span({ class: derive(s => `countdown-number${s.phase === "waiting" ? " is-waiting" : ""}`), role: "timer", "aria-label": derive(s => `${s.countdownSeconds} seconds`) }, derive(s => String(s.countdownSeconds)))),
+      solo ? null : div({ class: "lobby-hud-center" },
+        div({ class: "lobby-hud-status hud-plate" },
+          div({ class: "lobby-status-text", role: "status" },
+            div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW CONNECTED")),
+            div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(index => span({ class: derive(s => index < s.players.length ? "is-filled" : "") }))),
+            p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : waitLine(s.players))),
+          ),
+          context.when(derive(s => s.lobbyDeadlineMs !== null), () => span({ class: derive(s => `countdown-number${s.phase === "waiting" ? " is-waiting" : ""}`), role: "timer", "aria-label": derive(s => `${s.countdownSeconds} seconds`) }, derive(s => String(s.countdownSeconds)))),
+          createReadyControl(context, commands.setReady),
+        ),
+        div({ class: "lobby-hud-slot" },
+          createModePlate(context, commands),
+          createJoinRequests(context, commands.answerJoin),
+        ),
       ),
       div({ class: solo ? "lobby-round" : "lobby-hud-destination hud-plate" },
         context.when(derive(s => s.isHost), () => div({ class: "lobby-size-control", role: "group", "aria-label": "Map size" },
@@ -160,13 +172,13 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
             "aria-pressed": derive(s => s.botCount === count), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
             onClick: () => commands.setBotCount(count) }, String(count)))),
         ), () => span({ class: "lobby-hud-label lobby-size-readout" }, derive(s => `BOTS ${s.players.filter(player => player.isBot).length}`))),
+        createDifficultyControl(context, commands.setBotDifficulty),
         solo ? createModePlate(context, commands) : null,
         solo ? button({ type: "button", class: "lobby-start",
           disabled: derive(s => !s.isHost || s.phase !== "waiting" || s.connectionStatus !== "open"),
           onClick: () => commands.startMatch?.(),
         }, "Start") : null,
       ),
-      solo ? null : createModePlate(context, commands),
     ),
     context.when(derive(s => !s.chatOpen && !modePickerVisible(s) && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
       (s.phase !== "countdown" || s.countdownSeconds > 3)), () =>
@@ -177,7 +189,7 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
       (s.phase !== "countdown" || s.countdownSeconds > 3)), pad =>
       touchControls(commands, pad.derive(s => s.padDirection), false)) : null,
     chat.overlay,
-    context.when(derive(s => s.error !== null || s.connectionStatus !== "open"), () => div({ class: "lobby-error", role: "alert" }, derive(s => s.error ?? "Connection lost. Leave the lobby to reconnect."))),
+    context.when(derive(s => s.error !== null || s.connectionStatus !== "open"), () => div({ class: "lobby-error", role: "alert" }, derive(s => s.error ?? (s.resuming ? "Connection lost. Getting you back into the lobby…" : "Connection lost. Leave the lobby to reconnect.")))),
     context.when(derive(s => s.arenaMenu.page === "settings"), menu =>
       div({ class: "arena-menu-layer is-open" },
         element("section", { id: "arena-menu-panel", class: "arena-menu-panel arena-menu-settings lobby-settings",

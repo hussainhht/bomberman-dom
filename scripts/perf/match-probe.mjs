@@ -33,14 +33,13 @@ export function installMatchProbe({ index, suicide, workload, held, measureResul
         if (m.type === 'game:start') {
           Object.assign(p, { frames: [], longTasks: [], checkpoints: [], updates: 0, transitions: {},
             endMessage: null, endAt: null, latest: null, stopped: false, start: performance.now(), startMessage: m,
-            resultAt: null, replayReadyAt: null, roomExpiredAt: null, maxSimultaneousDetonations: 0 });
+            resultAt: null, replayReadyAt: null, maxSimultaneousDetonations: 0 });
           inputSeq = 0;
           last = null;
           lastSlot = bombSlot = -1;
           bombed = chatted = false;
           spawn = Object.values(m.payload.state.players).find(player => player.nickname === `Perf${index}`);
         }
-        if (m.type === 'room:expired' && m.roomId === p.endMessage?.roomId) p.roomExpiredAt = performance.now() - p.start;
         if (m.type !== 'game:update' && m.type !== 'game:end') return;
         p.latest = m;
         p.updates++;

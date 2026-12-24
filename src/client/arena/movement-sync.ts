@@ -9,6 +9,7 @@
 
 import type {
   Direction,
+  Heading,
   Point,
   MovementCollision,
   PlayerMovementState,
@@ -18,7 +19,7 @@ import {
   checkCollision,
   BASE_SPEED_TILES_PER_SEC,
 } from "../../game/movement-compat.js";
-import { playerBodyPathBlocked } from "../../game/movement.js";
+import { playerBodyPathBlocked, travelFacing } from "../../game/movement.js";
 
 export interface PendingMovementInput {
   inputSeq: number;
@@ -33,7 +34,7 @@ export interface AuthoritativePlayerSnapshot {
   ackSeq: number;
   matchTimeMs: number;
   bombExitAllowances?: readonly string[] | undefined;
-  lastTravelDirection?: Direction | undefined;
+  lastTravelDirection?: Heading | "none" | undefined;
   lastRequestedDirection?: Direction | undefined;
   turnBufferMs?: number | undefined;
   path?: readonly Point[] | undefined;
@@ -76,6 +77,7 @@ export class LocalMovementPredictor {
   private activeDirection: Direction = "none";
   private activeInputSeq = 0;
   private movedThisFrame = false;
+  private facing: Heading = "down";
 
   readonly maxCorrectionDistance: number;
   readonly maxBlendDurationMs: number;
@@ -96,7 +98,7 @@ export class LocalMovementPredictor {
     matchTimeMs?: number;
     speed?: number;
     bombExitAllowances?: readonly string[];
-    lastTravelDirection?: Direction | undefined;
+    lastTravelDirection?: Heading | "none" | undefined;
     lastRequestedDirection?: Direction | undefined;
     turnBufferMs?: number | undefined;
   }): void {
@@ -127,6 +129,7 @@ export class LocalMovementPredictor {
 
     this.activeDirection = direction;
     this.activeInputSeq = inputSeq;
+    this.facing = travelFacing(direction, this.facing);
 
     // Append new pending intention segment
     this.pendingInputs.push({
@@ -180,6 +183,8 @@ export class LocalMovementPredictor {
       });
 
       this.movedThisFrame = result.path.length > 1;
+      this.facing = travelFacing(this.activeDirection, this.facing,
+        { x: result.movement.x - this.predictedPosition.x, y: result.movement.y - this.predictedPosition.y });
       this.predictedPosition = { x: result.movement.x, y: result.movement.y };
       this.bombExitAllowances = [...(result.movement.bombExitAllowances ?? [])];
       this.steering = { lastTravelDirection: result.movement.lastTravelDirection ?? "none",
@@ -338,6 +343,11 @@ export class LocalMovementPredictor {
     return this.activeDirection;
   }
 
+  /** Where the local character looks while a direction is held. */
+  getActiveFacing(): Heading | null {
+    return this.activeDirection === "none" ? null : this.facing;
+  }
+
   hasLocalMotion(): boolean {
     return this.activeDirection !== "none" && this.movedThisFrame;
   }
@@ -471,7 +481,7 @@ export class RemotePlayerInterpolator {
    * Returns whether the remote player is actively translating in the interpolation buffer
    * and what logical direction their motion vector indicates.
    */
-  getInterpolatedMotion(playerId: string, presentationTimeMs: number): { moving: boolean; facing?: Direction } {
+  getInterpolatedMotion(playerId: string, presentationTimeMs: number): { moving: boolean; facing?: Heading } {
     const samples = this.playerSamples.get(playerId);
     if (!samples || samples.length < 2) {
       return { moving: false };
@@ -504,7 +514,7 @@ export class RemotePlayerInterpolator {
       return { moving: false };
     }
 
-    let facing: Direction = "down";
+    let facing: Heading;
     if (Math.abs(dx) > Math.abs(dy)) {
       facing = dx > 0 ? "right" : "left";
     } else {

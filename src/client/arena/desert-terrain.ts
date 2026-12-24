@@ -1,4 +1,4 @@
-import { div,element,type ViewContext,type DeepReadonly } from 'Rel3c';
+import { div,element,span,type ViewContext,type DeepReadonly } from 'Rel3c';
 import { ARENA,TILE_SIZE } from './geometry.js';
 import { piecesPreview,selectMapPieces,createWallPieceSelector,wallsFromEntities,type TerrainInput } from './map-pieces.js';
 
@@ -38,6 +38,13 @@ export function createDesertTerrain<S extends object>(context:ViewContext<S,any>
           width:context.derive(()=>`${geometry.value.width-2*TILE_SIZE}px`),height:context.derive(()=>`${geometry.value.height-2*TILE_SIZE}px`)}}),
         div({class:'map-pieces-frame',style:{left:`${ARENA.originX}px`,top:`${ARENA.originY}px`,
           width:context.derive(()=>`${geometry.value.width}px`),height:context.derive(()=>`${geometry.value.height}px`)}}),
+        // Scenery that moves on the ring and under the players. Only the original maps style it.
+        div({class:'map-ambience',style:{left:`${ARENA.originX}px`,top:`${ARENA.originY}px`,
+          width:context.derive(()=>`${geometry.value.width}px`),height:context.derive(()=>`${geometry.value.height}px`),
+          '--map-rail':context.derive(()=>`${geometry.value.width-2*TILE_SIZE}px`)}},
+          div({class:'map-rail map-rail-top'},span({class:'map-rail-load'})),
+          div({class:'map-rail map-rail-bottom'},span({class:'map-rail-load'})),
+          [0,1,2,3,4,5].map(index=>span({class:`map-drift map-drift-${index}`}))),
         context.keyed(wallCells,cell=>cell.id,cell=>element('img',{class:'map-piece',src:cell.derive(()=>cell.value.src),alt:'',draggable:false,
           style:{transform:cell.derive(()=>`translate(${ARENA.originX+cell.value.column*TILE_SIZE}px, ${ARENA.originY+cell.value.row*TILE_SIZE}px)`)}})),
         div({class:'map-pieces-grid-lines',style:{left:`${ARENA.originX}px`,top:`${ARENA.originY}px`,

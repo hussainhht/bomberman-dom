@@ -6,7 +6,7 @@ import {
   type MapSize,
   type RoomVisibility,
 } from "../constants.js";
-import { isBotCount, type BotCount } from "../bots.js";
+import { isBotCount, isBotDifficulty, type BotCount, type BotDifficulty } from "../bots.js";
 import { isGameMode, type GameMode } from "../game-mode.js";
 import {
   isCounterId,
@@ -25,6 +25,8 @@ export type LobbyControlMessage = {
   | { type: "room:set-visibility"; payload: { visibility: RoomVisibility } }
   | { type: "room:set-mode"; payload: { gameMode: GameMode } }
   | { type: "room:set-bots"; payload: { botCount: BotCount } }
+  | { type: "room:set-bot-difficulty"; payload: { botDifficulty: BotDifficulty } }
+  | { type: "room:answer-join"; payload: { joinRequestId: string; accept: boolean } }
 );
 export type LobbyControlCode = "INVALID_REQUEST" | "FORBIDDEN_AUTHORITY";
 export type LobbyControlResult = {
@@ -56,6 +58,10 @@ export function isLobbyControlMessage(
           ? isGameMode(message.payload.gameMode)
           : message.type === "room:set-bots"
             ? isBotCount(message.payload.botCount)
+          : message.type === "room:set-bot-difficulty"
+            ? isBotDifficulty(message.payload.botDifficulty)
+          : message.type === "room:answer-join"
+            ? typeof message.payload.joinRequestId === "string" && typeof message.payload.accept === "boolean"
           : message.type === "room:set-visibility" &&
             isRoomVisibility(message.payload.visibility))
   );
@@ -123,6 +129,33 @@ export function createBotCountMessage(
     requestId,
     roomId,
     payload: { botCount },
+  };
+}
+export function createBotDifficultyMessage(
+  roomId: string,
+  botDifficulty: BotDifficulty,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:set-bot-difficulty",
+    requestId,
+    roomId,
+    payload: { botDifficulty },
+  };
+}
+export function createAnswerJoinMessage(
+  roomId: string,
+  joinRequestId: string,
+  accept: boolean,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:answer-join",
+    requestId,
+    roomId,
+    payload: { joinRequestId, accept },
   };
 }
 export function createLobbyControlResult(

@@ -100,7 +100,7 @@ function assertSeparated(players: MatchState["players"]) {
   }
 }
 
-test("the live scheduler preserves contact across catch-up and stops blocking immediately after disconnect", async t => {
+test("the live scheduler preserves contact across catch-up and hands a dropped player to a bot", async t => {
   const f = await fixture(t);
   const { host, players, playerIds, room, matchId } = await f.startMatch(3);
   const aId = playerIds[0]!;
@@ -136,15 +136,12 @@ test("the live scheduler preserves contact across catch-up and stops blocking im
   }
 
   guest.socket.terminate();
-  await eventually(() => room.activeMatch!.departedPlayerIds.has(bId) ? true : undefined);
-  f.setElapsed(completedAt(15));
+  await eventually(() => room.players.some(member => member.id === bId && member.away) ? true : undefined);
+  f.setElapsed(completedAt(60));
   f.drain();
-  assert.equal(room.match!.players[bId]!.eliminated, false, "forfeiture still waits for its eligible step");
-  assert.ok(room.match!.players[aId]!.x > atContact, "a disconnected body cannot obstruct pending steps");
-  f.setElapsed(completedAt(30));
-  f.drain();
-  assert.equal(room.match!.players[bId]!.eliminated, true);
-  assert.ok(room.match!.players[aId]!.x > guestAtContact);
+  const dropped = room.match!.players[bId]!;
+  assert.equal(dropped.eliminated, false);
+  assert.ok(Math.hypot(dropped.x - guestAtContact, dropped.y - 1.5) > 0.2, "the bot walks on with the character");
   assertSeparated(room.match!.players);
 });
 
@@ -163,13 +160,13 @@ test("a wire rematch spawns separated players and clears previous bodies and hel
   assert.equal(room.match!.players[aId]!.ackSeq, 31);
 
   players[1]!.socket.terminate();
-  await eventually(() => room.activeMatch!.departedPlayerIds.has(bId) ? true : undefined);
+  await eventually(() => room.players.some(member => member.id === bId && member.away) ? true : undefined);
   room.match = { ...room.match!, tick: 17_998, matchTimeMs: 299_967 };
   const rematchOrigin = completedAt(4);
   f.setElapsed(rematchOrigin);
   f.drain();
   const end = await host.find(message => message.type === "game:end" && message.matchId === matchId);
-  assert.equal(end.payload.state.players[bId].eliminated, true);
+  assert.equal(end.payload.state.outcome.standings.length, 3);
 
   for (const [peer, nickname] of [[host, "Cook0"], [players[2]!, "Cook2"]] as const) {
     peer.send("player:join", { nickname, mode: "rematch" }, { requestId: "play_again" });
@@ -305,14 +302,14 @@ test("pending combat work has a per-connection ceiling and expired queued turns 
   assert.equal(room.activeMatch!.pendingInputCounts.size, 0);
 });
 
-test("a capped stall yields in both rooms; a delayed disconnect forfeits once and shutdown retires the other room", async t => {
+test("a capped stall yields in both rooms; a dropped player keeps a seat and shutdown retires the other room", async t => {
   const f = await fixture(t);
   const duel = await f.startMatch(2, "Duel");
   const group = await f.startMatch(4, "Group");
   f.setElapsed(2000.5);
   const leaving = duel.players[1]!;
   leaving.socket.terminate();
-  await eventually(() => duel.room.activeMatch!.departedPlayerIds.has(duel.playerIds[1]!) ? true : undefined);
+  await eventually(() => duel.room.players[1]!.away ? true : undefined);
   f.server.runMatchTimingPass();
   assert.equal(duel.room.match!.tick, 5);
   assert.equal(group.room.match!.tick, 5);
@@ -324,14 +321,15 @@ test("a capped stall yields in both rooms; a delayed disconnect forfeits once an
   assert.equal(group.room.match!.matchTimeMs, 1000);
   assert.equal(duel.room.match!.players[duel.playerIds[1]!]!.eliminated, false);
 
+  Object.assign(duel.room.match!.players[duel.playerIds[1]!]!, { lives: 0, eliminated: true });
   f.setElapsed(2040);
   f.drain();
   const result = await duel.host.find(m => m.type === "game:end");
-  assert.equal(result.tick, 62);
+  assert.equal(result.tick, 61);
   assert.equal(result.payload.state.outcome.winnerPlayerId, duel.playerIds[0]);
   assert.equal(duel.room.match, undefined);
   assert.equal(duel.room.activeMatch, undefined);
-  assert.deepEqual(duel.room.rematchEligiblePlayerIds, [duel.playerIds[0]]);
+  assert.deepEqual(duel.room.rematchEligiblePlayerIds, duel.playerIds, "someone who drops may still come back for the rematch");
   assert.equal(f.server.getMatchTiming().activeRooms, 1);
   f.setElapsed(2090);
   f.drain();

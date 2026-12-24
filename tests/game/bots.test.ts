@@ -45,9 +45,10 @@ test("the match ends when no person is left, and one last bot still wins", () =>
     return state.outcome;
   };
   assert.equal(finish(["one", "two"]), null, "a person and a bot play on");
-  const draw = finish(["human"])!;
-  assert.deepEqual([draw.kind, draw.reason], ["draw", "only_bots_left"]);
-  assert.deepEqual(draw.standings!.map(row => row.placement), [1, 1, 1, 4]);
+  const bots = finish(["human"])!;
+  assert.deepEqual([bots.kind, bots.reason], ["winner", "only_bots_left"]);
+  assert.equal(bots.winnerPlayerId, bots.standings![0]!.playerId);
+  assert.deepEqual(bots.standings!.map(row => row.placement), [1, 2, 3, 4], "nobody shares first place");
   assert.equal(finish(["one", "two", "human"])!.winnerPlayerId, "three");
   assert.equal(finish(["human"], roster as never), null, "a match without bots is unchanged");
 });

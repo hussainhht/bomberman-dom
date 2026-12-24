@@ -172,18 +172,18 @@ test("a leading player blocked by the map wall or by a block cannot be pushed or
     wall = advance(wall, ...(tick === 1 ? [move("a", "left"), move("b", "left")] : []));
     block = advance(block, ...(tick === 1 ? [move("a", "right"), move("b", "right")] : []));
   }
-  near(wall.players.b!.x, 1.25);
-  near(wall.players.a!.x, 1.95);
-  near(block.players.b!.x, 3.75);
-  near(block.players.a!.x, 3.05);
+  near(wall.players.b!.x, 1.35);
+  near(wall.players.a!.x, 2.05);
+  near(block.players.b!.x, 3.65);
+  near(block.players.a!.x, 2.95);
 });
 
 test("players cannot push a lead player through a placed bomb", () => {
   let state = createScenario({ a: { x: 3.9, y: 1.5 }, b: { x: 4.65, y: 1.5 }, c: { x: 5.5, y: 1.5 } });
   state = advance(state, { kind: "bomb", playerId: "c", requestId: "place" });
   for (let tick = 2; tick <= 20; tick++) state = advance(state, ...(tick === 2 ? [move("a", "right"), move("b", "right")] : []));
-  near(state.players.a!.x, 4.05);
-  near(state.players.b!.x, 4.75);
+  near(state.players.a!.x, 3.95);
+  near(state.players.b!.x, 4.65);
   near(state.players.c!.x, 5.5);
   assert.equal(Object.keys(state.bombs).length, 1);
   assert.deepEqual(state.players.b!.bombExitAllowances, []);
@@ -195,21 +195,21 @@ test("player blocking preserves the bomb owner's exit allowance until the owner 
   for (let tick = 2; tick <= 20; tick++) state = advance(state, ...(tick === 2 ? [move("a", "right")] : []));
   near(state.players.a!.x, 3.15);
   assert.deepEqual(state.players.a!.bombExitAllowances, ["2,1"]);
-  for (let tick = 21; tick <= 31; tick++) state = advance(state, ...(tick === 21 ? [move("a", "right", 2), move("b", "right")] : []));
-  assert.ok(state.players.a!.x > 3.25);
+  for (let tick = 21; tick <= 33; tick++) state = advance(state, ...(tick === 21 ? [move("a", "right", 2), move("b", "right")] : []));
+  assert.ok(state.players.a!.x > 3.35);
   assert.deepEqual(state.players.a!.bombExitAllowances, []);
-  for (let tick = 32; tick <= 56; tick++) state = advance(state, ...(tick === 32 ? [move("a", "left", 3)] : []));
-  near(state.players.a!.x, 3.25);
+  for (let tick = 34; tick <= 56; tick++) state = advance(state, ...(tick === 34 ? [move("a", "left", 3)] : []));
+  near(state.players.a!.x, 3.35);
 });
 
 test("corner assistance stops at a player before traversing the turn and resumes when clear", () => {
-  let state = createScenario({ a: { x: 3.15, y: 1.75 }, b: { x: 3.88, y: 1.75 } });
+  let state = createScenario({ a: { x: 3.15, y: 1.65 }, b: { x: 3.88, y: 1.65 } });
   for (let tick = 1; tick <= 10; tick++) state = advance(state, ...(tick === 1 ? [move("a", "down")] : []));
   near(state.players.a!.x, 3.18);
-  near(state.players.a!.y, 1.75);
+  near(state.players.a!.y, 1.65);
   for (let tick = 11; tick <= 20; tick++) state = advance(state, ...(tick === 11 ? [move("b", "right")] : []));
-  near(state.players.a!.x, 3.25);
-  assert.ok(state.players.a!.y > 1.75);
+  near(state.players.a!.x, 3.35);
+  assert.ok(state.players.a!.y > 1.65);
 });
 
 test("an occupied soft-alignment path leaves clear movement in the requested direction available", () => {

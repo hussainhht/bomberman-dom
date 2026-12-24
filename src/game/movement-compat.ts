@@ -3,14 +3,14 @@
 import {
   movePlayer as moveCanonicalPlayer, movePlayers as moveCanonicalPlayers,
   bodyOverlapsCell, playerBodiesOverlap, CORNER_ASSIST_MAX_OFFSET, BODY_SIZE as MOVEMENT_BODY_SIZE, BODY_HALF_SIZE,
-  type MovePlayerInput, type MovePlayerResult as CanonicalMovePlayerResult,
+  type Direction, type Heading, type MovePlayerInput, type MovePlayerResult as CanonicalMovePlayerResult,
 } from "./movement.js";
 
-// Continuous cardinal movement and collision calculation for Bomberman-DOM.
+// Continuous movement and collision calculation for Bomberman-DOM.
 // Pure deterministic function shared between server simulation and client prediction.
 // No side effects, ambient clock reads, or mutable module state.
 
-export type Direction = "up" | "down" | "left" | "right" | "none";
+export type { Direction, Heading } from "./movement.js";
 
 export interface Point {
   x: number;
@@ -21,7 +21,7 @@ export interface PlayerMovementState {
   x: number;
   y: number;
   bombExitAllowances?: readonly string[];
-  lastTravelDirection?: Direction;
+  lastTravelDirection?: Heading | "none";
   lastRequestedDirection?: Direction;
   turnBufferMs?: number;
 }

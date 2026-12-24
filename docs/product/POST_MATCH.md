@@ -27,6 +27,14 @@ Approved outcome, room-assignment, and
 basic replay rules remain in [GAME_RULES.md](GAME_RULES.md) and
 [PROJECT_PLAN.md](../planning/PROJECT_PLAN.md#8-replay-scope-and-checks).
 
+**2026-12-24, Proposed:** Requested by Hussain, implemented, awaiting Bader.
+A finished room no longer expires after 60 s. It stays open, with chat and Play
+Again, until its last person leaves. **Leave** returns to the start screen and keeps
+the connection, so the [room list](LOBBIES.md#room-list-and-join-requests) shows at
+once. A refresh on the results brings the board back. There is always
+[one winner](GAME_RULES.md#13-proposed-update-2026-12-24). The 60 s reservation for the
+rematch room is unchanged.
+
 ## Approved direction
 
 - **Approved — Bader, 2026-10-10:** Play again should keep returning players

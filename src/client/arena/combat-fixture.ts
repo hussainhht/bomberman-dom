@@ -1,3 +1,4 @@
+import { pieceVariant } from "./piece-variant.js";
 import { cellCenter } from "./geometry.js";
 import { createFixture, samplePlayers, type FixtureEntity, type FixtureMode, type FixturePlayer, type FixtureUpgrades, DEFAULT_FIXTURE_UPGRADES } from "./fixture.js";
 import type { Point } from "./geometry.js";
@@ -60,9 +61,14 @@ export function combatEntityClass(entity: {
   hasted?: boolean;
   slowed?: boolean;
   surging?: boolean;
+  x?: number;
+  y?: number;
 }): string {
   if (entity.kind === "player") {
     return `entity player ${entity.appearance ?? ""}${entity.protected ? " protected" : ""}${entity.poisoned ? " poisoned" : ""}${entity.eliminated ? " eliminated" : ""}${entity.hasted ? " hasted" : ""}${entity.slowed ? " slowed" : ""}${entity.surging ? " surging" : ""}`;
+  }
+  if (entity.kind === "block" && entity.x !== undefined && entity.y !== undefined) {
+    return `entity obstacle block look-${pieceVariant(Math.floor(entity.x), Math.floor(entity.y))}`;
   }
   if (entity.kind === "wall" || entity.kind === "block") return `entity obstacle ${entity.kind}`;
   if (entity.kind === "pickup" && entity.pickup) {

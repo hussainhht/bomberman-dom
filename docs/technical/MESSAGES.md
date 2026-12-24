@@ -19,6 +19,34 @@ Approved-contract alignment and complete qualification remain pending.
 fields for bots, Bad Blood and the ranking are listed in
 [GAME_MODES.md](../product/GAME_MODES.md#wire-additions). The server still accepts
 `room:set-map`, but no screen sends it since the map vote replaced the host's list.
+The room list, Ready and returning to a seat add the messages
+[below](#rooms-ready-and-returning-messages).
+
+## Rooms, Ready and returning messages
+
+**Decision status:** Proposed, 2026-12-24. The behaviour is described in
+[LOBBIES.md](../product/LOBBIES.md#room-list-ready-and-returning). Validators are in
+[rooms.ts](../../src/shared/protocol/rooms.ts) and
+[lobby-controls.ts](../../src/shared/protocol/lobby-controls.ts).
+
+| Message or field | Direction | Content |
+| --- | --- | --- |
+| `rooms:watch` | Client to server | `{}`. Asks for the list now and after every change, until the connection enters a room |
+| `rooms:list` | Server to client | `{ "rooms": [{ roomId, hostNickname, visibility, gameMode, people, bots, maxPlayers, phase }] }`, at most 50. Never a code. Changes within 200 ms arrive as one message |
+| `player:join` with `"mode": "room"` | Client to server | Adds `payload.roomId`. A public room answers at once. A private room answers when its host decides |
+| `room:cancel-join` | Client to server | `{}`. Withdraws the open request |
+| `room:answer-join` | Host to server | `roomId`, `requestId`, `{ "joinRequestId": "join_1", "accept": true }` |
+| `room:ready` | Client to server | `roomId`, `requestId`, `{ "ready": true }`. Only while waiting |
+| `player:resume` | Client to server | `requestId`, `{ "seatToken": "<UUID>" }`. The accepted result also has `phase`; the lobby, the match or the final board follows |
+| `seat:moved` | Server to client | `{}`. Another tab took this seat |
+| `seatToken` | Join and resume results | The secret for `player:resume`. Only its owner receives it |
+| `players[id].ready`, `players[id].away` | `room:update` | `true` or absent |
+| `joinRequests` | `room:update` | `[{ id, nickname, characterId }]` of the people asking |
+| `over` | `game:start` | `true` when a finished match is sent again to someone who came back to its results |
+| `player:move` directions | Client to server | Also two held keys, newest first, for example `"up-right"` or `"right-up"` |
+
+Join refusals: `JOIN_DECLINED`, `JOIN_CANCELLED`, `JOIN_PENDING`, `JOIN_COOLDOWN`.
+Resume refusal: `SEAT_GONE`. `room:expired` is no longer sent by the live server.
 
 ## Implemented match pause contract
 

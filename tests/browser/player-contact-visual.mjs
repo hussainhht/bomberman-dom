@@ -120,7 +120,7 @@ try {
     const worldRect = scope.querySelector(".tile").getBoundingClientRect();
     return { tile: worldRect.width, origin: { x: worldRect.x, y: worldRect.y }, rows: ids.map(id => {
       const node = scope.querySelector('[data-entity="' + id + '"]');
-      const tag = scope.querySelector('[data-player-label="' + id + '"] .player-name');
+      const tag = scope.querySelector('[data-player-label="' + id + '"]');
       const art = node.querySelector(".player-sprite");
       const m = matrix(node);
       const sprite = getComputedStyle(art);
@@ -191,6 +191,12 @@ try {
     await peer.page.getByRole("button", { name: "Join Code", exact: true }).click();
     await peer.page.locator(".room-code-value").waitFor();
   }
+  // Four start at once. Fewer press Ready instead of sitting out the one minute wait.
+  if (count < 4) for (const peer of clients) {
+    await peer.page.bringToFront();
+    await peer.page.locator(".lobby-ready-button").click();
+  }
+  await host.page.bringToFront();
   map = await voteForMap(host.page, map);
   const start = await until(() => host.received.find(m => m.type === "game:start"), "normal match start", 45000);
   assert.equal(start.payload.map.settingId, map);

@@ -27,10 +27,12 @@ test("the host adds bots, and everyone sees them", async t => {
   assert.equal(seen.payload.phase, "countdown", "two people and two bots are a full room");
 });
 
-test("three bots never start a room for one person", async t => {
+test("three bots never start a room for one person who is not ready", async t => {
   const room = await hostedRoom(t, { lobbyWaitMs: 0 });
   await setBots(room, room.host, 3);
   assert.equal((await lobby(room.host)).payload.phase, "waiting");
+  assert.equal((await room.host.request("room:ready", { ready: true }, { roomId: room.roomId })).status, "accepted");
+  assert.equal((await lobby(room.host)).payload.phase, "countdown");
 });
 
 test("guests, outsiders and bad counts are refused", async t => {
@@ -61,7 +63,7 @@ test("people always come first: they take seats, names and characters from bots"
   assert.equal((await lobby(fourth)).bots.length, 0);
 });
 
-test("a leaving guest hands the seat back to a bot and the room waits again", async t => {
+test("a leaving guest hands the seat back to a bot and the countdown goes on", async t => {
   const room = await hostedRoom(t);
   await setBots(room, room.host, 3);
   const guest = await room.join("Guest");
@@ -69,7 +71,7 @@ test("a leaving guest hands the seat back to a bot and the room waits again", as
   await guest.request("player:leave", {}, { roomId: room.roomId });
   const after = await lobby(room.host);
   assert.equal(after.bots.length, 3);
-  assert.equal(after.payload.phase, "waiting");
+  assert.equal(after.payload.phase, "countdown");
   const spots = Object.values(after.payload.lobby.positions as Record<string, { x: number; y: number }>).map(({ x, y }) => `${x},${y}`);
   assert.equal(new Set(spots).size, 4, "nobody stands inside anybody");
 });

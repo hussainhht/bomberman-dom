@@ -14,7 +14,7 @@ export interface StandingRecord {
   playerId: string;
   nickname: string;
   characterId: string;
-  /** 1 is best. Tied players share a place and the next place is skipped. */
+  /** 1 is best. Every player has a place of their own. Older recordings can share one. */
   placement: number;
   eliminations: number;
   survivalMs: number;
@@ -45,19 +45,35 @@ function lasted({ stats }: StandingEntry): number {
   return stats.eliminatedAtMs * 2 + (stats.departed ? 0 : 1);
 }
 
+/** Survival first, then what each player achieved, in this order. */
+const TIE_BREAKS: readonly ((entry: StandingEntry) => number)[] = [
+  lasted,
+  entry => entry.livesLeft,
+  entry => entry.stats.eliminations,
+  entry => entry.stats.cratesDestroyed,
+  entry => entry.stats.powerupsCollected,
+];
+
 /**
- * Survival decides the place. Eliminations and the other counts never break a
- * tie, they only order the rows inside one, so a draw stays a draw.
+ * One player per place, so first place is never shared. People are seated before
+ * bots, so when everything above is equal the earlier seat decides.
  */
 export function rankStandings(entries: readonly StandingEntry[], endedAtMs: number): StandingRecord[] {
+  const better = (a: StandingEntry, b: StandingEntry): number => {
+    for (const score of TIE_BREAKS) {
+      const [first, second] = [score(a), score(b)];
+      if (first !== second) return second > first ? 1 : -1;
+    }
+    return 0;
+  };
   return entries
-    .map((entry, index) => ({ entry, index, placement: 1 + entries.filter(other => lasted(other) > lasted(entry)).length }))
-    .sort((a, b) => a.placement - b.placement || b.entry.stats.eliminations - a.entry.stats.eliminations || a.index - b.index)
-    .map(({ entry: { stats, ...player }, placement }) => ({
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => better(a.entry, b.entry) || a.index - b.index)
+    .map(({ entry: { stats, ...player } }, index) => ({
       playerId: player.playerId,
       nickname: player.nickname,
       characterId: player.characterId,
-      placement,
+      placement: index + 1,
       eliminations: stats.eliminations,
       survivalMs: stats.eliminatedAtMs ?? endedAtMs,
       livesLeft: player.livesLeft,

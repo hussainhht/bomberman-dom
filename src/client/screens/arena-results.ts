@@ -37,7 +37,7 @@ export function createArenaResults<S extends ArenaStateProps, D extends Definiti
     context.when(context.derive(state => state.screen === "arena" && state.connectionStatus !== "open"), () =>
       element("section", { class: "arena-connection-notice", "aria-labelledby": "match-connection-heading" },
         div({ role: "status" }, element("h2", { id: "match-connection-heading", tabindex: -1 }, "Connection lost")),
-        p("Leave the match to make a fresh connection."),
+        p(context.derive(state => state.resuming ? "Getting you back into the match…" : "Leave the match to make a fresh connection.")),
         button({ class: "arena-result-action leave-btn", type: "button", onClick: commands.leave }, "Leave Match"),
       ),
     ),
@@ -77,8 +77,8 @@ export function createArenaResults<S extends ArenaStateProps, D extends Definiti
         ),
         results.when(results.derive(state => !hasOnlineRoom(state)), notice =>
           p({ class: "post-match-notice", role: "status" }, notice.derive(state => state.connectionStatus === "open"
-            ? "This room has expired. Leave to find a new game."
-            : "Connection lost. Leave to make a fresh connection.")),
+            ? "This room is gone. Leave to find a new game."
+            : state.resuming ? "Connection lost. Getting you back into the room…" : "Connection lost. Leave to make a fresh connection.")),
         ),
         results.when(results.derive(state => hasOnlineRoom(state) && state.postMatch.rematchStatus === "failed"), notice =>
           div({ class: "post-match-notice rematch-error", role: "alert" },

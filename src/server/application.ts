@@ -27,6 +27,8 @@ const compress = promisify(gzip);
 const compressible = new Set([".html", ".js", ".css", ".json", ".svg"]);
 // Vite puts a content hash in these names, so a changed file has a new URL.
 const hashedAsset = /^\/assets\/[^/]+-[\w-]{8}\.(?:js|css)$/;
+// The page names its screen in the address, so a refresh or a shared link asks for one of these.
+const screenPath = /^\/(?:solo|(?:lobby|match|results)\/[A-Za-z]{6})\/?$/;
 
 function finish(response: ServerResponse, status: number) {
   response.writeHead(status);
@@ -59,7 +61,7 @@ async function serveFrontend(root: string | null, compressed: CompressedFiles, r
   let file;
   let info;
   try {
-    file = await realpath(resolve(root, `.${pathname === "/" ? "/index.html" : pathname}`));
+    file = await realpath(resolve(root, `.${pathname === "/" || screenPath.test(pathname) ? "/index.html" : pathname}`));
     const withinRoot = relative(root, file);
     if (isAbsolute(withinRoot) || withinRoot === ".." || withinRoot.startsWith(`..${sep}`)) {
       finish(response, 404);

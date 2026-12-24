@@ -4,7 +4,8 @@ import { walterIdleClass, WalterIdleController, walterIdleAt } from "../arena/wa
 import { jesseIdleClass, JesseIdleController, jesseIdleAt } from "../arena/jesse-idle.js";
 import { div, element, p, span, type Child, type DeepReadonly, type Definitions, type ViewContext } from "Rel3c";
 import { arenaMapScale, cellCenter, compareDepth, entityFrame, frameTransform, getPlayerSpritePosition } from "../arena/geometry.js";
-import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform, placeCombatLabels } from "../arena/combat-presentation.js";
+import { COMBAT_PLAYER_ART_ORIGIN, combatPlayerTransform, placeCombatLabels } from "../arena/combat-presentation.js";
+import { combatNames } from "../arena/combat-names.js";
 import { combatEntityClass, PICKUP_GLYPHS, URGENT_FUSE_MS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
 import { abilityConditions, abilityEffectEntities, MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
@@ -150,7 +151,7 @@ export function matchStateToEntities(state: DeepReadonly<AuthoritativeMatchState
     });
   }
 
-  placeCombatLabels(entities, firstPlayer, state.map.columns, state.map.rows);
+  placeCombatLabels(entities, firstPlayer);
   return entities;
 }
 
@@ -319,29 +320,7 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
           );
         }),
       ),
-      div({ class: "label-layer" },
-        keyed(derive(() => scenePlayers.value), player => player.id, player => {
-          const placement = () => combatNamePlacement(player.value);
-          return div({
-            class: player.derive(() => `player-label ${player.value.appearance}${player.value.eliminated ? " eliminated" : ""}`),
-            "data-player-label": player.item.id,
-          },
-            span({ class: "name-leader", "aria-hidden": "true", style: {
-              width: player.derive(() => `${placement().length}px`),
-              transform: player.derive(() => `translate(${placement().startX}px, ${placement().startY}px) rotate(${placement().angle}rad)`),
-            } }),
-            span({
-              class: "player-name combat-player-name",
-              dir: "auto",
-              title: player.item.name,
-              style: {
-                width: player.derive(() => `${combatLabelWidth(player.value)}px`),
-                transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
-              },
-            }, player.item.name),
-          );
-        }),
-      ),
+      combatNames(context, () => scenePlayers.value),
       fit ? null : context.when(derive(state => state.outcome !== null), () =>
         div({ class: "replay-outcome-banner", role: "status" },
           element("h2", { class: "outcome-heading" },

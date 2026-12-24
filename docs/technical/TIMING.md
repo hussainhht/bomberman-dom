@@ -559,11 +559,11 @@ Movement and bomb intentions keep their WebSocket handler receipt time and
 apply when the current wall interval begins at or after that time. A held
 direction uses the receipt expiry of its own applied intention. Before draining
 missed work, combat clears expired control; an ordinary step can end movement
-partway through its interval at the expiry boundary. Known departures stop
-control immediately and apply forfeiture before other intentions at the first
-eligible step. Final results retire the active match state and its input queue.
-Room expiry runs on the session clock and sends the existing `room:expired`
-notification to remaining clients. [Rule integration](../../src/game/match.ts) ·
+partway through its interval at the expiry boundary. Final results retire the
+active match state and its input queue. Since 2026-12-24 (Proposed) a departure drops
+the player's queued intentions and a bot takes over the character, instead of a
+forfeit. A closed connection holds its seat for 30 s on the session clock first, and
+finished rooms no longer expire. [Rule integration](../../src/game/match.ts) ·
 [Post-match policy](../product/POST_MATCH.md#approved-finished-room-lifetime-and-replay-integration)
 
 The live `draft-1` combat engine has historically published logical time as

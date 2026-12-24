@@ -12,8 +12,8 @@ import { JesseIdleController } from "./jesse-idle.js";
 // - Immediate application of confirmed lives, protection, elimination, and outcome.
 // - Frozen presentation flush on match end.
 
-import type { Point, MovementCollision } from "../../game/movement-compat.js";
-import { playerBodiesOverlap } from "../../game/movement.js";
+import type { Direction, Heading, Point, MovementCollision } from "../../game/movement-compat.js";
+import { headingsOf, playerBodiesOverlap } from "../../game/movement.js";
 import { cellCenter } from "./geometry.js";
 import { placeCombatLabels } from "./combat-presentation.js";
 import { playerIdleFrame, walterIdleOffsetY } from "./player-animation.js";
@@ -54,8 +54,8 @@ export interface AuthoritativePlayerRecord {
   collectedUpgrades?: ("bomb_capacity" | "flame_range" | "speed")[] | undefined;
   ackSeq?: number | undefined;
   bombExitAllowances?: string[] | undefined;
-  lastTravelDirection?: "up" | "down" | "left" | "right" | "none" | undefined;
-  lastRequestedDirection?: "up" | "down" | "left" | "right" | "none" | undefined;
+  lastTravelDirection?: Heading | "none" | undefined;
+  lastRequestedDirection?: Direction | undefined;
   turnBufferMs?: number | undefined;
   path?: Point[] | undefined;
   /** Bad Blood only. Classic records never carry it. */
@@ -296,15 +296,8 @@ export class AuthoritativeMatchConsumer {
       }
     }
 
-    // Populate initial blocks
-    this.blocks.clear();
-    const initBlocks = payload.state.blocks ?? payload.map.blocks ?? {};
-    for (const [id, pos] of Object.entries(initBlocks)) {
-      this.blocks.set(id, { id, x: pos.x, y: pos.y });
-    }
-
-    this.applyPlayerSnapshot(payload.state.players, matchTimeMs);
-    const local = this.players.get(this.localPlayerId);
+    this.ownFakes.clear();
+    const local = payload.state.players[this.localPlayerId];
     if (local) {
       this.movementPredictor.init({
         x: local.x,
@@ -316,21 +309,12 @@ export class AuthoritativeMatchConsumer {
         turnBufferMs: local.turnBufferMs,
       });
     }
-    if (!local || local.eliminated || local.lives === 0) {
-      this.movementPredictor.eliminate();
-    }
+    // Usually an untouched arena, but someone who returns joins it half-way.
+    this.applyStatePayload({ ...payload.state, blocks: payload.state.blocks ?? payload.map.blocks ?? {} }, matchTimeMs);
 
-    // Clear dynamic entities
-    this.bombs.clear();
-    this.flames.clear();
-    this.pickups.clear();
-    this.warnings.clear();
-    this.effects.clear();
-    this.ownFakes.clear();
-
-    if (this.captureSession) {
-      this.captureSession.startCapture(matchId, seq, tick, matchTimeMs, payload);
-    }
+    // A replay has to show the whole match, so a return half-way records none.
+    if (tick === 0) this.captureSession?.startCapture(matchId, seq, tick, matchTimeMs, payload);
+    else this.captureSession?.abortCapture();
 
     return true;
   }
@@ -673,10 +657,10 @@ export class AuthoritativeMatchConsumer {
           const vis = this.movementPredictor.getVisualPosition();
           x = vis.x;
           y = vis.y;
-          const activeDir = this.movementPredictor.getActiveDirection();
-          if (activeDir !== "none") {
+          const active = this.movementPredictor.getActiveFacing();
+          if (active) {
             moving = this.movementPredictor.hasLocalMotion();
-            facing = activeDir;
+            facing = active;
           }
         }
       } else {
@@ -688,9 +672,8 @@ export class AuthoritativeMatchConsumer {
           }
           const motion = this.remoteInterpolator.getInterpolatedMotion(p.id, pTime);
           moving = motion.moving;
-          if (motion.facing && motion.facing !== "none") {
-            facing = motion.facing;
-          }
+          // A diagonal zigzags between two headings; the server already chose the steady one.
+          if (motion.facing && headingsOf(p.lastRequestedDirection ?? "none").length < 2) facing = motion.facing;
         }
       }
 
@@ -792,7 +775,7 @@ export class AuthoritativeMatchConsumer {
       }
     }
 
-    placeCombatLabels(entities, firstPlayerIndex, this.mapColumns, this.mapRows);
+    placeCombatLabels(entities, firstPlayerIndex);
     return entities;
   }
 

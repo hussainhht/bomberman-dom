@@ -214,9 +214,9 @@ for (const startingLives of [3, 1]) {
     }
 
     if (startingLives === 1) {
-      assert.equal(snapshot.outcome?.kind, "draw");
+      assert.equal(snapshot.outcome?.kind, "winner");
       assert.equal(snapshot.outcome?.reason, "no_survivors");
-      assert.equal(snapshot.outcome?.winnerPlayerId, null);
+      assert.equal(snapshot.outcome?.winnerPlayerId, "p1", "the bomb's owner is credited with the others");
     } else {
       assert.equal(snapshot.outcome, null);
       state = stepMatch(state, { tick: state.tick + 1, inputs: [] }).state;
@@ -489,7 +489,7 @@ test("bomb rain warns on open cells, then detonates those stationary bombs", () 
   assert.equal(state.players["p2"]!.lives, 3);
 });
 
-test("5-minute match timeout resolves in draw with intact lives", () => {
+test("the 5-minute limit still names one winner", () => {
   let state = createMatch({
     matchId: "match_timeout",
     roster: [
@@ -504,7 +504,9 @@ test("5-minute match timeout resolves in draw with intact lives", () => {
   state = step.state;
 
   assert.ok(state.outcome);
-  assert.equal(state.outcome?.kind, "draw");
+  assert.equal(state.outcome?.kind, "winner");
+  assert.equal(state.outcome?.winnerPlayerId, state.outcome?.standings?.[0]?.playerId);
+  assert.deepEqual(state.outcome?.standings?.map(row => row.placement), [1, 2]);
   assert.equal(state.outcome?.reason, "time_limit");
   assert.equal(state.players["p1"]!.lives, 3);
   assert.equal(state.players["p2"]!.lives, 3);
@@ -589,30 +591,29 @@ test("bomb placer can leave its cell continuously but cannot re-enter the bomb",
     state = stepMatch(state, { tick, inputs: tick === 22
       ? [{ kind: "move", playerId: "p1", direction: "left", inputSeq: 2 }] : [] }).state;
   }
-  assert.ok(state.players.p1!.x >= 2.25 - 1e-9);
+  assert.ok(state.players.p1!.x >= 2.35 - 1e-9);
 });
 
-test("flames use the preserved 0.7 hurtbox even where the 0.5 movement body is clear", () => {
-  let state = movementMatch();
-  state.players.p1!.x = 3.3;
-  state.players.p1!.y = 1.5;
-  state.flames.edge = { id: "edge", cells: [{ x: 2, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
-  state = stepMatch(state, { tick: 1, inputs: [] }).state;
-  assert.equal(state.players.p1!.lives, 2, "hurtbox reaches the flame cell");
-
-  state = movementMatch();
-  state.players.p1!.x = 3.35;
-  state.players.p1!.y = 1.5;
-  state.flames.edge = { id: "edge", cells: [{ x: 2, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
-  state = stepMatch(state, { tick: 1, inputs: [] }).state;
-  assert.equal(state.players.p1!.lives, 3, "touching the hurtbox boundary is safe");
+test("a flame hurts only the player whose own cell it is in", () => {
+  const livesAt = (x: number, y: number) => {
+    const state = movementMatch();
+    Object.assign(state.players.p1!, { x, y });
+    state.flames.edge = { id: "edge", cells: [{ x: 2, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
+    return stepMatch(state, { tick: 1, inputs: [] }).state.players.p1!.lives;
+  };
+  assert.equal(livesAt(2.99, 1.5), 2, "still inside the burning cell");
+  assert.equal(livesAt(3.01, 1.5), 3, "one step out is safe, even with the body over the edge");
+  assert.equal(livesAt(1.99, 1.5), 3);
+  assert.equal(livesAt(2.5, 2.01), 3);
 });
 
-test("a fast swept path cannot skip a flame cell between its endpoints", () => {
-  let state = movementMatch();
-  state.players.p1!.speedTilesPerSecond = 180;
-  state.flames.middle = { id: "middle", cells: [{ x: 3, y: 1 }], startedAtMs: 0, endsAtMs: 500 };
-  state = stepMatch(state, { tick: 1, inputs: [{ kind: "move", playerId: "p1", direction: "right", inputSeq: 1 }] }).state;
-  assert.ok(state.players.p1!.x > 4);
-  assert.equal(state.players.p1!.lives, 2);
+test("a pickup belongs to the player whose cell it is in", () => {
+  const collected = (x: number) => {
+    const state = movementMatch();
+    Object.assign(state.players.p1!, { x, y: 1.5 });
+    state.pickups.near = { id: "near", x: 2, y: 1, kind: "speed" };
+    return Object.keys(stepMatch(state, { tick: 1, inputs: [] }).state.pickups).length === 0;
+  };
+  assert.equal(collected(1.95), false);
+  assert.equal(collected(2.05), true);
 });

@@ -51,6 +51,14 @@ function room(client: Client) {
   return { message, lobby };
 }
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+/** Everyone presses Ready, so the countdown starts without the one minute wait. */
+async function ready(crew: Client[]) {
+  for (const client of crew) {
+    const button = client.page.locator(".lobby-ready-button");
+    if (await button.getAttribute("aria-pressed") !== "true") { await client.page.bringToFront(); await button.click(); }
+  }
+  for (const client of crew) await until(() => room(client).message.payload.phase === "countdown" ? true : undefined, "countdown once everyone is ready");
+}
 try {
   await mkdir("test-results", { recursive: true });
   for (let i = 0; i < 4; i++) {
@@ -114,9 +122,9 @@ try {
   await host.page.keyboard.press("Escape");
   await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#arena-menu-panel')");
   checkpoint = "host settings";
-  await host.page.getByRole('button', { name: 'Make public', exact: true }).click();
+  await host.page.locator('.lobby-visibility-option[data-visibility="public"]').click();
   await until(() => room(host).message.payload.visibility === 'public' ? true : undefined, 'public visibility');
-  await host.page.getByRole('button', { name: 'Make private', exact: true }).click();
+  await host.page.locator('.lobby-visibility-option[data-visibility="private"]').click();
   await until(() => room(host).message.payload.visibility === 'private' ? true : undefined, 'private visibility');
   // Free walking and collision before the second player starts the countdown.
   checkpoint = "free walking";
@@ -201,11 +209,13 @@ try {
   await until(() => room(host).lobby.positions[guestId]!.x > guestX ? true : undefined, "remote walking");
   await guest.page.keyboard.up("ArrowRight");
   checkpoint = "boarding cancellation";
+  await ready([host, guest]);
   await until(async () => await guest.page.locator("#lobby-world").getAttribute("data-stage") === "boarding" ? true : undefined, "first boarding");
   const movementBeforeBoard = guest.sent.filter(message => message.type === "lobby:move").length;
   await guest.page.keyboard.down("ArrowLeft"); await guest.page.keyboard.up("ArrowLeft"); await delay(80);
   assert.equal(guest.sent.filter(message => message.type === "lobby:move").length, movementBeforeBoard);
-  await guest.page.getByRole("button", { name: "Settings", exact: true }).click();
+  // The arena vote covers the lobby buttons; Escape still opens the menu.
+  await guest.page.keyboard.press("Escape");
   await guest.page.getByRole("button", { name: "Leave Lobby", exact: true }).click();
   await until(() => room(host).message.payload.phase === "waiting" ? true : undefined, "countdown cancellation");
   await host.page.waitForFunction("document.querySelector('#lobby-world').dataset.stage === 'gathering' && document.querySelector('.pollos-avatar').dataset.boarded === 'false'");
@@ -214,8 +224,10 @@ try {
   await join(guest); await join(clients[2]!); await join(clients[3]!);
   for (const client of clients) await until(() => Object.keys(room(client).lobby.positions).length === 4 ? true : undefined, "four avatars");
   assert.equal(await host.page.locator(".pollos-avatar").count(), 4);
+  // A full room needs no Ready: the fourth arrival starts the countdown.
+  for (const client of clients) await until(() => room(client).message.payload.phase === "countdown" ? true : undefined, "countdown for a full room");
   const deadlines = clients.map(client => room(client).message.payload.countdownEndsAtMs);
-  assert.ok(deadlines.every(deadline => deadline === deadlines[0]));
+  assert.ok(typeof deadlines[0] === "number" && deadlines.every(deadline => deadline === deadlines[0]));
   await host.page.screenshot({ path: `test-results/${artifact}-four.png`, fullPage: true });
   // A composer may still have focus when the authoritative start removes the
   // whole lobby. It must not leave a native focus event in the render lane.
@@ -229,7 +241,8 @@ try {
     await cdp.send("Tracing.start", { categories: "devtools.timeline,blink.user_timing", options: "record-as-much-as-possible" });
   }
   // Real render workload, not a nominal FPS claim. Trace is retained for analysis.
-  await host.page.bringToFront(); await host.page.locator("#lobby-world").click(); await host.page.keyboard.down("ArrowRight");
+  // The arena vote covers the floor, so focus it without a click.
+  await host.page.bringToFront(); await host.page.evaluate("document.querySelector('#lobby-world').focus()"); await host.page.keyboard.down("ArrowRight");
   const intervals = await host.page.evaluate<number[]>(`new Promise(resolve => { const gaps = []; let previous = performance.now(); const until = previous + 2000; function tick(now) { gaps.push(now - previous); previous = now; if (now < until) requestAnimationFrame(tick); else resolve(gaps); } requestAnimationFrame(tick); })`);
   if (cdp) { await cdp.send("Tracing.end"); await delay(300); await writeFile(`test-results/${artifact}-trace.json`, JSON.stringify({ traceEvents: trace })); }
   await until(async () => await host.page.locator("#lobby-world").getAttribute("data-stage") === "boarding" ? true : undefined, "four-player boarding");

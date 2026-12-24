@@ -5,7 +5,8 @@ import { walterIdleClass } from "../arena/walter-purity-idle.js";
 import { jesseIdleClass } from "../arena/jesse-idle.js";
 import { button, div, element, p, span, type KeyboardHandler, type ViewContext } from "Rel3c";
 import { cellCenter, frameTransform, entityFrame, getPlayerSpritePosition } from "../arena/geometry.js";
-import { COMBAT_PLAYER_ART_ORIGIN, combatLabelWidth, combatNamePlacement, combatPlayerTransform } from "../arena/combat-presentation.js";
+import { COMBAT_PLAYER_ART_ORIGIN, combatPlayerTransform } from "../arena/combat-presentation.js";
+import { combatNames } from "../arena/combat-names.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS, type FixtureEffect } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { wallEntities } from "../arena/map-pieces.js";
@@ -33,6 +34,8 @@ import { createArenaEventGround, createArenaEventSky } from "./arena-events.js";
 
 export interface ArenaCommands extends RoomChatCommands, Pick<TouchCommands, "pad">, Omit<ArenaMenuCommands, "openChat"> {
   handleMenuKey: KeyboardHandler;
+  /** False for someone who comes back to a match that is already running. */
+  startsHere(): boolean;
   playAgain(): void;
   openReplay(): void;
   closeReplay(): void;
@@ -51,6 +54,8 @@ export interface ArenaStateProps extends RoomChatState, AbilityButtonState {
   playerId: string | null;
   players: readonly RoomPlayerSummary[];
   matchId: string | null;
+  /** The lost connection is being brought back. */
+  resuming: boolean;
   matchTime: string;
   matchEvent: MatchEventState;
   sceneEntities: FixtureEntity[];
@@ -260,42 +265,11 @@ export function createArenaScreen<TState extends ArenaStateProps>(
             }) : null)),
           ),
         ),
-        div({ class: "label-layer" },
-          keyed(players, player => player.id, player => {
-            const placement = () => combatNamePlacement(player.value);
-            return div({
-              class: player.derive(() => `player-label ${player.value.appearance}${player.value.eliminated ? " eliminated" : ""}`),
-              "data-player-label": player.item.id,
-            },
-              span({
-                class: "name-leader",
-                "aria-hidden": "true",
-                style: {
-                  width: player.derive(() => `${placement().length}px`),
-                  transform: player.derive(() => `translate(${placement().startX}px, ${placement().startY}px) rotate(${placement().angle}rad)`),
-                },
-              }),
-              span({
-                class: "player-name combat-player-name",
-                dir: "auto",
-                title: player.item.name,
-                style: {
-                  width: player.derive(() => `${combatLabelWidth(player.value)}px`),
-                  transform: player.derive(() => `translate(${placement().x}px, ${placement().y}px) translate(-50%, -100%)`),
-                },
-              }, player.item.name,
-                span({ class: "world-status" }, player.derive(() =>
-                  player.value.eliminated ? "ELIMINATED"
-                    : player.value.protected ? "PROTECTED" : "",
-                )),
-              ),
-            );
-          }),
-        ),
+        combatNames(context, () => roster.value, state => state.playerId),
       ),
     ),
     createArenaEventSky(context, state => state.matchEvent),
-    context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")),
+    commands.startsHere() ? context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")) : null,
     touchEnabled ? context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state) && !localEliminated.value),
       pad => touchControls(commands, pad.derive(s => s.padDirection), true, events => createAbilityButton(pad, events))) : null,
     context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>

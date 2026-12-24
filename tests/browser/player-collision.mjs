@@ -1,6 +1,7 @@
 // Real browser sessions and WebSockets. The test server stages a
 // corridor at tick zero, then runs the normal rules, scheduler and publication.
 import { voteForMap } from "./vote.js";
+import { MAP_IDS } from "../../src/shared/constants.js";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
@@ -21,14 +22,14 @@ assert.ok(["chromium", "firefox"].includes(engine));
 assert.ok(["dev", "production"].includes(mode));
 assert.ok([2, 3, 4].includes(count));
 assert.ok([11, 13, 15].includes(size));
-assert.ok(["desert_rv", "super_meth_lab"].includes(map));
+assert.ok(MAP_IDS.includes(map));
 const output = resolve(`test-results/player-collision/${mode}-${engine}-${count}-${map}`);
 await mkdir(output, { recursive: true });
 const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? "playwright";
 const automation = await import(isAbsolute(modulePath) ? pathToFileURL(modulePath).href : modulePath);
 const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : process.env.CHROME_EXECUTABLE;
-const app = await createApplication({ frontendDir: mode === "production" ? resolve("dist") : null, enableOrchestrator: true,
-  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 1200, autoScheduleMatches: false } });
+const app = await createApplication({ frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null, enableOrchestrator: true,
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 4000, autoScheduleMatches: false, seatHoldMs: 1 } });
 const delay = ms => new Promise(done => setTimeout(done, ms));
 async function until(condition, label, timeout = 10000) {
   const deadline = performance.now() + timeout;
@@ -215,7 +216,7 @@ try {
   assert.ok(renderedGap.min >= 0.98 && renderedGap.max <= 1.04, `sustained displayed contact: ${JSON.stringify(renderedGap)}`);
   const visualContact = await host.page.evaluate(({ a, b }) => {
     const bounds = (id, selector) => document.querySelector(`[data-entity="${id}"] ${selector}`).getBoundingClientRect();
-    const tag = id => document.querySelector(`[data-player-label="${id}"] .player-name`).getBoundingClientRect();
+    const tag = id => document.querySelector(`[data-player-label="${id}"]`).getBoundingClientRect();
     const tile = document.querySelector("#match-arena .tile").getBoundingClientRect().width;
     const overlap = (first, second) => first.left < second.right && second.left < first.right &&
       first.top < second.bottom && second.top < first.bottom;
@@ -274,7 +275,13 @@ try {
     }
   }
   for (const client of clients.slice(1)) await client.context.close();
-  await until(() => latest(host)?.type === "game:end", "final outcome");
+  // Bots stand in for the players who left, so the match ends once the last person is out.
+  await board(host).focus();
+  await until(async () => {
+    await host.page.keyboard.press("Space");
+    await delay(400);
+    return latest(host)?.type === "game:end";
+  }, "final outcome", 60000);
 
   phase = "offline worker replay";
   const watch = host.page.locator(".watch-replay-btn");
