@@ -63,7 +63,8 @@ export function tallyMapVotes(
  * Resolves the winning map at the end of voting.
  * - Highest vote count wins.
  * - Ties among voted candidates resolve deterministically by seeded candidate order.
- * - If nobody voted, falls back to `fallbackMapId` (preserving host choice).
+ * - If nobody voted, the room's current map stays if it is one of the cards,
+ *   otherwise the first card is played. Players never get a map they were not shown.
  */
 export function resolveMapVoteWinner(
   vote: Pick<MapVoteState, "candidates" | "votes"> | null | undefined,
@@ -80,7 +81,7 @@ export function resolveMapVoteWinner(
       bestMap = candidate;
     }
   }
-  return bestMap ?? fallbackMapId;
+  return bestMap ?? (vote.candidates.includes(fallbackMapId) ? fallbackMapId : vote.candidates[0]!);
 }
 
 export function cloneMapVote(vote: {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createMatch, stepMatch } from "../../src/game/match.js";
-import { botInputs } from "../../src/client/local/bots.js";
+import { botInputs } from "../../src/game/bots.js";
 
 const roster = ["human", "one", "two", "three"].map(id => ({ id, nickname: id }));
 
@@ -35,4 +35,19 @@ test("a trapped bot never plants a bomb without a safe exit", () => {
   assert.equal(botInputs(state, bot).some(input => input.kind === "bomb"), false);
   bot.eliminated = true;
   assert.deepEqual(botInputs(state, bot), []);
+});
+
+test("the match ends when no person is left, and one last bot still wins", () => {
+  const seats = roster.map(player => ({ ...player, bot: player.id !== "human" }));
+  const finish = (out: string[], players = seats) => {
+    let state = createMatch({ matchId: "local", roster: players, mapSize: 11 });
+    for (const playerId of out) state = stepMatch(state, { tick: state.tick + 1, inputs: [{ kind: "departure", playerId }] }).state;
+    return state.outcome;
+  };
+  assert.equal(finish(["one", "two"]), null, "a person and a bot play on");
+  const draw = finish(["human"])!;
+  assert.deepEqual([draw.kind, draw.reason], ["draw", "only_bots_left"]);
+  assert.deepEqual(draw.standings!.map(row => row.placement), [1, 1, 1, 4]);
+  assert.equal(finish(["one", "two", "human"])!.winnerPlayerId, "three");
+  assert.equal(finish(["human"], roster as never), null, "a match without bots is unchanged");
 });

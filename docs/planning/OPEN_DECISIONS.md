@@ -6,7 +6,7 @@ rematch/expiry and provisional lobby work. The user's provisional geometry/layou
 authorization is not Bader approval. Schema/resource tuning, shared art review,
 evaluator clarification and integrated browser/gameplay gates remain Open.
 
-**Updated:** 2026-12-23. Keep approved and unresolved initial-release decisions
+**Updated:** 2026-12-24. Keep approved and unresolved initial-release decisions
 visible here. Existing proposals are starting points, not approvals.
 
 **Decision status:** Mixed — 83 Approved, 1 Provisional, 9 Proposed, and 8 Open decisions (83/101 approved).
@@ -124,6 +124,8 @@ Agree these before the relevant session/screen behavior. Record policies in
 | ✅ | Room transition and reset | Approved by Bader on 2026-10-10: transfer one membership after validation, confirm before switching screens, handle duplicate/pending/failed admissions, retain nickname/connection/player UUID, reset live state and new-match settings, preserve completed results/replay; see [POST_MATCH.md](../product/POST_MATCH.md#approved-room-transition-and-reset); implementation/checks pending | Hussain + Bader + Qasim |
 | ✅ | Finished-room lifetime and replay integration | Approved by Bader on 2026-10-10; [POST_MATCH.md](../product/POST_MATCH.md#approved-finished-room-lifetime-and-replay-integration). Wire transfer/expiry/healthy late-return cleanup implemented and checked 2026-10-27 using authoritative fixtures; full rule outcomes, results/replay UI and browser integration remain pending; [handoff](../technical/HUSSAIN_NETWORKING.md) | Hussain + Bader + Qasim |
 | 📝 | Game modes, abilities, victory scene and ranking | Implemented 2026-12-24 on request, awaiting Bader: Classic stays unchanged; the host can pick Bad Blood with one ability per character; a local victory scene and a server-computed ranking replace the results card; see [GAME_MODES.md](../product/GAME_MODES.md). Pending: approval of rules, names and tuning, a balance playtest, and cross-machine checks | Bader + Qasim + Hussain |
+| 📝 | Playing with bots | Implemented 2026-12-24 on request, awaiting Bader: **Play vs Bots** starts a solo game in the browser; a host can add up to three server-run bots to a room with two or more people; a match ends when only bots are left. The PRD had deferred AI and solo play. See [GAME_MODES.md](../product/GAME_MODES.md#playing-with-bots). Pending: approval and a playtest of bot difficulty | Bader + Qasim + Hussain |
+| 📝 | Arena chosen by vote only | Implemented 2026-12-24 on request, awaiting Bader: the lobby's arena list was removed because the [map vote](../product/GAME_MODES.md#map-vote) already decides. Would replace the Approved host map choice of 2026-10-10. The host keeps the map size | Bader + Hussain |
 | 📝 | Invite links and remembered nickname | Implemented 2026-12-23, awaiting Bader: the lobby **Invite link** button copies `<address>/?room=CODE`, opening it prefills the room code (Join stays explicit), and the nickname is remembered on the device. Would replace the invite-link deferral in [LOBBIES.md](../product/LOBBIES.md#approved-code-policy) | Bader + Hussain |
 
 ## 4. Shared data and update timing

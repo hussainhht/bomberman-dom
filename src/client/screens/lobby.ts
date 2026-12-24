@@ -1,7 +1,7 @@
-import { localPlay } from "../local/mode.js";
 import { button, div, element, p, span, type Definitions, type KeyboardHandler, type ViewContext } from "Rel3c";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
-import { MAP_IDS, MAP_LABELS, MAP_SIZES, isMapId, type CharacterId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
+import { BOT_COUNTS, type BotCount } from "../../shared/bots.js";
+import { MAP_SIZES, type CharacterId, type MapId, type MapSize, type RoomVisibility } from "../../shared/constants.js";
 import type { MapVoteState } from "../../shared/map-vote.js";
 import { createLobbyWorld, type LobbyWorldState } from "./lobby-world.js";
 import { fitLobbyViewport, LOBBY_WORLD_WIDTH, LOBBY_WORLD_HEIGHT } from "./lobby-viewport.js";
@@ -27,7 +27,7 @@ export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<
   inviteLink(code: string): string;
   handleMenuKey: KeyboardHandler;
   setMapSize(size: MapSize): boolean;
-  setMap(mapId: MapId): boolean;
+  setBotCount(count: BotCount): boolean;
   setVisibility(visibility: RoomVisibility): boolean;
   voteMap(mapId: MapId): boolean;
   selectCharacter(characterId: CharacterId): boolean;
@@ -36,13 +36,14 @@ export interface LobbyCommands extends RoomChatCommands, SettingsCommands, Pick<
 }
 
 export interface LobbyStateProps extends LobbyWorldState, RoomChatState {
+  solo: boolean;
   arenaMenu: ArenaMenuState;
   padDirection: Direction;
   layout: { width: number; height: number };
   visibility: RoomVisibility;
-  mapId: MapId;
   mapSize: MapSize;
   gameMode: GameMode | null;
+  botCount: BotCount;
   modePickerOpen: boolean;
   mapVote: MapVoteState | null;
   isHost: boolean;
@@ -61,6 +62,8 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
   context: ViewContext<S, D>, commands: LobbyCommands,
 ) {
   const { derive } = context;
+  // Fixed for the life of a lobby.
+  const { solo } = context.state;
   const chat = createRoomChat(context, commands);
   const shortcuts = div({ class: "lobby-shortcuts" }, chat.trigger,
     button({ type: "button", class: "lobby-settings-button", "aria-label": "Settings", "aria-keyshortcuts": "Escape",
@@ -92,9 +95,9 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     clearTimeout(copyTimer);
   });
 
-  return element("section", { class: "lobby-screen-wrapper", "data-local": localPlay ? "true" : null,
+  return element("section", { class: "lobby-screen-wrapper", "data-local": solo ? "true" : null,
     "data-touch": touchEnabled ? "true" : null,
-    "aria-label": localPlay ? "Los Pollos Hermanos lobby" : "Los Pollos Hermanos multiplayer lobby",
+    "aria-label": solo ? "Los Pollos Hermanos lobby" : "Los Pollos Hermanos multiplayer lobby",
     on: commands.input.on,
     onKey: (key, event) => {
       if (context.state.chatOpen && key.type !== "reset") { chat.handleKey(key, event); return; }
@@ -113,12 +116,12 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
     },
   },
     div({ class: "lobby-camera", style: derive(s => {
-      const fit = fitLobbyViewport(s.layout.width, s.layout.height, localPlay, s.lobbyAvatars.find(player => player.local));
+      const fit = fitLobbyViewport(s.layout.width, s.layout.height, solo, s.lobbyAvatars.find(player => player.local));
       return { width: `${LOBBY_WORLD_WIDTH}px`, height: `${LOBBY_WORLD_HEIGHT}px`,
         transform: `translate(${fit.left}px, ${fit.top}px) scale(${fit.scale})` };
     }) }, createLobbyWorld(context)),
     element("header", { class: "lobby-hud" },
-      localPlay ? div({ class: "lobby-venue" },
+      solo ? div({ class: "lobby-venue" },
         element("h1", "Los Pollos Hermanos"),
         shortcuts,
         p({ role: "status" }, derive(s => `${s.players.length} / 4 players · ${Math.max(0, s.players.length - 1)} bots`)),
@@ -137,43 +140,37 @@ export function createLobbyScreen<S extends LobbyStateProps, D extends Definitio
         ),
         span({ class: "lobby-copy-feedback", role: "status" }, derive(s => s.copyFeedback ?? "")),
       ),
-      localPlay ? null : div({ class: "lobby-hud-status hud-plate", role: "status" },
+      solo ? null : div({ class: "lobby-hud-status hud-plate", role: "status" },
         div({ class: "lobby-crew-count" }, span(derive(s => `${s.players.length} / 4`)), span({ class: "lobby-hud-label" }, "CREW CONNECTED")),
         div({ class: "lobby-crew-slots", "aria-hidden": "true" }, [0, 1, 2, 3].map(index => span({ class: derive(s => index < s.players.length ? "is-filled" : "") }))),
-        p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : s.lobbyDeadlineMs !== null ? "MORE CREW CAN JOIN FOR" : "WAITING FOR THE CREW")),
+        p({ class: "lobby-wait-state" }, derive(s => s.phase === "countdown" ? s.countdownSeconds <= 3 ? "ALL ABOARD · RV DEPARTING" : "DEPARTURE IN" : s.lobbyDeadlineMs !== null ? "MORE CREW CAN JOIN FOR" : s.botCount > 0 ? "NEEDS ONE MORE REAL PLAYER" : "WAITING FOR THE CREW")),
         context.when(derive(s => s.lobbyDeadlineMs !== null), () => span({ class: derive(s => `countdown-number${s.phase === "waiting" ? " is-waiting" : ""}`), role: "timer", "aria-label": derive(s => `${s.countdownSeconds} seconds`) }, derive(s => String(s.countdownSeconds)))),
       ),
-      div({ class: localPlay ? "lobby-round" : "lobby-hud-destination hud-plate" },
-        context.when(derive(s => s.isHost), () => element("label", { class: "lobby-map-control" },
-          span({ class: "lobby-hud-label" }, derive(s => s.phase === "waiting" ? "Arena" : "Arena locked")),
-          element("select", { id: "lobby-map-select", value: derive(s => {
-            // Reassert the confirmed value after a rejected browser-edited choice.
-            void s.error;
-            return s.mapId;
-          }), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
-            on: { change: e => { if (e.target instanceof HTMLSelectElement && isMapId(e.target.value)) commands.setMap(e.target.value); } },
-          }, MAP_IDS.map(id => element("option", { value: id }, MAP_LABELS[id]))),
-        ), () => div(
-          span({ class: "lobby-hud-label" }, "CHOSEN BY THE HOST"),
-          p({ class: "lobby-destination-name" }, derive(s => MAP_LABELS[s.mapId])),
-        )),
+      div({ class: solo ? "lobby-round" : "lobby-hud-destination hud-plate" },
         context.when(derive(s => s.isHost), () => div({ class: "lobby-size-control", role: "group", "aria-label": "Map size" },
-          span({ class: "lobby-hud-label" }, "Size"),
+          span({ class: "lobby-hud-label" }, "Map size"),
           div({ class: "lobby-size-row" }, MAP_SIZES.map(size => button({ type: "button", class: "lobby-hud-button lobby-size-button",
             "aria-pressed": derive(s => s.mapSize === size), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
             onClick: () => commands.setMapSize(size) }, `${size}×${size}`))),
         ), () => span({ class: "lobby-hud-label lobby-size-readout" }, derive(s => `MAP ${s.mapSize} × ${s.mapSize}`))),
-        localPlay ? createModePlate(context, commands) : null,
-        localPlay ? button({ type: "button", class: "lobby-start",
+        // People always come first: a bot leaves when someone needs its seat.
+        solo ? null : context.when(derive(s => s.isHost), () => div({ class: "lobby-size-control", role: "group", "aria-label": "Bots" },
+          span({ class: "lobby-hud-label" }, "Bots"),
+          div({ class: "lobby-size-row" }, BOT_COUNTS.map(count => button({ type: "button", class: "lobby-hud-button lobby-size-button",
+            "aria-pressed": derive(s => s.botCount === count), disabled: derive(s => s.phase !== "waiting" || s.connectionStatus !== "open"),
+            onClick: () => commands.setBotCount(count) }, String(count)))),
+        ), () => span({ class: "lobby-hud-label lobby-size-readout" }, derive(s => `BOTS ${s.players.filter(player => player.isBot).length}`))),
+        solo ? createModePlate(context, commands) : null,
+        solo ? button({ type: "button", class: "lobby-start",
           disabled: derive(s => !s.isHost || s.phase !== "waiting" || s.connectionStatus !== "open"),
           onClick: () => commands.startMatch?.(),
         }, "Start") : null,
       ),
-      localPlay ? null : createModePlate(context, commands),
+      solo ? null : createModePlate(context, commands),
     ),
     context.when(derive(s => !s.chatOpen && !modePickerVisible(s) && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&
       (s.phase !== "countdown" || s.countdownSeconds > 3)), () =>
-      createLobbyCharacterPicker(context, commands.selectCharacter, localPlay)),
+      createLobbyCharacterPicker(context, commands.selectCharacter, solo)),
     createMapVoteOverlay(context, commands.voteMap),
     createModeSelect(context, commands),
     touchEnabled ? context.when(derive(s => !s.chatOpen && !modePickerVisible(s) && s.arenaMenu.page === null && s.mapVote === null && s.connectionStatus === "open" &&

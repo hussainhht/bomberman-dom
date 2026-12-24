@@ -11,7 +11,7 @@ export interface LeaderboardView {
   outcome: {
     kind: "winner" | "draw";
     winnerPlayerId: string | null;
-    reason: "last_player_standing" | "no_survivors" | "time_limit";
+    reason: "last_player_standing" | "no_survivors" | "time_limit" | "only_bots_left";
   } | null;
   /** Already ranked by the server. Never re-rank. */
   standings: readonly StandingRecord[];
@@ -57,6 +57,7 @@ export function reasonText(outcome: LeaderboardView["outcome"]): string {
     case "last_player_standing": return "Last one standing";
     case "no_survivors": return "Nobody survived";
     case "time_limit": return "Time ran out";
+    case "only_bots_left": return "Only bots were left";
     default: return "";
   }
 }

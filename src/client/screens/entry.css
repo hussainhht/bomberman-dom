@@ -142,6 +142,7 @@
 .entry-card .btn-quick-play:hover:not(:disabled) { background: #ffd65e; }
 .entry-card .btn-secondary { border: 1px solid #8fa0ab; background: transparent; color: #eef3f5; }
 .entry-card .btn-secondary:hover:not(:disabled) { background: #ffffff14; }
+.entry-card .btn-play-bots { grid-column: 1 / -1; min-height: 44px; }
 .entry-card .btn-code-join { width: 132px; flex: none; }
 .entry-card .btn-code-join.is-ready:not(:disabled) { border-color: #ffc933; background: #ffc933; color: #1f1604; }
 .entry-card .btn-entry:disabled { border-color: transparent; background: #2b3138; color: #8d989f; }
@@ -174,10 +175,7 @@
 }
 @media (max-height: 620px) { .entry-card { gap: 11px; padding: 18px; } .entry-layout { padding-block: 14px; } }
 
-.entry-match-options { display: grid; grid-template-columns: minmax(0, 1fr) 106px; gap: 12px; }
 .entry-match-options .entry-input { padding: 8px; font-size: 14px; font-weight: 400; }
-@media (max-width: 420px) { .entry-match-options { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; } }
-@media (max-width: 400px) { .entry-match-options { grid-template-columns: 1fr; } }
 @media (max-width: 380px) {
   .entry-card:not(:has(.entry-match-options)) .entry-actions { grid-template-columns: 1fr; }
   .entry-card .btn-code-join { width: 106px; padding-inline: 4px; }
@@ -195,6 +193,5 @@
   .entry-tools { gap: 6px; }
   .entry-tools button { font-size: 14px; padding: 6px 8px; gap: 6px; }
   .entry-card { padding: 14px; }
-  .entry-match-options { grid-template-columns: minmax(0, 1fr) 88px; gap: 6px; }
   .entry-match-options .entry-input { font-size: 14px; }
 }

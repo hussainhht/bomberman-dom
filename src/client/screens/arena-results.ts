@@ -1,6 +1,5 @@
 import { button, div, element, p, type Definitions, type ViewContext } from "Rel3c";
 import type { CharacterAppearance } from "../../shared/constants.js";
-import { localPlay } from "../local/mode.js";
 import { createVictoryPerformer } from "../victory/performer.js";
 import { createLeaderboard } from "./leaderboard.js";
 import { createMatchReplayOverlay } from "../replay/overlay.js";
@@ -65,13 +64,13 @@ export function createArenaResults<S extends ArenaStateProps, D extends Definiti
             onClick: rejoin(commands.playAgain),
           }, results.derive(state => pending(state) ? "Joining…" : "Play Again")),
           // Online, Play Again already gathers everyone in the room's lobby.
-          localPlay ? button({ type: "button", class: "arena-result-action return-lobby-btn",
+          results.state.solo ? button({ type: "button", class: "arena-result-action return-lobby-btn",
             disabled: results.derive(state => !hasOnlineRoom(state)), onClick: rejoin(commands.returnToLobby),
           }, "Return to Lobby") : null,
           button({ type: "button", class: "arena-result-action watch-replay-btn",
             disabled: results.derive(() => readiness.value?.status !== "ready"), onClick: commands.openReplay,
           }, "Watch Replay"),
-          button({ type: "button", class: "arena-result-action leave-btn", onClick: commands.leave }, localPlay ? "Main Menu" : "Leave Room"),
+          button({ type: "button", class: "arena-result-action leave-btn", onClick: commands.leave }, results.state.solo ? "Main Menu" : "Leave Room"),
         ),
         results.when(results.derive(() => readiness.value?.status !== "ready"), notice =>
           p({ class: "post-match-notice replay-preparation", role: "status" }, notice.derive(() => replayNotice(readiness.value))),

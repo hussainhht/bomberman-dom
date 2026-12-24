@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 // Use an independent Playwright install, as in the other browser checks.
+import { voteForMap } from "./vote.js";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -37,6 +38,7 @@ interface ReplayProbe {
 declare global { interface Window { replayProbe: ReplayProbe } }
 
 interface Locator {
+  count(): Promise<number>;
   first(): Locator;
   click(): Promise<void>;
   fill(value: string): Promise<void>;
@@ -164,7 +166,7 @@ function intersection(a: Rect, b: Rect): Rect {
 
 const mode = option("mode", "dev");
 const engine = option("browser", "chromium");
-const map = option("map", "desert_rv") as MapId;
+let map = option("map", "desert_rv") as MapId;
 const length = option("length", "short");
 assert.ok(mode === "dev" || mode === "production", "select --mode=dev or --mode=production");
 assert.ok(engine === "chromium" || engine === "firefox", "select --browser=chromium or --browser=firefox");
@@ -180,7 +182,7 @@ const application = await createApplication({
   enableOrchestrator: true,
   // Accelerate wall scheduling while keeping sustained capture within the real worker queue.
   // The server still runs each ordinary 60 Hz logical step.
-  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 250, stepIntervalMs: length === "full" ? 12 : 4, finishedRoomExpiryMs: 120_000 },
+  orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 5000, stepIntervalMs: length === "full" ? 12 : 4, finishedRoomExpiryMs: 120_000 },
 });
 let browser: Browser | undefined;
 let vite: Awaited<ReturnType<typeof createServer>> | undefined;
@@ -226,12 +228,11 @@ try {
   await viewer.locator("#mode-card-classic").click();
   const code = await viewer.locator(".room-code-value").textContent();
   assert.ok(code);
-  await viewer.locator("#lobby-map-select").selectOption(map);
-  await until(() => [...application.orchestrator!.getRooms().values()].some(room => room.code === code && room.mapId === map) ? true : undefined, "server confirmation of map choice");
   guest = new WebSocket(backend.replace("http:", "ws:") + "/ws");
   await once(guest, "open");
   guest.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "req_1",
     payload: { mode: "code", code, nickname: "Replay Guest" } }));
+  map = await voteForMap(viewer, map);
   const start = await until(() => received.find((frame): frame is Extract<Frame, { type: "game:start" }> =>
     frame.type === "game:start"), "real game:start");
   assert.equal(start.payload.map.settingId, map);

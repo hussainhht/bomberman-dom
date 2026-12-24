@@ -20,6 +20,8 @@ export function createMapVoteOverlay<S extends MapVoteOverlayProps>(
   onVote: (mapId: MapId) => boolean,
 ) {
   const { derive } = context;
+  // Bots in an online room leave the choice to people.
+  const voters = (s: MapVoteOverlayProps) => Math.max(1, s.players.filter(player => !player.isBot).length);
 
   return context.when(derive(s => s.phase === "countdown" && s.mapVote !== null), () =>
     div({ class: "map-vote-layer", role: "region", "aria-label": "Map vote" },
@@ -102,8 +104,7 @@ export function createMapVoteOverlay<S extends MapVoteOverlayProps>(
                 div({ class: "map-vote-share", "aria-hidden": "true" },
                   span({ class: "map-vote-share-fill", style: {
                     transform: derive(s => {
-                      const denom = Math.max(1, s.players.length);
-                      return `scaleX(${Math.min(1, voteStats.value.count / denom)})`;
+                      return `scaleX(${Math.min(1, voteStats.value.count / voters(s))})`;
                     }),
                   } }),
                 ),
@@ -121,10 +122,10 @@ export function createMapVoteOverlay<S extends MapVoteOverlayProps>(
           if (!vote) return "";
           const mine = s.playerId ? vote.votes[s.playerId] : undefined;
           const total = Object.keys(vote.votes).length;
-          if (mine) return `Voted for ${MAP_LABELS[mine]} · ${total}/${Math.max(1, s.players.length)} votes cast · Click another card to switch`;
+          if (mine) return `Voted for ${MAP_LABELS[mine]} · ${total}/${voters(s)} votes cast · Click another card to switch`;
           return touchEnabled
-            ? `Tap a map to vote · ${total}/${Math.max(1, s.players.length)} votes cast`
-            : `Click a map or press 1, 2, 3 to vote · ${total}/${Math.max(1, s.players.length)} votes cast`;
+            ? `Tap a map to vote · ${total}/${voters(s)} votes cast`
+            : `Click a map or press 1, 2, 3 to vote · ${total}/${voters(s)} votes cast`;
         })),
       ),
     ),

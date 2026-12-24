@@ -327,6 +327,9 @@ test("one code survives joins, departures, Host/settings changes and every norma
   applyRoomDeadlines(21_000);
   assert.equal(target.phase, "countdown");
   assert.equal(target.deadlineMs, 31_000);
+  assert.equal(target.mapId, "desert_rv");
+  target.mapVote!.votes = { Third: target.mapVote!.candidates[1]! };
+  const voted = target.mapVote!.candidates[1];
   stable();
   departPlayer("Second", 22_000);
   assert.equal(target.hostPlayerId, "Third");
@@ -338,7 +341,7 @@ test("one code survives joins, departures, Host/settings changes and every norma
   assert.deepEqual(applyRoomDeadlines(32_000), []);
   finishRoom(target.id, 32_000);
   assert.equal(target.phase, "finished");
-  assert.equal(target.mapId, "desert_rv");
+  assert.equal(target.mapId, voted);
   stable();
   departPlayer("Third", 33_000);
   stable();

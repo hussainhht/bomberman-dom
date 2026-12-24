@@ -28,7 +28,8 @@ import { isLobbyControlMessage } from "../../shared/protocol/lobby-controls.js";
 import { isMapVoteMessage } from "../../shared/protocol/map-vote.js";
 import { isCharacterSelectMessage } from "../../shared/protocol/character.js";
 import { createLocalLobby } from "./lobby.js";
-import { botInputs } from "./bots.js";
+import { botInputs } from "../../game/bots.js";
+import { BOT_CHARACTER_ORDER } from "../../shared/bots.js";
 import { crewReply } from "./chat.js";
 import { CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 
@@ -40,16 +41,14 @@ export interface LocalOptions {
   stayInLobby?: boolean;
 }
 
-const DEFAULT_BOT_ORDER: readonly CharacterId[] = [
-  "saul_goodman",
-  "jesse_s1",
-  "tuco",
-  "skyler_white",
-  "gus_fring",
-  "hank",
-  "mike",
-  "walter_white",
-];
+// crypto.randomUUID needs HTTPS or localhost. Someone on a LAN address has neither.
+function newId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
 
 function botNickname(characterId: CharacterId, humanNickname: string): string {
   const base = CHARACTER_LABELS[characterId];
@@ -57,11 +56,11 @@ function botNickname(characterId: CharacterId, humanNickname: string): string {
 }
 
 function buildLocalRoster(playerId: string, humanNickname: string, chosenCharacter: CharacterId) {
-  const botCharacters = DEFAULT_BOT_ORDER.filter(id => id !== chosenCharacter).slice(0, 3);
+  const botCharacters = BOT_CHARACTER_ORDER.filter(id => id !== chosenCharacter).slice(0, 3);
   return [
     { id: playerId, nickname: humanNickname, characterId: chosenCharacter },
     ...botCharacters.map(characterId => ({
-      id: crypto.randomUUID(),
+      id: newId(),
       characterId,
       nickname: botNickname(characterId, humanNickname),
     })),
@@ -195,7 +194,7 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     countdownEndsAtMs = null;
     botVotes = [];
     const seeds = crypto.getRandomValues(new Uint32Array(2));
-    match = createMatch({ matchId: "match_" + crypto.randomUUID(), roster: lobby.roster, mapId: options.mapId, mapSize: options.mapSize,
+    match = createMatch({ matchId: "match_" + newId(), roster: lobby.roster.map(member => ({ ...member, bot: member.id !== playerId })), mapId: options.mapId, mapSize: options.mapSize,
       gameMode: gameMode ?? DEFAULT_GAME_MODE, seeds: { map: seeds[0]!, drops: seeds[1]! } });
     lobby = undefined;
     publish(match);
@@ -298,8 +297,8 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
       }
       const previousMode = gameMode;
       reset();
-      roomId = "room_" + crypto.randomUUID();
-      playerId = crypto.randomUUID();
+      roomId = "room_" + newId();
+      playerId = newId();
       humanNickname = name.nickname;
       const chosen: CharacterId = isCharacterId(payload.characterId)
         ? payload.characterId
@@ -333,7 +332,6 @@ export function createLocalConnection(options: LocalOptions): BrowserConnection 
     } else if (lobby && msg.roomId === roomId && isLobbyMove(msg)) {
       lobby.move(msg.payload, performance.now());
     } else if (lobby && msg.roomId === roomId && isLobbyControlMessage(msg)) {
-      if (msg.type === "room:set-map") options.mapId = msg.payload.mapId;
       if (msg.type === "room:set-map-size") options.mapSize = msg.payload.mapSize;
       if (msg.type === "room:set-mode" && lobbyPhase === "waiting") gameMode = msg.payload.gameMode;
       publishLobby();

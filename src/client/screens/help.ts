@@ -8,7 +8,7 @@ import { CHARACTER_APPEARANCES, CHARACTER_FULL_NAMES, CHARACTER_IDS } from "../.
 import { GAME_MODES, GAME_MODE_LABELS, GAME_MODE_TAGLINES, type GameMode } from "../../shared/game-mode.js";
 import { bindingLabels, directionHint, displayKey, type PlayerSettings } from "../input/settings.js";
 import { touchEnabled } from "../input/touch.js";
-import { assetRoot, localPlay } from "../local/mode.js";
+import { assetRoot } from "../local/mode.js";
 import { HELP_TOPICS, type HelpTopic } from "./help-topics.js";
 import "./character-picker.css";
 import "./help.css";
@@ -24,6 +24,7 @@ export const HELP_TOPIC_LABELS: Record<HelpTopic, string> = {
 };
 
 export interface HelpState {
+  solo: boolean;
   settings: PlayerSettings;
   helpTopic: HelpTopic;
   keyboardPartner?: { status: string };
@@ -134,7 +135,7 @@ function controlsPanel<S extends HelpState>(scope: ViewContext<S, any>) {
       row(bindingLabels.chat, "Tap Chat, then Send or Close."),
       row("Menu", "Tap Menu."),
       row("Map vote", "Tap a map card."),
-    ), pauseNote()];
+    ), pauseNote(scope.state.solo)];
   }
   const directions = ["up", "down", "left", "right"] as const;
   return [element("ul", { class: "help-controls" },
@@ -147,10 +148,10 @@ function controlsPanel<S extends HelpState>(scope: ViewContext<S, any>) {
     row("Map vote", [key("1"), " ", key("2"), " ", key("3")]),
   ),
   p({ class: "help-foot" }, "Change keys in Settings."),
-  pauseNote()];
+  pauseNote(scope.state.solo)];
 }
 
-const pauseNote = () => localPlay ? null
+const pauseNote = (solo: boolean) => solo ? null
   : p({ class: "help-foot" }, "To pause, request it from the menu. The match stops only when every player accepts.");
 
 function modesPanel() {
@@ -162,6 +163,7 @@ function modesPanel() {
         p(MODE_TEXT[mode]),
       ))),
     p({ class: "help-foot" }, "The host chooses the mode. It locks when the countdown starts."),
+    p({ class: "help-foot" }, "Alone? Choose Play vs Bots on the start screen. With friends, the host can add up to three bots in the lobby. A bot gives up its seat when another person joins."),
   ];
 }
 

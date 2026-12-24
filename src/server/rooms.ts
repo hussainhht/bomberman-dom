@@ -179,7 +179,8 @@ export function updateLobbyControl(
         ? !isMapSize(message.payload.mapSize)
         : message.type === "room:set-mode"
           ? !isGameMode(message.payload.gameMode)
-          : !isRoomVisibility(message.payload.visibility)
+          // The historical preview has no matches for bots to play in.
+          : message.type === "room:set-bots" || !isRoomVisibility(message.payload.visibility)
   )
     throw new LobbyControlError(
       "INVALID_REQUEST",
@@ -204,7 +205,7 @@ export function updateLobbyControl(
       );
     if (message.type === "room:set-map") room.mapId = message.payload.mapId;
     else if (message.type === "room:set-mode") room.gameMode = message.payload.gameMode;
-    else room.mapSize = message.payload.mapSize;
+    else if (message.type === "room:set-map-size") room.mapSize = message.payload.mapSize;
   } else room.visibility = message.payload.visibility;
   return room;
 }

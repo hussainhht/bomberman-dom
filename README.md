@@ -53,10 +53,11 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 - **2–4 player real-time rooms** with **Quick Play** (public matchmaking) and **Create Lobby** (private rooms).
 - **6-letter room codes** and one-click **Invite links** *(Proposed)* pointing to a reachable LAN address resolved from the host's routing table.
 - **Remembered player nicknames** *(Proposed)* for quick re-entry.
-- **Host-controlled map & size selection** before countdown locks:
+- **Map vote** *(Proposed)* during the countdown: everyone picks one of three arena cards. The host sets the size in the lobby.
   - **Maps:** *Super Meth Lab*, *Desert with Cooking RV*, *A1A Car Wash* and *Old Joe's Junkyard*
   - **Arena sizes:** `15×15`, `13×13`, or `11×11` (square grids including borders)
 - **Two game modes** *(Proposed)* picked by the host: **Classic**, and **Bad Blood** with one signature ability per character.
+- **Bots** *(Proposed)*: **Play vs Bots** starts a solo game against three of them. A host can also fill a room, for example two friends and two bots.
 - **Live WebSocket room chat** across the lobby, combat arena, and results screens.
 - **Server heartbeat & disconnect detection** so dropped players are removed rather than left as ghosts.
 - **Provisional lobby timer:** A second player starts a 20-second wait for others, followed by a 10-second countdown; a fourth player triggers the countdown immediately.
@@ -90,7 +91,7 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 | **Backend Runtime** | Node.js `24.21.0` LTS | Pinned in [.nvmrc](.nvmrc); serves built frontend and WebSocket endpoint from one origin |
 | **Transport** | `ws` `8.22.0` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
 | **Build & Tooling** | Vite `8.3.4`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
-| **Testing** | Node Test Runner (`node:test`) | 82 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
+| **Testing** | Node Test Runner (`node:test`) | 100 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
 | **Background Workers** | Web Workers | Off-main-thread lossless replay capture and playback |
 
 ---
@@ -136,7 +137,7 @@ flowchart LR
 
 ### Prerequisites
 - **Git**, **npm** (`11.16.0`), and **Node.js** (version in [.nvmrc](.nvmrc), currently `24.21.0`).
-- Players need a computer with a **keyboard** (no touch controls).
+- Players use a **keyboard**, or the on-screen pad on a phone.
 
 ### Run
 ```sh
@@ -151,6 +152,13 @@ npm run play
    - *Tip:* If their page does not load, allow **Node.js** through your firewall.
    - *Solo check:* Open the invite link in a second browser window to test a 2-player match locally.
 5. Press `Ctrl+C` in the terminal to stop the server.
+
+### Play with bots
+
+- **On your own:** enter a nickname and press **Play vs Bots**. The match runs in
+  your browser, so it works even when the server is down.
+- **With friends:** the host sets **Bots** to 0–3 in the lobby. Two real people are
+  needed to start, and a person who joins a full room takes a bot's seat.
 
 ---
 
@@ -186,8 +194,9 @@ See [GAME_RULES.md](docs/product/GAME_RULES.md) for the complete specification.
 ### Solo play on GitHub Pages
 
 Run `npm ci` and `npm run play:pages`, then open **http://127.0.0.1:4180/**.
-Choose a nickname, arena and size. **Enter Lobby** opens the restaurant with
-three bots. Walk around, change the arena or size and press **Start** when ready.
+Choose a nickname and size. **Enter Lobby** opens the restaurant with
+three bots. Walk around, change the size and press **Start** when ready. Then
+pick one of the three arena cards.
 **Start** on the first screen skips the lobby. Each browser has its own lobby.
 The restaurant fills the space below the round controls. The camera follows
 you on smaller screens. Press **Esc** or tap the gear in the top bar to open
@@ -298,10 +307,10 @@ bomberman-dom/
 
 Recorded checks from **2026-12-24** (Windows 11, Node `22.19.0`; the project targets Node 24):
 
-- **Passed:** `828 / 828` Node unit and integration tests.
+- **Passed:** `842 / 842` Node unit and integration tests.
 - **Passed:** All three strict TypeScript checks (`client`, `client-tests`, `server`) and both production builds.
-- **Passed in Chromium 159:** the classic lobby, in-game menu, two-player fullscreen arena, multiplayer, collision and short replay browser suites. The classic lobby suite also passed in **Firefox 159**.
-- **Failing before and after the 2026-12-24 update:** `lobby-game.ts`, `player-contact-visual.mjs` and the four-player `fullscreen-arena.mjs`. The first and last still expect the lobby from before map voting.
+- **Passed in Chromium 159:** the classic lobby, in-game menu, two- and four-player fullscreen arena, multiplayer, collision and short replay browser suites. The classic lobby suite passed in **Firefox 159** before bots were added.
+- **Failing before and after the 2026-12-24 updates:** `lobby-game.ts`, which still expects the lobby from before map voting, and `player-contact-visual.mjs`.
 - **Known limit:** a local match that runs the full five minutes exceeds the replay recording limit, in both modes. Online matches fit.
 - **Comparison note:** Frame pacing in Chromium 159 (1 rendering client + 3 scripted players) matched the previous build (**56 vs. 54 FPS**) while other heavy processes occupied most of the CPU.
 - **Still unchecked:** Idle-machine 60 FPS profiling, cross-machine LAN play across separate computers, listening to synthesized sound by ear, and public internet deployment.

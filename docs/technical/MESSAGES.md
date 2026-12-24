@@ -15,9 +15,10 @@ Approved-contract alignment and complete qualification remain pending.
 [Current routing](ARCHITECTURE.md#approved-single-classic-client)
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
 
-**2026-12-24, Proposed:** `room:set-mode`, `player:ability` and the snapshot fields
-for Bad Blood and the ranking are listed in
-[GAME_MODES.md](../product/GAME_MODES.md#wire-additions).
+**2026-12-24, Proposed:** `room:set-mode`, `room:set-bots`, `player:ability` and the
+fields for bots, Bad Blood and the ranking are listed in
+[GAME_MODES.md](../product/GAME_MODES.md#wire-additions). The server still accepts
+`room:set-map`, but no screen sends it since the map vote replaced the host's list.
 
 ## Implemented match pause contract
 

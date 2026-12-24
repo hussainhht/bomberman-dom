@@ -18,6 +18,8 @@ import { performance } from "node:perf_hooks";
 import { isCounterId, parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
 import { DEFAULT_GAME_MODE, type GameMode } from "../shared/game-mode.js";
+import { seatBots, type BotCount } from "../shared/bots.js";
+import { botInputs } from "../game/bots.js";
 import {
   clearMatchMovement, createMatch, getMatchSnapshot, settleFrozenDepartures, stepMatch,
   type MatchState, type MatchInput, type StepMatchResult,
@@ -100,7 +102,11 @@ export interface ServerRoom {
   gameMode: GameMode | null;
   phase: "waiting" | "countdown" | "playing" | "results";
   revision: number;
+  /** People only. The first one is the host. */
   players: ServerRoomPlayer[];
+  /** How many bots the host wants. People always come first, so fewer may fit. */
+  botCount: BotCount;
+  bots: ServerRoomPlayer[];
   lobby?: LobbyPositions;
   mapVote?: MapVoteState | undefined;
   waitTimer?: NodeJS.Timeout | undefined;
@@ -361,7 +367,7 @@ export class GameOrchestrator {
     } else if (msg.type === "player:leave") {
       this.handlePlayerLeave(client, requestId, receivedAtMs);
     } else if (msg.type === "room:set-map" || msg.type === "room:set-map-size" ||
-      msg.type === "room:set-visibility" || msg.type === "room:set-mode") {
+      msg.type === "room:set-visibility" || msg.type === "room:set-mode" || msg.type === "room:set-bots") {
       this.handleLobbyControl(client, msg, requestId);
     } else if (msg.type === "room:vote-map") {
       this.handleMapVote(client, msg, requestId);
@@ -424,6 +430,7 @@ export class GameOrchestrator {
       return;
     }
     member.characterId = nextCharacter;
+    this.seatBots(room);
     client.characterId = nextCharacter;
     this.sendResult(client.socket, requestId, { status: "accepted", data: { characterId: nextCharacter } });
     this.publishRoomUpdate(room);
@@ -447,6 +454,11 @@ export class GameOrchestrator {
     if (msg.type === "room:set-map") room.mapId = msg.payload.mapId;
     else if (msg.type === "room:set-map-size") room.mapSize = msg.payload.mapSize;
     else if (msg.type === "room:set-mode") room.gameMode = msg.payload.gameMode;
+    else if (msg.type === "room:set-bots") {
+      room.botCount = msg.payload.botCount;
+      this.seatBots(room);
+      this.scheduleStart(room);
+    }
     else room.visibility = msg.payload.visibility;
     this.sendResult(client.socket, requestId, { status: "accepted", data: {} });
     this.publishRoomUpdate(room);
@@ -628,6 +640,8 @@ export class GameOrchestrator {
         phase: "waiting",
         revision: 0,
         players: [],
+        botCount: 0,
+        bots: [],
         matchSeq: 0,
         chatCounter: 0,
       };
@@ -681,6 +695,7 @@ export class GameOrchestrator {
       nickname,
       characterId,
     });
+    this.seatBots(room);
     room.revision++;
 
     // Send accepted result to joining client
@@ -701,10 +716,17 @@ export class GameOrchestrator {
     this.publishRoomUpdate(room);
   }
 
-  /** GAME_RULES section 1: wait from the second arrival, count down at once for four. */
+  private seatBots(room: ServerRoom): void {
+    room.bots = seatBots(room.players, room.bots, room.botCount, randomUUID);
+  }
+
+  /**
+   * GAME_RULES section 1: wait from the second arrival, count down at once for four.
+   * Bots fill seats but never start a room by themselves: it takes two people.
+   */
   private scheduleStart(room: ServerRoom): void {
     if (room.phase !== "waiting" || room.players.length < 2) return;
-    if (room.players.length >= MAX_PLAYERS || this.lobbyWaitMs <= 0) {
+    if (room.players.length + room.bots.length >= MAX_PLAYERS || this.lobbyWaitMs <= 0) {
       this.beginCountdown(room);
     } else if (room.waitEndsAtMs === undefined) {
       room.waitEndsAtMs = this.nowMs() + this.lobbyWaitMs;
@@ -755,6 +777,8 @@ export class GameOrchestrator {
       phase: "waiting",
       revision: 0,
       players: [],
+      botCount: finishedRoom.botCount,
+      bots: [],
       matchSeq: 0,
       chatCounter: 0,
       rematchEligiblePlayerIds: finishedRoom.rematchEligiblePlayerIds ? [...finishedRoom.rematchEligiblePlayerIds] : undefined,
@@ -770,9 +794,12 @@ export class GameOrchestrator {
     const now = this.nowMs();
     this.lobbyMovement.sync(room, now);
     room.revision++;
-    const playersObj: Record<string, { nickname: string; characterId: string }> = {};
+    const playersObj: Record<string, { nickname: string; characterId: string; bot?: true }> = {};
     for (const p of room.players) {
       playersObj[p.id] = { nickname: p.nickname, characterId: p.characterId };
+    }
+    for (const bot of room.bots) {
+      playersObj[bot.id] = { nickname: bot.nickname, characterId: bot.characterId, bot: true };
     }
 
     this.broadcastToRoom(room.id, {
@@ -786,7 +813,7 @@ export class GameOrchestrator {
         hostPlayerId: room.players[0]?.id ?? null,
         phase: room.phase,
         players: playersObj,
-        playerCount: room.players.length,
+        playerCount: room.players.length + room.bots.length,
         maxPlayers: 4,
         waitEndsAtMs: room.waitEndsAtMs ?? null,
         countdownEndsAtMs: room.countdownEndsAtMs ?? null,
@@ -794,6 +821,7 @@ export class GameOrchestrator {
         mapId: room.mapId,
         mapSize: room.mapSize,
         gameMode: room.gameMode,
+        botCount: room.botCount,
         ...(room.lobby ? { lobby: room.lobby } : {}),
         ...(room.mapVote ? { mapVote: cloneMapVote(room.mapVote) } : {}),
       },
@@ -1084,7 +1112,7 @@ export class GameOrchestrator {
     const matchId = `match_${randomUUID()}`;
     const match = createMatch({
       matchId,
-      roster: room.players,
+      roster: [...room.players, ...room.bots.map(bot => ({ ...bot, bot: true }))],
       mapId: room.mapId,
       mapSize: room.mapSize,
       gameMode: room.gameMode ?? DEFAULT_GAME_MODE,
@@ -1149,6 +1177,8 @@ export class GameOrchestrator {
 
     const nextTick = room.match.tick + 1;
     const inputs = takeStepInputs(active, interval.startMs);
+    // Bots press the same buttons as people and get the same answers.
+    for (const bot of room.bots) inputs.push(...botInputs(room.match, room.match.players[bot.id]!));
 
     const stepResult = stepMatch(room.match, {
       tick: nextTick,
@@ -1283,6 +1313,7 @@ export class GameOrchestrator {
       // Remove from room
       room.players = room.players.filter((p) => p.id !== client.playerId);
       if (room.mapVote) delete room.mapVote.votes[client.playerId];
+      this.seatBots(room);
       room.revision++;
 
       if (room.players.length === 0) {

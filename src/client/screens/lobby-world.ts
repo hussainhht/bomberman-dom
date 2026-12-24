@@ -2,19 +2,20 @@ import { element, type Definitions, type ViewContext } from "Rel3c";
 import { LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_RESTAURANT_COLUMNS } from "../../shared/lobby-world.js";
 import type { LobbyAvatar } from "./lobby-presentation.js";
 import { departurePresentation } from "./lobby-scene.js";
-import { localPlay } from "../local/mode.js";
 import { LOBBY_TILE_PX, LOBBY_SCENERY, lobbyArtUrl,
   RV_FRAME, RV_DEPTH, RV_PORTAL_CLIP, rvPassengerTransform } from "./lobby-art.js";
 import "./lobby-world.css";
 
 export { LOBBY_TILE_PX } from "./lobby-art.js";
 export interface LobbyWorldState {
+  solo: boolean;
   phase: "waiting" | "countdown"; lobbyDeadlineMs: number | null; sceneTimeMs: number | null;
   lobbyAvatars: LobbyAvatar[];
 }
 export function createLobbyWorld<S extends LobbyWorldState, D extends Definitions<S>>(
   context: ViewContext<S, D>,
 ) {
+  const { solo } = context.state;
   const presentation = () => departurePresentation({ phase: context.state.phase, deadlineMs: context.state.lobbyDeadlineMs }, context.state.sceneTimeMs);
   return element("section", { class: "lobby-world-panel" },
     element("div", { id: "lobby-world", class: "pollos-world", tabindex: 0, role: "group", "aria-label": "Lobby walking area. Use WASD or arrow keys.",
@@ -61,7 +62,7 @@ export function createLobbyWorld<S extends LobbyWorldState, D extends Definition
         backgroundPosition: row.derive(() => row.value.spritePosition), backgroundSize: row.derive(() => row.value.spriteSize),
       } }),
       element("span", { class: "pollos-avatar-name", dir: "auto" }, row.derive(() =>
-        `${row.value.nickname}${row.value.local ? " · YOU" : ""}${row.value.isHost && !localPlay ? " · HOST" : ""}`)),
+        `${row.value.nickname}${row.value.local ? " · YOU" : ""}${row.value.isHost && !solo ? " · HOST" : ""}`)),
       )),
     ),
   );

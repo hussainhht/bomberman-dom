@@ -6,6 +6,7 @@ import {
   type MapSize,
   type RoomVisibility,
 } from "../constants.js";
+import { isBotCount, type BotCount } from "../bots.js";
 import { isGameMode, type GameMode } from "../game-mode.js";
 import {
   isCounterId,
@@ -23,6 +24,7 @@ export type LobbyControlMessage = {
   | { type: "room:set-map-size"; payload: { mapSize: MapSize } }
   | { type: "room:set-visibility"; payload: { visibility: RoomVisibility } }
   | { type: "room:set-mode"; payload: { gameMode: GameMode } }
+  | { type: "room:set-bots"; payload: { botCount: BotCount } }
 );
 export type LobbyControlCode = "INVALID_REQUEST" | "FORBIDDEN_AUTHORITY";
 export type LobbyControlResult = {
@@ -52,6 +54,8 @@ export function isLobbyControlMessage(
         ? isMapSize(message.payload.mapSize)
         : message.type === "room:set-mode"
           ? isGameMode(message.payload.gameMode)
+          : message.type === "room:set-bots"
+            ? isBotCount(message.payload.botCount)
           : message.type === "room:set-visibility" &&
             isRoomVisibility(message.payload.visibility))
   );
@@ -106,6 +110,19 @@ export function createGameModeMessage(
     requestId,
     roomId,
     payload: { gameMode },
+  };
+}
+export function createBotCountMessage(
+  roomId: string,
+  botCount: BotCount,
+  requestId: string,
+): LobbyControlMessage {
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    type: "room:set-bots",
+    requestId,
+    roomId,
+    payload: { botCount },
   };
 }
 export function createLobbyControlResult(

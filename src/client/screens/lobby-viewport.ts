@@ -1,13 +1,12 @@
 import { LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_SPAWNS, type LobbyPoint } from "../../shared/lobby-world.js";
 import { LOBBY_TILE_PX } from "./lobby-art.js";
-import { localPlay } from "../local/mode.js";
 
 export const LOBBY_WORLD_WIDTH = LOBBY_COLUMNS * LOBBY_TILE_PX;
 export const LOBBY_WORLD_HEIGHT = LOBBY_ROWS * LOBBY_TILE_PX;
 
 // Cover the viewport with one undistorted scene. Only pan on a cropped axis,
 // keeping the player in view without ever revealing space outside the artwork.
-export function fitLobbyViewport(width: number, height: number, local = localPlay, player: LobbyPoint = LOBBY_SPAWNS[0]!) {
+export function fitLobbyViewport(width: number, height: number, local: boolean, player: LobbyPoint = LOBBY_SPAWNS[0]!) {
   const w = Math.max(1, Number.isFinite(width) ? width : 1);
   const h = Math.max(1, Number.isFinite(height) ? height : 1);
   const header = local ? (w < 520 ? 206 : w < 700 ? 132 : 86) : 0;

@@ -35,7 +35,7 @@ export function createVictoryScene<S extends VictorySceneState, D extends Defini
     const winner = victoryWinner(scope.state as VictorySceneState);
     const won = winner !== null;
     const camera = scope.computed(state => victoryCamera(state.layout, fit(), won ? { x: 0, y: 0 } : null));
-    const timeUp = scope.state.outcome?.reason === "time_limit";
+    const reason = scope.state.outcome?.reason;
     return div({
       class: `victory-scene ${won ? "is-win" : "is-draw"}`,
       role: "region", "aria-label": "Match result", tabIndex: -1,
@@ -70,7 +70,7 @@ export function createVictoryScene<S extends VictorySceneState, D extends Defini
           p({ class: "victory-line" }, victoryLine(scope.state.outcome?.standings ?? [])),
         ] : [
           element("h2", { class: "victory-name" }, "Draw"),
-          p({ class: "victory-line" }, timeUp ? "Time ran out" : "Nobody walked away"),
+          p({ class: "victory-line" }, reason === "time_limit" ? "Time ran out" : reason === "only_bots_left" ? "Only bots were left" : "Nobody walked away"),
         ],
       ),
       won ? button({ type: "button", class: "victory-skip", tabindex: -1 }, "Skip",

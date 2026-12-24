@@ -47,7 +47,7 @@
 [data-touch] .arena-wordmark { display: none; }
 [data-touch] .room-chat-heading .room-chat-close { min-height: 42px; padding-inline: 14px; font-size: 14px; }
 [data-touch] .room-chat-overlay .room-chat-send { min-height: 44px; font-size: 14px; }
-[data-touch] .room-chat-input, [data-touch] #lobby-map-select { font-size: 16px; }
+[data-touch] .room-chat-input { font-size: 16px; }
 [data-touch] .arena-stage-controls {
   inset: 6px 10px auto auto; transform: none; flex-direction: row-reverse;
 }

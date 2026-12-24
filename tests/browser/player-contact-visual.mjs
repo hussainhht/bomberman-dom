@@ -1,5 +1,6 @@
 // Exercise the running game through ordinary room admission and trusted keys.
 // No server state, terrain, spawn positions or speed levels are injected.
+import { voteForMap } from "./vote.js";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
@@ -7,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 const option = (name, fallback) => process.argv.find(arg => arg.startsWith("--" + name + "="))?.split("=")[1] ?? fallback;
 const origin = option("origin", "http://127.0.0.1:5173");
-const map = option("map", "super_meth_lab");
+let map = option("map", "super_meth_lab");
 const count = Number(option("players", "3"));
 const before = process.argv.includes("--before");
 const engine = option("browser", "chromium");
@@ -183,15 +184,14 @@ try {
   await host.page.getByRole("button", { name: "Create Lobby", exact: true }).click();
   await host.page.locator("#mode-card-classic").click();
   const code = await host.page.locator(".room-code-value").textContent();
-  await host.page.locator("#lobby-map-select").selectOption(map);
   await host.page.getByRole("button", { name: size + "×" + size, exact: true }).click();
-  await until(() => host.received.findLast(m => m.type === "room:update")?.payload.mapId === map &&
-    host.received.findLast(m => m.type === "room:update")?.payload.mapSize === size, "map selection");
+  await until(() => host.received.findLast(m => m.type === "room:update")?.payload.mapSize === size, "map size");
   for (const peer of clients.slice(1)) {
     await peer.page.locator("#room-code-input").fill(code);
     await peer.page.getByRole("button", { name: "Join Code", exact: true }).click();
     await peer.page.locator(".room-code-value").waitFor();
   }
+  map = await voteForMap(host.page, map);
   const start = await until(() => host.received.find(m => m.type === "game:start"), "normal match start", 45000);
   assert.equal(start.payload.map.settingId, map);
   assert.equal(start.payload.map.columns, size);

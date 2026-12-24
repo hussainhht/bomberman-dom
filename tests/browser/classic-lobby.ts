@@ -1,10 +1,12 @@
 // Run against a real server with an independently installed Playwright.
+import { voteForMap } from "./vote.js";
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { readLobbyPositions } from "../../src/shared/protocol/lobby-movement.js";
+import type { MapId } from "../../src/shared/constants.js";
 import type { GameStartPayload } from "../../src/client/arena/match-consumer.js";
 
 interface Locator {
@@ -56,7 +58,7 @@ const automation = await import(isAbsolute(modulePath) ? pathToFileURL(modulePat
 const engine = process.argv.includes("--browser=firefox") ? "firefox" : "chromium";
 const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : process.env.CHROME_EXECUTABLE;
 const browser = await automation[engine].launch(executablePath ? { executablePath } : undefined);
-const map = process.argv.includes("--map=super_meth_lab") ? "super_meth_lab" : "desert_rv";
+let map: MapId = process.argv.includes("--map=super_meth_lab") ? "super_meth_lab" : "desert_rv";
 const contexts: Context[] = [];
 const errors: string[] = [];
 const origin = process.env.BROWSER_TEST_ORIGIN ?? "http://127.0.0.1:5173/";
@@ -134,16 +136,16 @@ try {
   assert.equal(await nickname.inputValue(), "Bader");
   await create.click();
   await host.page.locator("#mode-card-classic").click();
+  await until(() => host.page.evaluate<boolean>("document.activeElement?.id === 'lobby-world'").then(focused => focused || undefined),
+    "choosing the rules hands the keyboard back to the lobby");
   const code = await host.page.locator(".room-code-value").textContent();
   assert.ok(code);
   assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
-  assert.equal(await host.page.locator("#lobby-map-select").isEnabled(), true);
+  assert.equal(await host.page.locator(".lobby-hud select").count(), 0, "the vote alone decides the arena");
   for (const size of [13, 15, 11]) {
     await host.page.getByRole("button", { name: `${size}×${size}`, exact: true }).click();
     await until(() => roomUpdate(host)?.payload.mapSize === size ? true : undefined, `host map size ${size}`);
   }
-  await host.page.locator("#lobby-map-select").selectOption(map);
-  await until(() => roomUpdate(host)?.payload.mapSize === 11 && roomUpdate(host)?.payload.mapId === map ? true : undefined, "host map selection");
   await host.page.getByRole("button", { name: "Make public", exact: true }).click();
   await until(() => roomUpdate(host)?.payload.visibility === "public" ? true : undefined, "public setting");
   await host.page.getByRole("button", { name: "Make private", exact: true }).click();
@@ -181,7 +183,7 @@ try {
   await guest.page.locator("#room-code-input").pressSequentially(code.toLowerCase());
   await join.click();
   assert.equal(await guest.page.locator(".room-code-value").textContent(), code);
-  assert.equal(await guest.page.locator("#lobby-map-select").count(), 0);
+  assert.equal(await guest.page.locator(".lobby-size-button").count(), 0, "guest has no host controls");
   await host.page.bringToFront();
   await host.page.getByRole("button", { name: "Open chat", exact: true }).click();
   await host.page.locator("#room-chat-input").pressSequentially("Hello Qasim");
@@ -190,6 +192,7 @@ try {
   await guest.page.locator(".room-chat-preview .room-chat-message:has-text('Hello Qasim')").waitFor();
   assert.equal(await guest.page.locator("#room-chat-input").count(), 0);
   await until(() => roomUpdate(host)?.payload.phase === "countdown" ? true : undefined, "server countdown");
+  map = await voteForMap(host.page, map);
   const start = await until(() => host.received.find(message => message.type === "game:start"), "authoritative game start");
   assert.equal(start.tick, 0);
   assert.equal(start.matchTimeMs, 0);

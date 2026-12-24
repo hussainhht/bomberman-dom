@@ -6,7 +6,7 @@ import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
 import { createGameWebSocketServer } from "../../src/server/websocket.js";
-import { getRoom, getRoomByCode, getRoomByPlayer, finishRoom, joinRematch, deleteRoom } from "../../src/server/rooms.js";
+import { applyRoomDeadlines, getRoom, getRoomByCode, getRoomByPlayer, finishRoom, joinRematch, deleteRoom } from "../../src/server/rooms.js";
 import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage, isLobbyControlResult } from "../../src/shared/protocol/lobby-controls.js";
 import { createPlayerJoinMessage, createPrivateLobbyMessage, createJoinByCodeMessage } from "../../src/shared/protocol/join.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
@@ -282,6 +282,10 @@ test("empty lobby removes Host/options with the room; a new lobby gets Lab and a
 for (const mapId of ["super_meth_lab", "desert_rv"] as const) test(`rematch retains completed ${mapId} and first returnee's Host with prior visibility`, { timeout: 5000 }, async t => {
   const { host, room, add, at } = await fixture(t); const { member } = await add("Second");
   result(await host.request(createMapChoiceMessage(room.id, mapId, host.id())), "accepted"); await host.next(); await member.next();
+  applyRoomDeadlines(21_000);
+  // The cards are drawn at random, so make sure this arena is offered and voted for.
+  const others = (["super_meth_lab", "desert_rv", "car_wash"] as const).filter(id => id !== mapId);
+  room.mapVote = { ...room.mapVote!, candidates: [others[0]!, mapId, others[1]!], votes: { [host.playerId]: mapId } };
   at(31_000); // Existing supplied-time room API, no new replay/rematch wire flow.
   finishRoom(room.id, 31_000);
   const rematchId = "room_99999999-9999-4999-8999-999999999999";
