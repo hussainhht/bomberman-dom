@@ -307,3 +307,20 @@
     padding: 2px 6px;
   }
 }
+
+@media (max-width: 359px) {
+  .map-vote-header { gap: 8px; }
+  .map-vote-timer-box { flex: none; min-width: 0; padding: 6px 8px; }
+  .map-vote-timer-digits { font-size: 20px; }
+}
+/* All three cards and their names stay on a short screen. */
+@media (max-height: 620px) {
+  .map-vote-layer { padding-block: 12px; }
+}
+@media (max-height: 480px) and (min-width: 761px) {
+  .map-vote-panel { gap: 8px; padding: 10px 16px; }
+  .map-vote-title-group h2 { font-size: 22px; }
+  .map-vote-media { aspect-ratio: auto; height: 34vh; }
+  .map-vote-body { gap: 4px; padding: 7px 10px 8px; }
+  .map-vote-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

@@ -199,12 +199,12 @@ See [GAME_RULES.md](docs/product/GAME_RULES.md) for the complete specification.
 ### Solo play on GitHub Pages
 
 Run `npm ci` and `npm run play:pages`, then open **http://127.0.0.1:4180/**.
-Choose a nickname and size. **Enter Lobby** opens the restaurant with
-three bots. Walk around, change the size and press **Start** when ready. Then
+Choose a nickname and character. **Enter Lobby** opens the restaurant with
+three bots. Walk around, choose the map size and bot level, and press **Start** when ready. Then
 pick one of the three arena cards.
-**Start** on the first screen skips the lobby. Each browser has its own lobby.
-The restaurant fills the space below the round controls. The camera follows
-you on smaller screens. Press **Esc** or tap the gear in the top bar to open
+**Quick Start** on the first screen skips the lobby. Each browser has its own lobby.
+The lobby looks the same as an online room, without the room code. The camera follows
+you on smaller screens. Press **Esc** or tap the gear in the top left plate to open
 sound and display settings, change key bindings or leave the lobby.
 Press **T** to chat and **Enter** to send. Mention Jesse, Hank or Gus to
 choose who replies. The bots use local Arabic and English phrases and can

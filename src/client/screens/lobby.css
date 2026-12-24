@@ -40,6 +40,9 @@
 .lobby-code-row .lobby-invite-button { margin-left: -6px; background: #f5d564; border-color: #f5d564; color: #1d1a0c; font-weight: 600; }
 .lobby-code-row .lobby-invite-button:hover { background: #ffe58a; }
 .lobby-copy-feedback:empty { display: none; }
+/* Solo play has no code to share: the plate names the place and who is playing. */
+.lobby-venue { margin: 4px 0 3px; color: #f5d564; font: 700 19px/1.15 "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif; letter-spacing: 0; }
+.lobby-venue-crew { margin: 0; color: #d5dccb; font-size: 12px; }
 .lobby-hud-status { min-width: 210px; text-align: center; border-top-color: var(--cyan); }
 /* The rules hang under the crew count, where everyone looks while waiting. */
 .lobby-hud-center { display: flex; flex-direction: column; gap: 10px; width: 270px; }
@@ -54,6 +57,7 @@
 }
 .lobby-screen-wrapper .lobby-ready-button[aria-pressed="true"] { color: #b9ffd2; background: #1d3b2b; border: 2px solid #7ff0a8; }
 .lobby-ready-button[aria-pressed="true"] .lobby-check { visibility: visible; }
+.lobby-ready.is-solo { grid-template-columns: 1fr; }
 .lobby-ready-count { font: 700 12px ui-monospace, monospace; color: #f8f2db; white-space: nowrap; }
 .lobby-ready-hint { grid-column: 1 / -1; margin: 0; font-size: 11px; color: #ffe08a; text-align: center; }
 .lobby-ready-hint:empty, .lobby-join-waiting:empty, .lobby-join-more:empty, .lobby-difficulty-readout:empty { display: none; }
@@ -136,10 +140,6 @@
 }
 @media (max-width: 359px) {
   .lobby-hud { row-gap: 5px; }
-  .lobby-round .lobby-difficulty .lobby-size-button { font-size: 11px; padding-inline: 0; }
-  [data-local] .lobby-round { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) 72px; }
-  .lobby-round .lobby-size-row { gap: 2px; }
-  .lobby-round .lobby-size-control .lobby-size-button { font-size: 11px; padding-inline: 0; min-width: 0; }
   .lobby-status-text { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
   .lobby-screen-wrapper .lobby-visibility-hint, .lobby-screen-wrapper .lobby-difficulty-hint { display: none; }
   .lobby-screen-wrapper .lobby-visibility-option { grid-template-columns: auto auto; column-gap: 3px; }
@@ -159,46 +159,6 @@
   .lobby-size-control + .lobby-size-control { margin-top: 4px; }
 }
 
-/* Only the round setup bar sits above the local world. */
-[data-local] .lobby-hud {
-  inset-inline: 0; display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; padding-inline: clamp(16px, 2.5vw, 48px);
-  background: #171a20; color: #fff4d3; pointer-events: auto;
-}
-[data-local] .lobby-hud { top: 0; min-height: 86px; border-block-end: 3px solid #ab4c31; }
-.lobby-venue h1 { font-size: clamp(18px, 2vw, 28px); letter-spacing: 0; color: #ffcf50; }
-.lobby-venue p { margin-block-start: 5px; font-size: 14px; color: #eae3d6; }
-.lobby-venue p::before {
-  content: ""; display: inline-block; width: 8px; height: 8px;
-  margin-inline-end: 8px; border-radius: 50%; background: #77d4af;
-}
-.lobby-round {
-  display: grid; align-items: end; gap: 20px;
-  grid-template-columns: 180px 130px minmax(170px, 210px) 116px;
-}
-.lobby-round .lobby-hud-label { color: #f2e9da; font-size: 13px; letter-spacing: 0; }
-.lobby-round .lobby-size-control { margin: 0; }
-.lobby-round .lobby-difficulty { position: relative; }
-.lobby-round .lobby-difficulty-hint { display: none; position: absolute; top: 100%; inset-inline: -20px; margin-top: 1px; text-align: center; white-space: nowrap; font-size: 11px; }
-.lobby-round .lobby-size-button {
-  border: 1px solid #626972; border-radius: 6px; background: #262b33;
-  min-height: 40px; margin: 0; padding: 6px; color: #fff4d3; font-size: 14px;
-}
-.lobby-round .lobby-size-button:hover { background: #3b424b; }
-.lobby-round .lobby-size-button[aria-pressed="true"] {
-  border-color: #ffcf50; background: #47391e; color: #ffdc80;
-  font-weight: 700; box-shadow: inset 0 -2px #ffcf50;
-}
-.lobby-round .lobby-start {
-  margin: 0; min-height: 40px; padding: 6px 14px; color: #231905; background: #ffc933;
-  border: 0; border-bottom: 3px solid #ae7916; border-radius: 6px; font-size: 17px; font-weight: 700;
-}
-.lobby-round .lobby-start:hover:enabled { background: #ffdc72; }
-.lobby-round .lobby-start:active:enabled { transform: translateY(2px); }
-
-.lobby-venue { display: grid; grid-template-columns: auto auto; column-gap: clamp(8px, 1.6vw, 26px); align-items: center; }
-.lobby-venue p { grid-area: 2 / 1; }
-.lobby-venue .lobby-shortcuts { grid-area: 1 / 2 / 3 / 3; }
 .lobby-room-title, .lobby-settings-title { display: flex; align-items: center; justify-content: space-between; }
 .lobby-shortcuts { display: flex; gap: 4px; }
 .lobby-shortcuts button[aria-keyshortcuts], [data-touch] .lobby-shortcuts button.room-chat-toggle[aria-keyshortcuts] {
@@ -219,30 +179,3 @@
 .lobby-settings .arena-menu-button { border-radius: 5px; }
 .lobby-settings .arena-settings-toggle { cursor: pointer; }
 .lobby-settings .arena-settings-toggle input { width: 18px; height: 18px; }
-@media (max-width: 1080px) { .lobby-venue h1 { max-width: 155px; } }
-@media (max-width: 900px) {
-  .lobby-round { grid-template-columns: 126px 104px minmax(144px, 160px) 62px; gap: 8px; }
-  .lobby-round .lobby-size-button { padding-inline: 1px; font-size: 13px; }
-  .lobby-venue h1 { max-width: 130px; font-size: 15px; }
-  .lobby-venue p { font-size: 12px; }
-  .lobby-round .mode-plate-emblem-wrap { display: none; }
-}
-@media (max-width: 699px) {
-  [data-local] .lobby-hud { height: 132px; display: grid; grid-template-columns: minmax(0, 1fr); padding: 10px 12px 12px; gap: 10px; }
-  .lobby-venue { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .lobby-shortcuts { order: 1; }
-  .lobby-venue h1 { max-width: none; font-size: 16px; }
-  .lobby-venue p { margin: 0; }
-  .lobby-round { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr) 70px; gap: 6px; }
-}
-@media (max-width: 519px) {
-  [data-local] .lobby-hud { height: 206px; }
-  .lobby-venue h1 { max-width: 118px; font-size: 14px; }
-  .lobby-venue p { font-size: 11px; }
-  .lobby-round { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 84px; row-gap: 16px; }
-  .lobby-round .lobby-size-control:not(.lobby-difficulty) { grid-column: 1; }
-  .lobby-round .lobby-difficulty { grid-column: 2 / -1; }
-  .lobby-round .mode-plate { grid-column: 1 / 3; }
-  .lobby-round .lobby-difficulty-hint { display: block; inset-inline: 0; font-size: 10px; }
-  .lobby-round .lobby-size-button { min-height: 36px; }
-}
