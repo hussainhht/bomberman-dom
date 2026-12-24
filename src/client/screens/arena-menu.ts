@@ -1,4 +1,3 @@
-import { localPlay } from "../local/mode.js";
 import { button, div, element, input, p, span, type Definitions, type ViewContext } from "Rel3c";
 import {
   bindingActions, bindingCount, bindingLabels, displayKey, displayLabels,
@@ -10,6 +9,7 @@ import type { HelpTopic } from "./help-topics.js";
 import "./arena-menu.css";
 
 interface ArenaMenuProps {
+  solo: boolean;
   screen: string;
   connectionStatus: string;
   chatOpen: boolean;
@@ -147,7 +147,7 @@ function mainPanel<S extends ArenaMenuProps, D extends Definitions<S>>(scope: Vi
       button({ type: "button", class: "arena-menu-button",
         "aria-disabled": running.derive(state => !state.pauseMenu.canRequest),
         onClick: () => { if (running.state.pauseMenu.canRequest) commands.requestPause(); },
-      }, localPlay ? "Pause Match" : "Request Pause"),
+      }, running.derive(state => state.solo ? "Pause Match" : "Request Pause")),
     ]),
     action("Settings", () => commands.showMenu("settings")),
     action("Help", () => commands.showMenu("instructions")),

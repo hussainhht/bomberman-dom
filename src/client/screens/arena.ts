@@ -43,6 +43,7 @@ export interface ArenaCommands extends RoomChatCommands, Pick<TouchCommands, "pa
 }
 
 export interface ArenaStateProps extends RoomChatState, AbilityButtonState {
+  solo: boolean;
   helpTopic: HelpTopic;
   padDirection: Direction;
   debugHitboxes?: boolean;

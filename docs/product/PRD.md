@@ -51,7 +51,8 @@ decision, and assignment ambiguities should be checked with the evaluator.
 
 ### Deferred until mandatory requirements pass
 
-AI/solo/co-op, additional power-ups, dropped power-ups on death, 2v2 teams, and
+AI/solo/co-op (bots were added on request on 2026-12-24 and await approval; see
+[GAME_MODES.md](GAME_MODES.md#playing-with-bots)), additional power-ups, dropped power-ups on death, 2v2 teams, and
 ghost revival. Bonus designs will be decided later. Lily of the Valley is a future
 poison-themed item idea inspired by the “poisons the child” story reference;
 its gameplay effect, owner, and timing are undecided. It is not a committed feature.

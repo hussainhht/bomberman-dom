@@ -60,7 +60,8 @@ gameplay integration remain pending.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
 
 **2026-12-24, Proposed:** The host also picks the [game mode](GAME_MODES.md#modes)
-in a new room.
+in a new room and can add [bots](GAME_MODES.md#playing-with-bots). The arena comes
+from a [map vote](GAME_MODES.md#map-vote) instead of a host control.
 
 ## Approved player experience
 

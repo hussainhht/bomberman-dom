@@ -46,11 +46,16 @@ export function createEntryCharacterPicker<S extends EntryCharacterPickerProps>(
 export function createLobbyCharacterPicker<S extends LobbyCharacterPickerProps>(
   context: ViewContext<S, any>,
   onSelect: (characterId: CharacterId) => void,
-  localPlay: boolean,
+  solo: boolean,
 ) {
   const { derive } = context;
   const ownerOf = (state: DeepReadonly<S>, characterId: CharacterId) =>
     state.players.find(player => player.characterId === characterId);
+  // Bots hand their character over to anyone who wants it.
+  const rivalOf = (state: DeepReadonly<S>, characterId: CharacterId) => {
+    const owner = ownerOf(state, characterId);
+    return owner && !solo && !owner.isBot && owner.id !== state.playerId ? owner : undefined;
+  };
 
   return div({ class: "character-picker character-picker-lobby", role: "group", "aria-label": "Switch character" },
     span({ class: "character-picker-label" }, "Character"),
@@ -63,36 +68,26 @@ export function createLobbyCharacterPicker<S extends LobbyCharacterPickerProps>(
           class: derive(s => {
             const owner = ownerOf(s, characterId);
             const selected = owner !== undefined && owner.id === s.playerId;
-            const taken = !localPlay && owner !== undefined && owner.id !== s.playerId;
-            return `character-option${selected ? " is-selected" : ""}${taken ? " is-taken" : ""}`;
+            return `character-option${selected ? " is-selected" : ""}${rivalOf(s, characterId) ? " is-taken" : ""}`;
           }),
           "aria-pressed": derive(s => ownerOf(s, characterId)?.id === s.playerId),
-          disabled: derive(s => {
-            if (s.connectionStatus !== "open") return true;
-            if (localPlay) return false;
-            const owner = ownerOf(s, characterId);
-            return owner !== undefined && owner.id !== s.playerId;
-          }),
+          disabled: derive(s => s.connectionStatus !== "open" || rivalOf(s, characterId) !== undefined),
           "aria-label": derive(s => {
-            const owner = ownerOf(s, characterId);
-            if (owner?.id === s.playerId) return `${fullName}, selected`;
-            if (!localPlay && owner) return `${fullName}, taken by ${owner.nickname}`;
-            return `Switch to ${fullName}`;
+            if (ownerOf(s, characterId)?.id === s.playerId) return `${fullName}, selected`;
+            const rival = rivalOf(s, characterId);
+            return rival ? `${fullName}, taken by ${rival.nickname}` : `Switch to ${fullName}`;
           }),
           title: derive(s => {
-            const owner = ownerOf(s, characterId);
-            if (!localPlay && owner && owner.id !== s.playerId) return `${fullName} — Taken by ${owner.nickname}`;
-            return fullName;
+            const rival = rivalOf(s, characterId);
+            return rival ? `${fullName} — Taken by ${rival.nickname}` : fullName;
           }),
           onClick: () => onSelect(characterId),
         },
           span({ class: `character-portrait identity ${appearance}`, "aria-hidden": "true" }),
           span({ class: "character-name" }, CHARACTER_LABELS[characterId]),
           span({ class: "character-badge" }, derive(s => {
-            const owner = ownerOf(s, characterId);
-            if (owner?.id === s.playerId) return "You";
-            if (!localPlay && owner) return "Taken";
-            return "";
+            if (ownerOf(s, characterId)?.id === s.playerId) return "You";
+            return rivalOf(s, characterId) ? "Taken" : "";
           })),
         );
       }),

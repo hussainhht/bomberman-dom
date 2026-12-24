@@ -1,21 +1,11 @@
-import { movePlayer, type Direction } from "../../game/movement.js";
+import { lobbyPatrol } from "../../game/lobby-patrol.js";
+import { movePlayer } from "../../game/movement.js";
 import { isLobbySolid, LOBBY_COLUMNS, LOBBY_ROWS, LOBBY_SPAWNS } from "../../shared/lobby-world.js";
 import type { LobbyMoveRequest, LobbyPositions } from "../../shared/protocol/lobby-movement.js";
 
 type Member = { id: string; nickname: string; characterId: string };
 const stepMs = 1000 / 60;
 const collision = { isSolid: isLobbySolid, hasBomb: () => false };
-
-// Short, staggered walks between the counter, the aisle and the dining area.
-function patrol(index: number, tick: number): Direction {
-  const phase = tick % (240 + 60 * index);
-  const [out, back] = index === 1 ? ["up", "down"] as const
-    : index === 2 ? ["left", "right"] as const : ["right", "left"] as const;
-  const duration = [0, 30, 40, 36][index]!;
-  if (phase >= 24 * index && phase < 24 * index + duration) return out;
-  if (phase >= 180 && phase < 180 + duration) return back;
-  return "none";
-}
 
 export function createLocalLobby(roster: Member[], now: number) {
   const positions: LobbyPositions = {
@@ -41,7 +31,7 @@ export function createLocalLobby(roster: Member[], now: number) {
         tick++;
         roster.forEach(({ id }, index) => {
           const p = positions.positions[id]!;
-          const direction = index ? patrol(index, tick) : last < expires ? input.direction : "none";
+          const direction = index ? lobbyPatrol(index, tick) : last < expires ? input.direction : "none";
           const settledInputSeq = index ? 0 : input.inputSeq;
           if (direction === "none" && p.direction === direction && p.settledInputSeq === settledInputSeq) return;
           const { movement } = movePlayer({

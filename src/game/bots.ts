@@ -1,6 +1,6 @@
-import type { MatchInput, MatchPlayerState, MatchState } from "../../game/match.js";
-import type { Direction } from "../../game/movement.js";
-import { abilityForCharacter, ABILITY_TUNING } from "../../shared/abilities.js";
+import type { MatchInput, MatchPlayerState, MatchState } from "./match.js";
+import type { Direction } from "./movement.js";
+import { abilityForCharacter, ABILITY_TUNING } from "../shared/abilities.js";
 
 const moves = [
   [1, 0, "right"], [0, 1, "down"], [-1, 0, "left"], [0, -1, "up"],

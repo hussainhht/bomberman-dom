@@ -191,7 +191,8 @@ test("live lobby settings enforce host/phase authority and chat reports canonica
   const { connect, app } = await fixture(t);
   const host = await connect(); host.controller.createLobby("Host");
   const room = await host.until(state => state.players.length === 1);
-  host.controller.setMap("desert_rv");
+  host.controller.getConnection().send({ protocolVersion: 1, type: "room:set-map", requestId: "req_8001", roomId: room.roomId,
+    payload: { mapId: "desert_rv" } });
   await host.until(state => state.mapId === "desert_rv");
   host.controller.setVisibility("public");
   await host.until(state => state.visibility === "public");

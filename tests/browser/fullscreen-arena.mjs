@@ -1,4 +1,5 @@
 // Real browser and WebSocket acceptance. Requires an independent Playwright install.
+import { voteForMap } from "./vote.js";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
@@ -10,7 +11,7 @@ const option = (name, fallback) => process.argv.find(arg => arg.startsWith(`--${
 const mode = option("mode", "dev");
 const engine = option("browser", "chromium");
 const peerCount = Number(option("players", "4"));
-const map = option("map", peerCount === 4 ? "super_meth_lab" : "desert_rv");
+let map = option("map", peerCount === 4 ? "super_meth_lab" : "desert_rv");
 const roomExpiryMs = Number(option("expiry-ms", "10000"));
 assert.ok(["dev", "production"].includes(mode));
 assert.ok(["chromium", "firefox"].includes(engine));
@@ -23,7 +24,7 @@ await mkdir(output, { recursive: true });
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null,
   enableOrchestrator: true,
-  orchestratorOptions: { lobbyWaitMs: peerCount === 4 ? 0 : 24000, countdownDurationMs: peerCount === 4 ? 24000 : 1000, finishedRoomExpiryMs: roomExpiryMs },
+  orchestratorOptions: { lobbyWaitMs: peerCount === 4 ? 60000 : 24000, countdownDurationMs: peerCount === 4 ? 5000 : 1000, finishedRoomExpiryMs: roomExpiryMs },
 });
 const delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms));
 async function until(read, label, timeout = 12000) {
@@ -222,7 +223,8 @@ try {
       "reopening and closing chat preserves the original fade timeline");
     await animation.dispose();
     const previewRows = client => client.page.locator(".room-chat-preview .room-chat-text");
-    await Promise.all(clients.map(async client => {
+    // Players three and four join after the lobby exchange.
+    await Promise.all((name === "lobby" ? [host, guest] : clients).map(async client => {
       await previewFor(client, reply).waitFor();
       assert.deepEqual(await previewRows(client).allTextContents(), [message, reply], "both confirmed previews appear once in order");
       const first = previewFor(client, message);
@@ -250,18 +252,20 @@ try {
   await page.locator("#mode-card-classic").click();
   const code = await page.locator(".room-code-value").textContent();
   assert.ok(code);
-  await page.locator("#lobby-map-select").selectOption(map);
-  await until(() => host.received.findLast(m => m.type === "room:update")?.payload.mapId === map, "map selection");
   await screenshot("restaurant");
-  await Promise.all(clients.slice(1).map(async ({ page: peerPage }) => {
+  const joinRoom = peers => Promise.all(peers.map(async ({ page: peerPage }) => {
     await peerPage.locator("#room-code-input").fill(code);
     await peerPage.getByRole("button", { name: "Join Code", exact: true }).click();
   }));
+  await joinRoom([guest]);
   const lobbyMessage = "Hello";
   phase = "lobby chat previews";
   await exchangeChatWhileMoving({ name: "lobby", scene: "#lobby-world", sceneAnchor: ".pollos-floor img",
     moveType: "lobby:move", key: "KeyD", direction: "right", message: lobbyMessage, reply: "Ready for departure" });
   phase = "match admission";
+  // A full room counts down at once, and its map vote covers the lobby.
+  await joinRoom(clients.slice(2));
+  map = await voteForMap(page, map);
   const start = await until(() => host.received.find(m => m.type === "game:start"), "authoritative match start", 45000);
   assert.equal(start.payload.map.settingId, map);
   assert.equal(Object.keys(start.payload.state.players).length, peerCount);

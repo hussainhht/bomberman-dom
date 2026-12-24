@@ -113,19 +113,24 @@ test("host map size and destination reach the authoritative arena; invalid and l
 
   const guest = await connectClient();
   const joinedGuest = waitForMessage(guest, m => m.type === "request:result" && m.requestId === "req_1");
+  const voting = waitForMessage(host, m => m.type === "room:update" && m.payload.mapVote);
   guest.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "req_1", payload: { nickname: "Qasim", mode: "code", code } }));
   await joinedGuest;
+  // The cards are drawn at random. This one would not win without the vote:
+  // with none, the host's desert or the first card is played.
+  const voted = (await voting).payload.mapVote.candidates.findLast((id: string) => id !== "desert_rv");
+  host.send(JSON.stringify({ protocolVersion: 1, type: "room:vote-map", requestId: "req_5", roomId, payload: { mapId: voted } }));
   const refused = waitForMessage(guest, m => m.type === "request:result" && m.requestId === "req_2");
   guest.send(JSON.stringify({ protocolVersion: 1, type: "room:set-map-size", requestId: "req_2", roomId, payload: { mapSize: 13 } }));
   assert.equal((await refused).payload.code, "FORBIDDEN_AUTHORITY");
-  const late = waitForMessage(host, m => m.type === "request:result" && m.requestId === "req_5");
-  host.send(JSON.stringify({ protocolVersion: 1, type: "room:set-map-size", requestId: "req_5", roomId, payload: { mapSize: 13 } }));
+  const late = waitForMessage(host, m => m.type === "request:result" && m.requestId === "req_6");
+  host.send(JSON.stringify({ protocolVersion: 1, type: "room:set-map-size", requestId: "req_6", roomId, payload: { mapSize: 13 } }));
   assert.equal((await late).payload.code, "INVALID_REQUEST");
 
   const start = await waitForMessage(host, m => m.type === "game:start");
   assert.equal(start.payload.map.columns, 11);
   assert.equal(start.payload.map.rows, 11);
-  assert.equal(start.payload.map.settingId, "desert_rv");
+  assert.equal(start.payload.map.settingId, voted);
   assert.equal(start.payload.state.players[hostResult.payload.data.playerId].x, 1.5);
 });
 

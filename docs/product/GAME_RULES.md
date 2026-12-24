@@ -23,7 +23,8 @@ Hussain contributes lobby/session rules. Bader owns decisions and evaluator foll
 See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and draft payloads.
 
 **2026-12-24, Proposed:** [GAME_MODES.md](GAME_MODES.md) adds the Bad Blood mode.
-Classic follows this document unchanged.
+Classic follows this document, except that a match also ends once
+[only bots are left](GAME_MODES.md#playing-with-bots).
 
 ## 1. Selected provisional lobby policy
 
@@ -1044,6 +1045,10 @@ These are expected results, not tests already run:
   profile four-player play with chat against the project's performance target.
 
 ## 9. Map selection and RV decisions
+
+**2026-12-24, Proposed:** Players choose the arena in a [map vote](GAME_MODES.md#map-vote)
+during the countdown. The host's arena list was removed from the lobby on request.
+The Approved host choice below stays on record until Bader decides.
 
 **Updated:** 2026-10-10. **Decision status:** Mixed — Approved host map-choice
 authority, map defaults/lock timing, and RV scenery role; Open export/schema details.

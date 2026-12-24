@@ -62,7 +62,9 @@ test("deterministic map voting picks 3 unique random maps and resolves winners c
 
   const vote = createMapVote(7, 10_000);
   const [first, second, third] = vote.candidates as [MapId, MapId, MapId];
-  assert.equal(resolveMapVoteWinner(vote, "desert_rv"), "desert_rv", "zero votes preserve fallback map");
+  assert.equal(resolveMapVoteWinner(vote, second), second, "zero votes keep the room's map if it is one of the cards");
+  const hidden = MAP_IDS.find(id => !vote.candidates.includes(id))!;
+  assert.equal(resolveMapVoteWinner(vote, hidden), first, "players never get a map they were not shown");
 
   vote.votes[playerA] = second;
   vote.votes[playerB] = third;

@@ -1,6 +1,7 @@
 import { createApp, element, type KeyboardHandler } from "Rel3c";
 import { localPlay } from "./local/mode.js";
 import { createLocalConnection, type LocalOptions } from "./local/connection.js";
+import { createSwitchableConnection } from "./local/switch.js";
 import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type CharacterId } from "../shared/constants.js";
 import { createConnection } from "./network/connection.js";
 import { ClientSessionController } from "./session/lifecycle.js";
@@ -72,8 +73,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
   const url = options.wsUrl ?? defaultWsUrl;
   const savedCharacter = loadCharacter();
   const localOptions: LocalOptions = { mapId: DEFAULT_MAP_ID, mapSize: DEFAULT_MAP_SIZE, characterId: savedCharacter };
-  const connection = localPlay ? createLocalConnection(localOptions) : createConnection({ url });
+  const connection = createSwitchableConnection(createConnection({ url }), createLocalConnection(localOptions));
   const startingState = initialClientAppState();
+  startingState.solo = localPlay;
   startingState.settings = loadPlayerSettings();
   startingState.nickname = loadNickname();
   startingState.preferredCharacterId = savedCharacter;
@@ -223,7 +225,6 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         return winner ? `victory_${winner.appearance}` : "win";
       };
       const preloadArt = createArtPreloader();
-      if (localPlay) preloadArt(localOptions.mapId);
       let sharedOrigin: string | null = null;
       let lastTickSecond = 0;
       let lobbyInputFrozen = false;
@@ -292,6 +293,17 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           focusArenaAfterFrame();
         }
       };
+      // The closed mode cards are inert, which would drop focus on the page body
+      // and leave the keyboard dead until the next click.
+      const changeModePicker = (change: () => void) => {
+        const open = modePickerVisible(context.state);
+        change();
+        if (!open || modePickerVisible(context.state)) return;
+        queueMicrotask(() => {
+          if (live && activeLobby() && !menuOpen && !context.state.chatOpen) focus("#lobby-world");
+        });
+      };
+      const closeModePicker = () => changeModePicker(() => context.actions.setModePicker(false));
       const showMenu = (page: ArenaMenuPage) => setMenu({ page, capture: null, error: null });
       const backMenu = () => {
         const menu = context.state.arenaMenu;
@@ -312,7 +324,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         if (key.type !== "keydown" || (!activeArena() && !activeLobby()) || key.isComposing || key.altKey || key.ctrlKey || key.metaKey) return false;
         const menu = context.state.arenaMenu;
         if (key.key === "Escape" && activeLobby() && !menuOpen && modePickerVisible(context.state)) {
-          if (context.state.gameMode !== null) context.actions.setModePicker(false);
+          if (context.state.gameMode !== null) closeModePicker();
           event.preventDefault();
           return true;
         }
@@ -412,10 +424,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             previousScene = [];
             hasMapArtwork = false;
           }
-          const disablingMap = active?.id === "lobby-map-select" && (state.screen !== "waiting" || state.connectionStatus !== "open");
           const disablingSize = active instanceof HTMLElement && active.matches(".lobby-size-button") && (state.screen !== "waiting" || state.connectionStatus !== "open");
           const disablingControl = state.connectionStatus !== "open" && active instanceof HTMLElement && active.matches(".lobby-screen-wrapper button, .lobby-screen-wrapper select");
-          if (leavingLobby || disablingMap || disablingSize || disablingControl || relinquishMatchFocus || relinquishChatFocus) {
+          if (leavingLobby || disablingSize || disablingControl || relinquishMatchFocus || relinquishChatFocus) {
             // Disabling/removing a focused native control emits blur. Hand focus
             // to the stable shell before the next Rel3c render applies it.
             queueMicrotask(() => {
@@ -430,8 +441,8 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
                 roomId: state.roomId, roomCode: state.roomCode, isHost: state.isHost, players: state.players,
                 playerId: state.playerId, waitEndsAtMs: state.waitEndsAtMs, countdownEndsAtMs: state.countdownEndsAtMs,
                 mapVote: state.mapVote, visibility: state.visibility, mapId: state.mapId,
-                mapSize: state.mapSize, gameMode: state.gameMode, error: state.error }) : "";
-          if (!lobbyUi || lobbyUi !== previousLobbyUi) context.actions.updateFromSession(state);
+                mapSize: state.mapSize, gameMode: state.gameMode, botCount: state.botCount, error: state.error }) : "";
+          if (!lobbyUi || lobbyUi !== previousLobbyUi) changeModePicker(() => context.actions.updateFromSession(state));
           if (state.screen !== previousScreen) syncIntro();
           chatActive = context.state.chatOpen;
           previousLobbyUi = lobbyUi;
@@ -520,7 +531,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
 
       // 4. Connect session on startup (queued outside view mounting/frame lane to avoid ACTION_REENTRANT)
       queueMicrotask(() => {
-        if (live) connection.connect();
+        if (!live) return;
+        if (localPlay) connection.playSolo();
+        else connection.connect();
       });
       if (!localPlay && ["localhost", "127.0.0.1", "[::1]"].includes(window.location?.hostname ?? "")) {
         fetchSharedOrigin().then(origin => { sharedOrigin = origin; });
@@ -685,10 +698,16 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         sound.play("tick");
       };
       const setHelpTopic = (topic: HelpTopic) => context.actions.setHelpTopic(topic);
+      /** Back at the start screen, the normal game returns to its server. */
+      const endSolo = () => {
+        if (localPlay) { connection.connect(); return; }
+        if (!context.state.solo) return;
+        context.actions.setSolo(false);
+        connection.playOnline();
+      };
       const entryCommands = {
         playIntro: syncIntro,
         localOptions,
-        preloadArt,
         connect: () => connection.connect(),
         joinQuickPlay: (nickname: string) => {
           saveNickname(nickname);
@@ -696,6 +715,12 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         },
         createLobby: (nickname: string) => {
           saveNickname(nickname);
+          sessionController.createLobby(nickname, context.state.preferredCharacterId);
+        },
+        playBots: (nickname: string) => {
+          saveNickname(nickname);
+          context.actions.setSolo(true);
+          connection.playSolo();
           sessionController.createLobby(nickname, context.state.preferredCharacterId);
         },
         joinByCode: (nickname: string, code: string) => {
@@ -756,7 +781,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
         pad: inputController,
         startMatch: () => {
           const { roomId, screen } = sessionController.getState();
-          if (localPlay && roomId && screen === "waiting") {
+          if (context.state.solo && roomId && screen === "waiting") {
             connection.send({ protocolVersion: 1, type: "local:start", roomId, payload: {} });
           }
         },
@@ -765,7 +790,9 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           keyboardPartner.disconnect();
           sessionController.leaveRoom();
           // Enter on the next screen should start a new game, not return here.
-          context.actions.setRoomCodeInput("");
+          // An invite survives a solo warm-up.
+          if (!context.state.solo) context.actions.setRoomCodeInput("");
+          endSolo();
         },
         setCopyFeedback: (message: string | null) => context.actions.setCopyFeedback(message),
         inviteLink: (code: string) => inviteLink(window.location.origin, sharedOrigin, code),
@@ -775,17 +802,17 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           if (code) keyboardPartner.connect(code);
         },
         setMapSize: (size: Parameters<ClientSessionController["setMapSize"]>[0]) => sessionController.setMapSize(size),
-        setMap: (mapId: Parameters<ClientSessionController["setMap"]>[0]) => sessionController.setMap(mapId),
+        setBotCount: (count: Parameters<ClientSessionController["setBotCount"]>[0]) => sessionController.setBotCount(count),
         setVisibility: (visibility: Parameters<ClientSessionController["setVisibility"]>[0]) => sessionController.setVisibility(visibility),
         chooseGameMode: (mode: GameMode) => {
-          context.actions.setModePicker(false);
+          closeModePicker();
           return mode === sessionController.getState().gameMode || sessionController.setGameMode(mode);
         },
         openModePicker: () => {
           resetKeyboardInput();
           context.actions.setModePicker(true);
         },
-        closeModePicker: () => context.actions.setModePicker(false),
+        closeModePicker,
         voteMap: (mapId: Parameters<ClientSessionController["voteMap"]>[0]) => sessionController.voteMap(mapId),
         selectCharacter: (characterId: CharacterId) => {
           saveCharacter(characterId);
@@ -875,7 +902,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
           resetKeyboardInput();
           keyboardPartner.disconnect();
           sessionController.leaveMatch();
-          if (localPlay) connection.connect();
+          endSolo();
         },
       };
 

@@ -1,5 +1,6 @@
 // Real browser sessions and WebSockets. The test server stages a
 // corridor at tick zero, then runs the normal rules, scheduler and publication.
+import { voteForMap } from "./vote.js";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
@@ -13,7 +14,7 @@ const option = (name, fallback) => process.argv.find(arg => arg.startsWith(`--${
 const engine = option("browser", "chromium");
 const mode = option("mode", "production");
 const count = Number(option("players", "4"));
-const map = option("map", "super_meth_lab");
+let map = option("map", "super_meth_lab");
 const size = Number(option("size", "11"));
 const captureImages = option("screenshots", "1") !== "0";
 assert.ok(["chromium", "firefox"].includes(engine));
@@ -132,16 +133,13 @@ try {
   await host.page.getByRole("button", { name: "Create Lobby", exact: true }).click();
   await host.page.locator("#mode-card-classic").click();
   const code = await host.page.locator(".room-code-value").textContent();
-  await host.page.locator("#lobby-map-select").selectOption(map);
   await host.page.getByRole("button", { name: `${size}×${size}`, exact: true }).click();
-  await until(() => {
-    const settings = host.received.findLast(m => m.type === "room:update")?.payload;
-    return settings?.mapId === map && settings.mapSize === size;
-  }, "map selection");
+  await until(() => host.received.findLast(m => m.type === "room:update")?.payload.mapSize === size, "map size");
   await Promise.all(clients.slice(1).map(async ({ page }) => {
     await page.locator("#room-code-input").fill(code);
     await page.getByRole("button", { name: "Join Code", exact: true }).click();
   }));
+  map = await voteForMap(host.page, map);
   const start = await until(() => host.received.find(m => m.type === "game:start"), "match start");
   assert.equal(start.payload.map.settingId, map);
   assert.equal(start.payload.map.columns, size);

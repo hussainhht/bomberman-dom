@@ -26,10 +26,11 @@ import {
   type MapSize,
   type RoomVisibility,
 } from "../../shared/constants.js";
-import { createGameModeMessage, createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
+import { createGameModeMessage, createBotCountMessage, createMapSizeMessage, createVisibilityMessage } from "../../shared/protocol/lobby-controls.js";
 import { createMapVoteMessage } from "../../shared/protocol/map-vote.js";
 import { createCharacterSelectMessage } from "../../shared/protocol/character.js";
 import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from "../../shared/game-mode.js";
+import { isBotCount, type BotCount } from "../../shared/bots.js";
 import { readMapVote, type MapVoteState } from "../../shared/map-vote.js";
 import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
 import { isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
@@ -50,6 +51,8 @@ export interface RoomPlayerSummary {
   characterId: string;
   appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler";
   isHost: boolean;
+  /** A server bot in an online room. */
+  isBot?: boolean;
 }
 
 export interface ChatMessageSummary {
@@ -80,6 +83,8 @@ export interface ClientSessionState {
   mapSize: MapSize;
   /** This room's mode, or null while its host is still choosing. */
   gameMode: GameMode | null;
+  /** How many bots this room's host wants. */
+  botCount: BotCount;
   chatMessages: ChatMessageSummary[];
   matchId: string | null;
   isHost: boolean;
@@ -148,6 +153,7 @@ export class ClientSessionController {
     mapId: DEFAULT_MAP_ID,
     mapSize: DEFAULT_MAP_SIZE,
     gameMode: null,
+    botCount: 0,
     chatMessages: [],
     matchId: null,
     isHost: false,
@@ -325,8 +331,9 @@ export class ClientSessionController {
         mapId?: unknown;
         mapSize?: unknown;
         gameMode?: unknown;
-        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string }>
-          | Record<string, { nickname: string; isHost?: boolean; characterId?: string }>;
+        botCount?: unknown;
+        players?: Array<{ id: string; nickname: string; isHost?: boolean; characterId?: string; bot?: boolean }>
+          | Record<string, { nickname: string; isHost?: boolean; characterId?: string; bot?: boolean }>;
       } | undefined;
 
       if (payload) {
@@ -368,6 +375,7 @@ export class ClientSessionController {
             characterId: charId,
             appearance,
             isHost: payload.hostPlayerId !== undefined ? p.id === payload.hostPlayerId : Boolean(p.isHost),
+            ...(p.bot === true ? { isBot: true } : {}),
           };
         });
 
@@ -397,6 +405,7 @@ export class ClientSessionController {
           mapId: isMapId(payload.mapId) ? payload.mapId : this.state.mapId,
           mapSize: isMapSize(payload.mapSize) ? payload.mapSize : this.state.mapSize,
           gameMode: isGameMode(payload.gameMode) ? payload.gameMode : null,
+          botCount: isBotCount(payload.botCount) ? payload.botCount : 0,
           isHost: isLocalHost,
           error: null,
         });
@@ -750,10 +759,10 @@ export class ClientSessionController {
     return sent.ok;
   }
 
-  setMap(mapId: MapId): boolean {
+  setBotCount(botCount: BotCount): boolean {
     if (!this.state.roomId || !this.state.isHost || this.state.screen !== "waiting") return false;
-    const sent = this.connection.send(createMapChoiceMessage(this.state.roomId, mapId, this.requestIdAllocator.next()));
-    if (!sent.ok) this.setError(`Failed to change destination: ${sent.kind}`);
+    const sent = this.connection.send(createBotCountMessage(this.state.roomId, botCount, this.requestIdAllocator.next()));
+    if (!sent.ok) this.setError(`Failed to change the bots: ${sent.kind}`);
     return sent.ok;
   }
 

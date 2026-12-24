@@ -205,6 +205,8 @@ export interface MatchState {
   pendingDrops: Record<string, PendingDrop>;
   warnings: Record<string, AuthoritativeWarningRecord>;
   outcome: AuthoritativeOutcomeRecord | null;
+  /** Players nobody controls. Never published. */
+  bots: readonly string[];
   /** Counts for the final ranking, and who lit each flame. Published only with the outcome. */
   stats: Record<string, PlayerMatchStats>;
   flameOwners: Record<string, string>;
@@ -228,7 +230,7 @@ export interface MatchState {
 export interface CreateMatchOptions {
   matchId: string;
   gameMode?: GameMode;
-  roster: { id: string; nickname: string; characterId?: string }[];
+  roster: { id: string; nickname: string; characterId?: string; bot?: boolean }[];
   mapId?: string;
   mapSize?: MapSize;
   blockDensity?: number;
@@ -280,7 +282,7 @@ function withStandings(outcome: AuthoritativeOutcomeRecord | null, players: Matc
   })), outcome.endedAtMatchTimeMs) };
 }
 
-function determineOutcome(players: MatchState["players"], matchTimeMs: number): AuthoritativeOutcomeRecord | null {
+function determineOutcome(players: MatchState["players"], bots: readonly string[], matchTimeMs: number): AuthoritativeOutcomeRecord | null {
   const roster = Object.values(players);
   const survivors = roster.filter(player => !player.eliminated);
   if (survivors.length === 1 && (roster.length > 1 || matchTimeMs >= MATCH_LIMIT_MS)) return {
@@ -291,6 +293,10 @@ function determineOutcome(players: MatchState["players"], matchTimeMs: number): 
   };
   if (matchTimeMs >= MATCH_LIMIT_MS) return {
     kind: "draw", winnerPlayerId: null, reason: "time_limit", endedAtMatchTimeMs: matchTimeMs,
+  };
+  // Bots can dodge each other for minutes. Nobody should have to wait for that.
+  if (bots.length > 0 && survivors.every(player => bots.includes(player.id))) return {
+    kind: "draw", winnerPlayerId: null, reason: "only_bots_left", endedAtMatchTimeMs: matchTimeMs,
   };
   return null;
 }
@@ -319,7 +325,7 @@ export function settleFrozenDepartures(state: MatchState, departedPlayerIds: rea
     const departed = { ...player };
     if (forfeitPlayer(departed, stats, state.matchTimeMs)) players[id] = departed;
   }
-  return { ...state, players, stats, outcome: withStandings(determineOutcome(players, state.matchTimeMs), players, stats) };
+  return { ...state, players, stats, outcome: withStandings(determineOutcome(players, state.bots, state.matchTimeMs), players, stats) };
 }
 
 const DEFAULT_CHARACTERS = [
@@ -452,6 +458,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
     pendingDrops: {},
     warnings: {},
     outcome: null,
+    bots: options.roster.filter(player => player.bot).map(player => player.id),
     stats: Object.fromEntries(options.roster.map(player => [player.id, emptyMatchStats()])),
     flameOwners: {},
     effects: {},
@@ -1029,7 +1036,7 @@ export function stepMatch(
   }
 
   // 7. Evaluate outcome
-  const outcome = withStandings(determineOutcome(players, nextMatchTimeMs), players, stats);
+  const outcome = withStandings(determineOutcome(players, state.bots, nextMatchTimeMs), players, stats);
 
   if (
     outcome === null &&

@@ -37,8 +37,8 @@ async function until<T>(read: () => T | undefined | Promise<T | undefined>, labe
 const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? "playwright";
 const automation = await import(absolutePath(modulePath) ? pathToFileURL(modulePath).href : modulePath) as Automation;
 const choice = process.argv.includes("--browser=firefox") ? "firefox" : "chromium";
-const destination = process.argv.includes("--map=super_meth_lab") ? "super_meth_lab" : "desert_rv";
-const artifact = `restaurant-lobby-${choice}-${destination}`;
+
+const artifact = `restaurant-lobby-${choice}`;
 const browser = choice === "firefox" ? await automation.firefox.launch(process.env.FIREFOX_EXECUTABLE ? { executablePath: process.env.FIREFOX_EXECUTABLE } : undefined) : await automation.chromium.launch();
 const clients: Client[] = [], errors: string[] = [];
 let checkpoint = "entry";
@@ -114,15 +114,10 @@ try {
   await host.page.keyboard.press("Escape");
   await host.page.waitForFunction("document.activeElement?.id === 'lobby-world' && !document.querySelector('#arena-menu-panel')");
   checkpoint = "host settings";
-  await host.page.locator('#lobby-map-select').selectOption(destination);
-  await until(() => room(host).message.payload.mapId === destination ? true : undefined, 'authoritative destination');
   await host.page.getByRole('button', { name: 'Make public', exact: true }).click();
   await until(() => room(host).message.payload.visibility === 'public' ? true : undefined, 'public visibility');
   await host.page.getByRole('button', { name: 'Make private', exact: true }).click();
   await until(() => room(host).message.payload.visibility === 'private' ? true : undefined, 'private visibility');
-  await host.page.evaluate("document.querySelector('#lobby-map-select').focus()");
-  await host.page.keyboard.press('KeyT');
-  assert.equal(await host.page.locator('#room-chat-input').count(), 0, 'T ignores editable/select focus');
   // Free walking and collision before the second player starts the countdown.
   checkpoint = "free walking";
   await host.page.locator("#lobby-world").click({ position: { x: 100, y: 300 } });
@@ -188,11 +183,9 @@ try {
     await client.page.locator(".is-local .pollos-avatar-sprite").waitFor();
     assert.equal(await client.page.evaluate<boolean>("Promise.all([...document.images].map(img => img.decode().then(() => true, () => false))).then(results => results.every(Boolean))"), true);
   };
-  await host.page.evaluate("document.querySelector('#lobby-map-select').focus()");
   await join(guest);
   checkpoint = "shared chat";
-  assert.equal(await guest.page.locator('#lobby-map-select').count(), 0, 'guest has no host controls');
-  assert.equal(room(guest).message.payload.mapId, destination);
+  assert.equal(await guest.page.locator('.lobby-size-button').count(), 0, 'guest has no host controls');
   await guest.page.keyboard.press('KeyT');
   await guest.page.waitForFunction("document.activeElement?.id === 'room-chat-input'");
   assert.equal(room(guest).message.payload.mapSize, 11, "guest map size");
@@ -267,11 +260,10 @@ try {
   const startMap = start.payload.map as { columns: number; rows: number; settingId: string; walls: string[] };
   assert.equal(startMap.columns, 11);
   assert.equal(startMap.rows, 11);
-  assert.equal(startMap.settingId, destination, "server starts the chosen destination");
   assert.equal(clients.every(client => client.received.some(message => message.type === "game:start" && message.matchId === start.matchId)), true);
   assert.equal(host.sent.some(message => message.type === "player:move"), false, "lobby held keys cannot enter the match");
   await host.page.keyboard.up("ArrowRight");
-  await host.page.locator(`section.arena.map-pieces-${destination}`).waitFor();
+  await host.page.locator(`section.arena.map-pieces-${startMap.settingId}`).waitFor();
   assert.equal(await host.page.locator(".entity-layer .wall").count(), 0);
   assert.equal(await host.page.locator(".hitbox-layer").count(), 0);
   await host.page.locator("section.arena").click();
@@ -309,7 +301,7 @@ try {
   const sorted = intervals.slice(1).sort((a, b) => a - b);
   const callbackDurations = trace.flatMap(event => event !== null && typeof event === "object" && "name" in event && event.name === "FireAnimationFrame" &&
     "ph" in event && event.ph === "X" && "dur" in event && typeof event.dur === "number" ? [event.dur / 1000] : []);
-  const report = { browser: choice, version: browser.version(), destination, clients: 4, checks: "textures/camera/settings/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/hitbox visibility/bomb/retained moving player nodes",
+  const report = { browser: choice, version: browser.version(), clients: 4, checks: "textures/camera/settings/stable DOM/responsive/sprites/input/focus/chat/sync/cancel/boarding/door portal/departure/real arena/hitbox visibility/bomb/retained moving player nodes",
     developerArenaTools,
     displaySample: { samples: sorted.length, medianMs: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * .95)], over25Ms: sorted.filter(ms => ms > 25).length },
     capturedRafCallbacks: { count: callbackDurations.length, maxMs: callbackDurations.length ? Math.max(...callbackDurations) : null, scope: "individual traced callbacks, not complete frame cost" },

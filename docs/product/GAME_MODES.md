@@ -1,11 +1,11 @@
-# Game modes, abilities, victory and ranking
+# Game modes, bots, abilities, victory and ranking
 
 **Updated:** 2026-12-24.
 **Decision status:** Proposed. Requested as a major update on 2026-12-24 and
 implemented for review. Bader has not approved the rules, names or tuning yet.
 **Implementation status:** Implemented and tested; see [Checks](#checks).
 
-This page owns the two modes, the signature abilities, the victory scene and the
+This page owns the two modes, playing with bots, the map vote, the signature abilities, the victory scene and the
 ranking. Everything else in [GAME_RULES.md](GAME_RULES.md) applies to both modes.
 
 ## Modes
@@ -22,6 +22,34 @@ ranking. Everything else in [GAME_RULES.md](GAME_RULES.md) applies to both modes
 - If the host leaves first, the next host gets the choice.
 - The mode belongs to the room. A rematch room keeps it without asking again, and
   its host can still change it.
+
+## Playing with bots
+
+| Way to play | Who takes part | Where it runs |
+| --- | --- | --- |
+| **Play vs Bots** on the start screen | One person and three bots | In the browser, without the server |
+| **Bots** 0–3 in an online lobby | Two or more people, the rest bots | On the server, like any online match |
+
+- Bots work in both modes and use the same rules, speed and abilities as people.
+- Only the host changes the number, and only while the room is waiting.
+- An online match needs two real people. Bots never start one alone.
+- Bots only fill empty seats. When a person joins a full room, a bot leaves. When
+  the person leaves again, a bot comes back.
+- A bot gives up its character if a person wants it.
+- People and bots that fill all four seats start the countdown at once.
+- Bots do not vote for the map or on a pause.
+- A rematch keeps the number of bots.
+- The match ends as soon as only bots are left (`only_bots_left`). If one bot is
+  left, it wins. Several bots share first place. This also applies to solo play.
+
+Seating lives in `src/shared/bots.ts`, decisions in `src/game/bots.ts`.
+
+## Map vote
+
+The arena is chosen only on the three cards shown during the countdown. The host
+no longer has an arena list in the lobby, but still sets the map size. The most
+votes win. If nobody votes, the room plays its current map when that is one of the
+cards, and otherwise the first card.
 
 ## Signature abilities
 
@@ -92,11 +120,14 @@ to the map vote, and Return to Lobby waits.
 | Message or field | Direction | Content |
 | --- | --- | --- |
 | `room:set-mode` | Client to server | `roomId`, `requestId`, `{ "gameMode": "classic" }` or `"bad_blood"`. Same authority and lock as `room:set-map` |
+| `room:set-bots` | Client to server | `roomId`, `requestId`, `{ "botCount": 2 }`, a whole number from 0 to 3. Host only, while waiting |
+| `botCount` and `players[id].bot` | Room updates | The number the host asked for, and `true` for a bot |
 | `player:ability` | Client to server | `matchId`, `requestId`, `{}`. The server picks the ability from the character |
 | `gameMode` | Room updates and `game:start` | The mode, or `null` in a room that has not chosen |
 | `state.players[id].ability` | Snapshots, Bad Blood only | Cooldown, uses left and active timers, in match time |
 | `state.effects` | Snapshots, Bad Blood only | Short-lived marks on the board |
 | `bombs[id].variant` | Snapshots, Bad Blood only | `remote` or `blowout` |
+| `state.outcome.reason` | Final snapshot | Adds `only_bots_left` |
 | `state.outcome.standings` | Final snapshot | The ranking above |
 
 Request refusals: `ABILITIES_DISABLED`, `PLAYER_NOT_ACTIVE`, `ABILITY_NOT_READY`,
@@ -107,10 +138,13 @@ Request refusals: `ABILITIES_DISABLED`, `PLAYER_NOT_ACTIVE`, `ABILITY_NOT_READY`
 Checked on 2026-12-24 with Node 22.19 on Windows 11:
 
 - Rules: `tests/game/abilities.test.ts`, `tests/game/standings.test.ts`.
-- Rooms and authority: `tests/server/game-mode.test.ts`.
+- Rooms and authority: `tests/server/game-mode.test.ts`, `tests/server/hybrid-room.test.ts`.
+- Bots: `tests/game/bots.test.ts`, `tests/game/seat-bots.test.ts`, `tests/client/solo-switch.test.ts`.
 - Client: `victory`, `ability-hud`, `local-mode`, `leaderboard` and `help` in `tests/client/`.
 - Real matches in Chrome 159 and Firefox 159: both modes, all eight characters,
   a draw, a leaving host, late joining, rematch, skip, encore, replay, reduced
   motion, a phone-sized touch screen and the Pages build.
+- Bots in Chrome 159: solo on a desktop, on a phone-sized screen, over a LAN address
+  and with the server stopped, and two people with two bots through a rematch.
 
-Open: playtesting the balance with people, cross-machine play, and Bader's approval.
+Open: playtesting the balance and the bots with people, cross-machine play, and Bader's approval.

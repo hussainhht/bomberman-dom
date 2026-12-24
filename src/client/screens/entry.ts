@@ -1,4 +1,4 @@
-import { isMapId, isMapSize, MAP_IDS, MAP_LABELS, MAP_SIZES, type CharacterId, type MapId } from "../../shared/constants.js";
+import { isMapSize, MAP_SIZES, type CharacterId } from "../../shared/constants.js";
 import type { LocalOptions } from "../local/connection.js";
 import { localPlay } from "../local/mode.js";
 import { button, div, element, input as textInput, label, p, span, type FrameworkEvent, type ViewContext } from "Rel3c";
@@ -12,10 +12,10 @@ import "./entry.css";
 
 export interface EntryCommands {
   localOptions?: LocalOptions;
-  preloadArt?(id: MapId): void;
   connect(): void;
   joinQuickPlay(nickname: string): void;
   createLobby(nickname: string): void;
+  playBots(nickname: string): void;
   joinByCode(nickname: string, code: string): void;
   setNickname(nickname: string): void;
   setCharacter(characterId: CharacterId): void;
@@ -26,6 +26,7 @@ export interface EntryCommands {
 }
 
 export interface EntryStateProps {
+  solo: boolean;
   nickname: string;
   preferredCharacterId: CharacterId;
   roomCodeInput: string;
@@ -134,16 +135,7 @@ export function createEntryScreen<TState extends EntryStateProps>(
         ),
 
         localPlay && options ? div({ class: "entry-match-options" },
-          label({ class: "entry-field-group field-label" }, "Arena",
-            element("select", { class: "entry-input", value: options.mapId,
-              on: { change: e => {
-                if (e.target instanceof HTMLSelectElement && isMapId(e.target.value)) {
-                  options.mapId = e.target.value;
-                  commands.preloadArt?.(options.mapId);
-                }
-              } },
-            }, MAP_IDS.map(id => element("option", { value: id }, MAP_LABELS[id])))),
-          label({ class: "entry-field-group field-label" }, "Size",
+          label({ class: "entry-field-group field-label" }, "Map size",
             element("select", { class: "entry-input", value: String(options.mapSize),
               on: { change: e => {
                 const size = e.target instanceof HTMLSelectElement ? Number(e.target.value) : null;
@@ -164,6 +156,13 @@ export function createEntryScreen<TState extends EntryStateProps>(
             disabled: derive(s => !ready(s)),
             onClick: () => (localPlay ? commands.joinQuickPlay : commands.createLobby)(context.state.nickname),
           }, localPlay ? "Start" : "Create Lobby"),
+          // Needs a name but no server.
+          localPlay ? null : button({
+            type: "button",
+            class: "btn-entry btn-secondary btn-play-bots",
+            disabled: derive(() => !nickname.value.ok),
+            onClick: () => commands.playBots(context.state.nickname),
+          }, "Play vs Bots"),
         ),
 
         ...(!localPlay ? [

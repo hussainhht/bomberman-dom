@@ -27,6 +27,7 @@ import type { RoomChatPatch } from "./screens/room-chat.js";
 import { CHAT_HISTORY_LIMIT } from "../shared/chat.js";
 import { remainingSeconds } from "./countdown.js";
 import type { GameMode } from "../shared/game-mode.js";
+import type { BotCount } from "../shared/bots.js";
 import { copyStandings } from "../shared/standings.js";
 import type { AbilityHudState } from "./arena/ability-hud.js";
 import { HELP_TOPICS, type HelpTopic } from "./screens/help-topics.js";
@@ -43,6 +44,8 @@ export interface KeyboardPartnerView {
 }
 
 export interface ClientAppState {
+  /** Playing against bots in this browser, with no server. */
+  solo: boolean;
   screen: ScreenId;
   connectionStatus: ConnectionStatus;
   nickname: string;
@@ -67,6 +70,7 @@ export interface ClientAppState {
   mapId: MapId;
   mapSize: MapSize;
   gameMode: GameMode | null;
+  botCount: BotCount;
   /** The host reopened the mode cards. They open by themselves until a mode exists. */
   modePickerOpen: boolean;
   helpTopic: HelpTopic;
@@ -132,6 +136,7 @@ function isChatMessageList(value: unknown): value is ChatMessageSummary[] {
 
 export function initialClientAppState(): ClientAppState {
   return {
+    solo: false,
     debugHitboxes: false,
     screen: "entry",
     connectionStatus: "idle",
@@ -155,6 +160,7 @@ export function initialClientAppState(): ClientAppState {
     mapId: DEFAULT_MAP_ID,
     mapSize: DEFAULT_MAP_SIZE,
     gameMode: null,
+    botCount: 0,
     modePickerOpen: false,
     helpTopic: "play",
     chatMessages: [],
@@ -240,6 +246,8 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
   }, (draft, size) => {
     draft.layout = { width: size.width, height: size.height };
   }),
+
+  setSolo: action((value: unknown): value is boolean => typeof value === "boolean", (draft, solo) => { draft.solo = solo; }),
 
   setNickname: action((val: unknown): val is string => typeof val === "string", (draft, name) => {
     draft.nickname = name;
@@ -345,6 +353,7 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.mapSize = session.mapSize;
     if (changedRoom || !session.isHost || session.screen !== "waiting" || draft.gameMode !== session.gameMode) draft.modePickerOpen = false;
     draft.gameMode = session.gameMode;
+    draft.botCount = session.botCount;
     const localMember = session.playerId ? session.players.find(p => p.id === session.playerId) : undefined;
     if (localMember && isCharacterId(localMember.characterId)) {
       draft.preferredCharacterId = localMember.characterId;

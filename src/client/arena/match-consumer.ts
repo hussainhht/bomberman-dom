@@ -104,7 +104,7 @@ export interface AuthoritativePickupRecord {
 export interface AuthoritativeOutcomeRecord {
   kind: "winner" | "draw";
   winnerPlayerId: string | null;
-  reason: "last_player_standing" | "no_survivors" | "time_limit";
+  reason: "last_player_standing" | "no_survivors" | "time_limit" | "only_bots_left";
   endedAtMatchTimeMs: number;
   /** Final ranking, first place first. Older recordings lack it. */
   standings?: readonly Readonly<StandingRecord>[] | undefined;

@@ -1,4 +1,5 @@
 import { movePlayer } from "../game/movement.js";
+import { lobbyPatrol } from "../game/lobby-patrol.js";
 import type { LobbyMoveRequest, LobbyPosition, LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import { getRoom } from "./rooms.js";
 import { LOBBY_COLUMNS, LOBBY_ROWS } from "../shared/lobby-world.js";
@@ -7,9 +8,9 @@ import { LOBBY_COLUMNS, LOBBY_ROWS } from "../shared/lobby-world.js";
 export const DEFAULT_LOBBY_MOTION = Object.freeze({ columns: LOBBY_COLUMNS, rows: LOBBY_ROWS, speed: 3, stepMs: 1000 / 30, maxCatchUpSteps: 5, queueLimit: 16 });
 export type LobbyMotionConfig = { columns: number; rows: number; speed: number; stepMs: number; maxCatchUpSteps: number; queueLimit: number };
 type Intent = LobbyMoveRequest["payload"] & { receivedAtMs: number };
-type Member = { position: LobbyPosition; acceptedSeq: number; receivedAtMs: number; queue: Intent[] };
-export interface MovementRoom { id: string; phase: string; players: readonly { id: string }[]; lobby?: LobbyPositions }
-type Scene<R> = { room: R; atMs: number; members: Map<string, Member>; countdownDeadlineMs: number | null };
+type Member = { slot: number; bot: boolean; position: LobbyPosition; acceptedSeq: number; receivedAtMs: number; queue: Intent[] };
+export interface MovementRoom { id: string; phase: string; players: readonly { id: string }[]; bots?: readonly { id: string }[]; lobby?: LobbyPositions }
+type Scene<R> = { room: R; atMs: number; steps: number; members: Map<string, Member>; countdownDeadlineMs: number | null };
 
 export function lobbyWalkingAllowed(room: { phase: string; deadlineMs: number | null }, nowMs: number): boolean {
   return room.phase === "waiting" || (room.phase === "countdown" && room.deadlineMs !== null && nowMs < room.deadlineMs - 3000);
@@ -39,18 +40,27 @@ export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotion
   function sync(room: R, nowMs: number): void {
     if (registry.getRoom(room.id) !== room || room.players.length === 0 || (room.phase !== "waiting" && room.phase !== "countdown")) { scenes.delete(room.id); delete room.lobby; return; }
     let scene = scenes.get(room.id);
-    if (!scene) { scene = { room, atMs: nowMs, members: new Map(), countdownDeadlineMs: null }; scenes.set(room.id, scene); }
+    if (!scene) { scene = { room, atMs: nowMs, steps: 0, members: new Map(), countdownDeadlineMs: null }; scenes.set(room.id, scene); }
     const deadline = room.phase === "countdown" ? registry.deadline(room) : null;
     if (scene.countdownDeadlineMs !== null && deadline !== scene.countdownDeadlineMs) { stop(scene); scene.atMs = nowMs; }
     scene.countdownDeadlineMs = deadline;
-    for (const id of scene.members.keys()) if (!room.players.some(player => player.id === id)) scene.members.delete(id);
-    room.players.forEach((player, index) => {
-      if (!scene!.members.has(player.id)) scene!.members.set(player.id, {
-        position: { ...registry.spawn(index), direction: "none", settledInputSeq: 0 },
+    const { members } = scene;
+    const bots = room.bots ?? [];
+    const seats = [...room.players, ...bots];
+    for (const id of members.keys()) if (!seats.some(seat => seat.id === id)) members.delete(id);
+    seats.forEach((seat, index) => {
+      if (members.has(seat.id)) return;
+      // Someone who replaces a bot must not stand inside another member.
+      const taken = new Set([...members.values()].map(member => member.slot));
+      let slot = 0;
+      while (taken.has(slot)) slot++;
+      members.set(seat.id, {
+        slot, bot: index >= room.players.length,
+        position: { ...registry.spawn(slot), direction: "none", settledInputSeq: 0 },
         acceptedSeq: 0, receivedAtMs: nowMs, queue: [],
       });
     });
-    room.lobby = { columns: config.columns, rows: config.rows, positions: Object.fromEntries([...scene.members].map(([id, member]) => [id, { ...member.position }])) };
+    room.lobby = { columns: config.columns, rows: config.rows, positions: Object.fromEntries([...members].map(([id, member]) => [id, { ...member.position }])) };
   }
   function stop(scene: Scene<R>) {
     for (const member of scene.members.values()) {
@@ -89,14 +99,15 @@ export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotion
           scene.atMs = Math.max(scene.atMs, nowMs - config.stepMs * config.maxCatchUpSteps);
           while (scene.atMs + config.stepMs <= nowMs) {
             for (const member of scene.members.values()) {
-              if (nowMs >= member.receivedAtMs + 500) {
+              if (member.bot) member.position.direction = lobbyPatrol(member.slot, Math.round(scene.steps * config.stepMs * 60 / 1000));
+              else if (nowMs >= member.receivedAtMs + 500) {
                 member.position.direction = "none"; member.queue.length = 0; member.position.settledInputSeq = member.acceptedSeq;
               }
               while (member.queue[0] && member.queue[0].receivedAtMs <= scene.atMs) {
                 const input = member.queue.shift()!;
                 member.position.direction = input.direction; member.position.settledInputSeq = input.inputSeq;
               }
-              const elapsedMs = Math.max(0, Math.min(config.stepMs, member.receivedAtMs + 500 - scene.atMs));
+              const elapsedMs = member.bot ? config.stepMs : Math.max(0, Math.min(config.stepMs, member.receivedAtMs + 500 - scene.atMs));
               const moved = movePlayer({
                 movement: { x: member.position.x, y: member.position.y, bombExitCells: [] },
                 direction: member.position.direction, speed: config.speed, elapsedMs,
@@ -105,6 +116,7 @@ export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotion
               member.position.x = moved.movement.x; member.position.y = moved.movement.y;
             }
             scene.atMs += config.stepMs;
+            scene.steps++;
           }
         }
         sync(room, nowMs);
