@@ -10,7 +10,7 @@
 }
 
 .arena-fullscreen { --room-chat-width: clamp(248px, calc(var(--arena-board-left) - 28px), 460px); }
-.arena-fullscreen[data-hud-layout="sides"]:has(.arena-roster > .arena-player-card:nth-child(3)) { --room-chat-bottom: 116px; }
+.arena-fullscreen[data-hud-layout="sides"]:has(.arena-roster > .arena-player-card:nth-child(3)) { --room-chat-bottom: 158px; }
 .arena-fullscreen > .room-chat-toggle { position: absolute; z-index: 6; left: 20px; bottom: 8px; }
 
 button.room-chat-toggle[aria-keyshortcuts] {

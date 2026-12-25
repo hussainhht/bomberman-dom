@@ -23,7 +23,9 @@ import { createAbilityButton, type AbilityButtonState } from "./ability-button.j
 import { createVictoryScene, victoryScenePlaying, victoryWinner } from "../victory/scene.js";
 import { victoryCamera } from "../victory/camera.js";
 import type { HelpTopic } from "./help-topics.js";
-import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "./arena-stage.js";
+import type { GameMode } from "../../shared/game-mode.js";
+import { arenaBoardStyle, bombReadout, createArenaHud, effectiveSpeedPercent, fitArenaViewport, rangeReadout } from "./arena-stage.js";
+import { assetRoot } from "../local/mode.js";
 import { createArenaMenu, type ArenaMenuCommands } from "./arena-menu.js";
 import { isGameplayPaused, type ArenaMenuState, type PauseMenuState } from "./arena-menu-state.js";
 import { bindingActions, displayKey, movementHint } from "../input/settings.js";
@@ -47,6 +49,7 @@ export interface ArenaCommands extends RoomChatCommands, Pick<TouchCommands, "pa
 
 export interface ArenaStateProps extends RoomChatState, AbilityButtonState {
   solo: boolean;
+  gameMode?: GameMode | null;
   helpTopic: HelpTopic;
   padDirection: Direction;
   debugHitboxes?: boolean;
@@ -127,8 +130,10 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     state.screen === "arena" && state.connectionStatus === "open";
   const menuVisible = (state: Pick<ArenaStateProps, "screen" | "connectionStatus" | "arenaMenu" | "pauseMenu">) =>
     gameplay(state) && (state.arenaMenu.page !== null || isGameplayPaused(state.pauseMenu));
-  const localEliminated = context.computed(state =>
-    roster.value.find(player => player.id === state.playerId)?.eliminated === true);
+  const localPlayer = context.computed(state =>
+    roster.value.find(player => player.id === state.playerId));
+  const localEliminated = context.computed(() =>
+    localPlayer.value?.eliminated === true);
   // Follows the winner until the players settle, then holds.
   const camera = context.computed(state => {
     if (!victoryScenePlaying(state)) return null;
@@ -171,6 +176,7 @@ export function createArenaScreen<TState extends ArenaStateProps>(
       time: state => state.matchTime,
       localPlayerId: state => state.playerId,
       connectedPlayer: (state, id) => id !== state.playerId || state.connectionStatus === "open",
+      showAbilities: state => state.gameMode === "bad_blood" || state.abilityHud !== null,
       ariaHidden: state => state.postMatch.replayActive,
     }),
     element("section", {
@@ -271,18 +277,58 @@ export function createArenaScreen<TState extends ArenaStateProps>(
     createArenaEventSky(context, state => state.matchEvent),
     commands.startsHere() ? context.when(derive(state => state.screen === "arena"), () => p({ class: "arena-go", "aria-hidden": "true" }, "GO!")) : null,
     touchEnabled ? context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state) && !localEliminated.value),
-      pad => touchControls(commands, pad.derive(s => s.padDirection), true, events => createAbilityButton(pad, events))) : null,
+      pad => touchControls(commands, pad.derive(s => s.padDirection), true,
+        events => createAbilityButton(pad, events),
+        pad.derive(() => bombReadout(localPlayer.value?.upgrades).text))) : null,
     context.when(derive(state => gameplay(state) && !state.chatOpen && !menuVisible(state)), controls =>
       element("footer", { class: "arena-stage-controls", "aria-label": "Arena controls" },
         controls.when(controls.derive(() => localEliminated.value), () =>
-          span({ class: "arena-spectate-status", role: "status" }, "Eliminated · Spectating"), playing =>
+          span({ class: "arena-spectate-status", role: "status" }, "Eliminated · Spectating"), playing => [
+          !touchEnabled ? playing.when(playing.derive(() => localPlayer.value !== undefined), loadout =>
+            div({ class: "arena-local-loadout", "aria-label": "Your current upgrades" },
+              span({
+                class: loadout.derive(() => `arena-loadout-item${bombReadout(localPlayer.value?.upgrades).ready === 0 ? " is-empty" : ""}`),
+                title: loadout.derive(() => {
+                  const b = bombReadout(localPlayer.value?.upgrades);
+                  return `Bombs ready: ${b.ready} of ${b.capacity}`;
+                }),
+              },
+                element("img", { src: `${assetRoot}hud/bomb.svg`, alt: "", width: 15, height: 15, draggable: false }),
+                span({ class: "arena-loadout-label" }, "Bombs"),
+                span({ class: "arena-loadout-pips", "aria-hidden": "true" }, [0, 1, 2, 3].map(slot =>
+                  span({
+                    class: loadout.derive(() => {
+                      const b = bombReadout(localPlayer.value?.upgrades);
+                      if (slot >= b.capacity) return "arena-loadout-pip is-hidden";
+                      return slot < b.ready ? "arena-loadout-pip is-ready" : "arena-loadout-pip is-placed";
+                    }),
+                  }))),
+                span({ class: "arena-loadout-val" }, loadout.derive(() => bombReadout(localPlayer.value?.upgrades).text)),
+              ),
+              span({
+                class: loadout.derive(() => `arena-loadout-item${localPlayer.value?.surging ? " is-boosted" : ""}`),
+                title: loadout.derive(() => `Blast range: ${rangeReadout(localPlayer.value?.upgrades, localPlayer.value?.surging).range} tiles`),
+              },
+                element("img", { src: `${assetRoot}hud/flame.svg`, alt: "", width: 15, height: 15, draggable: false }),
+                span({ class: "arena-loadout-label" }, "Range"),
+                span({ class: "arena-loadout-val" }, loadout.derive(() => rangeReadout(localPlayer.value?.upgrades, localPlayer.value?.surging).text)),
+              ),
+              span({
+                class: loadout.derive(() => `arena-loadout-item is-${localPlayer.value ? effectiveSpeedPercent(localPlayer.value).tone : "base"}`),
+                title: loadout.derive(() => `Move speed: ${localPlayer.value ? effectiveSpeedPercent(localPlayer.value).text : "100%"}`),
+              },
+                element("img", { src: `${assetRoot}hud/speed.svg`, alt: "", width: 15, height: 15, draggable: false }),
+                span({ class: "arena-loadout-label" }, "Speed"),
+                span({ class: "arena-loadout-val" }, loadout.derive(() => localPlayer.value ? effectiveSpeedPercent(localPlayer.value).text : "100%")),
+              ),
+            )) : null,
           playing.when(playing.derive(state => !touchEnabled && state.settings.display.showHints), hints => [
             span(span({ class: "arena-keycap" }, hints.derive(state => movementHint(state.settings, partnerPlaying(state)))),
               span({ class: "arena-key-explanation" }, " Move")),
             span(span({ class: "arena-keycap" }, hints.derive(state => displayKey(state.settings.bindings.bomb[0]!))),
               span({ class: "arena-key-explanation" }, " Bomb")),
           ]),
-        ),
+        ]),
         touchEnabled ? null : createAbilityButton(controls),
         button({ type: "button", class: "arena-menu-shortcut", "aria-keyshortcuts": "Escape", onClick: () => commands.showMenu("main") },
           touchEnabled ? null : span({ class: "arena-keycap" }, "Esc"), " Menu"),

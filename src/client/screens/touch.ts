@@ -1,4 +1,4 @@
-import { button, div, type Binding, type Child, type FrameworkEvent, type NativeEvents } from "Rel3c";
+import { button, div, span, type Binding, type Child, type FrameworkEvent, type NativeEvents } from "Rel3c";
 import type { Direction, InputController } from "../input/controller.js";
 import "./touch.css";
 import { padDirection } from "../input/touch.js";
@@ -9,7 +9,13 @@ export interface TouchCommands {
   focusChatTarget(target: "game"): void;
 }
 
-export function touchControls(commands: TouchCommands, direction: Binding<Direction>, combat: boolean, abilityButton: ((events: NativeEvents) => Child) | null = null) {
+export function touchControls(
+  commands: TouchCommands,
+  direction: Binding<Direction>,
+  combat: boolean,
+  abilityButton: ((events: NativeEvents) => Child) | null = null,
+  bombCount?: Binding<string>,
+) {
   const { pad } = commands;
   let lastPadDirection: Direction = "none";
   const release = (event: FrameworkEvent<PointerEvent>) => {
@@ -55,7 +61,8 @@ export function touchControls(commands: TouchCommands, direction: Binding<Direct
     ),
     combat ? div({ class: "touch-actions" },
       abilityButton?.(events("ability")) ?? null,
-      button({ type: "button", class: "touch-bomb", tabindex: -1, "aria-label": "Place bomb", on: events("bomb") }),
+      button({ type: "button", class: "touch-bomb", tabindex: -1, "aria-label": "Place bomb", on: events("bomb") },
+        bombCount ? span({ class: "touch-bomb-count", "aria-hidden": "true" }, bombCount) : null),
     ) : null,
   );
 }

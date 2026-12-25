@@ -220,6 +220,7 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
     fit: () => fit.value,
     players: derive(() => scenePlayers.value),
     time: remainingTime,
+    showAbilities: state => Object.values(state.players).some(player => player.ability !== undefined),
     replay: true,
   }) :
     element("header", { class: "hud" },

@@ -302,7 +302,7 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .pickup.bomb_capacity,
 .pickup.flame_range,
 .pickup.speed,
-.pickup.poison { background-repeat: no-repeat; background-position: center; background-size: 32px 40px; image-rendering: auto; outline: 2px solid var(--pickup-color); outline-offset: 1px; }
+.pickup.poison { background-repeat: no-repeat; background-position: center bottom; background-size: 32px 40px; image-rendering: auto; }
 .pickup.bomb_capacity { --pickup-color: #D4A72C; background-image: var(--pickup-bomb-image, url("/assets/powerups/fulminated_mercury.png")); }
 .pickup.bomb_capacity.skin-meth { background-image: var(--pickup-bomb-fallback-image, url("/assets/powerups/bomb_capacity.png")); }
 .pickup.flame_range { --pickup-color: #F06432; background-image: var(--pickup-range-image, url("/assets/powerups/flame_range.png")); }
