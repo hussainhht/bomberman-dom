@@ -51,14 +51,17 @@ export const HELP_CHARACTERS = CHARACTER_IDS.map(characterId => {
 
 // The bomb pickup uses the same picture the arena draws.
 export const HELP_POWER_UPS = [
-  { image: "powerups/fulminated_mercury.png", name: "Bomb capacity",
-    text: "Have one more bomb down at once.", limit: `Up to ${BOMB_CAPACITY_MAX} bombs` },
-  { image: "powerups/flame_range.png", name: "Flame range",
-    text: "Your blast reaches one tile further.", limit: `Up to ${FLAME_RANGE_MAX} tiles` },
-  { image: "powerups/speed.png", name: "Speed",
-    text: `Move ${percent(speedFromLevel(1) / speedFromLevel(0) - 1)} faster per pickup.`, limit: `Stacks ${SPEED_LEVEL_MAX} times` },
-  { image: "powerups/poison.png", name: "Poison",
-    text: `A trap. You move ${percent(1 - POISON_SPEED_FACTOR)} slower and new bombs reach less far.`,
+  { image: "powerups/fulminated_mercury.png", name: "Bomb Capacity · Fulminated Mercury (+1)",
+    text: "Bomb with a glowing mercury crystal and +1 badge. Lets you place one more bomb at once.",
+    limit: `Up to ${BOMB_CAPACITY_MAX} bombs` },
+  { image: "powerups/flame_range.png", name: "Flame Range · Chili P (+1)",
+    text: "Fiery Chili P pepper with 4-way blast arrows and +1 badge. Extends your explosion reach by one tile.",
+    limit: `Up to ${FLAME_RANGE_MAX} tiles` },
+  { image: "powerups/speed.png", name: "Speed · Blue Sky (>>)",
+    text: `Pure blue crystal with speed chevrons. Move ${percent(speedFromLevel(1) / speedFromLevel(0) - 1)} faster per pickup.`,
+    limit: `Stacks ${SPEED_LEVEL_MAX} times` },
+  { image: "powerups/poison.png", name: "Poison · Toxic Batch (Trap)",
+    text: `Bubbling green lab flask with a skull warning. Slows you by ${percent(1 - POISON_SPEED_FACTOR)} and shrinks new blasts.`,
     limit: `Wears off after ${seconds(POISON_DURATION_MS)}` },
 ];
 

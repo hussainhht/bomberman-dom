@@ -35,10 +35,20 @@
   background: #ffce4d; border-color: #b07818; color: #201907;
 }
 .touch-controls .touch-bomb {
+  position: relative;
   width: 92px; height: 92px; margin: 0 4vw 0 0; border-radius: 50%;
   border: 3px solid #ffe093; border-bottom: 6px solid #bc7717;
   box-shadow: 0 4px 10px #0008;
   background: #ffc933 url("/assets/effects/bomb.png") center / 74% no-repeat;
+}
+.touch-bomb-count {
+  position: absolute; top: -5px; right: -4px;
+  min-width: 28px; padding: 2px 5px; border-radius: 999px;
+  background: #141a1e; border: 2px solid #ffc933; color: #fff6da;
+  font: 800 11px / 1 "Noto Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; text-align: center;
+  box-shadow: 0 2px 5px #0009;
+  pointer-events: none;
 }
 .touch-controls .touch-bomb:active { transform: translateY(3px); background-color: #ffe098; }
 .lobby-screen-wrapper .touch-controls { justify-content: flex-start; }
@@ -66,6 +76,9 @@
 [data-touch] .arena-hud .card-details { position: absolute; top: 4px; right: 5px; }
 [data-touch] .arena-hud .card-upgrades { margin-block: 3px; }
 [data-touch] .arena-hud .card-upgrades, [data-touch] .arena-hud .upgrade-stat { gap: 3px; }
+[data-touch] .arena-hud .upgrade-stat { padding: 1px 3px; }
+[data-touch] .arena-hud .upgrade-icon { width: 11px; height: 11px; }
+[data-touch] .arena-hud .bomb-pips, [data-touch] .arena-hud .card-ability { display: none; }
 [data-touch] .arena-spectate-status { position: absolute; top: 54px; right: 0; }
 [data-touch] .arena-fps { right: 4px; bottom: 0; }
 @media (min-width: 560px) and (orientation: landscape) {

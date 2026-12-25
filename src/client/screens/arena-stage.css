@@ -126,6 +126,8 @@
 .arena-fullscreen[data-hud-layout="sides"] .arena-roster {
   inset: var(--arena-card-top) var(--arena-card-inset) auto;
   height: var(--arena-card-span);
+  grid-template-columns: repeat(2, minmax(0, var(--arena-card-width, 196px)));
+  grid-auto-rows: auto;
   align-content: space-between;
   justify-content: space-between;
 }
@@ -134,15 +136,19 @@
   position: relative;
   min-width: 0;
   gap: 7px;
-  padding: 3px 6px;
+  padding: 5px 7px;
   border: 1px solid #48565b;
-  border-inline-start: 2px solid #a58c49;
-  background: #171d1f;
+  border-inline-start: 3px solid #a58c49;
+  border-radius: 5px;
+  background: #171d1feb;
+  box-shadow: 0 3px 10px #0006;
 }
 
 .arena-hud .arena-player-local {
+  border-color: #3f7c7c;
   border-inline-start-color: #75efed;
-  background: #182425;
+  background: #162426f2;
+  box-shadow: 0 0 0 1px #75efed33, 0 4px 12px #0007;
 }
 
 .arena-hud .identity {
@@ -194,22 +200,114 @@
 .arena-hud .lives { letter-spacing: 1px; font-size: 11px; }
 .arena-hud .life-slot.full { color: #ff7e83; }
 .arena-hud .life-slot.empty { color: #a3a1a1; }
-.arena-hud .card-upgrades { gap: 5px; margin-top: 2px; font-size: 10px; line-height: 1.1; }
-.arena-hud .upgrade-badge { padding: 0 2px; font-size: 9px; }
+.arena-hud .card-upgrades {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.1;
+}
+.arena-hud .upgrade-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #0f1417b8;
+  border: 1px solid #354147;
+}
+.arena-hud .upgrade-icon { flex: none; width: 13px; height: 13px; display: block; }
+.arena-hud .bomb-stat { border-color: #7c6522; }
+.arena-hud .bomb-stat.is-empty { border-color: #5c3a32; opacity: .78; }
+.arena-hud .bomb-stat.is-empty .upgrade-value { color: #ff9a7a; }
+.arena-hud .range-stat { border-color: #7d3e24; }
+.arena-hud .range-stat.is-boosted { border-color: #ff6a2c; background: #3c1c12; }
+.arena-hud .range-stat.is-boosted .upgrade-value { color: #ffb76b; }
+.arena-hud .speed-stat { border-color: #1f5c73; }
+.arena-hud .speed-stat.is-upgraded .upgrade-value { color: #6be7ff; }
+.arena-hud .speed-stat.is-boosted { border-color: #ffc933; background: #33290e; }
+.arena-hud .speed-stat.is-boosted .upgrade-value { color: #ffe07d; }
+.arena-hud .speed-stat.is-slowed { border-color: #6ea858; background: #1c2c18; }
+.arena-hud .speed-stat.is-slowed .upgrade-value { color: #b7f58c; }
+.arena-hud .bomb-pips { display: inline-flex; align-items: center; gap: 2px; }
+.arena-hud .bomb-pip {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #ffc933; border: 1px solid #101417;
+}
+.arena-hud .bomb-pip.is-placed { background: transparent; border-color: #9e8a4a; }
+.arena-hud .bomb-pip.is-hidden { display: none; }
+.arena-fullscreen:not([data-hud-layout="sides"]) .arena-hud .bomb-pips,
+.arena-fullscreen:not([data-hud-layout="sides"]) .arena-hud .card-ability { display: none; }
+
+.arena-hud .card-ability {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #221c14d9;
+  border: 1px solid #755b26;
+  color: #ffe399;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow: hidden;
+}
+.arena-hud .card-ability-icon { flex: none; width: 14px; height: 14px; display: block; }
+.arena-hud .card-ability-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .arena-hud .arena-player-card .combat-player-status {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
   color: #b8cbba;
-  font-size: 8px;
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: .07em;
   line-height: 1.05;
 }
 
 .arena-hud .arena-player-card.protected .combat-player-status { color: #83f3f0; }
+.arena-hud .arena-player-card.hasted .combat-player-status { color: #ffd84d; }
+.arena-hud .arena-player-card.surging .combat-player-status { color: #ff8e53; }
+.arena-hud .arena-player-card.slowed .combat-player-status { color: #9ff4ff; }
+.arena-hud .arena-player-card.poisoned .combat-player-status { color: #a7eb78; }
 .arena-hud .arena-player-card.eliminated .combat-player-status { color: #ff9294; }
 .arena-hud .arena-player-card.disconnected .combat-player-status { color: #ffcd75; }
+
+/* Compact personal loadout pill in the bottom desktop bar so bombs/range/speed read at a glance. */
+.arena-local-loadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  border: 1px solid #485b61;
+  border-top: 2px solid #75efed;
+  border-radius: 5px;
+  background: #141c20eb;
+  color: #eceff1;
+  font-size: 11px;
+}
+.arena-loadout-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.arena-loadout-item img { width: 15px; height: 15px; display: block; flex: none; }
+.arena-loadout-label { color: #a3b6bc; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.arena-loadout-val { color: #fff6da; font-weight: 700; font-variant-numeric: tabular-nums; }
+.arena-loadout-item.is-empty .arena-loadout-val { color: #ff9a7a; }
+.arena-loadout-item.is-boosted .arena-loadout-val { color: #ffd84d; }
+.arena-loadout-item.is-upgraded .arena-loadout-val { color: #6be7ff; }
+.arena-loadout-item.is-slowed .arena-loadout-val { color: #b7f58c; }
+.arena-loadout-pips { display: inline-flex; gap: 3px; align-items: center; }
+.arena-loadout-pip { width: 7px; height: 7px; border-radius: 50%; background: #ffc933; border: 1px solid #0c1013; box-shadow: 0 0 4px #ffc93388; }
+.arena-loadout-pip.is-placed { background: transparent; border-color: #9e8a4a; box-shadow: none; }
+.arena-loadout-pip.is-hidden { display: none; }
+@media (max-width: 960px) { .arena-loadout-label { display: none; } }
+@media (max-width: 760px) { .arena-local-loadout { display: none; } }
 
 .arena-stage-controls {
   position: absolute;

@@ -22,6 +22,17 @@ const phaseText = (hud: Readonly<AbilityHudState>): string => {
   }
 };
 
+const shortPhaseBadge = (hud: Readonly<AbilityHudState>): string => {
+  switch (hud.phase) {
+    case "ready": return "READY";
+    case "armed": return "DETONATE";
+    case "active": return "ACTIVE";
+    case "cooling": return `${hud.seconds}s`;
+    case "spent": return "USED";
+    case "out": return "OUT";
+  }
+};
+
 /**
  * The local player's signature ability. With `events` it is the touch button;
  * without, it only shows the key's state. Classic has no ability, so nothing
@@ -56,9 +67,17 @@ export function createAbilityButton<S extends AbilityButtonState, D extends Defi
       events
         ? button({ type: "button", class: className, tabindex: -1, "aria-label": label, on: events }, face)
         : div({ class: className, role: "img", "aria-label": label, title: `${ability.name}. ${ability.summary}` }, face),
-      events ? null : span({ "aria-hidden": "true" },
-        span({ class: "arena-keycap" }, scope.derive(state => displayKey(state.settings.bindings.ability[0]!))),
-        span({ class: "ability-name" }, ` ${ability.name}`)),
+      events
+        ? span({ class: "ability-touch-tag", "aria-hidden": "true" }, ability.name)
+        : span({ class: "ability-meta", "aria-hidden": "true" },
+          span({ class: "ability-meta-top" },
+            span({ class: "arena-keycap" }, scope.derive(state => displayKey(state.settings.bindings.ability[0]!))),
+            span({ class: "ability-name" }, ability.name),
+            span({ class: scope.derive(state => `ability-phase is-${state.abilityHud?.phase ?? "out"}`) },
+              scope.derive(state => state.abilityHud ? shortPhaseBadge(state.abilityHud as AbilityHudState) : "")),
+          ),
+          span({ class: "ability-cue" }, ability.cue),
+        ),
     );
   });
 }

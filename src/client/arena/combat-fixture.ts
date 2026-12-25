@@ -40,7 +40,7 @@ export const COMBAT_STAGES = [
 export type CombatStage = 0 | 1 | 2 | 3 | 4;
 
 export const PICKUP_LABELS: Record<FixturePickupType, string> = {
-  bomb_capacity: "Fulminated Mercury · Bomb capacity", flame_range: "Chili P · Flame range", speed: "Blue Crystal · Speed", poison: "Lily of the Valley · Poison",
+  bomb_capacity: "Fulminated Mercury · +1 Bomb", flame_range: "Chili P · +1 Flame range", speed: "Blue Sky · +15% Speed", poison: "Toxic Batch · Poison trap",
 };
 export const PICKUP_GLYPHS: Record<FixturePickupType, string> = {
   bomb_capacity: "B+", flame_range: "R+", speed: "S↑", poison: "☠",
