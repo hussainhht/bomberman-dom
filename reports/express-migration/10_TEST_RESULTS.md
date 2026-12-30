@@ -6,12 +6,17 @@ Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 
 | Check | Original | Migrated |
 | --- | --- | --- |
-| `npm test` | 893 of 893 pass | **935 of 935 pass** |
+| `npm test` | 893 of 893 pass, 3 of 3 runs | **940 of 940 pass**, 4 of 4 runs |
 | Failed, cancelled, skipped | 0 | 0 |
 | `npm run check`, three strict TypeScript projects | Pass | Pass |
 | `npm run build`, `build:pages`, `check:pieces` | Pass | Pass |
 | `npm ci` from an empty folder, then all of the above | Pass | Pass at `f6b16b7`, then 929 tests |
 | `npm audit` | 1 critical, 1 high | 0 |
+
+[Every run](evidence/npm-test.jsonl) used plain `npm test`, as you would type it, on `beb2931` and
+`049510a`. It takes about 20 seconds. While working I also used a script that runs the same files with
+fewer processes at once. An earlier plain run, right after the `ws` update, had one timeout, in the
+test of the Vite proxy. It has not come back.
 
 **No test was weakened, skipped or removed.** All original tests are still there and pass. Ten
 existing files changed only in an import path or the name of an internal field, and
@@ -31,18 +36,18 @@ versions:
 
 | Test | What breaks it | `beb2931` | `adb6a90` | Now |
 | --- | --- | --- | --- | --- |
-| `movement-sync`, "a malicious client…" | It waits exactly 150 ms for an update. I stopped the process for 200 ms at that point | Fails | Fails | Fails |
-| `hybrid-room`, "two people and two bots…" | Its pretend clock jumps minutes ahead while the heartbeat runs. I delayed a client's pong by 150 ms | Fails | Fails | Fails |
+| `movement-sync`, "a malicious client…" | It waits exactly 150 ms for an update. I stopped the process for 200 ms at that point, in `settle()` | Fails | Fails | Fails |
+| `hybrid-room`, "two people and two bots…" | Its pretend clock jumps minutes ahead while the heartbeat runs. I delayed a client's pong by 150 ms, with [this script](evidence/slow-pong.mjs) | Fails | Fails | Fails |
 
-So the tests are fragile on every version, and `heartbeat.ts` did not change. In play the clock is
-real and a client has 10 seconds to answer. If one of these two
-fails, run it again. If it fails twice, look for a real problem.
+[Review 4](opus/04_TEST_AND_PERFORMANCE_REVIEW.md) repeated both, with the same result. So the tests are
+fragile on every version, and `heartbeat.ts` did not change. In play the clock is real and a client has
+10 seconds to answer. If one of these two fails, run it again. If it fails twice, look for a real problem.
 
 ## Browsers
 
 Chromium 161 and Firefox 159, driven by Playwright on this machine. Each player has a separate
-browser context and a real WebSocket. [Every run](evidence/compare-browsers.jsonl), both engines at
-the same time, while the stability test ran:
+browser context and a real WebSocket. The last complete run of each version, with both engines at
+the same time and the stability test running ([all runs](evidence/compare-browsers.jsonl)):
 
 | Suite | Migrated, `c35bb57` | Original |
 | --- | --- | --- |
@@ -58,14 +63,17 @@ failed request or HTTP error, compares what every player received, and checks th
 or socket is left after they leave. Pictures: [arena](evidence/session-after-chromium-arena.jpg) and
 [results](evidence/session-after-chromium-results.jpg) in Chromium,
 [arena](evidence/session-after-firefox-arena.jpg) and
-[results](evidence/session-after-firefox-results.jpg) in Firefox.
+[results](evidence/session-after-firefox-results.jpg) in Firefox. After the last code change, `049510a`, I
+repeated the full session three times in both engines. All six passed. I did not repeat the other suites.
 
 ### The migration did not fix the last two
 
 Both suites are unreliable on both versions, so their results here **do not show that the new server is
 better, or that it is worse**.
 
-**Lobby** passed 3 of 6 runs on the migrated version and 0 of 7 on the original. It fails in one of
+**Lobby** passed 3 of 6 runs on the migrated version and 0 of 9 on the original. Three of those nine are
+in the older [baseline](evidence/before-browsers.jsonl) [files](evidence/retry-before-browsers.jsonl). Six
+of the 15 used a temporary copy of the suite with more logging; the data marks them. It fails in one of
 three places, each time in the browser and after the server's messages have arrived:
 
 - Line 249 looks at one player's page at the instant another player's page changes. The two
@@ -73,10 +81,11 @@ three places, each time in the browser and after the server's messages have arri
 - Line 256 waits for a picture that lasts about 300 ms, but takes a full-page screenshot first.
 - Line 264 waits for the "departing" scene, and can miss it for the same reason.
 
-**In-game menu** passed 2 of 2 in Firefox on the migrated version and 0 of 4 on the original. A fifth
-try there reached my time limit without output. The suite starts the match 1.5 seconds after the
-second player joins. Firefox opens four windows slowly, so a late player is told
-`MATCH_ALREADY_STARTED`. I ran only that start, to see whether the server matters:
+**In-game menu** passed 2 of 2 in Firefox on the migrated version and 0 of 3 on the original. Two more
+tries on the original, alone, also did not pass: one failed the same way and one reached my time limit. I
+did not keep their output. The suite starts the match 1.5 seconds after the second player joins. Firefox
+opens four windows slowly, so a late player is told `MATCH_ALREADY_STARTED`. I ran only that start, to see
+whether the server matters. I kept these counts, but not the output or the temporary script:
 
 | Start only, Firefox | Migrated | Original |
 | --- | --- | --- |
@@ -87,15 +96,21 @@ I did not change either suite. Their owner should decide how to fix the timing.
 
 ### Frame timing
 
-Time between frames in the four-player session, p50 / p95 / p99:
+Time between frames in the four-player session on `049510a` and the original. Three runs each, taking
+turns, with both engines at the same time and nothing else running. Median, and the range in brackets:
 
 | | Original | Migrated |
 | --- | --- | --- |
-| Chromium | 16.7 / 33.4 / 66.6 ms | 16.7 / 33.4 / 66.7 ms |
-| Firefox | 16.7 / 105.5 / 166.7 ms | 16.7 / 116.7 / 176.4 ms |
+| Chromium p50 | 16.7 ms | 16.7 ms |
+| Chromium p95 | 33.3 (33.3–33.4) ms | 33.4 (33.3–50.0) ms |
+| Chromium p99 | 50.0 (50.0–66.7) ms | 66.7 (50.0–83.3) ms |
+| Firefox p50 | 16.7 (16.7–66.7) ms | 16.7 (16.7–50.0) ms |
+| Firefox p95 | 100 (100–150) ms | 117 (100–150) ms |
+| Firefox p99 | 233 (174–233) ms | 200 (167–200) ms |
 
-One run each, with four browsers, a second engine and the stability test sharing one processor.
-They show no large change. They do **not** show whether the game reaches 60 FPS on a real screen.
+The ranges overlap, so I see no difference that three runs could prove. The page itself has the same
+source in both. Eight browser windows share one processor here, so these numbers do **not** show whether
+the game reaches 60 FPS on a real screen.
 
 ## LAN
 

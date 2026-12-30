@@ -11,6 +11,7 @@ This page tells what went wrong and what was done, including my own mistakes.
 | `ws` 8.22.0 queues a reply for every ping, even when nobody reads them | One peer can use up the server's memory | `fb0a2a6`, `ws` 8.23.4 |
 | Vite 8.3.4 has a critical advisory for its development server | Only matters if a developer exposes that server | `0693bf5`, Vite 8.3.7 |
 | Closing during startup left `listen()` unsettled, and failed starts left listeners | A stuck shutdown, mostly in tests | `adb6a90` |
+| Two more places went on after a send that can close the room: a match start, and a host letting someone in. Not seen with real `ws` | A match that runs on without a room, or a guest seated in a closed one | `049510a` (TP-08), tests in `realtime-disposal.test.ts` |
 | A refused upgrade could hold shutdown open: first when half-open, then when the peer never reads | Ctrl+C takes until that peer leaves | `adb6a90`, completed in `e921753` |
 | If a room's last connection closes in the middle of a bomb answer, the step goes on without a match. Not seen with real `ws` | The whole server could stop | `a1b51b4` (RT-01), test in `realtime-disposal.test.ts` |
 
@@ -31,6 +32,11 @@ This page tells what went wrong and what was done, including my own mistakes.
   made before its checks had passed.
 - **A test hung for four minutes.** It waited for an upgrade that never arrives after a reset.
   Every test and command now has a time limit.
+- **My reports were kinder to the migration than the data.** I left out the sizes 1 and 2, higher memory side by
+  side and slower Firefox frames, and explained the extra CPU away. Review 4 found this and the
+  reports now say it.
+- **My first stability test was weak.** Nobody moved, no match ended, and it could not fail on memory. The
+  new one catches two leaks planted on purpose.
 - **Two tests passed without testing anything.** My first scenario missed three of seven
   deliberate faults, and my first test for a peer that never reads passed without the fix.
   Each new test since then was first seen failing with its fix removed.
@@ -47,8 +53,8 @@ This page tells what went wrong and what was done, including my own mistakes.
 - **Two original tests failed once each on the rollback version.** Both depend on a fixed amount of
   time, and the same short delay breaks them on the original too. See
   [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
-- **One Vite proxy test timed out when the whole suite ran at default concurrency.** It passed
-  alone in both checkouts and in every bounded run since, so I treat it as load.
+- **One Vite proxy test timed out in one plain `npm test`**, right after the `ws` update. It passed alone in
+  both checkouts and in every run since, including four plain runs of the current code, so I treat it as load.
 - **The first baseline load and soak runs overlapped browser runs and Review 1.** They are kept
   as evidence and not used in the comparison.
 

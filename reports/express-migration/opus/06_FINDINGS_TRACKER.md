@@ -28,11 +28,11 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 
 | ID | Severity | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| EX-01 | P2 | A peer that never reads can hold shutdown open | `e921753` | Fixed. Test fails without the fix |
+| EX-01 | P2 | A peer that never reads can hold shutdown open | `e921753` | Fixed. Test fails without the fix. Confirmed by Review 4 |
 | EX-02 | P2 | Docs name the old `ws` and Vite | `f6b16b7` | Fixed, see AR-04 |
-| EX-03 | P3 | Unresponsive oversized sender stays 30 s | `e921753` | Fixed. Test fails without the fix |
+| EX-03 | P3 | Unresponsive oversized sender stays 30 s | `e921753` | Fixed. Test fails without the fix. Confirmed by Review 4 |
 | EX-04 | P3 | Two error paths | `e921753` | Fixed: one path |
-| EX-05 | P3 | Untested shutdown and `NODE_ENV` claims | `e921753` | Fixed. Tests fail with each fault put back |
+| EX-05 | P3 | Untested shutdown and `NODE_ENV` claims | `e921753` | Fixed. Tests fail with each fault put back. Confirmed by Review 4 |
 | EX-06 | P3 | Two undeclared harmless differences | [06](../06_DIFFERENTIAL_TESTING.md) | Documented |
 | EX-07 | P3 | DEP0170 warning | None | Accepted: one line per process, same reply |
 
@@ -40,9 +40,9 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 
 | ID | Severity | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| RT-01 | P2 | A connection that closes during a send in seat resume can crash the server; the original has the same weakness after a bomb answer | `a1b51b4` | Both fixed. Tests fail without the fixes |
-| RT-02 | P2 | No test notices if Resume stops waking the match | `a1b51b4` | Fixed. Test fails without the call |
-| RT-03 | P3 | Three more faults pass every check | `a1b51b4` | Fixed. Each test fails with its fault |
+| RT-01 | P2 | A connection that closes during a send in seat resume can crash the server; the original has the same weakness after a bomb answer | `a1b51b4` | Both fixed. Tests fail without the fixes. Confirmed by Review 4 |
+| RT-02 | P2 | No test notices if Resume stops waking the match | `a1b51b4` | Fixed. Test fails without the call. Confirmed by Review 4 |
+| RT-03 | P3 | Three more faults pass every check | `a1b51b4` | Fixed. Each test fails with its fault. Confirmed by Review 4 |
 | RT-04 | P3 | Same as EX-03 | `e921753` | Confirmed by Review 3, 14.2 s again |
 | RT-05 | P3 | The extraction is one commit | None | Accepted, as the reviewer advises |
 | RT-06 | P3 | State in the two match classes can be written from outside | None | Accepted: only the orchestrator holds them, it only reads, and getters would add more code than they protect |
@@ -53,8 +53,8 @@ Reading only. The lead ran the two code findings.
 
 | ID | Severity | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| GN-01 | P2 | Closing while a start is failing can end the process | `c35bb57` | Fixed. Happens only without a host, because Node 24 drops a pending lookup; `main.ts` always gives one. Test fails without the fix |
-| GN-02 | P2 | RT-01's fix missed one more read after a send | `c35bb57` | Fixed. Test fails without the fix |
+| GN-01 | P2 | Closing while a start is failing can end the process | `c35bb57` | Fixed. Happens only without a host, because Node 24 drops a pending lookup; `main.ts` always gives one. Test fails without the fix. Confirmed by Review 4 |
+| GN-02 | P2 | RT-01's fix missed one more read after a send | `c35bb57` | Fixed. Test fails without the fix. Confirmed by Review 4 |
 | GN-03 | P2 | Rollback guide would undo the security updates | `c35bb57` | Fixed: it now keeps them |
 | GN-04 | P2 | `lobby-movement.ts` called unchanged | `c35bb57` | Fixed |
 | GN-05 | P2 | Links to report 13 before it exists | Report 13 | Fixed |
@@ -65,3 +65,21 @@ Reading only. The lead ran the two code findings.
 
 The reviewer's shorter alternative for EX-07 would not cover `//a@[::1/#`, which starts
 with a slash and still cannot be parsed. The general last callback stays.
+
+## Review 4 · testing and performance, `871c558`
+
+| ID | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| TP-01 | P2 | No test notices if closed connections are kept | `049510a` | Fixed. A test for each of the two places, and the stability run now notices both |
+| TP-02 | P2 | Unfavourable results are left out of 07 and 13 | commit after `049510a` | Fixed: 1 and 2 players, unchanged page, side-by-side memory and Firefox added |
+| TP-03 | P2 | More CPU at 25 players is real, and was softened | commit after `049510a` | Fixed: said first in 07 and in its own row in 13 |
+| TP-04 | P2 | 935 of 935 was not measured with `npm test` | commit after `049510a` | Fixed: plain `npm test` passed 4 of 4 times, 940 tests, about 20 s. The original 3 of 3 |
+| TP-05 | P3 | The stability run does less than 08 says | `049510a` | Fixed: new script with a whole match, 20 other connections a second and a memory limit; run again |
+| TP-06 | P3 | Three sentences in 07 do not match the data | commit after `049510a` | Fixed |
+| TP-07 | P3 | Closing a refused upgrade is not tested | `049510a` | Fixed. Test fails without that line |
+| TP-08 | P3 | Two places still act after sending | `049510a` | Both fixed. Tests fail without the fixes |
+| TP-09 | P3 | Some claims in 10 have no data | commit after `049510a` | Fixed: missing runs and the pong script added, counts corrected, the rest marked as not kept |
+| TP-10 | P3 | The load comparison always ends as failed | commit after `049510a` | Documented next to the command |
+| TP-11 | P3 | Limits of the server comparison not written down | `049510a` | Fixed: list in 06, commits in the output |
+
+The reviewer also changed the content type of `.mp3` files and no test noticed. One does now.

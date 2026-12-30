@@ -16,7 +16,7 @@ or deployed.
 | --- | --- | --- |
 | HTTP | Hand-written routing in `application.ts` | Express in `http/app.ts`, with the same file delivery in `http/frontend.ts` |
 | WebSocket | `ws` 8.22.0, set up in the file of an older implementation | `ws` 8.23.4, set up in `realtime/transport.ts` |
-| Live server | One orchestrator of 1,442 lines | 1,198 lines, with connections, queued input, pauses and replies in their own files |
+| Live server | One orchestrator of 1,442 lines | 1,199 lines, with connections, queued input, pauses and replies in their own files |
 | Older implementation | Partly loaded by the running server | Kept with its tests, never loaded; a test guards that |
 | Startup and shutdown | Could hang or leave listeners behind | Always finish |
 
@@ -24,28 +24,34 @@ Messages, game rules, timing, addresses, headers and commands are the same. See 
 [original](01_CURRENT_ARCHITECTURE.md) and [new](09_FINAL_ARCHITECTURE.md) diagrams.
 
 Express was requested. The previous routing worked, and Express gives players nothing they can
-see. It gives new routes a familiar place, and costs 84 more packages in the lockfile and about
-0.35 s at startup.
+see. It gives new routes a familiar place. It costs 84 more packages in the lockfile, and the
+resources in the table below.
 
 ## Before and after
 
 | Metric | Before | After | Difference | Status |
 | --- | ---: | ---: | ---: | --- |
-| Tests passed | 893 | 935 | +42 | Pass |
+| Tests passed | 893 | 940 | +47 | Pass |
 | Tests failed | 0 | 0 | 0 | Pass |
 | Build time, median | 3.32 s | 3.34 s | +0.5% | Same |
 | Startup time | 633 ms | 976 ms | +54% | **Limit failed.** Loading Express, once per launch. Accepted |
-| HTTP P95 | 3.4 ms | 3.5 ms | +3% | Pass |
-| WebSocket P95 | 4.3 ms | 4.2 ms | −2% | Pass |
-| Memory (RSS) | 100 MiB | 92 MiB | −8% | Pass |
-| CPU, % of one core | 59 | 84 | +42% | **Limit failed.** With V8's young heap fixed: 79 and 81 for two copies of the original, 80 migrated |
+| HTTP P95 | 3.4 ms | 3.5 ms | +3% | Pass. Failed once at 50 players: 5.0 → 6.4 ms, not repeated |
+| WebSocket P95 | 4.3 ms | 4.2 ms | −2% | Pass. Failed once at 50 players: 5.4 → 7.0 ms, not repeated |
+| Unchanged page P95 | 7.5 ms | 9.1 ms | +23% | Pass here. **Limit failed** at 10 (7.4 → 11.1 ms) and 50 players (13.3 → 17.9 ms). Accepted |
+| Memory (RSS) | 100 MiB | 92 MiB | −8% | Pass. **Side by side it is higher**: about 103 → 125 MiB. It grows no faster than before |
+| CPU, % of one core, taking turns | 59 | 84 | +42% | **Limit failed.** Too noisy to trust, so measured again side by side |
+| CPU, % of one core, side by side | 87 and 92 | 104 | about +15–20% | **Higher.** At 50 players lower: 100 and 102 → 89. Probably V8's heap size |
 | Event-loop delay P99 | 17.3 ms | 17.2 ms | −1% | Pass |
 | Simulation stability | 59.97 steps/s, 0 discarded | 59.99 steps/s, 0 discarded | 0 | Pass |
-| Browser frame timing P95, Chromium | 33.4 ms | 33.4 ms | 0 | Same. Not a 60 FPS test |
+| Frame timing P95, Chromium | 33.3 ms | 33.4 ms | 0 | Same. Not a 60 FPS test |
+| Frame timing P95, Firefox | 100 ms | 117 ms | +17% | Within the noise: 100–150 ms in both. Not a 60 FPS test |
 
-Rows from startup to event loop are medians with 25 players and three visitors loading the page. At 50 players
-HTTP P95 (5.0 → 6.4 ms) and WebSocket P95 (5.4 → 7.0 ms) also failed their limits once; the longer run at
-50 did not repeat it. In all, 11 of 48 limits failed, and the performance report explains each one.
+Rows from startup to event loop are for 25 players and three visitors loading the page. In "side by side", two
+copies of the original and the migrated version ran at the same moment. In all, 11 of 48 limits failed:
+startup four times, CPU three times, the unchanged page twice, HTTP and WebSocket once each.
+
+**In short: no game step or update was lost, and answers to players stay as fast. The price of Express is
+about 0.35 s at startup, a few milliseconds per page load, up to about 30 MiB, and some CPU at 25 players.**
 
 Details: [performance](07_PERFORMANCE_COMPARISON.md), [stability](08_STABILITY_TESTS.md),
 [tests](10_TEST_RESULTS.md).
@@ -69,7 +75,7 @@ Vite 8.3.4 → 8.3.7, none removed. `npm audit` went from one critical and one h
 
 ## Bugs
 
-Six were in the original and are fixed. The two that matter most: one client could stop the
+Seven were in the original and are fixed. The two that matter most: one client could stop the
 whole server by resetting its connection at the wrong moment, and one client could fill the
 server's memory with pings. I introduced or missed four more; reviews found them and they are fixed too.
 Both lists, and what did not work along the way, are in [issues and fixes](11_ISSUES_AND_FIXES.md).
@@ -82,7 +88,7 @@ Both lists, and what did not work along the way, are in [issues and fixes](11_IS
 | [2 Express](opus/02_EXPRESS_REVIEW.md) | Claude Opus 5.6 | `bc84138` | Pass |
 | [3 Real-time](opus/03_REALTIME_REVIEW.md) | Claude Opus 5.6 | `6c1a4bc` | Pass |
 | [Extra](opus/EXTRA_GEMINI_REVIEW.md) | Gemini Neon | `a1b51b4` | Pass with conditions, since met |
-| 4 Testing and performance | Claude Opus 5.6 | | In progress |
+| [4 Testing and performance](opus/04_TEST_AND_PERFORMANCE_REVIEW.md) | Claude Opus 5.6 | `871c558` | Pass with conditions, since met |
 | 5 Final audit | Claude Opus 5.6 | | Not started |
 
 Every finding and its fix is in the [tracker](opus/06_FINDINGS_TRACKER.md). The first session was
@@ -120,7 +126,8 @@ node --import tsx scripts/perf/express-load.mjs <original>,. 5 3 4,10,25,50 dist
 node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 . dist
 ```
 
-`<original>` is a checkout of `beb2931` with its packages installed. Browser suites need
+`<original>` is a checkout of `beb2931` with its packages installed. The load command ends with an error,
+because startup breaks its limit. That is expected. Browser suites need
 Playwright; see [DEVELOPMENT](../../docs/technical/DEVELOPMENT.md#browser-tests).
 
 ## Go back

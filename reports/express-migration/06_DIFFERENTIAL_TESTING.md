@@ -59,6 +59,15 @@ tests cover those.
 
 ## Limits
 
-Timers and clocks are simulated here, so this shows order and content, not speed.
-See the [performance comparison](07_PERFORMANCE_COMPARISON.md) for real time and
-[test results](10_TEST_RESULTS.md) for browsers.
+"Identical" means the content and order of messages, and the status, headers and body of HTTP
+answers. The comparison does **not** see:
+
+- the live 60-steps-a-second scheduler, speed, or the moment a message is handled. Timers and
+  clocks are simulated here. See the [performance comparison](07_PERFORMANCE_COMPARISON.md),
+- heartbeat pings and WebSocket close codes. Server tests cover these,
+- the order and spelling of header names in the 112 normal requests. The 15 raw ones include them,
+- large files, images, sound and fonts, and downloads that stop halfway. Tests cover each content
+  type and a broken download, and Review 2 compared a real build,
+- browsers. See the [test results](10_TEST_RESULTS.md).
+
+The output names the two commits it compared.

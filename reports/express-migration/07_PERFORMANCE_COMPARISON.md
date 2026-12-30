@@ -1,11 +1,13 @@
 # 07 · Performance, original against migrated
 
-**Players see no difference in timing. The server starts about 0.35 s later, once per
-launch, and does slightly more work per page request.** Eleven of the 48 limits I had
-fixed in advance failed. Four are that startup time. The other seven are explained below.
+**The game keeps its timing. The server starts about 0.35 s later, does a little more work per
+page request, and with normal settings uses about 15–20% more CPU at 25 players and less at 50.**
+Eleven of the 48 limits I had fixed in advance failed. Four are that startup time. The other
+seven are discussed below.
 
 Original is `beb2931`. Migrated is `dbf6608`, or `c35bb57` for the side-by-side runs;
-between them only two small guards were added.
+between them only two small guards were added. The current code, `049510a`, adds one more guard and
+schedules a match just before announcing it. I did not repeat the load runs for that.
 
 ## How it was measured
 
@@ -22,7 +24,8 @@ programs were open. Both versions serve the same `dist`.
 | Side by side | Original, a second copy of it, and migrated **at the same moment**, 20 s, 4 rounds | [default](evidence/compare-side-by-side.jsonl), [fixed heap](evidence/compare-side-by-side-fixed-heap.jsonl) |
 
 The limits are at the top of `scripts/perf/express-load.mjs` and were committed in
-`71c6530`, before the first comparison. A limit fails when the median is worse by more than
+`71c6530`, before the first full comparison. A 2-second trial of both versions four minutes earlier
+already used the same limits. A limit fails when the median is worse by more than
 both a percentage and an absolute amount.
 
 ## The match itself
@@ -45,14 +48,21 @@ Medians, original → migrated. **Bold** failed its limit.
 
 | Players | HTTP p95 ms | WebSocket p95 ms | Unchanged page p95 ms | CPU, % of a core | Memory MiB | Startup ms |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1, not judged | 3.1 → 3.6 | 2.8 → 3.0 | 9.8 → 10.9 | 70 → 87 | 76 → 90 | 638 → 971 |
+| 2, not judged | 3.3 → 4.2 | 3.1 → 3.3 | 10.1 → 13.2 | 85 → 94 | 84 → 83 | 632 → 968 |
 | 4 | 4.1 → 3.7 | 3.7 → 3.7 | 10.5 → 11.1 | 83 → 78 | 89 → 95 | **750 → 1092** |
 | 10 | 3.3 → 3.5 | 3.2 → 3.7 | **7.4 → 11.1** | **71 → 78** | 112 → 92 | **656 → 980** |
 | 25 | 3.4 → 3.5 | 4.3 → 4.2 | 7.5 → 9.1 | **59 → 84** | 100 → 92 | **633 → 976** |
 | 50 | **5.0 → 6.4** | **5.4 → 7.0** | **13.3 → 17.9** | **78 → 98** | 91 → 98 | **635 → 1077** |
 | 100, not judged | 4.8 → 5.2 | 5.6 → 5.6 | 11.4 → 14.1 | 96 → 100 | 103 → 107 | 646 → 972 |
 
-"Unchanged page" is five files requested again with their ETag. The control had no failed
-limit in 36, so these failures needed an explanation.
+"Unchanged page" is five files requested again with their ETag. I had set limits for 4, 10, 25 and 50
+players only. By the same limits, CPU, memory and startup would also fail at 1 player, and startup, CPU,
+the unchanged page and the first page (p95 45 → 74 ms) at 2.
+
+The control had no failed limit in 36. That is weaker than it sounds: CPU at 25 players was 95 for
+one copy of the original and 80 for the other. In the other order it would have failed. **So the CPU
+limit is within the noise of the alternating runs**, and I repeated it side by side.
 
 ## More measurements
 
@@ -80,8 +90,8 @@ identical. The page and its two scripts differ because of the newer Vite.
 **Startup: Express has to be loaded.** Importing it alone takes 305–341 ms in plain Node and
 392–430 ms through `tsx`. Nothing else at startup changed. It happens once per launch.
 
-**CPU: mostly V8 choosing a different heap size, not Express.** Running both at the same
-moment removes the effect of clock speed and other programs. The result pointed both ways:
+**CPU: more at 25 players, less at 50.** Running both at the same moment removes the effect of
+clock speed and other programs. With normal settings:
 
 | Side by side, medians | Original | Original again | Migrated | Migrated ÷ originals, each round |
 | --- | ---: | ---: | ---: | --- |
@@ -90,9 +100,11 @@ moment removes the effect of clock speed and other programs. The result pointed 
 | Collections per second, 25 players | 7.2 | 7.2 | 9.3 | 1.10, 1.52, 1.32, 1.12 |
 | Collections per second, 50 players | 8.7 | 9.3 | 4.9 | 0.44, 0.67, 0.44, 0.79 |
 
-CPU followed the number of garbage collections. V8 grows its area for new objects in steps,
-and a small change in what a program allocates moves those steps. So I gave all three the
-same fixed size (`--min-semi-space-size=16 --max-semi-space-size=16`) and repeated it:
+At 25 players the migrated version was higher in all four rounds, and [Review 4](opus/04_TEST_AND_PERFORMANCE_REVIEW.md)
+saw the same in two more. At 50 it was lower. The probable cause is V8: in these runs CPU followed the
+number of garbage collections. V8 grows its area for new objects in steps, and a small change in what a
+program allocates moves those steps. To test that, I gave all three the same fixed size
+(`--min-semi-space-size=16 --max-semi-space-size=16`):
 
 | Side by side, fixed heap area | Original | Original again | Migrated | Migrated ÷ originals, each round |
 | --- | ---: | ---: | ---: | --- |
@@ -101,16 +113,23 @@ same fixed size (`--min-semi-space-size=16 --max-semi-space-size=16`) and repeat
 | Main thread %, 25 players | 51.7 | 52.4 | 53.6 | 1.04, 1.02, 1.04, 1.01 |
 | Main thread %, 50 players | 63.8 | 63.8 | 64.1 | 0.98, 0.99, 1.00, 1.03 |
 
-The gap disappears. What stays is roughly 1–2 points of one core, with about 250 page and
-health requests a second.
+With that setting the gap is gone, apart from roughly 1–2 points of one core for about 250 page and
+health requests a second. **But we do not start the game with that setting**, so the first table is what
+you get. The explanation also does not cover the judged run (59 → 84): there both collected garbage
+equally often. Much of that difference is noise, as the original alone ranged from 57 to 80.
 
-**WebSocket and HTTP p95 at 50 players did not come back.** In the 10 s runs the migrated
-version was a little faster (HTTP 4.0 against 4.3 ms, WebSocket 4.5 against 5.4 ms); side by side they were equal
-within the control's spread.
+**WebSocket and HTTP p95 at 50 players did not come back.** In the 10 s runs at 50 players the migrated
+version was a little faster (HTTP 4.0 against 4.3 ms, WebSocket 4.5 against 5.4 ms). At 25 it was a little
+slower (HTTP 4.3 against 3.8 ms, WebSocket 4.3 against 4.2 ms). Side by side they were equal within the
+spread of the two originals.
 
-**Unchanged page p95 stays a little higher.** Side by side it was 1.06–1.51 times the originals
-at 25 players with the default heap and 0.99–1.09 with the fixed one. In milliseconds that is
-up to 3 for five files, at an endpoint a player calls when loading the page.
+**The unchanged page is a little slower.** Its median was higher at every size in the judged run, by
+0.6 to 1.6 ms for five files. Its p95 was up to 4.6 ms higher there, and 6.7 ms in one side-by-side round.
+This is the extra work Express does for each request. A player pays it once, when the page loads.
+
+**Memory is a little higher side by side.** At 25 players the originals used 100 and 106 MiB and the
+migrated version 125, or 112 and 113 against 125 with the fixed heap. At 50 there was no difference with normal
+settings. The judged run did not show it. In the [stability run](08_STABILITY_TESTS.md) it was 24–30 MiB.
 
 ## Verdict against the limits
 
@@ -118,9 +137,9 @@ up to 3 for five files, at an endpoint a player calls when loading the page.
 | --- | --- |
 | Match steps, discarded steps, missed updates, update interval, event loop | Pass in every run |
 | HTTP and WebSocket p95 | Failed once at 50 players, not repeatable |
-| CPU | Failed at 10, 25 and 50 when alternating, and at 25 and 50 in the 10 s run. Side by side it is higher at 25 and lower at 50. Explained above |
-| Unchanged page p95 | Failed at 10 and 50; small, and accepted |
-| Memory | Pass in the judged run. Side by side at 25 players it was 125 against 103 MiB, which would fail. See the [15-minute run](08_STABILITY_TESTS.md) |
+| CPU | Failed at 10, 25 and 50 when alternating, and at 25 and 50 in the 10 s run. Side by side it is 15–20% higher at 25 and about 12% lower at 50. Accepted: no step was lost |
+| Unchanged page p95 | Failed at 10 and 50. A few ms per page load, accepted |
+| Memory | Pass in the judged run. Side by side at 25 players 125 against about 103 MiB, which would fail. It grows no faster than before, see the [stability run](08_STABILITY_TESTS.md) |
 | Startup | Fails, about +0.35 s, accepted as the price of Express |
 
 I changed no limit after seeing results, and no Node setting. A fixed heap area lowered CPU

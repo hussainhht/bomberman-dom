@@ -16,7 +16,7 @@ Resume here after an interruption. Order follows the accepted part of
 - [x] Browser suites in both engines on the migrated build, with fair retries on the original.
 - [x] Alternating and side-by-side load with frontend traffic, timing probe, 15-minute run, build time (AR-09, AR-10).
 - [x] Rollback tried from `ebf52e8`: same files as `adb6a90`, clean install, checks, build and start.
-- [ ] Review 4.
+- [x] Review 4 (pass with conditions; all eleven findings handled in `049510a` and the commit after it).
 - [ ] Resolve findings, technical docs, rollback and evidence. Review 5 and verdict.
 - [ ] Beyond this host: independent LAN machines and physical-display rendering stay unverified.
 

@@ -1,0 +1,7 @@
+{"version": "original", "commit": "beb2931", "command": "npm test", "run": 1, "tests": 893, "pass": 893, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 20.0}
+{"version": "original", "commit": "beb2931", "command": "npm test", "run": 2, "tests": 893, "pass": 893, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 17.3}
+{"version": "original", "commit": "beb2931", "command": "npm test", "run": 3, "tests": 893, "pass": 893, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 19.4}
+{"version": "migrated", "commit": "049510a", "command": "npm test", "run": 1, "tests": 940, "pass": 940, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 20.8}
+{"version": "migrated", "commit": "049510a", "command": "npm test", "run": 2, "tests": 940, "pass": 940, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 20.2}
+{"version": "migrated", "commit": "049510a", "command": "npm test", "run": 3, "tests": 940, "pass": 940, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 21.9}
+{"version": "migrated", "commit": "049510a", "command": "npm test", "run": 4, "tests": 940, "pass": 940, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 19.8}
