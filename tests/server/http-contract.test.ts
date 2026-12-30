@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import fs from "node:fs";
+import promises, { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
+import { syncBuiltinESMExports } from "node:module";
+import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import { gunzipSync } from "node:zlib";
 import WebSocket from "ws";
@@ -101,4 +105,55 @@ test("only the exact upgrade path accepts a query and shutdown isolates two list
   await Promise.all([a.app.close(), closed]);
   assert.equal(a.app.transport.clients.size, 0);
   assert.equal((await b.read("/health")).status, 200);
+});
+
+/** Sends the request line exactly as written, which HTTP clients refuse to do. */
+async function rawLine(port: number, line: string): Promise<string> {
+  const socket = connect({ host: "127.0.0.1", port });
+  socket.write(`${line} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+  let text = "";
+  for await (const chunk of socket) text += chunk;
+  return text;
+}
+
+test("targets a router cannot parse get the same empty statuses as any other", async t => {
+  const { port } = await setup(t);
+  for (const [line, status] of [
+    ["GET http://[::1/", 400], ["HEAD http://[::1/", 400], ["POST http://[::1/", 405], ["OPTIONS http://[::1/", 405],
+    ["GET http://h/health", 400], ["GET *", 400], ["OPTIONS *", 405], ["GET ?x", 400], ["GET /health#x", 404],
+  ] as const) {
+    const [head, body] = (await rawLine(port, line)).split("\r\n\r\n");
+    assert.match(head!, new RegExp(`^HTTP/1.1 ${status} `), line);
+    assert.doesNotMatch(head!, /content-type|powered/i, line);
+    assert.equal(/^Allow: GET, HEAD$/im.test(head!), status === 405, line);
+    assert.match(body!, /^0?$/, line); // Nothing, or the end mark of an empty chunked body.
+  }
+});
+
+function replaceFs(t: TestContext, target: object, name: string, implementation: () => unknown) {
+  t.mock.method(target as Record<string, () => unknown>, name, implementation);
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+}
+
+test("an unexpected failure is an empty 500 that names nothing, in any NODE_ENV", async t => {
+  const { read } = await setup(t);
+  const logged = t.mock.method(console, "error", () => {});
+  replaceFs(t, promises, "stat", () => Promise.reject(new Error("C:/private/path is broken")));
+  const response = await read("/");
+  assert.equal(response.status, 500);
+  assert.equal(response.body.length, 0);
+  assert.equal(response.headers["content-type"], undefined);
+  assert.equal(logged.mock.callCount(), 1);
+});
+
+test("a file that fails part way ends that connection and leaves the server running", async t => {
+  const { read } = await setup(t);
+  t.mock.method(console, "error", () => {});
+  replaceFs(t, fs, "createReadStream", () => Readable.from((async function* () {
+    yield Buffer.from("expo");
+    throw new Error("disk error");
+  })()));
+  await assert.rejects(read(asset), { code: "ECONNRESET" });
+  assert.equal((await read("/health")).status, 200);
 });
