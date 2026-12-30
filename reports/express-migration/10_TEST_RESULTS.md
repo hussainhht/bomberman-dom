@@ -39,7 +39,7 @@ versions:
 | `movement-sync`, "a malicious client…" | It waits exactly 150 ms for an update. I stopped the process for 200 ms at that point, in `settle()` | Fails | Fails | Fails |
 | `hybrid-room`, "two people and two bots…" | Its pretend clock jumps minutes ahead while the heartbeat runs. I delayed a client's pong by 150 ms, with [this script](evidence/slow-pong.mjs) | Fails | Fails | Fails |
 
-[Review 4](opus/04_TEST_AND_PERFORMANCE_REVIEW.md) repeated both, with the same result. So the tests are
+[Review 4](opus/04_TESTING_PERFORMANCE_REVIEW.md) repeated both, with the same result. So the tests are
 fragile on every version, and `heartbeat.ts` did not change. In play the clock is real and a client has
 10 seconds to answer. If one of these two fails, run it again. If it fails twice, look for a real problem.
 

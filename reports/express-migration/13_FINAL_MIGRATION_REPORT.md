@@ -88,7 +88,7 @@ Both lists, and what did not work along the way, are in [issues and fixes](11_IS
 | [2 Express](opus/02_EXPRESS_REVIEW.md) | Claude Opus 5.6 | `bc84138` | Pass |
 | [3 Real-time](opus/03_REALTIME_REVIEW.md) | Claude Opus 5.6 | `6c1a4bc` | Pass |
 | [Extra](opus/EXTRA_GEMINI_REVIEW.md) | Gemini Neon | `a1b51b4` | Pass with conditions, since met |
-| [4 Testing and performance](opus/04_TEST_AND_PERFORMANCE_REVIEW.md) | Claude Opus 5.6 | `871c558` | Pass with conditions, since met |
+| [4 Testing and performance](opus/04_TESTING_PERFORMANCE_REVIEW.md) | Claude Opus 5.6 | `871c558` | Pass with conditions, since met |
 | 5 Final audit | Claude Opus 5.6 | | Not started |
 
 Every finding and its fix is in the [tracker](opus/06_FINDINGS_TRACKER.md). The first session was

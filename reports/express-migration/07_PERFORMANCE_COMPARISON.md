@@ -100,7 +100,7 @@ clock speed and other programs. With normal settings:
 | Collections per second, 25 players | 7.2 | 7.2 | 9.3 | 1.10, 1.52, 1.32, 1.12 |
 | Collections per second, 50 players | 8.7 | 9.3 | 4.9 | 0.44, 0.67, 0.44, 0.79 |
 
-At 25 players the migrated version was higher in all four rounds, and [Review 4](opus/04_TEST_AND_PERFORMANCE_REVIEW.md)
+At 25 players the migrated version was higher in all four rounds, and [Review 4](opus/04_TESTING_PERFORMANCE_REVIEW.md)
 saw the same in two more. At 50 it was lower. The probable cause is V8: in these runs CPU followed the
 number of garbage collections. V8 grows its area for new objects in steps, and a small change in what a
 program allocates moves those steps. To test that, I gave all three the same fixed size
