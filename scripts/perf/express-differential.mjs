@@ -11,6 +11,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
+import { connect as openSocket } from "node:net";
+import { playScenario } from "./live-scenario.mjs";
 
 const [before, after = "."] = process.argv.slice(2);
 assert.ok(before, "Supply a checkout of the original revision");
@@ -54,6 +56,16 @@ async function exercise(directory) {
       await fetchRaw(asset, "HEAD", headers);
       await fetchRaw(asset, "GET", { ...headers, "if-none-match": entry.response.etag });
       await fetchRaw(asset, "GET", { ...headers, "if-none-match": "*" });
+    }
+    // Request lines that HTTP clients refuse to send, byte for byte apart from the date.
+    const raw = [];
+    for (const line of ["GET http://[::1/", "HEAD http://[::1/", "POST http://[::1/", "OPTIONS http://[::1/", "GET http://h/health", "GET *",
+      "OPTIONS *", "GET ?x", "GET /health#x", "GET //h/health", "GET /\\health", "GET /health;x", "get /health", "CONNECT h:80"]) {
+      const socket = openSocket({ host: "127.0.0.1", port });
+      socket.write(`${line} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+      let text = "";
+      for await (const chunk of socket) text += chunk;
+      raw.push({ line, text: text.replace(/^Date: .*\r\n/m, "") });
     }
     async function connect() {
       const socket = new WebSocket(`ws://127.0.0.1:${port}/ws?test=1`);
@@ -105,7 +117,9 @@ async function exercise(directory) {
     await b.flush();
     await a.flush();
     const frames = peers.map(p => p.frames);
-    return { http, frames, timing: app.orchestrator.getMatchTiming() };
+    const timing = app.orchestrator.getMatchTiming();
+    const { log, timing: scenarioTiming, types } = await playScenario(createApplication);
+    return { http, raw, frames, timing, scenario: log, scenarioTiming, scenarioTypes: types };
   } finally {
     for (const peer of peers) peer.socket.terminate();
     await app.close();
@@ -128,7 +142,8 @@ try {
   }
   console.log(JSON.stringify({ http: original.http.length, statuses: Object.fromEntries([...new Set(original.http.map(r => r.status))].map(s => [s, original.http.filter(r => r.status === s).length])),
     frames: original.frames.map(list => list.length), frameTypes: [...new Set(original.frames.flat().map(m => m.type))],
-    timing: original.timing, original: digest(original), candidate: digest(candidate), cleanup: "both empty" }, null, 2));
+    rawRequestLines: original.raw.length, timing: original.timing, scenarioSends: original.scenario.length, scenarioTypes: original.scenarioTypes,
+    scenarioTiming: original.scenarioTiming, original: digest(original), candidate: digest(candidate), cleanup: "both empty" }, null, 2));
 } finally {
   Object.assign(crypto, { randomUUID, randomInt });
   syncBuiltinESMExports();
