@@ -12,7 +12,7 @@ Resume here after an interruption. Order follows the accepted part of
 - [x] Split transport and historical adapter out of the live import graph (AR-11). Extended differential (AR-06).
 - [x] Extract realtime parts that own state (AR-05, AR-07, AR-12), in one commit instead of one each.
 - [x] Review 3 on that extraction (pass; findings fixed).
-- [x] Clean `npm ci`, checks, both builds, map pieces and 929 tests in a fresh checkout (`f6b16b7`). Repeat on the final commit.
+- [x] Clean `npm ci`, checks, both builds, map pieces and 929 tests in a fresh checkout (`f6b16b7`), again with 940 tests and `npm start` at `4d8c240`.
 - [x] Browser suites in both engines on the migrated build, with fair retries on the original.
 - [x] Alternating and side-by-side load with frontend traffic, timing probe, 15-minute run, build time (AR-09, AR-10).
 - [x] Rollback tried from `ebf52e8`: same files as `adb6a90`, clean install, checks, build and start.

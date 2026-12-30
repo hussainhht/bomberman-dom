@@ -71,15 +71,15 @@ with a slash and still cannot be parsed. The general last callback stays.
 | ID | Severity | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
 | TP-01 | P2 | No test notices if closed connections are kept | `049510a` | Fixed. A test for each of the two places, and the stability run now notices both |
-| TP-02 | P2 | Unfavourable results are left out of 07 and 13 | commit after `049510a` | Fixed: 1 and 2 players, unchanged page, side-by-side memory and Firefox added |
-| TP-03 | P2 | More CPU at 25 players is real, and was softened | commit after `049510a` | Fixed: said first in 07 and in its own row in 13 |
-| TP-04 | P2 | 935 of 935 was not measured with `npm test` | commit after `049510a` | Fixed: plain `npm test` passed 4 of 4 times, 940 tests, about 20 s. The original 3 of 3 |
+| TP-02 | P2 | Unfavourable results are left out of 07 and 13 | `4d8c240` | Fixed: 1 and 2 players, unchanged page, side-by-side memory and Firefox added |
+| TP-03 | P2 | More CPU at 25 players is real, and was softened | `4d8c240` | Fixed: said first in 07 and in its own row in 13 |
+| TP-04 | P2 | 935 of 935 was not measured with `npm test` | `4d8c240` | Fixed: plain `npm test` passed 4 of 4 times, 940 tests, about 20 s. The original 3 of 3 |
 | TP-05 | P3 | The stability run does less than 08 says | `049510a` | Fixed: new script with a whole match, 20 other connections a second and a memory limit; run again |
-| TP-06 | P3 | Three sentences in 07 do not match the data | commit after `049510a` | Fixed |
+| TP-06 | P3 | Three sentences in 07 do not match the data | `4d8c240` | Fixed |
 | TP-07 | P3 | Closing a refused upgrade is not tested | `049510a` | Fixed. Test fails without that line |
 | TP-08 | P3 | Two places still act after sending | `049510a` | Both fixed. Tests fail without the fixes |
-| TP-09 | P3 | Some claims in 10 have no data | commit after `049510a` | Fixed: missing runs and the pong script added, counts corrected, the rest marked as not kept |
-| TP-10 | P3 | The load comparison always ends as failed | commit after `049510a` | Documented next to the command |
+| TP-09 | P3 | Some claims in 10 have no data | `4d8c240` | Fixed: missing runs and the pong script added, counts corrected, the rest marked as not kept |
+| TP-10 | P3 | The load comparison always ends as failed | `4d8c240` | Documented next to the command |
 | TP-11 | P3 | Limits of the server comparison not written down | `049510a` | Fixed: list in 06, commits in the output |
 
 The reviewer also changed the content type of `.mp3` files and no test noticed. One does now.

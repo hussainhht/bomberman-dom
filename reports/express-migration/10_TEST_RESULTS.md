@@ -10,7 +10,7 @@ Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 | Failed, cancelled, skipped | 0 | 0 |
 | `npm run check`, three strict TypeScript projects | Pass | Pass |
 | `npm run build`, `build:pages`, `check:pieces` | Pass | Pass |
-| `npm ci` from an empty folder, then all of the above | Pass | Pass at `f6b16b7`, then 929 tests |
+| `npm ci` from an empty folder, then all of the above | Pass | Pass at `4d8c240`, with `npm start` answering |
 | `npm audit` | 1 critical, 1 high | 0 |
 
 [Every run](evidence/npm-test.jsonl) used plain `npm test`, as you would type it, on `beb2931` and
