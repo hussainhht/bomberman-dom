@@ -54,6 +54,27 @@ Medians, original → migrated. **Bold** failed its limit.
 "Unchanged page" is five files requested again with their ETag. The control had no failed
 limit in 36, so these failures needed an explanation.
 
+## More measurements
+
+Medians of the alternating load runs, original → migrated.
+
+| | 4 players | 25 players | 50 players | 100 players |
+| --- | --- | --- | --- | --- |
+| HTTP p50 / p95 / p99 ms | 0.8 / 4.1 / 7.3 → 0.9 / 3.7 / 6.7 | 0.8 / 3.4 / 5.3 → 0.9 / 3.5 / 6.0 | 1.7 / 5.0 / 8.0 → 1.7 / 6.4 / 10.1 | 2.0 / 4.8 / 7.8 → 2.1 / 5.2 / 7.8 |
+| WebSocket p50 / p95 / p99 ms | 1.2 / 3.7 / 5.9 → 1.2 / 3.7 / 6.6 | 1.7 / 4.3 / 5.4 → 1.7 / 4.2 / 5.1 | 2.5 / 5.4 / 6.3 → 2.5 / 7.0 / 9.7 | 2.5 / 5.6 / 7.5 → 2.8 / 5.6 / 7.3 |
+| Update interval p50 / p95 / p99 ms | 49.3 / 61.7 / 63.8 → 48.6 / 61.6 / 63.8 | 49.0 / 61.7 / 64.0 → 48.8 / 61.6 / 63.6 | 49.3 / 60.7 / 63.4 → 49.6 / 60.9 / 63.6 | 49.5 / 60.2 / 64.5 → 49.5 / 60.1 / 65.0 |
+| First page load p50 / p95 ms | 39 / 66 → 42 / 60 | 38 / 49 → 39 / 47 | 58 / 102 → 58 / 115 | 59 / 76 → 61 / 81 |
+| Event loop p50 / p99 ms | 2.2 / 15.8 → 2.3 / 15.7 | 2.3 / 17.3 → 2.3 / 17.2 | 2.5 / 18.2 → 2.7 / 18.1 | 2.6 / 19.3 → 2.7 / 18.4 |
+| Heap MiB | 15 → 18 | 22 → 21 | 22 → 23 | 25 → 27 |
+| Collections per second, longest ms | 8.3 / 3.7 → 5.6 / 3.8 | 4.7 / 0.8 → 5.0 / 1.0 | 7.3 / 0.9 → 9.6 / 3.8 | 10.9 / 3.1 → 6.7 / 1.0 |
+| Sent to players, messages/s and MiB/s | 141 / 0.4 → 142 / 0.3 | 561 / 2.1 → 561 / 2.1 | 1058 / 4.3 → 1060 / 4.3 | 2065 / 8.6 → 2058 / 8.6 |
+
+Every run ended with no open connection, no room left and every opened file closed.
+
+**Build time is the same.** `npm run build`, six times each, taking turns: median 3.32 s for the original
+and 3.34 s migrated ([raw data](evidence/compare-build.jsonl)). Both produce 264 files, and 261 of them are
+identical. The page and its two scripts differ because of the newer Vite.
+
 ## Why the limits failed
 
 **Startup: Express has to be loaded.** Importing it alone takes 305–341 ms in plain Node and

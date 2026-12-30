@@ -10,7 +10,10 @@ and there is no stored data to convert, so going back means running older code.
 | **`adb6a90`, recommended** | The original hand-written HTTP routing, with `ws` 8.23.4, Vite 8.3.7 and the crash and shutdown fixes | Express and the split into smaller modules |
 | `beb2931` | Exactly what `main` was before the migration | Those fixes too. One client can crash the server again, and [two advisories](02_DEPENDENCY_AUDIT.md) return. Use it only on a trusted network |
 
-All 914 tests passed on `adb6a90` when it was committed.
+All 914 tests passed on `adb6a90` when it was committed. I also tried the revert below from
+`ebf52e8`: no conflicts, exactly the files of `adb6a90`, a clean `npm ci` with no advisories, all type checks,
+the build, and a server that answers `/health` and the page. Of four full test runs there, two passed and
+two had one failure each, in [tests that depend on timing](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
 
 ## Try it next to the current version
 

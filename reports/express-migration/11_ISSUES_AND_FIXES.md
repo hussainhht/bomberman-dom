@@ -12,6 +12,7 @@ This page tells what went wrong and what was done, including my own mistakes.
 | Vite 8.3.4 has a critical advisory for its development server | Only matters if a developer exposes that server | `0693bf5`, Vite 8.3.7 |
 | Closing during startup left `listen()` unsettled, and failed starts left listeners | A stuck shutdown, mostly in tests | `adb6a90` |
 | A refused upgrade could hold shutdown open: first when half-open, then when the peer never reads | Ctrl+C takes until that peer leaves | `adb6a90`, completed in `e921753` |
+| If a room's last connection closes in the middle of a bomb answer, the step goes on without a match. Not seen with real `ws` | The whole server could stop | `a1b51b4` (RT-01), test in `realtime-disposal.test.ts` |
 
 ## Bugs I introduced and fixed
 
@@ -40,8 +41,12 @@ This page tells what went wrong and what was done, including my own mistakes.
 
 ## Things that failed for other reasons
 
-- **`test:browser:lobby` already fails on the original**, in both engines. See
-  [test results](10_TEST_RESULTS.md).
+- **Two browser suites are unreliable on both versions**: the lobby suite, and the in-game menu suite in
+  Firefox. I first wrote that the lobby suite always fails. Then it passed. Both, with every
+  count, are in [test results](10_TEST_RESULTS.md#the-migration-did-not-fix-the-last-two).
+- **Two original tests failed once each on the rollback version.** Both depend on a fixed amount of
+  time, and the same short delay breaks them on the original too. See
+  [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
 - **One Vite proxy test timed out when the whole suite ran at default concurrency.** It passed
   alone in both checkouts and in every bounded run since, so I treat it as load.
 - **The first baseline load and soak runs overlapped browser runs and Review 1.** They are kept

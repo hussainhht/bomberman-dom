@@ -16,8 +16,8 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 | AR-06 | P2 | Comparison missed the code to be moved | `1c8d25c` | Confirmed by Review 3, with the gaps in RT-02 and RT-03 |
 | AR-07 | P2 | Socket error must keep the seat hold and 1009 | `adb6a90` | Confirmed by Reviews 2 and 3 |
 | AR-08 | P2 | Startup and shutdown leave work behind | `adb6a90`, `e921753` | Mostly confirmed by Review 2; the rest was EX-01 |
-| AR-09 | P2 | Load tests never load the page | `71c6530`, `c62f34a` | Script done, measurement pending |
-| AR-10 | P2 | Baseline numbers are contaminated | `71c6530` | Limits fixed in advance, quiet runs pending |
+| AR-09 | P2 | Load tests never load the page | `71c6530`, `c62f34a`, `ebf52e8` | Measured, see [07](../07_PERFORMANCE_COMPARISON.md) |
+| AR-10 | P2 | Baseline numbers are contaminated | `71c6530`, `ebf52e8` | Limits fixed in advance, runs repeated on a quieter machine with a control, see [07](../07_PERFORMANCE_COMPARISON.md) |
 | AR-11 | P2 | Older code in the running import graph | `6ee577b` | Confirmed by Review 3 |
 | AR-12 | P2 | Extraction can blind the timing script | `6c1a4bc`, `71c6530` | Confirmed by Review 3. The count check came in `71c6530` |
 | AR-13 | P3 | Express is not technically needed | Documented | Accepted: it was requested |
@@ -57,7 +57,7 @@ Reading only. The lead ran the two code findings.
 | GN-02 | P2 | RT-01's fix missed one more read after a send | `c35bb57` | Fixed. Test fails without the fix |
 | GN-03 | P2 | Rollback guide would undo the security updates | `c35bb57` | Fixed: it now keeps them |
 | GN-04 | P2 | `lobby-movement.ts` called unchanged | `c35bb57` | Fixed |
-| GN-05 | P2 | Links to report 13 before it exists | Report 13 | Closed by writing it |
+| GN-05 | P2 | Links to report 13 before it exists | Report 13 | Fixed |
 | GN-06 | P2 | Wrong or vague commit references | `c35bb57` | Fixed |
 | GN-07 | P3 | Dependency diagram misses two arrows | `c35bb57` | Fixed |
 | GN-08 | P3 | README test count | `c35bb57` | Fixed |

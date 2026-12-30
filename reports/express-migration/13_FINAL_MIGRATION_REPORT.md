@@ -1,0 +1,137 @@
+# 13 · Express migration: final report
+
+**Status: PARTIALLY VERIFIED.** The backend runs on Express 5.3.0 and everything that can be
+checked on this machine was checked. Still open:
+
+- **Bader has to confirm** Express and the newer `ws` and Vite.
+- **Two real computers** have not played over Wi-Fi with this version.
+- **60 FPS on a real screen** has not been measured. Automated browsers cannot show it.
+
+The branch is `refactor/express-backend-migration`. It is local: nothing was pushed, merged
+or deployed.
+
+## What changed
+
+| | Before (`beb2931`) | Now |
+| --- | --- | --- |
+| HTTP | Hand-written routing in `application.ts` | Express in `http/app.ts`, with the same file delivery in `http/frontend.ts` |
+| WebSocket | `ws` 8.22.0, set up in the file of an older implementation | `ws` 8.23.4, set up in `realtime/transport.ts` |
+| Live server | One orchestrator of 1,442 lines | 1,198 lines, with connections, queued input, pauses and replies in their own files |
+| Older implementation | Partly loaded by the running server | Kept with its tests, never loaded; a test guards that |
+| Startup and shutdown | Could hang or leave listeners behind | Always finish |
+
+Messages, game rules, timing, addresses, headers and commands are the same. See the
+[original](01_CURRENT_ARCHITECTURE.md) and [new](09_FINAL_ARCHITECTURE.md) diagrams.
+
+Express was requested. The previous routing worked, and Express gives players nothing they can
+see. It gives new routes a familiar place, and costs 84 more packages in the lockfile and about
+0.35 s at startup.
+
+## Before and after
+
+| Metric | Before | After | Difference | Status |
+| --- | ---: | ---: | ---: | --- |
+| Tests passed | 893 | 935 | +42 | Pass |
+| Tests failed | 0 | 0 | 0 | Pass |
+| Build time, median | 3.32 s | 3.34 s | +0.5% | Same |
+| Startup time | 633 ms | 976 ms | +54% | **Limit failed.** Loading Express, once per launch. Accepted |
+| HTTP P95 | 3.4 ms | 3.5 ms | +3% | Pass |
+| WebSocket P95 | 4.3 ms | 4.2 ms | −2% | Pass |
+| Memory (RSS) | 100 MiB | 92 MiB | −8% | Pass |
+| CPU, % of one core | 59 | 84 | +42% | **Limit failed.** With V8's young heap fixed: 79 and 81 for two copies of the original, 80 migrated |
+| Event-loop delay P99 | 17.3 ms | 17.2 ms | −1% | Pass |
+| Simulation stability | 59.97 steps/s, 0 discarded | 59.99 steps/s, 0 discarded | 0 | Pass |
+| Browser frame timing P95, Chromium | 33.4 ms | 33.4 ms | 0 | Same. Not a 60 FPS test |
+
+Rows from startup to event loop are medians with 25 players and three visitors loading the page. At 50 players
+HTTP P95 (5.0 → 6.4 ms) and WebSocket P95 (5.4 → 7.0 ms) also failed their limits once; the longer run at
+50 did not repeat it. In all, 11 of 48 limits failed, and the performance report explains each one.
+
+Details: [performance](07_PERFORMANCE_COMPARISON.md), [stability](08_STABILITY_TESTS.md),
+[tests](10_TEST_RESULTS.md).
+
+## Files
+
+**Added to the server:** `http/app.ts`, `http/frontend.ts`, `realtime/transport.ts`,
+`realtime/peers.ts`, `realtime/replies.ts`, `match-inputs.ts`, `match-pause.ts`,
+`pause-replies.ts`, `lobby-preview.ts`.
+**Changed in the server:** `application.ts`, `orchestrator.ts`, `lobby-movement.ts`,
+`connections.ts`, `websocket.ts`.
+**Removed:** none.
+**Tests:** seven new files and one browser script. Existing tests changed only where an import
+or an internal name moved, and `orchestrator-pause.test.ts` got one more test.
+**Scripts:** `express-differential`, `express-load`, `express-soak` and `live-scenario` in
+`scripts/perf`, and a count check in `server-timing`.
+**Not touched:** `src/client`, `src/game`, `src/shared`, the Vite configuration and the Rel3c pin.
+
+**Packages:** `express` 5.3.0 and `@types/express` 5.0.6 added, `ws` 8.22.0 → 8.23.4,
+Vite 8.3.4 → 8.3.7, none removed. `npm audit` went from one critical and one high advisory to none.
+
+## Bugs
+
+Six were in the original and are fixed. The two that matter most: one client could stop the
+whole server by resetting its connection at the wrong moment, and one client could fill the
+server's memory with pings. I introduced or missed four more; reviews found them and they are fixed too.
+Both lists, and what did not work along the way, are in [issues and fixes](11_ISSUES_AND_FIXES.md).
+
+## Reviews
+
+| Review | By | On | Verdict |
+| --- | --- | --- | --- |
+| [1 Architecture](opus/01_ARCHITECTURE_REVIEW.md) | Claude Opus 5.6 | `b0debef` | Proceed, with conditions |
+| [2 Express](opus/02_EXPRESS_REVIEW.md) | Claude Opus 5.6 | `bc84138` | Pass |
+| [3 Real-time](opus/03_REALTIME_REVIEW.md) | Claude Opus 5.6 | `6c1a4bc` | Pass |
+| [Extra](opus/EXTRA_GEMINI_REVIEW.md) | Gemini Neon | `a1b51b4` | Pass with conditions, since met |
+| 4 Testing and performance | Claude Opus 5.6 | | In progress |
+| 5 Final audit | Claude Opus 5.6 | | Not started |
+
+Every finding and its fix is in the [tracker](opus/06_FINDINGS_TRACKER.md). The first session was
+led by Codex. The rest was led and written by Claude Opus 5.6, the same model as the required
+reviewers. They worked in separate threads without my conversation, but may share my blind spots.
+That is why the extra review used another model.
+
+## Risks that remain
+
+- **More packages to keep updated.** Express brings its own dependencies.
+- **An uncaught error still ends the process and every match**, as before.
+- **The older server code is still in the repository.** It is tested but unused; the team can
+  decide to delete it.
+- **Some tests depend on timing** and can fail by chance, on the original too: the lobby browser suite, the
+  in-game menu suite in Firefox, and two server tests. See
+  [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
+- **`npm start` needs the development package `tsx`**, as before.
+
+## Run it
+
+```sh
+npm ci
+npm run build
+npm start             # this computer, http://127.0.0.1:3000
+npm run play          # builds, then also serves other computers on the network
+npm run dev:server    # development: this and `npm run dev`, in two terminals
+```
+
+## Test it
+
+```sh
+npm run check && npm test
+node --import tsx scripts/perf/express-differential.mjs <original> .
+node --import tsx scripts/perf/express-load.mjs <original>,. 5 3 4,10,25,50 dist
+node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 . dist
+```
+
+`<original>` is a checkout of `beb2931` with its packages installed. Browser suites need
+Playwright; see [DEVELOPMENT](../../docs/technical/DEVELOPMENT.md#browser-tests).
+
+## Go back
+
+Follow the [rollback guide](12_ROLLBACK_GUIDE.md). It returns to `adb6a90`: the original routing
+with the security and crash fixes.
+
+## Next
+
+1. Bader confirms or rejects the three pins.
+2. Play one LAN match on two computers, and measure frames on a real screen.
+3. Fix the timing of the lobby suite, the menu suite and those two server tests.
+4. Decide whether to delete the older server code.
+5. Optionally look at a fixed heap size for Node. It lowered CPU in both versions.
