@@ -85,14 +85,22 @@ async function exercise(directory) {
     const { matchId } = a.frames.find(m => m.type === "game:start");
     a.send("player:move", { inputSeq: 1, direction: "right" }, { roomId, matchId });
     await a.flush();
-    b.send("player:bomb", {}, { roomId, matchId });
-    await b.flush();
-    for (let step = 0; step < 80; step++) {
-      now += 50;
-      app.orchestrator.runMatchTimingPass();
+    for (let bomb = 0; bomb < 3; bomb++) {
+      b.send("player:bomb", {}, { roomId, matchId });
+      await b.flush();
+      for (let step = 0; step < 80; step++) {
+        now += 50;
+        app.orchestrator.runMatchTimingPass();
+      }
+      await Promise.all([a.flush(), b.flush()]);
     }
-    await Promise.all([a.flush(), b.flush()]);
-    assert.ok(a.frames.filter(m => m.type === "game:update").length >= 79);
+    assert.ok(a.frames.filter(m => m.type === "game:update").length >= 210);
+    assert.equal(a.frames.filter(m => m.type === "game:end").length, 1);
+    a.send("player:join", { mode: "rematch", nickname: "Alpha" });
+    await a.flush();
+    b.send("player:join", { mode: "rematch", nickname: "Beta" });
+    await Promise.all([a.until("game:start"), b.until("game:start")]);
+    assert.equal(a.frames.filter(m => m.type === "game:start").length, 2);
     b.send("player:leave");
     await b.flush();
     await a.flush();

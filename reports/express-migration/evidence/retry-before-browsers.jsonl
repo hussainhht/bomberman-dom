@@ -1,0 +1,1 @@
+﻿{"command":"npm run test:browser:lobby -- --browser=chromium","exit":1,"elapsedMs":41868,"summary":"(\u003ccheckout\u003e\\tests\\browser\\lobby-game.ts:249:10) {\n  generatedMessage: true,\n  code: \u0027ERR_ASSERTION\u0027,\n  actual: \u0027visible\u0027,\n  expected: \u0027hidden\u0027,\n  operator: \u0027strictEqual\u0027,\n  diff: \u0027simple\u0027\n}\n\nNode.js v24.21.0"}
