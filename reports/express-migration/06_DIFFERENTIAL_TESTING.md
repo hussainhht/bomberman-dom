@@ -21,7 +21,7 @@ The first checkout is `beb2931`, with its dependencies installed.
 | Scheduler counters after that evening | 19,951 steps, 0 discarded | Identical |
 
 Both versions gave the digest
-`a1819cebcfa7d8e4c915df5f8676b0e95eb5146c03c01eb25a114af1ca2013b1` on `e921753`.
+`4d59bc52fe0a39d74cd29d1459b5c23badbd844c10fba1c1b919afae46a82064` on `a1b51b4`, twice in a row.
 The evening covers lobbies, private requests, chat, settings, bots, countdowns, lost
 connections, seat return and takeover, pause votes, results and rematches.
 

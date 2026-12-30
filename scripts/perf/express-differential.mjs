@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
@@ -131,6 +131,8 @@ try {
   await mkdir(join(root, "assets"));
   await writeFile(join(root, asset), "export const test = 1;");
   await writeFile(join(root, "index.html"), "<title>Test</title>");
+  // ETags contain the file time. A fixed one gives every run the same digest.
+  for (const file of ["index.html", asset]) await utimes(join(root, file), 1_700_000_000, 1_700_000_000);
   const original = await exercise(before);
   const candidate = await exercise(after);
   for (const [part, expected] of Object.entries(original)) {

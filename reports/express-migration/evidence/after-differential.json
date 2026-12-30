@@ -1,0 +1,68 @@
+{
+  "http": 112,
+  "statuses": {
+    "200": 27,
+    "304": 3,
+    "400": 6,
+    "404": 26,
+    "405": 50
+  },
+  "frames": [
+    249,
+    248
+  ],
+  "frameTypes": [
+    "system:error",
+    "request:result",
+    "room:update",
+    "clock:pong",
+    "chat:message",
+    "game:start",
+    "game:update",
+    "game:end"
+  ],
+  "rawRequestLines": 15,
+  "timing": {
+    "passes": 221,
+    "executedSteps": 661,
+    "catchUpSteps": 661,
+    "budgetYields": 0,
+    "stepLimitYields": 0,
+    "overloadEvents": 0,
+    "discardedSteps": 0,
+    "peakPendingStepsPerRoom": 4,
+    "pendingSteps": 0,
+    "activeRooms": 1,
+    "rooms": 1
+  },
+  "scenarioSends": 18722,
+  "scenarioTypes": [
+    "chat:message",
+    "clock:pong",
+    "game:end",
+    "game:pause-state",
+    "game:start",
+    "game:update",
+    "request:result",
+    "room:update",
+    "rooms:list",
+    "seat:moved",
+    "system:error"
+  ],
+  "scenarioTiming": {
+    "passes": 6715,
+    "executedSteps": 19951,
+    "catchUpSteps": 19951,
+    "budgetYields": 0,
+    "stepLimitYields": 0,
+    "overloadEvents": 0,
+    "discardedSteps": 0,
+    "peakPendingStepsPerRoom": 4,
+    "pendingSteps": 0,
+    "activeRooms": 0,
+    "rooms": 0
+  },
+  "original": "4d59bc52fe0a39d74cd29d1459b5c23badbd844c10fba1c1b919afae46a82064",
+  "candidate": "4d59bc52fe0a39d74cd29d1459b5c23badbd844c10fba1c1b919afae46a82064",
+  "cleanup": "both empty"
+}
