@@ -60,23 +60,26 @@ async function serve() {
   const loop = monitorEventLoopDelay({ resolution: 2 });
   const collections = [];
   const observer = new PerformanceObserver(list => collections.push(...list.getEntries().map(e => e.duration)));
-  let started, cpu, initial;
+  let started, cpu, mainCpu, initial;
   process.on("message", async command => {
     if (command === "start") {
       observer.observe({ entryTypes: ["gc"] });
       loop.enable();
       initial = app.orchestrator.getMatchTiming();
       cpu = process.cpuUsage();
+      mainCpu = process.threadCpuUsage();
       started = performance.now();
       process.send("measuring");
     } else if (command === "stop") {
       const elapsed = performance.now() - started;
       const usage = process.cpuUsage(cpu);
+      const main = process.threadCpuUsage(mainCpu); // Without V8's helper threads: compiling and collecting.
       loop.disable();
       observer.disconnect();
       const timing = app.orchestrator.getMatchTiming();
       const { rss, heapUsed } = process.memoryUsage();
       process.send({ elapsed, rss, heapUsed, cpuPct: (usage.user + usage.system) / elapsed / 10,
+        mainThreadPct: (main.user + main.system) / elapsed / 10,
         gcMs: stats(collections), loopMs: { p50: loop.percentile(50)/1e6, p95: loop.percentile(95)/1e6, p99: loop.percentile(99)/1e6 },
         open: app.transport.clients.size, rooms: timing.rooms, active: timing.activeRooms,
         ticksPerRoomSecond: timing.activeRooms ? (timing.executedSteps - initial.executedSteps) * 1000 / elapsed / timing.activeRooms : null,

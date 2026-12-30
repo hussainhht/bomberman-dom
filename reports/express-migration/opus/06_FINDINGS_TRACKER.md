@@ -53,15 +53,15 @@ Reading only. The lead ran the two code findings.
 
 | ID | Severity | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| GN-01 | P2 | Closing while a start is failing can end the process | GN commit | Fixed. Happens only without a host, because Node 24 drops a pending lookup; `main.ts` always gives one. Test fails without the fix |
-| GN-02 | P2 | RT-01's fix missed one more read after a send | GN commit | Fixed. Test fails without the fix |
-| GN-03 | P2 | Rollback guide would undo the security updates | GN commit | Fixed: it now keeps them |
-| GN-04 | P2 | `lobby-movement.ts` called unchanged | GN commit | Fixed |
+| GN-01 | P2 | Closing while a start is failing can end the process | `c35bb57` | Fixed. Happens only without a host, because Node 24 drops a pending lookup; `main.ts` always gives one. Test fails without the fix |
+| GN-02 | P2 | RT-01's fix missed one more read after a send | `c35bb57` | Fixed. Test fails without the fix |
+| GN-03 | P2 | Rollback guide would undo the security updates | `c35bb57` | Fixed: it now keeps them |
+| GN-04 | P2 | `lobby-movement.ts` called unchanged | `c35bb57` | Fixed |
 | GN-05 | P2 | Links to report 13 before it exists | Report 13 | Closed by writing it |
-| GN-06 | P2 | Wrong or vague commit references | GN commit | Fixed |
-| GN-07 | P3 | Dependency diagram misses two arrows | GN commit | Fixed |
-| GN-08 | P3 | README test count | GN commit | Fixed |
-| GN-09 | P3 | `ws` defaults wording, soak argument | GN commit | Fixed |
+| GN-06 | P2 | Wrong or vague commit references | `c35bb57` | Fixed |
+| GN-07 | P3 | Dependency diagram misses two arrows | `c35bb57` | Fixed |
+| GN-08 | P3 | README test count | `c35bb57` | Fixed |
+| GN-09 | P3 | `ws` defaults wording, soak argument | `c35bb57` | Fixed |
 
 The reviewer's shorter alternative for EX-07 would not cover `//a@[::1/#`, which starts
 with a slash and still cannot be parsed. The general last callback stays.
