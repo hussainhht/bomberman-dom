@@ -132,8 +132,8 @@ class FakeSocket extends EventEmitter {
   }
 }
 
-/** The host plays on with a bot, or with the given number of friends. */
-function fakeMatch(t: TestContext, friends = 0) {
+/** A server without a network. Its host has a private lobby open. */
+function fakeLobby(t: TestContext) {
   let now = 1_000;
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const transport = new EventEmitter();
@@ -146,18 +146,31 @@ function fakeMatch(t: TestContext, friends = 0) {
     transport.emit("connection", socket);
     return socket;
   };
-  const host = connect(), guests = Array.from({ length: friends || 1 }, connect);
+  const host = connect();
   host.say("player:join", { nickname: "Host", mode: "create_lobby" }, { requestId: "req_1" });
   const seat = host.sent.find(message => message.type === "request:result").payload.data;
-  guests.forEach((guest, i) => {
+  const join = (i: number) => {
+    const guest = connect();
     guest.say("player:join", { nickname: `Guest ${i + 1}`, mode: "code", code: seat.roomCode }, { requestId: "req_1" });
-  });
-  for (let i = 0; i < 5; i++) { now += 100; t.mock.timers.tick(100); }
+    return guest;
+  };
+  return {
+    server, connect, host, seat, join,
+    countDown() { for (let i = 0; i < 5; i++) { now += 100; t.mock.timers.tick(100); } },
+    step() { now += 20; server.runMatchTimingPass(); },
+  };
+}
+
+/** The host plays on with a bot, or with the given number of friends. */
+function fakeMatch(t: TestContext, friends = 0) {
+  const { server, connect, host, seat, join, countDown, step } = fakeLobby(t);
+  const guests = Array.from({ length: friends || 1 }, (_, i) => join(i));
+  countDown();
   const start = host.sent.find(message => message.type === "game:start");
   assert.ok(start, "the match is running");
   if (!friends) guests[0]!.terminate(); // A bot takes over, so the room now lives as long as the host does.
   assert.equal(server.getRooms().size, 1);
-  return { server, connect, host, guests, seat, matchId: start.matchId as string, step() { now += 20; server.runMatchTimingPass(); } };
+  return { server, connect, host, guests, seat, matchId: start.matchId as string, step };
 }
 
 test("a connection that closes while it gets its seat back ends the room, not the server", t => {
@@ -192,6 +205,44 @@ test("connections that close as an elimination voids their pause vote end the ro
   for (let i = 0; i < 40 && host.readyState === WebSocket.OPEN; i++) step();
   assert.deepEqual([host, ...guests].map(socket => socket.readyState), [WebSocket.CLOSED, WebSocket.CLOSED, WebSocket.CLOSED]);
   assert.equal(server.getRooms().size, 0);
+});
+
+test("a room that empties while its match starts leaves no match running", t => {
+  const { server, host, join, countDown } = fakeLobby(t);
+  const guest = join(0);
+  for (const socket of [host, guest]) socket.closeOn = message => message.type === "game:start";
+  countDown();
+  assert.deepEqual([host.readyState, guest.readyState], [WebSocket.CLOSED, WebSocket.CLOSED]);
+  assert.equal(server.getRooms().size, 0);
+  assert.equal(server.getMatchTiming().activeRooms, 0);
+});
+
+test("a host who is lost while letting someone in does not seat them in a closed room", t => {
+  const { server, connect, host, seat } = fakeLobby(t);
+  const guest = connect();
+  guest.say("player:join", { nickname: "Guest", mode: "room", roomId: seat.roomId }, { requestId: "req_1" });
+  const { joinRequests } = host.sent.filter(message => message.type === "room:update").at(-1).payload;
+  host.closeOn = message => message.requestId === "req_2";
+  host.say("room:answer-join", { joinRequestId: joinRequests[0].id, accept: true }, { requestId: "req_2", roomId: seat.roomId });
+  assert.equal(host.readyState, WebSocket.CLOSED);
+  assert.equal(server.getRooms().size, 0);
+  const answers = guest.sent.filter(message => message.type === "request:result").map(message => message.payload.code);
+  assert.deepEqual(answers, ["ROOM_NOT_FOUND"]);
+});
+
+test("a closed connection is forgotten", t => {
+  const transport = new EventEmitter();
+  const peers = createPeers(transport as WebSocketServer, {
+    nowMs: () => 0, join: socket => ({ socket }), receive: () => {}, leave: () => {}, closed: () => {},
+  });
+  t.after(() => peers.dispose());
+  const sockets = [new FakeSocket(), new FakeSocket(), new FakeSocket()];
+  for (const socket of sockets) transport.emit("connection", socket);
+  assert.equal([...peers.all()].length, 3);
+  sockets[0]!.terminate();
+  sockets[2]!.emit("error", new Error("lost"));
+  sockets[2]!.terminate();
+  assert.deepEqual([...peers.all()].map(peer => peer.socket), [sockets[1]]);
 });
 
 test("a connection the heartbeat has given up on is not listened to any more", t => {

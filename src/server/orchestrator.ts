@@ -385,7 +385,8 @@ export class GameOrchestrator {
       const request = room.joinRequests.find(({ id }) => id === msg.payload.joinRequestId);
       sendResult(client.socket, requestId, request ? { status: "accepted", data: {} }
         : { status: "rejected", code: "INVALID_REQUEST", message: "They are not waiting any more." });
-      if (!request) return;
+      // If the answer closed the host's connection and with it the room, everyone waiting was refused.
+      if (!request || !room.joinRequests.includes(request)) return;
       if (msg.payload.accept) this.admit(room, request);
       else {
         request.client.askAgainAtMs = this.nowMs() + ASK_AGAIN_AFTER_MS;
@@ -978,10 +979,10 @@ export class GameOrchestrator {
       movementPaths: new Map(),
     };
     room.activeMatch = active;
+    // Before anything is sent: if that closes every connection, the match has to be there to be removed.
+    this.matchScheduler.add(active.scheduled);
     this.broadcastToRoom(room.id, this.matchStartMessage(match, active.pause, room));
     this.roomsChanged();
-
-    this.matchScheduler.add(active.scheduled);
   }
 
   /** Everything a client needs to show this match from its current moment on. */

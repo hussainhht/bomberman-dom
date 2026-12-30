@@ -90,6 +90,20 @@ test("hashed variants retain gzip, cache and exact validator semantics", async t
   assert.equal((await read("/")).headers["cache-control"], "no-cache");
 });
 
+test("every kind of built file keeps its exact content type", async t => {
+  const { read, root } = await setup(t);
+  // From the original server, so a sound or font a browser would refuse does not go unnoticed.
+  const types = {
+    html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8",
+    json: "application/json; charset=utf-8", png: "image/png", svg: "image/svg+xml", ico: "image/x-icon",
+    webp: "image/webp", mp3: "audio/mpeg", woff: "font/woff", woff2: "font/woff2", bin: "application/octet-stream",
+  };
+  for (const [extension, type] of Object.entries(types)) {
+    await writeFile(join(root, `file.${extension}`), "content");
+    assert.equal((await read(`/file.${extension}`)).headers["content-type"], type, extension);
+  }
+});
+
 test("only the exact upgrade path accepts a query and shutdown isolates two listeners", async t => {
   const a = await setup(t);
   const b = await setup(t, false);

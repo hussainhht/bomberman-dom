@@ -2,6 +2,7 @@
 // A disposable test process. Control session entropy as well as the game seed so
 // IDs, their use as object keys, and tie ordering can all be compared exactly.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import { once } from "node:events";
 import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
@@ -20,6 +21,13 @@ const root = await mkdtemp(join(tmpdir(), "express-compare-"));
 const asset = "/assets/main-Abc_1234.js";
 const { randomUUID, randomInt } = crypto;
 const digest = value => crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+/** The commit of a checkout, marked when files differ from it. */
+function commitOf(directory) {
+  try {
+    return execFileSync("git", ["describe", "--always", "--dirty", "--abbrev=12", "--exclude=*"], { cwd: resolve(directory), encoding: "utf8" }).trim();
+  } catch { return "not a Git checkout"; }
+}
 
 async function exercise(directory) {
   let id = 0, now = 1000;
@@ -142,7 +150,7 @@ try {
       expected.forEach((value, i) => assert.deepEqual(actual[i], value, part + " index " + i));
     } else assert.deepEqual(actual, expected);
   }
-  console.log(JSON.stringify({ http: original.http.length, statuses: Object.fromEntries([...new Set(original.http.map(r => r.status))].map(s => [s, original.http.filter(r => r.status === s).length])),
+  console.log(JSON.stringify({ compared: [commitOf(before), commitOf(after)], http: original.http.length, statuses: Object.fromEntries([...new Set(original.http.map(r => r.status))].map(s => [s, original.http.filter(r => r.status === s).length])),
     frames: original.frames.map(list => list.length), frameTypes: [...new Set(original.frames.flat().map(m => m.type))],
     rawRequestLines: original.raw.length, timing: original.timing, scenarioSends: original.scenario.length, scenarioTypes: original.scenarioTypes,
     scenarioTiming: original.scenarioTiming, original: digest(original), candidate: digest(candidate), cleanup: "both empty" }, null, 2));

@@ -68,3 +68,31 @@ for (const path of ["/nope", "/ws"]) {
     });
   }
 }
+
+test("a refused upgrade is closed while the server runs, and a closed one is forgotten", { timeout: 5_000 }, async t => {
+  const app = await createApplication({ enableOrchestrator: true });
+  t.after(() => app.close());
+  const { port } = await app.listen(local);
+  const upgrade = async (path: string) => {
+    // Never closes its own half, so only the server can end this connection.
+    const socket = connect({ ...local, port, allowHalfOpen: true });
+    socket.on("error", () => {});
+    t.after(() => socket.destroy());
+    const arrived = once(app.server, "upgrade");
+    socket.write(`GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n` +
+      `Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: ${Buffer.alloc(16).toString("base64")}\r\n\r\n`);
+    const [, serverSide] = await arrived as [unknown, Duplex];
+    await once(socket, "data");
+    return { socket, serverSide };
+  };
+  const refused = await upgrade("/nope");
+  if (!refused.serverSide.destroyed) await once(refused.serverSide, "close", { signal: AbortSignal.timeout(2_000) });
+  const player = await upgrade("/ws");
+  const gone = once(player.serverSide, "close");
+  player.socket.destroy();
+  await gone;
+  // Closing the server destroys what it still holds. These two are not among it.
+  const late = [refused, player].map(({ serverSide }) => t.mock.method(serverSide, "destroy"));
+  await app.close();
+  assert.deepEqual(late.map(destroy => destroy.mock.callCount()), [0, 0]);
+});

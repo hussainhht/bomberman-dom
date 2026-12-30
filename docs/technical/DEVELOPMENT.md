@@ -201,8 +201,10 @@ node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 . dist
 The first replays the same requests and matches with supplied time and IDs, and
 fails on any different byte or order. The second alternates both versions under
 load while visitors keep loading the built page, and fails when a limit at the
-top of the script is passed. The third repeats matches and reports memory,
-sockets and timers after each one, with `dist` also loading the built page. See the
+top of the script is passed. Compared with `beb2931`, the version before Express, startup always fails by
+about 0.35 s, so the command ends with an error. That is expected; look at the other rows. The third
+repeats whole matches with four players, checks that no connection, room or timer is left, and fails if
+memory keeps growing. `dist` also loads the built page, so run `npm run build` first. See the
 [migration reports](../../reports/express-migration/13_FINAL_MIGRATION_REPORT.md).
 
 ## Browser tests
