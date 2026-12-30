@@ -29,7 +29,11 @@ export async function createApplication({
   const root = frontendDir === null ? null : await locateFrontend(frontendDir);
   const server = createServer(createHttpApp({ root, shareOrigin }));
   const transport = createGameWebSocketServer();
+  /** Node stops counting a socket as an HTTP connection once it asks to upgrade. */
+  const upgraded = new Set<Duplex>();
   const onUpgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+    upgraded.add(socket);
+    socket.once("close", () => upgraded.delete(socket));
     if ((request.url ?? "").split("?")[0] !== "/ws") return refuseUpgrade(socket);
     transport.handleUpgrade(request, socket, head, client => transport.emit("connection", client, request));
   };
@@ -51,6 +55,8 @@ export async function createApplication({
     for (const socket of transport.clients) socket.terminate();
     await new Promise<void>(resolveTransport => transport.close(() => resolveTransport()));
     server.closeAllConnections();
+    // A refused peer that never reads would otherwise keep its unsent answer, and this call, open.
+    for (const socket of upgraded) socket.destroy();
     await serverClosed;
     server.off("upgrade", onUpgrade);
   }

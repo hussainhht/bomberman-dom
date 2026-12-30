@@ -10,7 +10,7 @@ export function createPeers<Peer extends { readonly socket: WebSocket }>(transpo
   nowMs: () => number;
   join(socket: WebSocket): Peer;
   receive(peer: Peer, text: string, receivedAtMs: number): void;
-  /** Once per connection, after it has left the list. */
+  /** Once per connection, when it fails or closes. */
   leave(peer: Peer): void;
   /** The transport itself closed. */
   closed(): void;
@@ -47,11 +47,10 @@ export function createPeers<Peer extends { readonly socket: WebSocket }>(transpo
     };
     // A failed connection is finished at once, but ws may still be sending its
     // close status (1009 for an oversized message), so leave the socket alone.
+    // The heartbeat keeps watching until it closes, in case it never answers.
     const depart = () => {
       if (!detach.has(id)) return;
       detach.get(id)!();
-      heartbeat.remove(id);
-      peers.delete(id);
       leave(peer);
     };
     detach.set(id, () => {
@@ -63,6 +62,8 @@ export function createPeers<Peer extends { readonly socket: WebSocket }>(transpo
     socket.on("message", onMessage);
     socket.on("error", depart);
     socket.once("close", () => {
+      heartbeat.remove(id);
+      peers.delete(id);
       depart();
       socket.off("error", depart);
     });

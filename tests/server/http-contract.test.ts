@@ -120,7 +120,7 @@ test("targets a router cannot parse get the same empty statuses as any other", a
   const { port } = await setup(t);
   for (const [line, status] of [
     ["GET http://[::1/", 400], ["HEAD http://[::1/", 400], ["POST http://[::1/", 405], ["OPTIONS http://[::1/", 405],
-    ["GET http://h/health", 400], ["GET *", 400], ["OPTIONS *", 405], ["GET ?x", 400], ["GET /health#x", 404],
+    ["GET //a@[::1/#", 404], ["GET http://h/health", 400], ["GET *", 400], ["OPTIONS *", 405], ["GET ?x", 400], ["GET /health#x", 404],
   ] as const) {
     const [head, body] = (await rawLine(port, line)).split("\r\n\r\n");
     assert.match(head!, new RegExp(`^HTTP/1.1 ${status} `), line);
@@ -136,16 +136,24 @@ function replaceFs(t: TestContext, target: object, name: string, implementation:
   t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
 }
 
-test("an unexpected failure is an empty 500 that names nothing, in any NODE_ENV", async t => {
-  const { read } = await setup(t);
-  const logged = t.mock.method(console, "error", () => {});
-  replaceFs(t, promises, "stat", () => Promise.reject(new Error("C:/private/path is broken")));
-  const response = await read("/");
-  assert.equal(response.status, 500);
-  assert.equal(response.body.length, 0);
-  assert.equal(response.headers["content-type"], undefined);
-  assert.equal(logged.mock.callCount(), 1);
-});
+for (const environment of ["production", "development", "test"]) {
+  test(`an unexpected failure is an empty 500 that names nothing (NODE_ENV=${environment})`, async t => {
+    const previous = process.env.NODE_ENV;
+    t.after(() => {
+      if (previous === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previous;
+    });
+    process.env.NODE_ENV = environment; // Express reads it when the application is created.
+    const { read } = await setup(t);
+    const logged = t.mock.method(console, "error", () => {});
+    replaceFs(t, promises, "stat", () => Promise.reject(new Error("C:/private/path is broken")));
+    const response = await read("/");
+    assert.equal(response.status, 500);
+    assert.equal(response.body.length, 0);
+    assert.equal(response.headers["content-type"], undefined);
+    assert.equal(logged.mock.callCount(), 1);
+  });
+}
 
 test("a file that fails part way ends that connection and leaves the server running", async t => {
   const { read } = await setup(t);

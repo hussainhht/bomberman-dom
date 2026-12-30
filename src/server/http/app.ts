@@ -36,15 +36,14 @@ export function createHttpApp({ root, shareOrigin }: { root: string | null; shar
     response.end(JSON.stringify({ origin: shareOrigin }));
   });
   app.use((request, response) => frontend(request, response));
-  app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => fail(error, response));
 
   return (request, response) => {
-    // Express runs no middleware at all for an address it cannot parse. Its own
-    // last resort is an HTML page, so the frontend handler answers those as well.
-    const undispatched: NextFunction = (error?: unknown) => {
+    // Every failure ends here, in place of the HTML page Express would send. So does
+    // an address Express cannot parse: it runs no handler, not even an error handler.
+    const last: NextFunction = (error?: unknown) => {
       if (error) fail(error, response);
       else frontend(request, response).catch((cause: unknown) => fail(cause, response));
     };
-    app(request as Request, response as Response, undispatched);
+    app(request as Request, response as Response, last);
   };
 }
