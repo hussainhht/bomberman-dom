@@ -60,7 +60,7 @@ async function exercise(directory) {
     // Request lines that HTTP clients refuse to send, byte for byte apart from the date.
     const raw = [];
     for (const line of ["GET http://[::1/", "HEAD http://[::1/", "POST http://[::1/", "OPTIONS http://[::1/", "GET http://h/health", "GET *",
-      "OPTIONS *", "GET ?x", "GET /health#x", "GET //h/health", "GET /\\health", "GET /health;x", "get /health", "CONNECT h:80"]) {
+      "OPTIONS *", "GET ?x", "GET /health#x", "GET //a@[::1/#", "GET //h/health", "GET /\\health", "GET /health;x", "get /health", "CONNECT h:80"]) {
       const socket = openSocket({ host: "127.0.0.1", port });
       socket.write(`${line} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
       let text = "";
