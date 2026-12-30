@@ -123,15 +123,16 @@ flowchart TD
     pr --> replies
     inputs --> game
     lobby --> game
-    pause --> shared
+    lobby --> shared
+    small --> shared
 ```
 
-No arrow leads back, `src/game` and `src/shared` import nothing from the server,
+Imports that only bring in types are left out. No arrow leads back, `src/game` and `src/shared` import nothing from the server,
 and only `http/app.ts` imports Express.
 
 ## Why it stops here
 
-- **Rooms and admission stay in `orchestrator.ts`** (1,442 lines before, 1,197 now).
+- **Rooms and admission stay in `orchestrator.ts`** (1,442 lines before, 1198 now).
   Joining, leaving, hosting and starting change the same records in one step.
   Separate modules would have needed one shared object that all of them can write to.
 - **No controllers, services, repositories or middleware chain.** Three kinds of

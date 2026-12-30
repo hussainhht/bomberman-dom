@@ -132,7 +132,8 @@ class FakeSocket extends EventEmitter {
   }
 }
 
-function fakeMatch(t: TestContext) {
+/** The host plays on with a bot, or with the given number of friends. */
+function fakeMatch(t: TestContext, friends = 0) {
   let now = 1_000;
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const transport = new EventEmitter();
@@ -145,16 +146,18 @@ function fakeMatch(t: TestContext) {
     transport.emit("connection", socket);
     return socket;
   };
-  const host = connect(), guest = connect();
+  const host = connect(), guests = Array.from({ length: friends || 1 }, connect);
   host.say("player:join", { nickname: "Host", mode: "create_lobby" }, { requestId: "req_1" });
   const seat = host.sent.find(message => message.type === "request:result").payload.data;
-  guest.say("player:join", { nickname: "Guest", mode: "code", code: seat.roomCode }, { requestId: "req_1" });
+  guests.forEach((guest, i) => {
+    guest.say("player:join", { nickname: `Guest ${i + 1}`, mode: "code", code: seat.roomCode }, { requestId: "req_1" });
+  });
   for (let i = 0; i < 5; i++) { now += 100; t.mock.timers.tick(100); }
   const start = host.sent.find(message => message.type === "game:start");
   assert.ok(start, "the match is running");
-  guest.terminate(); // A bot takes over, so the room now lives as long as the host does.
+  if (!friends) guests[0]!.terminate(); // A bot takes over, so the room now lives as long as the host does.
   assert.equal(server.getRooms().size, 1);
-  return { server, connect, host, seat, matchId: start.matchId as string, step() { now += 20; server.runMatchTimingPass(); } };
+  return { server, connect, host, guests, seat, matchId: start.matchId as string, step() { now += 20; server.runMatchTimingPass(); } };
 }
 
 test("a connection that closes while it gets its seat back ends the room, not the server", t => {
@@ -172,6 +175,22 @@ test("a connection that closes while its bomb is answered ends the room, not the
   host.say("player:bomb", {}, { requestId: "req_7", roomId: seat.roomId, matchId });
   for (let i = 0; i < 40 && host.readyState === WebSocket.OPEN; i++) step();
   assert.equal(host.readyState, WebSocket.CLOSED);
+  assert.equal(server.getRooms().size, 0);
+});
+
+test("connections that close as an elimination voids their pause vote end the room, not the server", t => {
+  const { server, host, guests, seat, matchId, step } = fakeMatch(t, 2);
+  const about = { roomId: seat.roomId, matchId };
+  host.say("game:pause-request", {}, { requestId: "req_7", ...about });
+  assert.equal(host.sent.at(-1).payload.status, "accepted");
+  const [room] = server.getRooms().values();
+  Object.assign(room!.match!.players[room!.players[2]!.id]!, { lives: 0, eliminated: true });
+  for (const socket of [host, ...guests]) {
+    socket.closeOn = message => message.type === "game:pause-state" && message.payload.pause.reason === "roster_changed";
+  }
+  host.say("player:bomb", {}, { requestId: "req_8", ...about }); // Makes the next step one that checks the vote.
+  for (let i = 0; i < 40 && host.readyState === WebSocket.OPEN; i++) step();
+  assert.deepEqual([host, ...guests].map(socket => socket.readyState), [WebSocket.CLOSED, WebSocket.CLOSED, WebSocket.CLOSED]);
   assert.equal(server.getRooms().size, 0);
 });
 

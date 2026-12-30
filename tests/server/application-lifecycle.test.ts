@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { connect, type Socket } from "node:net";
+import { connect, createServer, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -40,6 +40,22 @@ test("shutdown during a pending bind settles both promises without leaving a lis
   assert.deepEqual(app.server.listeners("listening"), listeners);
   assert.equal(app.server.listenerCount("upgrade"), 0);
 });
+
+for (const [name, where] of [
+  ["by name", { host: "localhost" }], ["by address", { host: "127.0.0.1" }], ["on every address", {}],
+] as const) {
+  test(`shutdown while a bind ${name} is failing does not end the process`, { timeout: 5000 }, async t => {
+    const busy = createServer();
+    t.after(() => busy.close());
+    busy.listen({ port: 0, ...where });
+    await once(busy, "listening");
+    const { port } = busy.address() as AddressInfo;
+    const app = await createApplication({ enableOrchestrator: true });
+    await Promise.all([assert.rejects(app.listen({ port, ...where }), /closed/i), app.close()]);
+    await delay(50); // The runner fails this test if the late error reaches nobody.
+    assert.equal(app.server.listening, false);
+  });
+}
 
 test("a half-open rejected upgrade cannot hold shutdown open", { timeout: 5000 }, async t => {
   const app = await createApplication();

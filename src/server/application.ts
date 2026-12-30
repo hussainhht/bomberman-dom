@@ -75,7 +75,11 @@ export async function createApplication({
           shutdown.signal.removeEventListener("abort", onClosed);
         };
         const onError = (error: unknown) => { settle(); reject(error); };
-        const onClosed = () => onError(closed());
+        const onClosed = () => {
+          onError(closed());
+          // A bind that is already failing reports it later, and an error nobody hears ends the process.
+          server.once("error", () => {});
+        };
         const onListening = () => {
           settle();
           const address = server.address();

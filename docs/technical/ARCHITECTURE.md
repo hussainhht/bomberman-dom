@@ -916,7 +916,8 @@ past it. This is what the running server loads:
 | `realtime/transport.ts`, `peers.ts`, `replies.ts` | `ws` settings; connected sockets, their listeners and heartbeat; private replies |
 | `orchestrator.ts` | Rooms, admission, seats, message dispatch, match start and publication |
 | `match-inputs.ts`, `match-pause.ts`, `pause-replies.ts` | One match's queued input; one match's pause vote; one connection's remembered pause answers |
-| `lobby-movement.ts`, `fixed-step.ts`, `heartbeat.ts`, `chat.ts`, `room-codes.ts` | One job each, unchanged by the migration |
+| `lobby-movement.ts` | Walking in the lobby. Its adapter for the older `rooms.ts` moved to `lobby-preview.ts` |
+| `fixed-step.ts`, `heartbeat.ts`, `chat.ts`, `room-codes.ts` | One job each, unchanged by the migration |
 
 `websocket.ts`, `connections.ts`, `rooms.ts`, `matches.ts`, `movement-match.ts`,
 `rule-session.ts`, `authoritative-delivery.ts` and `lobby-preview.ts` are the older

@@ -17,7 +17,9 @@ This page tells what went wrong and what was done, including my own mistakes.
 
 | Bug | Found by | Fix |
 | --- | --- | --- |
-| The extraction dropped a `?.`. A connection that closes in the middle of a send while its seat is returned could stop the server. Not seen with real `ws` | Review 3, RT-01 | With Review 3 |
+| The extraction dropped a `?.`. A connection that closes in the middle of a send while its seat is returned could stop the server. Not seen with real `ws` | Review 3, RT-01 | `a1b51b4` |
+| My fix for that missed a second read of the same kind, when an elimination voids a pause vote | Extra review, GN-02 | GN commit |
+| Closing during a start that is already failing left nobody to hear its error, which ends the process. Not reachable through `npm start`, which always names a host | Extra review, GN-01 | GN commit |
 | A failed connection left the heartbeat early, so an unresponsive one stayed 30 s instead of 10 s | Review 2, EX-03 | `e921753` |
 
 ## Mistakes in the work itself

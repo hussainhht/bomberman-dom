@@ -299,9 +299,9 @@ bomberman-dom/
 │   │   ├── victory/         # Victory scene: timeline, camera, one performance per character
 │   │   └── invite.ts        # Room invite link parsing & generation
 │   ├── game/                # Pure deterministic rules, map gen, swept movement, collisions, abilities
-│   ├── server/              # Authoritative Node/ws server, orchestrator, heartbeat, fixed step
+│   ├── server/              # Authoritative Express/ws server, orchestrator, heartbeat, fixed step
 │   └── shared/              # Constants, types, nickname/room-code rules, protocol validators
-├── tests/                   # 105 *.test.ts suites + Playwright browser & replay harnesses
+├── tests/                   # 113 *.test.ts suites + Playwright browser & replay harnesses
 ├── public/assets/           # Served runtime sprites, map pieces, effects PNGs, OFL fonts
 ├── assets/source/           # Source SVGs, generation prompts, metadata & archival art records
 ├── scripts/                 # Dependency check, map-piece checker, art export & perf scripts

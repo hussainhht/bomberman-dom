@@ -195,14 +195,14 @@ a second checkout with its dependencies installed:
 ```sh
 node --import tsx scripts/perf/express-differential.mjs <before> .
 node --import tsx scripts/perf/express-load.mjs <before>,. 5 3 4,10,25,50 dist
-node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 .
+node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 . dist
 ```
 
 The first replays the same requests and matches with supplied time and IDs, and
 fails on any different byte or order. The second alternates both versions under
 load while visitors keep loading the built page, and fails when a limit at the
 top of the script is passed. The third repeats matches and reports memory,
-sockets and timers after each one. See the
+sockets and timers after each one, with `dist` also loading the built page. See the
 [migration reports](../../reports/express-migration/13_FINAL_MIGRATION_REPORT.md).
 
 ## Browser tests

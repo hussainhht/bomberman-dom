@@ -1054,9 +1054,9 @@ export class GameOrchestrator {
       }
     }
 
-    if (!room.match) return; // The last connection closed while we were answering it.
-    if (!room.match.outcome && stepResult.important) active.pause.checkVoters(this.nowMs());
-    if (room.match.outcome || nextTick % this.publishIntervalTicks === 0 || stepResult.important || stepResult.transitions.length) {
+    // Either send, the answers above or a vote that ends here, can close the last connection and with it the match.
+    if (room.match && !room.match.outcome && stepResult.important) active.pause.checkVoters(this.nowMs());
+    if (room.match?.outcome || nextTick % this.publishIntervalTicks === 0 || stepResult.important || stepResult.transitions.length) {
       this.publishMatchState(room, stepResult.transitions);
     }
   }

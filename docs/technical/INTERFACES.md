@@ -316,7 +316,7 @@ frame flooding; those remain separate unresolved parts of the parent decision.
 **Source evidence:** The pinned
 [ws 8.22.0 public API](https://github.com/websockets/ws/blob/8.22.0/doc/ws.md#new-websocketserveroptions-callback)
 documents `maxFragments`; its default is 16,384, not this proposed game setting.
-The pin is now 8.23.4, with the same defaults.
+The pin is now 8.23.4, with the same `maxFragments` default.
 The [pinned receiver implementation](https://github.com/websockets/ws/blob/8.22.0/lib/receiver.js)
 counts empty data frames, excludes control frames, resets at message completion,
 and reports excessive fragments with 1008. This inspection does not require

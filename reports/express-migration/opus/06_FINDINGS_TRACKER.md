@@ -1,6 +1,7 @@
 # Findings tracker
 
-Every finding from the independent Opus 5.6 reviews. "Fixed" means the lead changed it
+Every finding from the independent reviews: the required ones by Opus 5.6 and an extra one
+by Gemini Neon. "Fixed" means the lead changed it
 and saw the check pass. "Confirmed" means a later reviewer checked it again.
 
 ## Review 1 · architecture, `b0debef`
@@ -15,7 +16,7 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 | AR-06 | P2 | Comparison missed the code to be moved | `1c8d25c` | Confirmed by Review 3, with the gaps in RT-02 and RT-03 |
 | AR-07 | P2 | Socket error must keep the seat hold and 1009 | `adb6a90` | Confirmed by Reviews 2 and 3 |
 | AR-08 | P2 | Startup and shutdown leave work behind | `adb6a90`, `e921753` | Mostly confirmed by Review 2; the rest was EX-01 |
-| AR-09 | P2 | Load tests never load the page | `71c6530` | Script done, measurement pending |
+| AR-09 | P2 | Load tests never load the page | `71c6530`, `c62f34a` | Script done, measurement pending |
 | AR-10 | P2 | Baseline numbers are contaminated | `71c6530` | Limits fixed in advance, quiet runs pending |
 | AR-11 | P2 | Older code in the running import graph | `6ee577b` | Confirmed by Review 3 |
 | AR-12 | P2 | Extraction can blind the timing script | `6c1a4bc`, `71c6530` | Confirmed by Review 3. The count check came in `71c6530` |
@@ -39,12 +40,28 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 
 | ID | Severity | Finding | Fix | Status |
 | --- | --- | --- | --- | --- |
-| RT-01 | P2 | A connection that closes during a send in seat resume can crash the server; the original has the same weakness after a bomb answer | This commit | Both fixed. Tests fail without the fixes |
-| RT-02 | P2 | No test notices if Resume stops waking the match | This commit | Fixed. Test fails without the call |
-| RT-03 | P3 | Three more faults pass every check | This commit | Fixed. Each test fails with its fault |
+| RT-01 | P2 | A connection that closes during a send in seat resume can crash the server; the original has the same weakness after a bomb answer | `a1b51b4` | Both fixed. Tests fail without the fixes |
+| RT-02 | P2 | No test notices if Resume stops waking the match | `a1b51b4` | Fixed. Test fails without the call |
+| RT-03 | P3 | Three more faults pass every check | `a1b51b4` | Fixed. Each test fails with its fault |
 | RT-04 | P3 | Same as EX-03 | `e921753` | Confirmed by Review 3, 14.2 s again |
 | RT-05 | P3 | The extraction is one commit | None | Accepted, as the reviewer advises |
 | RT-06 | P3 | State in the two match classes can be written from outside | None | Accepted: only the orchestrator holds them, it only reads, and getters would add more code than they protect |
+
+## Extra review · whole branch, `a1b51b4`, by Gemini Neon
+
+Reading only. The lead ran the two code findings.
+
+| ID | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| GN-01 | P2 | Closing while a start is failing can end the process | GN commit | Fixed. Happens only without a host, because Node 24 drops a pending lookup; `main.ts` always gives one. Test fails without the fix |
+| GN-02 | P2 | RT-01's fix missed one more read after a send | GN commit | Fixed. Test fails without the fix |
+| GN-03 | P2 | Rollback guide would undo the security updates | GN commit | Fixed: it now keeps them |
+| GN-04 | P2 | `lobby-movement.ts` called unchanged | GN commit | Fixed |
+| GN-05 | P2 | Links to report 13 before it exists | Report 13 | Closed by writing it |
+| GN-06 | P2 | Wrong or vague commit references | GN commit | Fixed |
+| GN-07 | P3 | Dependency diagram misses two arrows | GN commit | Fixed |
+| GN-08 | P3 | README test count | GN commit | Fixed |
+| GN-09 | P3 | `ws` defaults wording, soak argument | GN commit | Fixed |
 
 The reviewer's shorter alternative for EX-07 would not cover `//a@[::1/#`, which starts
 with a slash and still cannot be parsed. The general last callback stays.

@@ -1,43 +1,55 @@
 # 12 · Rollback guide
 
-The starting point is `beb2931b02f8725788c304f4e3fcab5e4c7ea137`.
-The branch is local. No deployment, production data change or schema migration
-is part of this work. Leave existing checkouts and edits intact.
+The branch `refactor/express-backend-migration` is local. Nothing was pushed or deployed,
+and there is no stored data to convert, so going back means running older code.
 
-## Verify the old build separately
+## Pick a version
 
-Choose an unused sibling directory. With Node 24.21.0 and npm 11.16.0 on PATH,
-run these commands.
+| Go back to | You get | You lose |
+| --- | --- | --- |
+| **`adb6a90`, recommended** | The original hand-written HTTP routing, with `ws` 8.23.4, Vite 8.3.7 and the crash and shutdown fixes | Express and the split into smaller modules |
+| `beb2931` | Exactly what `main` was before the migration | Those fixes too. One client can crash the server again, and [two advisories](02_DEPENDENCY_AUDIT.md) return. Use it only on a trusted network |
+
+All 914 tests passed on `adb6a90` when it was committed.
+
+## Try it next to the current version
+
+Use Node 24.21.0 and npm 11.16.0, and a folder name that is still free.
 
 ```sh
-git status --short --branch
-git worktree add --detach ../bb-rollback beb2931b02f8725788c304f4e3fcab5e4c7ea137
+git worktree add --detach ../bb-rollback adb6a90
 cd ../bb-rollback
 npm ci
-npm run check:dependencies
 npm run check
 npm test
 npm run build
 npm start
 ```
 
-If port 3000 is occupied, set SERVER_PORT to another unused port first.
-Check GET /health, the built entry, two private-room clients and chat on
-loopback. The previous revision restores [two known dependency advisories](02_DEPENDENCY_AUDIT.md).
-Keep it isolated. For service restoration, first test compatible patched
-pins in a separate branch and review the resulting lock together with code.
+If port 3000 is taken, set `SERVER_PORT` first. Then check:
 
-## Switch back safely
+1. `http://127.0.0.1:3000/health` answers `{"status":"ok"}`.
+2. Two browser windows can join one private lobby, chat and play a match to the end.
 
-Before stopping a live process, allow matches to finish. Rooms and seat
-tokens are in memory. Restarting loses live sessions, and new sockets cannot
-resume those matches. Stop with Ctrl+C and check the port has been released.
-Start the verified build using its own dependencies and output directory.
-Confirm health and invite origin, /ws, admission and a complete match.
-Never serve a mix of index.html and assets from different builds.
+## Switch a running server
 
-For a shared branch, prepare a revert branch from its current tip and undo
-the relevant commits newest first with `git revert` after checking
-`git log --oneline beb2931b..HEAD`. Preserve unrelated changes and resolve
-conflicts with the maintainers. Repeat the checks above and request review.
-No hard reset, force-push or automatic main change is needed.
+1. Let matches finish. Rooms and seats are in memory, so a restart ends them.
+2. Press Ctrl+C and wait until the process has ended.
+3. Start the version you checked, from its own folder with its own `node_modules` and `dist`.
+   Never mix `index.html` and assets from two builds.
+
+## Undo it on a shared branch
+
+Make a new branch from the current tip, so nobody's later work is lost:
+
+```sh
+git switch -c rollback/express
+git revert --no-commit adb6a90..refactor/express-backend-migration
+npm ci
+npm run check && npm test && npm run build
+git commit
+```
+
+This also removes the reports and tests added after `adb6a90`. If later commits touch the
+same files, solve the conflicts with their authors. Then ask for a review as usual.
+You never need a hard reset, a force-push or a direct change to `main`.
