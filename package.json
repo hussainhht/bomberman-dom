@@ -37,7 +37,7 @@
   },
   "dependencies": {
     "Rel3c": "github:l3acler/Rel3c#d67b47759843bae998599505c12cc1b64350e8e0",
-    "ws": "8.22.0"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
