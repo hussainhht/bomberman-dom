@@ -2,7 +2,8 @@
 
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
-runtime/dependency pins and local configuration Approved; hosting Open.
+runtime/dependency pins and local configuration Approved, except the
+[2026-12-30 pins](#express-and-security-pins--2026-12-30), which await Bader; hosting Open.
 **Implementation status:** The Classic Rel3c client at `/` owns entry, lobby,
 fullscreen arena, results and offline replay. Node serves the authoritative
 game through `/ws`. `movement-compat.ts` adapts combat input and path shapes to
@@ -54,6 +55,7 @@ is not required. The lobby-rule clarification in GAME_RULES.md remains separate.
 | --- | --- | --- |
 | Language | TypeScript with ES modules and strict checking for browser, server, game rules, shared definitions, tests, and code configuration | Approved on 2026-10-11, replacing the earlier JavaScript choice. Shared types keep consumers aligned; existing source migrated, game qualification pending |
 | Backend runtime | Node.js 24 LTS | Exact patch in `.nvmrc` and supported major in `package.json`; minimal startup qualified below, game/backend qualification pending |
+| HTTP | Express 5 for ordinary requests, on the one Node server that also carries `/ws` | Requested by the user on 2026-12-30, replacing hand-written routing; Bader's confirmation pending. It adds no feature a player can see. [Record](#express-and-security-pins--2026-12-30) |
 | Transport | `ws` on the Node server; native `WebSocket` in browsers | Use direct WebSocket messages following the agreed conventions; `ws` stays out of the browser bundle |
 | Frontend framework | Rel3c installed through npm from `https://github.com/l3acler/Rel3c`, pinned to a full Git commit SHA | Its current package identifier is `Rel3c`; use the supported package entry, not runtime internals or a sibling-checkout path |
 | Browser tooling | Vite with TypeScript; separate TypeScript checking | Vite transforms browser source; the checker verifies types. Rel3c owns UI lifecycle/state/DOM/events; separate browser/server checks installed |
@@ -216,9 +218,30 @@ These setup selections implement that request; they do not approve game schemas.
 | --- | --- | --- |
 | Node.js | 24.21.0 | `.nvmrc`; `package.json` supports 24.x |
 | npm | 11.16.0 | `package.json` engines/packageManager |
-| Vite | 8.3.4 | `package.json` and `package-lock.json` |
+| Vite | 8.3.7 (Approved baseline: 8.3.4) | `package.json` and `package-lock.json`; [2026-12-30 record](#express-and-security-pins--2026-12-30) |
+| Express | 5.3.0, with `@types/express` 5.0.6 (not in the Approved baseline) | `package.json` and `package-lock.json`; [2026-12-30 record](#express-and-security-pins--2026-12-30) |
 | Rel3c 0.1.0 | `d67b47759843bae998599505c12cc1b64350e8e0` | Full Git SHA in `package.json` and `package-lock.json`; published recorder fix adopted 2026-11-01 below |
-| ws | 8.22.0 | `package.json` and `package-lock.json`; checks in the compression section |
+| ws | 8.23.4 (Approved baseline: 8.22.0) | `package.json` and `package-lock.json`; checks in the compression section |
+
+<a id="express-and-security-pins--2026-12-30"></a>
+
+#### Express and security pins — 2026-12-30
+
+**Requested by:** the user, in the Express migration task of 2026-12-30.
+**Decision status:** Proposed until Bader confirms it; implemented on the branch
+`refactor/express-backend-migration`.
+
+| Change | Reason |
+| --- | --- |
+| Express 5.3.0 added | Requested. It replaces hand-written routing for three kinds of address. The previous code worked, and this adds packages to install and keep updated |
+| ws 8.22.0 → 8.23.4 | 8.22.0 queues answers without limit for a peer that pings and never reads. `connection-abuse.test.ts` fails on it and passes on 8.23.4 |
+| Vite 8.3.4 → 8.3.7 | `npm audit` reported a critical advisory for the development server |
+
+**Impact:** Addresses, statuses, headers, bodies, messages, timing and commands
+stay the same, apart from the differences listed in the
+[final report](../../reports/express-migration/13_FINAL_REPORT.md). Do not go back
+to the older `ws` or Vite; the [rollback guide](../../reports/express-migration/12_ROLLBACK_GUIDE.md)
+keeps both.
 
 ### Published recorder fix adoption — 2026-11-01
 
@@ -329,13 +352,12 @@ The approved setup options are:
 ```
 
 These settings are implemented by
-[createGameWebSocketServer(server)](../../src/server/websocket.ts), using the
-public `WebSocketServer` constructor from `ws` **8.22.0**, pinned in package.json
-and package-lock.json. The factory attaches `/ws` upgrade handling to a supplied
-HTTP server. Its caller owns connection handlers, validation, admission, and
-shutdown. [application.ts](../../src/server/application.ts) owns HTTP/transport
-resources; [main.ts](../../src/server/main.ts) attaches connection tracking and
-handles startup/signals. A Vite proxy targets it; there is no game dispatcher.
+[createGameWebSocketServer()](../../src/server/realtime/transport.ts), using the
+public `WebSocketServer` constructor from `ws`, pinned in package.json
+and package-lock.json. It opens no port of its own.
+[application.ts](../../src/server/application.ts) hands it `/ws` upgrades from the
+one HTTP server and owns the lifetime of both; [main.ts](../../src/server/main.ts)
+handles startup and signals. The [server file map](#server-files) lists the rest.
 The [Approved 8 KiB client cap](INTERFACES.md#client-request-size-recommendation)
 still applies to each complete incoming message. Server snapshots, publication
 order, gameplay timing, and replay's normalized data retain their agreed meaning.
@@ -716,6 +738,11 @@ integrated. Paths resolve from the entry file.
 [orchestrator](../../src/server/orchestrator.ts), which handles gameplay dispatch
 and runs the Approved heartbeat; `trackConnections` is not part of the live server.
 
+**Update 2026-12-30:** [Express](../../src/server/http/app.ts) answers ordinary
+requests on the same Node server. The settings above are unchanged. `listen` and
+`close` now always settle, also when the server is closed while it is starting,
+and shutdown ends connections that never finish their request.
+
 **Reason/impact:** Preserve both main's Approved runtime behavior and the PR's
 user-authorized lobby work. No schema, gameplay or tuning decision changes.
 The [development guide commands](DEVELOPMENT.md#run-the-frontend-shell) describe the
@@ -873,6 +900,34 @@ bomberman-dom/
     ├── fixtures/              Existing common-contract JSON plus future rule fixtures
     └── helpers/               Temporary replacements used by development/tests
 ```
+
+<a id="server-files"></a>
+
+#### Server files as built — 2026-12-30
+
+The `src/server/` part of the tree above was a proposal and the code has grown
+past it. This is what the running server loads:
+
+| File | Owns |
+| --- | --- |
+| `main.ts`, `config.ts` | Command line, environment, signals |
+| `application.ts` | The one HTTP server, `/ws` upgrades, startup and shutdown |
+| `http/app.ts`, `http/frontend.ts` | Express routes and failures; built files, ETags, gzip |
+| `realtime/transport.ts`, `peers.ts`, `replies.ts` | `ws` settings; connected sockets, their listeners and heartbeat; private replies |
+| `orchestrator.ts` | Rooms, admission, seats, message dispatch, match start and publication |
+| `match-inputs.ts`, `match-pause.ts`, `pause-replies.ts` | One match's queued input; one match's pause vote; one connection's remembered pause answers |
+| `lobby-movement.ts`, `fixed-step.ts`, `heartbeat.ts`, `chat.ts`, `room-codes.ts` | One job each, unchanged by the migration |
+
+`websocket.ts`, `connections.ts`, `rooms.ts`, `matches.ts`, `movement-match.ts`,
+`rule-session.ts`, `authoritative-delivery.ts` and `lobby-preview.ts` are the older
+implementation. Their tests still run, and `live-imports.test.ts` keeps them out
+of the running server.
+
+Rooms and admission stay together in `orchestrator.ts` because they change the
+same records in one step. Splitting them into `rooms.ts` and `matches.ts` as
+proposed would have needed one shared context object that everything can write to.
+There are no controller, service or repository folders, because three addresses
+and no database give them nothing to hold.
 
 Create files when their task starts, rather than filling every folder with empty
 files. Keep fixtures/helpers small. Generated build/test output is excluded by

@@ -7,8 +7,9 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-24.21.0-339933?logo=node.js&logoColor=white)](.nvmrc)
 [![Rel3c](https://img.shields.io/badge/Framework-Rel3c-0E5E4B)](https://github.com/l3acler/Rel3c)
-[![Vite](https://img.shields.io/badge/Bundler-Vite_8.3.4-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![WebSocket](https://img.shields.io/badge/Transport-WebSocket_(ws_8.22.0)-222222)](#tech-stack)
+[![Vite](https://img.shields.io/badge/Bundler-Vite_8.3.7-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Express](https://img.shields.io/badge/HTTP-Express_5.3.0-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![WebSocket](https://img.shields.io/badge/Transport-WebSocket_(ws_8.23.4)-222222)](#tech-stack)
 [![DOM Rendering](https://img.shields.io/badge/Rendering-DOM_%2F_CSS_Only-E34F26)](#architecture)
 
 ![Four players in the Super Meth Lab arena while bombs go off](docs/images/gameplay.jpg)
@@ -93,9 +94,10 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 | **Audio** | Web Audio API and HTML audio | Synthesized game cues and a locally hosted menu theme that loops without a gap and ends on a musical note when a game starts |
 | **Typography** | Self-hosted WOFF2 (OFL) | *Black Ops One*, *DSEG7 Classic*, *Noto Sans*, and *Noto Sans Arabic* |
 | **Backend Runtime** | Node.js `24.21.0` LTS | Pinned in [.nvmrc](.nvmrc); serves built frontend and WebSocket endpoint from one origin |
-| **Transport** | `ws` `8.22.0` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
-| **Build & Tooling** | Vite `8.3.4`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
-| **Testing** | Node Test Runner (`node:test`) | 105 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
+| **HTTP** | Express `5.3.0` | Health check, invite address and the built page, on the same Node server and port as `/ws` |
+| **Transport** | `ws` `8.23.4` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
+| **Build & Tooling** | Vite `8.3.7`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
+| **Testing** | Node Test Runner (`node:test`) | 113 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
 | **Background Workers** | Web Workers | Off-main-thread lossless replay capture and playback |
 
 ---
@@ -114,11 +116,13 @@ flowchart LR
     end
 
     subgraph Server["Node.js 24 Server (Authoritative)"]
+        HTTP["Express (page · /health · /share-origin)"]
         WS["WebSocket Transport (/ws)"]
         Orch["Orchestrator · Rooms · Chat · Heartbeat"]
         Rules["Deterministic Game Rules (src/game)"]
     end
 
+    HTTP -->|"Built page"| UI
     UI <-->|"Validated JSON envelopes (namespace:event)"| WS
     Input --> UI
     UI --> Audio

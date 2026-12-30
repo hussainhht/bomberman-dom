@@ -64,7 +64,7 @@ Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
 Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
-client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
+client entry/lobby flow, local placeholder arena, Express/WebSocket startup on one Node server,
 Vite proxy and common-contract helpers exist, with experimental match/replay
 integration. Complete gameplay/protocol and browser qualification remain pending. See the [startup instructions](technical/DEVELOPMENT.md#run-the-frontend-shell).
 

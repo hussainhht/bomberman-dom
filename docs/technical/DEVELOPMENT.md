@@ -187,6 +187,24 @@ the live arena, replay, and server timing with the corrected dependency.
 The [Phase 3 stability report](../../reports/PHASE_3_STABILITY_REPORT.md) records the
 server timing correction, replay workers, lobby fix, and qualification results.
 
+## Compare two versions of the server
+
+These scripts start their own servers on loopback and stop them again. Give them
+a second checkout with its dependencies installed:
+
+```sh
+node --import tsx scripts/perf/express-differential.mjs <before> .
+node --import tsx scripts/perf/express-load.mjs <before>,. 5 3 4,10,25,50 dist
+node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 .
+```
+
+The first replays the same requests and matches with supplied time and IDs, and
+fails on any different byte or order. The second alternates both versions under
+load while visitors keep loading the built page, and fails when a limit at the
+top of the script is passed. The third repeats matches and reports memory,
+sockets and timers after each one. See the
+[migration reports](../../reports/express-migration/13_FINAL_REPORT.md).
+
 ## Browser tests
 
 `package.json` lists `test:browser`, `test:browser:lobby`, `test:browser:classic`
@@ -210,7 +228,10 @@ outside this project's module search path. Use `--mode=dev`, `--browser=firefox`
 
 `npm run dev:server` watches the backend without requiring a build; `npm start`
 serves the built frontend. Both provide `GET /health` and `/ws`, and `tsx` runs
-the server and tests. `npm run check` checks browser, DOM-using client tests, and
+the server and tests. [Express](../../src/server/http/app.ts) answers ordinary
+requests; the upgrade to `/ws` goes from the same Node server straight to
+[`ws`](../../src/server/realtime/transport.ts). See the
+[server file map](ARCHITECTURE.md#server-files). `npm run check` checks browser, DOM-using client tests, and
 server projects separately. The [orchestrator](../../src/server/orchestrator.ts) handles
 room operations behind the validated WebSocket boundary. It assigns player
 identity on admission, uses the connection to authorize room and match actions,

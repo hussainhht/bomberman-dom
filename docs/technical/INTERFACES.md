@@ -289,7 +289,7 @@ unapproved; revisit it if transport testing or deployment needs justify a change
 The Approved client-message byte cap and incoming token bucket still apply.
 
 **Recommendation:** Allow at most **32 WebSocket data frames per incoming
-application message**, inclusive, by configuring the pinned `ws` 8.22.0 public
+application message**, inclusive, by configuring the pinned `ws` public
 server option `maxFragments: 32`. Keep `maxPayload: 8192` and
 `perMessageDeflate: false`. This is a subdecision of the existing Remaining
 resource limits checklist row; it adds no separate counted decision.
@@ -316,6 +316,7 @@ frame flooding; those remain separate unresolved parts of the parent decision.
 **Source evidence:** The pinned
 [ws 8.22.0 public API](https://github.com/websockets/ws/blob/8.22.0/doc/ws.md#new-websocketserveroptions-callback)
 documents `maxFragments`; its default is 16,384, not this proposed game setting.
+The pin is now 8.23.4, with the same defaults.
 The [pinned receiver implementation](https://github.com/websockets/ws/blob/8.22.0/lib/receiver.js)
 counts empty data frames, excludes control frames, resets at message completion,
 and reports excessive fragments with 1008. This inspection does not require
