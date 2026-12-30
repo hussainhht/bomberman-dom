@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { WebSocket, WebSocketServer, type ServerOptions } from "ws";
+import { WebSocket } from "ws";
 import type { Connection } from "./connections.js";
 import {
   admitLobby,
@@ -44,23 +44,12 @@ import { createLobbyControlResult, isLobbyControlMessage, type LobbyControlResul
 import { isMapVoteMessage } from "../shared/protocol/map-vote.js";
 import { isPlayAgainRequest, type PlayAgainResult } from "../shared/protocol/lifecycle.js";
 import { isLobbyMove } from "../shared/protocol/lobby-movement.js";
-import type { LobbyMovement } from "./lobby-movement.js";
+import type { LobbyMovement } from "./lobby-preview.js";
 
 // Approved completed-result retention (CONVENTIONS.md): at most 256 completed
 // records per connection, each expired at exactly 30,000 ms after completion.
 const COMPLETED_RESULT_LIMIT = 256;
 const COMPLETED_RESULT_LIFETIME_MS = 30_000;
-
-// Approved transport settings. Admission and event validation belong to callers.
-export function createGameWebSocketServer(
-  server?: NonNullable<ServerOptions["server"]>,
-): WebSocketServer {
-  return new WebSocketServer({
-    ...(server ? { server, path: "/ws" } : { noServer: true }),
-    perMessageDeflate: false,
-    maxPayload: 8192,
-  });
-}
 
 function allocateRoomId(): string {
   let roomId = `room_${crypto.randomUUID()}`;

@@ -3,7 +3,7 @@ import type { AddressInfo, ListenOptions } from "node:net";
 import type { Duplex } from "node:stream";
 import { createHttpApp } from "./http/app.js";
 import { locateFrontend } from "./http/frontend.js";
-import { createGameWebSocketServer } from "./websocket.js";
+import { createGameWebSocketServer } from "./realtime/transport.js";
 import { createGameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
 
 /** Node leaves an upgraded socket without an error listener, so a reset here would end the process. */

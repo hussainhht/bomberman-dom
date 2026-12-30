@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createLobbyMovement, DEFAULT_LOBBY_MOTION } from "../../src/server/lobby-movement.js";
+import { DEFAULT_LOBBY_MOTION } from "../../src/server/lobby-movement.js";
+import { createLobbyMovement } from "../../src/server/lobby-preview.js";
 import { addPlayer, createRoom, deleteRoom, removePlayer } from "../../src/server/rooms.js";
 import { createLobbyMove } from "../../src/shared/protocol/lobby-movement.js";
 const id = "11111111-1111-4111-8111-111111111111";

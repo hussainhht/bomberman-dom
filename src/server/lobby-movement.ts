@@ -1,7 +1,6 @@
-import { movePlayer, type Direction } from "../game/movement.js";
+import type { Direction } from "../game/movement.js";
 import { lobbyPatrol } from "../game/lobby-patrol.js";
 import type { LobbyMoveRequest, LobbyPosition, LobbyPositions } from "../shared/protocol/lobby-movement.js";
-import { getRoom } from "./rooms.js";
 import { LOBBY_COLUMNS, LOBBY_ROWS, type LobbyPoint } from "../shared/lobby-world.js";
 
 // User-authorized provisional gathering geometry/tuning, separate from combat.
@@ -14,17 +13,6 @@ type Scene<R> = { room: R; atMs: number; steps: number; members: Map<string, Mem
 
 export function lobbyWalkingAllowed(room: { phase: string; deadlineMs: number | null }, nowMs: number): boolean {
   return room.phase === "waiting" || (room.phase === "countdown" && room.deadlineMs !== null && nowMs < room.deadlineMs - 3000);
-}
-
-export function createLobbyMovement(settings: LobbyMotionConfig = { ...DEFAULT_LOBBY_MOTION, columns: 12, rows: 8 }) {
-  // The historical preview retains its empty bounds and sample slots; applying
-  // furniture to its old isometric background would create invisible blockers.
-  const collision = { isSolid: (x: number, y: number) => x < 0 || y < 0 || x >= settings.columns || y >= settings.rows, hasBomb: () => false };
-  return createLobbyStepper(settings, { getRoom, deadline: room => room.deadlineMs, spawn: index => ({ x: 1.5 + index * 2, y: 3.5 }),
-    move: (from, direction, distance) => movePlayer({
-      movement: { ...from, bombExitCells: [] }, direction, speed: distance, elapsedMs: 1000, collision,
-    }).movement,
-  });
 }
 
 // Registry adapter keeps the preview and the real-game orchestrator on the same
@@ -141,4 +129,3 @@ export function createLobbyStepper<R extends MovementRoom>(settings: LobbyMotion
     dispose(): void { for (const scene of scenes.values()) delete scene.room.lobby; scenes.clear(); },
   };
 }
-export type LobbyMovement = ReturnType<typeof createLobbyMovement>;

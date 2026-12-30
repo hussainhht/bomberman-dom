@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import WebSocket, { type RawData } from "ws";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { createGameWebSocketServer } from "../../src/server/realtime/transport.js";
 
 type Session = { offered: string; extensions: string; messages: number };
 

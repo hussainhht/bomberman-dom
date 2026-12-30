@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { createGameWebSocketServer } from "../../src/server/realtime/transport.js";
 import { applyRoomDeadlines, getRoom, getRoomByCode, getRoomByPlayer, finishRoom, joinRematch, deleteRoom } from "../../src/server/rooms.js";
 import { createMapChoiceMessage, createMapSizeMessage, createVisibilityMessage, isLobbyControlResult } from "../../src/shared/protocol/lobby-controls.js";
 import { createPlayerJoinMessage, createPrivateLobbyMessage, createJoinByCodeMessage } from "../../src/shared/protocol/join.js";

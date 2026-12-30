@@ -7,7 +7,7 @@ import { remainingSeconds } from "../../src/client/countdown.js";
 import { createClockSync } from "../../src/client/network/clock.js";
 import { createRequestSender } from "../fixtures/legacy-requests.js";
 import { trackConnections } from "../../src/server/connections.js";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { createGameWebSocketServer } from "../../src/server/realtime/transport.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { isClockPongMessage } from "../../src/shared/protocol/clock.js";
 import { isLobbyRoomUpdateMessage, isPlayerJoinedMessage, isSystemErrorMessage } from "../../src/shared/protocol/room.js";

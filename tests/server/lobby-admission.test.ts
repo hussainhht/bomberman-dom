@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { createGameWebSocketServer } from "../../src/server/realtime/transport.js";
 import { addPlayer, applyRoomDeadlines, createRoom, deleteRoom, findAvailableRoom, finishRoom, getRoom, getRoomByCode, getRoomByPlayer, joinRematch } from "../../src/server/rooms.js";
 import { parseCommonMessage, isRoomId, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { isPlayerConnectedMessage } from "../../src/shared/protocol/connection.js";

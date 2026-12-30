@@ -7,7 +7,8 @@ import { createMatchManager, type MatchDeparture, type MatchManager } from "./ma
 import { createHeartbeat } from "./heartbeat.js";
 import { createRoomExpiredMessage } from "../shared/protocol/lifecycle.js";
 import { send } from "./websocket.js";
-import { createLobbyMovement, type LobbyMotionConfig } from "./lobby-movement.js";
+import type { LobbyMotionConfig } from "./lobby-movement.js";
+import { createLobbyMovement } from "./lobby-preview.js";
 
 export type Connection = Readonly<{
   playerId: string;

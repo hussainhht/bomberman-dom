@@ -6,7 +6,7 @@ import WebSocket from "ws";
 import { createInputController, type KeyTransition, type RefreshScheduler } from "../../src/client/input/controller.js";
 import { createRequestSender } from "../fixtures/legacy-requests.js";
 import { trackConnections } from "../../src/server/connections.js";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { createGameWebSocketServer } from "../../src/server/realtime/transport.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { createPlayerMoveMessage, readGameStart, readGameUpdate, type GameStartMessage, type GameUpdateMessage, type MoveDirection } from "../../src/shared/protocol/game.js";
 import { isLobbyRoomUpdateMessage, isPlayerJoinedMessage, isSystemErrorMessage } from "../../src/shared/protocol/room.js";

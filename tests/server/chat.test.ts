@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import test, { type TestContext } from "node:test";
 import WebSocket from "ws";
 import { trackConnections } from "../../src/server/connections.js";
-import { createGameWebSocketServer } from "../../src/server/websocket.js";
+import { createGameWebSocketServer } from "../../src/server/realtime/transport.js";
 import { createChatAllowance, checkChatAllowance } from "../../src/server/chat.js";
 import { applyRoomDeadlines, deleteRoom, departPlayer, finishRoom, getChatHistory, getRoom, getRoomByPlayer, joinRematch } from "../../src/server/rooms.js";
 import { createChatSendMessage, isChatMessage, isChatResult } from "../../src/shared/protocol/chat.js";
