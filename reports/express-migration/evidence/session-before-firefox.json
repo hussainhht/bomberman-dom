@@ -1,0 +1,37 @@
+{
+  "engine": "firefox",
+  "seed": 213,
+  "seatHoldMs": 250,
+  "errors": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "checkpoints": [
+    "lobby",
+    "arena",
+    "results",
+    "replay",
+    "rematch"
+  ],
+  "version": "159.0",
+  "map": "super_meth_lab",
+  "allMovedWithinMs": 359,
+  "damageTicks": [
+    921,
+    1148,
+    1383
+  ],
+  "frameTiming": {
+    "samples": 67,
+    "p50Ms": 177.56,
+    "p95Ms": 779.06,
+    "p99Ms": 1376.74,
+    "over25Ms": 65
+  },
+  "publications": 482,
+  "peakConcurrentFlames": 3,
+  "cleanup": {
+    "sockets": 0,
+    "rooms": 0
+  },
+  "passed": true
+}

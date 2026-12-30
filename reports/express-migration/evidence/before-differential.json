@@ -1,0 +1,39 @@
+{
+  "http": 112,
+  "statuses": {
+    "200": 27,
+    "304": 3,
+    "400": 6,
+    "404": 26,
+    "405": 50
+  },
+  "frames": [
+    95,
+    91
+  ],
+  "frameTypes": [
+    "system:error",
+    "request:result",
+    "room:update",
+    "clock:pong",
+    "chat:message",
+    "game:start",
+    "game:update"
+  ],
+  "timing": {
+    "passes": 80,
+    "executedSteps": 240,
+    "catchUpSteps": 240,
+    "budgetYields": 0,
+    "stepLimitYields": 0,
+    "overloadEvents": 0,
+    "discardedSteps": 0,
+    "peakPendingStepsPerRoom": 3,
+    "pendingSteps": 0,
+    "activeRooms": 1,
+    "rooms": 1
+  },
+  "original": "ebf65ec5f339d9a4c7ce6985fa9c6c7297be14609e43741f24b39b2fc02570cb",
+  "candidate": "ebf65ec5f339d9a4c7ce6985fa9c6c7297be14609e43741f24b39b2fc02570cb",
+  "cleanup": "both empty"
+}
