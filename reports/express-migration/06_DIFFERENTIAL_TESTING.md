@@ -27,11 +27,14 @@ connections, seat return and takeover, pause votes, results and rematches.
 
 **Would it notice a fault?** I put seven deliberate faults into copies of the
 orchestrator. The first version of the scenario missed three of them, so I extended it.
-It now detects all seven. [Review 3](opus/03_REALTIME_REVIEW.md) tried its own.
+It now detects all seven. [Review 3](opus/03_REALTIME_REVIEW.md) tried 36 more: the
+comparison caught 15 and the live-server tests 14. Four of the other seven mattered, and each
+now has its own test.
 
 [Review 2](opus/02_EXPRESS_REVIEW.md) compared independently: 3,457 raw requests under
 three `NODE_ENV` values, and all 264 files of a real build (1,590 comparisons).
-One request differed; it is the second row below.
+One request differed; it is the second row below. Review 3 played 1,126 random sessions on
+both versions without a difference.
 
 ## Every difference found
 
@@ -49,8 +52,10 @@ One request differed; it is the second row below.
 | `Accept-Encoding: gzip;q=0` still gets gzip | Existing baseline issue, kept |
 | `If-None-Match` with a list or `W/` never gives a 304 | Existing baseline issue, kept |
 | `npm start` needs the development package `tsx` | Existing baseline issue, kept |
+| A connection that closes during a send while its seat is returned stopped the server | **Migration regression, fixed** (RT-01). Needed a stand-in socket to happen |
 
-No difference is left unexplained.
+No known difference is left unexplained. The comparison cannot see live timers or socket errors;
+tests cover those.
 
 ## Limits
 

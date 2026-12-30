@@ -11,7 +11,7 @@ Resume here after an interruption. Order follows the accepted part of
 - [x] Express 5.3.0 at the HTTP boundary (AR-02, AR-14). Review 2 (pass; findings fixed in `e921753`).
 - [x] Split transport and historical adapter out of the live import graph (AR-11). Extended differential (AR-06).
 - [x] Extract realtime parts that own state (AR-05, AR-07, AR-12), in one commit instead of one each.
-- [ ] Review 3 on that extraction, and its findings.
+- [x] Review 3 on that extraction (pass; findings fixed).
 - [x] Clean `npm ci`, checks, both builds, map pieces and 929 tests in a fresh checkout (`f6b16b7`). Repeat on the final commit.
 - [ ] Browser suites in both engines on the migrated build, with fair retries on the original.
 - [ ] On a quiet machine: interleaved load with frontend traffic, timing probe, sustained run (AR-09, AR-10). Review 4.

@@ -311,3 +311,14 @@ test("the live scheduler wakes an otherwise idle paused room and resumes after o
   await host.find(frame => frame.type === "game:update" && frame.tick > resumed.tick);
   assert.equal(host.pauseStates().filter(frame => frame.payload.pause.phase === "resuming").length, 1);
 });
+
+test("the live scheduler follows a player who resumes long before the pause runs out", async t => {
+  const f = await fixture(t, { autoScheduleMatches: true, nowMs: () => performance.now(), resumeCountdownMs: 100 });
+  const { players, host, context } = await f.match(2);
+  const { voteId } = (await host.request("game:pause-request", {}, context)).data;
+  assert.equal((await players[1]!.request("game:pause-vote", { voteId, accept: true }, context)).status, "accepted");
+  await wait(100); // The scheduler now sleeps until the limit, a minute away.
+  assert.equal((await host.request("game:resume-request", { voteId }, context)).status, "accepted");
+  const resumed = await host.find(frame => frame.type === "game:pause-state" && frame.payload.pause.reason === "resumed");
+  await host.find(frame => frame.type === "game:update" && frame.tick > resumed.tick);
+});

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
+import { EventEmitter, once } from "node:events";
 import { test, type TestContext } from "node:test";
 import { WebSocket, WebSocketServer } from "ws";
 import { createGameOrchestrator } from "../../src/server/orchestrator.js";
+import { createPeers } from "../../src/server/realtime/peers.js";
 
 async function connected(t: TestContext, seatHoldMs = 0, nowMs?: () => number) {
   const transport = new WebSocketServer({ host: "127.0.0.1", port: 0 });
@@ -108,4 +109,87 @@ test("a failed connection that never finishes closing is still dropped by the he
   }
   assert.equal(terminate.mock.callCount(), 1);
   assert.equal(transport.listenerCount("connection"), 1);
+});
+
+/** Answers like ws, but can be told to close in the middle of a send. */
+class FakeSocket extends EventEmitter {
+  readyState: number = WebSocket.OPEN;
+  readonly sent: any[] = [];
+  closeOn: ((message: any) => boolean) | undefined;
+  ping(): void {}
+  terminate(): void {
+    if (this.readyState === WebSocket.CLOSED) return;
+    this.readyState = WebSocket.CLOSED;
+    this.emit("close");
+  }
+  send(text: string): void {
+    const message = JSON.parse(text);
+    this.sent.push(message);
+    if (this.closeOn?.(message)) this.terminate();
+  }
+  say(type: string, payload: object, fields: object = {}): void {
+    this.emit("message", Buffer.from(JSON.stringify({ protocolVersion: 1, type, payload, ...fields })));
+  }
+}
+
+function fakeMatch(t: TestContext) {
+  let now = 1_000;
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const transport = new EventEmitter();
+  const server = createGameOrchestrator(transport as WebSocketServer, {
+    nowMs: () => now, workMs: () => 0, autoScheduleMatches: false, lobbyWaitMs: 0, countdownDurationMs: 100, seatHoldMs: 0,
+  });
+  t.after(() => server.dispose());
+  const connect = () => {
+    const socket = new FakeSocket();
+    transport.emit("connection", socket);
+    return socket;
+  };
+  const host = connect(), guest = connect();
+  host.say("player:join", { nickname: "Host", mode: "create_lobby" }, { requestId: "req_1" });
+  const seat = host.sent.find(message => message.type === "request:result").payload.data;
+  guest.say("player:join", { nickname: "Guest", mode: "code", code: seat.roomCode }, { requestId: "req_1" });
+  for (let i = 0; i < 5; i++) { now += 100; t.mock.timers.tick(100); }
+  const start = host.sent.find(message => message.type === "game:start");
+  assert.ok(start, "the match is running");
+  guest.terminate(); // A bot takes over, so the room now lives as long as the host does.
+  assert.equal(server.getRooms().size, 1);
+  return { server, connect, host, seat, matchId: start.matchId as string, step() { now += 20; server.runMatchTimingPass(); } };
+}
+
+test("a connection that closes while it gets its seat back ends the room, not the server", t => {
+  const { server, connect, seat } = fakeMatch(t);
+  const back = connect();
+  back.closeOn = message => message.type === "game:start";
+  back.say("player:resume", { seatToken: seat.seatToken }, { requestId: "req_1" });
+  assert.equal(back.readyState, WebSocket.CLOSED);
+  assert.equal(server.getRooms().size, 0);
+});
+
+test("a connection that closes while its bomb is answered ends the room, not the server", t => {
+  const { server, host, seat, matchId, step } = fakeMatch(t);
+  host.closeOn = message => message.type === "request:result" && message.requestId === "req_7";
+  host.say("player:bomb", {}, { requestId: "req_7", roomId: seat.roomId, matchId });
+  for (let i = 0; i < 40 && host.readyState === WebSocket.OPEN; i++) step();
+  assert.equal(host.readyState, WebSocket.CLOSED);
+  assert.equal(server.getRooms().size, 0);
+});
+
+test("a connection the heartbeat has given up on is not listened to any more", t => {
+  let now = 0;
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const transport = new EventEmitter();
+  const heard: string[] = [];
+  const peers = createPeers(transport as WebSocketServer, {
+    nowMs: () => now, join: socket => ({ socket }), receive: (_peer, text) => heard.push(text), leave: () => heard.push("left"), closed: () => {},
+  });
+  t.after(() => peers.dispose());
+  const socket = new FakeSocket();
+  transport.emit("connection", socket);
+  now = 9_999; // It has never answered the first ping.
+  t.mock.timers.tick(1_000);
+  socket.emit("message", Buffer.from("in time"));
+  now = 10_000;
+  socket.emit("message", Buffer.from("too late"));
+  assert.deepEqual(heard, ["in time", "left"]);
 });

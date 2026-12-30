@@ -11,14 +11,14 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 | AR-02 | P2 | Addresses Express cannot parse skip it; its errors are HTML | `bc84138` | Confirmed by Review 2 |
 | AR-03 | P1 | `ws` queues replies without limit | `fb0a2a6` | Confirmed by Review 2 |
 | AR-04 | P2 | Separate dependency commits, recorded approval | `fb0a2a6`, `0693bf5`, `bc84138`, `f6b16b7` | Commits confirmed. Docs updated. **Bader's confirmation is still open** |
-| AR-05 | P2 | Extract only parts that own their state | `6c1a4bc` | Done, in one commit instead of one each |
-| AR-06 | P2 | Comparison missed the code to be moved | `1c8d25c` | Done |
-| AR-07 | P2 | Socket error must keep the seat hold and 1009 | `adb6a90` | Confirmed by Review 2 |
+| AR-05 | P2 | Extract only parts that own their state | `6c1a4bc` | Confirmed by Review 3, except one commit per part (RT-05) |
+| AR-06 | P2 | Comparison missed the code to be moved | `1c8d25c` | Confirmed by Review 3, with the gaps in RT-02 and RT-03 |
+| AR-07 | P2 | Socket error must keep the seat hold and 1009 | `adb6a90` | Confirmed by Reviews 2 and 3 |
 | AR-08 | P2 | Startup and shutdown leave work behind | `adb6a90`, `e921753` | Mostly confirmed by Review 2; the rest was EX-01 |
 | AR-09 | P2 | Load tests never load the page | `71c6530` | Script done, measurement pending |
 | AR-10 | P2 | Baseline numbers are contaminated | `71c6530` | Limits fixed in advance, quiet runs pending |
-| AR-11 | P2 | Older code in the running import graph | `6ee577b` | Done |
-| AR-12 | P2 | Extraction can blind the timing script | `6c1a4bc`, `71c6530` | Done. The script now fails when counts disagree |
+| AR-11 | P2 | Older code in the running import graph | `6ee577b` | Confirmed by Review 3 |
+| AR-12 | P2 | Extraction can blind the timing script | `6c1a4bc`, `71c6530` | Confirmed by Review 3. The count check came in `71c6530` |
 | AR-13 | P3 | Express is not technically needed | Documented | Accepted: it was requested |
 | AR-14 | P3 | Express defaults would change replies | `bc84138` | Confirmed by Review 2 |
 | AR-15 | P3 | Three baseline quirks | Documented | Kept on purpose, follow-up |
@@ -34,6 +34,17 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 | EX-05 | P3 | Untested shutdown and `NODE_ENV` claims | `e921753` | Fixed. Tests fail with each fault put back |
 | EX-06 | P3 | Two undeclared harmless differences | [06](../06_DIFFERENTIAL_TESTING.md) | Documented |
 | EX-07 | P3 | DEP0170 warning | None | Accepted: one line per process, same reply |
+
+## Review 3 · real-time, `6c1a4bc`
+
+| ID | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| RT-01 | P2 | A connection that closes during a send in seat resume can crash the server; the original has the same weakness after a bomb answer | This commit | Both fixed. Tests fail without the fixes |
+| RT-02 | P2 | No test notices if Resume stops waking the match | This commit | Fixed. Test fails without the call |
+| RT-03 | P3 | Three more faults pass every check | This commit | Fixed. Each test fails with its fault |
+| RT-04 | P3 | Same as EX-03 | `e921753` | Confirmed by Review 3, 14.2 s again |
+| RT-05 | P3 | The extraction is one commit | None | Accepted, as the reviewer advises |
+| RT-06 | P3 | State in the two match classes can be written from outside | None | Accepted: only the orchestrator holds them, it only reads, and getters would add more code than they protect |
 
 The reviewer's shorter alternative for EX-07 would not cover `//a@[::1/#`, which starts
 with a slash and still cannot be parsed. The general last callback stays.

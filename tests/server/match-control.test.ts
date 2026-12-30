@@ -58,7 +58,8 @@ test("one voter pauses at once, a refusal ends the vote, and asking again has to
 test("a vote ends when someone leaves or time runs out; a pause goes on for those who stay", () => {
   const { pause, seat } = table("Ann", "Bo", "Cy");
   pause.apply("ann", ask(), 0);
-  pause.advance(15_000);
+  const late = pause.apply("bo", vote(1), 15_000); // Nothing else has noticed the deadline yet.
+  assert.ok(late.status === "rejected" && late.code === "PAUSE_VOTE_INACTIVE");
   assert.deepEqual(pause.state, { phase: "running", reason: "expired" });
   pause.apply("bo", ask(), 15_000);
   seat("ann", "bo");
@@ -105,6 +106,8 @@ test("inputs wait for their step in order of receipt and leave with their player
   inputs.press("ability", { playerId: "bo", requestId: "req_3", socket }, 21);
   inputs.forget("ann");
   assert.equal(inputs.queuedInputs.length, 1);
+  assert.equal(inputs.press("bomb", { playerId: "ann", requestId: "req_4", socket }, 22), true, "a returning player starts with an empty queue");
+  inputs.forget("ann");
   assert.deepEqual(inputs.clear().map(({ requestId }) => requestId), ["req_3"]);
   assert.equal(inputs.pendingInputCounts.size + inputs.pendingRequests.size + inputs.queuedInputs.length, 0);
 });

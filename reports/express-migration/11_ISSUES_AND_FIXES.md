@@ -17,6 +17,7 @@ This page tells what went wrong and what was done, including my own mistakes.
 
 | Bug | Found by | Fix |
 | --- | --- | --- |
+| The extraction dropped a `?.`. A connection that closes in the middle of a send while its seat is returned could stop the server. Not seen with real `ws` | Review 3, RT-01 | With Review 3 |
 | A failed connection left the heartbeat early, so an unresponsive one stayed 30 s instead of 10 s | Review 2, EX-03 | `e921753` |
 
 ## Mistakes in the work itself
@@ -33,7 +34,7 @@ This page tells what went wrong and what was done, including my own mistakes.
 - **An earlier test expected the server to cut a connection on a socket error.** That would have
   cost the client its 1009 status, so I changed the test, not the server (AR-07).
 - **All four realtime parts went into one commit**, `6c1a4bc`. Review 1 had asked for one each.
-  They are harder to revert separately than planned.
+  The lost guard above was hidden in about 50 mechanical changes.
 
 ## Things that failed for other reasons
 

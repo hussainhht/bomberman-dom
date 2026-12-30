@@ -22,7 +22,7 @@ export class MatchPause {
   constructor(private readonly timing: PauseTiming, private readonly match: {
     /** Connected people who are still alive in it. */
     voters(): Voter[];
-    /** Tell the room about `state`. */
+    /** Tell the room about `state`, and have the scheduler wake up at the new `deadlineMs`. */
     publish(now: number): void;
     /** Before the pause is announced: nothing pressed earlier may act any more. */
     stopInputs(): void;

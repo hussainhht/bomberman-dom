@@ -473,7 +473,7 @@ export class GameOrchestrator {
       room.activeMatch.inputs.forget(member.id);
       room.match = returnPlayer(room.match, member.id);
       send(client.socket, this.matchStartMessage(room.match, room.activeMatch.pause, room));
-      room.activeMatch.pause.rosterChanged(this.nowMs());
+      room.activeMatch?.pause.rosterChanged(this.nowMs()); // Gone if this connection closed while we were sending.
     } else if (room.finale) {
       for (const message of room.finale) send(client.socket, message);
     } else {
@@ -1054,6 +1054,7 @@ export class GameOrchestrator {
       }
     }
 
+    if (!room.match) return; // The last connection closed while we were answering it.
     if (!room.match.outcome && stepResult.important) active.pause.checkVoters(this.nowMs());
     if (room.match.outcome || nextTick % this.publishIntervalTicks === 0 || stepResult.important || stepResult.transitions.length) {
       this.publishMatchState(room, stepResult.transitions);
