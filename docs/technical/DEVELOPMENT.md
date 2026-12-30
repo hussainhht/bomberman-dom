@@ -203,7 +203,7 @@ fails on any different byte or order. The second alternates both versions under
 load while visitors keep loading the built page, and fails when a limit at the
 top of the script is passed. The third repeats matches and reports memory,
 sockets and timers after each one. See the
-[migration reports](../../reports/express-migration/13_FINAL_REPORT.md).
+[migration reports](../../reports/express-migration/13_FINAL_MIGRATION_REPORT.md).
 
 ## Browser tests
 
@@ -223,6 +223,15 @@ npm run test:browser:replay -- --mode=production --browser=chromium --map=desert
 Set `BROWSER_AUTOMATION_MODULE` to the absolute Playwright module path when it is
 outside this project's module search path. Use `--mode=dev`, `--browser=firefox`,
 `--map=super_meth_lab`, or `--length=full` for the other cases.
+
+`tests/browser/express-session.mjs` plays one complete session with four separate
+players: lobby, chat, vote, match, results, replay, rematch and disconnect. It
+starts its own server from the built page and checks that all four received the
+same updates. Results go to `test-results/session-<engine>/`.
+
+```sh
+node --import tsx tests/browser/express-session.mjs --browser=firefox
+```
 
 ## Run the backend server
 

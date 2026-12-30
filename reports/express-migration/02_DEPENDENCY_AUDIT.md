@@ -37,6 +37,12 @@ These findings predate Express. Review any security updates separately in
 the lock diff, repeat both audits and exercise the actual Vite proxy,
 WebSocket limits, browser client and production build after a version change.
 
+**Result after the migration:** `ws` 8.23.4 and Vite 8.3.7 are installed, each in its own
+commit. `npm audit` and `npm audit --omit=dev` report 0 vulnerabilities, also after a
+clean `npm ci`. Rel3c, Node, npm, TypeScript and `tsx` are unchanged. Bader has not
+yet confirmed the new pins; see
+[ARCHITECTURE](../../docs/technical/ARCHITECTURE.md#express-and-security-pins--2026-12-30).
+
 ## Migration dependency decisions
 
 Add `express` 5.3.0 to serve HTTP and `@types/express` 5.0.6 for strict

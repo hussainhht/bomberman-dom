@@ -239,7 +239,7 @@ These setup selections implement that request; they do not approve game schemas.
 
 **Impact:** Addresses, statuses, headers, bodies, messages, timing and commands
 stay the same, apart from the differences listed in the
-[final report](../../reports/express-migration/13_FINAL_REPORT.md). Do not go back
+[final report](../../reports/express-migration/13_FINAL_MIGRATION_REPORT.md). Do not go back
 to the older `ws` or Vite; the [rollback guide](../../reports/express-migration/12_ROLLBACK_GUIDE.md)
 keeps both.
 

@@ -1,0 +1,39 @@
+# Findings tracker
+
+Every finding from the independent Opus 5.6 reviews. "Fixed" means the lead changed it
+and saw the check pass. "Confirmed" means a later reviewer checked it again.
+
+## Review 1 · architecture, `b0debef`
+
+| ID | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| AR-01 | P1 | A refused upgrade can crash the server | `adb6a90` | Confirmed by Review 2 |
+| AR-02 | P2 | Addresses Express cannot parse skip it; its errors are HTML | `bc84138` | Confirmed by Review 2 |
+| AR-03 | P1 | `ws` queues replies without limit | `fb0a2a6` | Confirmed by Review 2 |
+| AR-04 | P2 | Separate dependency commits, recorded approval | `fb0a2a6`, `0693bf5`, `bc84138`, `f6b16b7` | Commits confirmed. Docs updated. **Bader's confirmation is still open** |
+| AR-05 | P2 | Extract only parts that own their state | `6c1a4bc` | Done, in one commit instead of one each |
+| AR-06 | P2 | Comparison missed the code to be moved | `1c8d25c` | Done |
+| AR-07 | P2 | Socket error must keep the seat hold and 1009 | `adb6a90` | Confirmed by Review 2 |
+| AR-08 | P2 | Startup and shutdown leave work behind | `adb6a90`, `e921753` | Mostly confirmed by Review 2; the rest was EX-01 |
+| AR-09 | P2 | Load tests never load the page | `71c6530` | Script done, measurement pending |
+| AR-10 | P2 | Baseline numbers are contaminated | `71c6530` | Limits fixed in advance, quiet runs pending |
+| AR-11 | P2 | Older code in the running import graph | `6ee577b` | Done |
+| AR-12 | P2 | Extraction can blind the timing script | `6c1a4bc`, `71c6530` | Done. The script now fails when counts disagree |
+| AR-13 | P3 | Express is not technically needed | Documented | Accepted: it was requested |
+| AR-14 | P3 | Express defaults would change replies | `bc84138` | Confirmed by Review 2 |
+| AR-15 | P3 | Three baseline quirks | Documented | Kept on purpose, follow-up |
+
+## Review 2 · Express, `bc84138`
+
+| ID | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| EX-01 | P2 | A peer that never reads can hold shutdown open | `e921753` | Fixed. Test fails without the fix |
+| EX-02 | P2 | Docs name the old `ws` and Vite | `f6b16b7` | Fixed, see AR-04 |
+| EX-03 | P3 | Unresponsive oversized sender stays 30 s | `e921753` | Fixed. Test fails without the fix |
+| EX-04 | P3 | Two error paths | `e921753` | Fixed: one path |
+| EX-05 | P3 | Untested shutdown and `NODE_ENV` claims | `e921753` | Fixed. Tests fail with each fault put back |
+| EX-06 | P3 | Two undeclared harmless differences | [06](../06_DIFFERENTIAL_TESTING.md) | Documented |
+| EX-07 | P3 | DEP0170 warning | None | Accepted: one line per process, same reply |
+
+The reviewer's shorter alternative for EX-07 would not cover `//a@[::1/#`, which starts
+with a slash and still cannot be parsed. The general last callback stays.
