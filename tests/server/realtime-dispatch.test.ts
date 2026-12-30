@@ -90,15 +90,15 @@ test("seat transfer retires pending combat inputs and the old socket cannot driv
   send(guest, "player:bomb", "req_20", context);
   send(guest, "player:move", "req_21", { ...context, payload: { inputSeq: 99, direction: "left" } });
   await guest.flush();
-  assert.equal(room.activeMatch!.queuedInputs.length, 2);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 2);
 
   const replacement = await connect();
   assert.equal((await replacement.request("player:resume", { seatToken: seat.seatToken })).status, "accepted");
   send(guest, "player:bomb", "req_22", context);
   send(guest, "player:move", "req_23", { ...context, payload: { inputSeq: 100, direction: "left" } });
   await guest.flush();
-  assert.equal(room.activeMatch!.queuedInputs.length, 0);
-  assert.equal(room.activeMatch!.pendingRequests.size, 0);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 0);
+  assert.equal(room.activeMatch!.inputs.pendingRequests.size, 0);
   send(replacement, "player:move", "req_2", { ...context, payload: { inputSeq: 1, direction: "left" } });
   await replacement.flush();
   advance(51);

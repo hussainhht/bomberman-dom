@@ -285,11 +285,11 @@ test("pending combat work has a per-connection ceiling and expired queued turns 
   }
   host.send("player:bomb", {}, { matchId, requestId: "over_capacity" });
   assert.equal((await host.result("over_capacity")).payload.code, "SERVER_BUSY");
-  assert.equal(room.activeMatch!.queuedInputs.length, 32);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 32);
   const guest = players[1]!;
   guest.send("player:bomb", {}, { matchId, requestId: "guest_bomb" });
   await guest.flush();
-  assert.equal(room.activeMatch!.queuedInputs.length, 33);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 33);
 
   f.setElapsed(520);
   f.drain();
@@ -298,8 +298,8 @@ test("pending combat work has a per-connection ceiling and expired queued turns 
   assert.equal(room.match!.players[id!]!.x, 1.5);
   assert.equal(Object.keys(room.match!.bombs).length, 1);
   assert.equal((await guest.result("guest_bomb")).payload.status, "accepted");
-  assert.equal(room.activeMatch!.queuedInputs.length, 0);
-  assert.equal(room.activeMatch!.pendingInputCounts.size, 0);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 0);
+  assert.equal(room.activeMatch!.inputs.pendingInputCounts.size, 0);
 });
 
 test("a capped stall yields in both rooms; a dropped player keeps a seat and shutdown retires the other room", async t => {
