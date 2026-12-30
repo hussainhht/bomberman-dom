@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { connect } from "node:net";
+import type { Duplex } from "node:stream";
 import test from "node:test";
 import { WebSocket } from "ws";
 import { createApplication } from "../../src/server/application.js";
@@ -39,3 +40,31 @@ test("a peer that pings without reading is dropped instead of filling memory", {
   t.after(() => other.terminate());
   await once(other, "open");
 });
+
+for (const path of ["/nope", "/ws"]) {
+  for (const moment of ["before", "after"] as const) {
+    test(`an upgrade to ${path} reset ${moment} the answer leaves the server running`, { timeout: 5_000 }, async t => {
+      const app = await createApplication({ enableOrchestrator: true });
+      t.after(() => app.close());
+      const { port } = await app.listen(local);
+      const socket = connect({ ...local, port });
+      socket.on("error", () => {});
+      const gone = once(socket, "close");
+      // Runs ahead of the application's own handler, so its answer meets a connection that is already lost.
+      const upgraded = new Promise<Duplex>(resolve => app.server.prependOnceListener("upgrade", (_request, serverSide) => {
+        if (moment === "before") socket.resetAndDestroy();
+        resolve(serverSide);
+      }));
+      socket.write(`GET ${path} HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n` +
+        `Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: ${Buffer.alloc(16).toString("base64")}\r\n\r\n`);
+      const serverSide = await upgraded;
+      if (moment === "after") {
+        await once(socket, "data");
+        socket.resetAndDestroy();
+      }
+      await gone;
+      if (!serverSide.destroyed) await new Promise<void>(resolve => serverSide.once("close", () => resolve()));
+      assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200);
+    });
+  }
+}

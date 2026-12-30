@@ -13,7 +13,7 @@
 // - Seats outlive a lost connection; bots play on for people who are away or left.
 // - The list of open rooms, and requests to enter private ones.
 
-import type { WebSocket, WebSocketServer } from "ws";
+import type { RawData, WebSocket, WebSocketServer } from "ws";
 import { randomInt, randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isCounterId, parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
@@ -249,6 +249,8 @@ export class GameOrchestrator {
   private nowMs: () => number;
   private createSeed: () => number;
   private sockets = new Map<string, WebSocket>();
+  /** Stops listening to one connection. It keeps an error listener until it has closed. */
+  private detach = new Map<WebSocket, () => void>();
   private nextSocketId = 1;
   private heartbeat: ReturnType<typeof createHeartbeat>;
   private heartbeatTimer: ReturnType<typeof setInterval>;
@@ -304,47 +306,63 @@ export class GameOrchestrator {
   }
 
   private bindServer(): void {
-    this.wss.on("connection", (socket) => {
-      const client: ConnectedClient = {
-        socket,
-        playerId: null,
-        roomId: null,
-        nickname: null,
-        characterId: null,
-        chatAllowance: createChatAllowance(),
-        lastPauseRequest: 0,
-        completedPauseRequests: new Map(),
-        watchingRooms: false,
-        lastRoomList: "",
-        askingRoomId: null,
-        askAgainAtMs: 0,
-      };
-      this.clients.set(socket, client);
-      const socketId = String(this.nextSocketId++);
-      this.sockets.set(socketId, socket);
-      this.heartbeat.add(socketId);
-      socket.on("pong", data => this.heartbeat.pong(socketId, data.toString()));
-
-      socket.on("message", (data) => {
-        if (!this.heartbeat.allow(socketId)) return;
-        const receivedAtMs = this.nowMs();
-        const text = typeof data === "string" ? data : data.toString("utf8");
-        this.handleRawMessage(client, text, receivedAtMs);
-      });
-
-      socket.on("close", () => {
-        this.heartbeat.remove(socketId);
-        this.sockets.delete(socketId);
-        this.clients.delete(socket);
-        this.withdrawJoinRequest(client);
-        this.holdSeat(client);
-      });
-
-      socket.on("error", () => {
-        // Socket errors stay local
-      });
-    });
+    this.wss.on("connection", this.onConnection);
+    this.wss.once("close", this.onTransportClosed);
   }
+
+  private onTransportClosed = (): void => this.dispose();
+
+  private onConnection = (socket: WebSocket): void => {
+    const client: ConnectedClient = {
+      socket,
+      playerId: null,
+      roomId: null,
+      nickname: null,
+      characterId: null,
+      chatAllowance: createChatAllowance(),
+      lastPauseRequest: 0,
+      completedPauseRequests: new Map(),
+      watchingRooms: false,
+      lastRoomList: "",
+      askingRoomId: null,
+      askAgainAtMs: 0,
+    };
+    this.clients.set(socket, client);
+    const socketId = String(this.nextSocketId++);
+    this.sockets.set(socketId, socket);
+    this.heartbeat.add(socketId);
+
+    const onPong = (data: Buffer) => { this.heartbeat.pong(socketId, data.toString()); };
+    const onMessage = (data: RawData) => {
+      if (!this.heartbeat.allow(socketId)) return;
+      const receivedAtMs = this.nowMs();
+      const text = typeof data === "string" ? data : data.toString("utf8");
+      this.handleRawMessage(client, text, receivedAtMs);
+    };
+    // A failed connection is finished at once, but ws may still be sending its
+    // close status (1009 for an oversized message), so leave the socket alone.
+    const depart = () => {
+      if (!this.detach.has(socket)) return;
+      this.detach.get(socket)!();
+      this.heartbeat.remove(socketId);
+      this.sockets.delete(socketId);
+      this.clients.delete(socket);
+      this.withdrawJoinRequest(client);
+      this.holdSeat(client);
+    };
+    this.detach.set(socket, () => {
+      this.detach.delete(socket);
+      socket.off("pong", onPong);
+      socket.off("message", onMessage);
+    });
+    socket.on("pong", onPong);
+    socket.on("message", onMessage);
+    socket.on("error", depart);
+    socket.once("close", () => {
+      depart();
+      socket.off("error", depart);
+    });
+  };
 
   private send(socket: WebSocket, message: Record<string, unknown>): void {
     if (socket.readyState === 1 /* OPEN */) {
@@ -1421,6 +1439,9 @@ export class GameOrchestrator {
   }
 
   public dispose(): void {
+    this.wss.off("connection", this.onConnection);
+    this.wss.off("close", this.onTransportClosed);
+    for (const detach of [...this.detach.values()]) detach();
     clearInterval(this.lobbyTimer);
     clearTimeout(this.roomListTimer);
     clearInterval(this.heartbeatTimer);

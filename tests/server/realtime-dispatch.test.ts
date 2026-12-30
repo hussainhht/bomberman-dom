@@ -22,6 +22,21 @@ test("an oversized live message closes only its sender with status 1009", async 
   assert.equal((await host.request("chat:send", { text: "Still here" }, { roomId })).status, "accepted");
 });
 
+test("an oversized message closes with 1009 and keeps the sender's seat for a return", async t => {
+  const { host, join, connect, roomId, server } = await hostedRoom(t);
+  const guest = await join("Guest");
+  await host.flush();
+  const seat = server.getRooms().get(roomId)!.players[1]!;
+  const before = host.frames.length;
+  const closed = once(guest.socket, "close");
+  guest.socket.send("x".repeat(8193));
+  assert.equal((await closed)[0], 1009);
+  const update = await host.find(frame => frame.type === "room:update", before);
+  assert.equal(update.payload.players[seat.id].away, true);
+  assert.equal(update.payload.playerCount, 2);
+  assert.equal((await (await connect()).request("player:resume", { seatToken: seat.seatToken })).status, "accepted");
+});
+
 test("dispatch preserves chat publication, private reply, error and clock order", async t => {
   const { host, join, roomId } = await hostedRoom(t);
   const guest = await join("Guest");

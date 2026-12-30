@@ -3,6 +3,7 @@ import { readFile, realpath, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo, ListenOptions } from "node:net";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+import type { Duplex } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
@@ -106,6 +107,13 @@ async function serveFrontend(root: string | null, compressed: CompressedFiles, r
   else await pipeline(createReadStream(file), response);
 }
 
+/** Node leaves an upgraded socket without an error listener, so a reset here would end the process. */
+function refuseUpgrade(socket: Duplex): void {
+  socket.on("error", () => {});
+  socket.once("finish", () => socket.destroy());
+  socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+}
+
 export async function createApplication({
   frontendDir = null,
   enableOrchestrator = false,
@@ -147,48 +155,63 @@ export async function createApplication({
     });
   });
   const transport = createGameWebSocketServer();
-  server.on("upgrade", (request, socket, head) => {
-    const path = (request.url ?? "").split("?")[0];
-    if (path !== "/ws") {
-      socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
-      return;
-    }
+  const onUpgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+    if ((request.url ?? "").split("?")[0] !== "/ws") return refuseUpgrade(socket);
     transport.handleUpgrade(request, socket, head, client => transport.emit("connection", client, request));
-  });
+  };
+  server.on("upgrade", onUpgrade);
   transport.on("error", error => console.error("WebSocket transport failed:", error.message));
   // Receiver errors (including the byte cap) must stay local to that connection.
   transport.on("connection", socket => socket.on("error", () => {}));
   const orchestrator = enableOrchestrator
     ? createGameOrchestrator(transport, orchestratorOptions)
     : undefined;
+  const shutdown = new AbortController();
   let closing: Promise<void> | undefined;
+
+  async function close(): Promise<void> {
+    shutdown.abort();
+    // Stop accepting first. This settles only once every socket below is gone.
+    const serverClosed = new Promise<void>(resolveClose => server.close(() => resolveClose()));
+    orchestrator?.dispose();
+    for (const socket of transport.clients) socket.terminate();
+    await new Promise<void>(resolveTransport => transport.close(() => resolveTransport()));
+    server.closeAllConnections();
+    await serverClosed;
+    server.off("upgrade", onUpgrade);
+  }
+
   return {
     server,
     transport,
     orchestrator,
     listen(options: ListenOptions): Promise<AddressInfo> {
       return new Promise((resolveListen, reject) => {
-        const onError = (error: Error) => reject(error);
-        server.once("error", onError);
-        server.listen(options, () => {
+        const closed = () => new Error("The application is closed.");
+        if (shutdown.signal.aborted) return reject(closed());
+        const settle = () => {
           server.off("error", onError);
+          server.off("listening", onListening);
+          shutdown.signal.removeEventListener("abort", onClosed);
+        };
+        const onError = (error: unknown) => { settle(); reject(error); };
+        const onClosed = () => onError(closed());
+        const onListening = () => {
+          settle();
           const address = server.address();
           if (!address || typeof address === "string") reject(new Error("Expected a TCP server address."));
           else resolveListen(address);
-        });
+        };
+        server.once("error", onError);
+        server.once("listening", onListening);
+        shutdown.signal.addEventListener("abort", onClosed);
+        try {
+          server.listen(options);
+        } catch (error) {
+          onError(error); // Invalid options throw instead of emitting.
+        }
       });
     },
-    close() {
-      if (closing) return closing;
-      orchestrator?.dispose();
-      closing = new Promise<void>(resolveTransport => {
-        for (const socket of transport.clients) socket.terminate();
-        transport.close(() => resolveTransport());
-      }).then(() => new Promise<void>(resolveClose => {
-        server.close(() => resolveClose());
-        server.closeAllConnections();
-      }));
-      return closing;
-    },
+    close: () => closing ??= close(),
   };
 }
