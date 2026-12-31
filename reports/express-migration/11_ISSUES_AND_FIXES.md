@@ -52,14 +52,15 @@ This page tells what went wrong and what was done, including my own mistakes.
 - **Two browser suites are unreliable on both versions**: the lobby suite, and the in-game menu suite in
   Firefox. I first wrote that the lobby suite always fails. Then it passed. Both, with every
   count, are in [test results](10_TEST_RESULTS.md#the-migration-did-not-fix-the-last-two).
-- **Two original tests failed once each on the rollback version.** Both depend on a fixed amount of
-  time, and the same short delay breaks them on the original too. See
+- **Two original tests failed once each on the rollback version**, and one of them again in Review 5. Both depend on a
+  fixed amount of time, and the same short delay breaks them on the original too. That one is now fixed (`032bba8`). See
   [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
 - **The Vite proxy test timed out twice in a plain `npm test`**, and the second time the command also hung. The
   first time I called it load and went on. That was too quick. Loading Vite counted against the test's ten
   seconds: one second from memory, over ten from a busy disk. With the load delayed by 11 seconds, the original
   fails and hangs in the same way. The import now happens before the test starts (`1a1497e`). The limit is
-  still ten seconds, and the test still fails when the `/ws` proxy is broken.
+  still ten seconds, and the test still fails when the `/ws` proxy is broken. It could still hang if Vite's own
+  start was slow. Review 5 noticed (FA-07), and `032bba8` fixes that.
 - **The first baseline load and soak runs overlapped browser runs and Review 1.** They are kept
   as evidence and not used in the comparison.
 

@@ -6,7 +6,7 @@ Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 
 | Check | Original | Migrated |
 | --- | --- | --- |
-| `npm test` | 893 of 893 pass, 3 of 3 runs | **943 of 943 pass**, 3 of 3 runs on `1a1497e` |
+| `npm test` | 893 of 893 pass, 3 of 3 runs | **943 of 943 pass**, 3 of 3 runs on `032bba8` |
 | Failed, cancelled, skipped | 0 | 0 |
 | `npm run check`, three strict TypeScript projects | Pass | Pass |
 | `npm run build`, `build:pages`, `check:pieces` | Pass | Pass |
@@ -14,18 +14,20 @@ Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 | `npm audit` | 1 critical, 1 high | 0 |
 
 [Every run](evidence/npm-test.jsonl) used plain `npm test`, as you would type it, on `beb2931` and
-on three migrated commits. It takes 20 to 30 seconds. While working I also used a script that runs the same
+on four migrated commits. It takes 20 to 30 seconds. While working I also used a script that runs the same
 files with fewer processes at once.
 
-**One of the recorded runs failed**, the first on `abadb69`: the test of the Vite proxy timed out, and the command
+**Two of the recorded runs failed.** The first on `abadb69`: the test of the Vite proxy timed out, and the command
 hung until my limit stopped it. The same test had timed out once before, right after the `ws` update. The cause
 is how long Vite takes to load from a busy disk, on the original too. The test now loads it first
-([what happened](11_ISSUES_AND_FIXES.md#things-that-failed-for-other-reasons)).
+([what happened](11_ISSUES_AND_FIXES.md#things-that-failed-for-other-reasons)). The other is Review 5's own run on
+`1a1497e`, 942 of 943, described [below](#two-original-tests-can-fail-by-chance). Both tests are fixed, and the three
+runs after that passed.
 
 **No test was weakened, skipped or removed.** All original tests are still there and pass. Ten
 existing files changed only in an import path or the name of an internal field. `orchestrator-pause.test.ts` got
 one more test and `seats.test.ts` two. The Vite proxy test in `application.test.ts` loads Vite before it starts,
-and skips a scan it does not use.
+skips a scan it does not use, and always closes it. `movement-sync.test.ts` waits longer when it has to, never shorter.
 
 The new tests cover exact HTTP answers under three `NODE_ENV` values, startup and shutdown,
 hostile connections, message dispatch, queued input, pause votes, seat return, and that the
@@ -35,9 +37,9 @@ fix removed.** The [comparison of both servers](06_DIFFERENTIAL_TESTING.md) is s
 ### Two original tests can fail by chance
 
 I saw each of them fail once, in two full runs of the [rollback version](12_ROLLBACK_GUIDE.md)
-right after its packages were installed. The next two full runs there passed, and neither has failed
-in a full run of the current code. Both tests depend on a fixed amount of time, so I tried a short delay on all three
-versions:
+right after its packages were installed. The next two full runs there passed. `movement-sync` failed
+once more on the current code, in Review 5. Both tests depend on a fixed amount of time, so I tried a short delay on all three
+versions, before I fixed the first:
 
 | Test | What breaks it | `beb2931` | `adb6a90` | Now |
 | --- | --- | --- | --- | --- |
@@ -45,8 +47,13 @@ versions:
 | `hybrid-room`, "two people and two bots…" | Its pretend clock jumps minutes ahead while the heartbeat runs. I delayed a client's pong by 150 ms, with [this script](evidence/slow-pong.mjs) | Fails | Fails | Fails |
 
 [Review 4](opus/04_TESTING_PERFORMANCE_REVIEW.md) repeated both, with the same result. So the tests are
-fragile on every version, and `heartbeat.ts` did not change. In play the clock is real and a client has
-10 seconds to answer. If one of these two fails, run it again. If it fails twice, look for a real problem.
+fragile on every version, not the server.
+
+**`movement-sync` is fixed** in `032bba8`. It still waits 150 ms, and then until two later updates have arrived. With
+a stall of 300 ms the old test failed three of three times and the new one passed three of three.
+
+**`hybrid-room` is unchanged.** It has not failed on the current code, `heartbeat.ts` did not change, and in play the clock
+is real and a client has 10 seconds to answer. If it fails, run it again. If it fails twice, look for a real problem.
 
 ## Browsers
 
@@ -71,7 +78,7 @@ or socket is left after they leave. Pictures: [arena](evidence/session-after-chr
 [results](evidence/session-after-firefox-results.jpg) in Firefox. On `049510a` I repeated
 the full session three times in both engines, and all six passed.
 
-On the final code, `1a1497e`, I repeated the full session and the multiplayer suite. **Both pass in both engines.**
+On `1a1497e`, which runs the same server code as the final commit, I repeated the full session and the multiplayer suite. **Both pass in both engines.**
 
 An earlier try ran while the laptop was in standby, as the Windows log showed me afterwards. The session passed in
 both engines and multiplayer in Chromium, but multiplayer failed in Firefox: a chat message had arrived, and its

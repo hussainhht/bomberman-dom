@@ -85,7 +85,7 @@ with a slash and still cannot be parsed. The general last callback stays.
 The reviewer also changed the content type of `.mp3` files and no test noticed. One does now.
 Review 5 checked all eleven again and confirmed them.
 
-## Review 5 · final audit, `b932169`
+## Review 5 · final audit, `b932169`, then `db511ef`
 
 Verdict: [approved with minor issues](07_FINAL_VERDICT.md). No P0 or P1.
 
@@ -93,10 +93,14 @@ Verdict: [approved with minor issues](07_FINAL_VERDICT.md). No P0 or P1.
 | --- | --- | --- | --- | --- |
 | FA-01 | P2 | Two tabs could share one player; the original has it too | `b932169` | Fixed. Test fails without the fix. Confirmed by Review 5 |
 | FA-02 | P3 | An empty rematch room could stay open; the original has it too | `b932169` | Fixed. Test fails without the fix. Confirmed by Review 5 |
-| FA-03 | P3 | A third place acts after sending | `abadb69` | Fixed. Test fails without the fix |
-| FA-04 | P3 | A personal folder path in the report of Review 3 | The commit with this table | Removed from the file. The text stays in the local history of the branch |
-| FA-05 | P3 | The owner note blurs what "Proposed" means | `abadb69` | Fixed |
-| FA-06 | P3 | Two reports give different line counts | The commit with this table | Fixed: "about 1,200" in both |
+| FA-03 | P3 | A third place acts after sending | `abadb69` | Fixed. Test fails without the fix. Confirmed by Review 5 |
+| FA-04 | P3 | A personal folder path in the report of Review 3 | `db511ef` | Removed from the file. The text stays in the local history, in `a1b51b4`. Confirmed by Review 5 |
+| FA-05 | P3 | The owner note blurs what "Proposed" means | `abadb69` | Fixed. Confirmed by Review 5 |
+| FA-06 | P3 | Two reports give different line counts | `db511ef` | Fixed: "about 1,200" in both. Confirmed by Review 5 |
+| FA-07 | P3 | The Vite proxy test can still hang if its server starts slowly | `032bba8` | Fixed as the reviewer suggested. With an 11 s delay it now fails and ends, exit 1. Not reviewed again |
+| FA-08 | P3 | One sentence each in 10 and 13 is not exact | The commit with this row | Fixed. Not reviewed again |
 
-After this review the lead found one more problem: the Vite proxy test could time out and hang `npm test`
-(`1a1497e`, [what happened](../11_ISSUES_AND_FIXES.md#things-that-failed-for-other-reasons)).
+The reviewer wrote that FA-07 and FA-08 need no further round: they concern a test and wording.
+The lead also fixed `movement-sync`, which had failed once in the reviewer's run (`032bba8`). Nobody has reviewed that test
+change. The last change to the server is
+`abadb69`, and the verdict covers it.

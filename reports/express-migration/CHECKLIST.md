@@ -17,7 +17,7 @@ Resume here after an interruption. Order follows the accepted part of
 - [x] Alternating and side-by-side load with frontend traffic, timing probe, 15-minute run, build time (AR-09, AR-10).
 - [x] Rollback tried from `ebf52e8`: same files as `adb6a90`, clean install, checks, build and start.
 - [x] Review 4 (pass with conditions; all eleven findings handled in `049510a` and the commit after it).
-- [x] Review 5 and verdict: approved with minor issues. All six findings handled (`b932169`, `abadb69` and the reports).
+- [x] Review 5 and verdict: approved with minor issues. All eight findings handled (`b932169`, `abadb69`, `032bba8` and the reports).
 - [ ] Beyond this host: independent LAN machines and physical-display rendering stay unverified.
 
 Lead change: the first session ran under a Codex lead and stopped after Review 1.

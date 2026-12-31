@@ -11,3 +11,7 @@
 {"version": "migrated", "commit": "1a1497e", "command": "npm test", "run": 1, "tests": 943, "pass": 943, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 27.4}
 {"version": "migrated", "commit": "1a1497e", "command": "npm test", "run": 2, "tests": 943, "pass": 943, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 27.5}
 {"version": "migrated", "commit": "1a1497e", "command": "npm test", "run": 3, "tests": 943, "pass": 943, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 26.7}
+{"version": "migrated", "commit": "1a1497e", "command": "npm test", "run": 4, "tests": 943, "pass": 942, "fail": 1, "note": "run by Review 5: movement-sync, \"a malicious client…\""}
+{"version": "migrated", "commit": "032bba8", "command": "npm test", "run": 1, "tests": 943, "pass": 943, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 29.2}
+{"version": "migrated", "commit": "032bba8", "command": "npm test", "run": 2, "tests": 943, "pass": 943, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 28.1}
+{"version": "migrated", "commit": "032bba8", "command": "npm test", "run": 3, "tests": 943, "pass": 943, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "seconds": 25.9}

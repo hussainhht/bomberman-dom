@@ -4,9 +4,9 @@
 
 - **Reviewer:** `claude-opus-5-6`
 - **Date:** 2026-12-31
-- **Reviewed commit:** `b932169ea8db9f9429fc42773b007c2a71b457b5`
-- **Latest implementation commit:** the same, `b932169ea8db9f9429fc42773b007c2a71b457b5`.
-  Before it: `049510ac8dbc5230104f2283719daba34300d8f7`
+- **Reviewed commit:** `db511ef6d2d486b4786e633689d202c4026b2e8a`
+- **Latest implementation commit:** `abadb693b4ab4ac68bf12950461217cfb033a27a`. The later
+  `1a1497e` changes one test, and `db511ef` changes reports
 - **Original:** `beb2931b02f8725788c304f4e3fcab5e4c7ea137`
 
 This is a technical review. It is not Bader's approval, and it does not speak for anyone else.
@@ -14,24 +14,26 @@ This is a technical review. It is not Bader's approval, and it does not speak fo
 ## Why
 
 The server now uses Express for HTTP and keeps the native WebSocket, and the game behaves as
-before. The comparison of both servers gives the same result, all 942 tests pass, and the type
-checks and the build are clean. Starting, stopping and rolling back work. The tests notice when
-old faults are put back. The recorded performance numbers match their raw files.
+before. The comparison of both servers still gives the same result. The type checks and the
+build are clean. Starting, stopping and rolling back work. The tests notice when old faults are
+put back. The recorded performance numbers match their raw files.
 
-I found two old bugs that the original also has: two tabs could share one player (FA-01), and an
-empty rematch room could stay open (FA-02). Both are fixed in this commit, and I confirmed the
-fixes. They are the only intended changes to the game.
+All 943 tests passed in my full run with six workers. In my one plain `npm test` on the final code,
+942 passed and one failed. That test waits a fixed 150 ms, fails the same way on the original when
+the computer is briefly busy, and was already listed as fragile. It is not a fault of the server.
+
+FA-01 to FA-06 are fixed, and I confirmed each one. FA-01 and FA-02 were old bugs that the
+original also has. Fixing them is the only intended change to the game.
 
 ## Open findings
 
-None of them blocks completion.
+Neither blocks completion. One is about a test and one is about wording, so no further review
+is needed for them.
 
 | ID | Severity | Finding |
 | --- | --- | --- |
-| FA-03 | P3 | A third place still acts after sending, when a private room becomes public. Seen only with fake sockets |
-| FA-04 | P3 | A personal folder path is in the report of Review 3. Remove it before pushing |
-| FA-05 | P3 | The new owner note blurs what "Proposed" means |
-| FA-06 | P3 | Two reports give different line counts |
+| FA-07 | P3 | The Vite proxy test can still hang if its server takes over ten seconds to start |
+| FA-08 | P3 | Two sentences in reports 10 and 13 are not exact |
 
 Details and fixes are in [05_FINAL_CODE_REVIEW.md](05_FINAL_CODE_REVIEW.md).
 

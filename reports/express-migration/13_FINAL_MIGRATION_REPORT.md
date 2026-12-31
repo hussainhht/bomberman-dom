@@ -65,11 +65,12 @@ Details: [performance](07_PERFORMANCE_COMPARISON.md), [stability](08_STABILITY_T
 `connections.ts`, `websocket.ts`.
 **Removed:** none.
 **Tests:** seven new files and one browser script. Existing tests changed only where an import
-or an internal name moved. Two got new tests (`orchestrator-pause`, `seats`), and the Vite proxy test
-loads Vite before its clock starts.
+or an internal name moved. Two got new tests (`orchestrator-pause`, `seats`), and two no
+longer depend on a fast computer (`application`, `movement-sync`).
 **Scripts:** `express-differential`, `express-load`, `express-soak` and `live-scenario` in
 `scripts/perf`, and a count check in `server-timing`.
-**Not touched:** `src/client`, `src/game`, `src/shared`, the Vite configuration and the Rel3c pin.
+**Only text changed:** comments in `src/client` and `src/game`, and the `status` of three maps in `public/assets/arena`.
+**Not touched:** `src/shared`, the Vite configuration and the Rel3c pin.
 
 **Packages:** `express` 5.3.0 and `@types/express` 5.0.6 added, `ws` 8.22.0 → 8.23.4,
 Vite 8.3.4 → 8.3.7, none removed. `npm audit` went from one critical and one high advisory to none.
@@ -90,7 +91,7 @@ Both lists, and what did not work along the way, are in [issues and fixes](11_IS
 | [3 Real-time](opus/03_REALTIME_REVIEW.md) | Claude Opus 5.6 | `6c1a4bc` | Pass |
 | [Extra](opus/EXTRA_GEMINI_REVIEW.md) | Gemini Neon | `a1b51b4` | Pass with conditions, since met |
 | [4 Testing and performance](opus/04_TESTING_PERFORMANCE_REVIEW.md) | Claude Opus 5.6 | `871c558` | Pass with conditions, since met |
-| [5 Final audit](opus/05_FINAL_CODE_REVIEW.md), [verdict](opus/07_FINAL_VERDICT.md) | Claude Opus 5.6 | `b932169` | Approved with minor issues, since fixed |
+| [5 Final audit](opus/05_FINAL_CODE_REVIEW.md), [verdict](opus/07_FINAL_VERDICT.md) | Claude Opus 5.6 | `db511ef` | **Approved with minor issues**, since fixed |
 
 Every finding and its fix is in the [tracker](opus/06_FINDINGS_TRACKER.md). The first session was
 led by Codex. The rest was led and written by Claude Opus 5.6, the same model as the required
@@ -104,7 +105,7 @@ That is why the extra review used another model.
 - **The older server code is still in the repository.** It is tested but unused; you can
   decide to delete it.
 - **Some tests depend on timing** and can fail by chance, on the original too: the lobby browser suite, the
-  in-game menu suite and, on a very slow computer, the multiplayer suite in Firefox, and two server tests. See
+  in-game menu suite and, on a very slow computer, the multiplayer suite in Firefox, and one server test. See
   [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
 - **`npm start` needs the development package `tsx`**, as before.
 
@@ -139,6 +140,6 @@ with the security and crash fixes.
 ## Next
 
 1. Play one LAN match on two computers, and measure frames on a real screen.
-2. Fix the timing of the lobby suite, the menu suite and those two server tests.
+2. Fix the timing of the lobby suite, the menu suite and that server test.
 3. Decide whether to delete the older server code.
 4. Optionally look at a fixed heap size for Node. It lowered CPU in both versions.
