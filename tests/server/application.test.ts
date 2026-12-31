@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test, { type TestContext } from "node:test";
+import { createServer } from "vite"; // Loading it from a busy disk can take longer than a test may.
 import WebSocket from "ws";
 import { createApplication } from "../../src/server/application.js";
 import { readServerConfig, serverUrl } from "../../src/server/config.js";
@@ -174,10 +175,10 @@ test("the real Vite config proxies two independent clients through /ws", { timeo
     if (previousHost === undefined) delete process.env.SERVER_HOST;
     else process.env.SERVER_HOST = previousHost;
   });
-  const { createServer } = await import("vite");
   const vite = await createServer({
     configFile: fileURLToPath(new URL("../../vite.config.ts", import.meta.url)),
     server: { port: 0 },
+    optimizeDeps: { noDiscovery: true }, // No page is opened, so its imports need no scan.
     logLevel: "silent",
   });
   t.after(() => vite.close());
