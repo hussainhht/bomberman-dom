@@ -4,8 +4,12 @@ import {
   createInputController, gameplayKey,
   type CommandDestination, type KeyTransition, type RefreshScheduler,
 } from "../../src/client/input/controller.js";
-import { createKeyboardPartner, localTestKeys, partnerTestKeys } from "../../src/client/testing/same-keyboard.js";
+import { defaultSettings, gameplayKeyMap } from "../../src/client/input/settings.js";
+import { createKeyboardPartner, partnerTestKeys } from "../../src/client/testing/same-keyboard.js";
 import type { KeyboardPartnerView } from "../../src/client/state.js";
+
+// What the app gives the first player while a second one shares the keyboard.
+const localKeys = gameplayKeyMap(defaultSettings(), true);
 
 class ManualScheduler implements RefreshScheduler {
   now = 0;
@@ -25,7 +29,7 @@ function key(code: string, overrides: Partial<KeyTransition> = {}): KeyTransitio
   };
 }
 
-function seat(name: string, sent: string[], keys: typeof localTestKeys) {
+function seat(name: string, sent: string[], keys: typeof localKeys) {
   const destination: CommandDestination = {
     contextId: name,
     combat: true,
@@ -45,9 +49,9 @@ function seat(name: string, sent: string[], keys: typeof localTestKeys) {
 }
 
 test("same-keyboard seats use separate keys and do not clear each other", () => {
-  assert.equal(gameplayKey(key("ArrowUp"), localTestKeys), null);
-  assert.equal(gameplayKey(key("KeyW"), localTestKeys)?.intention, "up");
-  assert.equal(gameplayKey(key("Space"), localTestKeys)?.intention, "bomb");
+  assert.equal(gameplayKey(key("ArrowUp"), localKeys), null);
+  assert.equal(gameplayKey(key("KeyW"), localKeys)?.intention, "up");
+  assert.equal(gameplayKey(key("Space"), localKeys)?.intention, "bomb");
   assert.equal(gameplayKey(key("ArrowDown"), partnerTestKeys)?.intention, "down");
   assert.equal(gameplayKey(key("Enter"), partnerTestKeys)?.intention, "bomb");
   assert.equal(gameplayKey(key("KeyW"), partnerTestKeys), null);
@@ -55,7 +59,7 @@ test("same-keyboard seats use separate keys and do not clear each other", () => 
 
   const localSent: string[] = [];
   const partnerSent: string[] = [];
-  const local = seat("local", localSent, localTestKeys);
+  const local = seat("local", localSent, localKeys);
   const partner = seat("partner", partnerSent, partnerTestKeys);
 
   assert.equal(local.handle(key("KeyW")), true);

@@ -10,7 +10,7 @@ import { combatNames } from "../arena/combat-names.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS, type FixtureEffect } from "../arena/combat-fixture.js";
 import type { FixturePlayer, FixtureEntity, FixtureCell } from "../arena/fixture.js";
 import { wallEntities } from "../arena/map-pieces.js";
-import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
+import type { AuthoritativeOutcomeRecord } from "../../shared/protocol/match.js";
 import type { RoomPlayerSummary } from "../session/lifecycle.js";
 import { idleSpriteTransform, isWalterIdle } from "../arena/player-animation.js";
 import type { splitKeyboardScope } from "../input/rel3c.js";

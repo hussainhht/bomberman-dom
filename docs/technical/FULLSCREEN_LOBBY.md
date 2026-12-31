@@ -8,7 +8,8 @@ in use. Verification here describes the earlier implementation.
 Implemented for the user's Option B request on 2026-11-09 on the `/` client
 and `/ws` orchestrator. The 2026-11-30 consolidation kept this fullscreen
 lobby path as Classic Lobby. The older movement-only prototype and its
-development transport were retired from startup.
+development transport were retired from startup, and removed on 2026-12-31
+(commit 3dbed29).
 
 ## Presentation and authority
 

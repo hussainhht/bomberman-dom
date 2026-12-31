@@ -1,7 +1,7 @@
 # Development guide
 
 How to run, preview and check the project. To just play, see the
-[README](../../README.md#play). Start with the
+[README](../../README.md#quick-start-play-locally--lan). Start with the
 [documentation index](../README.md), [AGENTS.md](../../AGENTS.md) and the
 [decision checklist](../planning/OPEN_DECISIONS.md).
 
@@ -187,6 +187,28 @@ the live arena, replay, and server timing with the corrected dependency.
 The [Phase 3 stability report](../../reports/PHASE_3_STABILITY_REPORT.md) records the
 server timing correction, replay workers, lobby fix, and qualification results.
 
+## Compare two versions of the server
+
+These scripts start their own servers on loopback and stop them again. Give them
+a second checkout with its dependencies installed:
+
+```sh
+node --import tsx scripts/perf/express-differential.mjs <before> .
+node --import tsx scripts/perf/express-load.mjs <before>,. 5 3 4,10,25,50 dist
+node --expose-gc --import tsx scripts/perf/express-soak.mjs 15 . dist
+```
+
+The first replays the same requests and matches with supplied time and IDs, and
+fails on any different byte or order, so it compares two checkouts whose rules are
+the same. Since `cde7588` a joiner also receives the room's conversation so far, so a
+comparison with an older commit differs exactly there. The second alternates both versions under
+load while visitors keep loading the built page, and fails when a limit at the
+top of the script is passed. Compared with `beb2931`, the version before Express, startup always fails by
+about 0.35 s, so the command ends with an error. That is expected; look at the other rows. The third
+repeats whole matches with four players, checks that no connection, room or timer is left, and fails if
+memory keeps growing. `dist` also loads the built page, so run `npm run build` first. See the
+[migration reports](../../reports/express-migration/13_FINAL_MIGRATION_REPORT.md).
+
 ## Browser tests
 
 `package.json` lists `test:browser`, `test:browser:lobby`, `test:browser:classic`
@@ -206,15 +228,28 @@ Set `BROWSER_AUTOMATION_MODULE` to the absolute Playwright module path when it i
 outside this project's module search path. Use `--mode=dev`, `--browser=firefox`,
 `--map=super_meth_lab`, or `--length=full` for the other cases.
 
+`tests/browser/express-session.mjs` plays one complete session with four separate
+players: lobby, chat, vote, match, results, replay, rematch and disconnect. It
+starts its own server from the built page and checks that all four received the
+same updates. Results go to `test-results/session-<engine>/`.
+
+```sh
+node --import tsx tests/browser/express-session.mjs --browser=firefox
+```
+
 ## Run the backend server
 
 `npm run dev:server` watches the backend without requiring a build; `npm start`
 serves the built frontend. Both provide `GET /health` and `/ws`, and `tsx` runs
-the server and tests. `npm run check` checks browser, DOM-using client tests, and
+the server and tests. [Express](../../src/server/http/app.ts) answers ordinary
+requests; the upgrade to `/ws` goes from the same Node server straight to
+[`ws`](../../src/server/realtime/transport.ts). See the
+[server module map](ARCHITECTURE.md#current-server-modules). `npm run check` checks browser, DOM-using client tests, and
 server projects separately. The [orchestrator](../../src/server/orchestrator.ts) handles
 room operations behind the validated WebSocket boundary. It assigns player
-identity on admission, uses the connection to authorize room and match actions,
-and removes a player whose connection closes or stops answering heartbeats.
+identity on admission and uses the connection to authorize room and match actions.
+When a connection closes or stops answering heartbeats, it keeps the seat for a
+while so the player can return.
 
 Opening the page makes one live `/ws` connection for the session. Open the same
 URL in separate browser sessions to play together. After a connection loss,

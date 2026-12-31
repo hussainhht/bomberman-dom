@@ -162,7 +162,7 @@ changes. [Harness](evidence/match-display/browser.mjs),
 [Firefox harness](evidence/match-display/firefox.py) and adjacent evidence files
 retain the actual task paths; adapt paths to reproduce elsewhere.
 
-`python3 /private/tmp/check-bombing-bad-docs.py /Users/baderal3foo/git/reboot01/Projects/bomberman-dom`,
+`python3 /private/tmp/check-bombing-bad-docs.py <repository>`,
 new-text whitespace checks and `git diff --check` passed. The
 [preservation inventory](evidence/match-display/preservation.json) confirms
 **1,032 of 1,037** pre-existing Git-visible files remain byte-identical, with none

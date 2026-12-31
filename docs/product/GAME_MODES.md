@@ -67,8 +67,8 @@ votes win. If nobody votes, the room plays its current map when that is one of t
 cards, and otherwise the first card.
 
 The three cards are drawn at random from all seven maps. *Midnight Freight*, *The
-Money Stash* and *The Laundry* were added on request on 2026-12-24 and await Bader's
-review. Maps differ in art only: the walls, block density and rules are the same.
+Money Stash* and *The Laundry* were added on request on
+2026-12-24. Maps differ in art only: the walls, block density and rules are the same.
 
 ## Match events
 
@@ -181,4 +181,4 @@ Checked on 2026-12-24 with Node 22.19 on Windows 11:
   winner rules have unit tests. Chrome 159 played a solo refresh, a bot taking over
   after a person left, and online matches with two and four people.
 
-Open: playtesting the balance and the bots with people, cross-machine play, and Bader's approval.
+Open: playtesting the balance and the bots with people, and cross-machine play.

@@ -8,7 +8,8 @@ import { COMBAT_PLAYER_ART_ORIGIN, combatPlayerTransform, placeCombatLabels } fr
 import { combatNames } from "../arena/combat-names.js";
 import { combatEntityClass, PICKUP_GLYPHS, URGENT_FUSE_MS, type FixturePickupType, type PickupSkin } from "../arena/combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
-import { abilityConditions, abilityEffectEntities, MATCH_TIME_LIMIT_MS } from "../arena/match-consumer.js";
+import { abilityConditions, abilityEffectEntities } from "../arena/match-consumer.js";
+import { MATCH_LIMIT_MS } from "../../game/match.js";
 import { idleSpriteTransform, isWalterIdle, playerIdleFrame, walterIdleOffsetY } from "../arena/player-animation.js";
 import { arenaBoardStyle, createArenaHud, fitArenaViewport } from "../screens/arena-stage.js";
 import { evaluateMatchEvent } from "../arena/match-events.js";
@@ -213,7 +214,7 @@ function renderReplayArena<S extends AuthoritativeMatchState, D extends Definiti
       id: `cell-${index}`, column: index % columns, row: Math.floor(index / columns),
     }));
   });
-  const remainingTime = (state: DeepReadonly<S>) => formatRemainingMatchTime(state.matchTimeMs, MATCH_TIME_LIMIT_MS);
+  const remainingTime = (state: DeepReadonly<S>) => formatRemainingMatchTime(state.matchTimeMs, MATCH_LIMIT_MS);
   const replayEvent = context.computed(state => evaluateMatchEvent(state.matchId, state.matchTimeMs));
 
   const hud = fit ? createArenaHud(context, {

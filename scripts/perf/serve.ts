@@ -1,9 +1,9 @@
 import { resolve } from 'node:path';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { createApplication } from '../../src/server/application.js';
-const variant = process.argv[2] ?? 'fixed';
+const variant = process.argv[2] ?? 'optimized';
 const port = Number(process.argv[3] ?? 3100);
-const app = await createApplication({ frontendDir: resolve(`test-results/replay/${variant}/dist`), enableOrchestrator: true });
+const app = await createApplication({ frontendDir: resolve(`test-results/replay/${variant}/dist`) });
 await app.listen({ host: '127.0.0.1', port });
 console.log(`${variant}: http://127.0.0.1:${port}`);
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => void app.close());
@@ -19,7 +19,7 @@ if (process.send) {
         cpu: process.cpuUsage(), utilization: performance.eventLoopUtilization(),
         delayMs: { p95: delay.percentile(95) / 1e6, max: delay.max / 1e6 },
         resources: process.getActiveResourcesInfo(), sockets: app.transport.clients.size,
-        timing: app.orchestrator?.getMatchTiming(), });
+        timing: app.orchestrator.getMatchTiming(), });
       delay.reset();
     } else if (message.command === 'close') {
       delay.disable();

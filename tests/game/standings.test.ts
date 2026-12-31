@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BOMB_FUSE_MS, createMatch, MATCH_LIMIT_MS, stepMatch, type MatchInput, type MatchState } from "../../src/game/match.js";
+import { BOMB_FUSE_MS, createMatch, MATCH_LIMIT_MS, standInForPlayer, stepMatch, type MatchInput, type MatchState } from "../../src/game/match.js";
 import { emptyMatchStats, rankStandings, type StandingEntry } from "../../src/shared/standings.js";
 
 const entry = (playerId: string, eliminatedAtMs: number | null, extra: Partial<StandingEntry["stats"]> = {}): StandingEntry =>
@@ -65,8 +65,13 @@ test("your own bomb is never an elimination, and one blast for the last two stil
   assert.deepEqual(state.outcome!.standings!.map(row => [row.playerId, row.placement, row.eliminations]), [["p0", 1, 1], ["p1", 2, 0]]);
 });
 
-test("a player who leaves is marked, and the survivor wins", () => {
-  const state = play(2, () => {}, [[], [{ kind: "departure", playerId: "p1" }]], match => match.outcome !== null);
+test("a player who left stays marked after a bot finished the match for them", () => {
+  const start = createMatch({ matchId: "m", blockDensity: 0, roster: ["p0", "p1"].map(id => ({ id, nickname: id })) });
+  Object.assign(start.players.p1!, { x: 2.5, y: 1.5, lives: 1 });
+  let state = standInForPlayer(start, "p1");
+  for (let i = 0; i < 1_000 && !state.outcome; i++) {
+    state = stepMatch(state, { tick: state.tick + 1, inputs: i ? [] : [{ kind: "bomb", playerId: "p0", requestId: "req_1" }] }).state;
+  }
   assert.equal(state.outcome?.winnerPlayerId, "p0");
   assert.equal(state.outcome!.standings![1]!.departed, true);
 });

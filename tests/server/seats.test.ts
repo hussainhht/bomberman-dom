@@ -112,7 +112,7 @@ test("leaving a match never ends it for the others, and the seat is really gone"
 });
 
 test("a seat that stays empty is flagged as left, and still opens again until the match ends", async t => {
-  const { room, guest, seat, back, drop, live } = await pair(t, { countdownDurationMs: 30, lobbyWaitMs: 0, seatHoldMs: 40 });
+  const { guest, seat, back, drop, live } = await pair(t, { countdownDurationMs: 30, lobbyWaitMs: 0, seatHoldMs: 40 });
   await guest.find(frame => frame.type === "game:start");
   await drop(guest);
   await until(() => live()!.match!.bots.includes(seat.playerId));
@@ -153,6 +153,33 @@ test("a second tab takes the seat over and the first one is told", async t => {
   guest.socket.close();
   await wait(50);
   assert.equal(live()!.players.find(member => member.id === seat.playerId)!.away, false, "the old tab cannot take the seat with it");
+});
+
+test("the first tab comes back as somebody else, and the room still closes when both are gone", async t => {
+  const { room, guest, seat, back, live } = await pair(t, { seatHoldMs: 40 });
+  const { peer } = await back();
+  await guest.find(frame => frame.type === "seat:moved");
+  const again = await guest.request("player:join", { mode: "code", code: seat.roomCode, nickname: "First tab" });
+  assert.equal(again.status, "accepted");
+  assert.notEqual(again.data.playerId, seat.playerId);
+  assert.equal(Object.keys((await latest(peer)).players).length, 3, "everyone sees all three people");
+  await guest.request("player:leave", {});
+  assert.ok(live()!.players.some(member => member.id === seat.playerId), "leaving in one tab keeps the seat of the other");
+  for (const { socket } of [room.host, guest, peer]) socket.close();
+  await until(() => room.server.getRooms().size === 0);
+});
+
+test("choosing a private room from the results goes to the rematch and leaves no empty room behind", async t => {
+  const { guest, room, seat, live } = await pair(t, { countdownDurationMs: 30, lobbyWaitMs: 0, seatHoldMs: 40 });
+  await guest.find(frame => frame.type === "game:start");
+  Object.assign(live()!.match!.players[seat.playerId]!, { lives: 0, eliminated: true });
+  room.advance(50);
+  await guest.find(frame => frame.type === "game:end");
+  const joined = await guest.request("player:join", { mode: "room", roomId: room.roomId, nickname: "Guest" });
+  assert.equal(joined.status, "accepted");
+  assert.notEqual(joined.data.roomId, room.roomId);
+  for (const { socket } of [room.host, guest]) socket.close();
+  await until(() => room.server.getRooms().size === 0);
 });
 
 test("resume refuses nonsense and people who already sit somewhere", async t => {

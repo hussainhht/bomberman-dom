@@ -15,11 +15,8 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path.cwd()
-BRAIN = Path(
-    r"C:\Users\hanwd\.t3\userdata\providers\antigravity"
-    r"\ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32"
-    r"\antigravity-acp\brain\0d455c31-70eb-48fc-9e3d-d0248e91a3fe"
-)
+# The generated originals. They are not in the repository; name their folder in MAP_ORIGINALS.
+BRAIN = Path(os.environ.get("MAP_ORIGINALS", "tmp/map-originals"))
 
 SOURCES = {
     "car_wash": {

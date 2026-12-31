@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
 import WebSocket from "ws";
 import { decodePng, type Image } from "../../scripts/check-map-pieces.js";
-import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../src/client/arena/match-consumer.js";
+import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../src/shared/protocol/match.js";
 import type { PlaybackRequest, PlaybackResponse, ReplayFrame } from "../../src/client/replay/playback-protocol.js";
 import { createApplication } from "../../src/server/application.js";
 import { MAP_IDS, type MapId } from "../../src/shared/constants.js";
@@ -179,7 +179,6 @@ const automation = await import(isAbsolute(modulePath) ? pathToFileURL(modulePat
 const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : process.env.CHROME_EXECUTABLE;
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.BROWSER_REPLAY_DIST ?? "dist") : null,
-  enableOrchestrator: true,
   // Accelerate wall scheduling while keeping sustained capture within the real worker queue.
   // The server still runs each ordinary 60 Hz logical step.
   orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 5000, stepIntervalMs: length === "full" ? 12 : 4, rematchReservationMs: 120_000, seatHoldMs: 1 },

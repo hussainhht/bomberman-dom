@@ -9,8 +9,8 @@ labels in the decision sections are historical; full-rule/browser/load checks
 still remain.
 
 **Decision status:** Approved timing/input-ordering and browser clock-alignment policies below. Exact schemas, transport budgets, and capacity limits remain Open.
-**Implementation status:** The live `/ws` combat path and the C5 movement adapter
-share an indexed wall-clock timeline and a bounded scheduler. The combat path
+**Implementation status:** The live `/ws` match runner uses an indexed wall-clock
+timeline and a bounded scheduler. It
 timestamps movement and bomb requests from the same monotonic clock used for
 room updates, countdowns, chat, results expiry and probes. See the implementation
 record below for the `draft-1` timestamp convention and verification boundaries.
@@ -404,8 +404,8 @@ and test overflow without generating enormous histories.
 ### Approved server simulation interval
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** The live combat path and the C5 movement adapter
-execute due steps using a shared driver. The checks for each path are listed in
+**Implementation status:** The live match runner executes due steps of every match
+with one driver. Its checks are listed in
 the [implementation record](#live-combat-scheduler-implementation).
 
 **Approved policy:** Advance authoritative gameplay in **60 fixed steps per second**.
@@ -462,7 +462,7 @@ chat, replay capture, and multiple rooms; separately profile browser frames for 
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
 **Implementation status:** The five-step batches, rotating rooms, 5 ms budget and
-1,000 ms cap are shared by live combat and the movement adapter. See the
+1,000 ms cap apply to every live match. See the
 [implementation record](#live-combat-scheduler-implementation).
 
 **Approved policy:** Retain a bounded backlog and drain it in small batches. Use
@@ -571,7 +571,8 @@ The live `draft-1` combat engine has historically published logical time as
 and started its publication sequence at 1. This implementation preserves those
 values for the existing replay and live contracts. The approved timing policy
 describes fractional logical timestamps and the approved publication policy
-describes an initial sequence of 0. The C5 adapter uses those representations.
+describes an initial sequence of 0. The removed C5 movement adapter used those
+representations.
 The live wall scheduler uses the unrounded step interval. A combat timestamp
 or sequence migration remains separate work. [Publication policy](MATCH_SYNC.md#network-publication-recommendation)
 

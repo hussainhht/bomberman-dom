@@ -7,11 +7,9 @@ import {
 import {
   ClientSessionController,
   type ChatSubmission,
-  type RoomPlayerSummary,
 } from "../../src/client/session/lifecycle.js";
 import {
   createConnection,
-  type BrowserConnection,
 } from "../../src/client/network/connection.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";
 import { createApp } from "Rel3c";
@@ -155,7 +153,7 @@ test("screen transitions release exited scene state and keep the result through 
   app.actions.updateFromSession(arena);
   assert.equal(app.state.lobbyAvatars.length, 0);
   assert.equal(app.state.sceneTimeMs, null);
-  app.actions.syncSceneEntities([{ id: "block", kind: "block", x: 1.5, y: 1.5 }]);
+  app.actions.patchSceneEntities({ length: 1, updates: [{ index: 0, entity: { id: "block", kind: "block", x: 1.5, y: 1.5 } }] });
   app.actions.setArenaMap({ settingId: "desert_rv", columns: 3, rows: 3, walls: ["###", "#.#", "###"], artwork: true });
   app.actions.updateMatchTime("00:00");
   app.actions.setOutcome({ kind: "draw", reason: "time_limit", winnerPlayerId: null, endedAtMatchTimeMs: 300000 });

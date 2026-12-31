@@ -7,7 +7,7 @@ import WebSocket from 'ws';
 import { installMatchProbe, summarizeFrames } from './match-probe.mjs';
 const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? 'playwright';
 const { chromium } = await import(isAbsolute(modulePath) ? pathToFileURL(modulePath).href : modulePath);
-const variant = process.argv[2] ?? 'fixed', count = Number(process.argv[3] ?? 4), seconds = Number(process.argv[4] ?? 65);
+const variant = process.argv[2] ?? 'optimized', count = Number(process.argv[3] ?? 4), seconds = Number(process.argv[4] ?? 65);
 const port = Number(process.env.PERF_PORT ?? 3100);
 const suffix = process.env.PERF_RUN_LABEL ? `-${process.env.PERF_RUN_LABEL}` : '';
 if (suffix && !/^-[a-z0-9-]+$/.test(suffix)) throw Error('Invalid run label');

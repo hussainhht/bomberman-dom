@@ -6,7 +6,7 @@ import { createApplication } from "../../src/server/application.js";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 
 test("the sole WebSocket route admits separate private rooms and rejects the retired preview", { timeout: 5000 }, async t => {
-  const application = await createApplication({ enableOrchestrator: true });
+  const application = await createApplication();
   const clients: WebSocket[] = [];
   t.after(async () => {
     for (const client of clients) client.terminate();

@@ -21,7 +21,7 @@ import {
 import { createMapVoteMessage, isMapVoteMessage } from "../../src/shared/protocol/map-vote.js";
 import { createCharacterSelectMessage, isCharacterSelectMessage } from "../../src/shared/protocol/character.js";
 import { decodePng, checkPiece } from "../../scripts/check-map-pieces.js";
-import { createGameOrchestrator } from "../../src/server/orchestrator.js";
+import { GameOrchestrator } from "../../src/server/orchestrator.js";
 
 const roomId = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const playerA = "11111111-1111-4111-8111-111111111111";
@@ -117,7 +117,7 @@ test("orchestrator supports character selection/switching and 3-map voting into 
   await new Promise<void>(resolve => wss.once("listening", resolve));
   const address = wss.address();
   assert.ok(address && typeof address === "object");
-  const orchestrator = createGameOrchestrator(wss, { lobbyWaitMs: 0, countdownDurationMs: 250 });
+  const orchestrator = new GameOrchestrator(wss, { lobbyWaitMs: 0, countdownDurationMs: 250 });
   t.after(async () => {
     orchestrator.dispose();
     for (const socket of wss.clients) socket.terminate();

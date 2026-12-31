@@ -12,7 +12,7 @@ import { JesseIdleController } from "./jesse-idle.js";
 // - Immediate application of confirmed lives, protection, elimination, and outcome.
 // - Frozen presentation flush on match end.
 
-import type { Direction, Heading, Point, MovementCollision } from "../../game/movement-compat.js";
+import type { Point, MovementCollision } from "../../game/movement-compat.js";
 import { headingsOf, playerBodiesOverlap } from "../../game/movement.js";
 import { cellCenter } from "./geometry.js";
 import { placeCombatLabels } from "./combat-presentation.js";
@@ -25,149 +25,20 @@ import type { FixturePlayer, FixtureEntity, FixtureUpgrades } from "./fixture.js
 import { URGENT_FUSE_MS } from "./combat-fixture.js";
 import type { FixtureBomb, FixtureEffect, FixtureFlame, FixturePickup, FixtureWarning } from "./combat-fixture.js";
 import { formatRemainingMatchTime } from "../hud/match-timer.js";
+import { MATCH_LIMIT_MS } from "../../game/match.js";
+import type {
+  AuthoritativePlayerRecord,
+  AuthoritativeBombRecord,
+  AuthoritativeWarningRecord,
+  AuthoritativeFlameRecord,
+  AuthoritativePickupRecord,
+  AuthoritativeOutcomeRecord,
+  AuthoritativeTransition,
+  GameStartPayload,
+  GameUpdatePayload,
+  GameEndPayload,
+} from "../../shared/protocol/match.js";
 import type { AbilityEffectRecord, PlayerAbilityState } from "../../shared/abilities.js";
-import type { GameMode } from "../../shared/game-mode.js";
-import type { StandingRecord } from "../../shared/standings.js";
-
-export const MATCH_TIME_LIMIT_MS = 300_000;
-
-
-export interface AuthoritativePlayerRecord {
-  id: string;
-  nickname: string;
-  characterId: string;
-  appearance: "walter" | "jesse" | "hank" | "gus" | "mike" | "saul" | "tuco" | "skyler";
-  x: number;
-  y: number;
-  facing: "up" | "down" | "left" | "right";
-  lives: number;
-  eliminated: boolean;
-  protectedUntilMs: number;
-  bombCapacity: number;
-  placedBombs: number;
-  flameRange: number;
-  speedTilesPerSecond: number;
-  speedLevel: number;
-  /** Logical time when a collected poison debuff ends. Movement uses the reduced speed until then. */
-  poisonUntilMs?: number | undefined;
-  /** Upgrades actually gained, so a death can return one of them. */
-  collectedUpgrades?: ("bomb_capacity" | "flame_range" | "speed")[] | undefined;
-  ackSeq?: number | undefined;
-  bombExitAllowances?: string[] | undefined;
-  lastTravelDirection?: Heading | "none" | undefined;
-  lastRequestedDirection?: Direction | undefined;
-  turnBufferMs?: number | undefined;
-  path?: Point[] | undefined;
-  /** Bad Blood only. Classic records never carry it. */
-  ability?: PlayerAbilityState | undefined;
-}
-
-export interface AuthoritativeBombRecord {
-  id: string;
-  ownerPlayerId: string;
-  x: number;
-  y: number;
-  placedAtMs: number;
-  explodeAtMs: number;
-  range: number;
-  /** Placed bombs do not move. Rain bombs use the same stationary placement. */
-  stationary?: boolean;
-  source?: "player" | "rain";
-  /** Bad Blood only: a remote charge, or a longer blast. Fakes are never labelled. */
-  variant?: "remote" | "blowout" | undefined;
-}
-
-export interface AuthoritativeWarningRecord {
-  id: string;
-  x: number;
-  y: number;
-  warnAtMs: number;
-  detonateAtMs: number;
-}
-
-export interface AuthoritativeFlameRecord {
-  id: string;
-  cells: { x: number; y: number }[];
-  startedAtMs: number;
-  endsAtMs: number;
-}
-
-export interface AuthoritativePickupRecord {
-  id: string;
-  x: number;
-  y: number;
-  kind: "bomb_capacity" | "flame_range" | "speed" | "poison";
-  /** Cosmetic only. Both skins grant +1 bomb capacity. */
-  skin?: "meth" | "fulminated_mercury" | undefined;
-}
-
-export interface AuthoritativeOutcomeRecord {
-  kind: "winner" | "draw";
-  winnerPlayerId: string | null;
-  reason: "last_player_standing" | "no_survivors" | "time_limit" | "only_bots_left";
-  endedAtMatchTimeMs: number;
-  /** Final ranking, first place first. Older recordings lack it. */
-  standings?: readonly Readonly<StandingRecord>[] | undefined;
-}
-
-export interface AuthoritativeTransition {
-  kind: "detonation" | "block_destroyed" | "pickup_spawned" | "pickup_collected";
-  matchTimeMs: number;
-  bombId?: string | undefined;
-  blockId?: string | undefined;
-  pickupId?: string | undefined;
-  flameCells?: { x: number; y: number }[] | undefined;
-}
-
-export interface GameStartPayload {
-  rulesVersion?: string;
-  gameMode?: GameMode;
-  map: {
-    settingId: string;
-    columns: number;
-    rows: number;
-    walls: string[];
-    blocks?: Record<string, { x: number; y: number }>;
-  };
-  state: {
-    players: Record<string, AuthoritativePlayerRecord>;
-    blocks?: Record<string, { x: number; y: number }>;
-    bombs?: Record<string, AuthoritativeBombRecord>;
-    flames?: Record<string, AuthoritativeFlameRecord>;
-    powerups?: Record<string, AuthoritativePickupRecord>;
-    warnings?: Record<string, AuthoritativeWarningRecord>;
-    effects?: Record<string, AbilityEffectRecord>;
-    outcome?: AuthoritativeOutcomeRecord | null;
-  };
-}
-
-export interface GameUpdatePayload {
-  state: {
-    players: Record<string, AuthoritativePlayerRecord>;
-    blocks?: Record<string, { x: number; y: number }>;
-    bombs?: Record<string, AuthoritativeBombRecord>;
-    flames?: Record<string, AuthoritativeFlameRecord>;
-    powerups?: Record<string, AuthoritativePickupRecord>;
-    warnings?: Record<string, AuthoritativeWarningRecord>;
-    effects?: Record<string, AbilityEffectRecord>;
-    outcome?: AuthoritativeOutcomeRecord | null;
-  };
-  transitions?: AuthoritativeTransition[] | undefined;
-}
-
-export interface GameEndPayload {
-  state: {
-    players: Record<string, AuthoritativePlayerRecord>;
-    blocks?: Record<string, { x: number; y: number }>;
-    bombs?: Record<string, AuthoritativeBombRecord>;
-    flames?: Record<string, AuthoritativeFlameRecord>;
-    powerups?: Record<string, AuthoritativePickupRecord>;
-    warnings?: Record<string, AuthoritativeWarningRecord>;
-    effects?: Record<string, AbilityEffectRecord>;
-    outcome: AuthoritativeOutcomeRecord;
-  };
-  transitions?: AuthoritativeTransition[] | undefined;
-}
 
 /** Shared by live play and replay. */
 export function abilityEffectEntities(effects: Iterable<Readonly<AbilityEffectRecord>>): FixtureEffect[] {
@@ -217,7 +88,6 @@ export class AuthoritativeMatchConsumer {
   private localPlayerId: string;
   private matchId: string | null = null;
   private lastSeq = -1;
-  private lastTick = 0;
   private matchTimeMs = 0;
   private presentationTimeMs = 0;
   private presentationStarted = false;
@@ -268,7 +138,6 @@ export class AuthoritativeMatchConsumer {
     this.walterIdle.reset(matchId);
     this.gusIdle.reset(matchId);
     this.lastSeq = seq;
-    this.lastTick = tick;
     this.matchTimeMs = matchTimeMs;
     this.presentationTimeMs = Math.max(0, matchTimeMs - this.remoteInterpolator.bufferMs);
     this.presentationStarted = false;
@@ -346,7 +215,6 @@ export class AuthoritativeMatchConsumer {
     }
 
     this.lastSeq = seq;
-    this.lastTick = tick;
     this.matchTimeMs = Math.max(this.matchTimeMs, matchTimeMs);
     // Anchor once, then advance only by frame elapsed time. Re-anchoring every
     // packet turns early/batched delivery into a visible jump in remote motion.
@@ -391,7 +259,6 @@ export class AuthoritativeMatchConsumer {
     if (seq > this.lastSeq + 1) this.captureIncomplete = true;
 
     this.lastSeq = seq;
-    this.lastTick = tick;
     this.matchTimeMs = matchTimeMs;
     this.isFinished = true;
     this.outcome = payload.state.outcome;
@@ -530,7 +397,7 @@ export class AuthoritativeMatchConsumer {
    * Returns current formatted remaining match time ("05:00", "04:59" ... "00:00").
    */
   getFormattedRemainingTime(): string {
-    return formatRemainingMatchTime(this.matchTimeMs, MATCH_TIME_LIMIT_MS);
+    return formatRemainingMatchTime(this.matchTimeMs, MATCH_LIMIT_MS);
   }
 
   /**
@@ -830,7 +697,6 @@ export class AuthoritativeMatchConsumer {
     this.mapRows = 11;
     this.wallRows = [];
     this.lastSeq = -1;
-    this.lastTick = 0;
     this.matchTimeMs = 0;
     this.presentationTimeMs = 0;
     this.presentationStarted = false;

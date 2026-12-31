@@ -40,7 +40,7 @@ import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from "../../shared/game-
 import { DEFAULT_BOT_DIFFICULTY, isBotCount, isBotDifficulty, type BotCount, type BotDifficulty } from "../../shared/bots.js";
 import { readMapVote, type MapVoteState } from "../../shared/map-vote.js";
 import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../../shared/chat.js";
-import { isRoomExpiredMessage } from "../../shared/protocol/lifecycle.js";
+import { isRoomCode, normalizeRoomCode } from "../../shared/room-code.js";
 
 export type ChatSubmission = { ok: true } | { ok: false; message: string };
 
@@ -109,11 +109,6 @@ export interface ClientSessionState {
   matchId: string | null;
   isHost: boolean;
   error: string | null;
-}
-
-export interface ScreenDescriptor<T = unknown> {
-  id: ScreenId;
-  view: T;
 }
 
 export interface ScreenContext {
@@ -419,12 +414,6 @@ export class ClientSessionController {
       }
       if (message.requestId === this.pendingJoinRequestId) this.pendingJoinRequestId = null;
       this.setError(typeof raw.payload?.message === "string" ? raw.payload.message : "Server rejected the request");
-    } else if (isRoomExpiredMessage(message)) {
-      if (this.state.screen !== "results" || message.roomId !== this.state.roomId) return;
-      this.pendingJoinRequestId = null;
-      this.cancelPendingChat();
-      this.giveUpSeat();
-      this.updateState({ roomId: null, roomCode: null, players: [], isHost: false, chatMessages: [], error: null });
     } else if (raw.type === "rooms:list") {
       const rooms = readRoomList(message);
       if (rooms) this.updateState({ rooms });
@@ -667,41 +656,6 @@ export class ClientSessionController {
     });
   }
 
-  /**
-   * Replaces the connection adapter (e.g. for manual fresh connection recovery).
-   * Unsubscribes from old connection and blocks stale delivery.
-   */
-  replaceConnection(newConnection: BrowserConnection): void {
-    if (this.disposed) return;
-    this.cancelPendingChat();
-    this.clock.stop();
-    this.serverAnchor = null;
-    this.roomRevision = -1;
-    this.roomRevisionId = null;
-
-    if (this.unsubscribeConnection) {
-      this.unsubscribeConnection();
-      this.unsubscribeConnection = null;
-    }
-
-    // Clean up old context
-    if (this.activeContextId) {
-      this.inputController?.retireContext(this.activeContextId);
-      this.activeContextId = null;
-    }
-    this.movementPredictor?.clear();
-    this.remoteInterpolator?.clear();
-    this.matchConsumer?.clear();
-
-    this.connection = newConnection;
-    this.bindConnection(newConnection);
-
-    this.updateState({
-      connectionStatus: newConnection.getStatus(),
-      error: null,
-    });
-  }
-
   private returnToEntry(): void {
     if (this.disposed) return;
     this.cancelPendingChat();
@@ -807,8 +761,8 @@ export class ClientSessionController {
    * Sends player:join with a specific 6-letter room code.
    */
   joinByCode(nickname: string, roomCode: string, characterId?: CharacterId): boolean {
-    const code = roomCode.trim().replace(/[a-z]/g, letter => letter.toUpperCase());
-    if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
+    const code = normalizeRoomCode(roomCode);
+    if (!isRoomCode(code)) {
       this.setError("Room code must be six letters, excluding I and O");
       return false;
     }
@@ -952,17 +906,6 @@ export class ClientSessionController {
   }
 
   /**
-   * Implements manual recovery from LOBBIES.md when a connection is dropped or replaced:
-   * - Binds fresh connection.
-   * - Resets room/match state and returns to "entry" screen with prefilled nickname.
-   */
-  manualRecovery(newConnection: BrowserConnection): void {
-    if (this.disposed) return;
-    this.replaceConnection(newConnection);
-    this.returnToEntry();
-  }
-
-  /**
    * Sets the user's nickname and session player ID.
    */
   setIdentity(playerId: string, nickname: string): void {
@@ -993,10 +936,6 @@ export class ClientSessionController {
 
   getConnection(): BrowserConnection {
     return this.connection;
-  }
-
-  getMatchConsumer(): AuthoritativeMatchConsumer | undefined {
-    return this.matchConsumer;
   }
 
   private updateState(partial: Partial<ClientSessionState>): void {

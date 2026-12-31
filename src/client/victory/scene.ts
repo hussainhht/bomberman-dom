@@ -1,7 +1,7 @@
 import { button, div, element, p, span, type Definitions, type ViewContext } from "Rel3c";
 import type { ArenaViewportFit } from "../arena/geometry.js";
 import type { FixtureEntity, FixturePlayer } from "../arena/fixture.js";
-import type { AuthoritativeOutcomeRecord } from "../arena/match-consumer.js";
+import type { AuthoritativeOutcomeRecord } from "../../shared/protocol/match.js";
 import { touchEnabled } from "../input/touch.js";
 import { victoryCamera } from "./camera.js";
 import { createVictoryPerformer } from "./performer.js";

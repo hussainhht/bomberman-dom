@@ -1,5 +1,13 @@
 # C5 browser connection and movement hookup: implementation and checks
 
+> Historical record. The server described here was removed on 2026-12-31
+> (commit 3dbed29); its files and commands no longer exist. See the
+> [current server modules](ARCHITECTURE.md#current-server-modules).
+> Live tests: [game/movement.test.ts](../../tests/game/movement.test.ts),
+> [game/match.test.ts](../../tests/game/match.test.ts),
+> [server/match-delivery.test.ts](../../tests/server/match-delivery.test.ts),
+> [client/movement-sync.test.ts](../../tests/client/movement-sync.test.ts).
+
 **Diagonal movement and one body — 2026-12-24, Proposed:** Two held keys move
 diagonally at the same total speed, and a player slides along a wall. Terrain,
 bombs and players share one 0.7-tile body. The separate damage hurtbox is gone: a
@@ -50,11 +58,11 @@ Bader's input controller -> connection.sendMovement -> WebSocket "player:move"
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Movement rules | [movement.ts](../../src/game/movement.ts), [map.ts](../../src/game/map.ts), [movementSnapshot.ts](../../src/game/movementSnapshot.ts), [seedGen.ts](../../src/game/seedGen.ts) | Qasim's modules, used unchanged through `generateMap`, `assignSpawns`, `movePlayer`, `buildPlayerMovementSnapshot` and the 500 ms expiry helpers. The adapter contains no wall, block, corner-assistance, speed or body-size logic |
+| Movement rules | [movement.ts](../../src/game/movement.ts), `map.ts`, `movementSnapshot.ts`, `seedGen.ts` | Qasim's modules, used unchanged through `generateMap`, `assignSpawns`, `movePlayer`, `buildPlayerMovementSnapshot` and the 500 ms expiry helpers. The adapter contains no wall, block, corner-assistance, speed or body-size logic |
 | Input controller | [controller.ts](../../src/client/input/controller.ts), [rel3c.ts](../../src/client/input/rel3c.ts) | Bader's modules, unchanged |
-| Server adapter | [movement-match.ts](../../src/server/movement-match.ts) | Per-match admission, fixed steps, snapshots. Reads no clock or randomness: server-process time and the seed are supplied |
-| Manager and driver | [matches.ts](../../src/server/matches.ts) | Room-to-match registry, one fixed-step driver, room-isolated publication, departure hook |
-| Dispatch | [websocket.ts](../../src/server/websocket.ts), [connections.ts](../../src/server/connections.ts) | `player:move` joins the existing request registry; a playing room's first published `room:update` starts its match |
+| Server adapter | `movement-match.ts` | Per-match admission, fixed steps, snapshots. Reads no clock or randomness: server-process time and the seed are supplied |
+| Manager and driver | `matches.ts` | Room-to-match registry, one fixed-step driver, room-isolated publication, departure hook |
+| Dispatch | `websocket.ts`, `connections.ts` | `player:move` joins the existing request registry; a playing room's first published `room:update` starts its match |
 | Wire shapes | [game.ts](../../src/shared/protocol/game.ts) | Shared validators and explicit copies used by both sides |
 | Browser socket | [connection.ts](../../src/client/network/connection.ts) and the former preview request adapter | One session socket, `sendMovement`, per-match `inputSeq`, match context and handler detachment |
 | Input wiring | Former preview file `src/client/gameplay/movement-input.ts` | Connected the controller to `sendMovement` using one owner that chat focus could clear |
@@ -242,7 +250,7 @@ would mean inventing the rules and Proposed entity schemas in the transport laye
 
 | Piece | Where | Behavior |
 | --- | --- | --- |
-| Match-limit configuration | [movement-match.ts](../../src/server/movement-match.ts), [game.ts](../../src/shared/protocol/game.ts) | `game:start` carries `payload.configuration = { matchLimitMs: 300000 }` (the Approved GAME_RULES.md value; step 18,000 at 60 steps/s). The reader requires a positive safe integer and copies only that field; a start without it is invalid. Updates never repeat or change it |
+| Match-limit configuration | `movement-match.ts`, [game.ts](../../src/shared/protocol/game.ts) | `game:start` carries `payload.configuration = { matchLimitMs: 300000 }` (the Approved GAME_RULES.md value; step 18,000 at 60 steps/s). The reader requires a positive safe integer and copies only that field; a start without it is invalid. Updates never repeat or change it |
 | Client authority | [game.ts](../../src/shared/protocol/game.ts) | `matchLimitMs`, `matchLimit`, `limitMs`, `configuration` and `config` join the forbidden client claims for `player:move`, at the top level or in `payload`: `system:error` `INVALID_MESSAGE` |
 | Client state and HUD derivation | Former preview file `src/client/screens/match-movement.ts` | `MatchView.matchLimitMs` held the server's limit, `matchRemainingMs` was `max(0, limit − matchTimeMs)`, and `formatClock` rounded up whole seconds. The placeholder `#match-clock` showed match time, limit and remaining |
 

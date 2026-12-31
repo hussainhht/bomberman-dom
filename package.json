@@ -36,14 +36,16 @@
     "url": "https://learn.reboot01.com/git/balafoo/bomberman-dom.git"
   },
   "dependencies": {
+    "express": "5.3.0",
     "Rel3c": "github:l3acler/Rel3c#d67b47759843bae998599505c12cc1b64350e8e0",
-    "ws": "8.22.0"
+    "ws": "8.23.4"
   },
   "devDependencies": {
+    "@types/express": "5.0.6",
     "@types/node": "24.10.1",
     "@types/ws": "8.18.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "vite": "8.3.4"
+    "vite": "8.3.7"
   }
 }

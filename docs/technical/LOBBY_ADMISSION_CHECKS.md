@@ -1,5 +1,12 @@
 # Lobby admission implementation and checks
 
+> Historical record. The server described here was removed on 2026-12-31
+> (commit 3dbed29); its files and commands no longer exist. See the
+> [current server modules](ARCHITECTURE.md#current-server-modules).
+> Live tests: [server/admission.test.ts](../../tests/server/admission.test.ts),
+> [server/room-lifecycle.test.ts](../../tests/server/room-lifecycle.test.ts),
+> [client/lobby-integration.test.ts](../../tests/client/lobby-integration.test.ts).
+
 The dated checks below record the original lobby admission work. The
 [live lobby integration suite](../../tests/client/lobby-integration.test.ts)
 exercises the supported Classic session and orchestrator.
@@ -73,7 +80,7 @@ WebSocket envelope, nickname helper, connection identity, and Rel3c app.
 
 ## Automated coverage
 
-[Server room tests](../../tests/server/lobbies.test.ts) cover ordering, public/private
+`Server room tests` cover ordering, public/private
 eligibility, full/closed phases, racing Quick play and private creation, shared
 nickname validation/uniqueness, rematch seat/name protections, deadlines, host
 transfer, code normalization, unknown/deleted/expired targets, no fallback,
@@ -81,7 +88,7 @@ repeated membership, live uniqueness, bounded collision allocation, creation
 failure/rollback, and cleanup. The 15-collision test succeeds on candidate 16;
 16 collisions fail without candidate 17 or leaked room/member/deadline/code.
 
-[Real WebSocket tests](../../tests/server/lobby-admission.test.ts) exercise all
+`Real WebSocket tests` exercise all
 three entry paths through `/ws`, server-generated identities/room UUIDs, directional
 validation/forged fields, room isolation, retained-result deduplication/rejection
 caching, unavailable old IDs, concurrent last-slot admission, failed allocation retry, Host
@@ -89,7 +96,7 @@ transfer/deletion, maintenance and exactly-at-deadline closure. Existing
 `player:join`, `player:joined`, `room:update`, `player:leave`, `system:error`,
 connection, nickname, rematch, and byte-limit checks remain in the suite.
 
-[Protocol tests](../../tests/contracts/lobby.test.ts) verify new request shapes,
+`Protocol tests` verify new request shapes,
 direction, error schemas, malformed metadata and legacy version-1 membership
 snapshot compatibility. Client request/network/state tests verify one socket and
 counter, send/byte guards, code normalization, draft retention, authoritative
@@ -109,7 +116,7 @@ Final commands/results are recorded below; browser/suite logs are local diagnost
 ## Limits
 
 This completes the three admission paths, not all of C2 or R04. The provisional
-lobby timing still needs Bader's evaluator clarification. The later countdown and host-control checks below cover the numeric clock and
+lobby timing still needs evaluator clarification. The later countdown and host-control checks below cover the numeric clock and
 waiting-page settings. Full Los Pollos art/walking/RV, character selection, chat,
 room revisions, heartbeat, rate/room/cache-byte/outbound
 budgets, gameplay start/state, rematch protocol/UI, and replay remain pending.
@@ -186,25 +193,25 @@ Leave/Host transfer/stable code, and manual fresh-connection code rejoining.
 - [src/client/network/connection.ts](../../src/client/network/connection.ts)
 - Former preview adapter `src/client/network/requests.ts`
 - Former preview files `src/client/screens/nickname.ts` and `src/client/styles.css`
-- [src/server/connections.ts](../../src/server/connections.ts)
+- `src/server/connections.ts`
 - [src/server/room-codes.ts](../../src/server/room-codes.ts)
-- [src/server/rooms.ts](../../src/server/rooms.ts)
-- [src/server/websocket.ts](../../src/server/websocket.ts)
-- [src/shared/protocol/connection.ts](../../src/shared/protocol/connection.ts) — formatting-only workspace change preserved
-- [src/shared/protocol/join.ts](../../src/shared/protocol/join.ts)
-- [src/shared/protocol/room.ts](../../src/shared/protocol/room.ts)
+- `src/server/rooms.ts`
+- `src/server/websocket.ts`
+- `src/shared/protocol/connection.ts` — formatting-only workspace change preserved
+- `src/shared/protocol/join.ts`
+- `src/shared/protocol/room.ts`
 - [src/shared/room-code.ts](../../src/shared/room-code.ts)
-- [src/shared/types.ts](../../src/shared/types.ts)
+- `src/shared/types.ts`
 - [tests/client/connection.test.ts](../../tests/client/connection.test.ts)
 - Former preview tests `tests/client/nickname.test.ts`
-- [tests/client/requests.test.ts](../../tests/client/requests.test.ts)
-- [tests/contracts/lobby.test.ts](../../tests/contracts/lobby.test.ts)
-- [tests/contracts/room.test.ts](../../tests/contracts/room.test.ts)
-- [tests/fixtures/contracts/room.json](../../tests/fixtures/contracts/room.json)
-- [tests/server/join.test.ts](../../tests/server/join.test.ts)
-- [tests/server/lobbies.test.ts](../../tests/server/lobbies.test.ts)
-- [tests/server/lobby-admission.test.ts](../../tests/server/lobby-admission.test.ts)
-- [tests/server/rooms.test.ts](../../tests/server/rooms.test.ts)
+- `tests/client/requests.test.ts`
+- `tests/contracts/lobby.test.ts`
+- `tests/contracts/room.test.ts`
+- `tests/fixtures/contracts/room.json`
+- `tests/server/join.test.ts`
+- `tests/server/lobbies.test.ts`
+- `tests/server/lobby-admission.test.ts`
+- `tests/server/rooms.test.ts`
 
 ## Waiting-page roster display
 
@@ -301,7 +308,7 @@ change); the 23 new tests are
 invalid/late/duplicate/timed-out replies, selection, eviction, cadence, hidden tab, stop),
 [client/countdown](../../tests/client/countdown.test.ts) (rounding, non-increasing display,
 idempotent stop, deadline-keyed reset, payload guards) and
-[server/countdown-sync](../../tests/server/countdown-sync.test.ts). The last runs real
+`server/countdown-sync`. The last runs real
 sockets with four clients whose local clock origins differ by up to 90,000,000 ms and
 covers: one player without a timer; the second starting the wait; a third not moving the
 deadline; a fourth during the wait starting the countdown; wait expiry with two players
@@ -438,7 +445,7 @@ whole-game viewport qualification is claimed.
 implementation choices pending team schema review; unrelated Open events, room
 revisions, resource/rate/queue budgets and the earlier admission acknowledgement
 stand-ins are unchanged. The provisional automatic start policy still requires
-Bader's evaluator clarification before R04 sign-off. These checks used localhost;
+evaluator clarification before R04 sign-off. These checks used localhost;
 no cross-machine, full gameplay/replay/performance qualification, rematch wire/UI
 flow, or qualification of the `.nvmrc` Node 24.21.0 patch is claimed.
 
@@ -470,15 +477,15 @@ playable matches or R04 sign-off.
 
 **Tests changed:**
 
-- [lobbies.test.ts](../../tests/server/lobbies.test.ts): six new deterministic
+- `lobbies.test.ts`: six new deterministic
   cases for full code lifecycle, shared fresh rematch code/source deletion,
   mixed last-slot ordering (both orders), and immediate Host authorization
   transfer without deadline/settings reset (waiting/countdown).
-- [lobby-admission.test.ts](../../tests/server/lobby-admission.test.ts): ten new
+- `lobby-admission.test.ts`: ten new
   real-socket cases for exact targeting with competing public rooms, six
   explicit closed/full/reserved/expired target scenarios, pipelined duplicates,
   and empty waiting/countdown cleanup with stale maintenance/removed handlers.
-- [lobby-controls.test.ts](../../tests/server/lobby-controls.test.ts): two existing
+- `lobby-controls.test.ts`: two existing
   tests strengthened to compare complete snapshots across up to four clients,
   settings, countdown and departures, and test Quick play immediately after a
   switch back to Private.
@@ -555,7 +562,7 @@ still says the question has not been sent or answered, and no project document
 records an answer. The policy stays Provisional, R04 is not signed off, and the
 evaluator checkbox in the Todo stays unchecked. This is a missing external input,
 not a coding failure. The rules live in two functions of
-[rooms.ts](../../src/server/rooms.ts) (`membershipChanged`, `applyRoomDeadlines`)
+`rooms.ts` (`membershipChanged`, `applyRoomDeadlines`)
 plus the `WAIT_MS`/`COUNTDOWN_MS` constants, so an answer changes one place.
 
 ### Authoritative state and display
@@ -572,7 +579,7 @@ plus the `WAIT_MS`/`COUNTDOWN_MS` constants, so an answer changes one place.
 
 ### Supplied-time matrix
 
-[lobby-countdown.test.ts](../../tests/server/lobby-countdown.test.ts) (22 tests) runs
+`lobby-countdown.test.ts` (22 tests) runs
 the rules with supplied milliseconds only; it never sleeps and reads no clock.
 
 | Requested case | Result | Test |

@@ -14,12 +14,12 @@ labels below belong to the decision records, not current network implementation.
 replay, Leave, transition/reset, and finished-room cleanup/integration;
 Provisional lobby timing; Approved manual recovery/automatic-resume deferral;
 Approved heartbeat/disconnect detection; Open remaining protocol schemas.
-**Implementation status:** Server/API membership, reserved-seat/nickname transfer,
-and claim cleanup implemented/checked for the user-authorized C1 task on
-2026-10-12; see [the check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
-Rematch API creation now also inherits visibility and allocates a live-unique code
-distinct from the source, with Host/timing admission semantics; see
-[lobby admission checks](../technical/LOBBY_ADMISSION_CHECKS.md). The current
+**Implementation status:** The live server implements the shared rematch room, kept
+places and names, a new code, Host order and inherited settings; see
+[admission.test.ts](../../tests/server/admission.test.ts) and
+[room-lifecycle.test.ts](../../tests/server/room-lifecycle.test.ts). The record of the
+first server's version is in
+[ARCHITECTURE.md](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check). The current
 [fullscreen results and replay record](../technical/FULLSCREEN_ARENA.md) covers
 live integration and browser checks. Remaining wire schemas retain their Open status.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.
@@ -27,7 +27,7 @@ Approved outcome, room-assignment, and
 basic replay rules remain in [GAME_RULES.md](GAME_RULES.md) and
 [PROJECT_PLAN.md](../planning/PROJECT_PLAN.md#8-replay-scope-and-checks).
 
-**2026-12-24, Proposed:** Requested by Hussain, implemented, awaiting Bader.
+**2026-12-24, Proposed:** Requested by Hussain, implemented.
 A finished room no longer expires after 60 s. It stays open, with chat and Play
 Again, until its last person leaves. **Leave** returns to the start screen and keeps
 the connection, so the [room list](LOBBIES.md#room-list-and-join-requests) shows at

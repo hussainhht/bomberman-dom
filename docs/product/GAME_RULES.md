@@ -19,14 +19,15 @@ Other remaining decisions are listed in
 [OPEN_DECISIONS.md](../planning/OPEN_DECISIONS.md).
 
 **Maintainers under the Approved coding split:** Qasim maintains gameplay rules;
-Hussain contributes lobby/session rules. Bader owns decisions and evaluator follow-up.
+Hussain contributes lobby/session rules. Since 2026-12-31
+[one owner](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31) decides alone.
 See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and draft payloads.
 
 **2026-12-24, Proposed:** [GAME_MODES.md](GAME_MODES.md) adds the Bad Blood mode.
 Classic follows this document, except that a match also ends once
 [only bots are left](GAME_MODES.md#playing-with-bots). [Section 13](#13-proposed-update-2026-12-24)
 changes the wait, movement, damage, outcomes and departures. The game already plays
-by it; sections 1, 4 and 5 keep the Approved text until Bader decides.
+by it; sections 1, 4 and 5 keep the earlier Approved text as a record.
 
 ## 1. Selected provisional lobby policy
 
@@ -154,7 +155,7 @@ the 0.5-tile footprint for wall, block, boundary and bomb movement, including
 bomb exit allowances. The centered 0.7-tile flame hurtbox was retained.
 Assistance spends up to 0.2 tile of sideways travel to reach the clear corridor
 edge, then uses the remaining distance in the requested direction. The sweep
-checks both legs. Bader's review of terrain tuning and native play feel is pending.
+checks both legs. How it feels in native play is not yet checked.
 
 **Implementation follow-up, 2026-11-09:** A further user request adds soft
 recentering within 0.16 tile in lanes enclosed on both sides and a 140 ms
@@ -164,7 +165,7 @@ permits up to 0.42 tile of swept travel along the previous heading, checking
 the requested passage as it goes. Releasing movement clears the buffer.
 Movement remains continuous and collision checked against walls, blocks and
 bombs; the damage hurtbox remains 0.7 tile. These are implementation tuning
-values requested by the user, with Bader's native play feel review pending.
+values requested by the user; how they feel in native play is not yet checked.
 
 **Combat contact, 2026-11-30:** Temporary damage protection leaves the player
 body solid. Eliminated and forfeited players cease to block. Combat contact
@@ -773,8 +774,8 @@ identity without P1–P4 badges on 2026-10-10; Open remaining protocol details.
 **Implementation status:** Nickname entry and the local blank check implemented;
 full nickname normalization/format/room-local uniqueness and waiting-room admission
 are now implemented in the user-authorized membership slice. Membership/rematch
-name ownership is implemented and checked at the server/API boundary; see
-[the claim check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+name ownership is implemented on the live server; see
+[admission.test.ts](../../tests/server/admission.test.ts).
 C3 room chat is implemented under the [user-authorized contract](../technical/MESSAGES.md#c3-room-chat-contract);
 full lobby/game/rematch protocol/UI integration remains pending.
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
@@ -895,7 +896,8 @@ automatic reconnect/session restoration is deferred. Hussain implements
 room-local claim checks; Bader and Qasim review admission and rematch behavior
 under the section's Approved ownership.
 
-**Server/API acceptance verified on 2026-10-12:** The cases below are covered by
+**Server/API acceptance verified on 2026-10-12** (first server, since removed; live
+tests: [admission.test.ts](../../tests/server/admission.test.ts)): The cases below are covered by
 [logical-time and real-socket checks](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
 Code-join and browser Play again integration remain C2/C7 work.
 
@@ -947,9 +949,9 @@ participant references. Check actual screens in Chrome/Firefox. Checks are Pendi
 ### Approved room chat rules
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** C3 server/Rel3c chat implemented and checked; see
-[CHAT_CHECKS.md](../technical/CHAT_CHECKS.md). Gameplay/rematch UI and actual
-movement-input integration remain pending.
+**Implementation status:** Room chat is implemented on the live server; see
+[room-chat.test.ts](../../tests/server/room-chat.test.ts) and
+[shared room chat](../technical/ROOM_CHAT_UI.md).
 
 **Approved decision:** Keep one shared room channel available from the waiting
 lobby through results, including eliminated players. Limit each message to 200
@@ -994,9 +996,10 @@ and display only accepted messages; clear the draft after acceptance, retain it
 on failure, and do not automatically resend after an uncertain delivery.
 History delivery, acknowledgements, and error fields were Approved by Bader on
 2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#chat-delivery-and-history-recommendation),
-including `chat:history`; identifiers are Approved in CONVENTIONS.md. The C3 preview implements a different joining-history shape described in
-[its scoped contract](../technical/MESSAGES.md#c3-room-chat-contract); alignment
-with the Approved contract and integrated checks remain pending.
+including `chat:history`; identifiers are Approved in CONVENTIONS.md.
+**Not implemented:** the `chat:history` batch. The live server sends the kept
+`chat:message` lines one by one right after the accepted join or resume result
+([live contract](../technical/MESSAGES.md#c3-room-chat-contract)).
 
 **Reason and impact:** A shared channel is simple for a 2–4-player game and lets
 eliminated friends keep participating. The approved sizes/rate/history are
@@ -1051,7 +1054,7 @@ These are expected results, not tests already run:
 
 **2026-12-24, Proposed:** Players choose the arena in a [map vote](GAME_MODES.md#map-vote)
 during the countdown. The host's arena list was removed from the lobby on request.
-The Approved host choice below stays on record until Bader decides.
+The Approved host choice below stays as a record.
 
 **Updated:** 2026-10-10. **Decision status:** Mixed — Approved host map-choice
 authority, map defaults/lock timing, and RV scenery role; Open export/schema details.
@@ -1270,7 +1273,7 @@ network, browser, and replay acceptance checks above have not run.
 
 ## 11. Exact wall-layout recommendation
 
-**Prepared:** 2026-10-10. **Decision status:** Proposed; awaiting Bader's decision.
+**Prepared:** 2026-10-10. **Decision status:** Proposed.
 **Review:** Bader postponed this choice on 2026-10-10; keep the proposal for later review.
 **Implementation status:** Not started; gameplay/browser/network/replay checks pending.
 
@@ -1440,7 +1443,7 @@ their decisions in the relevant source document when approved.
 
 ## 13. Proposed update, 2026-12-24
 
-**Decision status:** Proposed. Requested by Hussain on 2026-12-24, awaiting Bader.
+**Decision status:** Proposed. Requested by Hussain on 2026-12-24.
 **Implementation status:** Implemented in [src/game](../../src/game) and covered by its
 tests; two- and four-player matches were played in Chrome 159.
 
@@ -1467,5 +1470,5 @@ bots are left. The first in the order above wins in every case.
 **Reason:** A player should see from the board alone whether a flame reaches them, a
 match should name one winner, and one person's page must not end the game for others.
 
-**Pending:** Bader's approval, a balance check of diagonal escapes with people, and the
+**Pending:** a balance check of diagonal escapes with people, and the
 R04 answer about the wait.

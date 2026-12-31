@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test, { type TestContext } from "node:test";
+import { createServer } from "vite"; // Loading it from a busy disk can take longer than a test may.
 import WebSocket from "ws";
 import { createApplication } from "../../src/server/application.js";
 import { readServerConfig, serverUrl } from "../../src/server/config.js";
@@ -162,8 +163,6 @@ test("occupied ports fail rather than silently choosing another port", async t =
 
 test("the real Vite config proxies two independent clients through /ws", { timeout: 10000 }, async t => {
   const app = await fixture(t, false);
-  // Test-only echo; no game event is authorized by this transport check.
-  app.transport.on("connection", socket => socket.on("message", (data, binary) => socket.send(data, { binary })));
   const previousPort = process.env.SERVER_PORT;
   const previousHost = process.env.SERVER_HOST;
   process.env.SERVER_PORT = String(portOf(app.server));
@@ -174,20 +173,27 @@ test("the real Vite config proxies two independent clients through /ws", { timeo
     if (previousHost === undefined) delete process.env.SERVER_HOST;
     else process.env.SERVER_HOST = previousHost;
   });
-  const { createServer } = await import("vite");
-  const vite = await createServer({
+  const starting = createServer({
     configFile: fileURLToPath(new URL("../../vite.config.ts", import.meta.url)),
     server: { port: 0 },
+    optimizeDeps: { noDiscovery: true }, // No page is opened, so its imports need no scan.
     logLevel: "silent",
   });
-  t.after(() => vite.close());
+  t.after(async () => (await starting).close()); // Also when it starts too late.
+  const vite = await starting;
+  if (t.signal.aborted) return;
   await vite.listen();
   const url = `ws://127.0.0.1:${portOf(vite.httpServer!)}/ws`;
   const clients = await Promise.all([app.connect(url), app.connect(url)]);
+  const rooms = new Set<string>();
   for (const [index, client] of clients.entries()) {
-    const echoed = once(client, "message");
-    client.send(`transport probe ${index}: مرحبا 🔬`);
-    assert.equal((await echoed)[0].toString(), `transport probe ${index}: مرحبا 🔬`);
+    const answered = once(client, "message");
+    client.send(JSON.stringify({ protocolVersion: 1, type: "player:join", requestId: "req_1", payload: { mode: "create_lobby", nickname: `مرحبا ${index}` } }));
+    const { payload } = JSON.parse((await answered)[0].toString());
+    assert.equal(payload.status, "accepted");
+    assert.equal(payload.data.nickname, `مرحبا ${index}`);
+    rooms.add(payload.data.roomId);
     assert.equal(client.extensions, "");
   }
+  assert.equal(rooms.size, 2);
 });

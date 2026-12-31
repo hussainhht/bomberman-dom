@@ -13,7 +13,7 @@ export { PLAYER_COLLISION_SIZE, playerBodiesOverlap, playerBodyPathBlocked } fro
  * and 5 and the coordinate convention approved on origin/feat/arena-display
  * (tile units, `x`/`y` = centre of the body, cell (c, r) covers [c, c+1) x [r, r+1)).
  *
- * The exported types are PROPOSED, pending agreement with Bader and Hussain.
+ * The exported types are PROPOSED.
  */
 
 /** One straight heading. Characters always face one of these. */
@@ -85,6 +85,8 @@ export type MovePlayerResult = {
 export const BODY_SIZE = 0.7;
 export const BODY_HALF_SIZE = BODY_SIZE / 2;
 export const BASE_SPEED_TILES_PER_SECOND = 3;
+/** Held input stops this long after the last intention arrived. */
+export const MOVEMENT_INPUT_EXPIRY_MS = 500;
 // Maximum sideways distance travelled to clear a corridor entrance. Half a body
 // means a turn works whenever the player's centre is in the opening's own cell.
 export const CORNER_ASSIST_MAX_OFFSET = BODY_HALF_SIZE;
@@ -473,34 +475,6 @@ export function occupiedCell(point: Point): Cell {
 
 export function occupiesCell(point: Point, cell: Cell): boolean {
   return Math.floor(point.x + EPSILON) === cell.x && Math.floor(point.y + EPSILON) === cell.y;
-}
-
-/**
- * Give a player the right to walk out of a bomb just placed on `cell`, if their
- * body overlaps it. The bomb rules (B3) call this once per player at placement.
- * Players that do not overlap the cell get no allowance and can never enter it.
- */
-export function grantBombExit(movement: MovementState, cell: Cell): MovementState {
-  const copy = movement.bombExitCells.map((c) => ({ x: c.x, y: c.y }));
-  const already = copy.some((c) => c.x === cell.x && c.y === cell.y);
-  if (!already && bodyOverlapsCell(movement, cell)) copy.push({ x: cell.x, y: cell.y });
-  return { x: movement.x, y: movement.y, bombExitCells: copy };
-}
-
-/**
- * Cells the movement body overlapped (positive area) along `path`, sorted by
- * row then column. Damage uses the single occupied cell instead.
- */
-export function getPathCells(path: readonly PathSegment[]): Cell[] {
-  const seen = new Map<string, Cell>();
-  for (const { from, to } of path) {
-    const xs = cellSpan(Math.min(from.x, to.x) - BODY_HALF_SIZE, Math.max(from.x, to.x) + BODY_HALF_SIZE);
-    const ys = cellSpan(Math.min(from.y, to.y) - BODY_HALF_SIZE, Math.max(from.y, to.y) + BODY_HALF_SIZE);
-    for (let y = ys.lo; y <= ys.hi; y++) {
-      for (let x = xs.lo; x <= xs.hi; x++) seen.set(`${x},${y}`, { x, y });
-    }
-  }
-  return [...seen.values()].sort((a, b) => a.y - b.y || a.x - b.x);
 }
 
 type Slide = { value: number; blocked: boolean; enterIndex: number };

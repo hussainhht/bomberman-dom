@@ -8,12 +8,8 @@ import {
 } from "./match-schema.js";
 import { MatchRecorder, type RecordingFinalizationTiming } from "./recorder.js";
 import { RECORDING_POLICY, type ReplayFailureReason, type StoredReplay } from "./types.js";
-import type {
-  GameEndPayload,
-  GameStartPayload,
-  GameUpdatePayload,
-  MatchCapturePort,
-} from "../arena/match-consumer.js";
+import type { MatchCapturePort } from "../arena/match-consumer.js";
+import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../shared/protocol/match.js";
 
 export type MatchAppInstance = AppInstance<AuthoritativeMatchState, any> & {
   actions: AuthoritativeMatchActions;

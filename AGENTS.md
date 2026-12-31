@@ -1,8 +1,10 @@
 # Agent instructions — Bombing Bad
 
-2D multiplayer Bomberman-style browser game for Bader (project lead: scope,
-priorities, team decisions), Qasim, and Hussain. Inspect the current tree for
-what exists; never claim a runnable game or Verified behavior without evidence.
+2D multiplayer Bomberman-style browser game, built by Bader, Qasim and Hussain.
+Since 2026-12-31 one owner, the user, continues it alone and makes every decision;
+[no approval from Bader and no teammate review is needed](docs/planning/OPEN_DECISIONS.md#one-owner--2026-12-31).
+Inspect the current tree for what exists; never claim a runnable game or Verified
+behavior without evidence.
 
 ## Authority
 
@@ -12,7 +14,7 @@ what exists; never claim a runnable game or Verified behavior without evidence.
 - User instructions > Approved source sections > summaries/fixtures. Distinguish
   assignment requirements, Approved, Provisional, Proposed, and Open; a Mixed
   document does not approve every section. Never silently adopt a Proposed choice;
-  ask Bader concisely while continuing independent work.
+  ask the user concisely while continuing independent work.
 - If a summary conflicts with an Approved source, fix the summary. Keep detailed
   decisions in their subject doc; on status change update the checklist with
   approver/date, reason, impact, pending checks.
@@ -41,7 +43,7 @@ what exists; never claim a runnable game or Verified behavior without evidence.
   supplied identities/inputs/logical time, no ambient clock or network effects.
 - TypeScript strict, ES modules, runtime validation kept. Node 24, ws, Vite/npm,
   Node test runner.
-- Replay per [REPLAY.md](docs/technical/REPLAY.md); basic replay only (Bader).
+- Replay per [REPLAY.md](docs/technical/REPLAY.md); basic replay only.
 - Assets per [ASSETS.md](docs/art/ASSETS.md) and the smooth art direction in
   STYLE_GUIDE.md (no pixel-art reduction or pixelated sampling). Keep sources,
   prompts, licenses. No bonus items (Lily of the Valley, Ricin, Mercury

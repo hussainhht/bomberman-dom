@@ -1,5 +1,15 @@
 # Hussain networking and lobby handoff
 
+> Historical record. The server described here was removed on 2026-12-31
+> (commit 3dbed29); its files and commands no longer exist. See the
+> [current server modules](ARCHITECTURE.md#current-server-modules).
+> Live tests: [server/heartbeat.test.ts](../../tests/server/heartbeat.test.ts),
+> [server/room-lifecycle.test.ts](../../tests/server/room-lifecycle.test.ts),
+> [server/match-delivery.test.ts](../../tests/server/match-delivery.test.ts).
+> The Approved
+> [heartbeat policy](TIMING.md#approved-heartbeat-and-disconnect-detection) is still in force and
+> runs on the live server.
+
 **Historical record.** The preview application and its `/ws/lobby` route were
 retired in the 2026-11-30 consolidation. Classic at `/` uses the live
 `/ws` orchestrator. [Current routing](ARCHITECTURE.md#approved-single-classic-client)

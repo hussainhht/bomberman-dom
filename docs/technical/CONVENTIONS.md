@@ -2,7 +2,7 @@
 
 **Decision status:** Approved conventions, shared character/map/power-up IDs, completed-request count/lifetime, and pending-request capacity below; completed-cache byte budget is Proposed. Event registry, payload fields, and other resource limits remain Open/Proposed.
 **Implementation status:** Common-envelope helpers support the authoritative
-`/ws` path used by the Classic Client. Connection identity, nickname
+`/ws` path used by the Classic Client. Player identity, nickname
 admission, room membership and gameplay dispatch use that live session.
 Approved-contract alignment and complete integration remain pending.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
@@ -49,10 +49,10 @@ The agreed message-name examples are `player:join`, `player:leave`, `player:move
 [MESSAGES.md](MESSAGES.md) retain their individual statuses. Bader separately
 approved `request:result` and `system:error` on 2026-10-11 in the
 [common response contract](MESSAGES.md#request-outcome-response-recommendation).
-`player:joined` remains an older unapproved candidate superseded by that response
-wrapper once event-specific admission data is agreed; it and the lobby-entry
-`room:create`/`room:join` names are currently implemented only as stand-ins for the
-[user-authorized membership slice](MESSAGES.md#implemented-room-membership-messages).
+`player:joined` was an older unapproved candidate superseded by that response
+wrapper; it and the lobby-entry `room:create`/`room:join` names were stand-ins,
+removed on 2026-12-31. Entry is `player:join` with a
+[mode](MESSAGES.md#implemented-lobby-entry-paths).
 
 The table below includes the approved encoding/version choice and remaining
 conventions to agree; each linked section records its decision status.
@@ -81,8 +81,8 @@ Rendering never advances the authoritative simulation.
 ### Approved message encoding and protocol version
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Common preflight and connection-assignment integration
-implemented; other event/server/browser checks pending.
+**Implementation status:** Common preflight implemented on the live server;
+remaining event/server/browser checks pending.
 
 **Approved decision:** Send one JSON object per WebSocket text message in both
 directions. Require the same three common fields on every application message:
@@ -160,8 +160,9 @@ resource/connection decisions; ordinary rejection alone adds no new forfeit rule
 ### Approved internal player identity lifecycle
 
 **Approved:** Bader, 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Connection UUID assignment/cleanup implemented;
-admission, rematch, and historical-state integration pending.
+**Implementation status:** The live server assigns the player UUID at the first
+seat and keeps it across a rematch. **Not implemented:** assignment at WebSocket
+acceptance and its `player:connected` message (the 2026-10-12 change below).
 This extends the confirmed server-generated player/room UUID conventions and
 approved same-connection rematch retention. Visible P1–P4 labels have separately
 been removed under GAME_RULES.md section 8; UUIDs remain internal identity keys.
@@ -223,8 +224,8 @@ normalized IDs in game rules; Bader uses keyed identities in display/replay.
 ### Approved player, room, match, and entity ID formats
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** Player UUID allocation and connection/browser checks
-implemented; room/match/entity allocation and replay checks pending.
+**Implementation status:** The live server allocates player UUIDs and `room_` and
+`match_` IDs; remaining entity and replay checks pending.
 
 **Approved decision:** Use server-generated UUID v4 strings for players, rooms, and
 matches. Keep player UUIDs unprefixed; standardize rooms as `room_<uuid>` and
@@ -475,9 +476,11 @@ standard. Do not copy the guide's direct DOM/event wiring into the Rel3c app.
 ### Approved request and chat identifiers
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10. **Decision status:** Approved.
-**Implementation status:** Browser request allocation and server duplicate handling
-are implemented for admission, lobby controls and C3 chat; gameplay requests remain
-pending. See [chat checks](CHAT_CHECKS.md).
+**Implementation status:** The browser allocates `req_N`. **Not implemented:** only
+pause controls remember their answers; other repeated request IDs are executed again
+(the client never resends).
+**Not implemented:** the `req_N` format is enforced for lobby controls, map vote,
+character, ready, resume and pause, not for join, chat, bomb and ability.
 
 **Approved decision:** Use `req_1`, `req_2`, … for browser requests on one connection,
 and `chat_1`, `chat_2`, … for server-accepted messages in one room. Keep these
@@ -527,37 +530,21 @@ because identity comes from the connection rather than the request string.
 ### Implemented admission result retention
 
 **Implementation, aligned on 2026-10-14 with Bader's 2026-10-11 approval:** the
-existing WebSocket handler for `player:join`, `room:create`, `room:join`, and the
-Leave dispatch follows the [Approved completed request-result retention](#approved-completed-request-result-retention).
-The user-authorized 2026-10-15 map/visibility controls and 2026-10-16 C3 chat
-reuse this same registry ([chat checks](CHAT_CHECKS.md)):
-at most 256 completed records per connection, each expired at exactly 30,000 ms of
-the supplied monotonic clock, oldest completion evicted first, and duplicate access
-never renewing a record or changing its eviction order. The greatest-seen counter
-survives eviction, so an old ID is never executed again and reports
-`RESULT_UNAVAILABLE`; reusing a retained ID with changed meaning reports
-`REQUEST_ID_CONFLICT`. New supported canonical IDs register before event validation,
-unknown additive fields do not affect validated intention meaning, and closing the
-connection releases the records. There is no automatic retry. The earlier
-2026-10-12 user-selected latest-result-only retention was a stand-in for the then
-Proposed values and no longer applies.
-
-**Limits:** Admission is synchronous, so no admission request is ever pending and
-the Approved 32-request pending cap is never reached there. Expiry runs before each
-counted request, not on a timer. Focused checks of the 256-record and exact
-30,000 ms bounds, movement/gameplay dispatch, the pending-capacity rejection
-path, and periodic expiry maintenance remain pending; see
-[verification](LOBBY_ADMISSION_CHECKS.md).
+first server's handler kept results for admission, lobby controls and chat. It was
+removed on 2026-12-31 (commit 3dbed29). The live server keeps them for pause controls only
+([pause-replies.ts](../../src/server/pause-replies.ts)): at most 256 per
+connection, each expired at 30,000 ms, oldest evicted first. A matching repeat gets
+the first answer; an old, expired or changed one gets `STALE_REQUEST`. Live check:
+[realtime-dispatch.test.ts](../../tests/server/realtime-dispatch.test.ts).
 
 <a id="completed-request-result-retention-recommendation"></a>
 
 ### Approved completed request-result retention
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
-**Implementation status:** Implemented for lobby admission and Leave dispatch
-(aligned 2026-10-14; see [the implemented note](#implemented-admission-result-retention));
-movement/gameplay dispatch and periodic expiry maintenance pending; C3 chat uses
-the same completed-result registry ([checks](CHAT_CHECKS.md)).
+**Implementation status:** Pause controls only, see
+[the implemented note](#implemented-admission-result-retention).
+**Not implemented:** completed records for any other request.
 
 **Approved decision:** Keep at most 256 completed request records per connection,
 each for less than 30,000 ms after completion. Discard a completed record when
@@ -613,7 +600,7 @@ no resource or availability guarantee has been verified.
 
 ### Completed request-cache byte budget recommendation
 
-**Prepared:** 2026-10-11. **Decision status:** Proposed — awaiting Bader's approval.
+**Prepared:** 2026-10-11. **Decision status:** Proposed.
 **Implementation status:** Not started; accounting/eviction/integration checks pending.
 
 **Recommendation:** Add an inclusive **2 MiB (2,097,152 accounted bytes) per
@@ -655,7 +642,7 @@ The 2 MiB limit, bookkeeping allowance, and cache behavior are project proposals
 
 **Owner:** Hussain for completed-cache accounting/admission/cleanup.
 **Reviewers:** Bader for feedback and Qasim for one execution of gameplay actions.
-**Dependencies:** Bader's approval, Approved request/outcome/count/lifetime/pending
+**Dependencies:** Approved request/outcome/count/lifetime/pending
 policies, immutable normalized data, and implemented server request settlement.
 **Acceptance after approval; checks pending:** Check costs with Arabic/emoji,
 quotes/backslashes, accepted/rejected/no-response records, and exact byte boundaries.

@@ -11,7 +11,7 @@ import { createMatchClock, createMatchTools } from "./match-tools.js";
 import { createCombatTools } from "./combat-tools.js";
 import { combatEntityClass, PICKUP_GLYPHS, PICKUP_LABELS } from "./combat-fixture.js";
 import type { FixturePlayer } from "./fixture.js";
-import { fixtureSchema, type FixtureContext } from "./state.js";
+import { type FixtureContext } from "./state.js";
 import { artAppearance, artBackground, artBackgroundSize } from "./art-review.js";
 import { idleSpriteTransform, isWalterIdle } from "./player-animation.js";
 import type { InputFixture } from "./input-fixture.js";
@@ -20,13 +20,11 @@ import { ReplayPlayer } from "../replay/player.js";
 import { formatRemainingTime } from "./match-fixture.js";
 import { authoritativeMatchSchema } from "../replay/match-schema.js";
 import { createReplayArenaView } from "../replay/view.js";
-import type { AuthoritativeMatchConsumer } from "./match-consumer.js";
 
-export function createScreen({ context, commands, input, matchConsumer, typographySample = false }: {
+export function createScreen({ context, commands, input, typographySample = false }: {
   context: FixtureContext;
   commands: { toggleSample: () => void; togglePlayers: () => void };
   input: InputFixture;
-  matchConsumer?: AuthoritativeMatchConsumer | undefined;
   typographySample?: boolean;
 }) {
   const { bind, derive, keyed } = context;

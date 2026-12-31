@@ -41,7 +41,10 @@ test("the match ends when no person is left, and one last bot still wins", () =>
   const seats = roster.map(player => ({ ...player, bot: player.id !== "human" }));
   const finish = (out: string[], players = seats) => {
     let state = createMatch({ matchId: "local", roster: players, mapSize: 11 });
-    for (const playerId of out) state = stepMatch(state, { tick: state.tick + 1, inputs: [{ kind: "departure", playerId }] }).state;
+    for (const playerId of out) {
+      Object.assign(state.players[playerId]!, { lives: 0, eliminated: true });
+      state = stepMatch(state, { tick: state.tick + 1, inputs: [] }).state;
+    }
     return state.outcome;
   };
   assert.equal(finish(["one", "two"]), null, "a person and a bot play on");

@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  AuthoritativeMatchConsumer,
-  type GameStartPayload,
-  type GameUpdatePayload,
-  type GameEndPayload,
-} from "../../src/client/arena/match-consumer.js";
+import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/shared/protocol/match.js";
 import { MatchCaptureSession } from "../../src/client/replay/capture.js";
 import { replayStore } from "../../src/client/replay/store.js";
 import { ReplayPlayer } from "../../src/client/replay/player.js";
@@ -20,7 +16,7 @@ import { createPlaybackWorkerHandler } from "../../src/client/replay/playback-wo
 import type { PlaybackResponse } from "../../src/client/replay/playback-protocol.js";
 import { readRecording, type RecordingOptions } from "Rel3c";
 import {
-  clearMatchMovement, createMatch, getMatchSnapshot, settleFrozenDepartures, stepMatch, type MatchInput, type MatchState,
+  clearMatchMovement, createMatch, getMatchSnapshot, standInForPlayer, stepMatch, type MatchInput, type MatchState,
 } from "../../src/game/match.js";
 
 function createMatchStartPayload(): GameStartPayload {
@@ -570,6 +566,9 @@ async function replayMatchPublications(start: MatchState, updates: MatchState[],
   }
 }
 
+const withoutLives = (state: MatchState, ...ids: string[]): MatchState => ({ ...state, players: Object.fromEntries(
+  Object.entries(state.players).map(([id, player]) => [id, ids.includes(id) ? { ...player, lives: 0, eliminated: true } : player])) });
+
 test("capture and playback workers reproduce authoritative contact, blocking, release and elimination", async () => {
   const start = createMatch({ matchId: "recorded-contact", blockDensity: 0,
     roster: [{ id: "a", nickname: "Alpha" }, { id: "b", nickname: "Bravo" }, { id: "c", nickname: "Charlie" }] });
@@ -585,7 +584,7 @@ test("capture and playback workers reproduce authoritative contact, blocking, re
   const eliminated = step(damage, { ...hit, inputSeq: 3 });
   let passed = eliminated;
   while (passed.tick < 20) passed = step(passed);
-  const end = step(passed, { kind: "departure", playerId: "c" });
+  const end = step(withoutLives(passed, "c"));
 
   assert.ok(Math.abs(contact.players.b!.x - contact.players.a!.x - 0.7) < 1e-9);
   assert.equal(blocked.players.a!.x, contact.players.a!.x);
@@ -604,13 +603,12 @@ test("capture and playback preserve frozen publications and departures at equal 
     { kind: "bomb", playerId: "b", requestId: "req_1" },
   ] }).state;
   const boundary = clearMatchMovement(running, new Map([["a", 2]]));
-  const departure = settleFrozenDepartures(boundary, ["b"]);
-  assert.equal(departure.outcome, null);
+  const departure = standInForPlayer(boundary, "b");
+  assert.equal(departure.matchTimeMs, boundary.matchTimeMs);
   const resumed = stepMatch(departure, { tick: 2, inputs: [] }).state;
   assert.equal(resumed.players.a!.x, boundary.players.a!.x);
-  const end = settleFrozenDepartures(clearMatchMovement(resumed, new Map()), ["c"]);
+  const end = stepMatch(withoutLives(resumed, "b", "c"), { tick: 3, inputs: [] }).state;
   assert.equal(end.outcome?.winnerPlayerId, "a");
-  assert.deepEqual(end.bombs, boundary.bombs);
   await replayMatchPublications(start, [running, boundary, departure, resumed], end);
 });
 
@@ -624,7 +622,7 @@ test("draft-1 playback preserves legacy authoritative player overlap and pass-th
     a: { ...start.players.a!, x: 3.5, path: [{ x: 2.75, y: 1.5 }, { x: 3.5, y: 1.5 }] } } };
   const crossed: MatchState = { ...overlap, tick: 30, matchTimeMs: 500, players: { ...overlap.players,
     a: { ...overlap.players.a!, x: 4.25, path: [{ x: 3.5, y: 1.5 }, { x: 4.25, y: 1.5 }] } } };
-  const end = stepMatch(crossed, { tick: 31, inputs: [{ kind: "departure", playerId: "b" }] }).state;
+  const end = stepMatch(withoutLives(crossed, "b"), { tick: 31, inputs: [] }).state;
   await replayMatchPublications(start, [overlap, crossed], end);
 });
 

@@ -5,9 +5,7 @@ import {
   ABILITIES, ABILITY_OPENING_DELAY_MS, ABILITY_TUNING, abilityForCharacter,
   type AbilityDefinition, type AbilityEffectRecord, type AbilityId, type PlayerAbilityState,
 } from "../shared/abilities.js";
-import type {
-  AuthoritativeBombRecord, AuthoritativePickupRecord, AuthoritativeWarningRecord,
-} from "../client/arena/match-consumer.js";
+import type { AuthoritativeBombRecord, AuthoritativePickupRecord, AuthoritativeWarningRecord } from "../shared/protocol/match.js";
 import type { MatchPlayerState } from "./match.js";
 
 export type AbilityRejection =

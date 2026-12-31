@@ -3,9 +3,8 @@ import { once } from "node:events";
 import { test, type TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import WebSocket from "ws";
-import { SPEED_LEVEL_MAX, speedFromLevel, type MatchState } from "../../src/game/match.js";
+import { SPEED_LEVEL_MAX, speedFromLevel, STEP_INTERVAL_MS, type MatchState } from "../../src/game/match.js";
 import { createApplication } from "../../src/server/application.js";
-import { STEP_INTERVAL_MS } from "../../src/server/fixed-step.js";
 
 const EPOCH = 1000;
 
@@ -26,10 +25,10 @@ type Frame = {
 
 async function fixture(t: TestContext) {
   let now = EPOCH;
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: {
+  const app = await createApplication({ orchestratorOptions: {
     lobbyWaitMs: 0, countdownDurationMs: 160, nowMs: () => now, workMs: () => 0, autoScheduleMatches: false,
   } });
-  const server = app.orchestrator!;
+  const server = app.orchestrator;
   const peers: WebSocket[] = [];
   t.after(async () => {
     for (const socket of peers) socket.terminate();
@@ -285,11 +284,11 @@ test("pending combat work has a per-connection ceiling and expired queued turns 
   }
   host.send("player:bomb", {}, { matchId, requestId: "over_capacity" });
   assert.equal((await host.result("over_capacity")).payload.code, "SERVER_BUSY");
-  assert.equal(room.activeMatch!.queuedInputs.length, 32);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 32);
   const guest = players[1]!;
   guest.send("player:bomb", {}, { matchId, requestId: "guest_bomb" });
   await guest.flush();
-  assert.equal(room.activeMatch!.queuedInputs.length, 33);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 33);
 
   f.setElapsed(520);
   f.drain();
@@ -298,8 +297,8 @@ test("pending combat work has a per-connection ceiling and expired queued turns 
   assert.equal(room.match!.players[id!]!.x, 1.5);
   assert.equal(Object.keys(room.match!.bombs).length, 1);
   assert.equal((await guest.result("guest_bomb")).payload.status, "accepted");
-  assert.equal(room.activeMatch!.queuedInputs.length, 0);
-  assert.equal(room.activeMatch!.pendingInputCounts.size, 0);
+  assert.equal(room.activeMatch!.inputs.queuedInputs.length, 0);
+  assert.equal(room.activeMatch!.inputs.pendingInputCounts.size, 0);
 });
 
 test("a capped stall yields in both rooms; a dropped player keeps a seat and shutdown retires the other room", async t => {
@@ -329,7 +328,7 @@ test("a capped stall yields in both rooms; a dropped player keeps a seat and shu
   assert.equal(result.payload.state.outcome.winnerPlayerId, duel.playerIds[0]);
   assert.equal(duel.room.match, undefined);
   assert.equal(duel.room.activeMatch, undefined);
-  assert.deepEqual(duel.room.rematchEligiblePlayerIds, duel.playerIds, "someone who drops may still come back for the rematch");
+  assert.deepEqual([...duel.room.rematch!.kept.keys()], duel.playerIds, "someone who drops may still come back for the rematch");
   assert.equal(f.server.getMatchTiming().activeRooms, 1);
   f.setElapsed(2090);
   f.drain();

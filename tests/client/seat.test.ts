@@ -51,7 +51,7 @@ test("the address names the screen, and the same address works as an invite", ()
 });
 
 async function fixture(t: TestContext, options: OrchestratorOptions = {}) {
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { countdownDurationMs: 60, ...options } });
+  const app = await createApplication({ orchestratorOptions: { countdownDurationMs: 60, ...options } });
   const address = await app.listen({ host: "127.0.0.1", port: 0 });
   const pages: Array<{ close(): void }> = [];
   t.after(async () => {
@@ -141,7 +141,7 @@ test("a refresh in the lobby, in the match and at the results returns to the sam
   assert.equal(host.state.screen, "arena", "nobody else noticed");
 
   // End it on the server; the next refresh finds the results.
-  const room = app.orchestrator!.getRooms().get(lobby.roomId!)!;
+  const room = app.orchestrator.getRooms().get(lobby.roomId!)!;
   const rival = room.match!.players[lobby.playerId!]!;
   room.match = { ...room.match!, players: { ...room.match!.players, [rival.id]: { ...rival, lives: 0, eliminated: true } } };
   await guest.until(state => state.screen === "results");
@@ -165,7 +165,7 @@ test("a lost connection reconnects by itself and leaving stops that", { timeout:
   const back = await page.until(state => state.connectionStatus === "open" && !state.resuming);
   assert.equal(back.playerId, lobby.playerId);
   assert.equal(back.roomId, lobby.roomId);
-  assert.equal(app.orchestrator!.getRooms().size, 1);
+  assert.equal(app.orchestrator.getRooms().size, 1);
 
   page.drop();
   await page.until(state => state.connectionStatus === "closed");

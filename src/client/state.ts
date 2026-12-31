@@ -7,9 +7,9 @@ import type {
   ChatMessageSummary,
   ClientSessionState,
 } from "./session/lifecycle.js";
-import type { AuthoritativeOutcomeRecord } from "./arena/match-consumer.js";
+import type { AuthoritativeOutcomeRecord } from "../shared/protocol/match.js";
 import type { FixtureEntity } from "./arena/fixture.js";
-import { sameSceneValue, isSceneFrameChanges, patchSceneRow } from "./arena/scene-equality.js";
+import { isSceneFrameChanges, patchSceneRow } from "./arena/scene-equality.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
 import type { LobbyPositions } from "../shared/protocol/lobby-movement.js";
 import {
@@ -117,7 +117,7 @@ export interface ClientAppState {
   /** Why the last press was refused. `count` replays the shake. */
   abilityNotice: { text: string; count: number };
 
-  // TESTING ONLY same-keyboard second player. Remove before development.
+  // Local testing: the same-keyboard second player.
   keyboardPartner: KeyboardPartnerView;
 
   // Post match
@@ -308,10 +308,6 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     draft.copyFeedback = message;
   }),
 
-  setError: action((val: unknown): val is string | null => typeof val === "string" || val === null, (draft, err) => {
-    draft.error = err;
-  }),
-
   updateFromSession: action((val: unknown): val is ClientSessionState => typeof val === "object" && val !== null && "screen" in val, (draft, session) => {
     const wasLobby = draft.screen === "waiting" || draft.screen === "countdown";
     const isLobby = session.screen === "waiting" || session.screen === "countdown";
@@ -427,19 +423,6 @@ export const clientAppSchema = createActionSchema<ClientAppState>()(({ action })
     }
     if (draft.lobbyDeadlineMs !== null) draft.countdownSeconds = remainingSeconds(draft.lobbyDeadlineMs, frame.time);
   }),
-
-  syncSceneEntities: action(
-    (val: unknown): val is FixtureEntity[] => Array.isArray(val),
-    (draft, entities) => {
-      // Preserve unchanged rows so static terrain/sprite bindings keep their
-      // dependencies. Replacing the whole array dirties every keyed row at 60 Hz.
-      for (let index = 0; index < entities.length; index++) {
-        const entity = entities[index]!;
-        if (!sameSceneValue(draft.sceneEntities[index], entity)) draft.sceneEntities[index] = { ...entity };
-      }
-      if (draft.sceneEntities.length !== entities.length) draft.sceneEntities.length = entities.length;
-    },
-  ),
 
   patchSceneEntities: action(isSceneFrameChanges, (draft, frame) => {
     for (const { index, entity } of frame.updates) {

@@ -1,0 +1,7 @@
+﻿{"method":"GET","path":"/health","status":200,"type":"application/json; charset=utf-8","etag":"W/\"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg\"","allow":null,"identification":"Express"}
+{"method":"GET","path":"/Health","status":200,"type":"application/json; charset=utf-8","etag":"W/\"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg\"","allow":null,"identification":"Express"}
+{"method":"GET","path":"/health/","status":200,"type":"application/json; charset=utf-8","etag":"W/\"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg\"","allow":null,"identification":"Express"}
+{"method":"GET","path":"/health?q=1","status":200,"type":"application/json; charset=utf-8","etag":"W/\"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg\"","allow":null,"identification":"Express"}
+{"method":"HEAD","path":"/health","status":200,"type":"application/json; charset=utf-8","etag":"W/\"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg\"","allow":null,"identification":"Express"}
+{"method":"OPTIONS","path":"/health","status":200,"type":"text/plain","etag":null,"allow":"GET, HEAD","identification":"Express"}
+{"method":"POST","path":"/health","status":404,"type":"text/html; charset=utf-8","etag":null,"allow":null,"identification":"Express"}

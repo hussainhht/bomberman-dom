@@ -5,8 +5,8 @@ the local network. Added invite links, a remembered nickname, synthesized sound
 with a toggle, new bomb/flame art and entry/results screens, map art preloading,
 fresh map and drop seeds per match, the 20-second wait for more players, and the
 heartbeat in the live server. Sound,
-invite links and nickname memory are [Proposed](planning/OPEN_DECISIONS.md) for
-Bader; art review and internet hosting are still pending. Run and preview notes
+invite links and nickname memory are [Proposed](planning/OPEN_DECISIONS.md);
+art review and internet hosting are still pending. Run and preview notes
 moved to the [development guide](technical/DEVELOPMENT.md).
 
 Checks on 2026-12-23, Windows 11, Node 24.21.0: 759 of 759 Node tests, all three
@@ -64,7 +64,7 @@ Start with the [requirements](product/PRD.md), then use the
 [decision checklist](planning/OPEN_DECISIONS.md) to see what is approved, proposed,
 provisional, or open. The [project plan](planning/PROJECT_PLAN.md) describes tasks,
 Approved coding owners, dependencies, and completion checks. A Rel3c/Vite
-client entry/lobby flow, local placeholder arena, Node HTTP/WebSocket startup,
+client entry/lobby flow, local placeholder arena, Express/WebSocket startup on one Node server,
 Vite proxy and common-contract helpers exist, with experimental match/replay
 integration. Complete gameplay/protocol and browser qualification remain pending. See the [startup instructions](technical/DEVELOPMENT.md#run-the-frontend-shell).
 
@@ -83,13 +83,14 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Entry, lobby, host, and connection recovery | [LOBBIES.md](product/LOBBIES.md) |
 | Results/rematches/cleanup | [POST_MATCH.md](product/POST_MATCH.md) |
 | Stack and dependency boundaries | [ARCHITECTURE.md](technical/ARCHITECTURE.md) |
+| Server modules and who owns which state | [ARCHITECTURE.md](technical/ARCHITECTURE.md#current-server-modules) |
 | Application language and migration | [ARCHITECTURE.md](technical/ARCHITECTURE.md#approved-typescript-adoption) — Approved strict TypeScript; existing source migrated with separate browser/server checking |
 | Coding/shared-file ownership | [ARCHITECTURE.md](technical/ARCHITECTURE.md#coding-ownership-recommendation) — Approved maintainers, reviewers, and integration responsibility |
 | Daily coordination and review | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md#daily-coordination-and-review-recommendation) — Proposed GitHub board, reviewed changes, and written daily updates |
 | Game-rule function contract and module integration | [INTERFACES.md](technical/INTERFACES.md#game-rule-function-contract-recommendation) — Approved functions and separately Approved browser network/screen interfaces |
 | Browser connection and screen interfaces | [INTERFACES.md](technical/INTERFACES.md#browser-connection-and-screen-interfaces-recommendation) — Approved session-owned connection, application subscriber, and Rel3c screen builders |
-| Room chat contract and verification | [MESSAGES.md](technical/MESSAGES.md#c3-room-chat-contract), [CHAT_CHECKS.md](technical/CHAT_CHECKS.md) — user-authorized C3 schemas and scoped checks; team review pending |
-| Movement slice contract and verification | [MESSAGES.md](technical/MESSAGES.md#implemented-movement-slice-c5), [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) — user-authorized C5 schemas, server hookup and two-browser checks; team review pending |
+| Room chat contract and verification | [MESSAGES.md](technical/MESSAGES.md#c3-room-chat-contract), [CHAT_CHECKS.md](technical/CHAT_CHECKS.md) — user-authorized C3 schemas; CHAT_CHECKS is a historical record |
+| Movement slice contract and verification | [MESSAGES.md](technical/MESSAGES.md#implemented-movement-slice-c5), [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) — historical record of the C5 slice; the live messages are in MESSAGES |
 | Request outcome responses | [MESSAGES.md](technical/MESSAGES.md#request-outcome-response-recommendation) — Approved correlated final outcomes and separate protocol errors |
 | Movement and bomb requests | [MESSAGES.md](technical/MESSAGES.md#movement-and-bomb-request-recommendation) — Approved contexts, input fields, snapshot confirmation, and placement outcomes; implementation/checks pending |
 | Chat delivery and joining history | [MESSAGES.md](technical/MESSAGES.md#chat-delivery-and-history-recommendation) — Approved room-scoped sends, canonical live messages, correlated outcomes, and a separate initial history batch; implementation/checks pending |
@@ -112,7 +113,8 @@ still apply. Proposed/Open details must not become code defaults silently.
 
 README, AGENTS, the checklist, and planning summaries point to these sources.
 If they drift, correct the summary rather than changing the Approved behavior.
-If two subject sources conflict, ask Bader before dependent implementation.
+If two subject sources conflict, ask the project owner before dependent implementation.
+Since 2026-12-31 that is [one person working alone](planning/OPEN_DECISIONS.md#one-owner--2026-12-31).
 [MESSAGES.md](technical/MESSAGES.md) separates Approved common responses from
 Proposed/Open request/entity schemas and examples;
 a valid fixture does not make its fields or event names Approved.

@@ -9,8 +9,8 @@ const send = (peer: Peer, type: string, payload: object = {}, fields: object = {
   peer.socket.send(JSON.stringify({ protocolVersion: 1, type, payload, ...fields }));
 
 /** The fixture's room is private; a second connection looks at the list from the start screen. */
-async function scene(t: TestContext) {
-  const room = await hostedRoom(t);
+async function scene(t: TestContext, options: Parameters<typeof hostedRoom>[1] = {}) {
+  const room = await hostedRoom(t, options);
   const visitor = await room.connect();
   send(visitor, "rooms:watch");
   const listed = (matches: (rooms: NonNullable<ReturnType<typeof readRoomList>>) => boolean) =>
@@ -100,6 +100,30 @@ test("decline, cancel, disconnect and a closing room all end a request", async t
   await third.flush();
   await room.host.request("player:leave", {});
   assert.equal((await orphan.answer()).code, "ROOM_NOT_FOUND");
+});
+
+test("people still waiting for the host are told when the match starts without them", async t => {
+  const { room, visitor, ask, requests } = await scene(t, { lobbyWaitMs: 0, countdownDurationMs: 300 });
+  await room.join("Guest");
+  const { answer } = ask(visitor, "Visitor");
+  await visitor.flush();
+  assert.equal((await requests()).length, 1);
+  await room.host.find(frame => frame.type === "game:start");
+  assert.equal((await answer()).code, "MATCH_ALREADY_STARTED");
+  assert.equal((await visitor.request("player:join", { mode: "create_lobby", nickname: "Visitor" })).status, "accepted", "and can go elsewhere");
+});
+
+test("a host's late yes does not pull someone out of the match they are in by now", async t => {
+  const { room, visitor, requests, respond, ask } = await scene(t, { lobbyWaitMs: 0, countdownDurationMs: 300 });
+  const own = await visitor.request("player:join", { mode: "create_lobby", nickname: "Visitor" });
+  const { answer } = ask(visitor, "Visitor");
+  const friend = await room.connect();
+  assert.equal((await friend.request("player:join", { mode: "code", code: own.data.roomCode, nickname: "Friend" })).status, "accepted");
+  await visitor.find(frame => frame.type === "game:start");
+  assert.equal((await respond(room.host, (await requests())[0]!.id, true)).status, "accepted");
+  assert.equal((await answer()).code, "MATCH_ALREADY_STARTED");
+  assert.equal(room.server.getRooms().get(own.data.roomId)!.players.length, 2);
+  assert.equal(room.server.getRooms().get(room.roomId)!.players.length, 1);
 });
 
 test("opening the room to everyone lets the waiting people in", async t => {

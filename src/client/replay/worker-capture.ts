@@ -1,4 +1,5 @@
-import type { GameEndPayload, GameStartPayload, GameUpdatePayload, MatchCapturePort } from "../arena/match-consumer.js";
+import type { MatchCapturePort } from "../arena/match-consumer.js";
+import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../shared/protocol/match.js";
 import { CAPTURE_PROTOCOL_VERSION, type CaptureIdentity, type CaptureRequest, type CaptureResponse, type CaptureWorkerTiming } from "./capture-protocol.js";
 import { replayStore } from "./store.js";
 import { RECORDING_POLICY, type ReplayFailureReason, type ReplayReadiness } from "./types.js";

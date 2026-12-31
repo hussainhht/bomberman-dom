@@ -62,12 +62,6 @@ export function createHeartbeat(options: {
     },
     allow,
     maintain,
-    nextDeadlineMs: () => {
-      let next = Infinity;
-      for (const peer of peers.values()) next = Math.min(next, peer.nextAtMs);
-      return next;
-    },
-    get size() { return peers.size; },
     dispose: () => peers.clear(),
   };
 }

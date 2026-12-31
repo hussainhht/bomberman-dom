@@ -7,8 +7,9 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-24.21.0-339933?logo=node.js&logoColor=white)](.nvmrc)
 [![Rel3c](https://img.shields.io/badge/Framework-Rel3c-0E5E4B)](https://github.com/l3acler/Rel3c)
-[![Vite](https://img.shields.io/badge/Bundler-Vite_8.3.4-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![WebSocket](https://img.shields.io/badge/Transport-WebSocket_(ws_8.22.0)-222222)](#tech-stack)
+[![Vite](https://img.shields.io/badge/Bundler-Vite_8.3.7-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Express](https://img.shields.io/badge/HTTP-Express_5.3.0-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![WebSocket](https://img.shields.io/badge/Transport-WebSocket_(ws_8.23.4)-222222)](#tech-stack)
 [![DOM Rendering](https://img.shields.io/badge/Rendering-DOM_%2F_CSS_Only-E34F26)](#architecture)
 
 ![Four players in the Super Meth Lab arena while bombs go off](docs/images/gameplay.jpg)
@@ -93,9 +94,10 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 | **Audio** | Web Audio API and HTML audio | Synthesized game cues and a locally hosted menu theme that loops without a gap and ends on a musical note when a game starts |
 | **Typography** | Self-hosted WOFF2 (OFL) | *Black Ops One*, *DSEG7 Classic*, *Noto Sans*, and *Noto Sans Arabic* |
 | **Backend Runtime** | Node.js `24.21.0` LTS | Pinned in [.nvmrc](.nvmrc); serves built frontend and WebSocket endpoint from one origin |
-| **Transport** | `ws` `8.22.0` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
-| **Build & Tooling** | Vite `8.3.4`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
-| **Testing** | Node Test Runner (`node:test`) | 105 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
+| **HTTP** | Express `5.3.0` | Health check, invite address and the built page, on the same Node server and port as `/ws` |
+| **Transport** | `ws` `8.23.4` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
+| **Build & Tooling** | Vite `8.3.7`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
+| **Testing** | Node Test Runner (`node:test`) | 92 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
 | **Background Workers** | Web Workers | Off-main-thread lossless replay capture and playback |
 
 ---
@@ -114,11 +116,13 @@ flowchart LR
     end
 
     subgraph Server["Node.js 24 Server (Authoritative)"]
+        HTTP["Express (page · /health · /share-origin)"]
         WS["WebSocket Transport (/ws)"]
         Orch["Orchestrator · Rooms · Chat · Heartbeat"]
         Rules["Deterministic Game Rules (src/game)"]
     end
 
+    HTTP -->|"Built page"| UI
     UI <-->|"Validated JSON envelopes (namespace:event)"| WS
     Input --> UI
     UI --> Audio
@@ -295,9 +299,9 @@ bomberman-dom/
 │   │   ├── victory/         # Victory scene: timeline, camera, one performance per character
 │   │   └── invite.ts        # Room invite link parsing & generation
 │   ├── game/                # Pure deterministic rules, map gen, swept movement, collisions, abilities
-│   ├── server/              # Authoritative Node/ws server, orchestrator, heartbeat, fixed step
-│   └── shared/              # Constants, types, nickname/room-code rules, protocol validators
-├── tests/                   # 105 *.test.ts suites + Playwright browser & replay harnesses
+│   ├── server/              # Authoritative server: Express for HTTP, ws for play, rooms, matches, fixed step
+│   └── shared/              # Constants, nickname/room-code rules, protocol validators
+├── tests/                   # 92 *.test.ts suites + Playwright browser & replay harnesses
 ├── public/assets/           # Served runtime sprites, map pieces, effects PNGs, OFL fonts
 ├── assets/source/           # Source SVGs, generation prompts, metadata & archival art records
 ├── scripts/                 # Dependency check, map-piece checker, art export & perf scripts
@@ -310,16 +314,19 @@ bomberman-dom/
 
 ## Verification Status
 
-Recorded checks from **2026-12-24** (Windows 11, Node `22.19.0`; the project targets Node 24):
+Checked on **2026-12-31** (Windows 11, Node `24.21.0`), after the server moved to Express and the
+first server was removed:
 
-- **Passed:** `888 / 888` Node unit and integration tests.
-- **Passed:** All three strict TypeScript checks (`client`, `client-tests`, `server`) and both production builds.
-- **Passed in Chromium 159:** the classic lobby, restaurant lobby, in-game menu, two- and four-player fullscreen arena, multiplayer, collision and short replay browser suites. The classic lobby suite also passed in **Firefox 159**.
-- **Checked in Chromium 159 with two pages:** asking to join, refresh in the lobby, match and results, a dropped connection, Ready, diagonal movement, and playing on after the other person left. The menu music ran 36 s without a silent moment and faded out on its ending.
-- **Failing before and after the 2026-12-24 updates:** `player-contact-visual.mjs`, which expects one particular crate layout.
-- **Known limit:** a local match that runs the full five minutes exceeds the replay recording limit, in both modes. Online matches fit.
-- **Comparison note:** Frame pacing in Chromium 159 (1 rendering client + 3 scripted players) matched the previous build (**56 vs. 54 FPS**, measured before the lobby list and diagonal movement) while other heavy processes occupied most of the CPU.
-- **Still unchecked:** Idle-machine 60 FPS profiling, cross-machine LAN play across separate computers, listening to synthesized sound by ear, and public internet deployment.
+- **Passed:** `680 / 680` Node unit and integration tests, all three TypeScript checks and the build,
+  from a clean `npm ci` with no known vulnerabilities.
+- **Passed in Chromium 161:** a full four-player session with rematch and replay, multiplayer, classic lobby,
+  lobby and replay suites.
+- **Measured:** 60 steps per second in every room with up to 50 players on one computer, no missed update.
+  Details: [final report](reports/session-2-cleanup/11_FINAL_REPORT.md).
+- **Failing since before 2026-12-24:** `player-contact-visual.mjs`, which expects one particular crate layout.
+- **Known limit:** a local match that runs the full five minutes exceeds the replay recording limit. Online matches fit.
+- **Still unchecked:** 60 FPS on a real screen, play across separate computers, listening to the sound by ear,
+  and public deployment.
 
 ---
 

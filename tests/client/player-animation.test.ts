@@ -6,7 +6,8 @@ import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state
 import { getPlayerSpritePosition } from "../../src/client/arena/geometry.js";
 import { createMatchStateFromStart } from "../../src/client/replay/match-schema.js";
 import { matchStateToEntities } from "../../src/client/replay/view.js";
-import { AuthoritativeMatchConsumer, type GameStartPayload } from "../../src/client/arena/match-consumer.js";
+import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload } from "../../src/shared/protocol/match.js";
 
 test("idle visits breathing/half-blink/closed-blink/exhale boundaries and wraps without drift", () => {
   const boundaries = [[0, 0], [899.9, 0], [900, 1], [1499.9, 1], [1500, 2],

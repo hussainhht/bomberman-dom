@@ -2,7 +2,8 @@
 
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
-runtime/dependency pins and local configuration Approved; hosting Open.
+runtime/dependency pins and local configuration Approved, including the
+[2026-12-30 pins](#express-and-security-pins--2026-12-30); hosting Open.
 **Implementation status:** The Classic Rel3c client at `/` owns entry, lobby,
 fullscreen arena, results and offline replay. Node serves the authoritative
 game through `/ws`. `movement-compat.ts` adapts combat input and path shapes to
@@ -28,7 +29,10 @@ Bader selected Classic at `/` as the sole official application on 2026-11-30.
 The Modern restaurant-art entry and alternate lobby were intentionally removed.
 They provided an alternate presentation of the same live room and combat
 session. The older independent lobby preview originated as a movement and
-networking prototype and has also been retired from application startup.
+networking prototype and has also been retired from application startup. Its
+server half and the rest of the first server were removed on 2026-12-31
+(commit 3dbed29). The [current server modules](#current-server-modules) are listed
+below.
 
 [main.ts](../../src/client/main.ts) mounts the live Rel3c application at `/`.
 Old client-selection query parameters are stripped while fixture and artwork
@@ -54,6 +58,7 @@ is not required. The lobby-rule clarification in GAME_RULES.md remains separate.
 | --- | --- | --- |
 | Language | TypeScript with ES modules and strict checking for browser, server, game rules, shared definitions, tests, and code configuration | Approved on 2026-10-11, replacing the earlier JavaScript choice. Shared types keep consumers aligned; existing source migrated, game qualification pending |
 | Backend runtime | Node.js 24 LTS | Exact patch in `.nvmrc` and supported major in `package.json`; minimal startup qualified below, game/backend qualification pending |
+| HTTP | Express 5 for ordinary requests, on the one Node server that also carries `/ws` | Requested by the user on 2026-12-30, replacing hand-written routing. It adds no feature a player can see. [Record](#express-and-security-pins--2026-12-30) |
 | Transport | `ws` on the Node server; native `WebSocket` in browsers | Use direct WebSocket messages following the agreed conventions; `ws` stays out of the browser bundle |
 | Frontend framework | Rel3c installed through npm from `https://github.com/l3acler/Rel3c`, pinned to a full Git commit SHA | Its current package identifier is `Rel3c`; use the supported package entry, not runtime internals or a sibling-checkout path |
 | Browser tooling | Vite with TypeScript; separate TypeScript checking | Vite transforms browser source; the checker verifies types. Rel3c owns UI lifecycle/state/DOM/events; separate browser/server checks installed |
@@ -152,7 +157,7 @@ TypeScript **5.9.3** (matching the pinned Rel3c declaration-check baseline),
 types; `config/tsconfig.server.json` checks
 server/shared/game code, tests, and Vite configuration with Node types and no DOM
 library. After the 2026-10-14 merge of the lobby-admission work,
-`tsconfig.client-tests.json` also checks the Node-run `tests/client` files, which
+`config/tsconfig.client-tests.json` also checks the Node-run `tests/client` files, which
 import DOM-using browser modules, with DOM and Node types; the server project
 excludes them so browser code stays out of it. `npm run check` runs all three.
 Negative checker probes rejected `process` in browser code and `document` in
@@ -164,9 +169,8 @@ follow TypeScript's NodeNext convention and resolve through `tsx`/Vite.
 The backend retains the separately Approved local runtime settings, `/ws`
 transport, development/preview proxy, built-frontend serving, and signal cleanup.
 The incoming `GET /health` endpoint is retained as an additional HTTP route.
-`rooms.ts` and its six tests are a storage scaffold only: they do not implement
-nickname validation, deadline/phase eligibility, one-room membership, countdown,
-or the Proposed join/snapshot schemas. No game dispatcher is attached.
+At that time `rooms.ts` and its six tests were a storage scaffold only, without a
+game dispatcher. They were removed on 2026-12-31 (commit 3dbed29).
 
 **Verification:** macOS 15.7.1 arm64, Node **24.21.0**, npm **11.16.0**.
 Root and a separate clean `npm ci` installation passed strict checking, all
@@ -216,9 +220,31 @@ These setup selections implement that request; they do not approve game schemas.
 | --- | --- | --- |
 | Node.js | 24.21.0 | `.nvmrc`; `package.json` supports 24.x |
 | npm | 11.16.0 | `package.json` engines/packageManager |
-| Vite | 8.3.4 | `package.json` and `package-lock.json` |
+| Vite | 8.3.7 (Approved baseline: 8.3.4) | `package.json` and `package-lock.json`; [2026-12-30 record](#express-and-security-pins--2026-12-30) |
+| Express | 5.3.0, with `@types/express` 5.0.6 (not in the Approved baseline) | `package.json` and `package-lock.json`; [2026-12-30 record](#express-and-security-pins--2026-12-30) |
 | Rel3c 0.1.0 | `d67b47759843bae998599505c12cc1b64350e8e0` | Full Git SHA in `package.json` and `package-lock.json`; published recorder fix adopted 2026-11-01 below |
-| ws | 8.22.0 | `package.json` and `package-lock.json`; checks in the compression section |
+| ws | 8.23.4 (Approved baseline: 8.22.0) | `package.json` and `package-lock.json`; checks in the compression section |
+
+<a id="express-and-security-pins--2026-12-30"></a>
+
+#### Express and security pins — 2026-12-30
+
+**Requested by:** the user, in the Express migration task of 2026-12-30.
+**Decision status:** Accepted by the user on 2026-12-31, as the
+[only owner of the project](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31).
+Implemented on the branch `refactor/express-backend-migration`.
+
+| Change | Reason |
+| --- | --- |
+| Express 5.3.0 added | Requested. It replaces hand-written routing for three kinds of address. The previous code worked, and this adds packages to install and keep updated |
+| ws 8.22.0 → 8.23.4 | 8.22.0 queues answers without limit for a peer that pings and never reads. `connection-abuse.test.ts` fails on it and passes on 8.23.4 |
+| Vite 8.3.4 → 8.3.7 | `npm audit` reported a critical advisory for the development server |
+
+**Impact:** Addresses, statuses, headers, bodies, messages, timing and commands
+stay the same, apart from the differences listed in the
+[final report](../../reports/express-migration/13_FINAL_MIGRATION_REPORT.md). Do not go back
+to the older `ws` or Vite; the [rollback guide](../../reports/express-migration/12_ROLLBACK_GUIDE.md)
+keeps both.
 
 ### Published recorder fix adoption — 2026-11-01
 
@@ -280,11 +306,9 @@ Development uses loopback port 5173; built preview uses loopback port 4173, both
 with strict port selection. No environment variables are required for defaults.
 The Approved [local runtime configuration](#local-runtime-configuration) now
 provides Node startup/shutdown, the configured `/ws` proxy, and same-origin built
-serving alongside the lobby handlers. Two-client game message exchange remains
-pending S1 work. The transport factory and `ws` pin are recorded in the
-compression section, and connection tracking in the
-[connection setup check](#connection-setup-check). Only the user-authorized lobby
-admission messages are dispatched; no game messages are.
+serving. The one [game server](#current-server-modules) behind it handles lobby,
+match, pause and chat messages. The transport factory and `ws` pin are recorded in
+the compression section.
 
 **Reason/impact:** This gives the team a portable frontend starting point and
 checks the experimental framework at a reproducible revision without waiting
@@ -329,13 +353,12 @@ The approved setup options are:
 ```
 
 These settings are implemented by
-[createGameWebSocketServer(server)](../../src/server/websocket.ts), using the
-public `WebSocketServer` constructor from `ws` **8.22.0**, pinned in package.json
-and package-lock.json. The factory attaches `/ws` upgrade handling to a supplied
-HTTP server. Its caller owns connection handlers, validation, admission, and
-shutdown. [application.ts](../../src/server/application.ts) owns HTTP/transport
-resources; [main.ts](../../src/server/main.ts) attaches connection tracking and
-handles startup/signals. A Vite proxy targets it; there is no game dispatcher.
+[createGameTransport()](../../src/server/realtime/transport.ts), using the
+public `WebSocketServer` constructor from `ws`, pinned in package.json
+and package-lock.json. It opens no port of its own.
+[application.ts](../../src/server/application.ts) hands it `/ws` upgrades from the
+one HTTP server and owns the lifetime of both; [main.ts](../../src/server/main.ts)
+handles startup and signals. The [server module map](#current-server-modules) lists the rest.
 The [Approved 8 KiB client cap](INTERFACES.md#client-request-size-recommendation)
 still applies to each complete incoming message. Server snapshots, publication
 order, gameplay timing, and replay's normalized data retain their agreed meaning.
@@ -373,12 +396,16 @@ is Approved; this historical task owner record is unchanged. **Dependencies:** A
 the selected Node runtime, and the `ws` public API. The pin was selected during
 implementation after inspecting ws 8.22.0's public README and exports.
 
-[websocket.test.ts](../../tests/server/websocket.test.ts) uses the real factory
-with an isolated echo fixture. It checks compression offers/negotiation, Unicode
-text, inclusive whole/fragmented byte boundaries, oversize connection isolation,
-and rejection of upgrades outside `/ws`. Run the existing `npm test` command;
-these tests need loopback sockets. The standalone common-contract command still
-requires no installed dependencies or sockets.
+**Now:** [match-delivery.test.ts](../../tests/server/match-delivery.test.ts) checks
+the byte boundary (whole and fragmented) and that compression is never negotiated,
+and [realtime-dispatch.test.ts](../../tests/server/realtime-dispatch.test.ts) checks
+that an oversized message closes only its sender. Run `npm test`; these tests need
+loopback sockets. The record below describes the first transport tests, removed on
+2026-12-31 (commit 3dbed29).
+
+`websocket.test.ts` used the real factory with an isolated echo fixture. It checked
+compression offers/negotiation, Unicode text, inclusive whole/fragmented byte
+boundaries, oversize connection isolation, and rejection of upgrades outside `/ws`.
 
 **Verified on 2026-10-10:** macOS 15.7.1 arm64, Node 24.21.0, npm 11.16.0,
 ws 8.22.0. All **51** repository tests passed (42 common-format + 9 transport).
@@ -404,6 +431,10 @@ requirement remains unverified; no game workload was available for profiling.
 
 #### Connection setup check
 
+> Historical record. The server code checked here was removed on 2026-12-31
+> (commit 3dbed29); see the [current server modules](#current-server-modules).
+> Live tests: `tests/server/application.test.ts`, `startup.test.ts`.
+
 **Task:** Attach the transport factory to the existing Node HTTP server and confirm a
 browser connects, with development logging. **Requested:** by the user on 2026-10-12;
 coding ownership remains Proposed. **Reviewers:** team review pending. Socket.IO was
@@ -412,7 +443,7 @@ transport, message format, and heartbeat above.
 
 **Historical implementation (2026-10-12):** [main.ts](../../src/server/main.ts)
 passed its single HTTP server to `createGameWebSocketServer` on port 8080, and
-[connections.ts](../../src/server/connections.ts) logged each connection and
+`connections.ts` logged each connection and
 disconnection, plus transport errors that would otherwise stop the process.
 The [2026-10-17 integration](#local-runtime-configuration) now creates transport
 through `application.ts`, attaches those same handlers before listening, and
@@ -425,7 +456,7 @@ does not reconnect automatically (manual recovery is Approved in
 [LOBBIES.md](../product/LOBBIES.md#approved-connection-recovery)). The `#n` in
 server logs is a log label, not a player ID. At this setup step, no message was
 sent or dispatched; the subsequent identity task is recorded below.
-[connections.test.ts](../../tests/server/connections.test.ts) checks the log lines,
+`connections.test.ts` checks the log lines,
 two simultaneous clients, and survival of an oversized message.
 
 **Verified on 2026-10-12:** Linux (Ubuntu 24.04), Node 24.18.0 (not the 24.21.0 in
@@ -445,6 +476,11 @@ production same-origin server, or any game traffic.
 
 #### Player connection check
 
+> Historical record. The server code checked here was removed on 2026-12-31
+> (commit 3dbed29); see the [current server modules](#current-server-modules).
+> The live server assigns a player ID at the first seat and sends no
+> `player:connected`.
+
 **Task:** Assign a server UUID to each accepted WebSocket, keep connection records
 separate from gameplay, and tell that browser its ID. **Authorization:** User's
 Player Connection request, 2026-10-12. **Reviewers:** Team review pending.
@@ -452,7 +488,7 @@ Player Connection request, 2026-10-12. **Reviewers:** Team review pending.
 envelope/UUID conventions. Nickname admission and rooms are excluded from this
 task; the existing room API is unchanged.
 
-[trackConnections](../../src/server/connections.ts) owns one in-memory
+`trackConnections` owns one in-memory
 `Map<string, Connection>` per transport, keyed by player UUID. It calls
 `crypto.randomUUID()` from `node:crypto` inside the accepted-connection handler,
 retrying a candidate already in that registry before publishing it. Each frozen
@@ -496,6 +532,10 @@ These headless checks do not establish human UI review, cross-machine play,
 heartbeat, admission, production hosting, gameplay/replay, or performance.
 
 #### Nickname entry and outbound join check
+
+> Historical record. The server code checked here was removed on 2026-12-31
+> (commit 3dbed29); see the [current server modules](#current-server-modules).
+> Live tests: `tests/server/admission.test.ts`, `tests/client/lobby-integration.test.ts`.
 
 **Task:** Show a controlled nickname input and Join button, reject blank drafts,
 and send one `player:join` per submit through the existing connection.
@@ -555,14 +595,18 @@ acknowledgements, room/lobby transitions, recovery UI, and gameplay remain pendi
 
 #### Server join and room updates check
 
+> Historical record. The server code checked here was removed on 2026-12-31
+> (commit 3dbed29); see the [current server modules](#current-server-modules).
+> Live tests: `tests/server/admission.test.ts`, `room-lifecycle.test.ts`.
+
 **Task/authorization:** User's Server Join Handling + Room Updates request,
 2026-10-12. **Reviewers:** Bader, Qasim, and Hussain; team review pending.
 **Dependencies:** Existing server/socket/identity/nickname screen, Approved
 nickname/room/UUID conventions, and the user-authorized minimal schemas in
 [MESSAGES.md](MESSAGES.md#implemented-room-membership-messages).
 
-[connections.ts](../../src/server/connections.ts) attaches the
-[WebSocket room handler](../../src/server/websocket.ts) to each existing identity.
+`connections.ts` attaches the
+`WebSocket room handler` to each existing identity.
 The shared parser and per-event guards run before authoritative nickname
 validation and synchronous room selection/`addPlayer()`. The single existing
 room registry uses creation order, skips full/closed rooms, prevents cross-room
@@ -609,6 +653,10 @@ two requested Todo sections are marked complete; later sections remain unchecked
 
 #### Membership and rematch nickname claims check
 
+> Historical record. The server code checked here was removed on 2026-12-31
+> (commit 3dbed29); see the [current server modules](#current-server-modules).
+> Live tests: `tests/server/admission.test.ts`, `room-lifecycle.test.ts`.
+
 **Task/authorization:** User's “Make name claims follow membership and protect
 eligible rematch returnees” request, 2026-10-12. **Reviewers:** Bader, Qasim,
 and Hussain; team review pending. This implements the Approved policies in
@@ -616,7 +664,7 @@ and Hussain; team review pending. This implements the Approved policies in
 [POST_MATCH.md](../product/POST_MATCH.md#approved-shared-rematch-lobby-policy)
 without adding C2/C7 messages or changing their open schemas.
 
-The existing [room store](../../src/server/rooms.ts) derives nickname ownership
+The existing `room store` derives nickname ownership
 from accepted roster entries and room-owned pending rematch reservations. There
 is no global name registry. `addPlayer()` uses the shared validator/comparison
 and copies the normalized accepted name. `finishRoom(roomId, nowMs)` snapshots
@@ -626,7 +674,7 @@ Admission checks member names, reserved names, and reserved seats synchronously
 before moving membership. Success consumes that identity's reservation; failure
 preserves the old membership/name. Repeated returns keep one membership.
 
-The [transport admission boundary](../../src/server/websocket.ts),
+The `transport admission boundary`,
 `admitRematch(connection, connections, nowMs)`, verifies the exact registered,
 open connection and derives its identity; it accepts no nickname or destination.
 Normal `player:join` also checks the same protected names. The shared departure
@@ -642,8 +690,8 @@ for remaining eligible members only while the original results room exists.
 
 **Verified on 2026-10-12:** Ubuntu 24.04.5 LTS, Node **24.18.0** (available Node 24
 patch, not `.nvmrc`'s 24.21.0), npm **11.16.0**, ws **8.22.0**.
-[rematch.test.ts](../../tests/server/rematch.test.ts) adds 20 logical-time checks;
-[join.test.ts](../../tests/server/join.test.ts) adds 10 real loopback WebSocket
+`rematch.test.ts` adds 20 logical-time checks;
+`join.test.ts` adds 10 real loopback WebSocket
 checks using its existing fixture. They cover room-local normalization, unchanged
 repeated joins/returns, releases on Leave/close/expiry/deletion, spoofed identities,
 failed transfers/allocation, late returns, racing names/shared first returns,
@@ -666,6 +714,10 @@ existing tasks. No full rematch experience, R04 sign-off, or browser performance
 qualification is claimed by these checks.
 
 #### Lobby admission check
+
+> Historical record. The server code checked here was removed on 2026-12-31
+> (commit 3dbed29); see the [current server modules](#current-server-modules).
+> Live tests: `tests/server/admission.test.ts`.
 
 **Authorization/date:** User's Public Quick play assignment, Private lobby
 creation, and Admission by room code implementation request, 2026-10-12.
@@ -701,20 +753,18 @@ The player sees the existing minimal page; no demonstration/game controls were a
 | Built serving | Node serves only files within `dist/`, including `/` as `index.html`; supports GET/HEAD and asset MIME types, rejects traversal/escaping symlinks, and returns 404 for unknown routes |
 | Startup/shutdown | Development watches the backend; built startup fails if `dist/index.html` is missing. Occupied ports fail. SIGINT/SIGTERM close HTTP connections and terminate transport sockets |
 
-**Implementation status after PR #4 conflict resolution (2026-10-17):**
-[config.ts](../../src/server/config.ts) validates `SERVER_HOST`/`SERVER_PORT` and
-shares settings with [vite.config.ts](../../vite.config.ts).
-[application.ts](../../src/server/application.ts) owns HTTP/transport resources
-and built serving; [main.ts](../../src/server/main.ts) attaches the PR's
-[connection tracking](../../src/server/connections.ts) before listening, then
-owns signal shutdown. This preserves nickname/lobby admission, room updates,
-chat and supplied-time countdown handling on the same `/ws` transport.
-The former fixed-port backend and the separate startup implementation are now
-integrated. Paths resolve from the entry file.
-
-**Update 2026-12-23:** `main.ts` now enables the
+**Now:** [config.ts](../../src/server/config.ts) validates `SERVER_HOST`/`SERVER_PORT`
+and shares settings with [vite.config.ts](../../vite.config.ts).
+[application.ts](../../src/server/application.ts) owns HTTP/transport resources and
+built serving and creates the one
 [orchestrator](../../src/server/orchestrator.ts), which handles gameplay dispatch
-and runs the Approved heartbeat; `trackConnections` is not part of the live server.
+and runs the Approved heartbeat; [main.ts](../../src/server/main.ts) owns startup
+and signal shutdown. Paths resolve from the entry file.
+
+**Update 2026-12-30:** [Express](../../src/server/http/app.ts) answers ordinary
+requests on the same Node server. The settings above are unchanged. `listen` and
+`close` now always settle, also when the server is closed while it is starting,
+and shutdown ends connections that never finish their request.
 
 **Reason/impact:** Preserve both main's Approved runtime behavior and the PR's
 user-authorized lobby work. No schema, gameplay or tuning decision changes.
@@ -762,12 +812,10 @@ the pinned [ws public API](https://github.com/websockets/ws/blob/8.22.0/doc/ws.m
 
 Documentation uses the grouped layout below; see the [documentation index](../README.md).
 Most application, asset, and test files remain planned until their tasks start.
-The root package/lock/runtime/Vite/HTML files, `src/client/main.ts`, and
-`src/server/{websocket,config,application,main}.ts` with transport/application tests
-now exist.
-The standalone `src/shared/protocol/common.ts`, its JSON fixtures, and Node
-checks also exist; see [CONTRACT_CHECKS.md](CONTRACT_CHECKS.md). This is not
-a playable game. The future TEST_PLAN.md remains planned.
+The game is playable, and the `src/server/`, `src/game/` and protocol files that
+exist are listed under [current server modules](#current-server-modules) and in the
+tree below. Shared contract checks are described in
+[CONTRACT_CHECKS.md](CONTRACT_CHECKS.md). The future TEST_PLAN.md remains planned.
 
 Existing application/test/configuration files use TypeScript. The additional
 application folders below remain planned; the detailed folder layout remains
@@ -787,6 +835,7 @@ bomberman-dom/
 │
 ├── config/                    Environment-specific TypeScript checking
 │   ├── tsconfig.client.json   Browser/shared/game code with DOM types
+│   ├── tsconfig.client-tests.json  Node-run client tests with DOM and Node types
 │   └── tsconfig.server.json   Server/shared/game/tests and Vite config with Node types
 │
 ├── docs/
@@ -846,23 +895,16 @@ bomberman-dom/
 │   │
 │   ├── game/                  Game rules; no browser screens or sockets
 │   │   ├── match.ts           Create/advance a match and return its information
-│   │   ├── map.ts             Walls, random blocks, and safe starts
-│   │   ├── movement.ts        Movement and collisions
-│   │   ├── bombs.ts           Bomb placement/timing and flame spread
-│   │   ├── players.ts         Lives, recovery, and elimination
-│   │   └── powerups.ts        Random drops and upgrade effects
+│   │   ├── movement.ts, player-collision.ts, movement-compat.ts
+│   │   ├── abilities.ts       Bad Blood abilities
+│   │   ├── bots.ts            What a bot presses
+│   │   └── lobby-patrol.ts    Where lobby bots walk
 │   │
 │   ├── server/                Connect players and run authoritative matches
-│   │   ├── main.ts            Start the server
-│   │   ├── connections.ts     WebSocket connections and assigned player IDs
-│   │   ├── rooms.ts           Player groups, waiting, and countdown
-│   │   ├── chat.ts            Deliver messages within each match
-│   │   └── matches.ts         Call game rules and send results to browsers
+│   │                          (files: see "Current server modules" below)
 │   │
 │   └── shared/                Small definitions used by more than one part
-│       ├── protocol/
-│       │   └── common.ts      Existing standalone Approved common-format helpers
-│       ├── messages.ts        Planned event registry; agree schemas before dispatch
+│       ├── protocol/          Common envelope and per-event validators
 │       └── constants.ts       Agreed common values; no duplicate rule authority
 │
 └── tests/
@@ -873,6 +915,49 @@ bomberman-dom/
     ├── fixtures/              Existing common-contract JSON plus future rule fixtures
     └── helpers/               Temporary replacements used by development/tests
 ```
+
+<a id="server-files"></a>
+<a id="current-server-modules"></a>
+
+#### Current server modules
+
+The `src/server/` part of the tree above was a proposal and the code has grown past
+it. This is the whole server. "None" means the module keeps nothing between calls.
+
+| Module | State it owns |
+| --- | --- |
+| [main.ts](../../src/server/main.ts) | The process: command line, environment, signals |
+| [config.ts](../../src/server/config.ts) | None: host, port and share addresses |
+| [application.ts](../../src/server/application.ts) | The one HTTP server, `/ws` upgrades, startup and shutdown |
+| [http/app.ts](../../src/server/http/app.ts) | None: Express routes and failures |
+| [http/frontend.ts](../../src/server/http/frontend.ts) | The cache of compressed built files |
+| [realtime/transport.ts](../../src/server/realtime/transport.ts) | None: `ws` settings |
+| [realtime/peers.ts](../../src/server/realtime/peers.ts) | Connected sockets, their listeners and the heartbeat timer |
+| [realtime/replies.ts](../../src/server/realtime/replies.ts) | None: private replies |
+| [heartbeat.ts](../../src/server/heartbeat.ts) | Each connection's outstanding probe |
+| [orchestrator.ts](../../src/server/orchestrator.ts) | The rooms: admission, seats, settings and closing; message dispatch |
+| [room.ts](../../src/server/room.ts) | None: what a room and a connection are, and `room:update` |
+| [room-start.ts](../../src/server/room-start.ts) | Each room's wait and countdown timers |
+| [room-list.ts](../../src/server/room-list.ts) | The list of open rooms and who has seen what |
+| [room-codes.ts](../../src/server/room-codes.ts) | None: makes a six-letter code |
+| [lobby-movement.ts](../../src/server/lobby-movement.ts) | Lobby positions and queued lobby input |
+| [match-runner.ts](../../src/server/match-runner.ts) | Every running match; the only writer of a room's match |
+| [match-inputs.ts](../../src/server/match-inputs.ts) | One match's queued input |
+| [match-pause.ts](../../src/server/match-pause.ts) | One match's pause vote and pause |
+| [pause-replies.ts](../../src/server/pause-replies.ts) | One connection's remembered pause answers |
+| [fixed-step.ts](../../src/server/fixed-step.ts) | Step timelines and the one match scheduler |
+| [chat.ts](../../src/server/chat.ts) | One connection's chat allowance; adds lines to a room's chat log |
+
+Two fields of a room are shared. Its phase is set where each phase begins:
+`room-start.ts` for the countdown, `match-runner.ts` for the results and the
+orchestrator otherwise. Its players belong to the orchestrator, but a match that
+ends drops those who never came back.
+
+Rooms and admission stay together in `orchestrator.ts` because they change the
+same records in one step. Splitting them into separate room and match stores, as
+first proposed, would have needed one shared context object that everything can
+write to. There are no controller, service or repository folders, because three
+addresses and no database give them nothing to hold.
 
 Create files when their task starts, rather than filling every folder with empty
 files. Keep fixtures/helpers small. Generated build/test output is excluded by
@@ -889,6 +974,10 @@ Keep cosmetic lobby/RV animation separate from server match start and approved
 logical coordinates. TEST_PLAN.md remains planned as real feature checks arrive.
 
 ## 2. Who owns each part
+
+**Since 2026-12-31** [one owner](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31)
+maintains every part and no second reviewer is required. The split below records
+who built what.
 
 The coding split below is Approved by Bader on 2026-10-11. The
 [ownership contract](#coding-ownership-recommendation) records primary

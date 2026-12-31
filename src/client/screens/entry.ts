@@ -4,7 +4,6 @@ import { button, div, element, input as textInput, label, p, span, type Framewor
 import { validateNickname } from "../../shared/nickname.js";
 import { createHelp } from "./help.js";
 import type { HelpTopic } from "./help-topics.js";
-import { touchEnabled } from "../input/touch.js";
 import type { PlayerSettings } from "../input/settings.js";
 import type { RoomListing } from "../../shared/protocol/rooms.js";
 import { createEntryCharacterPicker } from "./character-picker.js";

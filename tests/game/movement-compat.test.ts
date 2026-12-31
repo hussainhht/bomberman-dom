@@ -2,14 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   movePlayer,
-  checkCollision,
-  overlapsCell,
-  BASE_SPEED_TILES_PER_SEC,
-  BODY_SIZE,
-  HALF_BODY,
-  CORNER_ASSIST_THRESHOLD,
   type MovementCollision,
 } from "../../src/game/movement-compat.js";
+import { BASE_SPEED_TILES_PER_SECOND } from "../../src/game/movement.js";
 
 // Helper for empty corridor map: outer border walls, interior empty.
 function createEmptyMap(): MovementCollision {
@@ -45,7 +40,7 @@ test("unobstructed cardinal movement covers 3 tiles in 1000ms at base speed", ()
   const rightResult = movePlayer({
     movement: start,
     direction: "right",
-    speed: BASE_SPEED_TILES_PER_SEC,
+    speed: BASE_SPEED_TILES_PER_SECOND,
     elapsedMs: 1000,
     collision,
   });
@@ -60,7 +55,7 @@ test("unobstructed cardinal movement covers 3 tiles in 1000ms at base speed", ()
   const downResult = movePlayer({
     movement: rightResult.movement,
     direction: "down",
-    speed: BASE_SPEED_TILES_PER_SEC,
+    speed: BASE_SPEED_TILES_PER_SECOND,
     elapsedMs: 1000,
     collision,
   });
@@ -72,7 +67,7 @@ test("unobstructed cardinal movement covers 3 tiles in 1000ms at base speed", ()
   const leftResult = movePlayer({
     movement: downResult.movement,
     direction: "left",
-    speed: BASE_SPEED_TILES_PER_SEC,
+    speed: BASE_SPEED_TILES_PER_SECOND,
     elapsedMs: 1000,
     collision,
   });
@@ -84,7 +79,7 @@ test("unobstructed cardinal movement covers 3 tiles in 1000ms at base speed", ()
   const upResult = movePlayer({
     movement: leftResult.movement,
     direction: "up",
-    speed: BASE_SPEED_TILES_PER_SEC,
+    speed: BASE_SPEED_TILES_PER_SECOND,
     elapsedMs: 1000,
     collision,
   });

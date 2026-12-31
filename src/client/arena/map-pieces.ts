@@ -10,7 +10,7 @@ export const PIECE_MAPS = ['desert_rv', 'super_meth_lab', 'car_wash', 'junkyard'
 export type PieceMap = typeof PIECE_MAPS[number];
 export type Piece = 'floor' | 'wall' | 'wall-2' | 'wall-3' | 'block' | 'border';
 
-// Set `live` only after `npm run check:pieces` passes and Bader approves the look.
+// Set `live` only after `npm run check:pieces` passes and the look is approved.
 // `variants` maps mix three walls and three blocks instead of repeating one of each.
 export const MAP_PIECES: Record<PieceMap, { live: boolean; variants?: true }> = {
   desert_rv: { live: true },

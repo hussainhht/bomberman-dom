@@ -1,0 +1,123 @@
+﻿{
+  "node": "v24.21.0",
+  "platform": "win32",
+  "seconds": 6,
+  "playerCount": 4,
+  "roomCount": 2,
+  "stallMs": 0,
+  "stalls": 0,
+  "totalStallWallMs": 0,
+  "wallMs": 5951.3001,
+  "logicalMs": 5950,
+  "lastTick": 357,
+  "ticksPerWallSecond": 59.98689261191852,
+  "updatesPerWallSecond": 20.163661382157485,
+  "payloadBytes": 574080,
+  "payloadBytesPerSecondPerPeer": 96462.95605224142,
+  "roomResults": [
+    {
+      "wallMs": 5951.3001,
+      "logicalMs": 5950,
+      "lastTick": 357,
+      "ticksPerWallSecond": 59.98689261191852,
+      "updatesPerWallSecond": 20.163661382157485,
+      "payloadBytes": 574080,
+      "payloadBytesPerSecondPerPeer": 96462.95605224142
+    },
+    {
+      "wallMs": 5962.7012,
+      "logicalMs": 5950,
+      "lastTick": 357,
+      "ticksPerWallSecond": 59.872193495122644,
+      "updatesPerWallSecond": 20.12510705718408,
+      "payloadBytes": 574116,
+      "payloadBytesPerSecondPerPeer": 96284.54969368581
+    }
+  ],
+  "allRoomPayloadBytes": 1148196,
+  "peerPublicationCounts": [
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120,
+    120
+  ],
+  "peerSequenceGaps": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "serverBufferedBytesMaxSample": 0,
+  "scheduler": {
+    "passes": 440,
+    "executedSteps": 720,
+    "catchUpSteps": 0,
+    "budgetYields": 1,
+    "stepLimitYields": 0,
+    "overloadEvents": 0,
+    "discardedSteps": 0,
+    "peakPendingStepsPerRoom": 1,
+    "pendingSteps": 1,
+    "activeRooms": 2,
+    "rooms": 2
+  },
+  "cpu": {
+    "userMs": 672,
+    "systemMs": 125,
+    "percentOfOneCore": 13.274864191227067,
+    "measuredMs": 6003.8279
+  },
+  "eventLoop": {
+    "utilization": 0.11330162331408268,
+    "p50Ms": 15.761407,
+    "p95Ms": 17.776639,
+    "p99Ms": 18.317311,
+    "maxMs": 18.595839
+  },
+  "stepInclusive": {
+    "count": 720,
+    "totalMs": 331.61760000000004,
+    "meanMs": 0.46058000000000004,
+    "p50Ms": 0.2535000000002583,
+    "p95Ms": 1.1718000000000757,
+    "p99Ms": 1.4887999999998556,
+    "maxMs": 5.0978000000000065
+  },
+  "stepExcludingMatchBroadcastTotalMs": 175.04270000000702,
+  "broadcastInclusive": {
+    "count": 242,
+    "totalMs": 158.14639999999304,
+    "meanMs": 0.6534975206611282,
+    "p50Ms": 0.6304000000000087,
+    "p95Ms": 0.9389999999998508,
+    "p99Ms": 1.1325999999999112,
+    "maxMs": 2.2593000000006214
+  },
+  "stringifyNestedInBroadcast": {
+    "count": 242,
+    "totalMs": 19.7384999999947,
+    "meanMs": 0.08156404958675496,
+    "p50Ms": 0.07690000000002328,
+    "p95Ms": 0.12400000000002365,
+    "p99Ms": 0.14699999999993452,
+    "maxMs": 0.5504000000000815
+  },
+  "stringifyCallsPerPublication": 1,
+  "loopbackPublishToReceive": {
+    "count": 960,
+    "totalMs": 1598.7977999999937,
+    "meanMs": 1.6654143749999935,
+    "p50Ms": 1.5933999999997468,
+    "p95Ms": 2.6543000000001484,
+    "p99Ms": 3.11869999999999,
+    "maxMs": 4.4364000000005035
+  }
+}

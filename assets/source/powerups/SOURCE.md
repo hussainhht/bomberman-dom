@@ -2,7 +2,7 @@
 
 Original smooth vector-coded pickup icons replacing the earlier pixel-art sprites,
 authored to match the game's Breaking Bad theme and smooth cel-shaded outline direction
-in [STYLE_GUIDE.md](../../docs/art/STYLE_GUIDE.md) while signaling each item's gameplay
+in [STYLE_GUIDE.md](../../../docs/art/STYLE_GUIDE.md) while signaling each item's gameplay
 effect before pickup.
 
 | File | Theme & Visual Cue | Effect |

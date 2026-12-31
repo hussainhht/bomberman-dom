@@ -12,7 +12,7 @@ import { readServerConfig, routedAddress, shareOrigins } from "../../src/server/
 import type { OrchestratorOptions } from "../../src/server/orchestrator.js";
 
 async function live(t: TestContext, orchestratorOptions: OrchestratorOptions = {}) {
-  const application = await createApplication({ enableOrchestrator: true, orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 40, ...orchestratorOptions } });
+  const application = await createApplication({ orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 40, ...orchestratorOptions } });
   const sockets: WebSocket[] = [];
   t.after(async () => {
     for (const socket of sockets) socket.terminate();

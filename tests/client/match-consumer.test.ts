@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  AuthoritativeMatchConsumer,
-  MATCH_TIME_LIMIT_MS,
-  type GameStartPayload,
-  type GameUpdatePayload,
-  type GameEndPayload,
-} from "../../src/client/arena/match-consumer.js";
-import { cellCenter } from "../../src/client/arena/geometry.js";
+import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/shared/protocol/match.js";
 import type { FixtureEntity } from "../../src/client/arena/fixture.js";
 
 function createSampleStartPayload(): GameStartPayload {

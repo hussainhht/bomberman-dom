@@ -155,6 +155,14 @@ try {
   await wait(seconds * 1000);
   histogram.disable();
 
+  // The wrappers above replace two private methods by name. If a refactor stops
+  // calling them, fail instead of reporting times for work nobody measured.
+  const executed = server.getMatchTiming?.().executedSteps;
+  if (!steps.length || !broadcasts.length || broadcasts.length !== publications.size ||
+      (executed !== undefined && steps.length !== executed)) {
+    throw new Error(`Instrumentation missed work: ${steps.length} of ${executed} steps, ${broadcasts.length} broadcasts`);
+  }
+
   const publicationRows = [...publications.values()];
   const loopUtilization = performance.eventLoopUtilization(utilization);
   const cpu = process.cpuUsage(cpuStart);

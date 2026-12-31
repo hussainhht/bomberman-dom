@@ -12,7 +12,7 @@ type Frame = CommonMessage & { roomId: string; matchId: string; payload: any };
 /** A private room on a real server, with match time under the test's control. */
 export async function hostedRoom(t: TestContext, options: OrchestratorOptions = {}) {
   let now = 1_000;
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: {
+  const app = await createApplication({ orchestratorOptions: {
     lobbyWaitMs: 60_000, countdownDurationMs: 60_000, nowMs: () => now, workMs: () => 0, autoScheduleMatches: false, ...options,
   } });
   const peers: WebSocket[] = [];
@@ -56,7 +56,7 @@ export async function hostedRoom(t: TestContext, options: OrchestratorOptions = 
     assert.equal(result.status, "accepted");
     return peer;
   };
-  const server = app.orchestrator!;
+  const server = app.orchestrator;
   return { host, join, roomId, server, connect, setMode: (peer: typeof host, gameMode: unknown) => peer.request("room:set-mode", { gameMode }, { roomId }),
     advance(ms: number) { now += ms; server.runMatchTimingPass(); } };
 }

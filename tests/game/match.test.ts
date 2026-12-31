@@ -6,11 +6,9 @@ import {
   getMatchSnapshot,
   isWall,
   isReservedCornerCell,
-  isReservedCornerCellForMap,
   COLUMNS,
   ROWS,
   BOMB_FUSE_MS,
-  FLAME_LIFETIME_MS,
   PROTECTION_DURATION_MS,
 } from "../../src/game/match.js";
 
@@ -50,7 +48,7 @@ test("createMatch initializes tick-0 map, opposite corner spawns for two players
   // Blocks must never spawn on walls or in reserved corner lanes
   for (const block of Object.values(match.blocks)) {
     assert.equal(isWall(block.x, block.y), false, `Block at wall ${block.x},${block.y}`);
-    assert.equal(isReservedCornerCell(block.x, block.y), false, `Block in corner ${block.x},${block.y}`);
+    assert.equal(isReservedCornerCell(block.x, block.y, COLUMNS, ROWS), false, `Block in corner ${block.x},${block.y}`);
   }
 });
 
@@ -70,11 +68,38 @@ test("selected lobby sizes initialize and step a complete authoritative combat m
     assert.equal(match.players.p2?.y, mapSize - 1.5);
     for (const block of Object.values(match.blocks)) {
       assert.equal(isWall(block.x, block.y, mapSize, mapSize), false);
-      assert.equal(isReservedCornerCellForMap(block.x, block.y, mapSize, mapSize), false);
+      assert.equal(isReservedCornerCell(block.x, block.y, mapSize, mapSize), false);
     }
     const stepped = stepMatch(match, { tick: 1, inputs: [{ kind: "bomb", playerId: "p2", requestId: `bomb_${mapSize}` }] });
     assert.equal(stepped.inputResults[0]?.status, "accepted");
     assert.ok(Object.values(stepped.state.bombs).some(bomb => bomb.x === mapSize - 2 && bomb.y === mapSize - 2));
+  }
+});
+
+test("every size and seed gives a fair, repeatable map: fixed pillars, four corners and a way out of the first bomb", () => {
+  const roster = ["a", "b", "c", "d"].map(id => ({ id, nickname: id }));
+  for (const size of [15, 13, 11] as const) {
+    const layouts = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const create = () => createMatch({ matchId: "map", mapSize: size, roster, seeds: { map: seed, drops: 1 } });
+      const { map, blocks, players } = create();
+      assert.deepEqual(create().blocks, blocks, "the same seed gives the same map");
+      map.walls.forEach((row, y) => [...row].forEach((tile, x) => assert.equal(tile === "#",
+        x === 0 || y === 0 || x === size - 1 || y === size - 1 || (x % 2 === 0 && y % 2 === 0), `${size}: ${x},${y}`)));
+      const blocked = new Set(Object.values(blocks).map(({ x, y }) => `${x},${y}`));
+      layouts.add([...blocked].join(" "));
+      const free = (x: number, y: number) => map.walls[y]![x] === "." && !blocked.has(`${x},${y}`);
+      const starts = Object.values(players).map(({ x, y }) => ({ x: x - 0.5, y: y - 0.5 }));
+      assert.deepEqual(starts, [{ x: 1, y: 1 }, { x: size - 2, y: size - 2 }, { x: size - 2, y: 1 }, { x: 1, y: size - 2 }]);
+      for (const start of starts) {
+        // Around one corner: out of the bomb's row and column, or two cells along either lane.
+        const inward = (value: number) => (value === 1 ? 1 : -1);
+        const [dx, dy] = [inward(start.x), inward(start.y)];
+        assert.ok(free(start.x, start.y) && free(start.x + dx, start.y) && free(start.x + 2 * dx, start.y)
+          && free(start.x, start.y + dy) && free(start.x, start.y + 2 * dy), `size ${size} seed ${seed}`);
+      }
+    }
+    assert.ok(layouts.size > 50, "different seeds give different maps");
   }
 });
 
@@ -475,7 +500,7 @@ test("bomb rain warns on open cells, then detonates those stationary bombs", () 
   assert.equal(warnings.length, 3);
   for (const warning of warnings) {
     assert.equal(isWall(warning.x, warning.y), false);
-    assert.equal(isReservedCornerCell(warning.x, warning.y), false);
+    assert.equal(isReservedCornerCell(warning.x, warning.y, COLUMNS, ROWS), false);
     assert.ok(warning.detonateAtMs > state.matchTimeMs);
   }
   assert.equal(state.players["p1"]!.lives, 3);

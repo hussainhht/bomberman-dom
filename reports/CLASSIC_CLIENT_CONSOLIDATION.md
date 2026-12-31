@@ -40,7 +40,7 @@ endpoint directly with the production build. [Bootstrap](../src/client/main.ts) 
 - The preview connection singleton and URL selector were removed from
   `src/client/network/connection.ts`. The adapter from
   `src/client/network/requests.ts` moved to the test fixtures for the legacy
-  contract tests that still need it. [Legacy request fixture](../tests/fixtures/legacy-requests.ts)
+  contract tests that still need it. `Legacy request fixture`
 - The preview scene and its frame sampler were removed from
   `src/client/screens/lobby-scene.ts`. The live lobby still uses
   `departurePresentation`. The preview countdown ticker was removed from
