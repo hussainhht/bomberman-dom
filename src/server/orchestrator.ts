@@ -405,8 +405,8 @@ export class GameOrchestrator {
       this.scheduleStart(room);
     } else {
       room.visibility = msg.payload.visibility;
-      // Nobody needs the host's word for a public room.
-      if (room.visibility === "public") for (const request of [...room.joinRequests]) this.admit(room, request);
+      // Nobody needs the host's word for a public room. Someone can be gone before their turn comes.
+      if (room.visibility === "public") for (const request of [...room.joinRequests]) if (room.joinRequests.includes(request)) this.admit(room, request);
     }
     sendResult(client.socket, requestId, { status: "accepted", data: {} });
     this.publishRoomUpdate(room);

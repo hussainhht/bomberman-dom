@@ -4,7 +4,8 @@
  * 
  * Movement part of one player's record in a match snapshot.
  *
- * These fields serve display, prediction, replay and the adapter. Bombs, flames, pickups
+ * Every field name here is PROPOSED. The fields serve display, prediction, replay
+ * and the adapter. Bombs, flames, pickups
  * and lives are out of scope. The wire envelope (`req_N`, `inputSeq` as sent,
  * `roomId`/`matchId`) belongs to Hussain's adapter.
  *

@@ -230,6 +230,20 @@ test("a host who is lost while letting someone in does not seat them in a closed
   assert.deepEqual(answers, ["ROOM_NOT_FOUND"]);
 });
 
+test("someone who is lost while the room opens to everyone does not get a seat", t => {
+  const { server, connect, host, seat } = fakeLobby(t);
+  const [first, second] = [connect(), connect()];
+  first.say("player:join", { nickname: "First", mode: "room", roomId: seat.roomId }, { requestId: "req_1" });
+  second.say("player:join", { nickname: "Second", mode: "room", roomId: seat.roomId }, { requestId: "req_1" });
+  first.closeOn = message => { if (message.type === "request:result") second.terminate(); return false; };
+  host.say("room:set-visibility", { visibility: "public" }, { requestId: "req_2", roomId: seat.roomId });
+  assert.equal(second.readyState, WebSocket.CLOSED);
+  assert.deepEqual(server.getRooms().get(seat.roomId)!.players.map(({ nickname }) => nickname), ["Host", "First"]);
+  first.terminate();
+  host.terminate();
+  assert.equal(server.getRooms().size, 0);
+});
+
 test("a closed connection is forgotten", t => {
   const transport = new EventEmitter();
   const peers = createPeers(transport as WebSocketServer, {

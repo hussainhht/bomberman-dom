@@ -12,8 +12,8 @@ evaluator clarification and integrated browser/gameplay gates remain Open.
 makes every decision. Nothing waits for Bader's approval or a teammate's review
 any more, even where an older passage or an owner and reviewer column still says
 so. Past approvals, names and dates stay as the record of who decided what.
-Rows marked 📝 that say "Implemented" are in the game and stay there; the mark
-only means that no final choice was written down. The assignment's own
+Rows marked 📝 that say "Implemented" are in the game and stay there. They are
+still not approved until the owner says so. The assignment's own
 requirements still apply, such as the 20 s wait in R04.
 
 **Updated:** 2026-12-31. Keep approved and unresolved initial-release decisions
