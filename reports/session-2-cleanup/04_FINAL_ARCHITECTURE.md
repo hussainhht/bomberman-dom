@@ -23,9 +23,9 @@ flowchart LR
 | | Original | Session 1 | Now |
 | --- | ---: | ---: | ---: |
 | Server files | 16 | 25 | 21 |
-| Server lines | 4,086 | 4,279 | 2,307 |
+| Server lines | 4,086 | 4,279 | 2,310 |
 | of these, the first server | 1,951 | 1,958 | 0 |
-| `orchestrator.ts` | 1,442 | 1,200 | 587 |
+| `orchestrator.ts` | 1,442 | 1,200 | 590 |
 
 The full list of modules and the state each owns is in
 [ARCHITECTURE.md](../../docs/technical/ARCHITECTURE.md#current-server-modules).
@@ -34,7 +34,7 @@ The full list of modules and the state each owns is in
 
 | Module | Reason |
 | --- | --- |
-| `match-runner.ts` | The match had many writers. Now only this file sets a room's match, its sequence and its rematch, and a test checks it |
+| `match-runner.ts` | The match had many writers. Now only this file sets a room's match, its sequence and its rematch, and a test checks it. The orchestrator still updates who may join the rematch |
 | `room-start.ts` | The wait, the countdown and the map vote share two timers. They can be read and stopped in one place |
 | `lobby-movement.ts` | Lobby steps run on their own clock and need nothing but the room |
 | `room-list.ts` | The list of open rooms has its own subscribers and delay |
@@ -54,6 +54,11 @@ in one step, and splitting them needed a shared object that everything could wri
 4. Express is used outside `http/`, `ws` opened outside `realtime/transport.ts`, or a package is used
    without being declared or declared without being used;
 5. there is a second HTTP server, WebSocket server, Express application or entry point;
-6. a room field gets a second writer, or server modules import each other in a circle.
+6. one of 13 named room fields gets a second writer (the match, its sequence, finale and rematch, the lobby
+   timers and vote, lobby positions, chat), or server modules import each other in a circle.
+
+Two fields are shared on purpose. `phase` is set where each phase begins: `room-start.ts` for the
+countdown, the orchestrator for waiting and playing, `match-runner.ts` for the results. `players` belongs to the
+orchestrator, but the match runner drops the people who never came back when a match ends.
 
 Eight deliberate violations were tried and all eight were caught.

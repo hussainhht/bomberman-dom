@@ -9,8 +9,8 @@ const send = (peer: Peer, type: string, payload: object = {}, fields: object = {
   peer.socket.send(JSON.stringify({ protocolVersion: 1, type, payload, ...fields }));
 
 /** The fixture's room is private; a second connection looks at the list from the start screen. */
-async function scene(t: TestContext) {
-  const room = await hostedRoom(t);
+async function scene(t: TestContext, options: Parameters<typeof hostedRoom>[1] = {}) {
+  const room = await hostedRoom(t, options);
   const visitor = await room.connect();
   send(visitor, "rooms:watch");
   const listed = (matches: (rooms: NonNullable<ReturnType<typeof readRoomList>>) => boolean) =>
@@ -100,6 +100,17 @@ test("decline, cancel, disconnect and a closing room all end a request", async t
   await third.flush();
   await room.host.request("player:leave", {});
   assert.equal((await orphan.answer()).code, "ROOM_NOT_FOUND");
+});
+
+test("people still waiting for the host are told when the match starts without them", async t => {
+  const { room, visitor, ask, requests } = await scene(t, { lobbyWaitMs: 0, countdownDurationMs: 300 });
+  await room.join("Guest");
+  const { answer } = ask(visitor, "Visitor");
+  await visitor.flush();
+  assert.equal((await requests()).length, 1);
+  await room.host.find(frame => frame.type === "game:start");
+  assert.equal((await answer()).code, "MATCH_ALREADY_STARTED");
+  assert.equal((await visitor.request("player:join", { mode: "create_lobby", nickname: "Visitor" })).status, "accepted", "and can go elsewhere");
 });
 
 test("opening the room to everyone lets the waiting people in", async t => {

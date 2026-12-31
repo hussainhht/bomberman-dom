@@ -1,23 +1,23 @@
 # 06 · Tests
 
-**943 tests became 675. The 320 that went tested the removed server; what they protected in the
+**943 tests became 678. The 320 that went tested the removed server; what they protected in the
 live game is covered by 42 new tests against the live server and by tests that already existed.**
 
 | Category | Before | Removed | Migrated | Added | After |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Server | 353 | 228 | 42 | 10 | 177 |
+| Server | 353 | 228 | 42 | 13 | 180 |
 | Client | 325 | 15 | 0 | 0 | 310 |
 | Message contracts | 135 | 64 | 0 | 0 | 71 |
 | Game rules | 126 | 13 | 0 | 0 | 113 |
 | Dependencies, start guard | 4 | 0 | 0 | 0 | 4 |
-| **Total** | **943** | **320** | **42** | **10** | **675** |
+| **Total** | **943** | **320** | **42** | **13** | **678** |
 | Test files | 113 | 26 | 4 | 1 | 92 |
 
 - **Removed:** 311 tests in 26 deleted files, and 9 cases in files that stay (old message shapes,
   the old snapshot type, two session methods nobody called).
 - **Migrated:** new tests against the live server for behaviour only the old tests proved.
-- **Added:** four for the [rules that were carried over](03_MIGRATED_FUNCTIONALITY.md), six for the
-  architecture.
+- **Added:** five for the [rules that were carried over](03_MIGRATED_FUNCTIONALITY.md), six for the
+  architecture, and two for gaps the [Opus review](09_OPUS_REVIEW.md) found.
 
 ## Was anything lost?
 
@@ -26,9 +26,9 @@ loop of similar cases is one row):
 
 | Result | Rows | Meaning |
 | --- | ---: | --- |
-| Migrated | 125 | A new test against the live server proves it |
+| Migrated | 124 | A new test against the live server proves it |
 | Covered | 40 | A live test already proved it |
-| Retired | 22 | Changed by a later decision, or internal to the removed code |
+| Retired | 23 | Changed by a later decision, or internal to the removed code |
 
 Five behaviours in those rows differ in the live game. They are listed in
 [03](03_MIGRATED_FUNCTIONALITY.md) and marked "not implemented" in the documents.

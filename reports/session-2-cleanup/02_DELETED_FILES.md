@@ -96,4 +96,3 @@ Two more counts than the 50 in a comparison with `beb2931` are files Session 1 h
 | `tests/fixtures/legacy-requests.ts` | 189 |
 | `tests/fixtures/movement-snapshot.json` | 12 |
 | **Total** | **317** |
-

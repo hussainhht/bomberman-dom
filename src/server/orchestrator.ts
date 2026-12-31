@@ -62,6 +62,9 @@ const MAX_JOIN_REQUESTS = 8;
 const ASK_AGAIN_AFTER_MS = 15_000;
 const ROOM_CODE_ATTEMPTS = 16;
 
+const isNameTaken = (nickname: string, people: readonly { nickname: string }[]): boolean =>
+  people.some(other => nicknameKey(other.nickname) === nicknameKey(nickname));
+
 export class GameOrchestrator {
   private readonly rooms = new Map<string, ServerRoom>();
   private readonly nowMs: () => number;
@@ -353,11 +356,11 @@ export class GameOrchestrator {
     let room: ServerRoom | undefined;
     if (mode === "rematch" || currentRoom?.phase === "results") {
       const { rematch } = currentRoom ?? {};
-      const nickname = rematch?.kept.get(client.playerId ?? "");
-      if (!currentRoom || !rematch || !nickname) return reject("REMATCH_UNAVAILABLE", "No completed match to rematch.");
-      // People keep their name from match to match.
-      entry = { nickname, characterId };
+      const keptName = rematch?.kept.get(client.playerId ?? "");
+      if (!currentRoom || !rematch || !keptName) return reject("REMATCH_UNAVAILABLE", "No completed match to rematch.");
       room = this.rooms.get(rematch.roomId ?? "");
+      // People keep their name from match to match, unless they come so late that somebody else has it.
+      if (!room || !isNameTaken(keptName, room.players)) entry = { nickname: keptName, characterId };
       if (room && (room.phase === "playing" || room.phase === "results")) return reject("REMATCH_ALREADY_STARTED", "The rematch has already started.");
       if (!room) {
         const { visibility, mapId, mapSize, gameMode, botCount, botDifficulty } = currentRoom;
@@ -404,7 +407,7 @@ export class GameOrchestrator {
     if (room.players.length + keptNames.length >= MAX_PLAYERS) {
       return { code: "ROOM_RESERVED", message: "Room is currently reserved for rematch participants." };
     }
-    if ([...room.players.map(player => player.nickname), ...keptNames].some(taken => nicknameKey(taken) === nicknameKey(nickname))) {
+    if (isNameTaken(nickname, [...room.players, ...keptNames.map(nickname => ({ nickname }))])) {
       return { code: "NICKNAME_TAKEN", message: "Nickname already taken in this room." };
     }
     return null;

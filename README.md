@@ -317,7 +317,7 @@ bomberman-dom/
 Checked on **2026-12-31** (Windows 11, Node `24.21.0`), after the server moved to Express and the
 first server was removed:
 
-- **Passed:** `675 / 675` Node unit and integration tests, all three TypeScript checks and the build,
+- **Passed:** `678 / 678` Node unit and integration tests, all three TypeScript checks and the build,
   from a clean `npm ci` with no known vulnerabilities.
 - **Passed in Chromium 161:** a full four-player session with rematch and replay, multiplayer, classic lobby,
   lobby and replay suites.

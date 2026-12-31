@@ -8,7 +8,7 @@ them now.** Each has a test that fails when the rule is taken out again (7 of 7 
 | Someone who joins sees the room's kept chat | Only a returning player got it | The kept lines follow the accepted join |
 | Leaving the results gives up the kept rematch place and name | The place stayed reserved for up to a minute | Freed at once |
 | A kept name belongs to the player it is kept for | Another arrival could take it | Refused with `NICKNAME_TAKEN` |
-| A rematch keeps the player's name | The name sent with the request was used | The name from the match is used |
+| A rematch keeps the player's name | The name sent with the request was used | The name from the match is used. Someone who comes after the reservation, when another person has that name, can send a new one |
 | A rematch that gets no free room code is refused | The player landed in some other public room | `CODE_ALLOCATION_FAILED`, and the results stay open |
 | Binary frames are refused | Read as if they were text | `INVALID_MESSAGE` |
 | Another protocol version is refused | Refused, but called a malformed message | `UNSUPPORTED_VERSION`, with advice to refresh |

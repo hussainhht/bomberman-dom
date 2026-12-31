@@ -580,6 +580,32 @@ test("a place and a name in the rematch stay with the people of the match, until
   assert.deepEqual(get(room, data.roomId).players.map(player => player.nickname), ["Second", "Fourth", "Third", "Host"]);
 });
 
+test("someone whose name was taken after the reservation ended can still come under another", async t => {
+  const room = await hostedRoom(t, { lobbyWaitMs: 0, rematchReservationMs: 60_000 });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const second = await room.join("Second");
+  t.mock.timers.tick(COUNTDOWN_MS);
+  await finish(room, room.roomId, room.host);
+  const { data } = await rematch(second, "Second");
+  room.advance(60_000);
+  assert.equal((await byCode(await room.connect(), data.roomCode, "HOST")).status, "accepted");
+  assert.equal((await rematch(room.host, "Host")).code, "NICKNAME_TAKEN");
+  const late = await rematch(room.host, "Host Two");
+  assert.deepEqual([late.status, late.data.roomId, late.data.nickname], ["accepted", data.roomId, "Host Two"]);
+});
+
+test("a vote leaves with the person who gave it", async t => {
+  const room = await hostedRoom(t);
+  const [second] = [await room.join("Second"), await room.join("Third"), await room.join("Fourth")];
+  const { mapVote } = await latest(room.host);
+  await control(room.host, "room:vote-map", { mapId: mapVote.candidates[0] }, room.roomId);
+  await control(second, "room:vote-map", { mapId: mapVote.candidates[1] }, room.roomId);
+  const { hostPlayerId, mapVote: before } = await latest(second);
+  assert.equal(Object.keys(before.votes).length, 2);
+  await leave(second);
+  assert.deepEqual((await latest(room.host)).mapVote.votes, { [hostPlayerId]: mapVote.candidates[0] });
+});
+
 test("a rematch that finds no free code leads nowhere else and can be asked for again", async t => {
   const room = await hostedRoom(t, { lobbyWaitMs: 0 });
   t.mock.timers.enable({ apis: ["setTimeout"] });

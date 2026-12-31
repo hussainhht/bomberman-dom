@@ -120,7 +120,7 @@ removed code. "See 03" is [03](../03_MIGRATED_FUNCTIONALITY.md).
 | rematch | empty finished or countdown cleanup | Empty rooms deleted | MIGRATED | room-lifecycle 7, room-lifecycle 15. `deleteEmptyRoom` itself is internal |
 | rematch | repeated matches | New room each time, old ones released | MIGRATED | room-lifecycle 16 |
 | lobby-movement | collision, receipt order, stale stop, departure reset | Lobby walking rules | MIGRATED | room-lifecycle 13. Collision: `lobby-integration.test.ts`: "real clients share restaurant collisions…" |
-| lobby-movement | invalid configuration | Bad tuning rejected | MIGRATED | room-lifecycle 13 |
+| lobby-movement | invalid configuration | Bad tuning rejected | RETIRED | The movement values are constants now; there is nothing to configure |
 | lifecycle-network | silent peer, late input | One departure, late message ignored | MIGRATED | room-lifecycle 12 |
 | lifecycle-network | start near the deadline | Not early, not late | COVERED | `lobby-integration.test.ts`: "boarding and departing accept late joins, reject walking and start the real four-player match on the original deadline" |
 | lifecycle-network | oversize, 1009 | Only the sender is closed | COVERED | `realtime-dispatch.test.ts`: "an oversized live message closes only its sender with status 1009". Changed: the seat is normally held |
