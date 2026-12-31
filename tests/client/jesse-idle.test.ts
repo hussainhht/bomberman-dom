@@ -5,7 +5,8 @@ import { createApp } from "Rel3c";
 import { JesseIdleController, jesseIdleAt, jesseIdleSheet, type JesseIdleVariant } from "../../src/client/arena/jesse-idle.js";
 import { getPlayerSpritePosition } from "../../src/client/arena/geometry.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
-import { AuthoritativeMatchConsumer, type GameStartPayload } from "../../src/client/arena/match-consumer.js";
+import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload } from "../../src/shared/protocol/match.js";
 import { createMatchStateFromStart } from "../../src/client/replay/match-schema.js";
 import { matchStateToEntities } from "../../src/client/replay/view.js";
 

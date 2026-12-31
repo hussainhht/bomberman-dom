@@ -656,41 +656,6 @@ export class ClientSessionController {
     });
   }
 
-  /**
-   * Replaces the connection adapter (e.g. for manual fresh connection recovery).
-   * Unsubscribes from old connection and blocks stale delivery.
-   */
-  replaceConnection(newConnection: BrowserConnection): void {
-    if (this.disposed) return;
-    this.cancelPendingChat();
-    this.clock.stop();
-    this.serverAnchor = null;
-    this.roomRevision = -1;
-    this.roomRevisionId = null;
-
-    if (this.unsubscribeConnection) {
-      this.unsubscribeConnection();
-      this.unsubscribeConnection = null;
-    }
-
-    // Clean up old context
-    if (this.activeContextId) {
-      this.inputController?.retireContext(this.activeContextId);
-      this.activeContextId = null;
-    }
-    this.movementPredictor?.clear();
-    this.remoteInterpolator?.clear();
-    this.matchConsumer?.clear();
-
-    this.connection = newConnection;
-    this.bindConnection(newConnection);
-
-    this.updateState({
-      connectionStatus: newConnection.getStatus(),
-      error: null,
-    });
-  }
-
   private returnToEntry(): void {
     if (this.disposed) return;
     this.cancelPendingChat();
@@ -941,17 +906,6 @@ export class ClientSessionController {
   }
 
   /**
-   * Implements manual recovery from LOBBIES.md when a connection is dropped or replaced:
-   * - Binds fresh connection.
-   * - Resets room/match state and returns to "entry" screen with prefilled nickname.
-   */
-  manualRecovery(newConnection: BrowserConnection): void {
-    if (this.disposed) return;
-    this.replaceConnection(newConnection);
-    this.returnToEntry();
-  }
-
-  /**
    * Sets the user's nickname and session player ID.
    */
   setIdentity(playerId: string, nickname: string): void {
@@ -982,10 +936,6 @@ export class ClientSessionController {
 
   getConnection(): BrowserConnection {
     return this.connection;
-  }
-
-  getMatchConsumer(): AuthoritativeMatchConsumer | undefined {
-    return this.matchConsumer;
   }
 
   private updateState(partial: Partial<ClientSessionState>): void {

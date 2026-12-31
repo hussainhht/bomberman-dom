@@ -1,4 +1,4 @@
-import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../arena/match-consumer.js";
+import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../shared/protocol/match.js";
 import type { RecordingFinalizationTiming } from "./recorder.js";
 import type { ReplayFailureReason, StoredWorkerReplay } from "./types.js";
 

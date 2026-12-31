@@ -1,4 +1,4 @@
-// TESTING ONLY: a second authoritative player on this PC. Remove before development.
+// For local testing: a second authoritative player on this PC, only in the development build.
 // Identity stays on the WebSocket, so this seat opens its own connection.
 
 import { PROTOCOL_VERSION, type CommonMessage } from "../../shared/protocol/common.js";

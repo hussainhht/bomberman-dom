@@ -6,7 +6,6 @@ import type { ConnectedClient, ServerRoom } from "./room.js";
 // One bucket per connection, shared across room/screen changes. No timers or
 // ambient clocks: callers supply server-process monotonic receipt time.
 export type ChatAllowance = {
-  allowance(nowMs: number): number;
   spend(nowMs: number): boolean;
 };
 
@@ -16,12 +15,6 @@ export function createChatAllowance(): ChatAllowance {
   let creditMs = 6000;
   let lastMs: number | undefined;
   return {
-    allowance(nowMs: number): number {
-      if (!Number.isFinite(nowMs)) return 0;
-      const at = Math.max(lastMs ?? nowMs, nowMs);
-      const currentCredit = Math.min(6000, creditMs + at - (lastMs ?? at));
-      return Math.min(3, currentCredit / 2000);
-    },
     spend(nowMs: number): boolean {
       if (!Number.isFinite(nowMs)) return false;
       const at = Math.max(lastMs ?? nowMs, nowMs);

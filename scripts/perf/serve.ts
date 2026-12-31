@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { createApplication } from '../../src/server/application.js';
-const variant = process.argv[2] ?? 'fixed';
+const variant = process.argv[2] ?? 'optimized';
 const port = Number(process.argv[3] ?? 3100);
 const app = await createApplication({ frontendDir: resolve(`test-results/replay/${variant}/dist`) });
 await app.listen({ host: '127.0.0.1', port });

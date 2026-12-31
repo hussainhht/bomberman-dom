@@ -332,10 +332,6 @@ export class LocalMovementPredictor {
     };
   }
 
-  getActiveDirection(): Direction {
-    return this.activeDirection;
-  }
-
   /** Where the local character looks while a direction is held. */
   getActiveFacing(): Heading | null {
     return this.activeDirection === "none" ? null : this.facing;

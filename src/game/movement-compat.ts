@@ -1,14 +1,11 @@
-// Compatibility boundary for the arena/combat movement shape. Both clients and
-// server paths use the same swept movement rules in movement.ts.
+// The movement rules (movement.ts) for players as match snapshots describe them:
+// cells and bombs by "column,row" text, speed as a level. The authoritative match
+// and the browser's prediction both walk through here.
 import {
   movePlayer as moveCanonicalPlayer, movePlayers as moveCanonicalPlayers,
   playerBodiesOverlap, BODY_HALF_SIZE,
   type Direction, type Heading, type MovePlayerInput, type MovePlayerResult as CanonicalMovePlayerResult,
 } from "./movement.js";
-
-// Continuous movement and collision calculation for Bomberman-DOM.
-// Pure deterministic function shared between server simulation and client prediction.
-// No side effects, ambient clock reads, or mutable module state.
 
 export type { Direction, Heading } from "./movement.js";
 

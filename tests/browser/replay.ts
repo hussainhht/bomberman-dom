@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { createServer } from "vite";
 import WebSocket from "ws";
 import { decodePng, type Image } from "../../scripts/check-map-pieces.js";
-import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../src/client/arena/match-consumer.js";
+import type { GameEndPayload, GameStartPayload, GameUpdatePayload } from "../../src/shared/protocol/match.js";
 import type { PlaybackRequest, PlaybackResponse, ReplayFrame } from "../../src/client/replay/playback-protocol.js";
 import { createApplication } from "../../src/server/application.js";
 import { MAP_IDS, type MapId } from "../../src/shared/constants.js";

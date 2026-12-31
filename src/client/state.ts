@@ -7,7 +7,7 @@ import type {
   ChatMessageSummary,
   ClientSessionState,
 } from "./session/lifecycle.js";
-import type { AuthoritativeOutcomeRecord } from "./arena/match-consumer.js";
+import type { AuthoritativeOutcomeRecord } from "../shared/protocol/match.js";
 import type { FixtureEntity } from "./arena/fixture.js";
 import { isSceneFrameChanges, patchSceneRow } from "./arena/scene-equality.js";
 import type { LobbyAvatar } from "./screens/lobby-presentation.js";
@@ -117,7 +117,7 @@ export interface ClientAppState {
   /** Why the last press was refused. `count` replays the shake. */
   abilityNotice: { text: string; count: number };
 
-  // TESTING ONLY same-keyboard second player. Remove before development.
+  // Local testing: the same-keyboard second player.
   keyboardPartner: KeyboardPartnerView;
 
   // Post match

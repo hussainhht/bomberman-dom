@@ -1,15 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createApp, createReplay } from 'Rel3c';
-import { createMatch, stepMatch, getMatchSnapshot } from '../../src/game/match.js';
-import { authoritativeMatchSchema, createMatchPatch, createMatchStateFromStart } from '../../src/client/replay/match-schema.js';
-import type { GameUpdatePayload } from '../../src/client/arena/match-consumer.js';
+import { createApp, createReplay, type DeepReadonly } from 'Rel3c';
+import { createMatch, stepMatch, getMatchSnapshot, type MatchState } from '../../src/game/match.js';
+import { authoritativeMatchSchema, createMatchPatch, createMatchStateFromStart, type AuthoritativeMatchState } from '../../src/client/replay/match-schema.js';
+import type { GameUpdatePayload } from '../../src/shared/protocol/match.js';
 import { RECORDING_POLICY } from '../../src/client/replay/types.js';
 
-test('lossless patches reproduce exact legacy snapshots and replay every real-rule publication', () => {
+/** The state has to hold exactly what the full publication says, in the same order. */
+function assertWhole(app: { readonly state: DeepReadonly<AuthoritativeMatchState> }, match: MatchState, seq: number, { state, transitions }: GameUpdatePayload): void {
+  const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+  const expected = { ...createMatchStateFromStart(match.matchId, seq, match.tick, match.matchTimeMs, { map: match.map, state }), transitions: transitions ?? [] };
+  assert.deepEqual(plain(app.state), plain(expected), `publication ${seq}`);
+  for (const key of ['players', 'bombs', 'flames', 'powerups', 'warnings', 'effects'] as const) {
+    assert.deepEqual(Object.keys(app.state[key] ?? {}), Object.keys(expected[key] ?? {}), `order of ${key} at publication ${seq}`);
+  }
+  assert.deepEqual(Object.keys(app.state.map.blocks), Object.keys(expected.map.blocks));
+}
+
+test('lossless patches reproduce the full snapshots and replay every real-rule publication', () => {
   let match = createMatch({ matchId: 'delta', mapSize: 15, roster: Array.from({ length: 4 }, (_, i) => ({ id: `p${i}`, nickname: `Player${i}` })) });
   const initial = createMatchStateFromStart(match.matchId, 0, 0, 0, { map: match.map, state: getMatchSnapshot(match) });
-  const legacy = createApp({ schema: authoritativeMatchSchema, initialState: initial });
   const compact = createApp({ schema: authoritativeMatchSchema, initialState: initial });
   compact.startRecording(RECORDING_POLICY);
   const snapshots: string[] = [];
@@ -17,10 +27,9 @@ test('lossless patches reproduce exact legacy snapshots and replay every real-ru
   try {
     const apply = (payload: GameUpdatePayload) => {
       const metadata = { seq: ++seq, tick: match.tick, matchTimeMs: match.matchTimeMs };
-      legacy.actions.updateMatch({ ...metadata, payload });
       compact.actions.patchMatch({ ...metadata, patch: createMatchPatch(compact.state, payload) });
-      assert.equal(compact.snapshot(), legacy.snapshot(), `exact state/control bytes at publication ${seq}`);
-      snapshots.push(legacy.snapshot());
+      assertWhole(compact, match, seq, payload);
+      snapshots.push(compact.snapshot());
     };
     for (let tick = 1; tick <= 300; tick++) {
       const result = stepMatch(match, { tick, inputs: tick === 60 ? Object.keys(match.players).map(playerId => ({ kind: 'bomb' as const, playerId, requestId: `bomb_${playerId}` })) : [] });
@@ -40,7 +49,7 @@ test('lossless patches reproduce exact legacy snapshots and replay every real-ru
       for (const expected of snapshots) { replay.step(1); assert.equal(replay.app.snapshot(), expected); }
       assert.equal(replay.status.status, 'complete');
     } finally { replay.dispose(); }
-  } finally { legacy.dispose(); compact.dispose(); }
+  } finally { compact.dispose(); }
 });
 
 test('unchanged publications retain metadata roots and malformed patch operations reject transactionally', () => {
@@ -64,17 +73,15 @@ test('real-rule pickup collection, chain reactions, elimination and winner repla
   for (const [id, block] of Object.entries(match.blocks)) if (block.y === 1 && block.x <= 3) delete match.blocks[id];
   match.pickups.speed = { id: 'speed', x: 3, y: 1, kind: 'speed' };
   const initial = createMatchStateFromStart(match.matchId, 1, 0, 0, { map: match.map, state: getMatchSnapshot(match) });
-  const legacy = createApp({ schema: authoritativeMatchSchema, initialState: initial });
   const compact = createApp({ schema: authoritativeMatchSchema, initialState: initial });
   compact.startRecording(RECORDING_POLICY);
   const snapshots: string[] = [];
   let seq = 1;
   const capture = (payload: GameUpdatePayload) => {
     const metadata = { seq: ++seq, tick: match.tick, matchTimeMs: match.matchTimeMs };
-    legacy.actions.updateMatch({ ...metadata, payload });
     compact.actions.patchMatch({ ...metadata, patch: createMatchPatch(compact.state, payload) });
-    assert.equal(compact.snapshot(), legacy.snapshot());
-    snapshots.push(legacy.snapshot());
+    assertWhole(compact, match, seq, payload);
+    snapshots.push(compact.snapshot());
   };
   try {
     let result = stepMatch(match, { tick: 1, inputs: ['p0', 'p1'].map(playerId => ({ kind: 'bomb' as const, playerId, requestId: playerId })) });
@@ -97,5 +104,5 @@ test('real-rule pickup collection, chain reactions, elimination and winner repla
       for (const expected of snapshots) { replay.step(1); assert.equal(replay.app.snapshot(), expected); }
       assert.equal(replay.status.status, 'complete');
     } finally { replay.dispose(); }
-  } finally { legacy.dispose(); compact.dispose(); }
+  } finally { compact.dispose(); }
 });

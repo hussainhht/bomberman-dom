@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { parseCommonMessage, type CommonMessage } from "../../src/shared/protocol/common.js";
 import { readLobbyPositions } from "../../src/shared/protocol/lobby-movement.js";
 import type { MapId } from "../../src/shared/constants.js";
-import type { GameStartPayload } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload } from "../../src/shared/protocol/match.js";
 
 interface Locator {
   pressSequentially(value: string): Promise<void>;

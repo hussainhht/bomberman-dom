@@ -16,14 +16,8 @@ import { movePlayers, type Point, type MovementCollision, type MovePlayerParams,
 import { BASE_SPEED_TILES_PER_SECOND, bodyOverlapsCell, headingsOf, MOVEMENT_INPUT_EXPIRY_MS, occupiedCell, occupiesCell, travelFacing } from "./movement.js";
 import { type MapSize } from "../shared/constants.js";
 import type {
-  AuthoritativePlayerRecord,
-  AuthoritativeBombRecord,
-  AuthoritativeFlameRecord,
-  AuthoritativePickupRecord,
-  AuthoritativeOutcomeRecord,
-  AuthoritativeTransition,
-  AuthoritativeWarningRecord,
-} from "../client/arena/match-consumer.js";
+  AuthoritativePlayerRecord, AuthoritativeBombRecord, AuthoritativeFlameRecord, AuthoritativePickupRecord, AuthoritativeOutcomeRecord, AuthoritativeTransition, AuthoritativeWarningRecord,
+} from "../shared/protocol/match.js";
 import { abilitySpeedFactor, clearEvidence, initialAbilityState, smokeOut, useAbility, type AbilityBoard, type AbilityRejection } from "./abilities.js";
 import { ABILITY_TUNING, type AbilityEffectRecord } from "../shared/abilities.js";
 import { DEFAULT_GAME_MODE, type GameMode } from "../shared/game-mode.js";

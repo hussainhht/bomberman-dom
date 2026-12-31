@@ -425,6 +425,11 @@ commit `169291e`; they are unrelated to replay. New/edited replay links resolve.
 
 ## Reproduction
 
+These commands belong to the tree this report measured (commit 9732008); check it out
+first. The `baseline`, `disabled`, `no-status`, `fixed` and `legacy` builds compared
+that tree with older sources and an older Rel3c. They could no longer be built and were
+removed from `scripts/perf/build.mjs` on 2026-12-31; `optimized` remains.
+
 Use the repository's Node/npm versions and `npm ci`, then:
 
 ```powershell

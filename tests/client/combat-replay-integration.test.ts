@@ -10,7 +10,7 @@ import { authoritativeMatchSchema, type AuthoritativeMatchState } from "../../sr
 import type { DeepReadonly } from "Rel3c";
 import { matchStateToEntities } from "../../src/client/replay/view.js";
 import { RemotePlayerInterpolator } from "../../src/client/arena/movement-sync.js";
-import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/shared/protocol/match.js";
 
 test("four real clients share combat and reproduce the final world offline", { timeout: 30_000 }, async t => {
   // Accelerated wall-clock scheduling only; the rules still use 60 logical steps/s.

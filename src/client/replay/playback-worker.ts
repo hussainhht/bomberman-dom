@@ -52,8 +52,8 @@ export function createPlaybackWorkerHandler(send: (message: PlaybackResponse) =>
     prefix = [];
     const text = typeof source === "string" ? source : await source.text();
     const startedAt = performance.now();
-    // Legacy captures can lack a timeline. Current captures extracted it during
-    // their canonical preflight, so there is no second decode here.
+    // A finished capture already read its timeline during the canonical preflight,
+    // so there is no second decode here. Without one, read it from the recording.
     times ??= readMatchTimes(readRecording(text, { schemaVersion: authoritativeMatchSchema.version }));
     controller = openController(text);
     const state = controller.app.state;

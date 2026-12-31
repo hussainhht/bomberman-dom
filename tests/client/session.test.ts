@@ -99,10 +99,7 @@ test("chat draft owners receive only correlated acknowledgements, retain failure
   assert.equal(controller.sendChatMessage("Retry", result => outcomes.push(result)), true);
   ws.simulateClose();
   assert.deepEqual(outcomes.at(-1), { ok: false, message: "Connection lost. Your message may not have arrived." });
-  const reconnected = createMockConnection();
-  controller.replaceConnection(reconnected);
-  t.after(() => reconnected.dispose());
-  reconnected.connect();
+  connection.connect();
   const nextSocket = MockWebSocket.instances.at(-1)!; nextSocket.simulateOpen();
   assert.equal(controller.sendChatMessage("Retired", result => outcomes.push(result)), true);
   const retired = JSON.parse(nextSocket.sentData.at(-1)!);
@@ -286,44 +283,6 @@ test("changing screens preserves healthy connection without reconnecting", () =>
   controller.dispose();
 });
 
-test("replaceConnection unsubscribes old adapter and binds new connection cleanly", () => {
-  const conn1 = createMockConnection();
-  const conn2 = createMockConnection();
-
-  let messageCount = 0;
-  const controller = new ClientSessionController({
-    connection: conn1,
-    onAuthoritativeMessage: () => {
-      messageCount++;
-    },
-  });
-
-  conn1.connect();
-  const ws1 = MockWebSocket.instances[MockWebSocket.instances.length - 1]!;
-  ws1.simulateOpen();
-
-  // Send message on conn1 -> processed
-  ws1.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "room:state", payload: {} }));
-  assert.equal(messageCount, 1);
-
-  // Replace connection with conn2
-  controller.replaceConnection(conn2);
-  conn2.connect();
-  const ws2 = MockWebSocket.instances[MockWebSocket.instances.length - 1]!;
-  ws2.simulateOpen();
-  assert.equal(controller.getState().connectionStatus, "open");
-
-  // Stale message arriving on old socket ws1 MUST be ignored
-  ws1.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "room:state", payload: {} }));
-  assert.equal(messageCount, 1);
-
-  // Fresh message on new socket ws2 is delivered
-  ws2.simulateMessage(JSON.stringify({ protocolVersion: 1, type: "room:state", payload: {} }));
-  assert.equal(messageCount, 2);
-
-  controller.dispose();
-});
-
 test("setIdentity and setError update session state synchronously", () => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });
@@ -503,7 +462,7 @@ test("routes game:start, game:update, and game:end to AuthoritativeMatchConsumer
   controller.dispose();
 });
 
-test("leaving a match and manualRecovery transition to entry and preserve prefilled nickname", t => {
+test("leaving a match goes back to the start screen and keeps the nickname and the connection", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });
   t.after(() => { controller.dispose(); connection.dispose(); });
@@ -522,17 +481,6 @@ test("leaving a match and manualRecovery transition to entry and preserve prefil
   assert.equal(controller.getState().matchId, null);
   assert.equal(JSON.parse(socket.sentData.at(-1)!).type, "player:leave", "the server frees the seat at once");
   assert.equal(controller.getState().connectionStatus, "open", "the start screen keeps a live room list");
-
-  // Manual recovery
-  const newConnection = createMockConnection();
-  t.after(() => newConnection.dispose());
-  controller.transitionScreen("waiting", { roomId: "r-2" });
-  controller.manualRecovery(newConnection);
-  assert.equal(controller.getState().screen, "entry");
-  assert.equal(controller.getState().nickname, "Bader");
-  assert.equal(controller.getState().roomId, null);
-  assert.equal(controller.getConnection(), newConnection);
-
 });
 
 test("stale terminal packets cannot move the wrong screen", t => {

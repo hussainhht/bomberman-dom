@@ -26,7 +26,7 @@ export const timeoutScheduler: RefreshScheduler = {
   },
 };
 
-// TESTING ONLY: one keyboard drives two seats. Remove before development.
+// Local testing: one keyboard drives two seats.
 export function splitKeyboardScope(local: Controller, partner: Controller): { onKey: KeyboardHandler; on: NativeEvents } {
   const seats = [local, partner];
   return {

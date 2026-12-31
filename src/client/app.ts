@@ -6,7 +6,8 @@ import { DEFAULT_MAP_ID, DEFAULT_MAP_SIZE, type CharacterId } from "../shared/co
 import { createConnection } from "./network/connection.js";
 import { ClientSessionController } from "./session/lifecycle.js";
 import { createSeatStore, screenPath } from "./session/seat.js";
-import { AuthoritativeMatchConsumer, MATCH_TIME_LIMIT_MS } from "./arena/match-consumer.js";
+import { AuthoritativeMatchConsumer } from "./arena/match-consumer.js";
+import { MATCH_LIMIT_MS } from "../game/match.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "./arena/movement-sync.js";
 import { WorkerMatchCapture } from "./replay/worker-capture.js";
 import { createInputController } from "./input/controller.js";
@@ -643,7 +644,7 @@ export function createClientApp(host: HTMLElement, options: ClientAppOptions = {
             previousScene = entities;
           }
           frozenSceneSeq = matchFrozen ? sequence : null;
-          const time = matchFrozen ? formatRemainingMatchTime(pause.frozenMatchTime(), MATCH_TIME_LIMIT_MS) : matchConsumer.getFormattedRemainingTime();
+          const time = matchFrozen ? formatRemainingMatchTime(pause.frozenMatchTime(), MATCH_LIMIT_MS) : matchConsumer.getFormattedRemainingTime();
           if (context.state.matchTime !== time) context.actions.updateMatchTime(time);
           const currentMatchTimeMs = matchFrozen ? pause.frozenMatchTime() : matchConsumer.getMatchTimeMs();
           const nextEvent = evaluateMatchEvent(matchId, currentMatchTimeMs);

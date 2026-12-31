@@ -1,17 +1,8 @@
 import { createActionSchema, type DeepReadonly } from "Rel3c";
 import type { AbilityEffectRecord } from "../../shared/abilities.js";
 import type {
-  AuthoritativeBombRecord,
-  AuthoritativeFlameRecord,
-  AuthoritativeOutcomeRecord,
-  AuthoritativePickupRecord,
-  AuthoritativePlayerRecord,
-  AuthoritativeTransition,
-  AuthoritativeWarningRecord,
-  GameEndPayload,
-  GameStartPayload,
-  GameUpdatePayload,
-} from "../arena/match-consumer.js";
+  AuthoritativeBombRecord, AuthoritativeFlameRecord, AuthoritativeOutcomeRecord, AuthoritativePickupRecord, AuthoritativePlayerRecord, AuthoritativeTransition, AuthoritativeWarningRecord, GameEndPayload, GameStartPayload, GameUpdatePayload,
+} from "../../shared/protocol/match.js";
 import { copyStandings } from "../../shared/standings.js";
 
 export interface AuthoritativeMatchState {
@@ -91,21 +82,6 @@ export function createInitialMatchState(): AuthoritativeMatchState {
     transitions: [],
     outcome: null,
   };
-}
-
-export interface StartMatchActionPayload {
-  matchId: string;
-  seq: number;
-  tick: number;
-  matchTimeMs: number;
-  payload: GameStartPayload;
-}
-
-export interface UpdateMatchActionPayload {
-  seq: number;
-  tick: number;
-  matchTimeMs: number;
-  payload: GameUpdatePayload;
 }
 
 export interface EndMatchActionPayload {
@@ -201,8 +177,8 @@ function collectionPatch(previous: object, next: object): EntityCollectionPatch 
     ...(!sameKeys(before, after) ? { order: Object.keys(after) } : {}) };
 }
 
-// These are JSON-origin authoritative DTOs, normalized by the same copy helpers
-// as legacy updateMatch. Preserve undefined fields and property/array order.
+// These are JSON-origin authoritative DTOs, already normalized by the copy
+// helpers below. Preserve undefined fields and property/array order.
 function cloneData(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(cloneData);
   return isRecord(value) ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cloneData(item)])) : value;
@@ -221,14 +197,6 @@ function applyCollection<T extends object>(target: Record<string, T>, patch: Dee
     target[id] = (change.order ? ordered(value, change.order) : value) as T;
   }
   return patch.order ? ordered(target, patch.order) as Record<string, T> : null;
-}
-
-function isStartMatchPayload(value: unknown): value is StartMatchActionPayload {
-  return typeof value === "object" && value !== null && "matchId" in value && "payload" in value;
-}
-
-function isUpdateMatchPayload(value: unknown): value is UpdateMatchActionPayload {
-  return typeof value === "object" && value !== null && "seq" in value && "payload" in value;
 }
 
 function isEndMatchPayload(value: unknown): value is EndMatchActionPayload {
@@ -319,46 +287,6 @@ export function createMatchPatch(previous: DeepReadonly<AuthoritativeMatchState>
 
 export const authoritativeMatchSchema = createActionSchema<AuthoritativeMatchState>({ version: "match/1" })(
   ({ action }) => ({
-    startMatch: action(isStartMatchPayload, (draft, { matchId, seq, tick, matchTimeMs, payload }) => {
-      draft.matchId = matchId;
-      draft.rulesVersion = payload.rulesVersion ?? "1.0";
-      draft.seq = seq;
-      draft.tick = tick;
-      draft.matchTimeMs = matchTimeMs;
-      draft.map = {
-        settingId: payload.map.settingId,
-        columns: payload.map.columns,
-        rows: payload.map.rows,
-        walls: [...payload.map.walls],
-        blocks: { ...(payload.map.blocks ?? {}) },
-      };
-      draft.players = copyPlayers(payload.state.players);
-      draft.bombs = { ...(payload.state.bombs ?? {}) };
-      draft.flames = copyFlames(payload.state.flames);
-      draft.powerups = { ...(payload.state.powerups ?? {}) };
-      draft.warnings = { ...(payload.state.warnings ?? {}) };
-      if (payload.state.effects) draft.effects = { ...payload.state.effects };
-      draft.transitions = [];
-      draft.outcome = copyOutcome(payload.state.outcome);
-    }),
-
-    updateMatch: action(isUpdateMatchPayload, (draft, { seq, tick, matchTimeMs, payload }) => {
-      draft.seq = seq;
-      draft.tick = tick;
-      draft.matchTimeMs = matchTimeMs;
-      draft.players = copyPlayers(payload.state.players);
-      draft.map.blocks = { ...(payload.state.blocks ?? {}) };
-      draft.bombs = { ...(payload.state.bombs ?? {}) };
-      draft.flames = copyFlames(payload.state.flames);
-      draft.powerups = { ...(payload.state.powerups ?? {}) };
-      draft.warnings = { ...(payload.state.warnings ?? {}) };
-      if (payload.state.effects) draft.effects = { ...payload.state.effects };
-      draft.transitions = copyTransitions(payload.transitions);
-      if (payload.state.outcome) {
-        draft.outcome = copyOutcome(payload.state.outcome);
-      }
-    }),
-
     patchMatch: action(isPatchMatchPayload, (draft, { seq, tick, matchTimeMs, patch }) => {
       draft.seq = seq;
       draft.tick = tick;
@@ -400,8 +328,6 @@ export const authoritativeMatchSchema = createActionSchema<AuthoritativeMatchSta
 
 
 export interface AuthoritativeMatchActions {
-  startMatch: (payload: StartMatchActionPayload) => void;
-  updateMatch: (payload: UpdateMatchActionPayload) => void;
   patchMatch: (payload: PatchMatchActionPayload) => void;
   endMatch: (payload: EndMatchActionPayload) => void;
 }

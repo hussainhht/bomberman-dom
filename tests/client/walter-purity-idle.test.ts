@@ -6,7 +6,8 @@ import { WalterIdleController, walterIdleAt, WALTER_PURITY_SHEET } from "../../s
 import { walterIdleFrame, idleSpriteTransform, isWalterIdle } from "../../src/client/arena/player-animation.js";
 import { getPlayerSpritePosition } from "../../src/client/arena/geometry.js";
 import { fixtureSchema, initialFixtureState } from "../../src/client/arena/state.js";
-import { AuthoritativeMatchConsumer, type GameStartPayload } from "../../src/client/arena/match-consumer.js";
+import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload } from "../../src/shared/protocol/match.js";
 import { createMatchStateFromStart } from "../../src/client/replay/match-schema.js";
 import { matchStateToEntities } from "../../src/client/replay/view.js";
 

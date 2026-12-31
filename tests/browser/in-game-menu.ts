@@ -4,7 +4,7 @@ import { isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { createApplication } from "../../src/server/application.js";
-import type { GameEndPayload, GameUpdatePayload } from "../../src/client/arena/match-consumer.js";
+import type { GameEndPayload, GameUpdatePayload } from "../../src/shared/protocol/match.js";
 import type { PlayerSettings } from "../../src/client/input/settings.js";
 import type { MatchPauseState, PauseStateMessage } from "../../src/shared/protocol/pause.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";

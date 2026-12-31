@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  AuthoritativeMatchConsumer,
-  type GameStartPayload,
-  type GameUpdatePayload,
-  type GameEndPayload,
-} from "../../src/client/arena/match-consumer.js";
+import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
+import type { GameStartPayload, GameUpdatePayload, GameEndPayload } from "../../src/shared/protocol/match.js";
 import { MatchCaptureSession } from "../../src/client/replay/capture.js";
 import { replayStore } from "../../src/client/replay/store.js";
 import { ReplayPlayer } from "../../src/client/replay/player.js";
