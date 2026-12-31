@@ -12,7 +12,7 @@ const local = { host: "127.0.0.1", port: 0 };
 
 test("failed binds remove only their own listeners and allow retry before disposal", async t => {
   const busy = await createApplication();
-  const next = await createApplication({ enableOrchestrator: true });
+  const next = await createApplication();
   t.after(async () => { await Promise.all([busy.close(), next.close()]); });
   const { port } = await busy.listen(local);
   const observer = () => {};
@@ -31,7 +31,7 @@ test("failed binds remove only their own listeners and allow retry before dispos
 });
 
 test("shutdown during a pending bind settles both promises without leaving a listener", { timeout: 5000 }, async () => {
-  const app = await createApplication({ enableOrchestrator: true });
+  const app = await createApplication();
   const listeners = app.server.listeners("listening");
   const binding = app.listen(local);
   const closing = app.close();
@@ -49,7 +49,7 @@ test("shutdown while a bind is already failing does not end the process", { time
   t.after(() => busy.close());
   busy.listen(path);
   await once(busy, "listening");
-  const app = await createApplication({ enableOrchestrator: true });
+  const app = await createApplication();
   await Promise.all([assert.rejects(app.listen({ path }), /closed/i), app.close()]);
   await delay(50); // The runner fails this test if the late error reaches nobody.
   assert.equal(app.server.listening, false);
@@ -94,7 +94,7 @@ for (const path of ["/nope", "/ws"]) {
 }
 
 test("shutdown drops half-sent requests and admits nobody who upgrades meanwhile", { timeout: 5000 }, async t => {
-  const app = await createApplication({ enableOrchestrator: true });
+  const app = await createApplication();
   const { port } = await app.listen(local);
   const accepted: Socket[] = [];
   app.server.on("connection", socket => accepted.push(socket));

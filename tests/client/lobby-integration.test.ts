@@ -6,7 +6,7 @@ import { createConnection } from "../../src/client/network/connection.js";
 import { ClientSessionController, type ClientSessionState } from "../../src/client/session/lifecycle.js";
 
 async function fixture(t: TestContext, countdownDurationMs = 60_000) {
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs } });
+  const app = await createApplication({ orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs } });
   const address = await app.listen({ host: "127.0.0.1", port: 0 });
   const clients: ClientSessionController[] = [];
   t.after(async () => {
@@ -61,8 +61,8 @@ test("default /ws shares four lobby avatars, accepts intentions only, stops stal
   connection.send({ protocolVersion: 1, type: "lobby:move", roomId, requestId: "req_9993", payload: { direction: "diagonal", inputSeq: 999 } });
   connection.send({ protocolVersion: 1, type: "lobby:move", roomId: "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", requestId: "req_9994", payload: { direction: "right", inputSeq: 999 } });
   await new Promise(resolve => setTimeout(resolve, 150));
-  assert.equal(app.orchestrator!.getRooms().get(roomId)!.lobby!.positions[id]!.x, stopX);
-  assert.equal(app.orchestrator!.getRooms().get(roomId)!.lobby!.positions[id]!.settledInputSeq, 2);
+  assert.equal(app.orchestrator.getRooms().get(roomId)!.lobby!.positions[id]!.x, stopX);
+  assert.equal(app.orchestrator.getRooms().get(roomId)!.lobby!.positions[id]!.settledInputSeq, 2);
   host.controller.sendLobbyMovement("right", 3);
   const timedOut = await host.until(state => state.lobby!.positions[id]!.settledInputSeq === 3 && state.lobby!.positions[id]!.direction === "none");
   assert.ok(timedOut.lobby!.positions[id]!.x > stopX);
@@ -72,7 +72,7 @@ test("default /ws shares four lobby avatars, accepts intentions only, stops stal
   assert.equal(cancelled.lobby!.positions[id]!.direction, "none");
   host.controller.leaveRoom();
   await new Promise(resolve => setTimeout(resolve, 50));
-  assert.equal(app.orchestrator!.getRooms().size, 0);
+  assert.equal(app.orchestrator.getRooms().size, 0);
 });
 
 test("boarding and departing accept late joins, reject walking and start the real four-player match on the original deadline", { timeout: 7000 }, async t => {
@@ -93,7 +93,7 @@ test("boarding and departing accept late joins, reject walking and start the rea
   assert.equal(late.countdownEndsAtMs, deadline);
   assert.deepEqual(host.controller.getState().lobby!.positions[first.playerId!]!, position);
   for (const client of [host, friend, boardingJoin, departureJoin]) await client.until(state => state.screen === "arena");
-  const room = app.orchestrator!.getRooms().get(first.roomId!)!;
+  const room = app.orchestrator.getRooms().get(first.roomId!)!;
   assert.equal(room.lobby, undefined);
   assert.equal(Object.keys(room.match!.players).length, 4);
   assert.ok(performance.now() >= deadline && performance.now() - deadline < 1000);
@@ -200,7 +200,7 @@ test("live lobby settings enforce host/phase authority and chat reports canonica
   await host.until(state => state.visibility === "private");
   const guest = await connect(); guest.controller.joinByCode("Guest", room.roomCode!);
   await guest.until(state => state.players.length === 2);
-  const target = app.orchestrator!.getRooms().get(room.roomId!)!;
+  const target = app.orchestrator.getRooms().get(room.roomId!)!;
   guest.controller.getConnection().send({ protocolVersion: 1, type: "room:set-visibility", requestId: "req_8001", roomId: room.roomId,
     payload: { visibility: "public" } });
   await guest.until(state => state.error?.includes("host can change") === true);

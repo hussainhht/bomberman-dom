@@ -9,7 +9,6 @@ try {
   const [publicOrigin = null, ...otherOrigins] = shareOrigins(config, await routedAddress());
   application = await createApplication({
     frontendDir: process.argv.includes("--dev") ? null : fileURLToPath(new URL("../../dist/", import.meta.url)),
-    enableOrchestrator: true,
     shareOrigin: publicOrigin,
   });
   await application.listen(config);

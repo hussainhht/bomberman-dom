@@ -22,7 +22,6 @@ const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : p
 await mkdir(output, { recursive: true });
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null,
-  enableOrchestrator: true,
   orchestratorOptions: { lobbyWaitMs: peerCount === 4 ? 60000 : 24000, countdownDurationMs: peerCount === 4 ? 5000 : 1000 },
 });
 const delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms));

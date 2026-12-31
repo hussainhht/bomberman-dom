@@ -16,6 +16,7 @@ import type { MatchDeparture } from "../../src/server/matches.js";
 
 async function fixture(t: TestContext, nowMs: () => number) {
   const app = await createApplication();
+  app.orchestrator.dispose(); // These tests still drive the retired modules.
   const logs: string[] = [];
   const departures: MatchDeparture[] = [];
   const connections = trackConnections(app.transport, line => logs.push(line), nowMs, { onMatchDeparture: departure => departures.push(departure) });

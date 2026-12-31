@@ -15,10 +15,10 @@ type Frame = CommonMessage & {
 
 async function fixture(t: TestContext, timing: OrchestratorOptions = {}) {
   let now = 1000;
-  const app = await createApplication({ enableOrchestrator: true, orchestratorOptions: {
+  const app = await createApplication({ orchestratorOptions: {
     lobbyWaitMs: 0, countdownDurationMs: 300, nowMs: () => now, workMs: () => 0, autoScheduleMatches: false, ...timing,
   } });
-  const server = app.orchestrator!;
+  const server = app.orchestrator;
   const peers: WebSocket[] = [];
   t.after(async () => {
     for (const socket of peers) socket.terminate();

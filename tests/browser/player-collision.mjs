@@ -28,7 +28,7 @@ await mkdir(output, { recursive: true });
 const modulePath = process.env.BROWSER_AUTOMATION_MODULE ?? "playwright";
 const automation = await import(isAbsolute(modulePath) ? pathToFileURL(modulePath).href : modulePath);
 const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : process.env.CHROME_EXECUTABLE;
-const app = await createApplication({ frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null, enableOrchestrator: true,
+const app = await createApplication({ frontendDir: mode === "production" ? resolve(process.env.ARENA_TEST_DIST ?? "dist") : null,
   orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 4000, autoScheduleMatches: false, seatHoldMs: 1 } });
 const delay = ms => new Promise(done => setTimeout(done, ms));
 async function until(condition, label, timeout = 10000) {

@@ -93,7 +93,7 @@ const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : p
 const output = resolve(`test-results/in-game-menu/${engine}-${count}`);
 await mkdir(output, { recursive: true });
 
-const app = await createApplication({ frontendDir: resolve(process.env.ARENA_TEST_DIST ?? "dist"), enableOrchestrator: true,
+const app = await createApplication({ frontendDir: resolve(process.env.ARENA_TEST_DIST ?? "dist"),
   orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 1500, pauseVoteDurationMs: 3000,
     pauseRequestCooldownMs: 1500, maxPauseDurationMs: 6200 } });
 let browser: Browser | undefined;

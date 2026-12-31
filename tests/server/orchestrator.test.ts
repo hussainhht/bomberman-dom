@@ -6,7 +6,6 @@ import { createApplication } from "../../src/server/application.js";
 
 async function createServerFixture(t: TestContext, options = {}) {
   const application = await createApplication({
-    enableOrchestrator: true,
     orchestratorOptions: {
       lobbyWaitMs: 0, countdownDurationMs: 60, // Short countdown for fast test execution
       stepIntervalMs: 16,
@@ -36,7 +35,7 @@ async function createServerFixture(t: TestContext, options = {}) {
 
 /** Ends a two-player match on its next step. */
 function knockOut(application: Awaited<ReturnType<typeof createApplication>>, roomId: string, playerId: string) {
-  Object.assign(application.orchestrator!.getRooms().get(roomId)!.match!.players[playerId]!, { lives: 0, eliminated: true });
+  Object.assign(application.orchestrator.getRooms().get(roomId)!.match!.players[playerId]!, { lives: 0, eliminated: true });
 }
 
 function waitForMessage(ws: WebSocket, predicate: (msg: any) => boolean, timeoutMs = 2000): Promise<any> {
@@ -360,7 +359,7 @@ test("orchestrator: a finished room stays open for the people in it and closes b
   await waitForMessage(client1, (m) => m.type === "game:end");
 
   // Room is in "results" phase
-  const orchestrator = application.orchestrator!;
+  const orchestrator = application.orchestrator;
   assert.equal(orchestrator.getRooms().size, 1);
   assert.equal(orchestrator.getMatchTiming().activeRooms, 0);
   assert.equal(orchestrator.getRooms().get(start.roomId)?.match, undefined);

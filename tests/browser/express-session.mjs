@@ -22,7 +22,6 @@ await mkdir(output, { recursive: true });
 const seed = 213;
 const app = await createApplication({
   frontendDir: resolve(root, "dist"),
-  enableOrchestrator: true,
   orchestratorOptions: { createSeed: () => seed, seatHoldMs: 250 },
 });
 const report = {

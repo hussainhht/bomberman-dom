@@ -179,7 +179,6 @@ const automation = await import(isAbsolute(modulePath) ? pathToFileURL(modulePat
 const executablePath = engine === "firefox" ? process.env.FIREFOX_EXECUTABLE : process.env.CHROME_EXECUTABLE;
 const application = await createApplication({
   frontendDir: mode === "production" ? resolve(process.env.BROWSER_REPLAY_DIST ?? "dist") : null,
-  enableOrchestrator: true,
   // Accelerate wall scheduling while keeping sustained capture within the real worker queue.
   // The server still runs each ordinary 60 Hz logical step.
   orchestratorOptions: { lobbyWaitMs: 0, countdownDurationMs: 5000, stepIntervalMs: length === "full" ? 12 : 4, rematchReservationMs: 120_000, seatHoldMs: 1 },

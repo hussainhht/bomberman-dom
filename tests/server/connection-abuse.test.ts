@@ -9,7 +9,7 @@ import { createApplication } from "../../src/server/application.js";
 const local = { host: "127.0.0.1", port: 0 };
 
 test("a peer that pings without reading is dropped instead of filling memory", { timeout: 30_000 }, async t => {
-  const app = await createApplication({ enableOrchestrator: true });
+  const app = await createApplication();
   t.after(() => app.close());
   const { port } = await app.listen(local);
   const socket = connect({ ...local, port });
@@ -44,7 +44,7 @@ test("a peer that pings without reading is dropped instead of filling memory", {
 for (const path of ["/nope", "/ws"]) {
   for (const moment of ["before", "after"] as const) {
     test(`an upgrade to ${path} reset ${moment} the answer leaves the server running`, { timeout: 5_000 }, async t => {
-      const app = await createApplication({ enableOrchestrator: true });
+      const app = await createApplication();
       t.after(() => app.close());
       const { port } = await app.listen(local);
       const socket = connect({ ...local, port });
@@ -70,7 +70,7 @@ for (const path of ["/nope", "/ws"]) {
 }
 
 test("a refused upgrade is closed while the server runs, and a closed one is forgotten", { timeout: 5_000 }, async t => {
-  const app = await createApplication({ enableOrchestrator: true });
+  const app = await createApplication();
   t.after(() => app.close());
   const { port } = await app.listen(local);
   const upgrade = async (path: string) => {

@@ -16,12 +16,10 @@ function refuseUpgrade(socket: Duplex): void {
 /** One HTTP server for the page and the game connection, with the lifetime of both. */
 export async function createApplication({
   frontendDir = null,
-  enableOrchestrator = false,
   orchestratorOptions,
   shareOrigin = null,
 }: {
   frontendDir?: string | null;
-  enableOrchestrator?: boolean;
   orchestratorOptions?: OrchestratorOptions;
   /** Network address shown in invite links when the host itself plays on localhost. */
   shareOrigin?: string | null;
@@ -41,9 +39,7 @@ export async function createApplication({
   transport.on("error", error => console.error("WebSocket transport failed:", error.message));
   // Receiver errors (including the byte cap) must stay local to that connection.
   transport.on("connection", socket => socket.on("error", () => {}));
-  const orchestrator = enableOrchestrator
-    ? createGameOrchestrator(transport, orchestratorOptions)
-    : undefined;
+  const orchestrator = createGameOrchestrator(transport, orchestratorOptions);
   const shutdown = new AbortController();
   let closing: Promise<void> | undefined;
 
@@ -51,7 +47,7 @@ export async function createApplication({
     shutdown.abort();
     // Stop accepting first. This settles only once every socket below is gone.
     const serverClosed = new Promise<void>(resolveClose => server.close(() => resolveClose()));
-    orchestrator?.dispose();
+    orchestrator.dispose();
     for (const socket of transport.clients) socket.terminate();
     await new Promise<void>(resolveTransport => transport.close(() => resolveTransport()));
     server.closeAllConnections();
