@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
 import { test, type TestContext } from "node:test";
 import { WebSocket, WebSocketServer } from "ws";
-import { createGameOrchestrator } from "../../src/server/orchestrator.js";
+import { GameOrchestrator } from "../../src/server/orchestrator.js";
 import { createPeers } from "../../src/server/realtime/peers.js";
 
 async function connected(t: TestContext, seatHoldMs = 0, nowMs?: () => number) {
@@ -10,7 +10,7 @@ async function connected(t: TestContext, seatHoldMs = 0, nowMs?: () => number) {
   await once(transport, "listening");
   const address = transport.address();
   assert.ok(address && typeof address !== "string");
-  const server = createGameOrchestrator(transport, { seatHoldMs, ...(nowMs ? { nowMs } : {}) });
+  const server = new GameOrchestrator(transport, { seatHoldMs, ...(nowMs ? { nowMs } : {}) });
   const url = `ws://127.0.0.1:${address.port}/ws`;
   const peer = new WebSocket(url);
   t.after(async () => {
@@ -137,7 +137,7 @@ function fakeLobby(t: TestContext) {
   let now = 1_000;
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const transport = new EventEmitter();
-  const server = createGameOrchestrator(transport as WebSocketServer, {
+  const server = new GameOrchestrator(transport as WebSocketServer, {
     nowMs: () => now, workMs: () => 0, autoScheduleMatches: false, lobbyWaitMs: 0, countdownDurationMs: 100, seatHoldMs: 0,
   });
   t.after(() => server.dispose());

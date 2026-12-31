@@ -1,150 +1,46 @@
-// Server-side authoritative match and room orchestrator.
-// Implements the Approved game server contracts from INTERFACES.md,
-// MESSAGES.md, TIMING.md, and GAME_RULES.md:
-// - Validates message envelopes with parseCommonMessage.
-// - Assigns server-generated player UUIDv4 and 6-letter room display codes.
-// - Enforces nickname validation, room-local uniqueness, and 4-player capacity.
-// - Handles public Quick play, create lobby, and code admission.
-// - Room-scoped chat with length/byte checks and chat_N numbering.
-// - Shared countdown synchronization (Game starts in X).
-// - Authoritative match ticks (60 Hz) calling deterministic match rules in src/game/match.ts.
-// - Snapshot publications (game:start, game:update every 3 ticks or on transitions, game:end).
-// - Correlated private request:result responses for join, chat, and bombs.
-// - Seats outlive a lost connection; bots play on for people who are away or left.
-// - The list of open rooms, and requests to enter private ones.
+// The authoritative game server: who is connected, which rooms exist, and what every
+// client message does. Rules: GAME_RULES.md, LOBBIES.md, POST_MATCH.md; messages: MESSAGES.md.
+//
+// This file owns the rooms: admission, seats, lobby settings and the end of a room. The parts
+// with a clock or a protocol of their own live beside it: room-start.ts (wait and countdown),
+// lobby-movement.ts, match-runner.ts, room-list.ts and chat.ts.
 
-import type { WebSocket, WebSocketServer } from "ws";
+import type { WebSocketServer } from "ws";
 import { randomInt, randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
-import { isCounterId, parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
+import { parseCommonMessage, type CommonMessage } from "../shared/protocol/common.js";
 import { nicknameKey, validateNickname } from "../shared/nickname.js";
-import { DEFAULT_GAME_MODE, type GameMode } from "../shared/game-mode.js";
-import { DEFAULT_BOT_DIFFICULTY, seatBots, type BotCount, type BotDifficulty } from "../shared/bots.js";
-import { botInputs } from "../game/bots.js";
-import {
-  clearMatchMovement, createMatch, getMatchSnapshot, returnPlayer, standInForPlayer, stepMatch,
-  type MatchState, type StepMatchResult,
-} from "../game/match.js";
-import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "./lobby-movement.js";
-import { isLobbyMove, type LobbyPositions } from "../shared/protocol/lobby-movement.js";
+import { seatBots } from "../shared/bots.js";
+import { isLobbyMove } from "../shared/protocol/lobby-movement.js";
 import { isClockPingMessage, createClockPongMessage } from "../shared/protocol/clock.js";
-import { isMoveDirection } from "../shared/protocol/game.js";
-import {
-  createRoomList, createSeatMoved, isReadyMessage, isResumeMessage, type JoinRequestSummary, type RoomListing,
-} from "../shared/protocol/rooms.js";
-import { LOBBY_SPAWNS, moveInLobby } from "../shared/lobby-world.js";
-import {
-  CHARACTER_IDS,
-  DEFAULT_MAP_ID,
-  DEFAULT_MAP_SIZE,
-  MAX_PLAYERS,
-  isCharacterId,
-  type CharacterId,
-  type MapId,
-  type MapSize,
-} from "../shared/constants.js";
+import { createSeatMoved, isReadyMessage, isResumeMessage } from "../shared/protocol/rooms.js";
+import { CHARACTER_IDS, MAX_PLAYERS, isCharacterId } from "../shared/constants.js";
 import { isLobbyControlMessage } from "../shared/protocol/lobby-controls.js";
 import { isMapVoteMessage } from "../shared/protocol/map-vote.js";
 import { isCharacterSelectMessage } from "../shared/protocol/character.js";
-import { cloneMapVote, createMapVote, resolveMapVoteWinner, type MapVoteState } from "../shared/map-vote.js";
-import { CHAT_HISTORY_LIMIT, CHAT_TEXT_FEEDBACK, validateChatText } from "../shared/chat.js";
-import { createChatAllowance, type ChatAllowance } from "./chat.js";
-import { MatchInputs } from "./match-inputs.js";
-import { MatchPause, PAUSE_DEFAULTS, type PauseTiming } from "./match-pause.js";
+import { isPauseRequestType } from "../shared/protocol/pause.js";
+import { resolveMapVoteWinner } from "../shared/map-vote.js";
+import { isRoomCode, normalizeRoomCode } from "../shared/room-code.js";
+import { createChatAllowance, sayInRoom } from "./chat.js";
+import { createLobbyMovement, LOBBY_STEP_MS } from "./lobby-movement.js";
+import { PAUSE_DEFAULTS } from "./match-pause.js";
+import { MatchRunner } from "./match-runner.js";
 import { PauseReplies } from "./pause-replies.js";
 import { createPeers } from "./realtime/peers.js";
-import { isOpen, rejection, send, sendError, sendResult, type RequestResult } from "./realtime/replies.js";
+import { isOpen, rejection, send, sendError, sendResult } from "./realtime/replies.js";
 import { generateRoomCode } from "./room-codes.js";
-import { createFixedStepDriver, createFixedStepTimeline, STEP_INTERVAL_MS, type FixedStepRoom, type StepInterval } from "./fixed-step.js";
-import { isPauseRequestType, readPauseRequest, type MatchPauseState } from "../shared/protocol/pause.js";
-
-export interface ConnectedClient {
-  socket: WebSocket;
-  playerId: string | null;
-  roomId: string | null;
-  nickname: string | null;
-  characterId: string | null;
-  chatAllowance: ChatAllowance;
-  pauseReplies: PauseReplies;
-  watchingRooms: boolean;
-  lastRoomList: string;
-  /** The private room whose host still has to answer. */
-  askingRoomId: string | null;
-  /** After a refusal, the next request has to wait. */
-  askAgainAtMs: number;
-}
-
-export interface ServerRoomPlayer {
-  id: string;
-  nickname: string;
-  characterId: string;
-}
-
-/** A person's seat. It belongs to whoever holds the token, not to one connection. */
-export interface ServerRoomMember extends ServerRoomPlayer {
-  /** Told only to its owner. */
-  seatToken: string;
-  ready: boolean;
-  /** No connection right now. A bot plays for them during a match. */
-  away: boolean;
-  awayTimer?: NodeJS.Timeout | undefined;
-}
-
-type RoomEntry = { nickname: string; characterId: CharacterId | undefined };
-type JoinRequest = RoomEntry & { id: string; client: ConnectedClient; requestId: string };
-
-type ActiveMatch = {
-  scheduled: FixedStepRoom;
-  timeline: ReturnType<typeof createFixedStepTimeline>;
-  inputs: MatchInputs;
-  pause: MatchPause;
-  // Confirmed route since the previous publication, not just the latest tick.
-  movementPaths: Map<string, { x: number; y: number }[]>;
-};
-
-export interface ServerRoom {
-  id: string;
-  code: string;
-  visibility: "public" | "private";
-  mapId: MapId;
-  mapSize: MapSize;
-  /** Null until this room's host has chosen. */
-  gameMode: GameMode | null;
-  phase: "waiting" | "countdown" | "playing" | "results";
-  revision: number;
-  /** People only. The first connected one is the host. */
-  players: ServerRoomMember[];
-  /** How many bots the host wants. People always come first, so fewer may fit. */
-  botCount: BotCount;
-  botDifficulty: BotDifficulty;
-  /** During a match also those who took over for people who left. */
-  bots: ServerRoomPlayer[];
-  joinRequests: JoinRequest[];
-  joinRequestCounter: number;
-  lobby?: LobbyPositions;
-  mapVote?: MapVoteState | undefined;
-  waitTimer?: NodeJS.Timeout | undefined;
-  waitEndsAtMs?: number | undefined;
-  countdownTimer?: NodeJS.Timeout | undefined;
-  countdownEndsAtMs?: number | undefined;
-  match?: MatchState | undefined;
-  activeMatch?: ActiveMatch | undefined;
-  matchSeq: number;
-  chatCounter: number;
-  /** Recent messages, for someone who returns to their seat. */
-  chatLog: Record<string, unknown>[];
-  /** Shows the finished match to someone who returns to the results. */
-  finale?: Record<string, unknown>[] | undefined;
-  rematchRoomId?: string | undefined;
-  rematchEligiblePlayerIds?: string[] | undefined;
-  rematchReservedUntilMs?: number | undefined;
-}
+import { createRoomListPublisher } from "./room-list.js";
+import { createRoomStart } from "./room-start.js";
+import {
+  createRoom, hostOf, isReleased, roomUpdateMessage,
+  type ConnectedClient, type JoinRequest, type RoomEntry, type ServerRoom, type ServerRoomMember,
+} from "./room.js";
 
 export interface OrchestratorOptions {
-  // How long two or three players wait for others or for Ready before the countdown. Zero skips it.
+  /** How long two or three players wait for others or for Ready before the countdown. Zero skips it. */
   lobbyWaitMs?: number;
   countdownDurationMs?: number;
-  // Test-only wall pacing. Each executed logical step still advances one tick.
+  /** Wall pacing for tests. Each executed logical step still advances one tick. */
   stepIntervalMs?: number;
   publishIntervalTicks?: number;
   /** How long a rematch keeps places for the people of the finished match. */
@@ -158,115 +54,104 @@ export interface OrchestratorOptions {
   pauseRequestCooldownMs?: number;
   maxPauseDurationMs?: number;
   resumeCountdownMs?: number;
-  // Seeds one match's block layout and drops. Tests supply a fixed value.
+  /** Seeds one match's block layout and drops. Tests supply a fixed value. */
   createSeed?: () => number;
 }
 
-const NO_STEPS = { pendingSteps: 0, discardedSteps: 0 };
 const MAX_JOIN_REQUESTS = 8;
 const ASK_AGAIN_AFTER_MS = 15_000;
-const MAX_LISTED_ROOMS = 50;
-const ROOM_LIST_DELAY_MS = 200;
-
-const CHARACTERS = CHARACTER_IDS;
-
-/** The seat timer ran out during a match: the bot keeps the character, unless the person still comes back. */
-const isReleased = (member: ServerRoomMember): boolean => member.away && member.awayTimer === undefined;
-
-const hostOf = (room: ServerRoom): ServerRoomMember | undefined => room.players.find(member => !member.away) ?? room.players[0];
+const ROOM_CODE_ATTEMPTS = 16;
 
 export class GameOrchestrator {
-  private rooms = new Map<string, ServerRoom>();
-  private roomByCode = new Map<string, string>();
-  private lobbyWaitMs: number;
-  private countdownDurationMs: number;
-  private stepIntervalMs: number;
-  private publishIntervalTicks: number;
-  private rematchReservationMs: number;
-  private seatHoldMs: number;
-  private pauseTiming: PauseTiming;
-  private nowMs: () => number;
-  private createSeed: () => number;
-  private peers: ReturnType<typeof createPeers<ConnectedClient>>;
-  private matchScheduler: ReturnType<typeof createFixedStepDriver>;
-  private lobbyMovement = createLobbyStepper<ServerRoom>(DEFAULT_LOBBY_MOTION, {
-    getRoom: id => this.rooms.get(id), deadline: room => room.countdownEndsAtMs ?? null,
-    move: moveInLobby, spawn: index => LOBBY_SPAWNS[index % LOBBY_SPAWNS.length]!,
-  });
-  private lobbyTimer: ReturnType<typeof setInterval>;
-  private roomListTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly rooms = new Map<string, ServerRoom>();
+  private readonly nowMs: () => number;
+  private readonly rematchReservationMs: number;
+  private readonly seatHoldMs: number;
+  private readonly peers: ReturnType<typeof createPeers<ConnectedClient>>;
+  private readonly matches: MatchRunner;
+  private readonly roomStart: ReturnType<typeof createRoomStart>;
+  private readonly roomList: ReturnType<typeof createRoomListPublisher>;
+  private readonly lobbyMovement = createLobbyMovement<ServerRoom>(id => this.rooms.get(id));
+  private readonly lobbyTimer: ReturnType<typeof setInterval>;
 
   constructor(transport: WebSocketServer, options: OrchestratorOptions = {}) {
-    this.lobbyWaitMs = options.lobbyWaitMs ?? 60_000;
-    this.countdownDurationMs = options.countdownDurationMs ?? 10_000;
-    this.stepIntervalMs = options.stepIntervalMs ?? STEP_INTERVAL_MS;
-    if (!Number.isFinite(this.stepIntervalMs) || this.stepIntervalMs <= 0) throw new Error("Invalid match scheduler interval");
-    this.publishIntervalTicks = options.publishIntervalTicks ?? 3;
+    const createSeed = options.createSeed ?? (() => randomInt(2 ** 32));
+    this.nowMs = options.nowMs ?? (() => performance.now());
     this.rematchReservationMs = options.rematchReservationMs ?? 60_000;
     this.seatHoldMs = options.seatHoldMs ?? 30_000;
-    this.pauseTiming = {
-      pauseVoteDurationMs: options.pauseVoteDurationMs ?? PAUSE_DEFAULTS.pauseVoteDurationMs,
-      pauseRequestCooldownMs: options.pauseRequestCooldownMs ?? PAUSE_DEFAULTS.pauseRequestCooldownMs,
-      maxPauseDurationMs: options.maxPauseDurationMs ?? PAUSE_DEFAULTS.maxPauseDurationMs,
-      resumeCountdownMs: options.resumeCountdownMs ?? PAUSE_DEFAULTS.resumeCountdownMs,
-    };
-    if (Object.values(this.pauseTiming).some(value => !Number.isFinite(value) || value <= 0)) {
-      throw new Error("Invalid match pause timing");
-    }
-    this.nowMs = options.nowMs ?? (() => performance.now());
-    this.createSeed = options.createSeed ?? (() => randomInt(2 ** 32));
+    this.matches = new MatchRunner({
+      nowMs: this.nowMs,
+      createSeed,
+      pauseTiming: {
+        pauseVoteDurationMs: options.pauseVoteDurationMs ?? PAUSE_DEFAULTS.pauseVoteDurationMs,
+        pauseRequestCooldownMs: options.pauseRequestCooldownMs ?? PAUSE_DEFAULTS.pauseRequestCooldownMs,
+        maxPauseDurationMs: options.maxPauseDurationMs ?? PAUSE_DEFAULTS.maxPauseDurationMs,
+        resumeCountdownMs: options.resumeCountdownMs ?? PAUSE_DEFAULTS.resumeCountdownMs,
+      },
+      rematchReservationMs: this.rematchReservationMs,
+      broadcast: (room, message) => this.broadcast(room, message),
+      connectedPlayerIds: room => {
+        const ids = new Set<string>();
+        for (const { roomId, playerId, socket } of this.peers.all()) if (roomId === room.id && playerId && isOpen(socket)) ids.add(playerId);
+        return ids;
+      },
+      ended: room => {
+        this.roomList.changed();
+        if (!room.players.length) this.deleteRoom(room);
+      },
+    }, {
+      stepIntervalMs: options.stepIntervalMs, publishIntervalTicks: options.publishIntervalTicks,
+      workMs: options.workMs, autoSchedule: options.autoScheduleMatches,
+    });
+    this.roomStart = createRoomStart({
+      lobbyWaitMs: options.lobbyWaitMs ?? 60_000,
+      countdownDurationMs: options.countdownDurationMs ?? 10_000,
+      nowMs: this.nowMs,
+      createSeed,
+      countdownBegan: room => this.publishRoomUpdate(room),
+      countdownEnded: room => this.startMatch(room),
+    });
+    this.roomList = createRoomListPublisher({ rooms: () => this.rooms.values(), clients: () => this.peers.all() });
     this.peers = createPeers<ConnectedClient>(transport, {
       nowMs: this.nowMs,
       join: socket => ({
-        socket,
-        playerId: null,
-        roomId: null,
-        nickname: null,
-        characterId: null,
-        chatAllowance: createChatAllowance(),
-        pauseReplies: new PauseReplies(),
-        watchingRooms: false,
-        lastRoomList: "",
-        askingRoomId: null,
-        askAgainAtMs: 0,
+        socket, playerId: null, roomId: null, chatAllowance: createChatAllowance(), pauseReplies: new PauseReplies(),
+        askingRoomId: null, askAgainAtMs: 0,
       }),
-      receive: (client, text, receivedAtMs) => this.handleRawMessage(client, text, receivedAtMs),
+      receive: (client, text, receivedAtMs) => this.receive(client, text, receivedAtMs),
       leave: client => {
         this.withdrawJoinRequest(client);
         this.holdSeat(client);
       },
       closed: this.dispose,
     });
-    this.matchScheduler = createFixedStepDriver({
-      nowMs: this.nowMs, workMs: options.workMs ?? (() => performance.now()), autoSchedule: options.autoScheduleMatches ?? true,
-    });
-
     this.lobbyTimer = setInterval(() => {
       for (const room of this.lobbyMovement.advance(this.nowMs())) this.publishRoomUpdate(room);
-    }, DEFAULT_LOBBY_MOTION.stepMs);
+    }, LOBBY_STEP_MS);
     this.lobbyTimer.unref();
   }
 
-  private broadcastToRoom(roomId: string, message: Record<string, unknown>): void {
+  private broadcast(room: ServerRoom, message: Record<string, unknown>): void {
     let text: string | undefined;
     for (const client of this.peers.all()) {
-      if (client.roomId === roomId && isOpen(client.socket)) {
+      if (client.roomId === room.id && isOpen(client.socket)) {
         text ??= JSON.stringify(message);
         client.socket.send(text);
       }
     }
   }
 
-  private handleRawMessage(client: ConnectedClient, text: string, receivedAtMs: number): void {
+  private roomOf(client: ConnectedClient): ServerRoom | undefined {
+    return client.roomId ? this.rooms.get(client.roomId) : undefined;
+  }
+
+  private receive(client: ConnectedClient, text: string, receivedAtMs: number): void {
     const parse = parseCommonMessage(text);
     if (!parse.ok) {
       sendError(client.socket, null, "INVALID_MESSAGE", "Malformed message envelope.");
       return;
     }
-
     const msg = parse.message;
-    const requestId = typeof msg.requestId === "string" ? msg.requestId : null;
-
     if (isClockPingMessage(msg)) {
       send(client.socket, createClockPongMessage(msg.requestId, receivedAtMs, this.nowMs()));
     } else if (msg.type === "lobby:move") {
@@ -274,119 +159,93 @@ export class GameOrchestrator {
         this.lobbyMovement.submit(client.playerId, msg, receivedAtMs);
       }
     } else if (msg.type === "player:join") {
-      this.handlePlayerJoin(client, msg, requestId);
+      this.handlePlayerJoin(client, msg);
     } else if (msg.type === "chat:send") {
-      this.handleChatSend(client, msg, requestId);
+      sayInRoom({ client, room: this.roomOf(client), msg, nowMs: this.nowMs, broadcast: (room, line) => this.broadcast(room, line) });
     } else if (msg.type === "player:move") {
-      this.handlePlayerMove(client, msg, receivedAtMs);
+      this.matches.move(client, this.roomOf(client), msg, receivedAtMs);
     } else if (msg.type === "player:bomb") {
-      this.handleCombatRequest("bomb", client, msg, requestId, receivedAtMs);
+      this.matches.press("bomb", client, this.roomOf(client), msg, receivedAtMs);
     } else if (msg.type === "player:ability") {
-      this.handleCombatRequest("ability", client, msg, requestId, receivedAtMs);
+      this.matches.press("ability", client, this.roomOf(client), msg, receivedAtMs);
     } else if (isPauseRequestType(msg.type)) {
-      this.handlePauseRequest(client, msg, receivedAtMs);
+      this.matches.controlPause(client, this.roomOf(client), msg, receivedAtMs);
     } else if (msg.type === "player:leave") {
-      this.handlePlayerLeave(client, requestId);
+      this.handlePlayerLeave(client, msg);
     } else if (msg.type === "player:resume") {
-      this.handleResume(client, msg, requestId);
+      this.handleResume(client, msg);
     } else if (msg.type === "rooms:watch") {
-      client.watchingRooms = true;
-      this.sendRoomList(client, this.roomListText());
+      this.roomList.watch(client);
     } else if (msg.type === "room:cancel-join") {
       this.withdrawJoinRequest(client, "You took your request back.");
     } else if (msg.type === "room:ready") {
-      this.handleReady(client, msg, requestId);
+      this.handleReady(client, msg);
     } else if (msg.type.startsWith("room:set-") || msg.type === "room:answer-join") {
-      this.handleLobbyControl(client, msg, requestId);
+      this.handleLobbyControl(client, msg);
     } else if (msg.type === "room:vote-map") {
-      this.handleMapVote(client, msg, requestId);
+      this.handleMapVote(client, msg);
     } else if (msg.type === "room:select-character") {
-      this.handleSelectCharacter(client, msg, requestId);
+      this.handleSelectCharacter(client, msg);
     }
   }
 
-  private handleMapVote(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!requestId || !isMapVoteMessage(msg)) {
-      if (requestId) sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid map vote." });
-      else sendError(client.socket, null, "INVALID_REQUEST", "Map votes require a request ID.");
-      return;
-    }
-    const room = this.rooms.get(msg.roomId);
-    if (!room || !client.playerId || client.roomId !== room.id) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
-      return;
-    }
-    if (room.phase !== "countdown" || !room.mapVote) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Map voting is not open right now." });
-      return;
-    }
-    if (!room.mapVote.candidates.includes(msg.payload.mapId)) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Choose one of the three maps up for vote." });
-      return;
-    }
-    room.mapVote.votes[client.playerId] = msg.payload.mapId;
+  /** Whether a lobby message is complete. If not, the sender hears what is wrong with it. */
+  private isValid<Message extends CommonMessage>(
+    client: ConnectedClient, msg: CommonMessage, check: (msg: CommonMessage) => msg is Message, invalid: string, unnumbered: string,
+  ): msg is Message {
+    if (check(msg)) return true;
+    if (typeof msg.requestId === "string" && msg.requestId) sendResult(client.socket, msg.requestId, rejection("INVALID_REQUEST", invalid));
+    else sendError(client.socket, null, "INVALID_REQUEST", unnumbered);
+    return false;
+  }
+
+  private handleMapVote(client: ConnectedClient, msg: CommonMessage): void {
+    if (!this.isValid(client, msg, isMapVoteMessage, "Invalid map vote.", "Map votes require a request ID.")) return;
+    const { requestId, payload: { mapId } } = msg;
+    const reject = (code: string, message: string) => sendResult(client.socket, requestId, rejection(code, message));
+    const room = this.roomOf(client);
+    if (!room || !client.playerId || room.id !== msg.roomId) return reject("FORBIDDEN_AUTHORITY", "You are not a member of this lobby.");
+    if (room.phase !== "countdown" || !room.mapVote) return reject("INVALID_REQUEST", "Map voting is not open right now.");
+    if (!room.mapVote.candidates.includes(mapId)) return reject("INVALID_REQUEST", "Choose one of the three maps up for vote.");
+    room.mapVote.votes[client.playerId] = mapId;
     sendResult(client.socket, requestId, { status: "accepted", data: {} });
     this.publishRoomUpdate(room);
   }
 
-  private handleSelectCharacter(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!requestId || !isCharacterSelectMessage(msg)) {
-      if (requestId) sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid character selection." });
-      else sendError(client.socket, null, "INVALID_REQUEST", "Character selection requires a request ID.");
-      return;
+  private handleSelectCharacter(client: ConnectedClient, msg: CommonMessage): void {
+    if (!this.isValid(client, msg, isCharacterSelectMessage, "Invalid character selection.", "Character selection requires a request ID.")) return;
+    const { requestId, payload: { characterId } } = msg;
+    const reject = (code: string, message: string) => sendResult(client.socket, requestId, rejection(code, message));
+    const room = this.roomOf(client);
+    const member = room?.players.find(({ id }) => id === client.playerId);
+    if (!room || !member || room.id !== msg.roomId) return reject("FORBIDDEN_AUTHORITY", "You are not a member of this lobby.");
+    if (room.phase !== "waiting" && room.phase !== "countdown") return reject("INVALID_REQUEST", "Characters are locked once the match starts.");
+    if (room.players.some(other => other !== member && other.characterId === characterId)) return reject("CHARACTER_TAKEN", "That character is already taken.");
+    const changed = member.characterId !== characterId;
+    if (changed) {
+      member.characterId = characterId;
+      this.seatBots(room);
     }
-    const room = this.rooms.get(msg.roomId);
-    if (!room || !client.playerId || client.roomId !== room.id) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
-      return;
-    }
-    if (room.phase !== "waiting" && room.phase !== "countdown") {
-      sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Characters are locked once the match starts." });
-      return;
-    }
-    const member = room.players.find((p) => p.id === client.playerId);
-    if (!member) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
-      return;
-    }
-    const nextCharacter = msg.payload.characterId;
-    if (member.characterId === nextCharacter) {
-      sendResult(client.socket, requestId, { status: "accepted", data: { characterId: nextCharacter } });
-      return;
-    }
-    if (room.players.some((p) => p.id !== member.id && p.characterId === nextCharacter)) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "CHARACTER_TAKEN", message: "That character is already taken." });
-      return;
-    }
-    member.characterId = nextCharacter;
-    this.seatBots(room);
-    client.characterId = nextCharacter;
-    sendResult(client.socket, requestId, { status: "accepted", data: { characterId: nextCharacter } });
-    this.publishRoomUpdate(room);
+    sendResult(client.socket, requestId, { status: "accepted", data: { characterId } });
+    if (changed) this.publishRoomUpdate(room);
   }
 
-  private handleLobbyControl(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!requestId || !isLobbyControlMessage(msg)) {
-      if (requestId) sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid lobby option." });
-      else sendError(client.socket, null, "INVALID_REQUEST", "Lobby options require a request ID.");
-      return;
-    }
-    const room = this.rooms.get(msg.roomId);
-    if (!room || client.roomId !== room.id || client.playerId !== hostOf(room)?.id) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "Only this room's host can change lobby options." });
-      return;
+  private handleLobbyControl(client: ConnectedClient, msg: CommonMessage): void {
+    if (!this.isValid(client, msg, isLobbyControlMessage, "Invalid lobby option.", "Lobby options require a request ID.")) return;
+    const { requestId } = msg;
+    const reject = (code: string, message: string) => sendResult(client.socket, requestId, rejection(code, message));
+    const room = this.roomOf(client);
+    if (!room || room.id !== msg.roomId || client.playerId !== hostOf(room)?.id) {
+      return reject("FORBIDDEN_AUTHORITY", "Only this room's host can change lobby options.");
     }
     const staysOpen = msg.type === "room:set-visibility" || msg.type === "room:answer-join";
-    if (room.phase !== "waiting" && !(staysOpen && room.phase === "countdown")) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "This lobby option is locked." });
-      return;
-    }
+    if (room.phase !== "waiting" && !(staysOpen && room.phase === "countdown")) return reject("INVALID_REQUEST", "This lobby option is locked.");
     if (msg.type === "room:answer-join") {
       const request = room.joinRequests.find(({ id }) => id === msg.payload.joinRequestId);
-      sendResult(client.socket, requestId, request ? { status: "accepted", data: {} }
-        : { status: "rejected", code: "INVALID_REQUEST", message: "They are not waiting any more." });
+      if (!request) return reject("INVALID_REQUEST", "They are not waiting any more.");
+      sendResult(client.socket, requestId, { status: "accepted", data: {} });
       // If the answer closed the host's connection and with it the room, everyone waiting was refused.
-      if (!request || !room.joinRequests.includes(request)) return;
+      if (!room.joinRequests.includes(request)) return;
       if (msg.payload.accept) this.admit(room, request);
       else {
         request.client.askAgainAtMs = this.nowMs() + ASK_AGAIN_AFTER_MS;
@@ -402,7 +261,7 @@ export class GameOrchestrator {
     else if (msg.type === "room:set-bots") {
       room.botCount = msg.payload.botCount;
       this.seatBots(room);
-      this.scheduleStart(room);
+      this.roomStart.schedule(room);
     } else {
       room.visibility = msg.payload.visibility;
       // Nobody needs the host's word for a public room. Someone can be gone before their turn comes.
@@ -412,51 +271,40 @@ export class GameOrchestrator {
     this.publishRoomUpdate(room);
   }
 
-  private handlePlayerLeave(client: ConnectedClient, requestId: string | null): void {
-    const room = client.roomId ? this.rooms.get(client.roomId) : undefined;
+  private handlePlayerLeave(client: ConnectedClient, { requestId }: CommonMessage): void {
+    const room = this.roomOf(client);
     client.roomId = null;
     if (room && client.playerId) this.leaveRoom(room, client.playerId);
-    if (requestId) {
-      sendResult(client.socket, requestId, {
-        status: "accepted",
-        data: {},
-      });
-    }
+    if (typeof requestId === "string" && requestId) sendResult(client.socket, requestId, { status: "accepted", data: {} });
   }
 
-  private handleReady(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!requestId || !isReadyMessage(msg)) {
-      if (requestId) sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "Invalid ready message." });
-      else sendError(client.socket, null, "INVALID_REQUEST", "Ready needs a request ID.");
-      return;
-    }
-    const room = client.roomId === msg.roomId ? this.rooms.get(msg.roomId) : undefined;
+  private handleReady(client: ConnectedClient, msg: CommonMessage): void {
+    if (!this.isValid(client, msg, isReadyMessage, "Invalid ready message.", "Ready needs a request ID.")) return;
+    const { requestId } = msg;
+    const room = this.roomOf(client);
     const member = room?.players.find(({ id }) => id === client.playerId);
-    if (!room || !member) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "FORBIDDEN_AUTHORITY", message: "You are not a member of this lobby." });
-      return;
+    if (!room || !member || room.id !== msg.roomId) {
+      return sendResult(client.socket, requestId, rejection("FORBIDDEN_AUTHORITY", "You are not a member of this lobby."));
     }
-    if (room.phase !== "waiting") {
-      sendResult(client.socket, requestId, { status: "rejected", code: "INVALID_REQUEST", message: "The countdown has already started." });
-      return;
-    }
+    if (room.phase !== "waiting") return sendResult(client.socket, requestId, rejection("INVALID_REQUEST", "The countdown has already started."));
     member.ready = msg.payload.ready;
     sendResult(client.socket, requestId, { status: "accepted", data: {} });
-    this.scheduleStart(room);
+    this.roomStart.schedule(room);
     this.publishRoomUpdate(room);
   }
 
   /** A refreshed page or a returning network takes its old seat back, whatever the room is doing. */
-  private handleResume(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!requestId || !isResumeMessage(msg)) {
-      sendError(client.socket, requestId, "INVALID_REQUEST", "Invalid resume request.");
+  private handleResume(client: ConnectedClient, msg: CommonMessage): void {
+    if (!isResumeMessage(msg)) {
+      sendError(client.socket, typeof msg.requestId === "string" ? msg.requestId : null, "INVALID_REQUEST", "Invalid resume request.");
       return;
     }
-    const { seatToken } = msg.payload;
-    const room = client.roomId ? undefined : [...this.rooms.values()].find(({ players }) => players.some(member => member.seatToken === seatToken));
-    const member = room?.players.find(player => player.seatToken === seatToken);
+    const { requestId, payload: { seatToken } } = msg;
+    const holdsSeat = (member: ServerRoomMember) => member.seatToken === seatToken;
+    const room = client.roomId ? undefined : [...this.rooms.values()].find(({ players }) => players.some(holdsSeat));
+    const member = room?.players.find(holdsSeat);
     if (!room || !member) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "SEAT_GONE", message: "That game is over, or your seat was given away." });
+      sendResult(client.socket, requestId, rejection("SEAT_GONE", "That game is over, or your seat was given away."));
       return;
     }
     for (const other of this.peers.all()) {
@@ -468,30 +316,26 @@ export class GameOrchestrator {
     clearTimeout(member.awayTimer);
     member.awayTimer = undefined;
     member.away = false;
-    Object.assign(client, { playerId: member.id, roomId: room.id, nickname: member.nickname, characterId: member.characterId });
+    client.playerId = member.id;
+    client.roomId = room.id;
     sendResult(client.socket, requestId, { status: "accepted", data: { ...this.seatData(room, member), phase: room.phase } });
     for (const line of room.chatLog) send(client.socket, line);
-    if (room.match && room.activeMatch) {
-      room.activeMatch.inputs.forget(member.id);
-      room.match = returnPlayer(room.match, member.id);
-      send(client.socket, this.matchStartMessage(room.match, room.activeMatch.pause, room));
-      room.activeMatch?.pause.rosterChanged(this.nowMs()); // Gone if this connection closed while we were sending.
-    } else if (room.finale) {
-      for (const message of room.finale) send(client.socket, message);
-    } else {
+    if (room.activeMatch) this.matches.welcomeBack(room, member.id, client.socket);
+    else if (room.finale) for (const message of room.finale) send(client.socket, message);
+    else {
       this.lobbyMovement.restart(room.id, member.id);
       this.publishRoomUpdate(room);
     }
   }
 
-  private handlePlayerJoin(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!requestId) {
+  private handlePlayerJoin(client: ConnectedClient, msg: CommonMessage): void {
+    const { requestId, payload } = msg;
+    if (typeof requestId !== "string" || !requestId) {
       sendError(client.socket, null, "INVALID_REQUEST", "Missing requestId on player:join.");
       return;
     }
-    const reject = (code: string, message: string) => sendResult(client.socket, requestId, { status: "rejected", code, message });
+    const reject = (code: string, message: string) => sendResult(client.socket, requestId, rejection(code, message));
 
-    const payload = msg.payload as Record<string, unknown>;
     const mode = payload.mode;
     if (mode !== "quick_play" && mode !== "create_lobby" && mode !== "code" && mode !== "room" && mode !== "rematch") {
       return reject("INVALID_REQUEST", "Choose Quick play, Create lobby, a lobby, Join by code, or Rematch.");
@@ -502,7 +346,7 @@ export class GameOrchestrator {
       nickname: validatedNickname.nickname, characterId: isCharacterId(payload.characterId) ? payload.characterId : undefined,
     };
 
-    const currentRoom = client.roomId ? this.rooms.get(client.roomId) : undefined;
+    const currentRoom = this.roomOf(client);
     if (currentRoom?.phase === "playing") return reject("MATCH_ALREADY_STARTED", "Leave the current match before joining another room.");
     if (client.askingRoomId) return reject("JOIN_PENDING", "Wait for the host's answer, or cancel your request first.");
 
@@ -520,9 +364,9 @@ export class GameOrchestrator {
         currentRoom.rematchRoomId = room?.id;
       }
     } else if (mode === "code") {
-      const code = typeof payload.code === "string" ? payload.code.trim().toUpperCase() : "";
-      if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) return reject("INVALID_CODE", "Enter six letters, excluding I and O.");
-      room = this.rooms.get(this.roomByCode.get(code) ?? "");
+      const code = typeof payload.code === "string" ? normalizeRoomCode(payload.code) : "";
+      if (!isRoomCode(code)) return reject("INVALID_CODE", "Enter six letters, excluding I and O.");
+      room = this.roomWithCode(code);
       if (!room) return reject("ROOM_NOT_FOUND", "No active room found with code " + code);
     } else if (mode === "room") {
       room = this.rooms.get(typeof payload.roomId === "string" ? payload.roomId : "");
@@ -574,23 +418,22 @@ export class GameOrchestrator {
 
   private takeSeat(client: ConnectedClient, room: ServerRoom, { nickname, characterId: preferred }: RoomEntry, requestId: string): void {
     // Walking into another room gives up the old seat.
-    const previousRoom = client.roomId ? this.rooms.get(client.roomId) : undefined;
+    const previousRoom = this.roomOf(client);
     client.roomId = null;
     if (previousRoom && client.playerId) this.leaveRoom(previousRoom, client.playerId);
 
-    const usedChars = new Set(room.players.map((p) => p.characterId));
-    const characterId = (preferred && !usedChars.has(preferred) ? preferred : undefined)
-      ?? CHARACTERS.find((c) => !usedChars.has(c))
-      ?? CHARACTERS[0];
+    const isFree = (id: string) => !room.players.some(({ characterId }) => characterId === id);
+    const characterId = (preferred && isFree(preferred) ? preferred : undefined) ?? CHARACTER_IDS.find(isFree) ?? CHARACTER_IDS[0];
     const member: ServerRoomMember = {
       id: client.playerId ?? randomUUID(), nickname, characterId, seatToken: randomUUID(), ready: false, away: false,
     };
-    Object.assign(client, { playerId: member.id, roomId: room.id, nickname, characterId });
+    client.playerId = member.id;
+    client.roomId = room.id;
     room.players.push(member);
     this.seatBots(room);
     room.revision++;
     sendResult(client.socket, requestId, { status: "accepted", data: this.seatData(room, member) });
-    this.scheduleStart(room);
+    this.roomStart.schedule(room);
     this.publishRoomUpdate(room);
   }
 
@@ -607,7 +450,7 @@ export class GameOrchestrator {
 
   private refuse(room: ServerRoom, request: JoinRequest, code: string, message: string): void {
     this.endJoinRequest(room, request);
-    sendResult(request.client.socket, request.requestId, { status: "rejected", code, message });
+    sendResult(request.client.socket, request.requestId, rejection(code, message));
   }
 
   private endJoinRequest(room: ServerRoom, request: JoinRequest): void {
@@ -627,510 +470,61 @@ export class GameOrchestrator {
     room.bots = seatBots(room.players, room.bots, room.botCount, randomUUID);
   }
 
-  /**
-   * GAME_RULES section 1: wait from the second arrival, count down at once for four
-   * or when every connected person is ready. Bots fill seats but never start a room
-   * by themselves: someone alone with bots has to press Ready.
-   */
-  private scheduleStart(room: ServerRoom): void {
-    if (room.phase !== "waiting") return;
-    const seats = room.players.length + room.bots.length;
-    const present = room.players.filter(member => !member.away);
-    const everyoneReady = seats >= 2 && present.length > 0 && present.every(member => member.ready);
-    if (everyoneReady || (room.players.length >= 2 && (seats >= MAX_PLAYERS || this.lobbyWaitMs <= 0))) {
-      this.beginCountdown(room);
-    } else if (room.players.length >= 2 && room.waitEndsAtMs === undefined) {
-      room.waitEndsAtMs = this.nowMs() + this.lobbyWaitMs;
-      room.waitTimer = setTimeout(() => {
-        this.beginCountdown(room);
-        this.publishRoomUpdate(room);
-      }, this.lobbyWaitMs);
-    }
-  }
-
-  private beginCountdown(room: ServerRoom): void {
-    this.clearStartTimers(room);
-    room.phase = "countdown";
-    // The countdown locks the mode, chosen or not.
-    room.gameMode ??= DEFAULT_GAME_MODE;
-    room.countdownEndsAtMs = this.nowMs() + this.countdownDurationMs;
-    room.mapVote = createMapVote(this.createSeed(), room.countdownEndsAtMs);
-    room.countdownTimer = setTimeout(() => this.startMatch(room), this.countdownDurationMs);
-  }
-
-  private clearStartTimers(room: ServerRoom): void {
-    clearTimeout(room.waitTimer);
-    clearTimeout(room.countdownTimer);
-    room.waitTimer = undefined;
-    room.waitEndsAtMs = undefined;
-    room.countdownTimer = undefined;
-    room.countdownEndsAtMs = undefined;
-    room.mapVote = undefined;
+  private roomWithCode(code: string): ServerRoom | undefined {
+    return [...this.rooms.values()].find(room => room.code === code);
   }
 
   private openRoom(settings: Partial<ServerRoom>): ServerRoom | undefined {
-    for (let attempt = 0; attempt < 16; attempt++) {
+    for (let attempt = 0; attempt < ROOM_CODE_ATTEMPTS; attempt++) {
       const code = generateRoomCode();
-      if (this.roomByCode.has(code)) continue;
-      const room: ServerRoom = {
-        id: `room_${randomUUID()}`,
-        code,
-        visibility: "public",
-        mapId: DEFAULT_MAP_ID,
-        mapSize: DEFAULT_MAP_SIZE,
-        gameMode: null,
-        phase: "waiting",
-        revision: 0,
-        players: [],
-        botCount: 0,
-        botDifficulty: DEFAULT_BOT_DIFFICULTY,
-        bots: [],
-        joinRequests: [],
-        joinRequestCounter: 0,
-        matchSeq: 0,
-        chatCounter: 0,
-        chatLog: [],
-        ...settings,
-      };
+      if (this.roomWithCode(code)) continue;
+      const room = createRoom(code, settings);
       this.rooms.set(room.id, room);
-      this.roomByCode.set(code, room.id);
       return room;
     }
     return undefined;
   }
 
-  private listRooms(): RoomListing[] {
-    return [...this.rooms.values()].flatMap((room): RoomListing[] => {
-      const { id, visibility, gameMode, phase, players, bots } = room;
-      const host = hostOf(room);
-      if (phase === "results" || !host) return [];
-      return [{ roomId: id, hostNickname: host.nickname, visibility, gameMode, people: players.length, bots: bots.length, maxPlayers: MAX_PLAYERS, phase }];
-    }).slice(0, MAX_LISTED_ROOMS);
-  }
-
-  private roomListText(): string {
-    return JSON.stringify(createRoomList(this.listRooms()));
-  }
-
-  private sendRoomList(client: ConnectedClient, text: string): void {
-    if (text === client.lastRoomList || !isOpen(client.socket)) return;
-    client.lastRoomList = text;
-    client.socket.send(text);
-  }
-
-  /** People on the start screen get one update for a burst of changes. */
-  private roomsChanged(): void {
-    if (this.roomListTimer) return;
-    this.roomListTimer = setTimeout(() => {
-      this.roomListTimer = undefined;
-      const watchers = [...this.peers.all()].filter(client => client.watchingRooms && !client.roomId);
-      if (!watchers.length) return;
-      const text = this.roomListText();
-      for (const client of watchers) this.sendRoomList(client, text);
-    }, ROOM_LIST_DELAY_MS);
-    this.roomListTimer.unref();
-  }
-
   private publishRoomUpdate(room: ServerRoom): void {
     const now = this.nowMs();
     this.lobbyMovement.sync(room, now);
-    this.roomsChanged();
+    this.roomList.changed();
     room.revision++;
-    const playersObj: Record<string, { nickname: string; characterId: string; bot?: true; ready?: true; away?: true }> = {};
-    for (const p of room.players) {
-      playersObj[p.id] = { nickname: p.nickname, characterId: p.characterId, ...(p.ready ? { ready: true } : {}), ...(p.away ? { away: true } : {}) };
-    }
-    for (const bot of room.bots) {
-      playersObj[bot.id] = { nickname: bot.nickname, characterId: bot.characterId, bot: true };
-    }
-
-    this.broadcastToRoom(room.id, {
-      protocolVersion: 1,
-      type: "room:update",
-      roomId: room.id,
-      revision: room.revision,
-      serverTimeMs: now,
-      payload: {
-        roomCode: room.code,
-        hostPlayerId: hostOf(room)?.id ?? null,
-        phase: room.phase,
-        players: playersObj,
-        playerCount: room.players.length + room.bots.length,
-        maxPlayers: 4,
-        waitEndsAtMs: room.waitEndsAtMs ?? null,
-        countdownEndsAtMs: room.countdownEndsAtMs ?? null,
-        visibility: room.visibility,
-        mapId: room.mapId,
-        mapSize: room.mapSize,
-        gameMode: room.gameMode,
-        botCount: room.botCount,
-        botDifficulty: room.botDifficulty,
-        ...(room.joinRequests.length ? {
-          joinRequests: room.joinRequests.map(({ id, nickname, characterId }): JoinRequestSummary => ({ id, nickname, characterId: characterId ?? CHARACTERS[0] })),
-        } : {}),
-        ...(room.lobby ? { lobby: room.lobby } : {}),
-        ...(room.mapVote ? { mapVote: cloneMapVote(room.mapVote) } : {}),
-      },
-    });
-  }
-
-  private handleChatSend(client: ConnectedClient, msg: CommonMessage, requestId: string | null): void {
-    if (!client.roomId || !client.playerId || !client.nickname || (msg.roomId !== undefined && msg.roomId !== client.roomId)) {
-      if (requestId) {
-        sendResult(client.socket, requestId, {
-          status: "rejected",
-          code: "NOT_IN_ROOM",
-          message: "Must join a room before sending chat.",
-        });
-      }
-      return;
-    }
-
-    const payload = msg.payload as Record<string, unknown>;
-    const validated = validateChatText(typeof payload.text === "string" ? payload.text : "");
-
-    if (!validated.ok) {
-      if (requestId) {
-        sendResult(client.socket, requestId, {
-          status: "rejected",
-          code: validated.code,
-          message: CHAT_TEXT_FEEDBACK[validated.code],
-        });
-      }
-      return;
-    }
-
-    const room = this.rooms.get(client.roomId);
-    if (!room) return;
-    const now = this.nowMs();
-    if (!client.chatAllowance.spend(now)) {
-      if (requestId) sendResult(client.socket, requestId, { status: "rejected", code: "CHAT_RATE_LIMITED", message: "Chat is too fast. Wait a moment before sending again." });
-      return;
-    }
-    const text = validated.text;
-
-    room.chatCounter++;
-    const messageId = `chat_${room.chatCounter}`;
-
-    // Broadcast live chat:message
-    const line = {
-      protocolVersion: 1,
-      type: "chat:message",
-      roomId: room.id,
-      serverTimeMs: now,
-      payload: {
-        messageId,
-        playerId: client.playerId,
-        nickname: client.nickname,
-        text,
-      },
-    };
-    room.chatLog = [...room.chatLog, line].slice(-CHAT_HISTORY_LIMIT);
-    this.broadcastToRoom(room.id, line);
-
-    if (requestId) {
-      sendResult(client.socket, requestId, {
-        status: "accepted",
-        data: {
-          roomId: room.id,
-          messageId,
-          text,
-        },
-      });
-    }
-  }
-
-  private handlePauseRequest(client: ConnectedClient, message: CommonMessage, now: number): void {
-    const { requestId } = message;
-    if (!isCounterId(requestId, "req")) {
-      sendError(client.socket, null, "INVALID_REQUEST", "Pause controls require a valid request ID.");
-      return;
-    }
-    const request = readPauseRequest(message);
-    if (!request) {
-      sendResult(client.socket, requestId, rejection("INVALID_REQUEST", "Invalid pause control."));
-      return;
-    }
-    sendResult(client.socket, requestId, client.pauseReplies.answer(request, now, (): RequestResult => {
-      const room = client.roomId === request.roomId ? this.rooms.get(request.roomId) : undefined;
-      if (!room?.activeMatch || room.match?.matchId !== request.matchId) return rejection("MATCH_NOT_ACTIVE", "No active match in this room.");
-      return room.activeMatch.pause.apply(client.playerId, request, now);
-    }));
-  }
-
-  private pauseEligiblePlayers(room: ServerRoom): ServerRoomPlayer[] {
-    const { activeMatch, match } = room;
-    if (!activeMatch || !match) return [];
-    const connectedIds = new Set<string>();
-    for (const { roomId, playerId, socket } of this.peers.all()) {
-      if (roomId === room.id && playerId && isOpen(socket)) connectedIds.add(playerId);
-    }
-    return room.players.filter(({ id }) => {
-      const player = match.players[id];
-      return connectedIds.has(id) && player && !player.eliminated && player.lives > 0;
-    });
-  }
-
-  private createPause(room: ServerRoom): MatchPause {
-    return new MatchPause(this.pauseTiming, {
-      voters: () => this.pauseEligiblePlayers(room),
-      publish: now => {
-        const { activeMatch, match } = room;
-        if (!activeMatch || !match) return;
-        const { state: pause, revision } = activeMatch.pause;
-        this.broadcastToRoom(room.id, {
-          protocolVersion: 1, type: "game:pause-state", roomId: room.id, matchId: match.matchId,
-          revision, tick: match.tick, matchTimeMs: match.matchTimeMs, serverTimeMs: now,
-          payload: { pause },
-        });
-        this.matchScheduler.reschedule();
-      },
-      stopInputs: () => {
-        const { activeMatch, match } = room;
-        if (!activeMatch || !match) return;
-        room.match = clearMatchMovement(match, activeMatch.inputs.admittedMovementSeq);
-        for (const pending of activeMatch.inputs.clear()) {
-          sendResult(pending.socket, pending.requestId, rejection("MATCH_PAUSED", "The match paused before this could happen."));
-        }
-      },
-      // The retired movement sequences are news even if this tick already has a normal snapshot.
-      publishFrozen: () => this.publishMatchState(room, []),
-      restartClock: now => {
-        if (room.activeMatch) room.activeMatch.timeline = createFixedStepTimeline(now, this.stepIntervalMs);
-      },
-    });
-  }
-
-  private handlePlayerMove(client: ConnectedClient, msg: CommonMessage, receivedAtMs: number): void {
-    if (!client.roomId || !client.playerId) return;
-    const room = this.rooms.get(client.roomId);
-    const active = room?.activeMatch;
-    if (!room || !active || (msg.roomId !== undefined && msg.roomId !== room.id) ||
-        msg.matchId !== room.match?.matchId || active.pause.frozen) return;
-
-    const { direction, inputSeq } = msg.payload;
-    if (!isMoveDirection(direction) || typeof inputSeq !== "number" || !Number.isSafeInteger(inputSeq)) return;
-    active.inputs.move(client.playerId, direction, inputSeq, receivedAtMs);
-  }
-
-  /** Bombs and abilities are single presses: one request, one private answer, never resent. */
-  private handleCombatRequest(kind: "bomb" | "ability", client: ConnectedClient, msg: CommonMessage, requestId: string | null, receivedAtMs: number): void {
-    if (!client.roomId || !client.playerId || !requestId) return;
-    const room = this.rooms.get(client.roomId);
-    const active = room?.activeMatch;
-    if (!room || !active || (msg.roomId !== undefined && msg.roomId !== room.id) || msg.matchId !== room.match?.matchId) {
-      sendResult(client.socket, requestId, {
-        status: "rejected",
-        code: "MATCH_NOT_ACTIVE",
-        message: "No active match in progress.",
-      });
-      return;
-    }
-    if (active.pause.frozen) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "MATCH_PAUSED", message: "The match is paused." });
-      return;
-    }
-
-    if (!active.inputs.press(kind, { playerId: client.playerId, socket: client.socket, requestId }, receivedAtMs)) {
-      sendResult(client.socket, requestId, { status: "rejected", code: "SERVER_BUSY", message: "Too many pending match inputs." });
-    }
+    this.broadcast(room, roomUpdateMessage(room, now));
   }
 
   private startMatch(room: ServerRoom): void {
-    if (room.mapVote) {
-      room.mapId = resolveMapVoteWinner(room.mapVote, room.mapId);
-      room.mapVote = undefined;
-    }
-    this.clearStartTimers(room);
+    if (room.mapVote) room.mapId = resolveMapVoteWinner(room.mapVote, room.mapId);
+    this.roomStart.cancel(room);
     for (const request of room.joinRequests) this.refuse(room, request, "MATCH_ALREADY_STARTED", "The match has started.");
     room.phase = "playing";
     this.lobbyMovement.forget(room.id);
-    room.matchSeq = 1;
-
-    const matchId = `match_${randomUUID()}`;
-    const match = createMatch({
-      matchId,
-      roster: [
-        ...room.players.map(({ id, nickname, characterId }) => ({ id, nickname, characterId })),
-        ...room.bots.map(bot => ({ ...bot, bot: true })),
-      ],
-      mapId: room.mapId,
-      mapSize: room.mapSize,
-      gameMode: room.gameMode ?? DEFAULT_GAME_MODE,
-      seeds: { map: this.createSeed(), drops: this.createSeed() },
-    });
-    room.match = match;
-
-    // The initial state is the wall anchor for this match. A delayed lobby
-    // callback creates a fresh timeline with no pre-start debt.
-    const active: ActiveMatch = {
-      scheduled: {
-        nextDueAtMs: () => active.pause.frozen ? active.pause.deadlineMs : Math.min(active.timeline.nextDueAtMs(), active.pause.deadlineMs),
-        pendingSteps: now => active.pause.frozen ? 0 : active.timeline.pendingSteps(now),
-        beginPass: now => {
-          active.pause.advance(now);
-          if (room.activeMatch !== active || active.pause.frozen) return NO_STEPS;
-          return active.timeline.capBacklog(now);
-        },
-        step: (now, catchingUp) => this.onMatchTick(room, active.timeline.takeStep(), catchingUp ? now : undefined),
-      },
-      timeline: createFixedStepTimeline(this.nowMs(), this.stepIntervalMs),
-      inputs: new MatchInputs(),
-      pause: this.createPause(room),
-      movementPaths: new Map(),
-    };
-    room.activeMatch = active;
-    // Before anything is sent: if that closes every connection, the match has to be there to be removed.
-    this.matchScheduler.add(active.scheduled);
-    this.broadcastToRoom(room.id, this.matchStartMessage(match, active.pause, room));
-    this.roomsChanged();
-  }
-
-  /** Everything a client needs to show this match from its current moment on. */
-  private matchStartMessage(match: MatchState, pause: { state: MatchPauseState; revision: number }, room: ServerRoom, over = false): Record<string, unknown> {
-    const state = getMatchSnapshot(match);
-    if (match.tick > 0) for (const player of Object.values(state.players)) player.path = [{ x: player.x, y: player.y }];
-    const { settingId, columns, rows, walls } = match.map;
-    return {
-      protocolVersion: 1, type: "game:start", roomId: room.id, matchId: match.matchId,
-      seq: room.matchSeq, tick: match.tick, matchTimeMs: match.matchTimeMs, serverTimeMs: this.nowMs(),
-      payload: {
-        rulesVersion: "draft-1", gameMode: match.gameMode,
-        map: { settingId, columns, rows, walls, blocks: state.blocks },
-        state, pause: pause.state, pauseRevision: pause.revision, ...(over ? { over } : {}),
-      },
-    };
-  }
-
-  private onMatchTick(room: ServerRoom, interval: StepInterval, catchUpNowMs: number | undefined): void {
-    const active = room.activeMatch;
-    if (!active || !room.match || room.phase !== "playing") return;
-
-    const nextTick = room.match.tick + 1;
-    const inputs = active.inputs.take(interval.startMs);
-    // Bots press the same buttons as people and get the same answers.
-    for (const { id } of [...room.bots, ...room.players.filter(member => member.away)]) {
-      inputs.push(...botInputs(room.match, room.match.players[id]!, room.botDifficulty));
-    }
-
-    const stepResult = stepMatch(room.match, {
-      tick: nextTick,
-      inputs,
-      movementInterval: {
-        ...interval,
-        ...(catchUpNowMs !== undefined ? { catchUpNowMs } : {}),
-      },
-    });
-    for (const [id, player] of Object.entries(stepResult.state.players)) {
-      const previous = room.match.players[id]!;
-      let path = active.movementPaths.get(id);
-      if (!path) {
-        path = [{ x: previous.x, y: previous.y }];
-        active.movementPaths.set(id, path);
-      }
-      for (const point of player.path ?? []) {
-        const last = path[path.length - 1]!;
-        if (last.x !== point.x || last.y !== point.y) path.push({ ...point });
-      }
-    }
-    room.match = stepResult.state;
-
-    // Answer the bomb and ability requests resolved by this step.
-    for (const res of stepResult.inputResults) {
-      if (res.kind !== "move") {
-        const pending = active.inputs.answer(res.playerId, res.requestId);
-        if (pending) {
-          if (res.status === "accepted") {
-            sendResult(pending.socket, res.requestId, {
-              status: "accepted",
-              data: res.data,
-            });
-          } else {
-            sendResult(pending.socket, res.requestId, {
-              status: "rejected",
-              code: res.code,
-              message: res.message,
-            });
-          }
-        }
-      }
-    }
-
-    // Either send, the answers above or a vote that ends here, can close the last connection and with it the match.
-    if (room.match && !room.match.outcome && stepResult.important) active.pause.checkVoters(this.nowMs());
-    if (room.match?.outcome || nextTick % this.publishIntervalTicks === 0 || stepResult.important || stepResult.transitions.length) {
-      this.publishMatchState(room, stepResult.transitions);
-    }
-  }
-
-  private publishMatchState(room: ServerRoom, transitions: StepMatchResult["transitions"]): void {
-    const { activeMatch: active, match } = room;
-    if (!active || !match) return;
-    const { matchId, tick, matchTimeMs, outcome } = match;
-    const snapshot = getMatchSnapshot(match);
-    for (const [id, player] of Object.entries(snapshot.players)) {
-      player.path = active.movementPaths.get(id) ?? [{ x: player.x, y: player.y }];
-    }
-    active.movementPaths.clear();
-    const now = this.nowMs();
-    if (outcome) {
-      room.finale = [this.matchStartMessage({ ...match, outcome: null }, { state: { phase: "running" }, revision: active.pause.revision }, room, true)];
-      this.stopMatch(room);
-      room.phase = "results";
-      room.players = room.players.filter(member => !isReleased(member));
-      room.rematchEligiblePlayerIds = room.players.map(({ id }) => id);
-      room.rematchReservedUntilMs = now + this.rematchReservationMs;
-      for (const pending of active.inputs.clear()) {
-        sendResult(pending.socket, pending.requestId, rejection("MATCH_NOT_ACTIVE", "The match has ended."));
-      }
-    }
-    const message = {
-      protocolVersion: 1, type: outcome ? "game:end" : "game:update", roomId: room.id, matchId,
-      seq: ++room.matchSeq, tick, matchTimeMs, serverTimeMs: now,
-      payload: {
-        state: snapshot, transitions: transitions.length > 0 ? transitions : undefined,
-        pause: outcome ? { phase: "running" } : active.pause.state,
-        pauseRevision: active.pause.revision + (outcome ? 1 : 0),
-      },
-    };
-    this.broadcastToRoom(room.id, message);
-    if (!outcome) return;
-    room.finale!.push(message);
-    this.roomsChanged();
-    if (!room.players.length) this.deleteRoom(room);
-  }
-
-  private stopMatch(room: ServerRoom): void {
-    if (room.activeMatch) this.matchScheduler.remove(room.activeMatch.scheduled);
-    room.activeMatch = undefined;
-    room.match = undefined;
+    this.matches.start(room);
+    this.roomList.changed();
   }
 
   private deleteRoom(room: ServerRoom): void {
-    this.stopMatch(room);
-    this.clearStartTimers(room);
+    this.matches.stop(room);
+    this.roomStart.cancel(room);
     for (const member of room.players) clearTimeout(member.awayTimer);
     this.rooms.delete(room.id);
     for (const request of room.joinRequests) this.refuse(room, request, "ROOM_NOT_FOUND", "That lobby has closed.");
     this.lobbyMovement.forget(room.id);
-    this.roomByCode.delete(room.code);
-    this.roomsChanged();
+    this.roomList.changed();
   }
 
   /** A closed connection keeps its seat for a while, so a refresh or a network gap costs nothing. */
   private holdSeat(client: ConnectedClient): void {
-    const room = client.roomId ? this.rooms.get(client.roomId) : undefined;
+    const room = this.roomOf(client);
     const member = room?.players.find(({ id }) => id === client.playerId);
     client.roomId = null;
     if (!room || !member) return;
     if (this.seatHoldMs <= 0) return this.leaveRoom(room, member.id);
     member.away = true;
     member.awayTimer = setTimeout(() => this.releaseSeat(room, member), this.seatHoldMs);
-    if (room.activeMatch) {
-      room.activeMatch.inputs.forget(member.id);
-      room.activeMatch.pause.rosterChanged(this.nowMs());
-    } else {
-      this.scheduleStart(room);
+    if (room.activeMatch) this.matches.connectionLost(room, member.id);
+    else {
+      this.roomStart.schedule(room);
       this.publishRoomUpdate(room);
     }
   }
@@ -1139,7 +533,7 @@ export class GameOrchestrator {
     if (!room.match) return this.leaveRoom(room, member.id);
     // The match does not wait, but its owner may still return to this seat until it ends.
     member.awayTimer = undefined;
-    room.match = standInForPlayer(room.match, member.id);
+    this.matches.standIn(room, member.id);
     if (room.players.every(isReleased)) this.deleteRoom(room);
   }
 
@@ -1150,51 +544,42 @@ export class GameOrchestrator {
     clearTimeout(member.awayTimer);
     room.players = room.players.filter(other => other !== member);
     if (room.players.every(isReleased)) return this.deleteRoom(room);
-    if (room.match && room.activeMatch) {
-      room.activeMatch.inputs.forget(playerId);
-      room.match = standInForPlayer(room.match, playerId);
+    if (room.activeMatch) {
+      this.matches.standIn(room, playerId);
       room.bots.push({ id: playerId, nickname: member.nickname, characterId: member.characterId });
-      room.activeMatch.pause.rosterChanged(this.nowMs());
+      this.matches.connectionLost(room, playerId);
       return;
     }
     if (room.mapVote) delete room.mapVote.votes[playerId];
     this.seatBots(room);
     if (room.phase !== "results" && room.players.length + (room.phase === "countdown" ? room.bots.length : 0) < 2) {
-      this.clearStartTimers(room);
+      this.roomStart.cancel(room);
       room.phase = "waiting";
       for (const other of room.players) other.ready = false;
     }
-    this.scheduleStart(room);
+    this.roomStart.schedule(room);
     this.publishRoomUpdate(room);
   }
 
+  // For tests and the measuring scripts: what the server holds, and match steps on demand.
   public getRooms(): ReadonlyMap<string, ServerRoom> {
     return this.rooms;
   }
 
   public getMatchTiming() {
-    return { ...this.matchScheduler.statistics(), rooms: this.rooms.size };
+    return { ...this.matches.statistics(), rooms: this.rooms.size };
   }
 
-  // Deterministic integration fixtures can disable automatic combat wakeups.
   public runMatchTimingPass(): void {
-    this.matchScheduler.runPass();
+    this.matches.runPass();
   }
 
   public dispose = (): void => {
     this.peers.dispose();
     clearInterval(this.lobbyTimer);
-    clearTimeout(this.roomListTimer);
     this.lobbyMovement.dispose();
-    this.matchScheduler.dispose();
+    this.matches.dispose();
     for (const room of this.rooms.values()) this.deleteRoom(room);
-    clearTimeout(this.roomListTimer);
+    this.roomList.dispose();
   };
-}
-
-export function createGameOrchestrator(
-  wss: WebSocketServer,
-  options?: OrchestratorOptions,
-): GameOrchestrator {
-  return new GameOrchestrator(wss, options);
 }

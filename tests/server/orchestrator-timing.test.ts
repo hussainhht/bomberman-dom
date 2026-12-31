@@ -3,9 +3,8 @@ import { once } from "node:events";
 import { test, type TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import WebSocket from "ws";
-import { SPEED_LEVEL_MAX, speedFromLevel, type MatchState } from "../../src/game/match.js";
+import { SPEED_LEVEL_MAX, speedFromLevel, STEP_INTERVAL_MS, type MatchState } from "../../src/game/match.js";
 import { createApplication } from "../../src/server/application.js";
-import { STEP_INTERVAL_MS } from "../../src/server/fixed-step.js";
 
 const EPOCH = 1000;
 

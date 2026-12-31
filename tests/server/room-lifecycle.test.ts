@@ -3,9 +3,9 @@ import { once } from "node:events";
 import { test } from "node:test";
 import { hostedRoom } from "../fixtures/hosted-room.js";
 import type { OrchestratorOptions } from "../../src/server/orchestrator.js";
-import { createLobbyStepper, DEFAULT_LOBBY_MOTION } from "../../src/server/lobby-movement.js";
-import { createLobbyMove, type LobbyPositions } from "../../src/shared/protocol/lobby-movement.js";
-import { LOBBY_SPAWNS, moveInLobby } from "../../src/shared/lobby-world.js";
+import { createLobbyMovement } from "../../src/server/lobby-movement.js";
+import { createRoom } from "../../src/server/room.js";
+import { createLobbyMove } from "../../src/shared/protocol/lobby-movement.js";
 
 type Room = Awaited<ReturnType<typeof hostedRoom>>;
 type Peer = Room["host"];
@@ -353,14 +353,9 @@ test("a silent connection is dropped once, and what it sends too late is ignored
 });
 
 test("lobby walking takes input in order of receipt and stops when the countdown is cancelled", () => {
-  type Lobby = { id: string; phase: string; players: { id: string }[]; lobby?: LobbyPositions };
-  const lobby: Lobby = { id: "room_11111111-1111-4111-8111-111111111111", phase: "waiting", players: [{ id: "a" }, { id: "b" }] };
-  let deadline: number | null = null;
-  const registry = {
-    getRoom: (id: string) => id === lobby.id ? lobby : undefined, deadline: () => deadline,
-    move: moveInLobby, spawn: (index: number) => LOBBY_SPAWNS[index]!,
-  };
-  const walking = createLobbyStepper<Lobby>(DEFAULT_LOBBY_MOTION, registry);
+  const seat = (id: string) => ({ id, nickname: id, characterId: "jesse", seatToken: id, ready: false, away: false });
+  const lobby = createRoom("ABCDEF", { players: [seat("a"), seat("b")] });
+  const walking = createLobbyMovement(id => id === lobby.id ? lobby : undefined);
   const move = (playerId: string, inputSeq: number, direction: "left" | "right", atMs: number) =>
     walking.submit(playerId, createLobbyMove(lobby.id, inputSeq, direction, "req_1"), atMs);
   const at = () => lobby.lobby!.positions.a!;
@@ -380,21 +375,17 @@ test("lobby walking takes input in order of receipt and stops when the countdown
   assert.equal(at().direction, "none");
 
   lobby.phase = "countdown";
-  deadline = 10_000;
+  lobby.countdownEndsAtMs = 10_000;
   walking.sync(lobby, 600);
   move("a", 2, "left", 600);
   walking.advance(700);
   assert.equal(at().direction, "left");
   lobby.phase = "waiting";
-  deadline = null;
+  lobby.countdownEndsAtMs = undefined;
   walking.sync(lobby, 700);
   const stopped = at().x;
   walking.advance(800);
   assert.deepEqual([at().x, at().direction, at().settledInputSeq], [stopped, "none", 2]);
-
-  for (const bad of [{ speed: Number.NaN }, { stepMs: 0 }, { columns: 2 }]) {
-    assert.throws(() => createLobbyStepper({ ...DEFAULT_LOBBY_MOTION, ...bad }, registry));
-  }
 });
 
 test("a rematch keeps seats for those still on the results for exactly 60 s", async t => {

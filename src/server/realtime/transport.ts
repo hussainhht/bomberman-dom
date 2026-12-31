@@ -1,12 +1,7 @@
-import { WebSocketServer, type ServerOptions } from "ws";
+import { WebSocketServer } from "ws";
 
-// Approved transport settings. Admission and event validation belong to callers.
-export function createGameWebSocketServer(
-  server?: NonNullable<ServerOptions["server"]>,
-): WebSocketServer {
-  return new WebSocketServer({
-    ...(server ? { server, path: "/ws" } : { noServer: true }),
-    perMessageDeflate: false,
-    maxPayload: 8192,
-  });
+// Approved transport settings. The application owns the HTTP server and hands over
+// the upgrades it accepts; admission and event validation belong to the game server.
+export function createGameTransport(): WebSocketServer {
+  return new WebSocketServer({ noServer: true, perMessageDeflate: false, maxPayload: 8192 });
 }

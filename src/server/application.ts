@@ -3,8 +3,8 @@ import type { AddressInfo, ListenOptions } from "node:net";
 import type { Duplex } from "node:stream";
 import { createHttpApp } from "./http/app.js";
 import { locateFrontend } from "./http/frontend.js";
-import { createGameWebSocketServer } from "./realtime/transport.js";
-import { createGameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
+import { createGameTransport } from "./realtime/transport.js";
+import { GameOrchestrator, type OrchestratorOptions } from "./orchestrator.js";
 
 /** Node leaves an upgraded socket without an error listener, so a reset here would end the process. */
 function refuseUpgrade(socket: Duplex): void {
@@ -26,7 +26,7 @@ export async function createApplication({
 } = {}) {
   const root = frontendDir === null ? null : await locateFrontend(frontendDir);
   const server = createServer(createHttpApp({ root, shareOrigin }));
-  const transport = createGameWebSocketServer();
+  const transport = createGameTransport();
   /** Node stops counting a socket as an HTTP connection once it asks to upgrade. */
   const upgraded = new Set<Duplex>();
   const onUpgrade = (request: IncomingMessage, socket: Duplex, head: Buffer) => {
@@ -39,7 +39,7 @@ export async function createApplication({
   transport.on("error", error => console.error("WebSocket transport failed:", error.message));
   // Receiver errors (including the byte cap) must stay local to that connection.
   transport.on("connection", socket => socket.on("error", () => {}));
-  const orchestrator = createGameOrchestrator(transport, orchestratorOptions);
+  const orchestrator = new GameOrchestrator(transport, orchestratorOptions);
   const shutdown = new AbortController();
   let closing: Promise<void> | undefined;
 

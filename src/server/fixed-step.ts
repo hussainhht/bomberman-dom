@@ -1,4 +1,5 @@
-export const STEP_INTERVAL_MS = 1000 / 60;
+import { STEP_INTERVAL_MS } from "../game/match.js";
+
 export const MAX_BACKLOG_STEPS = 60;
 export const MAX_STEPS_PER_ROOM_PER_PASS = 5;
 export const PASS_WORK_BUDGET_MS = 5;
