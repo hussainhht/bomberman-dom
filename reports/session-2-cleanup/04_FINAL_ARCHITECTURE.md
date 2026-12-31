@@ -23,9 +23,9 @@ flowchart LR
 | | Original | Session 1 | Now |
 | --- | ---: | ---: | ---: |
 | Server files | 16 | 25 | 21 |
-| Server lines | 4,086 | 4,279 | 2,310 |
+| Server lines | 4,086 | 4,279 | 2,323 |
 | of these, the first server | 1,951 | 1,958 | 0 |
-| `orchestrator.ts` | 1,442 | 1,200 | 590 |
+| `orchestrator.ts` | 1,442 | 1,200 | 593 |
 
 The full list of modules and the state each owns is in
 [ARCHITECTURE.md](../../docs/technical/ARCHITECTURE.md#current-server-modules).

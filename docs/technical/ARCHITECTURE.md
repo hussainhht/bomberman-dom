@@ -157,7 +157,7 @@ TypeScript **5.9.3** (matching the pinned Rel3c declaration-check baseline),
 types; `config/tsconfig.server.json` checks
 server/shared/game code, tests, and Vite configuration with Node types and no DOM
 library. After the 2026-10-14 merge of the lobby-admission work,
-`tsconfig.client-tests.json` also checks the Node-run `tests/client` files, which
+`config/tsconfig.client-tests.json` also checks the Node-run `tests/client` files, which
 import DOM-using browser modules, with DOM and Node types; the server project
 excludes them so browser code stays out of it. `npm run check` runs all three.
 Negative checker probes rejected `process` in browser code and `document` in
@@ -835,6 +835,7 @@ bomberman-dom/
 │
 ├── config/                    Environment-specific TypeScript checking
 │   ├── tsconfig.client.json   Browser/shared/game code with DOM types
+│   ├── tsconfig.client-tests.json  Node-run client tests with DOM and Node types
 │   └── tsconfig.server.json   Server/shared/game/tests and Vite config with Node types
 │
 ├── docs/
@@ -946,6 +947,11 @@ it. This is the whole server. "None" means the module keeps nothing between call
 | [pause-replies.ts](../../src/server/pause-replies.ts) | One connection's remembered pause answers |
 | [fixed-step.ts](../../src/server/fixed-step.ts) | Step timelines and the one match scheduler |
 | [chat.ts](../../src/server/chat.ts) | One connection's chat allowance; adds lines to a room's chat log |
+
+Two fields of a room are shared. Its phase is set where each phase begins:
+`room-start.ts` for the countdown, `match-runner.ts` for the results and the
+orchestrator otherwise. Its players belong to the orchestrator, but a match that
+ends drops those who never came back.
 
 Rooms and admission stay together in `orchestrator.ts` because they change the
 same records in one step. Splitting them into separate room and match stores, as

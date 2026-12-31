@@ -1,23 +1,24 @@
 # 06 · Tests
 
-**943 tests became 678. The 320 that went tested the removed server; what they protected in the
+**943 tests became 680. The 320 that went tested the removed server; what they protected in the
 live game is covered by 42 new tests against the live server and by tests that already existed.**
 
 | Category | Before | Removed | Migrated | Added | After |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Server | 353 | 228 | 42 | 13 | 180 |
+| Server | 353 | 228 | 42 | 15 | 182 |
 | Client | 325 | 15 | 0 | 0 | 310 |
 | Message contracts | 135 | 64 | 0 | 0 | 71 |
 | Game rules | 126 | 13 | 0 | 0 | 113 |
 | Dependencies, start guard | 4 | 0 | 0 | 0 | 4 |
-| **Total** | **943** | **320** | **42** | **13** | **678** |
+| **Total** | **943** | **320** | **42** | **15** | **680** |
 | Test files | 113 | 26 | 4 | 1 | 92 |
 
 - **Removed:** 311 tests in 26 deleted files, and 9 cases in files that stay (old message shapes,
   the old snapshot type, two session methods nobody called).
 - **Migrated:** new tests against the live server for behaviour only the old tests proved.
 - **Added:** five for the [rules that were carried over](03_MIGRATED_FUNCTIONALITY.md), six for the
-  architecture, and two for gaps the [Opus review](09_OPUS_REVIEW.md) found.
+  architecture, and four for what the
+  [independent reviews](09_OPUS_REVIEW.md) found.
 
 ## Was anything lost?
 

@@ -18,6 +18,7 @@ function table(...names: string[]) {
   let voters = names.map(nickname => ({ id: nickname.toLowerCase(), nickname }));
   const pause: MatchPause = new MatchPause(PAUSE_DEFAULTS, {
     voters: () => voters,
+    mayReturn: () => true,
     publish: now => { calls.push(`${pause.state.phase}@${now}#${pause.revision}`); },
     stopInputs: () => { calls.push("stop inputs"); },
     publishFrozen: () => { calls.push("frozen position"); },

@@ -97,7 +97,7 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 | **HTTP** | Express `5.3.0` | Health check, invite address and the built page, on the same Node server and port as `/ws` |
 | **Transport** | `ws` `8.23.4` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
 | **Build & Tooling** | Vite `8.3.7`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
-| **Testing** | Node Test Runner (`node:test`) | 91 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
+| **Testing** | Node Test Runner (`node:test`) | 92 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
 | **Background Workers** | Web Workers | Off-main-thread lossless replay capture and playback |
 
 ---
@@ -317,7 +317,7 @@ bomberman-dom/
 Checked on **2026-12-31** (Windows 11, Node `24.21.0`), after the server moved to Express and the
 first server was removed:
 
-- **Passed:** `678 / 678` Node unit and integration tests, all three TypeScript checks and the build,
+- **Passed:** `680 / 680` Node unit and integration tests, all three TypeScript checks and the build,
   from a clean `npm ci` with no known vulnerabilities.
 - **Passed in Chromium 161:** a full four-player session with rematch and replay, multiplayer, classic lobby,
   lobby and replay suites.

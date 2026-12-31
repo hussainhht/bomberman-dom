@@ -446,6 +446,9 @@ export class GameOrchestrator {
   }
 
   private admit(room: ServerRoom, request: JoinRequest): void {
+    if (this.roomOf(request.client)?.phase === "playing") {
+      return this.refuse(room, request, "MATCH_ALREADY_STARTED", "Your own match started while you waited.");
+    }
     const problem = this.admissionProblem(room, request, request.client);
     if (problem) return this.refuse(room, request, problem.code, problem.message);
     this.endJoinRequest(room, request);

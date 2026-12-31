@@ -189,20 +189,22 @@ export class MatchRunner {
     this.scheduler.dispose();
   }
 
-  /** Connected people who are still alive in the match. */
-  private voters(room: ServerRoom): ServerRoomPlayer[] {
-    const { activeMatch, match } = room;
+  /** People with a seat, connected or not, who are still alive in the match. */
+  private alive({ activeMatch, match, players }: ServerRoom): ServerRoomPlayer[] {
     if (!activeMatch || !match) return [];
-    const connectedIds = this.server.connectedPlayerIds(room);
-    return room.players.filter(({ id }) => {
+    return players.filter(({ id }) => {
       const player = match.players[id];
-      return connectedIds.has(id) && player && !player.eliminated && player.lives > 0;
+      return player && !player.eliminated && player.lives > 0;
     });
   }
 
   private createPause(room: ServerRoom): MatchPause {
     return new MatchPause(this.server.pauseTiming, {
-      voters: () => this.voters(room),
+      voters: () => {
+        const connectedIds = this.server.connectedPlayerIds(room);
+        return this.alive(room).filter(({ id }) => connectedIds.has(id));
+      },
+      mayReturn: () => this.alive(room).length > 0,
       publish: now => {
         const { activeMatch, match } = room;
         if (!activeMatch || !match) return;

@@ -6,9 +6,9 @@ and timing as before.** @@STATUS@@
 | Metric | Original | Session 1 | Session 2 |
 | --- | ---: | ---: | ---: |
 | Backend files | 16 | 25 | 21 |
-| Backend lines | 4,086 | 4,279 | 2,310 |
+| Backend lines | 4,086 | 4,279 | 2,323 |
 | Legacy implementations | 1, partly loaded | 1, not loaded | 0 |
-| Orchestrator lines | 1,442 | 1,200 | 590 |
+| Orchestrator lines | 1,442 | 1,200 | 593 |
 | Dependencies in the lockfile | 74 | 158 | 158 |
 | Tests passed | 893 | 943 | @@PASS@@ |
 | Tests failed | 0 | 0 | 0 |
@@ -31,7 +31,7 @@ See [07](07_PERFORMANCE_COMPARISON.md).
   someone who joins. [List](03_MIGRATED_FUNCTIONALITY.md).
 - **The orchestrator was split** by who owns which state, and match messages moved out of the client,
   where the rules had been importing them. [Architecture](04_FINAL_ARCHITECTURE.md).
-- **Tests:** 943 − 320 removed + 42 migrated + 10 added = 675. [Coverage](06_TEST_COVERAGE.md).
+- **Tests:** 943 − 320 removed + 42 migrated + 15 added = 680. [Coverage](06_TEST_COVERAGE.md).
 - **A test guards the result.** A second server, an unused file or a forbidden import now fails the suite.
 - **Dependencies:** none could be removed. [Why](05_DEPENDENCY_CLEANUP.md).
 

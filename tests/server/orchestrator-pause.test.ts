@@ -286,7 +286,27 @@ test("a pause runs out by itself when every player who could end it has dropped"
   f.advance(3_000);
   f.advance(100);
   assert.ok(room.match!.tick > pause.tick, "the spectator still gets a match to watch");
+  await spectator.flush();
+  assert.equal(spectator.pauseStates().length, spectator.frames.filter(frame => frame.type === "game:pause-state").length, "the client can read every state");
   assert.equal(room.match!.outcome, null);
+});
+
+test("a pause ends at once when the last player who could end it leaves for good", async t => {
+  const f = await fixture(t);
+  const { players, host, room, context, ids } = await f.match(3);
+  const [, guest, spectator] = players as [typeof host, typeof host, typeof host];
+  Object.assign(room.match!.players[ids[2]!]!, { lives: 0, eliminated: true });
+  const vote = await host.request("game:pause-request", {}, context);
+  await guest.request("game:pause-vote", { voteId: vote.data.voteId, accept: true }, context);
+  await host.request("player:leave", {});
+  await spectator.flush();
+  assert.equal(spectator.pauseStates().at(-1)!.payload.pause.phase, "paused", "one of them can still resume");
+  await guest.request("player:leave", {});
+  await spectator.flush();
+  assert.deepEqual(spectator.pauseStates().at(-1)!.payload.pause, { phase: "running", reason: "roster_changed" });
+  f.advance(100);
+  // Only bots are left alive, so the match is decided at once.
+  await spectator.find(frame => frame.type === "game:end");
 });
 
 test("the live scheduler wakes an otherwise idle paused room and resumes after one countdown", async t => {

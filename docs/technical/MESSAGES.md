@@ -513,8 +513,9 @@ room's kept chat lines and `room:update`. Rejection codes: `INVALID_REQUEST`,
 `INVALID_NICKNAME`, `NICKNAME_TAKEN`, `INVALID_CODE`, `ROOM_NOT_FOUND`, `ROOM_FULL`,
 `ROOM_RESERVED`, `MATCH_ALREADY_STARTED`, `REMATCH_UNAVAILABLE`,
 `REMATCH_ALREADY_STARTED`, `CODE_ALLOCATION_FAILED`, `JOIN_PENDING`,
-`JOIN_COOLDOWN`, `JOIN_DECLINED`, `JOIN_CANCELLED`. A join from inside a waiting
-room moves the person and gives up the old seat. A repeated request ID is executed
+`JOIN_COOLDOWN`, `JOIN_DECLINED`, `JOIN_CANCELLED`. A join from inside a room that
+is waiting or counting down moves the person and gives up the old seat; where a host
+answers first, only once accepted, and never out of a running match. A repeated request ID is executed
 again; the client never resends. Live checks:
 [admission.test.ts](../../tests/server/admission.test.ts).
 

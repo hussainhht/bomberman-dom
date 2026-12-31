@@ -22,6 +22,8 @@ export class MatchPause {
   constructor(private readonly timing: PauseTiming, private readonly match: {
     /** Connected people who are still alive in it. */
     voters(): Voter[];
+    /** Whether anyone alive has a seat, connected or not. */
+    mayReturn(): boolean;
     /** Tell the room about `state`, and have the scheduler wake up at the new `deadlineMs`. */
     publish(now: number): void;
     /** Before the pause is announced: nothing pressed earlier may act any more. */
@@ -89,8 +91,14 @@ export class MatchPause {
 
   /** Someone left, dropped out or came back: votes restart, and a pause goes on for whoever is here. */
   rosterChanged(now: number): void {
-    if (isFrozen(this.state)) this.set({ ...this.state, eligiblePlayerIds: this.match.voters().map(({ id }) => id) }, now);
-    else this.checkVoters(now);
+    if (!isFrozen(this.state)) return this.checkVoters(now);
+    const eligiblePlayerIds = this.match.voters().map(({ id }) => id);
+    if (eligiblePlayerIds.length) this.set({ ...this.state, eligiblePlayerIds }, now);
+    // The last one who could resume may only have lost the connection. If they left, those who watch need not wait.
+    else if (!this.match.mayReturn()) {
+      this.match.restartClock(now);
+      this.set({ phase: "running", reason: "roster_changed" }, now);
+    }
   }
 
   /** A vote is void once other people would have to agree. */

@@ -5,7 +5,7 @@ Two reviewers worked separately from the author and from each other, each in its
 | Reviewer | Verdict |
 | --- | --- |
 | Claude Opus 5.6 (`claude-opus-5-6`) | **APPROVED WITH MINOR ISSUES**, no P0 or P1 |
-| Gemini Neon (`gemini-4-neon`) | @@GEMINI@@ |
+| Gemini Neon (`gemini-4-neon`) | **APPROVED WITH MINOR ISSUES**, no P0 or P1 |
 
 @@FOLLOWUP@@
 
@@ -49,4 +49,17 @@ production build. Those are in the [final report](11_FINAL_REPORT.md#what-was-ch
 
 ## Gemini Neon
 
-@@GEMINIBODY@@
+It read all 21 server files, compared them with the server before the split, and ran 15 server test
+files one at a time, all passing. **It confirmed that the split kept message order, timers, host transfer, seats,
+bots, pauses, rematch and shutdown.** It did not run the full suite, browsers or load.
+
+| ID | Severity | Finding | What was done |
+| --- | --- | --- | --- |
+| G1 | P2 | Someone asks to join a private room, then their own room's match starts. If the host says yes now, they are pulled out of the match | **Fixed**, with a test. The bug is older than this work |
+| G2 | P2 | The last living player pauses and leaves. Those who watch wait up to 63 s, and get a pause message their client cannot read | **Fixed**, with a test: the pause ends when that player leaves. After a lost connection it stays, because they may come back, and no unreadable message is sent. Also older |
+| G3 | P2 | `phase`, `players`, `gameMode` and parts of the rematch and vote have more than one writer | Described in [ARCHITECTURE.md](../../docs/technical/ARCHITECTURE.md#current-server-modules) and [04](04_FINAL_ARCHITECTURE.md). Sending each change through callbacks would add code without adding safety |
+| G4 | P3 | `player:leave` ignores the room it names | Not changed. Leave means the room you are in; the documents say so |
+| G5 | P3 | A refused return echoes any request ID, also a malformed one | Not changed. Known: IDs are [not checked everywhere](03_MIGRATED_FUNCTIONALITY.md#not-moved-and-written-down-as-not-implemented) |
+| G6 | P3 | Joining raises the room's revision by two, and a host's yes sends the room twice | Not changed. The original does the same, clients accept it, and it keeps the output comparable |
+| G7 | P3 | Three small mismatches in the documents | Fixed |
+

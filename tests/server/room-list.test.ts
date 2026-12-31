@@ -113,6 +113,19 @@ test("people still waiting for the host are told when the match starts without t
   assert.equal((await visitor.request("player:join", { mode: "create_lobby", nickname: "Visitor" })).status, "accepted", "and can go elsewhere");
 });
 
+test("a host's late yes does not pull someone out of the match they are in by now", async t => {
+  const { room, visitor, requests, respond, ask } = await scene(t, { lobbyWaitMs: 0, countdownDurationMs: 300 });
+  const own = await visitor.request("player:join", { mode: "create_lobby", nickname: "Visitor" });
+  const { answer } = ask(visitor, "Visitor");
+  const friend = await room.connect();
+  assert.equal((await friend.request("player:join", { mode: "code", code: own.data.roomCode, nickname: "Friend" })).status, "accepted");
+  await visitor.find(frame => frame.type === "game:start");
+  assert.equal((await respond(room.host, (await requests())[0]!.id, true)).status, "accepted");
+  assert.equal((await answer()).code, "MATCH_ALREADY_STARTED");
+  assert.equal(room.server.getRooms().get(own.data.roomId)!.players.length, 2);
+  assert.equal(room.server.getRooms().get(room.roomId)!.players.length, 1);
+});
+
 test("opening the room to everyone lets the waiting people in", async t => {
   const { room, visitor, ask } = await scene(t);
   const { answer } = ask(visitor, "Visitor");
