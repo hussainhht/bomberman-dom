@@ -462,6 +462,7 @@ export class GameOrchestrator {
     for (const other of this.peers.all()) {
       if (other.roomId !== room.id || other.playerId !== member.id) continue;
       other.roomId = null;
+      other.playerId = null; // The identity moves with the seat. The old tab gets a new one if it joins again.
       send(other.socket, createSeatMoved());
     }
     clearTimeout(member.awayTimer);
@@ -538,8 +539,8 @@ export class GameOrchestrator {
     const problem = this.admissionProblem(room, entry, client);
     if (problem) return reject(problem.code, problem.message);
 
-    // The list shows private rooms without their code, so their host decides.
-    if (mode === "room" && room.visibility === "private") {
+    // The list shows private rooms without their code, so their host decides. A rematch room is open to its players.
+    if (mode === "room" && room.visibility === "private" && currentRoom?.phase !== "results") {
       const waitMs = client.askAgainAtMs - this.nowMs();
       if (waitMs > 0) return reject("JOIN_COOLDOWN", `Wait ${Math.ceil(waitMs / 1000)}s before asking again.`);
       if (room.joinRequests.length >= MAX_JOIN_REQUESTS) return reject("ROOM_FULL", "Too many people are asking already.");
