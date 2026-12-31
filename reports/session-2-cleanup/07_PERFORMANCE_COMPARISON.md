@@ -90,3 +90,5 @@ Session 1. It changes how everyone starts the game, so it is a decision for late
 
 - Three rounds of 5 s, on one laptop. It just came back on power with a nearly empty battery.
 - No 100 player run and no separate startup or match timing runs. The owner asked for less testing.
+- C was measured at `e62d511`, before the fixes from the [reviews](09_OPUS_REVIEW.md). They change joining, a late
+  rematch and pauses, and nothing that runs in every match step.

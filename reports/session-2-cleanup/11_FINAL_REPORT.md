@@ -1,7 +1,8 @@
 # 11 · Session 2: final report
 
 **The first server is gone. One server is left: Express for HTTP, `ws` for play, and the same rules
-and timing as before.** @@STATUS@@
+and timing as before.** Two independent
+reviews approve it with minor issues, which are settled.
 
 | Metric | Original | Session 1 | Session 2 |
 | --- | ---: | ---: | ---: |
@@ -10,7 +11,7 @@ and timing as before.** @@STATUS@@
 | Legacy implementations | 1, partly loaded | 1, not loaded | 0 |
 | Orchestrator lines | 1,442 | 1,200 | 593 |
 | Dependencies in the lockfile | 74 | 158 | 158 |
-| Tests passed | 893 | 943 | @@PASS@@ |
+| Tests passed | 893 | 943 | 680 |
 | Tests failed | 0 | 0 | 0 |
 | Startup time | 821 ms | 1,348 ms | 1,285 ms |
 | HTTP P95 | 6.4 ms | 6.4 ms | 7.3 ms |
@@ -26,7 +27,7 @@ See [07](07_PERFORMANCE_COMPARISON.md).
 
 - **52 files deleted**, 8,751 lines: 8 server modules, 7 files of messages and types, 1 client file, 3 of
   the rules, 1 script, 26 test files and 6 fixtures. [List](02_DELETED_FILES.md).
-- **Production code:** @@LINES@@.
+- **Production code:** 1,206 lines added and 4,697 removed in `src/`; the server alone went from 4,279 to 2,323 lines.
 - **Seven Approved rules moved** from the retired server to the live one, such as chat history for
   someone who joins. [List](03_MIGRATED_FUNCTIONALITY.md).
 - **The orchestrator was split** by who owns which state, and match messages moved out of the client,
@@ -42,7 +43,16 @@ What still looks old but is needed is listed under
 
 | Check | Result |
 | --- | --- |
-@@CHECKS@@
+| All Node tests | **680 of 680 pass**, none cancelled or skipped |
+| Three strict TypeScript checks | Pass |
+| `npm ci` in an empty checkout, `npm audit`, `npm run check:dependencies` | Installed, 0 vulnerabilities, Rel3c matches its pin |
+| `npm run build`, `build:pages`, `check:pieces` | Pass |
+| Chromium 161: full four-player session with rematch and replay, and multiplayer | Pass, repeated after the last change to the server |
+| Chromium 161: classic lobby, replay, lobby | Pass. The lobby suite failed the first time because it looked at another page a frame too early; it waits now |
+| Same messages as the original, in the same order | Identical at `920b959`. After that only the intended changes in [03](03_MIGRATED_FUNCTIONALITY.md); the Opus review repeated it at `0888ee0` with the join history taken out |
+| Stability | [5.2 minutes, 12 matches, nothing left behind](08_STABILITY_RESULTS.md) |
+| Links in all documents | 0 broken |
+| `git diff --check` | Clean |
 
 The owner asked for less testing during the work. So the full suite ran once per change rather than three
 times at the end, the browser suites ran in Chromium only, the stability run was 5 minutes instead
@@ -56,7 +66,14 @@ Express, once per launch. CPU is mostly garbage collection in helper threads. No
 
 ## Reviews
 
-@@REVIEWS@@
+| Reviewer | Verdict | Found |
+| --- | --- | --- |
+| Claude Opus 5.6 | APPROVED WITH MINOR ISSUES | 1 P2 and 10 P3 in two rounds. No P0 or P1 |
+| Gemini Neon | APPROVED WITH MINOR ISSUES | 3 P2, 4 P3. No P0 or P1 |
+
+Three were real bugs and are fixed: a late rematch player refused for good, someone pulled out of a running match by a
+late yes, and a pause that outlived its last player. The last two are older than this work. The answers to the ten
+questions and what was done with each finding are in [09](09_OPUS_REVIEW.md).
 
 ## Publication
 
@@ -69,6 +86,8 @@ unchanged, and nothing was merged, released or deployed.
 - Two real computers over Wi-Fi, 60 FPS on a real screen and the sound by ear are still unchecked.
 - Firefox was not tried again after Session 1.
 - The lobby tests and some browser suites depend on real time and can fail on a very busy computer.
+- Someone who asked to join a private room and then played elsewhere must wait for that host's answer before a
+  rematch. The browser does not lead there.
 - Five retired rules are [not implemented](03_MIGRATED_FUNCTIONALITY.md#not-moved-and-written-down-as-not-implemented)
   in the live game.
 

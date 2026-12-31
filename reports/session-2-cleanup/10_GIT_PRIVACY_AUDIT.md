@@ -14,8 +14,10 @@ output, and large or generated files.
 | --- | --- | --- |
 | A temporary folder below a Windows home folder | One Session 1 review, in one commit; a later commit had already removed it from the tree | Replaced by `<temporary folder>` in the history |
 | A private folder below a Windows home folder | `assets/source/environments/export-new-maps.py`, published since `beb2931` | The script now reads the folder from `MAP_ORIGINALS`. The published history keeps the old line |
+| A home path in a command | `docs/technical/MATCH_DISPLAY.md`, published before this work | Replaced by `<repository>` |
 | Home paths in the origin records of character art, and `/private/tmp` in the font records | `assets/source/`, `docs/technical/evidence/`, published before this work | Left alone. They are origin records with checksums, and the brief protects those |
-| Keys, tokens, passwords, addresses, computer name, logs, debug output | Nowhere | Nothing to do |
+| An email address | `reports/PROJECT_RECOVERY_AUDIT.md`, published before this work | Left alone. The new commits add none |
+| Keys, tokens, passwords, private network addresses, computer name, logs, debug output | Nowhere | Nothing to do |
 | Files over 1 MB | None. The largest is 124 KiB of measurements | Nothing to do |
 
 Commits carry the author name and address already used in the published history.

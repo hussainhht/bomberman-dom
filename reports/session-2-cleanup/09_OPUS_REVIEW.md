@@ -7,7 +7,10 @@ Two reviewers worked separately from the author and from each other, each in its
 | Claude Opus 5.6 (`claude-opus-5-6`) | **APPROVED WITH MINOR ISSUES**, no P0 or P1 |
 | Gemini Neon (`gemini-4-neon`) | **APPROVED WITH MINOR ISSUES**, no P0 or P1 |
 
-@@FOLLOWUP@@
+After the fixes below, the Opus reviewer read every change up to `ea3fe57`, ran the three changed test files (34 of 34
+pass) and gave its **final verdict for that commit: APPROVED WITH MINOR ISSUES, no P0, P1 or P2**. Only reports changed
+after it. The reviewers saw the commits before the [history was cleaned](10_GIT_PRIVACY_AUDIT.md); the ids here are the
+published ones, with the same content.
 
 ## Claude Opus: the ten questions
 
@@ -47,6 +50,16 @@ It also found one older broken link, now fixed, and a blank line at the end of a
 differential run and a link check. **What it did not check:** browsers, load, long runs, a clean install and the
 production build. Those are in the [final report](11_FINAL_REPORT.md#what-was-checked).
 
+### In the second round
+
+| ID | Severity | Finding | What was done |
+| --- | --- | --- | --- |
+| N1 | P3 | Someone asks to join a private room, then plays their own match to the end. Until that host answers, "Play again" is refused | Not changed. Already in the original. The browser offers asking only from the start screen, so players should not get there |
+| N2 | P3 | The privacy report said there was no email address anywhere. One old, published report has one | Corrected |
+| N3 | P3 | A blank line at the end of this file | Removed |
+
+It also noted that the browser always sends the remembered name, so in O2 a player still has to leave to choose another.
+
 ## Gemini Neon
 
 It read all 21 server files, compared them with the server before the split, and ran 15 server test
@@ -62,4 +75,3 @@ bots, pauses, rematch and shutdown.** It did not run the full suite, browsers or
 | G5 | P3 | A refused return echoes any request ID, also a malformed one | Not changed. Known: IDs are [not checked everywhere](03_MIGRATED_FUNCTIONALITY.md#not-moved-and-written-down-as-not-implemented) |
 | G6 | P3 | Joining raises the room's revision by two, and a host's yes sends the room twice | Not changed. The original does the same, clients accept it, and it keeps the output comparable |
 | G7 | P3 | Three small mismatches in the documents | Fixed |
-
