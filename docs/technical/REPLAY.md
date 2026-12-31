@@ -55,7 +55,7 @@ controls, replay libraries, and chat playback are outside initial scope.
 
 ### Replay capture limits recommendation
 
-**Prepared/revised:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+**Prepared/revised:** 2026-10-10. **Decision status:** Proposed.
 **Implementation status:** Existing capture uses the bounds below; tuning and
 partial-prefix UI remain Proposed. The separately Approved lossless local
 representation is implemented; current qualification is recorded in the report.

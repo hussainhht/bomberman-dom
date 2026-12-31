@@ -460,7 +460,7 @@ have not all been settled:
 - [Resource limits](OPEN_DECISIONS.md#4-shared-data-and-update-timing) still include room,
   rate, queue and outbound budgets; existing allocation/result-count limits do
   not settle these policies.
-- Bader must record [evaluator clarification](../product/GAME_RULES.md#2-evaluator-clarification)
+- The owner must record [evaluator clarification](../product/GAME_RULES.md#2-evaluator-clarification)
   of provisional timing before R04 sign-off. Actual team availability/kickoff
   dates also remain necessary for calendar estimates.
 
@@ -610,7 +610,8 @@ destructibility later. Neither has a production task, assigned owner, or deadlin
 
 ## 10. Proposed daily coordination and review
 
-**Prepared:** 2026-10-11. **Decision status:** Proposed; Bader's approval pending.
+**Prepared:** 2026-10-11. **Decision status:** Proposed for a team of three; not needed
+while [one owner](OPEN_DECISIONS.md#one-owner--2026-12-31) works alone.
 **Review note:** Bader postponed this decision on 2026-10-11 and asked to work
 on another open decision. Keep it unapproved; no board or review workflow adopted.
 **Implementation status:** Workflow recommendation only; no task board, issues,
@@ -655,7 +656,7 @@ review rules, and daily cadence above are project recommendations, not GitHub
 requirements or evidence that a board/review gate is already active.
 
 **Coordinator:** Bader. **Reviewers:** Qasim and Hussain.
-**Dependencies:** Bader's approval, team repository/project access, and actual
+**Dependencies:** Team repository/project access, and actual
 capacity/calendar review. **Acceptance after adoption; pending:** Record the
 real board URL in README/this plan, create owner/reviewer/dependency/acceptance
 cards for the first milestone, demonstrate one reviewed change reaching Done

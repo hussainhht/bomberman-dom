@@ -1,7 +1,7 @@
 {
   "assetFormatVersion": 1,
   "mapId": "laundry",
-  "status": "live; awaiting Bader's review",
+  "status": "live",
   "source": "assets/source/environments/original-maps-v1/SOURCE.md",
   "tiles": {
     "floor": {

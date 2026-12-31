@@ -5,8 +5,8 @@ the local network. Added invite links, a remembered nickname, synthesized sound
 with a toggle, new bomb/flame art and entry/results screens, map art preloading,
 fresh map and drop seeds per match, the 20-second wait for more players, and the
 heartbeat in the live server. Sound,
-invite links and nickname memory are [Proposed](planning/OPEN_DECISIONS.md) for
-Bader; art review and internet hosting are still pending. Run and preview notes
+invite links and nickname memory are [Proposed](planning/OPEN_DECISIONS.md);
+art review and internet hosting are still pending. Run and preview notes
 moved to the [development guide](technical/DEVELOPMENT.md).
 
 Checks on 2026-12-23, Windows 11, Node 24.21.0: 759 of 759 Node tests, all three
@@ -112,7 +112,8 @@ still apply. Proposed/Open details must not become code defaults silently.
 
 README, AGENTS, the checklist, and planning summaries point to these sources.
 If they drift, correct the summary rather than changing the Approved behavior.
-If two subject sources conflict, ask Bader before dependent implementation.
+If two subject sources conflict, ask the project owner before dependent implementation.
+Since 2026-12-31 that is [one person working alone](planning/OPEN_DECISIONS.md#one-owner--2026-12-31).
 [MESSAGES.md](technical/MESSAGES.md) separates Approved common responses from
 Proposed/Open request/entity schemas and examples;
 a valid fixture does not make its fields or event names Approved.

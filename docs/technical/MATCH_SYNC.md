@@ -186,7 +186,7 @@ automatic reconnection/session restoration policy in LOBBIES.md.
 
 ### Snapshot recovery budget recommendation
 
-**Prepared:** 2026-10-10. **Decision status:** Proposed — awaiting Bader's approval.
+**Prepared:** 2026-10-10. **Decision status:** Proposed.
 **Review note:** On 2026-10-10, Bader asked to leave this proposal unapproved and
 move to another decision. Approved manual recovery/active-match forfeiture remain
 unchanged; this does not select reconnect or active-match session restoration.

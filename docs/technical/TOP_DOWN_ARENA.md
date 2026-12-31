@@ -81,7 +81,7 @@ These checks predate the current authoritative scheduler and the consolidation
 to `/ws`. For the current runtime, see the
 [client architecture](ARCHITECTURE.md#approved-single-classic-client).
 Exact wall layouts remain postponed and the Provisional lobby-start policy
-still needs evaluator clarification through Bader.
+still needs evaluator clarification.
 
 ## Movement stall correction — 2026-11-01
 

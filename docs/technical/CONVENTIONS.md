@@ -613,7 +613,7 @@ no resource or availability guarantee has been verified.
 
 ### Completed request-cache byte budget recommendation
 
-**Prepared:** 2026-10-11. **Decision status:** Proposed — awaiting Bader's approval.
+**Prepared:** 2026-10-11. **Decision status:** Proposed.
 **Implementation status:** Not started; accounting/eviction/integration checks pending.
 
 **Recommendation:** Add an inclusive **2 MiB (2,097,152 accounted bytes) per
@@ -655,7 +655,7 @@ The 2 MiB limit, bookkeeping allowance, and cache behavior are project proposals
 
 **Owner:** Hussain for completed-cache accounting/admission/cleanup.
 **Reviewers:** Bader for feedback and Qasim for one execution of gameplay actions.
-**Dependencies:** Bader's approval, Approved request/outcome/count/lifetime/pending
+**Dependencies:** Approved request/outcome/count/lifetime/pending
 policies, immutable normalized data, and implemented server request settlement.
 **Acceptance after approval; checks pending:** Check costs with Arabic/emoji,
 quotes/backslashes, accepted/rejected/no-response records, and exact byte boundaries.

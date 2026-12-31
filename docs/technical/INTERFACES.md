@@ -328,7 +328,7 @@ The 32-frame limit remains a project proposal, not a WebSocket standard requirem
 
 **Owner:** Hussain for transport configuration/error cleanup.
 **Reviewers:** Bader for browser/manual-recovery behavior and Qasim for unchanged
-gameplay/departure effects. **Dependencies:** Bader's approval, the pinned public
+gameplay/departure effects. **Dependencies:** The pinned public
 `ws` API, Approved size/rate/heartbeat/departure policies, and actual application
 admission integration. The current factory does not set `maxFragments: 32`.
 **Acceptance after approval; checks pending:** With real sockets, verify 31/32

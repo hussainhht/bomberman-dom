@@ -222,7 +222,7 @@ The server starts the match at countdown completion and closes its admission.
 The complete transition table, reason, evaluator question, owners, and planned
 checks live in [docs/product/GAME_RULES.md](GAME_RULES.md). This is the chosen policy
 for provisional development, not evaluator clarification or implemented behavior.
-Bader obtains the evaluator's answer before final approval and R04 sign-off.
+The owner obtains the evaluator's answer before final approval and R04 sign-off.
 The server owns phase/deadlines; clients display them. Payload/clock details
 remain open in INTERFACES.md.
 

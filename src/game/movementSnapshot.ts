@@ -4,8 +4,7 @@
  * 
  * Movement part of one player's record in a match snapshot.
  *
- * Every field name here is PROPOSED, pending agreement with Bader (display,
- * prediction, replay) and Hussain (adapter, validation). Bombs, flames, pickups
+ * These fields serve display, prediction, replay and the adapter. Bombs, flames, pickups
  * and lives are out of scope. The wire envelope (`req_N`, `inputSeq` as sent,
  * `roomId`/`matchId`) belongs to Hussain's adapter.
  *

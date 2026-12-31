@@ -109,7 +109,7 @@ Final commands/results are recorded below; browser/suite logs are local diagnost
 ## Limits
 
 This completes the three admission paths, not all of C2 or R04. The provisional
-lobby timing still needs Bader's evaluator clarification. The later countdown and host-control checks below cover the numeric clock and
+lobby timing still needs evaluator clarification. The later countdown and host-control checks below cover the numeric clock and
 waiting-page settings. Full Los Pollos art/walking/RV, character selection, chat,
 room revisions, heartbeat, rate/room/cache-byte/outbound
 budgets, gameplay start/state, rematch protocol/UI, and replay remain pending.
@@ -438,7 +438,7 @@ whole-game viewport qualification is claimed.
 implementation choices pending team schema review; unrelated Open events, room
 revisions, resource/rate/queue budgets and the earlier admission acknowledgement
 stand-ins are unchanged. The provisional automatic start policy still requires
-Bader's evaluator clarification before R04 sign-off. These checks used localhost;
+evaluator clarification before R04 sign-off. These checks used localhost;
 no cross-machine, full gameplay/replay/performance qualification, rematch wire/UI
 flow, or qualification of the `.nvmrc` Node 24.21.0 patch is claimed.
 

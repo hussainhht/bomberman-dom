@@ -19,14 +19,15 @@ Other remaining decisions are listed in
 [OPEN_DECISIONS.md](../planning/OPEN_DECISIONS.md).
 
 **Maintainers under the Approved coding split:** Qasim maintains gameplay rules;
-Hussain contributes lobby/session rules. Bader owns decisions and evaluator follow-up.
+Hussain contributes lobby/session rules. Since 2026-12-31
+[one owner](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31) decides alone.
 See [INTERFACES.md](../technical/INTERFACES.md) for multiplayer conventions and draft payloads.
 
 **2026-12-24, Proposed:** [GAME_MODES.md](GAME_MODES.md) adds the Bad Blood mode.
 Classic follows this document, except that a match also ends once
 [only bots are left](GAME_MODES.md#playing-with-bots). [Section 13](#13-proposed-update-2026-12-24)
 changes the wait, movement, damage, outcomes and departures. The game already plays
-by it; sections 1, 4 and 5 keep the Approved text until Bader decides.
+by it; sections 1, 4 and 5 keep the earlier Approved text as a record.
 
 ## 1. Selected provisional lobby policy
 
@@ -154,7 +155,7 @@ the 0.5-tile footprint for wall, block, boundary and bomb movement, including
 bomb exit allowances. The centered 0.7-tile flame hurtbox was retained.
 Assistance spends up to 0.2 tile of sideways travel to reach the clear corridor
 edge, then uses the remaining distance in the requested direction. The sweep
-checks both legs. Bader's review of terrain tuning and native play feel is pending.
+checks both legs. How it feels in native play is not yet checked.
 
 **Implementation follow-up, 2026-11-09:** A further user request adds soft
 recentering within 0.16 tile in lanes enclosed on both sides and a 140 ms
@@ -164,7 +165,7 @@ permits up to 0.42 tile of swept travel along the previous heading, checking
 the requested passage as it goes. Releasing movement clears the buffer.
 Movement remains continuous and collision checked against walls, blocks and
 bombs; the damage hurtbox remains 0.7 tile. These are implementation tuning
-values requested by the user, with Bader's native play feel review pending.
+values requested by the user; how they feel in native play is not yet checked.
 
 **Combat contact, 2026-11-30:** Temporary damage protection leaves the player
 body solid. Eliminated and forfeited players cease to block. Combat contact
@@ -1051,7 +1052,7 @@ These are expected results, not tests already run:
 
 **2026-12-24, Proposed:** Players choose the arena in a [map vote](GAME_MODES.md#map-vote)
 during the countdown. The host's arena list was removed from the lobby on request.
-The Approved host choice below stays on record until Bader decides.
+The Approved host choice below stays as a record.
 
 **Updated:** 2026-10-10. **Decision status:** Mixed — Approved host map-choice
 authority, map defaults/lock timing, and RV scenery role; Open export/schema details.
@@ -1270,7 +1271,7 @@ network, browser, and replay acceptance checks above have not run.
 
 ## 11. Exact wall-layout recommendation
 
-**Prepared:** 2026-10-10. **Decision status:** Proposed; awaiting Bader's decision.
+**Prepared:** 2026-10-10. **Decision status:** Proposed.
 **Review:** Bader postponed this choice on 2026-10-10; keep the proposal for later review.
 **Implementation status:** Not started; gameplay/browser/network/replay checks pending.
 
@@ -1440,7 +1441,7 @@ their decisions in the relevant source document when approved.
 
 ## 13. Proposed update, 2026-12-24
 
-**Decision status:** Proposed. Requested by Hussain on 2026-12-24, awaiting Bader.
+**Decision status:** Proposed. Requested by Hussain on 2026-12-24.
 **Implementation status:** Implemented in [src/game](../../src/game) and covered by its
 tests; two- and four-player matches were played in Chrome 159.
 
@@ -1467,5 +1468,5 @@ bots are left. The first in the order above wins in every case.
 **Reason:** A player should see from the board alone whether a flame reaches them, a
 match should name one winner, and one person's page must not end the game for others.
 
-**Pending:** Bader's approval, a balance check of diagonal escapes with people, and the
+**Pending:** a balance check of diagonal escapes with people, and the
 R04 answer about the wait.

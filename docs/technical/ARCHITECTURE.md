@@ -2,8 +2,8 @@
 
 **Decision status:** Mixed — Approved authority/conventions/technology/compression;
 Approved coding/shared-file ownership; Proposed detailed folder tree;
-runtime/dependency pins and local configuration Approved, except the
-[2026-12-30 pins](#express-and-security-pins--2026-12-30), which await Bader; hosting Open.
+runtime/dependency pins and local configuration Approved, including the
+[2026-12-30 pins](#express-and-security-pins--2026-12-30); hosting Open.
 **Implementation status:** The Classic Rel3c client at `/` owns entry, lobby,
 fullscreen arena, results and offline replay. Node serves the authoritative
 game through `/ws`. `movement-compat.ts` adapts combat input and path shapes to
@@ -55,7 +55,7 @@ is not required. The lobby-rule clarification in GAME_RULES.md remains separate.
 | --- | --- | --- |
 | Language | TypeScript with ES modules and strict checking for browser, server, game rules, shared definitions, tests, and code configuration | Approved on 2026-10-11, replacing the earlier JavaScript choice. Shared types keep consumers aligned; existing source migrated, game qualification pending |
 | Backend runtime | Node.js 24 LTS | Exact patch in `.nvmrc` and supported major in `package.json`; minimal startup qualified below, game/backend qualification pending |
-| HTTP | Express 5 for ordinary requests, on the one Node server that also carries `/ws` | Requested by the user on 2026-12-30, replacing hand-written routing; Bader's confirmation pending. It adds no feature a player can see. [Record](#express-and-security-pins--2026-12-30) |
+| HTTP | Express 5 for ordinary requests, on the one Node server that also carries `/ws` | Requested by the user on 2026-12-30, replacing hand-written routing. It adds no feature a player can see. [Record](#express-and-security-pins--2026-12-30) |
 | Transport | `ws` on the Node server; native `WebSocket` in browsers | Use direct WebSocket messages following the agreed conventions; `ws` stays out of the browser bundle |
 | Frontend framework | Rel3c installed through npm from `https://github.com/l3acler/Rel3c`, pinned to a full Git commit SHA | Its current package identifier is `Rel3c`; use the supported package entry, not runtime internals or a sibling-checkout path |
 | Browser tooling | Vite with TypeScript; separate TypeScript checking | Vite transforms browser source; the checker verifies types. Rel3c owns UI lifecycle/state/DOM/events; separate browser/server checks installed |
@@ -228,8 +228,9 @@ These setup selections implement that request; they do not approve game schemas.
 #### Express and security pins — 2026-12-30
 
 **Requested by:** the user, in the Express migration task of 2026-12-30.
-**Decision status:** Proposed until Bader confirms it; implemented on the branch
-`refactor/express-backend-migration`.
+**Decision status:** Accepted by the user on 2026-12-31, as the
+[only owner of the project](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31).
+Implemented on the branch `refactor/express-backend-migration`.
 
 | Change | Reason |
 | --- | --- |
@@ -945,6 +946,10 @@ Keep cosmetic lobby/RV animation separate from server match start and approved
 logical coordinates. TEST_PLAN.md remains planned as real feature checks arrive.
 
 ## 2. Who owns each part
+
+**Since 2026-12-31** [one owner](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31)
+maintains every part and no second reviewer is required. The split below records
+who built what.
 
 The coding split below is Approved by Bader on 2026-10-11. The
 [ownership contract](#coding-ownership-recommendation) records primary

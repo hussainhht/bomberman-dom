@@ -12,8 +12,6 @@ export { PLAYER_COLLISION_SIZE, playerBodiesOverlap, playerBodyPathBlocked } fro
  * caller supplies collision answers. Behaviour follows GAME_RULES.md sections 4
  * and 5 and the coordinate convention approved on origin/feat/arena-display
  * (tile units, `x`/`y` = centre of the body, cell (c, r) covers [c, c+1) x [r, r+1)).
- *
- * The exported types are PROPOSED, pending agreement with Bader and Hussain.
  */
 
 /** One straight heading. Characters always face one of these. */

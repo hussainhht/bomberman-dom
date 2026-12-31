@@ -165,7 +165,8 @@ and historical identity; supplied-time limits; separate Chrome/Firefox UI checks
 
 History/ack/error schemas are finalized and used under the user's instruction;
 mark that implementation prerequisite complete only with this authorization note.
-Formal Bader/Qasim schema review is still pending. Keep full C3, live gameplay
+The formal team schema review never took place and is
+[no longer required](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31). Keep full C3, live gameplay
 shortcut/elimination integration and actual rematch UI/history acceptance open.
 The server/API behavior and fixture checks above do not complete those features.
 

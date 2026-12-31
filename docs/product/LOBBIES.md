@@ -64,11 +64,11 @@ in a new room and can add [bots](GAME_MODES.md#playing-with-bots). The arena com
 from a [map vote](GAME_MODES.md#map-vote) instead of a host control. The room list,
 join requests, Ready and [returning to a seat](#room-list-ready-and-returning) below
 are also Proposed. Where they differ from an Approved section here, the
-server follows the Proposed text until Bader decides.
+server follows the Proposed text.
 
 ## Room list, Ready and returning
 
-**Decision status:** Proposed. Requested by Hussain on 2026-12-24, awaiting Bader.
+**Decision status:** Proposed. Requested by Hussain on 2026-12-24.
 **Implementation status:** Implemented on the live `/ws` server and in the client.
 Checked by [seats](../../tests/server/seats.test.ts), [room list](../../tests/server/room-list.test.ts),
 [client seat](../../tests/client/seat.test.ts) and [room browser](../../tests/client/room-browser.test.ts)
@@ -105,7 +105,7 @@ The countdown starts sooner when everyone connected presses **Ready**, or when a
 four seats are taken. One person with bots can press Ready to start alone. The rest of the
 [provisional policy](GAME_RULES.md#1-selected-provisional-lobby-policy) is unchanged.
 
-The assignment states 20 s, so this value needs the evaluator's or Bader's
+The assignment states 20 s, so this value needs the evaluator's
 agreement before R04 sign-off. It is one server option, `lobbyWaitMs`.
 
 ### Returning to a seat
@@ -300,8 +300,8 @@ six-letter code format, and a new code for each rematch room.
 Invite links, URL-based prefill, and Copy invite link are outside initial scope.
 This supersedes the earlier code/link entry direction and invite-link proposal.
 
-**2026-12-23:** Invite links with code prefill are now implemented but only
-**Proposed**; Bader's decision is pending in the
+**2026-12-23:** Invite links with code prefill are now implemented and
+**Proposed** in the
 [checklist](../planning/OPEN_DECISIONS.md#3-rooms-player-names-chat-and-results).
 
 **Implementation status:** Implemented and checked for live admission and the

@@ -11,7 +11,7 @@ and saw the check pass. "Confirmed" means a later reviewer checked it again.
 | AR-01 | P1 | A refused upgrade can crash the server | `adb6a90` | Confirmed by Review 2 |
 | AR-02 | P2 | Addresses Express cannot parse skip it; its errors are HTML | `bc84138` | Confirmed by Review 2 |
 | AR-03 | P1 | `ws` queues replies without limit | `fb0a2a6` | Confirmed by Review 2 |
-| AR-04 | P2 | Separate dependency commits, recorded approval | `fb0a2a6`, `0693bf5`, `bc84138`, `f6b16b7` | Commits confirmed. Docs updated. **Bader's confirmation is still open** |
+| AR-04 | P2 | Separate dependency commits, recorded approval | `fb0a2a6`, `0693bf5`, `bc84138`, `f6b16b7` | Commits confirmed. Docs updated. The project owner accepted the pins on 2026-12-31 |
 | AR-05 | P2 | Extract only parts that own their state | `6c1a4bc` | Confirmed by Review 3, except one commit per part (RT-05) |
 | AR-06 | P2 | Comparison missed the code to be moved | `1c8d25c` | Confirmed by Review 3, with the gaps in RT-02 and RT-03 |
 | AR-07 | P2 | Socket error must keep the seat hold and 1009 | `adb6a90` | Confirmed by Reviews 2 and 3 |

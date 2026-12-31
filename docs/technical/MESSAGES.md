@@ -102,13 +102,8 @@ The C1 basic Join contract consists of:
 
 ### Approval record
 
-| Reviewer | Status | Date |
-| --- | --- | --- |
-| Bader | Pending | — |
-| Qasim | Pending | — |
-| Hussain | Pending | — |
-
-When the team agrees, change **Decision status** above to **Approved**, replace the pending rows with the approver/date, and then mark the C1 schema-review item complete.
+The team review was never recorded. It is no longer required since
+[2026-12-31](../planning/OPEN_DECISIONS.md#one-owner--2026-12-31).
 
 **Post-merge note (2026-10-14):** Bader approved `request:result` and `system:error`
 on 2026-10-11 ([contract](#request-outcome-response-recommendation)). That approval
@@ -752,7 +747,7 @@ and acknowledgements remain Open; this approval adds no event names to the draft
 
 ### Character selection request recommendation
 
-**Prepared:** 2026-10-12. **Decision status:** Proposed; awaiting Bader's approval.
+**Prepared:** 2026-10-12. **Decision status:** Proposed.
 **Implementation status:** Not started; validators, chooser, dispatch, and integration checks pending.
 
 **Recommendation:** Use `player:select-character` for the existing optional
@@ -916,7 +911,7 @@ Our two event names and success fields are Approved project choices, not browser
 
 #### Leave request recommendation
 
-**Prepared:** 2026-10-12. **Decision status:** Proposed; awaiting Bader's approval.
+**Prepared:** 2026-10-12. **Decision status:** Proposed.
 **Implementation status:** Not started; validation, cleanup, and browser checks pending.
 
 **Recommendation:** Use `player:leave` with the current room ID and an empty
@@ -1280,8 +1275,8 @@ wait, then two or three players start a ten-second countdown at expiry; four
 arrivals during the wait start it sooner. Countdown joins preserve its deadline,
 as do departures leaving at least two; fewer than two cancels the timer. In an
 active waiting/countdown phase, publish the corresponding deadline rather than
-the membership-only payload above. Bader must still obtain evaluator
-clarification before final approval; clock/payload details remain proposals.
+the membership-only payload above. Evaluator
+clarification is still needed before final approval; clock/payload details remain proposals.
 
 <a id="chat-delivery-and-history-recommendation"></a>
 
@@ -1604,7 +1599,7 @@ Simulation, network, and display rates remain separate;
 
 ### Proposed final match outcome contract
 
-**Prepared:** 2026-10-12. **Decision status:** Proposed; Bader's approval pending.
+**Prepared:** 2026-10-12. **Decision status:** Proposed.
 **Implementation status:** Not started; shared types, validators, rules, delivery,
 results, and replay integration checks pending.
 

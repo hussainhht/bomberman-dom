@@ -3,7 +3,6 @@
 **Status: PARTIALLY VERIFIED.** The backend runs on Express 5.3.0 and everything that can be
 checked on this machine was checked. Still open:
 
-- **Bader has to confirm** Express and the newer `ws` and Vite.
 - **Two real computers** have not played over Wi-Fi with this version.
 - **60 FPS on a real screen** has not been measured. Automated browsers cannot show it.
 
@@ -137,8 +136,7 @@ with the security and crash fixes.
 
 ## Next
 
-1. Bader confirms or rejects the three pins.
-2. Play one LAN match on two computers, and measure frames on a real screen.
-3. Fix the timing of the lobby suite, the menu suite and those two server tests.
-4. Decide whether to delete the older server code.
-5. Optionally look at a fixed heap size for Node. It lowered CPU in both versions.
+1. Play one LAN match on two computers, and measure frames on a real screen.
+2. Fix the timing of the lobby suite, the menu suite and those two server tests.
+3. Decide whether to delete the older server code.
+4. Optionally look at a fixed heap size for Node. It lowered CPU in both versions.
