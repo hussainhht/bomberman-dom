@@ -83,13 +83,14 @@ still apply. Proposed/Open details must not become code defaults silently.
 | Entry, lobby, host, and connection recovery | [LOBBIES.md](product/LOBBIES.md) |
 | Results/rematches/cleanup | [POST_MATCH.md](product/POST_MATCH.md) |
 | Stack and dependency boundaries | [ARCHITECTURE.md](technical/ARCHITECTURE.md) |
+| Server modules and who owns which state | [ARCHITECTURE.md](technical/ARCHITECTURE.md#current-server-modules) |
 | Application language and migration | [ARCHITECTURE.md](technical/ARCHITECTURE.md#approved-typescript-adoption) — Approved strict TypeScript; existing source migrated with separate browser/server checking |
 | Coding/shared-file ownership | [ARCHITECTURE.md](technical/ARCHITECTURE.md#coding-ownership-recommendation) — Approved maintainers, reviewers, and integration responsibility |
 | Daily coordination and review | [PROJECT_PLAN.md](planning/PROJECT_PLAN.md#daily-coordination-and-review-recommendation) — Proposed GitHub board, reviewed changes, and written daily updates |
 | Game-rule function contract and module integration | [INTERFACES.md](technical/INTERFACES.md#game-rule-function-contract-recommendation) — Approved functions and separately Approved browser network/screen interfaces |
 | Browser connection and screen interfaces | [INTERFACES.md](technical/INTERFACES.md#browser-connection-and-screen-interfaces-recommendation) — Approved session-owned connection, application subscriber, and Rel3c screen builders |
-| Room chat contract and verification | [MESSAGES.md](technical/MESSAGES.md#c3-room-chat-contract), [CHAT_CHECKS.md](technical/CHAT_CHECKS.md) — user-authorized C3 schemas and scoped checks; team review pending |
-| Movement slice contract and verification | [MESSAGES.md](technical/MESSAGES.md#implemented-movement-slice-c5), [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) — user-authorized C5 schemas, server hookup and two-browser checks; team review pending |
+| Room chat contract and verification | [MESSAGES.md](technical/MESSAGES.md#c3-room-chat-contract), [CHAT_CHECKS.md](technical/CHAT_CHECKS.md) — user-authorized C3 schemas; CHAT_CHECKS is a historical record |
+| Movement slice contract and verification | [MESSAGES.md](technical/MESSAGES.md#implemented-movement-slice-c5), [MOVEMENT_CHECKS.md](technical/MOVEMENT_CHECKS.md) — historical record of the C5 slice; the live messages are in MESSAGES |
 | Request outcome responses | [MESSAGES.md](technical/MESSAGES.md#request-outcome-response-recommendation) — Approved correlated final outcomes and separate protocol errors |
 | Movement and bomb requests | [MESSAGES.md](technical/MESSAGES.md#movement-and-bomb-request-recommendation) — Approved contexts, input fields, snapshot confirmation, and placement outcomes; implementation/checks pending |
 | Chat delivery and joining history | [MESSAGES.md](technical/MESSAGES.md#chat-delivery-and-history-recommendation) — Approved room-scoped sends, canonical live messages, correlated outcomes, and a separate initial history batch; implementation/checks pending |

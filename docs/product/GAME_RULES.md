@@ -774,8 +774,8 @@ identity without P1–P4 badges on 2026-10-10; Open remaining protocol details.
 **Implementation status:** Nickname entry and the local blank check implemented;
 full nickname normalization/format/room-local uniqueness and waiting-room admission
 are now implemented in the user-authorized membership slice. Membership/rematch
-name ownership is implemented and checked at the server/API boundary; see
-[the claim check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
+name ownership is implemented on the live server; see
+[admission.test.ts](../../tests/server/admission.test.ts).
 C3 room chat is implemented under the [user-authorized contract](../technical/MESSAGES.md#c3-room-chat-contract);
 full lobby/game/rematch protocol/UI integration remains pending.
 Bader requires unique nicknames and has approved removing visible P1–P4 badges.
@@ -896,7 +896,8 @@ automatic reconnect/session restoration is deferred. Hussain implements
 room-local claim checks; Bader and Qasim review admission and rematch behavior
 under the section's Approved ownership.
 
-**Server/API acceptance verified on 2026-10-12:** The cases below are covered by
+**Server/API acceptance verified on 2026-10-12** (first server, since removed; live
+tests: [admission.test.ts](../../tests/server/admission.test.ts)): The cases below are covered by
 [logical-time and real-socket checks](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
 Code-join and browser Play again integration remain C2/C7 work.
 
@@ -948,9 +949,9 @@ participant references. Check actual screens in Chrome/Firefox. Checks are Pendi
 ### Approved room chat rules
 
 **Decision status:** Approved by Bader on 2026-10-10.
-**Implementation status:** C3 server/Rel3c chat implemented and checked; see
-[CHAT_CHECKS.md](../technical/CHAT_CHECKS.md). Gameplay/rematch UI and actual
-movement-input integration remain pending.
+**Implementation status:** Room chat is implemented on the live server; see
+[room-chat.test.ts](../../tests/server/room-chat.test.ts) and
+[shared room chat](../technical/ROOM_CHAT_UI.md).
 
 **Approved decision:** Keep one shared room channel available from the waiting
 lobby through results, including eliminated players. Limit each message to 200
@@ -995,9 +996,10 @@ and display only accepted messages; clear the draft after acceptance, retain it
 on failure, and do not automatically resend after an uncertain delivery.
 History delivery, acknowledgements, and error fields were Approved by Bader on
 2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#chat-delivery-and-history-recommendation),
-including `chat:history`; identifiers are Approved in CONVENTIONS.md. The C3 preview implements a different joining-history shape described in
-[its scoped contract](../technical/MESSAGES.md#c3-room-chat-contract); alignment
-with the Approved contract and integrated checks remain pending.
+including `chat:history`; identifiers are Approved in CONVENTIONS.md.
+**Not implemented:** the `chat:history` batch. The live server sends the kept
+`chat:message` lines one by one right after the accepted join or resume result
+([live contract](../technical/MESSAGES.md#c3-room-chat-contract)).
 
 **Reason and impact:** A shared channel is simple for a 2–4-player game and lets
 eliminated friends keep participating. The approved sizes/rate/history are

@@ -199,16 +199,16 @@ measurement; label provisional values explicitly.
 ## 5. Shared artwork and screen presentation
 
 **2026-11-02 organic stone approval and full-set follow-up:** Bader approved
-the [v4 organic exterior silhouette](../../assets/source/maps/desert-north-connections-v4/SOURCE.md#subsequent-approval-and-full-set-authorization--2026-11-02),
+the v4 organic exterior silhouette (`assets/source/maps/desert-north-connections-v4`, not in this repository),
 then authorized inner-border cleanup and direct production of the complete
-47-state set. The [full-set subject record](../../assets/source/maps/desert-stone-47-v2/SOURCE.md)
+47-state set. The full-set subject record (`assets/source/maps/desert-stone-47-v2`, not in this repository)
 owns the generation/export method and actual checks. This approval covers the
 organic silhouette, not every new variant or runtime/performance sign-off.
 Hussain owns artwork; Bader reviews the delivered set.
 
 **Earlier 2026-11-02 North Edge connection proof:** Bader approved the new horizontal
 North Edge strip as seamlessly tiling, and requested only the connecting NE
-corner, center and east edge in a 2×2 test. The [source record](../../assets/source/maps/desert-north-edge-repeat-v1/SOURCE.md#subsequent-visual-approval--2026-11-02)
+corner, center and east edge in a 2×2 test. The source record (`assets/source/maps/desert-north-edge-repeat-v1`, not in this repository)
 records this limited selection. Connecting-tile approval, full-set production
 and runtime/browser qualification remain pending.
 

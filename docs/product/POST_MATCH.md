@@ -14,12 +14,12 @@ labels below belong to the decision records, not current network implementation.
 replay, Leave, transition/reset, and finished-room cleanup/integration;
 Provisional lobby timing; Approved manual recovery/automatic-resume deferral;
 Approved heartbeat/disconnect detection; Open remaining protocol schemas.
-**Implementation status:** Server/API membership, reserved-seat/nickname transfer,
-and claim cleanup implemented/checked for the user-authorized C1 task on
-2026-10-12; see [the check record](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check).
-Rematch API creation now also inherits visibility and allocates a live-unique code
-distinct from the source, with Host/timing admission semantics; see
-[lobby admission checks](../technical/LOBBY_ADMISSION_CHECKS.md). The current
+**Implementation status:** The live server implements the shared rematch room, kept
+places and names, a new code, Host order and inherited settings; see
+[admission.test.ts](../../tests/server/admission.test.ts) and
+[room-lifecycle.test.ts](../../tests/server/room-lifecycle.test.ts). The record of the
+first server's version is in
+[ARCHITECTURE.md](../technical/ARCHITECTURE.md#membership-and-rematch-nickname-claims-check). The current
 [fullscreen results and replay record](../technical/FULLSCREEN_ARENA.md) covers
 live integration and browser checks. Remaining wire schemas retain their Open status.
 Use the [decision status guide](../planning/OPEN_DECISIONS.md#decision-status-guide) for labels.

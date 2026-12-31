@@ -22,12 +22,10 @@ priority, 100 ms intent refresh, editable focus, composition and focus reset.
 The session sends the existing `lobby:move` envelope with a room, request counter,
 input sequence and direction. It never sends coordinates. `GameOrchestrator`
 validates `isLobbyMove`, connection-owned membership and phase before handing
-the request to the extracted `createLobbyStepper`.
+the request to the lobby movement in `src/server/lobby-movement.ts`.
 
-Both existing server stacks use that same stepper implementation through room
-registry, deadline, collision and spawn adapters. The historical preview retains
-its empty bounds and old sample slots, avoiding invisible furniture colliders
-on its old background. The default product supplies the tile world. The engine
+The server has one lobby movement module; the historical preview that shared its
+engine was removed on 2026-12-31 (commit 3dbed29). The engine
 calls `movePlayer` at 1,000/30 ms steps, keeps at most
 five catch-up steps and 16 queued intents, rejects stale input sequences, stops
 input after 500 ms without refresh and stops immediately on a sequenced release.
@@ -115,14 +113,14 @@ existing real arena; no animation completion callback can delay it or alter
 corner assignments, bombs, combat collision or replay capture.
 
 This task preserves the current default orchestrator's ten-second countdown
-triggered by the second player. The preview's separate provisional 20-second
-wait / ten-second countdown policy remains separate. This is not a claim that
-those older timing policies have been unified.
+triggered by the second player, as it was at the time.
 **Update 2026-12-23:** the live server now applies the 20-second wait before that
-countdown; see [GAME_RULES section 1](../product/GAME_RULES.md#1-selected-provisional-lobby-policy). Existing preview host map and
-visibility controls remain there; this task adds no new default host controls.
+countdown; see [GAME_RULES section 1](../product/GAME_RULES.md#1-selected-provisional-lobby-policy). This task added no new default host
+controls.
 
 ## Changed files
+
+As changed by that task. Paths show the layout at the time.
 
 | Existing file | Change |
 | --- | --- |

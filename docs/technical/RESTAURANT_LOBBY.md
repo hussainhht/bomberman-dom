@@ -91,7 +91,8 @@ anchors. The default server still calls the same sequenced movement stepper and
 `movePlayer` with the shared solid-cell query: 0.7-tile bodies, speed 3, 50 ms
 steps, 100 ms refresh and 500 ms stale-input stop. Clients send directions and
 sequences only. Ordinary movement stays inside the restaurant, stopping before
-the visible boarding gate. The separate preview explicitly retains 12 × 8 bounds.
+the visible boarding gate. (The separate preview and its 12 × 8 bounds were removed
+later.)
 
 The existing cosmetic breadth-first boarding route uses the same footprints,
 with only the exit's two exterior approach rows opened. It checks initial axis

@@ -410,7 +410,7 @@ Other bonus designs will be decided later.
 ### Desert connected stone preview — 2026-11-02
 
 **Earlier request by Bader:** each stone cell selects its own picture according to
-which of its four sides connect. The [sixteen individual RuleTile PNGs](../../assets/source/maps/desert-rule-tiles-v1/SOURCE.md)
+which of its four sides connect. The sixteen individual RuleTile PNGs (`assets/source/maps/desert-rule-tiles-v1`, not in this repository)
 cover isolated, four ends, six two-side variants, four T-junctions and a four-way
 join, keeping the original chunky sandstone style. Fifteen new pictures were
 generated independently; the isolated picture retains the original rock.
@@ -426,19 +426,19 @@ all sixteen file/checksum/crop checks pass. Actual edge color/profile continuity
 and Chrome/Firefox visual/performance acceptance remain pending.
 
 **Subsequent visual approval — Bader, 2026-11-02:** Bader accepted the
-[assembled 3×3 sandstone patch](../../assets/source/maps/desert-stone-poc-v2/SOURCE.md)
+assembled 3×3 sandstone patch (`assets/source/maps/desert-stone-poc-v2`, not in this repository)
 after its in-game review and requested the remaining assets. Its nine equal
 regions currently supply the broad wall shapes in the desert preview. Preserve
 its warm sandstone, elevated 3/4 top-down view, flat tops and continuous lower
 base. This supersedes the earlier visual rejection for this selected sample;
 independent repeatability, alpha and browser/performance evidence remain separate.
-The [47-state expansion](../../assets/source/maps/desert-stone-expanded-v1/SOURCE.md)
+The 47-state expansion (`assets/source/maps/desert-stone-expanded-v1`, not in this repository)
 retains those nine regions and adds 38 generated variants for narrow strips,
 ends, isolated stones, junctions and inner-corner combinations. Its manifest
 describes artwork selection; diagonal selection is not yet wired into the game.
 
 **Latest North Edge proof — Bader, 2026-11-02:** after requesting a fresh
-modularity sample, Bader explicitly approved the [horizontal North Edge strip](../../assets/source/maps/desert-north-edge-repeat-v1/SOURCE.md#subsequent-visual-approval--2026-11-02)
+modularity sample, Bader explicitly approved the horizontal North Edge strip (`assets/source/maps/desert-north-edge-repeat-v1`, not in this repository)
 as seamlessly tiling. Use its exact North Edge image as the fixed reference for
 the requested 2×2 North Edge / NE corner / center / east edge connection proof.
 This approval selects that tile for the new proof; it does not authorize a full
@@ -446,20 +446,20 @@ set or replace installed runtime art. Connecting-tile approval, full-set
 production, and runtime/browser qualification remain pending. Hussain owns art;
 Bader reviews. Collision and map rules are unchanged.
 
-The subsequent [v3 pixel/export correction](../../assets/source/maps/desert-north-connections-v3/SOURCE.md)
+The subsequent v3 pixel/export correction (`assets/source/maps/desert-north-connections-v3`, not in this repository)
 provides four common-texture variants and exact-copy 2×2/1×3 repeat tests.
 Saved-PNG edge equality, dimensions, placement and contour checks pass; visual
 approval and runtime/browser qualification remain pending. This correction
 rebuilds North's stone placement as well; it does not replace installed art.
 
-The latest [v4 organic-perimeter review](../../assets/source/maps/desert-north-connections-v4/SOURCE.md)
+The latest v4 organic-perimeter review (`assets/source/maps/desert-north-connections-v4`, not in this repository)
 replaces v3's straight exterior cuts with generated individual stone contours.
 North/East repeat and corner connection checks pass; Center is retained.
 The organic silhouette was subsequently approved by Bader on 2026-11-02. The new organic-profile requirement supersedes
 the preceding straight-East-silhouette request for this sample.
 
 Bader then requested inner-border texture cleanup followed directly by the
-complete set. The [crisp 47-state set](../../assets/source/maps/desert-stone-47-v2/SOURCE.md)
+complete set. The crisp 47-state set (`assets/source/maps/desert-stone-47-v2`, not in this repository)
 contains the cleaned core aliases, all 47 PNGs, a labeled gallery, connection
 rules/selector and repeat/context tests. Saved boundary and unchanged-interior
 checks pass. New-variant visual approval and runtime/browser qualification
@@ -477,7 +477,7 @@ review result. Current reusable prompts are in STYLE_GUIDE.md section 8.
 
 | File/path | Owner | Dimensions, format, frames/states | Source URL + license/credits, or AI tool + prompt/reference + original path | Status |
 | --- | --- | --- | --- | --- |
-| [Desert first batch v1](../../assets/source/maps/desert-first-batch-v1/SOURCE.md) | Hussain; Bader reviews | Sand, rock and crate: 1254 × 1254; RV: 1774 × 887; static originals, opaque sand/transparent objects | Built-in image generation, actual Walter chibi reference and [exact prompts](../../assets/source/maps/desert-first-batch-v1/prompts.json); originals and checksums preserved | User-requested review candidates generated 2026-11-02; opt-in `?mapArt=desert` fixture/live/replay review installed; tile seams, padding, visual acceptance and final RV bounds pending |
+| Desert first batch v1 (`assets/source/maps/desert-first-batch-v1`, not in this repository) | Hussain; Bader reviews | Sand, rock and crate: 1254 × 1254; RV: 1774 × 887; static originals, opaque sand/transparent objects | Built-in image generation, actual Walter chibi reference and exact prompts (`assets/source/maps/desert-first-batch-v1`, not in this repository); originals and checksums preserved | User-requested review candidates generated 2026-11-02; opt-in `?mapArt=desert` fixture/live/replay review installed; tile seams, padding, visual acceptance and final RV bounds pending |
 | [Walter neck-mask idle v6](../../assets/source/players/walter-neckmask-idle-v6/SOURCE.md) | Bader | Six poses per facing; 1152 × 1024 RGBA8 PNG, 4× density | Built-in image generation; user reference, [prompts/provenance](../../assets/source/players/walter-neckmask-idle-v6/SOURCE.md), [bounds/timing/hashes](../../assets/source/players/walter-neckmask-idle-v6/export-record.json) | Active grey mask/pink filters around neck; export and automated checks recorded in WALTER_IDLE_ANIMATION.md; final visual/browser acceptance pending |
 | Walter gas-mask idle v5 | Bader | Six poses per facing; 1152 × 1024 RGBA8 PNG, 4× density | Built-in image generation; prompts/provenance, bounds/timing/hashes | Superseded face-worn mask; originals, prompts and runtime-export-face-mask retained |
 | Walter animated idle v4 | Bader | Six poses per facing, four 3×2 source atlases; 1152 × 1024 RGBA8 idle PNG, 4× density | Built-in image generation; prompts/provenance, bounds/timing/hashes | Superseded unmasked loop; preserved originals and runtime archive; historical automated checks pass; browser loop/jitter/performance acceptance pending |

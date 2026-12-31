@@ -2,13 +2,10 @@
 
 **Decision status:** Mixed; each topic marks its Approved, Proposed, or Open choices.
 **Implementation status:** Common-contract helpers, local server/transport startup,
-connection identity, Rel3c nickname entry/sending, server nickname admission, room
-membership updates, public/private/code admission, and a basic waiting view with
-countdown and host-only map/visibility controls
-implemented; the C5 movement slice (browser movement requests, a fixed-step server
-adapter over Qasim's movement rules, and room-wide position updates) is implemented and
-[checked](MOVEMENT_CHECKS.md); full lobby, remaining gameplay, and the remaining browser
-protocol pending. See [admission evidence](LOBBY_ADMISSION_CHECKS.md).
+Rel3c nickname entry, admission, lobby with countdown and host controls, fixed-step
+matches with room-wide updates, pause, chat and rematch are implemented on the one
+[game server](ARCHITECTURE.md#current-server-modules); full qualification is
+pending.
 The scoped [host-control messages](MESSAGES.md#implemented-lobby-host-controls)
 use the Approved outcome wrapper; unrelated event/schema decisions remain Open.
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain; coding ownership is Approved.
@@ -273,8 +270,10 @@ rejection, and a fragmented message whose total exceeds the cap. Test compressio
 if enabled. Verify browser prevention sends nothing, server oversize closure
 cleans up once, other players continue, and active-match departure follows the
 existing forfeit rules. Confirm approved maximum chat/nickname requests fit.
-The [transport factory tests](../../tests/server/websocket.test.ts) now verify
-these whole/fragmented receiver boundaries and isolation of a healthy connection.
+The [transport checks](../../tests/server/match-delivery.test.ts) verify these
+whole/fragmented receiver boundaries, and
+[realtime-dispatch.test.ts](../../tests/server/realtime-dispatch.test.ts) that only the
+sender is closed.
 Browser send-guard, event admission, and gameplay departure checks remain pending.
 
 ### WebSocket message-fragment limit recommendation
@@ -593,10 +592,8 @@ for protocol failures. Preserve original pending/cached outcomes when reporting
 conflicting ID reuse or an unavailable old result. Bader approved the common
 response fields/codes and event names on 2026-10-11; feature-specific data/codes remain
 separate event decisions. These private responses consume no shared match sequence
-and do not mutate recorded match state. The user-authorized lobby/membership slice
-still answers with its own `player:joined` and `system:error` stand-ins
-([implemented shapes](MESSAGES.md#implemented-room-membership-messages)); that is not
-the Approved `request:result` path and awaits the Proposed admission schema.
+and do not mutate recorded match state. The live server answers joins with
+`request:result` ([entry paths](MESSAGES.md#implemented-lobby-entry-paths)).
 Do not silently retry a bomb request as a new input. Follow
 [Approved manual recovery](../product/LOBBIES.md#approved-connection-recovery):
 preserve nickname/code drafts, require explicit fresh admission, and defer
@@ -813,7 +810,7 @@ examples for each. Proposed payloads/conventions above are not approvals.
 | Evaluator confirmation of the selected provisional lobby policy in GAME_RULES.md | Bader obtains evaluator clarification | Final lobby policy/R04 sign-off |
 | Map layouts, RV display/export, and selection schemas; shared catalog IDs and visible identity are Approved; host map choice/defaults/lock and RV scenery role are Approved in GAME_RULES.md section 9 and character selection behavior in ASSETS.md section 8 | Bader + Qasim + Hussain | Final initial-match data and artwork mapping |
 | Map layouts and exact input schemas; movement delivery and input sequence/confirmation policy are Approved in TIMING.md and movement/bomb/damage/upgrade/outcome rules in GAME_RULES.md | Qasim + team | Rule integration and representative fixtures |
-| Chat delivery/history and admission message contracts are Approved in MESSAGES.md. The retired C3 preview used stand-in shapes recorded in [its scoped contract](MESSAGES.md#c3-room-chat-contract). Remaining post-match schemas are Proposed/Open. Manual recovery and heartbeat/disconnect detection are Approved. Automatic reconnect/session restoration is deferred. Room chat rules, nickname uniqueness/format/editing, POST_MATCH.md's rematch/transfer/reset/cleanup/manual results fallback, and active-match forfeiture/no reconnect are Approved. Countdown joins/leaves are Provisional | Hussain + team | Session transitions and connection handling |
+| Chat delivery/history and admission message contracts are Approved in MESSAGES.md. What the live server sends differs; see [the live chat contract](MESSAGES.md#c3-room-chat-contract). Remaining post-match schemas are Proposed/Open. Manual recovery and heartbeat/disconnect detection are Approved. Automatic reconnect/session restoration is deferred. Room chat rules, nickname uniqueness/format/editing, POST_MATCH.md's rematch/transfer/reset/cleanup/manual results fallback, and active-match forfeiture/no reconnect are Approved. Countdown joins/leaves are Provisional | Hussain + team | Session transitions and connection handling |
 
 Document review passes when all three can explain one join → movement request →
 rule result → update example using the same IDs, coordinates, and time units,

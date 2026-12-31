@@ -1,5 +1,15 @@
 # C3 room chat implementation and checks
 
+> Historical record. The server described here was removed on 2026-12-31
+> (commit 3dbed29); its files and commands no longer exist. See the
+> [current server modules](ARCHITECTURE.md#current-server-modules).
+> Live tests: [server/room-chat.test.ts](../../tests/server/room-chat.test.ts),
+> [contracts/chat.test.ts](../../tests/contracts/chat.test.ts),
+> [client/local-chat.test.ts](../../tests/client/local-chat.test.ts).
+> The Approved text rules, rate limit and history size it checks are still in force
+> ([GAME_RULES.md](../product/GAME_RULES.md#approved-room-chat-rules)); the live contract is in
+> [MESSAGES.md](MESSAGES.md#c3-room-chat-contract).
+
 This record describes the original preview chat. For the connected lobby,
 arena and results after the consolidation, see [shared room chat](ROOM_CHAT_UI.md).
 
@@ -88,11 +98,11 @@ honor focus, ignore repeats until a fresh press, and send the Approved stop inte
 | Files | Change |
 | --- | --- |
 | [shared/chat.ts](../../src/shared/chat.ts), [shared/text.ts](../../src/shared/text.ts), [nickname.ts](../../src/shared/nickname.ts) | Canonical chat validation; reuse grapheme/byte measurements without changing nickname policy |
-| [protocol/chat.ts](../../src/shared/protocol/chat.ts), [protocol/room.ts](../../src/shared/protocol/room.ts) | Shared chat/history/result types, constructors and runtime guards; additive admission history |
-| [server/chat.ts](../../src/server/chat.ts), [rooms.ts](../../src/server/rooms.ts), [websocket.ts](../../src/server/websocket.ts) | Supplied-time connection bucket, room-owned bounded history, validated/authorized deduplicated delivery |
+| `protocol/chat.ts`, `protocol/room.ts` | Shared chat/history/result types, constructors and runtime guards; additive admission history |
+| [server/chat.ts](../../src/server/chat.ts), `rooms.ts`, `websocket.ts` | Supplied-time connection bucket, room-owned bounded history, validated/authorized deduplicated delivery |
 | Former preview adapter `src/client/network/requests.ts`, [connection.ts](../../src/client/network/connection.ts), [main.ts](../../src/client/main.ts) | Shared-counter sends, one pending operation, normalized current-context receipt and application actions |
 | Former preview files `src/client/screens/nickname.ts` and `src/client/styles.css` | Preview app's safe keyed chat list, input/Send/feedback, lifecycle and focus boundary |
-| [contract tests](../../tests/contracts/chat.test.ts), [server tests](../../tests/server/chat.test.ts) and former preview client tests | 28 focused tests at the time of this check |
+| [contract tests](../../tests/contracts/chat.test.ts), `server tests` and former preview client tests | 28 focused tests at the time of this check |
 | Former preview nickname tests and [connection tests](../../tests/client/connection.test.ts) | Expected initial state includes local chat state |
 | [README](../../README.md), [docs index](../README.md), [PRD](../product/PRD.md), [game rules](../product/GAME_RULES.md), [plan](../planning/PROJECT_PLAN.md), [decision checklist](../planning/OPEN_DECISIONS.md), [interfaces](INTERFACES.md), [conventions](CONVENTIONS.md), [messages](MESSAGES.md), [contract checks](CONTRACT_CHECKS.md), this record | Contract/status/evidence links and scoped completion limits |
 
@@ -221,7 +231,7 @@ fixtures leave source history intact, but transport/UI rematch remains blocked.
 **Files changed in this follow-up only:**
 
 - The former `src/client/screens/nickname.ts` contained the reset hook fix.
-- [tests/server/chat.test.ts](../../tests/server/chat.test.ts): expanded 150-message
+- `tests/server/chat.test.ts`: expanded 150-message
   checks and three new integration tests for phases/expiry, simultaneous rooms,
   sender identity/removal and late rematch return.
 - The former `tests/client/chat.test.ts` added thirteen tests
@@ -312,8 +322,8 @@ remaining C3 chat checklist items:
   (`Date.now()`, `new Date()`, `performance.now()`, `setTimeout`, or hidden global clocks)
   exist inside the rate-limit calculation.
 - Real monotonic server time enters at the networking transport boundary:
-  in [src/server/websocket.ts](../../src/server/websocket.ts) (`handleRoomRequests`)
-  and [src/server/connections.ts](../../src/server/connections.ts) (`trackConnections`),
+  in `src/server/websocket.ts` (`handleRoomRequests`)
+  and `src/server/connections.ts` (`trackConnections`),
   where `nowMs()` defaults to `performance.now()`. On message receipt,
   `const receivedAtMs = nowMs()` captures receipt time and passes it directly
   to `chatAllowance.spend(receivedAtMs)`.

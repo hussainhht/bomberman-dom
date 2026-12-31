@@ -1,13 +1,10 @@
 # Executable common contracts and event-schema handoff
 
 **Decision status:** Uses already Approved common envelope/version/ID/numeric conventions.
-**Implementation status:** Common helpers and fixtures implemented; a separate
-WebSocket configuration factory has isolated transport checks. Application server
-startup, configured local proxy and built serving are integrated with
-connection UUID assignment, outbound nickname-entry sending, server nickname
-admission, and room updates; event schemas, authorization, full lobby, and
-game integration are not complete. See the
-[runtime integration checks](ARCHITECTURE.md#local-runtime-configuration).
+**Implementation status:** Common helpers and fixtures implemented. The live server
+validates the common envelope and each event it handles; full schema approval and
+qualification are not complete. See the
+[current server modules](ARCHITECTURE.md#current-server-modules).
 **Task owner:** Bader for this shared-contract preparation. **Reviewers:** Qasim and Hussain; review has not run.
 **Dependencies:** Approved [CONVENTIONS.md](CONVENTIONS.md); exact event-field approval and setup before integration.
 
@@ -18,11 +15,15 @@ game integration are not complete. See the
 | [common.ts](../../src/shared/protocol/common.ts) | One browser/Node-compatible ES module for common preflight and Approved primitive formats |
 | [common.json](../../tests/fixtures/contracts/common.json) | Shared positive/negative examples for envelope/version and ID formats |
 | [common.test.ts](../../tests/contracts/common.test.ts) | Node built-in runner checks the fixtures and numeric boundaries |
-| [connection.ts](../../src/shared/protocol/connection.ts), [connection.json](../../tests/fixtures/contracts/connection.json), and [connection.test.ts](../../tests/contracts/connection.test.ts) | Connection-only `player:connected` shape, using existing common preflight and UUID validation; see [its authorization/schema](MESSAGES.md#connection-identity-assignment) |
-| [join.ts](../../src/shared/protocol/join.ts), [join.json](../../tests/fixtures/contracts/join.json), and [join.test.ts](../../tests/contracts/join.test.ts) | Existing outbound `player:join` shape/local blank check, plus inbound shape guard for authoritative nickname feedback |
 | [nickname.ts](../../src/shared/nickname.ts) and [nickname.test.ts](../../tests/contracts/nickname.test.ts) | Approved Unicode normalization, characters, grapheme/byte limits, and normalized room-local comparison |
-| [room.ts](../../src/shared/protocol/room.ts), [room.json](../../tests/fixtures/contracts/room.json), and [room.test.ts](../../tests/contracts/room.test.ts) | Exact join result, public room update, leave request, and error shapes for the [user-authorized membership slice](MESSAGES.md#implemented-room-membership-messages) |
-| [game.ts](../../src/shared/protocol/game.ts) and [game.test.ts](../../tests/contracts/game.test.ts) | `player:move`, `game:start` and `game:update` shapes, forbidden client claims and normalizing readers for the [user-authorized movement slice](MESSAGES.md#implemented-movement-slice-c5); checks are in [MOVEMENT_CHECKS.md](MOVEMENT_CHECKS.md) |
+| [clock.ts](../../src/shared/protocol/clock.ts) and [clock.test.ts](../../tests/contracts/clock.test.ts) | The `clock:ping` / `clock:pong` probe |
+| [lobby-controls.ts](../../src/shared/protocol/lobby-controls.ts) and [lobby-controls.test.ts](../../tests/contracts/lobby-controls.test.ts) | Host control requests |
+| [lobby-movement.ts](../../src/shared/protocol/lobby-movement.ts) and [lobby-movement.test.ts](../../tests/contracts/lobby-movement.test.ts) | `lobby:move` and lobby positions |
+| [map-vote.ts](../../src/shared/protocol/map-vote.ts), [character.ts](../../src/shared/protocol/character.ts) and [map-vote-and-character.test.ts](../../tests/contracts/map-vote-and-character.test.ts) | Map vote and character selection |
+| [chat.ts](../../src/shared/chat.ts) and [chat.test.ts](../../tests/contracts/chat.test.ts) | Chat text rules |
+
+The connection, join and room-membership validators and fixtures of the first server
+were removed on 2026-12-31 (commit 3dbed29).
 
 `parseCommonMessage(text)` accepts only one JSON object with integer version 1,
 a `namespace:event` string, an object payload, and finite numeric data.
@@ -60,7 +61,7 @@ No sockets, DOM, Rel3c APIs, dependencies, randomness, or timing drivers are add
 [TypeScript adoption](ARCHITECTURE.md#approved-typescript-adoption) was Approved
 on 2026-10-11. The helpers and tests are now TypeScript with strict checking;
 runtime validation and fixture behavior are retained. The migration setup and
-checks are recorded in ARCHITECTURE.md; event dispatch remains unimplemented.
+checks are recorded in ARCHITECTURE.md; event dispatch was not implemented then.
 
 ## Run and evidence
 
@@ -150,15 +151,15 @@ Schema coding ownership is Approved: Hussain for event transport,
 Qasim for rule/entity data, Bader for client application/replay; all three review.
 Exact schemas, extra events, and integration are not settled by this preparation
 task. [Exact runtime/dependency pins](ARCHITECTURE.md#approved-runtime-and-dependency-pins)
-were separately Approved by Bader on 2026-10-11. The connection event and outbound
-nickname-entry request above implement separate 2026-10-12 user requests; they do
+were separately Approved by Bader on 2026-10-11. The first server's connection event and outbound
+nickname-entry request implemented separate 2026-10-12 user requests; they did
 not complete the pending admission/gameplay handoff.
 
 ## C3 chat validation and delivery
 
 The user-authorized [C3 contract](MESSAGES.md#c3-room-chat-contract) is implemented
-by the shared `chat.ts` event validators, server room/connection boundary and
-existing Rel3c screen. Common preflight alone still grants no authority.
-[CHAT_CHECKS.md](CHAT_CHECKS.md) records Unicode/byte boundaries, duplicate outcomes,
-supplied-time rate limits, bounded history, independent sockets and browser UI
-verification, with gameplay/rematch integration limitations.
+by [chat.ts](../../src/server/chat.ts), the text rules in
+[chat.ts](../../src/shared/chat.ts) and the existing Rel3c screen. Common preflight
+alone still grants no authority. Live checks:
+[room-chat.test.ts](../../tests/server/room-chat.test.ts). The record of the first
+version is [CHAT_CHECKS.md](CHAT_CHECKS.md).

@@ -1,5 +1,10 @@
 # Playable-state plan
 
+> Historical record. An audit of 2026-11-11. The first server it mentions was removed on 2026-12-31
+> (commit 3dbed29); its files and commands no longer exist. See the
+> [current server modules](../technical/ARCHITECTURE.md#current-server-modules).
+> Live tests are in [tests/server](../../tests/server/admission.test.ts).
+
 **2026-11-30 decision update:** Bader selected the existing root experience as
 Classic and retired the alternate client and movement preview. Section 4.2
 records the new decision. Other tasks retain their original status.

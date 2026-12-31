@@ -97,7 +97,7 @@ Rendered **exclusively with DOM and CSS** using [**Rel3c**](https://github.com/l
 | **HTTP** | Express `5.3.0` | Health check, invite address and the built page, on the same Node server and port as `/ws` |
 | **Transport** | `ws` `8.23.4` + native `WebSocket` | Authoritative JSON messages over `/ws` with runtime schema validation |
 | **Build & Tooling** | Vite `8.3.7`, `tsx` `4.23.15`, npm `11.16.0` | Fast HMR dev server with `/ws` proxy; single-command LAN production launch |
-| **Testing** | Node Test Runner (`node:test`) | 113 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
+| **Testing** | Node Test Runner (`node:test`) | 91 `*.test.ts` files run via `tsx --test` + separate Playwright browser & replay suites |
 | **Background Workers** | Web Workers | Off-main-thread lossless replay capture and playback |
 
 ---
@@ -299,9 +299,9 @@ bomberman-dom/
 │   │   ├── victory/         # Victory scene: timeline, camera, one performance per character
 │   │   └── invite.ts        # Room invite link parsing & generation
 │   ├── game/                # Pure deterministic rules, map gen, swept movement, collisions, abilities
-│   ├── server/              # Authoritative Express/ws server, orchestrator, heartbeat, fixed step
-│   └── shared/              # Constants, types, nickname/room-code rules, protocol validators
-├── tests/                   # 113 *.test.ts suites + Playwright browser & replay harnesses
+│   ├── server/              # Authoritative server: Express for HTTP, ws for play, rooms, matches, fixed step
+│   └── shared/              # Constants, nickname/room-code rules, protocol validators
+├── tests/                   # 92 *.test.ts suites + Playwright browser & replay harnesses
 ├── public/assets/           # Served runtime sprites, map pieces, effects PNGs, OFL fonts
 ├── assets/source/           # Source SVGs, generation prompts, metadata & archival art records
 ├── scripts/                 # Dependency check, map-piece checker, art export & perf scripts

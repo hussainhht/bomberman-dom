@@ -304,9 +304,9 @@ This supersedes the earlier code/link entry direction and invite-link proposal.
 **Proposed** in the
 [checklist](../planning/OPEN_DECISIONS.md#3-rooms-player-names-chat-and-results).
 
-**Implementation status:** Implemented and checked for live admission and the
-server rematch API; [evidence](../technical/LOBBY_ADMISSION_CHECKS.md). Full rematch
-UI/protocol and remaining resource budgets are pending.
+**Implementation status:** Implemented for live admission and rematch;
+[checks](../../tests/server/admission.test.ts). Remaining resource budgets are
+pending.
 **Owner:** Hussain. **Reviewers:** Bader and Qasim.
 **Dependencies:** Server-issued room identity, nickname rules, atomic admission,
 and lookup/join responses. The user-authorized admission schema is now
@@ -327,6 +327,9 @@ resource limits are Open.
 | Already joined | Do not transfer automatically. If the code targets the current room, keep its membership. Otherwise explain that the player must leave the current room first; approved leave/forfeiture behavior applies |
 | Failures | Explain invalid/expired, full, reserved, or already-started targets without routing elsewhere; keep the nickname available for another attempt. Exact error fields/messages remain Open |
 | Copy controls | Copy code copies the six letters. If clipboard access fails, leave selectable text available for manual copying and do not claim success |
+
+**Not implemented** ("Already joined"): a join from inside a waiting room moves the
+person and gives up the old seat.
 
 **Reason and impact:** Six letters are easy to read aloud/type and fit the lobby.
 Codes-only joining supports friends without invite URL parsing or an additional
@@ -362,6 +365,8 @@ are recorded in [the check record](../technical/LOBBY_ADMISSION_CHECKS.md):
   deletion removes its mapping; the next rematch gets a new code.
 - Typing/copying only changes local UI; repeated joins preserve one
   membership. An existing member is not moved to another room without leaving.
+  **Not implemented:** a join from inside a waiting room moves the person and gives
+  up the old seat.
 - In Chrome/Firefox, Copy success/failure feedback matches the clipboard result,
   manual selection remains possible, and copying/typing does not affect gameplay.
 - Repeated rooms/restarts leave bounded lookup state. Replay contains no code-entry
@@ -373,9 +378,8 @@ are recorded in [the check record](../technical/LOBBY_ADMISSION_CHECKS.md):
 
 **Prepared:** 2026-10-10. **Approved by Bader:** 2026-10-10.
 **Decision status:** Approved.
-**Implementation status:** Implemented and checked for admission and the server
-rematch API; see the [check record](../technical/LOBBY_ADMISSION_CHECKS.md#c2-acceptance-audit).
-Full post-match protocol/UI integration remains pending.
+**Implementation status:** Implemented for admission and rematch rooms; see
+[admission.test.ts](../../tests/server/admission.test.ts).
 
 **Approved decision:** Try at most 16 random code candidates per room creation:
 one initial candidate and up to 15 additional candidates. Use the Approved
@@ -443,7 +447,7 @@ when that person leaves. Bader displays role changes and Hussain validates them;
 Qasim reviews phase/outcome boundaries so host changes never affect simulation.
 Map/visibility control requests, setting fields, and responses were Approved by
 Bader on 2026-10-12 in [MESSAGES.md](../technical/MESSAGES.md#host-setting-request-recommendation).
-The scoped preview implementation records role/control fields and responses in
+The live implementation records role/control fields and responses in
 [MESSAGES.md](../technical/MESSAGES.md#implemented-lobby-host-controls).
 Host identity/full-room schema review and integrated checks remain pending.
 

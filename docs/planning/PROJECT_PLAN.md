@@ -1,5 +1,9 @@
 # Two-week task plan
 
+Progress entries dated before 2026-12-31 that name a server describe the code of
+that day. The first server was removed on 2026-12-31 (commit 3dbed29); see the
+[current server modules](../technical/ARCHITECTURE.md#current-server-modules).
+
 **2026-10-27 Hussain implementation update:** C1–C11 have a current per-task
 implementation/verification record in the completion report (removed; see HUSSAIN_NETWORKING.md).
 Independent heartbeat, room timing/order, recovery, rematch networking and
@@ -453,7 +457,7 @@ do not turn it into a new commitment or assign calendar dates. Remaining details
 have not all been settled:
 
 - [Admission fields/final outcomes and room snapshots](../technical/MESSAGES.md#lobby-admission-request-recommendation)
-  still need team agreement; the implemented entry acknowledgements are stand-ins.
+  still need team agreement; entry is answered by the Approved `request:result`.
   Host-control messages are scoped user-authorized shapes pending schema review.
 - [Rematch/transfer messages and client confirmation](../product/POST_MATCH.md#approved-room-transition-and-reset)
   remain C7 integration dependencies for end-to-end fresh-code verification.

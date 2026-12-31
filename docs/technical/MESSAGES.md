@@ -5,12 +5,15 @@ positions, `lobby:move`, `room:play-again`, its correlated transfer result and
 `room:expired` are recorded in [the networking handoff](HUSSAIN_NETWORKING.md#scoped-wire-contracts).
 Opt-in full-rule frame/codec contracts and their test-only fixtures are recorded
 there separately. These are user-authorized implementation choices awaiting team
-schema review, not new approvals of this document's Proposed examples.
+schema review, not new approvals of this document's Proposed examples. Of these,
+room revisions and `lobby:move` remain; `room:play-again`, its transfer result,
+`room:expired` and the opt-in frame contracts were removed on 2026-12-31. A rematch
+is now `player:join` with `"mode": "rematch"`.
 
 **Decision status:** Mixed — request outcome responses, lobby admission, movement/bomb, chat, and host-setting contracts Approved; other per-event/entity
 schemas remain Proposed/Open. Common conventions and gameplay choices are separately Approved.
-**Implementation status:** Classic uses the authoritative `/ws` orchestrator.
-The scoped C3/C5 preview contracts below describe the retired development path.
+**Implementation status:** Classic uses the authoritative `/ws` orchestrator, the
+only game server. The first server's messages were removed on 2026-12-31 (commit 3dbed29).
 Approved-contract alignment and complete qualification remain pending.
 [Current routing](ARCHITECTURE.md#approved-single-classic-client)
 **Maintainer:** Bader. **Reviewers:** Qasim and Hussain.
@@ -46,7 +49,7 @@ The room list, Ready and returning to a seat add the messages
 | `player:move` directions | Client to server | Also two held keys, newest first, for example `"up-right"` or `"right-up"` |
 
 Join refusals: `JOIN_DECLINED`, `JOIN_CANCELLED`, `JOIN_PENDING`, `JOIN_COOLDOWN`.
-Resume refusal: `SEAT_GONE`. `room:expired` is no longer sent by the live server.
+Resume refusal: `SEAT_GONE`. The server sends no `room:expired`.
 
 ## Implemented match pause contract
 
@@ -85,7 +88,7 @@ retires the active pause UI. See the [menu integration](IN_GAME_MENU.md).
 
 **Scope:** C1 basic nickname/Join flow only.
 **Decision status:** Pending team approval.
-**Implementation status:** The basic Join messages below are already implemented and tested; this review records agreement on their exact wire contract.
+**Implementation status:** This review concerns the first server's Join messages, removed on 2026-12-31 (commit 3dbed29). Today `player:join` is answered by `request:result`, and the server sends no `player:joined`.
 
 The C1 basic Join contract consists of:
 
@@ -112,7 +115,7 @@ admission schema was Approved by Bader on 2026-10-12. The question above therefo
 rewording before approval; no approval is recorded here.
 
 Read each section's status. Except for the implemented connection, nickname-entry,
-lobby-entry, and room-membership stand-ins, examples explain candidate field
+lobby-entry, and room-membership sections, examples explain candidate field
 shapes; the complete protocol is not ready for implementation.
 Read [CONVENTIONS.md](CONVENTIONS.md) for Approved envelope/IDs/coordinates,
 [TIMING.md](TIMING.md) for timing, and [MATCH_SYNC.md](MATCH_SYNC.md) for ordering.
@@ -148,50 +151,40 @@ Contents:
 **Finalized for implementation:** 2026-10-16 under the user's scoped C3 request.
 This is a user-authorized contract, not a recorded team approval of other schemas.
 **Owner:** Hussain. **Reviewers:** Bader and Qasim; team review pending.
-It reuses version 1, scoped counters, the existing private admission response,
-and the Approved request outcome wrapper. No database or replay chat is added.
+It reuses version 1, scoped counters and the Approved request outcome wrapper.
+No database or replay chat is added. The table shows the live server
+([chat.ts](../../src/server/chat.ts)); the first version, with its `player:joined` history field,
+was removed on 2026-12-31 (commit 3dbed29).
 
-| Direction/event | Required supported fields |
+| Direction/event | Supported fields |
 | --- | --- |
-| Browser → server `chat:send` | Top-level `protocolVersion: 1`, `requestId: req_N`; `payload: { text: string }`. No room target. Reject sender/player/nickname/room/message/time/order claims at envelope or payload level. Ignore harmless unknown additions |
-| Server → room `chat:message` | Top-level `protocolVersion: 1`, `roomId`, `serverTimeMs`; `payload: { messageId: chat_N, playerId, nickname, text }`. Sender UUID/name are a snapshot at acceptance; text is canonical. Time uses the server-process monotonic ms clock |
-| Server → requester `request:result` accepted | `requestId`; `payload: { status: "accepted", data: { roomId, messageId } }`. References the delivered message; never appends a row itself |
-| Server → requester `request:result` rejected | `requestId`; `payload: { status: "rejected", code, message }`. Codes: `INVALID_REQUEST` (bad payload/authority claims), `NOT_IN_ROOM`, `CHAT_EMPTY`, `CHAT_TOO_LONG`, `CHAT_TOO_MANY_BYTES`, `CHAT_INVALID_TEXT`, `CHAT_RATE_LIMITED`, `CHAT_ID_EXHAUSTED` |
-| Server → newly admitted member `player:joined` | Existing fields plus optional `payload.chatHistory`, an ordered array of at most 100 `{ messageId, playerId, nickname, text, serverTimeMs }` entries. Omission means empty history on new admission. Only a newly admitted member receives retained history; existing members receive the usual roster update |
+| Browser → server `chat:send` | `payload: { text: string }`, optional `requestId` for an answer, optional `roomId` which must be the sender's room. The sender is the connection; other claims are ignored |
+| Server → room `chat:message` | `protocolVersion: 1`, `roomId`, `serverTimeMs`; `payload: { messageId: chat_N, playerId, nickname, text }`. Sender UUID/name are a snapshot at acceptance; text is canonical. Time uses the server-process monotonic ms clock |
+| Server → requester `request:result` accepted | `payload: { status: "accepted", data: { roomId, messageId, text } }`. It refers to the delivered message and never appends a row itself |
+| Server → requester `request:result` rejected | `payload: { status: "rejected", code, message }`. Codes: `NOT_IN_ROOM`, `CHAT_EMPTY`, `CHAT_TOO_LONG`, `CHAT_TOO_MANY_BYTES`, `CHAT_INVALID_TEXT`, `CHAT_RATE_LIMITED` |
+| Server → joining or returning member | The kept `chat:message` lines, one by one, right after the accepted join or resume result |
 
-All events use the existing object payload and common validators. Chat is allowed
-in waiting/countdown/playing/finished for current members, including eliminated
-members retained on the roster. The server commits history, returns the private
-accepted result, then broadcasts the message synchronously; a successful join's
-history precedes subsequent live chat. Request registration/rejections share the
-existing connection-wide greatest-seen counter and 256-result/30,000-ms cache.
-Same-meaning duplicates return only the original result, without rebroadcast,
-new message IDs, or token costs. Changed/stale IDs use existing
-`REQUEST_ID_CONFLICT`/`RESULT_UNAVAILABLE` protocol errors. Malformed envelope/ID,
-unsupported version and unsupported event use existing `system:error` behavior;
-raw exceptions never become chat feedback.
+Chat is allowed in waiting, countdown, playing and results for current members,
+including eliminated ones. The server adds the line to the room's history,
+broadcasts it, then answers the sender. A repeated request ID is a new line, see
+[duplicate handling](CONVENTIONS.md#approved-request-duplicate-handling).
 
 Order is the positive numeric suffix of `chat_N` within a room, never lexical ID
-sorting or client time. Retention does not reset that counter. Before safe integer
-overflow, reject with `CHAT_ID_EXHAUSTED`. Destroy history with its room; a new
-room/rematch starts empty at `chat_1`. A duplicate join result must not overwrite
-already applied live history. A failed transfer preserves current history.
+sorting or client time. The last 100 lines are kept, and the history goes with its
+room; a new room or rematch starts empty at `chat_1`.
 
 Text follows [Approved chat normalization](../product/GAME_RULES.md#approved-room-chat-rules):
 well-formed Unicode, NFC, tabs/line breaks to spaces, collapsed/trimmed whitespace,
 no remaining controls/format characters except U+200C/U+200D, and at least one
 letter/number/punctuation/symbol. Count grapheme clusters using the same
 `Intl.Segmenter` basis as nicknames; enforce both 200 graphemes and 800 UTF-8 bytes
-on normalized text. Failure preserves the draft; accepted results clear only the
-submitted draft, leaving any newer edit intact. One chat request may be pending
-per browser connection; no automatic retries/timeouts that resubmit intentions.
-A connection lost while pending preserves the draft but clears old history.
+on normalized text.
 
 Rate allowance starts at three per connection and refills fractionally from
-supplied monotonic time, capped at three (`elapsedMs / 2000`). Validate membership
-and text before spending; only accepted sends cost a token or allocate an ID.
-Screen/room changes do not reset the bucket; fresh manual connections follow the
-existing new-UUID policy. Client feedback is advisory, never a second limiter.
+supplied monotonic time, capped at three (`elapsedMs / 2000`). Membership and text
+are checked before spending; only accepted sends cost a token or take an ID.
+Screen and room changes do not reset it. Client feedback is advisory, never a
+second limiter. Live checks: [room-chat.test.ts](../../tests/server/room-chat.test.ts).
 
 <a id="request-outcome-response-recommendation"></a>
 
@@ -200,7 +193,7 @@ existing new-UUID policy. Client feedback is advisory, never a second limiter.
 **Prepared:** 2026-10-11, following approval of the browser connection/screen contract.
 **Approved by Bader:** 2026-10-11. **Decision status:** Approved.
 **Implementation status:** Implemented for the scoped lobby host controls below;
-join still uses its recorded stand-ins. Other request outcomes remain pending.
+join now answers with `request:result`. Other request outcomes remain pending.
 
 **Approved decision:** Use one private `request:result` message for the final outcome
 of an admitted request that requires explicit outcome feedback. Use `system:error`
@@ -314,7 +307,7 @@ drafts; verify no automatic resend or response entry in match replay.
 **Prepared:** 2026-10-11, after approval of common request outcomes.
 **Reviewed:** 2026-10-12.
 **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
-**Implementation status (2026-10-17):** The current client/server now connect all
+**Implementation status (2026-10-17):** The current client/server connect all
 three entry modes using `payload.code`, correlated admission results, private
 room exclusion from Quick play and canonical six-letter codes. The
 [real-client/server regression checks](../../tests/client/lobby-integration.test.ts)
@@ -443,13 +436,14 @@ in two real Chrome/Firefox clients. These documents add no playable joining flow
 
 **Authorization:** User's Player Connection implementation request, 2026-10-12.
 **Decision status:** Approved for this connection-only task. **Implementation
-status:** Implemented; verification is recorded in
-[ARCHITECTURE.md](ARCHITECTURE.md#player-connection-check).
+status:** Not implemented in the live server: it sends no `player:connected`. A
+connection gets its player ID with its first seat, in the accepted
+`request:result` of `player:join`. The first implementation was removed on 2026-12-31 (commit 3dbed29);
+its record is in [ARCHITECTURE.md](ARCHITECTURE.md#player-connection-check).
 **Reason:** Tell each accepted browser its server-generated connection identity
-without implementing nickname admission or rooms. The existing `player:joined`
-draft requires admission/request/room context and is unsuitable for this step.
+without implementing nickname admission or rooms.
 
-The server sends this text message once, only to the newly accepted `/ws` socket,
+The Approved message was sent once, only to the newly accepted `/ws` socket,
 before any browser request or room admission:
 
 ```json
@@ -460,28 +454,11 @@ before any browser request or room admission:
 }
 ```
 
-Required fields are the existing version-1 common envelope, the exact type
+Required fields are the version-1 common envelope, the exact type
 `player:connected`, and `payload.playerId` as a lowercase unprefixed UUID v4.
 There is no request correlation, room/match context, sequence, or gameplay data.
-This is server-to-client only; sending it from a browser grants no identity or
-membership. The server registry and browser network module retain identity for
-the socket lifetime and clear it on close; a fresh socket receives a fresh ID.
-Later admission must use that connection-derived identity.
-
-[connection.ts](../../src/shared/protocol/connection.ts) provides the shared type,
-constructor, and event guard after existing common-envelope preflight. The
-browser copies only the validated `playerId`; additive unknown fields are ignored
-under CONVENTIONS.md. Invalid/binary/version-mismatched messages cannot set an ID,
-and further assignments cannot replace one on the same socket. Development logs
-show the ID and invalid-message/version feedback; no UI or automatic recovery is
-introduced. [Connection fixtures](../../tests/fixtures/contracts/connection.json)
-cover accepted/rejected shapes, and
-[server tests](../../tests/server/connections.test.ts) cover allocation, collision
-retry, client spoofing, separate records, and normal/error/abrupt cleanup.
-
-Other event schemas, admission/phase checks, heartbeat, server-message/rate/queue
-budgets, and gameplay/replay integration remain pending. This authorization does
-not approve the draft joining/chat/game schemas below.
+It is server-to-client only; sending it from a browser grants no identity or
+membership.
 
 ## 3. Browser requests
 
@@ -504,166 +481,67 @@ is Approved; it includes the serialized envelope/context/payload, not just text 
 
 **Authorization:** User's Nickname / Join implementation request, 2026-10-12.
 **Decision status:** Approved for outbound nickname-entry sending only.
-**Implementation status:** Implemented, including server admission below.
-**Reason/impact:** Let the existing entry screen send the requested intention
-without implementing admission, rooms, or acknowledgements. The following
-existing draft shape is used with the Approved common envelope and request IDs:
-
-```json
-{
-  "protocolVersion": 1,
-  "type": "player:join",
-  "requestId": "req_1",
-  "payload": { "nickname": "Bader" }
-}
-```
-
-Direction is browser-to-server over the existing open socket, from nickname
-entry before admission. Required fields are integer `protocolVersion: 1`, exact
-`type: "player:join"`, a canonical safe `req_N` request ID, and string
-`payload.nickname`. The local guard rejects only `nickname.trim().length === 0`;
-otherwise the entered string is sent unchanged for later authoritative
-normalization/format/uniqueness validation. No player/room/match ID is supplied.
-The pure [join helpers](../../src/shared/protocol/join.ts) reuse common preflight
-and ID checks; their guard is not authorization or complete nickname validation.
-Unknown additive fields may be ignored under CONVENTIONS.md; the sender creates
-only supported fields, and future receivers must copy only validated data.
-
-One request adapter belonged to the former preview's
-existing socket and owns its increasing counter. Allocate immediately before
-sending, retain the counter across repeated clicks, and reset for a fresh socket.
-Blank/closed/oversize attempts send nothing and allocate no ID; a send exception
-consumes its attempted ID and returns local feedback without retry. Enforce the
-Approved inclusive 8,192-byte UTF-8 cap on the complete serialized request,
-including JSON escaping. No outgoing queue, duplicate-request cache, reply,
-automatic reconnect, or membership change is introduced.
-
-The preview's former Rel3c screen used a single form-submit
-handler for both Join and Enter, preserving the draft on validation/send failure.
-Networking stays outside deterministic actions and recorded state; success means
-the local send returned, not server admission. Tests/browser evidence live in
+**Implementation status:** Replaced. The first version sent a `player:join` with
+only `payload.nickname` and was removed on 2026-12-31 (commit 3dbed29). The live request also
+needs `payload.mode`, see below. The check record is in
 [ARCHITECTURE.md](ARCHITECTURE.md#nickname-entry-and-outbound-join-check).
-The [room-membership slice](#implemented-room-membership-messages) now adds server
-nickname validation, waiting-room admission, repeated-join safety, and updates.
-Admission request-ID retention/deduplication is implemented below; full lobby
-integration remains pending. The chat request follows the [user-authorized C3 contract](#c3-room-chat-contract).
+
+The chat request follows the [C3 contract](#c3-room-chat-contract).
 
 #### Implemented lobby entry paths
 
 **Authorization:** User's three lobby-admission tasks, 2026-10-12. **Status:**
-Implemented; [verification record](LOBBY_ADMISSION_CHECKS.md). These additions use
-Approved lobby behavior; they do not record team approval of unrelated schemas.
+Implemented. These use Approved lobby behavior; they do not record team approval of
+unrelated schemas. The first version (`room:create`, `room:join`, `player:joined`)
+was removed on 2026-12-31 (commit 3dbed29); its [record](LOBBY_ADMISSION_CHECKS.md) remains.
 
-| Browser request | Required payload | Admission |
+Every entry is `player:join` with a `requestId`, `payload.nickname`, `payload.mode`
+and an optional `payload.characterId`:
+
+| `mode` | Extra field | Admission |
 | --- | --- | --- |
-| `player:join` | `{ "nickname": "Bader" }` | Quick play: oldest eligible public room, or a new public room |
-| `room:create` | `{ "nickname": "Bader" }` | Create a private room and admit its creator |
-| `room:join` | `{ "nickname": "Bader", "code": " kqmptr " }` | Only the requested public/private room; no automatic fallback |
+| `quick_play` | None | Oldest public waiting or counting-down room with a free place, or a new public room |
+| `create_lobby` | None | New private room |
+| `code` | `code` | Only the named room, public or private; never another one |
+| `room` | `roomId` | A room from the list; a private room's host answers first |
+| `rematch` | None | The shared room of the finished match |
 
-Each uses the existing integer `protocolVersion: 1`, canonical `req_N` request
-ID, and object payload. The shared [join module](../../src/shared/protocol/join.ts)
-validates shape after common preflight. The server uses the connection UUID,
-shared nickname normalization, room-local name/seat protections and supplied-time
-waiting/countdown checks. Unknown additive player/room/host/count fields confer
-no authority. Server-only events sent by a browser are rejected.
-
-Code entry trims outer whitespace and uppercases ASCII a–z only; exactly six
-letters from `ABCDEFGHJKLMNPQRSTUVWXYZ` are required. Lookup failure is never
-Quick play. A member requesting their current code keeps the accepted name and
-membership; another code requires leaving first. Repeated Quick play/Create
-requests from an already admitted connection also keep its existing assignment.
-No nickname rename or second membership is created.
-
-All successful paths reuse `player:joined` (unchanged shape), followed by the
-existing room-local `room:update` on a new admission. The server includes these
-additive fields in its payload:
-
-```json
-{
-  "phase": "waiting",
-  "players": [{ "id": "11111111-1111-4111-8111-111111111111", "nickname": "Bader" }],
-  "code": "KQMPTR",
-  "visibility": "private",
-  "mapId": "super_meth_lab",
-  "hostPlayerId": "11111111-1111-4111-8111-111111111111",
-  "deadlineMs": null
-}
-```
-
-`code` is the live six-letter code, separate from the UUID; `visibility` is
-`public`/`private`; Host is a member UUID (null only for an empty roster).
-`deadlineMs` is a finite nonnegative server-process monotonic deadline or null.
-It means waiting expiry in `waiting`, match/admission closure in `countdown`,
-and null in `playing`/`finished`. The receiver validates each extension when
-present and accepts legacy phase/players-only version-1 snapshots. The current
-waiting view requires complete metadata and receives it from the current server;
-previous field meanings/types and version remain unchanged.
-
-Failures reuse correlated `system:error`. Added codes are `INVALID_ROOM_CODE`,
-`ROOM_NOT_FOUND` (unknown/deleted/expired), `ROOM_RESERVED`, `ROOM_CLOSED`,
-`ROOM_CREATION_FAILED`, and `ALREADY_JOINED`, plus the Approved protocol-error
-codes `REQUEST_ID_CONFLICT` and `RESULT_UNAVAILABLE`.
-Existing nickname/message/version/full errors remain. Failed admission creates
-no membership and preserves client nickname/code drafts for a deliberate retry.
-
-Supported canonical request IDs register before event validation. The
-[Approved result retention](CONVENTIONS.md#implemented-admission-result-retention)
-(at most 256 completed records, each expired at 30,000 ms) returns the same outcome
-for a matching duplicate (normalized nickname/code, ignoring unknown fields);
-changed content/type is rejected with `REQUEST_ID_CONFLICT`. An evicted or expired
-ID reports `RESULT_UNAVAILABLE` and never repeats allocation/admission. Rejected
-requests consume their IDs too. Corrections use a fresh ID; the browser's existing
-counter now serves all three requests. No automatic retry is introduced.
+Code entry trims outer whitespace and uppercases ASCII a–z; exactly six letters
+from `ABCDEFGHJKLMNPQRSTUVWXYZ` are required. The accepted `request:result` data is
+`{ playerId, roomId, roomCode, nickname, characterId, seatToken }`, followed by the
+room's kept chat lines and `room:update`. Rejection codes: `INVALID_REQUEST`,
+`INVALID_NICKNAME`, `NICKNAME_TAKEN`, `INVALID_CODE`, `ROOM_NOT_FOUND`, `ROOM_FULL`,
+`ROOM_RESERVED`, `MATCH_ALREADY_STARTED`, `REMATCH_UNAVAILABLE`,
+`REMATCH_ALREADY_STARTED`, `CODE_ALLOCATION_FAILED`, `JOIN_PENDING`,
+`JOIN_COOLDOWN`, `JOIN_DECLINED`, `JOIN_CANCELLED`. A join from inside a waiting
+room moves the person and gives up the old seat. A repeated request ID is executed
+again; the client never resends. Live checks:
+[admission.test.ts](../../tests/server/admission.test.ts).
 
 #### Implemented lobby host controls
 
 **Authorization:** User's Host label and host-only map/visibility tasks,
-2026-10-15. **Status:** Implemented and checked in the existing lobby slice;
-team schema review remains pending. This adds only the fields/events needed for
-these controls, using the Approved version-1 envelope and `request:result`
-wrapper. It does not settle unrelated Open admission/gameplay schemas.
+2026-10-15. **Status:** Implemented; team schema review remains pending. It uses the
+Approved version-1 envelope and `request:result` wrapper. It does not settle
+unrelated Open admission/gameplay schemas.
 
-| Browser request | Required top-level context | Required payload | Allowed phase |
-| --- | --- | --- | --- |
-| `room:set-map` | `roomId`, canonical `requestId` | `{ "mapId": "super_meth_lab" }` or `{ "mapId": "desert_rv" }` | Waiting, before the countdown-start deadline |
-| `room:set-visibility` | `roomId`, canonical `requestId` | `{ "visibility": "public" }` or `{ "visibility": "private" }` | Waiting/countdown, before match start |
+| Browser request | Required payload | Allowed phase |
+| --- | --- | --- |
+| `room:set-map` | `{ "mapId" }` | Waiting |
+| `room:set-map-size` | `{ "mapSize" }`: 15, 13 or 11 | Waiting |
+| `room:set-mode` | `{ "gameMode" }` | Waiting |
+| `room:set-bots` | `{ "botCount" }` | Waiting |
+| `room:set-bot-difficulty` | `{ "botDifficulty" }` | Waiting |
+| `room:set-visibility` | `{ "visibility" }`: `public` or `private` | Waiting and countdown |
+| `room:answer-join` | `{ "joinRequestId", "accept" }` | Waiting and countdown |
 
-The shared [control validators](../../src/shared/protocol/lobby-controls.ts)
-reject malformed values/context and explicit player/nickname/Host claims at the
-top level or in the payload. Harmless extras are ignored. The server identifies
-the sender from the active connection, applies/broadcasts due deadlines, then
-checks membership in the targeted room, current Host, value and phase/lock before
-committing. No asynchronous work separates validation and the single-field change.
-
-Final outcomes go only to the requesting connection as `request:result` with its
-original ID: accepted uses `{ "status": "accepted", "data": {} }`; rejected
-uses `status: "rejected"`, `code: "INVALID_REQUEST"` (invalid option/context or
-phase/lock) or `"FORBIDDEN_AUTHORITY"` (non-member/non-host), and a readable
-`message`. Malformed envelopes/IDs and duplicate conflicts/unavailable results
-retain the existing `system:error` protocol handling. Controls share the existing
-greatest-request counter and 256-result/30,000-ms retention; duplicate success
-returns its original result without changing or rebroadcasting old room state.
-
-Every accepted control request broadcasts the existing `room:update` to all
-current room members. Its additive `mapId` field uses the shared catalog and is
-validated when present; legacy membership snapshots remain valid. The current
-waiting screen requires the complete lobby metadata, including map, and never
-guesses a missing selection. `hostPlayerId` remains the server's first-admission/
-earliest-remaining identity. The current map and visibility are visible to all;
-only the Host's phase-allowed controls are enabled. Room updates own selection;
-private results provide feedback and never overwrite it.
-
-New rooms start at the lab. The existing rematch API initializes from the finished
-map. Countdown cancellation retains selection and restores map editing on return
-to waiting. Control changes preserve code, members/reservations, other settings
-and existing wait/countdown deadlines. Public becomes eligible for Quick play;
-Private remains code-joinable and excluded from automatic assignment.
-
-The client uses the same session socket/request counter. It retains at most 32
-unsettled control IDs with their original room context, removes them on settlement
-or failed send, and releases them with the socket. Unknown/duplicate/old-context
-results cannot update the UI. No automatic resend, socket, view subscription or
-timer is added. [Verification and limits](LOBBY_ADMISSION_CHECKS.md#host-label-and-host-only-lobby-controls).
+Each needs `roomId` and a `req_N` request ID. The shared
+[control validators](../../src/shared/protocol/lobby-controls.ts) reject malformed
+values and player, nickname or host claims; harmless extras are ignored. Only the
+room's current host is obeyed. The answer is `request:result`: accepted with empty
+`data`, or rejected with `INVALID_REQUEST` or `FORBIDDEN_AUTHORITY`. An accepted
+change is shown to the room by `room:update`; switching to public also admits those
+who were asking. Live checks: [admission.test.ts](../../tests/server/admission.test.ts).
 
 #### Implemented clock probe
 
@@ -684,8 +562,9 @@ the request arrived and just before the reply; the browser keeps t0/t3. The ping
 carries no time, so the server never derives timing from client values. It uses the
 connection's existing `req_N` counter, is answered before and without any admission,
 and registers no result record, room, or membership. The reply is valid only when both
-values are finite, nonnegative, and `sentAtMs >= receivedAtMs`. A malformed ping gets
-the usual `system:error`. Neither message reaches room subscribers.
+values are finite, nonnegative, and `sentAtMs >= receivedAtMs`. A ping with a broken
+envelope gets the usual `system:error`; another malformed ping is ignored. Neither
+message reaches room subscribers.
 
 #### Proposed chat request
 
@@ -713,7 +592,7 @@ identity without numeric badges, nickname format/editing, and room chat
 audience/limits/history.
 The [Approved chat contract](#chat-delivery-and-history-recommendation)
 below supplies history, acceptance, and error fields, approved by Bader on
-2026-10-12; validators, delivery, and integration remain pending.
+2026-10-12. What is implemented is recorded with that contract.
 
 The [approved room-assignment policy](../product/GAME_RULES.md#6-approved-room-assignment-and-full-room-behavior)
 assigns the oldest eligible waiting/countdown room or creates another lobby.
@@ -726,7 +605,7 @@ status. Explicit selection
 follows the [approved code policy](../product/LOBBIES.md#approved-code-policy):
 six-letter codes map to the server's current room identity. Invite links and their
 URL/prefill fields are outside initial scope. Join request/result fields and join-specific rejection codes are Approved above;
-validators/dispatch remain pending.
+what is implemented is under [lobby entry paths](#implemented-lobby-entry-paths).
 The [host controls](../product/LOBBIES.md#approved-host-controls) and host map-choice
 authority are Approved; the [host setting contract below](#host-setting-request-recommendation)
 was Approved by Bader on 2026-10-12 for control requests/results and setting field names. Host roster/full-room
@@ -748,7 +627,9 @@ and acknowledgements remain Open; this approval adds no event names to the draft
 ### Character selection request recommendation
 
 **Prepared:** 2026-10-12. **Decision status:** Proposed.
-**Implementation status:** Not started; validators, chooser, dispatch, and integration checks pending.
+**Implementation status:** This draft's `player:select-character` is not
+implemented. The live server changes the character with `room:select-character`
+(`payload.characterId`, result `{ characterId }`).
 
 **Recommendation:** Use `player:select-character` for the existing optional
 lobby chooser. A player sends their current room and the requested character ID;
@@ -847,7 +728,7 @@ Public/Private behavior are already Approved; this selects wire fields and feedb
 with payload `mapSize` of exactly `15`, `13`, or `11`. The same host and waiting
 lock as `room:set-map` applies, and the published room update carries `mapSize`.
 This does not change the lab/desert `mapId` catalog above. The accepted result
-uses the lobby preview's existing empty `data` object.
+uses an empty `data` object.
 
 **Validation and races:** Register/deduplicate first. Validate fields, then
 current membership/context, current host, and phase/lock before changing state.
@@ -912,7 +793,10 @@ Our two event names and success fields are Approved project choices, not browser
 #### Leave request recommendation
 
 **Prepared:** 2026-10-12. **Decision status:** Proposed.
-**Implementation status:** Not started; validation, cleanup, and browser checks pending.
+**Implementation status:** This draft is not implemented as written. The live
+server accepts `player:leave`, gives up the seat of this connection without
+checking a room context, answers with empty accepted data when there is a
+`requestId`, and keeps the socket open.
 
 **Recommendation:** Use `player:leave` with the current room ID and an empty
 supported payload. Release membership through the existing departure operation,
@@ -989,22 +873,13 @@ and another client's room continues normally. No Leave flow is implemented here.
 
 #### Implemented lobby-preview departure
 
-The retired lobby preview used the following stand-in behavior. The Proposed
-Leave acknowledgement/context contract above keeps its separate decision status.
-
-The server requires a canonical `req_N` and object payload; additive fields are
-ignored, including claimed sender/room IDs. It determines membership from the
-connection, removes it, publishes the committed roster to remaining members,
-deletes an empty waiting room, and closes the departing socket with code 1000.
-Close uses the same idempotent departure function before deleting the connection
-record; there is no separate leave acknowledgement. Countdown/game integration
-is outside this slice. Waiting/countdown departures follow GAME_RULES.md's
-selected provisional policy. A detected active-match disconnect or explicit leave
-forfeits immediately, clears held input, and retains placed bombs during continuing
-play; no active-match reconnect/grace period is allowed. Notify remaining players
-that the participant left. Exact notification fields/events remain Open; transport detection follows the
-[Approved heartbeat policy](TIMING.md#approved-heartbeat-and-disconnect-detection). This draft
-payload does not settle notification schemas.
+This stand-in closed the departing socket and was removed on 2026-12-31 (commit 3dbed29).
+For the live `player:leave`, see the implementation status of the
+[Leave recommendation](#leave-request-recommendation). Leaving a match hands the
+character to a bot. A closed connection keeps its seat for a while, see
+[returning](../product/LOBBIES.md#room-list-ready-and-returning). Transport loss
+is detected by the
+[Approved heartbeat policy](TIMING.md#approved-heartbeat-and-disconnect-detection).
 
 ### Movement and placing a bomb
 
@@ -1013,7 +888,11 @@ payload does not settle notification schemas.
 #### Approved movement and bomb request contracts
 
 **Prepared:** 2026-10-11. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
-**Implementation status:** Not started; validators, dispatch, and integrated checks pending.
+**Implementation status:** The live server handles `player:move` and `player:bomb`
+in [match-runner.ts](../../src/server/match-runner.ts). It does not follow every field and code
+below: it sends no private answer for movement, also accepts two held keys, and
+rejects placement with `MATCH_NOT_ACTIVE`, `MATCH_PAUSED`, `SERVER_BUSY` or a rule
+code. Full alignment and checks remain pending.
 
 **Approved decision:** Make `player:move` a held-direction intention with a
 movement sequence, and `player:bomb` a one-shot request with no gameplay values
@@ -1142,7 +1021,7 @@ at placement. Bomb placement is one request per press; repeat-key behavior must
 not place extra bombs accidentally. The [Approved input-ordering policy](TIMING.md#input-ordering-and-confirmation-recommendation)
 uses movement-only `inputSeq`; bombs instead use the Approved connection-scoped
 request-ID duplicate contract. The empty supported payload and placement-result
-fields/codes are Approved above; validators, dispatch, and integration remain pending.
+fields/codes are Approved above; what differs today is noted at the top of that contract.
 
 ## 4. Server messages for joining, waiting, and chat
 
@@ -1156,89 +1035,22 @@ its fields need separate approval before live joining can be completed:
 **Authorization:** User's Server Join Handling + Room Updates request, 2026-10-12.
 **Decision status:** Authorized minimal implementation for this slice; team review
 pending. This does not approve the later lobby/game schemas. Bader's 2026-10-11
-approval of `request:result`/`system:error` supersedes `player:joined` as the final
-join acknowledgement and `system:error` as the report of a final join rejection
-([contract](#request-outcome-response-recommendation)); the stand-ins below remain
-implemented until the [Approved admission data](#lobby-admission-request-recommendation)
-is wired into this preview.
-**Reason/impact:** Reuse the existing proposed `player:joined` acknowledgement and
-`system:error` mechanism with the Approved envelope rather than create another
-protocol. Reuse the actual `Room`/`Player` representation for public membership.
-The following exact fields are implemented in
-[room.ts](../../src/shared/protocol/room.ts), with shared contract fixtures.
-
-`player:join` keeps its existing required string nickname and canonical `req_N`.
-Server content validation precedes room creation. The lobby entry extension below
-now admits waiting/countdown public rooms after due deadlines; full/ineligible rooms
-are skipped in server creation order, and a new room
-uses `room_<server UUID v4>`. `addPlayer()` enforces capacity, room-local normalized
-name uniqueness, and one membership per identity. No extra player UUID is allocated.
-Unknown additive fields are ignored and grant no authority. Unsupported/unknown/
-wrong-direction/binary messages cannot mutate rooms.
-
-Successful admission sends `player:joined` to the joining connection, after commit:
-
-```json
-{
-  "protocolVersion": 1,
-  "type": "player:joined",
-  "requestId": "req_1",
-  "roomId": "room_33333333-3333-4333-8333-333333333333",
-  "payload": { "playerId": "11111111-1111-4111-8111-111111111111" }
-}
-```
-
-Then broadcast `room:update` only to current members of that room. Its payload
-contains `phase` and a maximum-four array of `{ id, nickname }` players in admission
-order, copied from the actual room. No sockets or gameplay fields are serialized:
-
-```json
-{
-  "protocolVersion": 1,
-  "type": "room:update",
-  "roomId": "room_33333333-3333-4333-8333-333333333333",
-  "payload": {
-    "phase": "waiting",
-    "players": [
-      { "id": "11111111-1111-4111-8111-111111111111", "nickname": "Bader" },
-      { "id": "22222222-2222-4222-8222-222222222222", "nickname": "Qasim" }
-    ]
-  }
-}
-```
-
-Repeated valid joins return the existing `player:joined` assignment with the
-current request ID and keep the originally accepted nickname. They allocate no
-room/player and publish no additional mutation update. Matching duplicate IDs
-return their retained outcome; changed or unavailable IDs are rejected as described above.
-
-Failures unicast the existing error mechanism with readable feedback:
-
-```json
-{
-  "protocolVersion": 1,
-  "type": "system:error",
-  "requestId": "req_1",
-  "payload": { "code": "INVALID_NICKNAME", "message": "Enter a nickname before joining." }
-}
-```
-
-Codes are `INVALID_MESSAGE`, `UNSUPPORTED_VERSION`,
-`INVALID_NICKNAME`, `NICKNAME_TAKEN`, and `ROOM_FULL`. Use `requestId: null` when
-common preflight/ID validation cannot correlate the request. Failed admissions
-publish no update. The client forwards validated failures to Rel3c feedback and
-retains the draft; accepted IDs/room state remain in the session network layer
-through `getRoomId()`, `getRoomState()`, and `subscribeRoomMessages()`.
-Snapshots for another room or identity are ignored; close clears session data.
-
-**Implementation/checks:** Implemented; automated contract, server, client, and
-headless browser evidence is recorded in
+approval of `request:result`/`system:error` supersedes `player:joined`
+([contract](#request-outcome-response-recommendation)).
+**Implementation status:** The `player:joined` stand-in and its `system:error` join
+rejections were removed on 2026-12-31 (commit 3dbed29); the check record is in
 [ARCHITECTURE.md](ARCHITECTURE.md#server-join-and-room-updates-check).
-**Pending:** Full lobby scene, room revisions, heartbeat, outbound/rate/resource budgets, and game lifecycle. Host map/visibility controls are implemented above. Codes/visibility,
-initial/transfer Host, reservation-aware admission, supplied-time deadlines and
-Approved result retention are implemented in the lobby entry extension above. Changing a required payload type requires the
-Approved version/compatibility review. No proposed fields below are implemented
-by this membership slice.
+
+The live server answers a join as under
+[lobby entry paths](#implemented-lobby-entry-paths) and shows the room with
+`room:update` to its members only:
+
+| Field | Content |
+| --- | --- |
+| Envelope | `roomId`, `revision` (rises with every change), `serverTimeMs` |
+| `payload` | `roomCode`, `hostPlayerId`, `phase` (`waiting`, `countdown`, `playing`, `results`), `players`, `playerCount`, `maxPlayers`, `waitEndsAtMs`, `countdownEndsAtMs`, `visibility`, `mapId`, `mapSize`, `gameMode`, `botCount`, `botDifficulty` |
+| `payload.players` | Keyed by player ID: `nickname`, `characterId`, and `bot`, `ready` or `away` when true |
+| Optional | `joinRequests`, `lobby` (positions), `mapVote` |
 
 ### Future waiting and chat integration
 
@@ -1260,7 +1072,7 @@ Keep pending movement tuning/schemas and departure timing explicit; match replay
 starts with
 authoritative arena data, not lobby animation or client acknowledgements.
 
-The actual `RoomPhase` type uses `waiting`, `countdown`, `playing`, and `finished`.
+The live room phases are `waiting`, `countdown`, `playing` and `results`.
 `playerCount` must equal the number of listed participants; five active players
 are never admitted. Deadline fields are `null` when their timer is inactive.
 During an authorized countdown, publish its end time and any cancellation through
@@ -1269,21 +1081,20 @@ independent ten-second timers. Clock-offset estimation is implemented as the
 [clock probe](#implemented-clock-probe); its accuracy under controlled latency must
 still be measured before synchronized countdown/RV timing is called complete.
 
-The membership-only example does **not** implement the selected provisional
-policy in [GAME_RULES.md](../product/GAME_RULES.md): the second arrival begins the 20-second
-wait, then two or three players start a ten-second countdown at expiry; four
-arrivals during the wait start it sooner. Countdown joins preserve its deadline,
-as do departures leaving at least two; fewer than two cancels the timer. In an
-active waiting/countdown phase, publish the corresponding deadline rather than
-the membership-only payload above. Evaluator
-clarification is still needed before final approval; clock/payload details remain proposals.
+The selected provisional wait and countdown in
+[GAME_RULES.md](../product/GAME_RULES.md#1-selected-provisional-lobby-policy) still
+needs evaluator clarification before final approval.
 
 <a id="chat-delivery-and-history-recommendation"></a>
 
 ### Approved chat delivery and history contract
 
 **Prepared:** 2026-10-12. **Approved by Bader:** 2026-10-12. **Decision status:** Approved.
-**Implementation status:** Not started; validators, delivery, and browser checks pending.
+**Implementation status:** Partly implemented, see the
+[live chat contract](#c3-room-chat-contract). **Not implemented:** the
+`chat:history` batch. The live server sends the kept `chat:message` lines one by one
+right after the accepted join or resume result. Also not implemented: the codes
+`WRONG_CONTEXT`, `CHAT_TEXT_INVALID`, `CHAT_TEXT_TOO_LONG` and `CHAT_ID_EXHAUSTED`.
 
 **Approved decision:** Send room-scoped text intentions, publish one authoritative
 message to all members after acceptance, and send a separate retained-history
@@ -1393,11 +1204,11 @@ Chat is outside recorded match state.
 
 ### Implemented movement slice (C5)
 
-**Authorization:** the user's C5 task, 2026-10-17. **Status:** implemented and checked
-([record](MOVEMENT_CHECKS.md)); these are scoped implemented choices that follow the
-Proposed examples in this document, not formally approved schemas. Movement and the
-match-limit configuration (C6, below) are covered: there are no bombs, flames, pickups,
-lives or outcomes, and the limit is published but not enforced.
+**Authorization:** the user's C5 task, 2026-10-17. **Status:** The C5 slice
+(`movement-slice-1`, no bombs, lives or outcomes) was removed on 2026-12-31 (commit 3dbed29);
+its [record](MOVEMENT_CHECKS.md) remains. These were scoped choices, not formally
+approved schemas. The live messages come from
+[match-runner.ts](../../src/server/match-runner.ts):
 
 ```json
 { "protocolVersion": 1, "type": "player:move", "requestId": "req_7",
@@ -1405,35 +1216,18 @@ lives or outcomes, and the limit is published but not enforced.
   "payload": { "inputSeq": 4, "direction": "right" } }
 ```
 
-- **Request:** `direction` is `up`, `down`, `left`, `right` or `none`; `inputSeq` is a
-  positive safe integer numbered per match by the browser, consumed only by a message
-  actually sent. The sender is the connection. Any client claim about identity,
-  position, cell, facing, speed, distance, elapsed time, tick, server time, lives,
-  outcome or confirmation, at the top level or in `payload`, makes the request invalid
-  (`system:error` `INVALID_MESSAGE`, correlated by `requestId`). Unknown harmless fields
-  are ignored. A valid request has no response; requests for no match, another match,
-  a departed player, or an `inputSeq` not above the admitted one are ignored without
-  changing direction or expiry. It uses the connection's existing `req_N` registry:
-  a duplicate is silent and a reused ID with different content is `REQUEST_ID_CONFLICT`.
-- **`game:start`:** `roomId`, `matchId`, `seq: 0`, `tick: 0`, `matchTimeMs: 0`, and
-  `payload: { rulesVersion, configuration, map, state: { players } }`. `rulesVersion` is
-  `movement-slice-1`. `configuration` is `{ matchLimitMs }`, the Approved 300,000 ms of
-  logical match time from time 0 (C6; the field name is a scoped implemented choice and
-  clients show remaining time as `max(0, matchLimitMs − matchTimeMs)` without ending the
-  match locally; clients cannot send it, see [MOVEMENT_CHECKS.md](MOVEMENT_CHECKS.md)). `map` has `settingId` (the room's map ID), `layoutId`
-  (`generic_pillars`), `columns`, `rows`, `walls` (one `#`/`.` string per row),
-  `blocks` (`[{ x, y }]` cells) and `starts` (`{ [playerId]: { x, y } }` cells).
-  Players are keyed by player UUID in room admission order.
-- **`game:update`:** `roomId`, `matchId`, increasing `seq`, `tick`, `matchTimeMs`, and
-  `payload: { state: { players } }`, sent after every third completed step. Clients
-  apply only the current room and match, a greater `seq`, a nondecreasing tick and
-  match time, the match's exact player set, and positions inside the map.
-- **Player record:** `nickname`, `x`, `y` (body centre in tiles), `facing`,
-  `speedTilesPerSecond`, and `movement: { settledInputSeq, acceptedInputSeq,
-  direction, appliedAtMatchTimeMs, expiresAtServerTimeMs }`, exactly Qasim's
-  `buildPlayerMovementSnapshot` shape. The two time fields keep their separate
-  logical-match and server-clock domains. Every member of the room receives the same
-  serialized message.
+- **`player:move`:** one direction or two held keys, or `none`; `inputSeq` is a safe
+  integer that must rise per match. No answer. Input for another match or during a
+  pause is ignored.
+- **`player:bomb`, `player:ability`:** `requestId` and `matchId`; answered privately
+  by `request:result`.
+- **`game:start`:** `roomId`, `matchId`, `seq`, `tick`, `matchTimeMs`,
+  `serverTimeMs`; `payload: { rulesVersion: "draft-1", gameMode, map, state, pause,
+  pauseRevision }`, with `over` when a finished match is shown again. `map` has
+  `settingId`, `columns`, `rows`, `walls` and `blocks`.
+- **`game:update`, `game:end`:** the same context with a rising `seq` and
+  `payload: { state, transitions, pause, pauseRevision }`. Updates go out every
+  third step and when something important happens.
 
 ## 5. Initial match and authoritative updates
 
