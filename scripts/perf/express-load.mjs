@@ -2,6 +2,9 @@
 // Loopback only. The child owns the HTTP/ws server so CPU and memory exclude clients.
 // With a built frontend, three visitors keep loading the page during the matches.
 // With two checkouts (before,after) the arms alternate and the run ends in a verdict.
+// Joined with + (first+second+last) they run at the same moment, which cancels the
+// clock speed and other programs, and the last one is judged against each earlier one.
+// The same checkout may appear twice, written differently ("../a" and "../a/."), as a control.
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
 import { once } from "node:events";
@@ -266,22 +269,28 @@ function verdict(rows, [before, after]) {
 
 if (process.send) await serve();
 else {
-  const arms = checkout.split(",");
-  assert.ok(arms.length <= 2, "one checkout, or before,after");
+  const together = checkout.includes("+");
+  const arms = checkout.split(together ? "+" : ",");
+  assert.ok(together || arms.length <= 2, "one checkout, or before,after");
+  const keep = row => { rows.push(row); console.log(JSON.stringify(row)); };
   console.log(JSON.stringify({ node: process.version, os: [process.platform, release()], cpu: cpus()[0].model, cores: cpus().length, memory: totalmem(), rounds, seconds, frontend: Boolean(frontend) }));
   const rows = [];
   for (let round = 1; round <= Number(rounds); round++) {
     for (const count of sizes.split(",").map(Number)) {
       assert.ok(Number.isInteger(count) && count >= 1 && count <= 100);
-      for (const arm of round % 2 ? arms : arms.toReversed()) {
-        rows.push({ round, checkout: arm, ...await measure(count, arm) });
-        console.log(JSON.stringify(rows.at(-1)));
+      if (together) {
+        // Another one starts first in every round.
+        const order = arms.map((_, index) => arms[(index + round) % arms.length]);
+        const measured = await Promise.all(order.map(arm => measure(count, arm)));
+        measured.forEach((row, index) => keep({ round, checkout: order[index], ...row }));
+        continue;
       }
+      for (const arm of round % 2 ? arms : arms.toReversed()) keep({ round, checkout: arm, ...await measure(count, arm) });
     }
   }
-  if (arms.length === 2) {
-    const lines = verdict(rows, arms);
-    for (const line of lines) console.log(JSON.stringify(line));
+  for (const before of arms.slice(0, -1)) {
+    const lines = verdict(rows, [before, arms.at(-1)]);
+    for (const line of lines) console.log(JSON.stringify({ against: before, ...line }));
     if (lines.some(line => !line.ok)) process.exitCode = 1;
   }
 }
