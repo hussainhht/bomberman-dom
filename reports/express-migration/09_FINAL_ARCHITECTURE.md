@@ -132,7 +132,7 @@ and only `http/app.ts` imports Express.
 
 ## Why it stops here
 
-- **Rooms and admission stay in `orchestrator.ts`** (1,442 lines before, 1198 now).
+- **Rooms and admission stay in `orchestrator.ts`** (1,442 lines before, about 1,200 now).
   Joining, leaving, hosting and starting change the same records in one step.
   Separate modules would have needed one shared object that all of them can write to.
 - **No controllers, services, repositories or middleware chain.** Three kinds of

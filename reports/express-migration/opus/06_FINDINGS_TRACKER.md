@@ -77,9 +77,26 @@ with a slash and still cannot be parsed. The general last callback stays.
 | TP-05 | P3 | The stability run does less than 08 says | `049510a` | Fixed: new script with a whole match, 20 other connections a second and a memory limit; run again |
 | TP-06 | P3 | Three sentences in 07 do not match the data | `4d8c240` | Fixed |
 | TP-07 | P3 | Closing a refused upgrade is not tested | `049510a` | Fixed. Test fails without that line |
-| TP-08 | P3 | Two places still act after sending | `049510a` | Both fixed. Tests fail without the fixes |
+| TP-08 | P3 | Two places still act after sending | `049510a` | Both fixed. Tests fail without the fixes. Review 5 found a third, FA-03 |
 | TP-09 | P3 | Some claims in 10 have no data | `4d8c240` | Fixed: missing runs and the pong script added, counts corrected, the rest marked as not kept |
 | TP-10 | P3 | The load comparison always ends as failed | `4d8c240` | Documented next to the command |
 | TP-11 | P3 | Limits of the server comparison not written down | `049510a` | Fixed: list in 06, commits in the output |
 
 The reviewer also changed the content type of `.mp3` files and no test noticed. One does now.
+Review 5 checked all eleven again and confirmed them.
+
+## Review 5 · final audit, `b932169`
+
+Verdict: [approved with minor issues](07_FINAL_VERDICT.md). No P0 or P1.
+
+| ID | Severity | Finding | Fix | Status |
+| --- | --- | --- | --- | --- |
+| FA-01 | P2 | Two tabs could share one player; the original has it too | `b932169` | Fixed. Test fails without the fix. Confirmed by Review 5 |
+| FA-02 | P3 | An empty rematch room could stay open; the original has it too | `b932169` | Fixed. Test fails without the fix. Confirmed by Review 5 |
+| FA-03 | P3 | A third place acts after sending | `abadb69` | Fixed. Test fails without the fix |
+| FA-04 | P3 | A personal folder path in the report of Review 3 | The commit with this table | Removed from the file. The text stays in the local history of the branch |
+| FA-05 | P3 | The owner note blurs what "Proposed" means | `abadb69` | Fixed |
+| FA-06 | P3 | Two reports give different line counts | The commit with this table | Fixed: "about 1,200" in both |
+
+After this review the lead found one more problem: the Vite proxy test could time out and hang `npm test`
+(`1a1497e`, [what happened](../11_ISSUES_AND_FIXES.md#things-that-failed-for-other-reasons)).

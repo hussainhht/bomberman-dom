@@ -52,6 +52,8 @@ both versions without a difference.
 | `Accept-Encoding: gzip;q=0` still gets gzip | Existing baseline issue, kept |
 | `If-None-Match` with a list or `W/` never gives a 304 | Existing baseline issue, kept |
 | `npm start` needs the development package `tsx` | Existing baseline issue, kept |
+| A first tab that joins again after a second tab took its seat gets a new player ID | Intended bug fix (FA-01) |
+| Asking for a private room from the results leads into the rematch, instead of waiting for nobody | Intended bug fix (FA-02) |
 | A connection that closes during a send while its seat is returned stopped the server | **Migration regression, fixed** (RT-01). Needed a stand-in socket to happen |
 
 No known difference is left unexplained. The comparison cannot see live timers or socket errors;

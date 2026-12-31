@@ -11,7 +11,9 @@ This page tells what went wrong and what was done, including my own mistakes.
 | `ws` 8.22.0 queues a reply for every ping, even when nobody reads them | One peer can use up the server's memory | `fb0a2a6`, `ws` 8.23.4 |
 | Vite 8.3.4 has a critical advisory for its development server | Only matters if a developer exposes that server | `0693bf5`, Vite 8.3.7 |
 | Closing during startup left `listen()` unsettled, and failed starts left listeners | A stuck shutdown, mostly in tests | `adb6a90` |
-| Two more places went on after a send that can close the room: a match start, and a host letting someone in. Not seen with real `ws` | A match that runs on without a room, or a guest seated in a closed one | `049510a` (TP-08), tests in `realtime-disposal.test.ts` |
+| Three more places went on after a send that can close a connection: a match start, a host letting someone in, and a private room that opens to everyone. Not seen with real `ws` | A match that runs on without a room, or a seat for someone who has left | `049510a` (TP-08) and `abadb69` (FA-03), tests in `realtime-disposal.test.ts` |
+| After a second tab took a seat over, the first tab kept the same player ID | If the first tab joined again, the others saw one person instead of two, both tabs moved one character, and the room never closed | `b932169` (FA-01), test in `seats.test.ts` |
+| Asking for a private room from the results opened an empty rematch room and waited for its host | A small room stays in memory until a restart. The game's own page does not do this | `b932169` (FA-02), test in `seats.test.ts` |
 | A refused upgrade could hold shutdown open: first when half-open, then when the peer never reads | Ctrl+C takes until that peer leaves | `adb6a90`, completed in `e921753` |
 | If a room's last connection closes in the middle of a bomb answer, the step goes on without a match. Not seen with real `ws` | The whole server could stop | `a1b51b4` (RT-01), test in `realtime-disposal.test.ts` |
 
@@ -53,8 +55,11 @@ This page tells what went wrong and what was done, including my own mistakes.
 - **Two original tests failed once each on the rollback version.** Both depend on a fixed amount of
   time, and the same short delay breaks them on the original too. See
   [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
-- **One Vite proxy test timed out in one plain `npm test`**, right after the `ws` update. It passed alone in
-  both checkouts and in every run since, including four plain runs of the current code, so I treat it as load.
+- **The Vite proxy test timed out twice in a plain `npm test`**, and the second time the command also hung. The
+  first time I called it load and went on. That was too quick. Loading Vite counted against the test's ten
+  seconds: one second from memory, over ten from a busy disk. With the load delayed by 11 seconds, the original
+  fails and hangs in the same way. The import now happens before the test starts (`1a1497e`). The limit is
+  still ten seconds, and the test still fails when the `/ws` proxy is broken.
 - **The first baseline load and soak runs overlapped browser runs and Review 1.** They are kept
   as evidence and not used in the comparison.
 

@@ -7,7 +7,7 @@ and there is no stored data to convert, so going back means running older code.
 
 | Go back to | You get | You lose |
 | --- | --- | --- |
-| **`adb6a90`, recommended** | The original hand-written HTTP routing, with `ws` 8.23.4, Vite 8.3.7 and the crash and shutdown fixes | Express and the split into smaller modules |
+| **`adb6a90`, recommended** | The original hand-written HTTP routing, with `ws` 8.23.4, Vite 8.3.7 and the crash and shutdown fixes | Express, the split into smaller modules, and the later [room fixes](11_ISSUES_AND_FIXES.md#bugs-that-were-there-before). Two tabs can share one player again |
 | `beb2931` | Exactly what `main` was before the migration | Those fixes too. One client can crash the server again, and [two advisories](02_DEPENDENCY_AUDIT.md) return. Use it only on a trusted network |
 
 All 914 tests passed on `adb6a90` when it was committed. I also tried the revert below from

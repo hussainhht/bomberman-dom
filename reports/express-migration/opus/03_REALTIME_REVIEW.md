@@ -187,5 +187,5 @@ and time jumps, and compares every send plus the room state after each action. I
 **Not checked:** client tests, browsers, load, soak, other machines, and anything in HTTP
 beyond the comparison. Randomized sessions end at 260 actions and do not use the live scheduler.
 
-The scripts and raw output are in `<temporary folder>/rt-review-Ff05`. I removed
+The scripts and raw output are in a temporary folder outside the repositories. I removed
 the modified copies. This file is the only repository file I wrote.

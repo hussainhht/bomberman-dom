@@ -6,7 +6,7 @@ Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 
 | Check | Original | Migrated |
 | --- | --- | --- |
-| `npm test` | 893 of 893 pass, 3 of 3 runs | **940 of 940 pass**, 4 of 4 runs |
+| `npm test` | 893 of 893 pass, 3 of 3 runs | **943 of 943 pass**, 3 of 3 runs on `1a1497e` |
 | Failed, cancelled, skipped | 0 | 0 |
 | `npm run check`, three strict TypeScript projects | Pass | Pass |
 | `npm run build`, `build:pages`, `check:pieces` | Pass | Pass |
@@ -14,13 +14,18 @@ Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 | `npm audit` | 1 critical, 1 high | 0 |
 
 [Every run](evidence/npm-test.jsonl) used plain `npm test`, as you would type it, on `beb2931` and
-`049510a`. It takes about 20 seconds. While working I also used a script that runs the same files with
-fewer processes at once. An earlier plain run, right after the `ws` update, had one timeout, in the
-test of the Vite proxy. It has not come back.
+on three migrated commits. It takes 20 to 30 seconds. While working I also used a script that runs the same
+files with fewer processes at once.
+
+**One of the recorded runs failed**, the first on `abadb69`: the test of the Vite proxy timed out, and the command
+hung until my limit stopped it. The same test had timed out once before, right after the `ws` update. The cause
+is how long Vite takes to load from a busy disk, on the original too. The test now loads it first
+([what happened](11_ISSUES_AND_FIXES.md#things-that-failed-for-other-reasons)).
 
 **No test was weakened, skipped or removed.** All original tests are still there and pass. Ten
-existing files changed only in an import path or the name of an internal field, and
-`orchestrator-pause.test.ts` got one more test.
+existing files changed only in an import path or the name of an internal field. `orchestrator-pause.test.ts` got
+one more test and `seats.test.ts` two. The Vite proxy test in `application.test.ts` loads Vite before it starts,
+and skips a scan it does not use.
 
 The new tests cover exact HTTP answers under three `NODE_ENV` values, startup and shutdown,
 hostile connections, message dispatch, queued input, pause votes, seat return, and that the
@@ -30,8 +35,8 @@ fix removed.** The [comparison of both servers](06_DIFFERENTIAL_TESTING.md) is s
 ### Two original tests can fail by chance
 
 I saw each of them fail once, in two full runs of the [rollback version](12_ROLLBACK_GUIDE.md)
-right after its packages were installed. The next two full runs there passed, and so did every full run of
-the current code. Both tests depend on a fixed amount of time, so I tried a short delay on all three
+right after its packages were installed. The next two full runs there passed, and neither has failed
+in a full run of the current code. Both tests depend on a fixed amount of time, so I tried a short delay on all three
 versions:
 
 | Test | What breaks it | `beb2931` | `adb6a90` | Now |
@@ -63,8 +68,18 @@ failed request or HTTP error, compares what every player received, and checks th
 or socket is left after they leave. Pictures: [arena](evidence/session-after-chromium-arena.jpg) and
 [results](evidence/session-after-chromium-results.jpg) in Chromium,
 [arena](evidence/session-after-firefox-arena.jpg) and
-[results](evidence/session-after-firefox-results.jpg) in Firefox. After the last code change, `049510a`, I
-repeated the full session three times in both engines. All six passed. I did not repeat the other suites.
+[results](evidence/session-after-firefox-results.jpg) in Firefox. On `049510a` I repeated
+the full session three times in both engines, and all six passed.
+
+On the final code, `1a1497e`, I repeated the full session and the multiplayer suite. **Both pass in both engines.**
+
+An earlier try ran while the laptop was in standby, as the Windows log showed me afterwards. The session passed in
+both engines and multiplayer in Chromium, but multiplayer failed in Firefox: a chat message had arrived, and its
+preview, which lasts seven seconds, was not on the page when the test looked. Still in standby, I repeated that
+suite in Firefox on both versions. In all, the migrated version passed 5 of 6 there and the original 4 of 5, failing at another
+step. So a very slow computer can break this suite on either version.
+
+I did not repeat the classic, menu, replay and lobby suites.
 
 ### The migration did not fix the last two
 

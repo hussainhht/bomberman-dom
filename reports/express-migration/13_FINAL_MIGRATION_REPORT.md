@@ -15,11 +15,12 @@ or deployed.
 | --- | --- | --- |
 | HTTP | Hand-written routing in `application.ts` | Express in `http/app.ts`, with the same file delivery in `http/frontend.ts` |
 | WebSocket | `ws` 8.22.0, set up in the file of an older implementation | `ws` 8.23.4, set up in `realtime/transport.ts` |
-| Live server | One orchestrator of 1,442 lines | 1,199 lines, with connections, queued input, pauses and replies in their own files |
+| Live server | One orchestrator of 1,442 lines | About 1,200 lines, with connections, queued input, pauses and replies in their own files |
 | Older implementation | Partly loaded by the running server | Kept with its tests, never loaded; a test guards that |
 | Startup and shutdown | Could hang or leave listeners behind | Always finish |
 
-Messages, game rules, timing, addresses, headers and commands are the same. See the
+Messages, game rules, timing, addresses, headers and commands are the same, apart from the
+[listed differences](06_DIFFERENTIAL_TESTING.md#every-difference-found). See the
 [original](01_CURRENT_ARCHITECTURE.md) and [new](09_FINAL_ARCHITECTURE.md) diagrams.
 
 Express was requested. The previous routing worked, and Express gives players nothing they can
@@ -30,7 +31,7 @@ resources in the table below.
 
 | Metric | Before | After | Difference | Status |
 | --- | ---: | ---: | ---: | --- |
-| Tests passed | 893 | 940 | +47 | Pass |
+| Tests passed | 893 | 943 | +50 | Pass |
 | Tests failed | 0 | 0 | 0 | Pass |
 | Build time, median | 3.32 s | 3.34 s | +0.5% | Same |
 | Startup time | 633 ms | 976 ms | +54% | **Limit failed.** Loading Express, once per launch. Accepted |
@@ -64,7 +65,8 @@ Details: [performance](07_PERFORMANCE_COMPARISON.md), [stability](08_STABILITY_T
 `connections.ts`, `websocket.ts`.
 **Removed:** none.
 **Tests:** seven new files and one browser script. Existing tests changed only where an import
-or an internal name moved, and `orchestrator-pause.test.ts` got one more test.
+or an internal name moved. Two got new tests (`orchestrator-pause`, `seats`), and the Vite proxy test
+loads Vite before its clock starts.
 **Scripts:** `express-differential`, `express-load`, `express-soak` and `live-scenario` in
 `scripts/perf`, and a count check in `server-timing`.
 **Not touched:** `src/client`, `src/game`, `src/shared`, the Vite configuration and the Rel3c pin.
@@ -74,9 +76,9 @@ Vite 8.3.4 → 8.3.7, none removed. `npm audit` went from one critical and one h
 
 ## Bugs
 
-Seven were in the original and are fixed. The two that matter most: one client could stop the
-whole server by resetting its connection at the wrong moment, and one client could fill the
-server's memory with pings. I introduced or missed four more; reviews found them and they are fixed too.
+Nine were in the original and are fixed. The three that matter most: one client could stop the
+whole server by resetting its connection at the wrong moment, one client could fill the
+server's memory with pings, and a game opened in two tabs could put two people under one player. I introduced or missed four more; reviews found them and they are fixed too.
 Both lists, and what did not work along the way, are in [issues and fixes](11_ISSUES_AND_FIXES.md).
 
 ## Reviews
@@ -88,7 +90,7 @@ Both lists, and what did not work along the way, are in [issues and fixes](11_IS
 | [3 Real-time](opus/03_REALTIME_REVIEW.md) | Claude Opus 5.6 | `6c1a4bc` | Pass |
 | [Extra](opus/EXTRA_GEMINI_REVIEW.md) | Gemini Neon | `a1b51b4` | Pass with conditions, since met |
 | [4 Testing and performance](opus/04_TESTING_PERFORMANCE_REVIEW.md) | Claude Opus 5.6 | `871c558` | Pass with conditions, since met |
-| 5 Final audit | Claude Opus 5.6 | | Not started |
+| [5 Final audit](opus/05_FINAL_CODE_REVIEW.md), [verdict](opus/07_FINAL_VERDICT.md) | Claude Opus 5.6 | `b932169` | Approved with minor issues, since fixed |
 
 Every finding and its fix is in the [tracker](opus/06_FINDINGS_TRACKER.md). The first session was
 led by Codex. The rest was led and written by Claude Opus 5.6, the same model as the required
@@ -99,10 +101,10 @@ That is why the extra review used another model.
 
 - **More packages to keep updated.** Express brings its own dependencies.
 - **An uncaught error still ends the process and every match**, as before.
-- **The older server code is still in the repository.** It is tested but unused; the team can
+- **The older server code is still in the repository.** It is tested but unused; you can
   decide to delete it.
 - **Some tests depend on timing** and can fail by chance, on the original too: the lobby browser suite, the
-  in-game menu suite in Firefox, and two server tests. See
+  in-game menu suite and, on a very slow computer, the multiplayer suite in Firefox, and two server tests. See
   [test results](10_TEST_RESULTS.md#two-original-tests-can-fail-by-chance).
 - **`npm start` needs the development package `tsx`**, as before.
 

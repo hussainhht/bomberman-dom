@@ -6,8 +6,8 @@ Eleven of the 48 limits I had fixed in advance failed. Four are that startup tim
 seven are discussed below.
 
 Original is `beb2931`. Migrated is `dbf6608`, or `c35bb57` for the side-by-side runs;
-between them only two small guards were added. The current code, `049510a`, adds one more guard and
-schedules a match just before announcing it. I did not repeat the load runs for that.
+between them only two small guards were added. The current code, `abadb69`, adds five small changes to joining
+and starting a room, and none to a running match. I did not repeat the load runs for that.
 
 ## How it was measured
 
