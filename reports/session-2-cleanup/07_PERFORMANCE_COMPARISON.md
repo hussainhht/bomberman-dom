@@ -23,3 +23,15 @@ A limit fails when the median is worse by more than both its percentage and its 
 amount. C is judged against A and against B, and "A again" against A.
 
 Every run uses the same `dist`, only this computer and only loopback addresses.
+
+## Changes to the plan, written before the run they apply to
+
+1. **The first main run is invalid and is not used.** All four arms were driven by one
+   player process. At 50 players it was the bottleneck: round trips of about 150 ms in every
+   arm, against about 5 ms in Session 1, and the arm that started last measured while the
+   others were already finished. Its
+   [data](evidence/side-by-side-invalid-shared-client.jsonl) is kept. Now each arm has its
+   own player process and all of them measure in the same seconds. The limits did not change.
+2. **Fewer runs.** The owner asked for less testing, and the laptop is on battery at under 20%.
+   The main run is A, B and C, 3 rounds of 5 s, without the second copy of A. The stress run
+   is left out, and the stability run is short.

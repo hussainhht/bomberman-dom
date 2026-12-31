@@ -4,9 +4,10 @@
 // With two checkouts (before,after) the arms alternate and the run ends in a verdict.
 // Joined with + (first+second+last) they run at the same moment, which cancels the
 // clock speed and other programs, and the last one is judged against each earlier one.
+// Each has its own player process, and all of them measure in the same seconds.
 // The same checkout may appear twice, written differently ("../a" and "../a/."), as a control.
 import assert from "node:assert/strict";
-import { fork } from "node:child_process";
+import { execFile, fork } from "node:child_process";
 import { once } from "node:events";
 import fs from "node:fs";
 import { get } from "node:http";
@@ -15,7 +16,8 @@ import { cpus, release, totalmem } from "node:os";
 import { resolve } from "node:path";
 import { monitorEventLoopDelay, PerformanceObserver } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import WebSocket from "ws";
 
 const [checkout = ".", rounds = "3", seconds = "3", sizes = "1,2,4,8,10,25,50,100", frontend = ""] = process.argv.slice(2);
@@ -227,7 +229,9 @@ async function measure(count, checkout) {
       visitors.catch(() => {}); // Reported by the await below, after the timed window.
     }
     const warm = performance.now() + 1000;
-    while (performance.now() < warm) await probe();
+    const together = Number(process.env.PERF_MEASURE_AT ?? 0);
+    assert.ok(!together || Date.now() + 500 < together, "this one was not ready in time");
+    while (performance.now() < warm || Date.now() < together) await probe();
     await command("start");
     measured = true;
     const end = performance.now() + Number(seconds) * 1000;
@@ -281,8 +285,10 @@ else {
       if (together) {
         // Another one starts first in every round.
         const order = arms.map((_, index) => arms[(index + round) % arms.length]);
-        const measured = await Promise.all(order.map(arm => measure(count, arm)));
-        measured.forEach((row, index) => keep({ round, checkout: order[index], ...row }));
+        const env = { ...process.env, PERF_MEASURE_AT: String(Date.now() + 9000) };
+        const measured = await Promise.all(order.map(arm => promisify(execFile)(process.execPath,
+          [...process.execArgv, fileURLToPath(import.meta.url), arm, "1", seconds, String(count), frontend], { env })));
+        measured.forEach(({ stdout }, index) => keep({ ...JSON.parse(stdout.trim().split("\n").at(-1)), round, checkout: order[index] }));
         continue;
       }
       for (const arm of round % 2 ? arms : arms.toReversed()) keep({ round, checkout: arm, ...await measure(count, arm) });
