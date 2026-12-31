@@ -175,13 +175,15 @@ test("the real Vite config proxies two independent clients through /ws", { timeo
     if (previousHost === undefined) delete process.env.SERVER_HOST;
     else process.env.SERVER_HOST = previousHost;
   });
-  const vite = await createServer({
+  const starting = createServer({
     configFile: fileURLToPath(new URL("../../vite.config.ts", import.meta.url)),
     server: { port: 0 },
     optimizeDeps: { noDiscovery: true }, // No page is opened, so its imports need no scan.
     logLevel: "silent",
   });
-  t.after(() => vite.close());
+  t.after(async () => (await starting).close()); // Also when it starts too late.
+  const vite = await starting;
+  if (t.signal.aborted) return;
   await vite.listen();
   const url = `ws://127.0.0.1:${portOf(vite.httpServer!)}/ws`;
   const clients = await Promise.all([app.connect(url), app.connect(url)]);

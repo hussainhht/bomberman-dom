@@ -203,7 +203,12 @@ test("a malicious client cannot supply positions or identity, address another ma
   const matchA = a.start!.matchId;
   const matchB = c.start!.matchId;
   const errors = (client: typeof a) => client.messages.filter(isSystemErrorMessage);
-  const settle = async () => { await sleep(150); };
+  // A busy computer can need longer than 150 ms for the next updates.
+  const settle = async () => {
+    const seen = [a, b, c].map(client => client.updates().length);
+    await sleep(150);
+    await Promise.all([a, b, c].map((client, i) => client.until(() => client.updates().length >= seen[i]! + 2, "two later updates")));
+  };
   const unchanged = (client: typeof a) => {
     for (const state of Object.values(client.latest()!.payload.state.players)) {
       assert.equal(state.movement.acceptedInputSeq, 0);
