@@ -314,16 +314,19 @@ bomberman-dom/
 
 ## Verification Status
 
-Recorded checks from **2026-12-24** (Windows 11, Node `22.19.0`; the project targets Node 24):
+Checked on **2026-12-31** (Windows 11, Node `24.21.0`), after the server moved to Express and the
+first server was removed:
 
-- **Passed:** `888 / 888` Node unit and integration tests.
-- **Passed:** All three strict TypeScript checks (`client`, `client-tests`, `server`) and both production builds.
-- **Passed in Chromium 159:** the classic lobby, restaurant lobby, in-game menu, two- and four-player fullscreen arena, multiplayer, collision and short replay browser suites. The classic lobby suite also passed in **Firefox 159**.
-- **Checked in Chromium 159 with two pages:** asking to join, refresh in the lobby, match and results, a dropped connection, Ready, diagonal movement, and playing on after the other person left. The menu music ran 36 s without a silent moment and faded out on its ending.
-- **Failing before and after the 2026-12-24 updates:** `player-contact-visual.mjs`, which expects one particular crate layout.
-- **Known limit:** a local match that runs the full five minutes exceeds the replay recording limit, in both modes. Online matches fit.
-- **Comparison note:** Frame pacing in Chromium 159 (1 rendering client + 3 scripted players) matched the previous build (**56 vs. 54 FPS**, measured before the lobby list and diagonal movement) while other heavy processes occupied most of the CPU.
-- **Still unchecked:** Idle-machine 60 FPS profiling, cross-machine LAN play across separate computers, listening to synthesized sound by ear, and public internet deployment.
+- **Passed:** `675 / 675` Node unit and integration tests, all three TypeScript checks and the build,
+  from a clean `npm ci` with no known vulnerabilities.
+- **Passed in Chromium 161:** a full four-player session with rematch and replay, multiplayer, classic lobby,
+  lobby and replay suites.
+- **Measured:** 60 steps per second in every room with up to 50 players on one computer, no missed update.
+  Details: [final report](reports/session-2-cleanup/11_FINAL_REPORT.md).
+- **Failing since before 2026-12-24:** `player-contact-visual.mjs`, which expects one particular crate layout.
+- **Known limit:** a local match that runs the full five minutes exceeds the replay recording limit. Online matches fit.
+- **Still unchecked:** 60 FPS on a real screen, play across separate computers, listening to the sound by ear,
+  and public deployment.
 
 ---
 

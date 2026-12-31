@@ -246,7 +246,8 @@ try {
   const intervals = await host.page.evaluate<number[]>(`new Promise(resolve => { const gaps = []; let previous = performance.now(); const until = previous + 2000; function tick(now) { gaps.push(now - previous); previous = now; if (now < until) requestAnimationFrame(tick); else resolve(gaps); } requestAnimationFrame(tick); })`);
   if (cdp) { await cdp.send("Tracing.end"); await delay(300); await writeFile(`test-results/${artifact}-trace.json`, JSON.stringify({ traceEvents: trace })); }
   await until(async () => await host.page.locator("#lobby-world").getAttribute("data-stage") === "boarding" ? true : undefined, "four-player boarding");
-  assert.equal(await clients[2]!.page.evaluate<string>("getComputedStyle(document.querySelector('.pollos-avatar')).visibility"), "hidden");
+  // Another page may be a frame behind the host's.
+  await until(async () => await clients[2]!.page.evaluate<string>("getComputedStyle(document.querySelector('.pollos-avatar')).visibility") === "hidden" ? true : undefined, "boarding without motion");
   let suspended: CDP | undefined;
   if (choice === "chromium") {
     suspended = await clients[2]!.context.newCDPSession(clients[2]!.page);
