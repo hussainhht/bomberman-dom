@@ -81,10 +81,16 @@ export interface ServerRoom {
   chatCounter: number;
   /** Recent messages, for someone who returns to their seat. */
   chatLog: Record<string, unknown>[];
-  rematchRoomId?: string | undefined;
-  rematchEligiblePlayerIds?: string[] | undefined;
-  rematchReservedUntilMs?: number | undefined;
+  rematch?: Rematch | undefined;
 }
+
+/** One record for a finished match, shared by the room with its results and the room of its rematch. */
+export type Rematch = {
+  /** Who may still come over, and the name nobody else can take there meanwhile. */
+  readonly kept: Map<string, string>;
+  readonly keptUntilMs: number;
+  roomId?: string;
+};
 
 export function createRoom(code: string, settings: Partial<ServerRoom>): ServerRoom {
   return {

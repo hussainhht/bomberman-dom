@@ -328,7 +328,7 @@ test("a capped stall yields in both rooms; a dropped player keeps a seat and shu
   assert.equal(result.payload.state.outcome.winnerPlayerId, duel.playerIds[0]);
   assert.equal(duel.room.match, undefined);
   assert.equal(duel.room.activeMatch, undefined);
-  assert.deepEqual(duel.room.rematchEligiblePlayerIds, duel.playerIds, "someone who drops may still come back for the rematch");
+  assert.deepEqual([...duel.room.rematch!.kept.keys()], duel.playerIds, "someone who drops may still come back for the rematch");
   assert.equal(f.server.getMatchTiming().activeRooms, 1);
   f.setElapsed(2090);
   f.drain();

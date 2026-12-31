@@ -148,7 +148,8 @@ export class GameOrchestrator {
   private receive(client: ConnectedClient, text: string, receivedAtMs: number): void {
     const parse = parseCommonMessage(text);
     if (!parse.ok) {
-      sendError(client.socket, null, "INVALID_MESSAGE", "Malformed message envelope.");
+      if (parse.kind === "unsupported_version") sendError(client.socket, null, "UNSUPPORTED_VERSION", "This page is from another version of the game. Refresh it.");
+      else sendError(client.socket, null, "INVALID_MESSAGE", "Malformed message envelope.");
       return;
     }
     const msg = parse.message;
@@ -342,9 +343,8 @@ export class GameOrchestrator {
     }
     const validatedNickname = validateNickname(typeof payload.nickname === "string" ? payload.nickname : "");
     if (!validatedNickname.ok) return reject("INVALID_NICKNAME", validatedNickname.message);
-    const entry: RoomEntry = {
-      nickname: validatedNickname.nickname, characterId: isCharacterId(payload.characterId) ? payload.characterId : undefined,
-    };
+    const characterId = isCharacterId(payload.characterId) ? payload.characterId : undefined;
+    let entry: RoomEntry = { nickname: validatedNickname.nickname, characterId };
 
     const currentRoom = this.roomOf(client);
     if (currentRoom?.phase === "playing") return reject("MATCH_ALREADY_STARTED", "Leave the current match before joining another room.");
@@ -352,16 +352,17 @@ export class GameOrchestrator {
 
     let room: ServerRoom | undefined;
     if (mode === "rematch" || currentRoom?.phase === "results") {
-      if (currentRoom?.phase !== "results") return reject("REMATCH_UNAVAILABLE", "No completed match to rematch.");
-      if (currentRoom.rematchEligiblePlayerIds && !currentRoom.rematchEligiblePlayerIds.includes(client.playerId ?? "")) {
-        return reject("REMATCH_INELIGIBLE", "You are not eligible for this rematch lobby.");
-      }
-      room = currentRoom.rematchRoomId ? this.rooms.get(currentRoom.rematchRoomId) : undefined;
+      const { rematch } = currentRoom ?? {};
+      const nickname = rematch?.kept.get(client.playerId ?? "");
+      if (!currentRoom || !rematch || !nickname) return reject("REMATCH_UNAVAILABLE", "No completed match to rematch.");
+      // People keep their name from match to match.
+      entry = { nickname, characterId };
+      room = this.rooms.get(rematch.roomId ?? "");
       if (room && (room.phase === "playing" || room.phase === "results")) return reject("REMATCH_ALREADY_STARTED", "The rematch has already started.");
       if (!room) {
-        const { visibility, mapId, mapSize, gameMode, botCount, botDifficulty, rematchEligiblePlayerIds, rematchReservedUntilMs } = currentRoom;
-        room = this.openRoom({ visibility, mapId, mapSize, gameMode, botCount, botDifficulty, rematchEligiblePlayerIds, rematchReservedUntilMs });
-        currentRoom.rematchRoomId = room?.id;
+        const { visibility, mapId, mapSize, gameMode, botCount, botDifficulty } = currentRoom;
+        room = this.openRoom({ visibility, mapId, mapSize, gameMode, botCount, botDifficulty, rematch });
+        if (room) rematch.roomId = room.id;
       }
     } else if (mode === "code") {
       const code = typeof payload.code === "string" ? normalizeRoomCode(payload.code) : "";
@@ -375,10 +376,8 @@ export class GameOrchestrator {
       // The oldest public room with space, respecting places kept for a rematch.
       room = [...this.rooms.values()].find(candidate => candidate.visibility === "public" &&
         (candidate.phase === "waiting" || candidate.phase === "countdown") &&
-        candidate.players.length + this.reservedSeats(candidate, client.playerId) < MAX_PLAYERS);
-    }
-
-    room ??= this.openRoom({ visibility: mode === "create_lobby" ? "private" : "public" });
+        candidate.players.length + this.keptNames(candidate).length < MAX_PLAYERS) ?? this.openRoom({ visibility: "public" });
+    } else room = this.openRoom({ visibility: "private" });
     if (!room) return reject("CODE_ALLOCATION_FAILED", "Could not allocate a lobby code. Try again.");
     const problem = this.admissionProblem(room, entry, client);
     if (problem) return reject(problem.code, problem.message);
@@ -401,19 +400,20 @@ export class GameOrchestrator {
     if (room.phase === "playing" || room.phase === "results") return { code: "MATCH_ALREADY_STARTED", message: "Match has already started." };
     if (client.roomId === room.id) return { code: "INVALID_REQUEST", message: "You are already in this room." };
     if (room.players.length >= MAX_PLAYERS) return { code: "ROOM_FULL", message: "Room is already full." };
-    if (room.players.length + this.reservedSeats(room, client.playerId) >= MAX_PLAYERS) {
+    const keptNames = room.rematch?.kept.has(client.playerId ?? "") ? [] : this.keptNames(room);
+    if (room.players.length + keptNames.length >= MAX_PLAYERS) {
       return { code: "ROOM_RESERVED", message: "Room is currently reserved for rematch participants." };
     }
-    if (room.players.some(player => nicknameKey(player.nickname) === nicknameKey(nickname))) {
+    if ([...room.players.map(player => player.nickname), ...keptNames].some(taken => nicknameKey(taken) === nicknameKey(nickname))) {
       return { code: "NICKNAME_TAKEN", message: "Nickname already taken in this room." };
     }
     return null;
   }
 
-  /** Places kept for the finished match's people who have not come over yet. */
-  private reservedSeats({ rematchEligiblePlayerIds: eligible, rematchReservedUntilMs, players }: ServerRoom, playerId: string | null): number {
-    if (!eligible || this.nowMs() >= (rematchReservedUntilMs ?? 0) || eligible.includes(playerId ?? "")) return 0;
-    return eligible.filter(id => !players.some(player => player.id === id)).length;
+  /** The people of the finished match who may still come to this room. Each has a place and a name here. */
+  private keptNames({ rematch, players }: ServerRoom): string[] {
+    if (!rematch || this.nowMs() >= rematch.keptUntilMs) return [];
+    return [...rematch.kept].filter(([id]) => !players.some(player => player.id === id)).map(([, nickname]) => nickname);
   }
 
   private takeSeat(client: ConnectedClient, room: ServerRoom, { nickname, characterId: preferred }: RoomEntry, requestId: string): void {
@@ -433,6 +433,7 @@ export class GameOrchestrator {
     this.seatBots(room);
     room.revision++;
     sendResult(client.socket, requestId, { status: "accepted", data: this.seatData(room, member) });
+    for (const line of room.chatLog) send(client.socket, line);
     this.roomStart.schedule(room);
     this.publishRoomUpdate(room);
   }
@@ -543,6 +544,7 @@ export class GameOrchestrator {
     if (!member) return;
     clearTimeout(member.awayTimer);
     room.players = room.players.filter(other => other !== member);
+    room.rematch?.kept.delete(playerId);
     if (room.players.every(isReleased)) return this.deleteRoom(room);
     if (room.activeMatch) {
       this.matches.standIn(room, playerId);

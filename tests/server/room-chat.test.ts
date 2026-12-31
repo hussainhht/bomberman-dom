@@ -152,3 +152,19 @@ test("a returning player gets the last 100 lines in order, under the names they 
   assert.deepEqual([kept[0]!.payload.playerId, kept[0]!.payload.nickname], [second!.id, "Jesse"], "the sender has left since");
   assert.deepEqual([kept[1]!.payload.playerId, kept[1]!.payload.nickname], [host!.id, "Host"]);
 });
+
+test("someone who joins gets the conversation so far before anything new, and nobody else gets it again", async t => {
+  const room = await hostedRoom(t);
+  for (const text of ["first", "second"]) assert.equal((await chat(room.host, text)).status, "accepted");
+  const guest = await room.join("Guest");
+  await chat(room.host, "third");
+  assert.deepEqual((await lines(guest)).map(line => [line.payload.messageId, line.payload.text]),
+    [["chat_1", "first"], ["chat_2", "second"], ["chat_3", "third"]]);
+  assert.equal(guest.frames[0]!.type, "request:result", "the page knows its room before the lines arrive");
+  assert.equal((await lines(room.host)).length, 3);
+
+  // Another room starts without them.
+  await guest.request("player:leave", {});
+  await guest.request("player:join", { mode: "create_lobby", nickname: "Guest" });
+  assert.equal((await lines(guest)).length, 3);
+});

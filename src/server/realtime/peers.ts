@@ -40,10 +40,11 @@ export function createPeers<Peer extends { readonly socket: WebSocket }>(transpo
     heartbeat.add(id);
 
     const onPong = (data: Buffer) => { heartbeat.pong(id, data.toString()); };
-    const onMessage = (data: RawData) => {
+    const onMessage = (data: RawData, isBinary: boolean) => {
       if (!heartbeat.allow(id)) return;
       const receivedAtMs = nowMs();
-      receive(peer, typeof data === "string" ? data : data.toString("utf8"), receivedAtMs);
+      // Only text carries a message. A binary frame is answered like any other broken one.
+      receive(peer, isBinary ? "" : data.toString(), receivedAtMs);
     };
     // A failed connection is finished at once, but ws may still be sending its
     // close status (1009 for an oversized message), so leave the socket alone.

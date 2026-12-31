@@ -558,3 +558,59 @@ test("a rematch keeps places for the people of the match until the reservation e
   assert.equal((await rematch(fourth, "Fourth")).code, "ROOM_FULL");
   assert.equal(get(room, data.roomId).players.length, 4);
 });
+
+test("a place and a name in the rematch stay with the people of the match, until they leave", async t => {
+  const room = await hostedRoom(t, { lobbyWaitMs: 0 });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const [second, third, fourth] = [await room.join("Second"), await room.join("Third"), await room.join("Fourth")];
+  t.mock.timers.tick(COUNTDOWN_MS);
+  await finish(room, room.roomId, room.host);
+  const { data } = await rematch(second, "Somebody else");
+  assert.equal(data.nickname, "Second", "people keep their name from match to match");
+
+  const stranger = await room.connect();
+  assert.equal((await byCode(stranger, data.roomCode, "Stranger")).code, "ROOM_RESERVED");
+  await leave(fourth);
+  // There is a free seat now, but the names of those still on the results are not up for grabs.
+  assert.equal((await byCode(stranger, data.roomCode, " THIRD ")).code, "NICKNAME_TAKEN");
+  assert.equal((await byCode(stranger, data.roomCode, "Fourth")).status, "accepted", "leaving gives up the place and the name");
+  assert.equal((await byCode(await room.connect(), data.roomCode, "Fifth")).code, "ROOM_RESERVED");
+  assert.equal((await rematch(third, "Third")).data.roomId, data.roomId);
+  assert.equal((await rematch(room.host, "Host")).data.roomId, data.roomId);
+  assert.deepEqual(get(room, data.roomId).players.map(player => player.nickname), ["Second", "Fourth", "Third", "Host"]);
+});
+
+test("a rematch that finds no free code leads nowhere else and can be asked for again", async t => {
+  const room = await hostedRoom(t, { lobbyWaitMs: 0 });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const guest = await room.join("Guest");
+  t.mock.timers.tick(COUNTDOWN_MS);
+  await finish(room, room.roomId, room.host);
+  const A = 0, B = 1;
+  let letters = codeLetters(t, () => A);
+  await open(room, "Neighbour");
+  letters.restore();
+
+  letters = codeLetters(t, candidate => candidate < 16 ? A : B);
+  assert.equal((await rematch(guest, "Guest")).code, "CODE_ALLOCATION_FAILED");
+  assert.equal(room.server.getRooms().size, 2);
+  assert.equal((await guest.request("chat:send", { text: "still here" })).status, "accepted");
+  const [first, next] = [await rematch(guest, "Guest"), await rematch(room.host, "Host")];
+  letters.restore();
+  assert.equal(first.data.roomCode, "BBBBBB");
+  assert.equal(next.data.roomId, first.data.roomId, "one rematch for everybody");
+});
+
+test("only text in this version of the protocol is a message", async t => {
+  const room = await hostedRoom(t);
+  const person = await room.connect();
+  const message = { protocolVersion: 1, type: "player:join", requestId: "req_1", payload: { mode: "create_lobby", nickname: "Sender" } };
+  person.socket.send(Buffer.from(JSON.stringify(message)), { binary: true });
+  person.socket.send(JSON.stringify({ ...message, protocolVersion: 2 }));
+  await person.flush();
+  assert.deepEqual(person.frames.filter(frame => frame.type === "system:error").map(frame => frame.payload.code), ["INVALID_MESSAGE", "UNSUPPORTED_VERSION"]);
+  assert.ok(!person.frames.some(frame => frame.type === "request:result"));
+  assert.equal(room.server.getRooms().size, 1);
+  person.socket.send(JSON.stringify(message));
+  assert.equal((await person.find(frame => frame.type === "request:result")).payload.status, "accepted");
+});

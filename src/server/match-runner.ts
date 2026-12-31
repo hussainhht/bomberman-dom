@@ -305,8 +305,7 @@ export class MatchRunner {
       this.stop(room);
       room.phase = "results";
       room.players = room.players.filter(member => !isReleased(member));
-      room.rematchEligiblePlayerIds = room.players.map(({ id }) => id);
-      room.rematchReservedUntilMs = now + this.server.rematchReservationMs;
+      room.rematch = { kept: new Map(room.players.map(({ id, nickname }) => [id, nickname])), keptUntilMs: now + this.server.rematchReservationMs };
       for (const pending of active.inputs.clear()) {
         sendResult(pending.socket, pending.requestId, rejection("MATCH_NOT_ACTIVE", "The match has ended."));
       }
