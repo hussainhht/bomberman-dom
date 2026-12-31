@@ -217,7 +217,6 @@ export class AuthoritativeMatchConsumer {
   private localPlayerId: string;
   private matchId: string | null = null;
   private lastSeq = -1;
-  private lastTick = 0;
   private matchTimeMs = 0;
   private presentationTimeMs = 0;
   private presentationStarted = false;
@@ -268,7 +267,6 @@ export class AuthoritativeMatchConsumer {
     this.walterIdle.reset(matchId);
     this.gusIdle.reset(matchId);
     this.lastSeq = seq;
-    this.lastTick = tick;
     this.matchTimeMs = matchTimeMs;
     this.presentationTimeMs = Math.max(0, matchTimeMs - this.remoteInterpolator.bufferMs);
     this.presentationStarted = false;
@@ -346,7 +344,6 @@ export class AuthoritativeMatchConsumer {
     }
 
     this.lastSeq = seq;
-    this.lastTick = tick;
     this.matchTimeMs = Math.max(this.matchTimeMs, matchTimeMs);
     // Anchor once, then advance only by frame elapsed time. Re-anchoring every
     // packet turns early/batched delivery into a visible jump in remote motion.
@@ -391,7 +388,6 @@ export class AuthoritativeMatchConsumer {
     if (seq > this.lastSeq + 1) this.captureIncomplete = true;
 
     this.lastSeq = seq;
-    this.lastTick = tick;
     this.matchTimeMs = matchTimeMs;
     this.isFinished = true;
     this.outcome = payload.state.outcome;
@@ -830,7 +826,6 @@ export class AuthoritativeMatchConsumer {
     this.mapRows = 11;
     this.wallRows = [];
     this.lastSeq = -1;
-    this.lastTick = 0;
     this.matchTimeMs = 0;
     this.presentationTimeMs = 0;
     this.presentationStarted = false;

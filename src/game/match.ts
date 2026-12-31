@@ -13,8 +13,7 @@
 // Overlapping flames still remove one life. Placed bombs stay on their cell.
 
 import { movePlayers, type Point, type MovementCollision, type MovePlayerParams, type Direction } from "./movement-compat.js";
-import { bodyOverlapsCell, headingsOf, occupiedCell, occupiesCell, travelFacing } from "./movement.js";
-import { MOVEMENT_INPUT_EXPIRY_MS } from "./movementSnapshot.js";
+import { BASE_SPEED_TILES_PER_SECOND, bodyOverlapsCell, headingsOf, MOVEMENT_INPUT_EXPIRY_MS, occupiedCell, occupiesCell, travelFacing } from "./movement.js";
 import { type MapSize } from "../shared/constants.js";
 import type {
   AuthoritativePlayerRecord,
@@ -79,7 +78,7 @@ export function chooseDropKind(players: Record<string, MatchPlayerState>, roll: 
 }
 
 export function speedFromLevel(level: number): number {
-  return Math.round(3 * (1 + level * 0.15) * 100) / 100;
+  return Math.round(BASE_SPEED_TILES_PER_SECOND * (1 + level * 0.15) * 100) / 100;
 }
 
 export function poisonedSpeed(level: number): number {
@@ -116,29 +115,7 @@ export function cornerSpawns(columns: number, rows: number) {
   ] as const;
 }
 
-export const RESERVED_CORNER_LANES: Record<string, { x: number; y: number }[]> = {
-  "top-left": [
-    { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }, { x: 1, y: 2 }, { x: 1, y: 3 },
-  ],
-  "top-right": [
-    { x: 11, y: 1 }, { x: 10, y: 1 }, { x: 9, y: 1 }, { x: 11, y: 2 }, { x: 11, y: 3 },
-  ],
-  "bottom-left": [
-    { x: 1, y: 9 }, { x: 2, y: 9 }, { x: 3, y: 9 }, { x: 1, y: 8 }, { x: 1, y: 7 },
-  ],
-  "bottom-right": [
-    { x: 11, y: 9 }, { x: 10, y: 9 }, { x: 9, y: 9 }, { x: 11, y: 8 }, { x: 11, y: 7 },
-  ],
-};
-
-export function isReservedCornerCell(x: number, y: number): boolean {
-  for (const cells of Object.values(RESERVED_CORNER_LANES)) {
-    if (cells.some((c) => c.x === x && c.y === y)) return true;
-  }
-  return false;
-}
-
-export function isReservedCornerCellForMap(x: number, y: number, columns: number, rows: number): boolean {
+export function isReservedCornerCell(x: number, y: number, columns: number, rows: number): boolean {
   return cornerSpawns(columns, rows).some(({ col, row }) =>
     (x === col && y === row) ||
     (y === row && (x === col + (col === 1 ? 1 : -1) || x === col + (col === 1 ? 2 : -2))) ||
@@ -238,7 +215,6 @@ export interface CreateMatchOptions {
 }
 
 export type MatchInput =
-  | { kind: "departure"; playerId: string }
   | { kind: "move"; playerId: string; direction: Direction; inputSeq: number; expiresAtServerTimeMs?: number }
   | { kind: "bomb"; playerId: string; requestId: string }
   | { kind: "ability"; playerId: string; requestId: string };
@@ -263,14 +239,6 @@ export interface StepMatchResult {
   inputResults: InputResult[];
   transitions: AuthoritativeTransition[];
   important: boolean;
-}
-
-function forfeitPlayer(player: MatchPlayerState | undefined, stats: MatchState["stats"], matchTimeMs: number): boolean {
-  if (!player || player.eliminated) return false;
-  player.eliminated = true;
-  player.lives = 0;
-  stats[player.id] = { ...(stats[player.id] ?? emptyMatchStats()), eliminatedAtMs: matchTimeMs, departed: true };
-  return true;
 }
 
 /** Every finished match has exactly one winner: whoever the ranking puts first. */
@@ -335,21 +303,6 @@ export function clearMatchMovement(state: MatchState, retiredSequences: Readonly
       ackSeq: Math.max(player.ackSeq ?? 0, retiredSequences.get(id) ?? 0) },
   ]));
   return { ...state, players };
-}
-
-// A departure during a pause changes membership and can settle the outcome
-// without executing a gameplay tick or advancing any logical timers.
-export function settleFrozenDepartures(state: MatchState, departedPlayerIds: readonly string[]): MatchState {
-  if (state.outcome || departedPlayerIds.length === 0) return state;
-  const players = { ...state.players };
-  const stats = { ...state.stats };
-  for (const id of departedPlayerIds) {
-    const player = players[id];
-    if (!player) continue;
-    const departed = { ...player };
-    if (forfeitPlayer(departed, stats, state.matchTimeMs)) players[id] = departed;
-  }
-  return { ...state, players, stats, outcome: settleOutcome(finishReason(players, state.bots, state.matchTimeMs), players, stats, state.matchTimeMs) };
 }
 
 const DEFAULT_CHARACTERS = [
@@ -440,7 +393,7 @@ export function createMatch(options: CreateMatchOptions): MatchState {
   for (let r = 1; r < rows - 1; r++) {
     for (let c = 1; c < columns - 1; c++) {
       if (isWall(c, r, columns, rows)) continue;
-      if (isReservedCornerCellForMap(c, r, columns, rows)) continue;
+      if (isReservedCornerCell(c, r, columns, rows)) continue;
 
       if (mapPrng() < blockDensity) {
         blockCounter++;
@@ -591,11 +544,9 @@ export function stepMatch(
     transitions.push({ kind: "pickup_spawned", matchTimeMs: nextMatchTimeMs, pickupId });
   }
 
-  // 2. Apply departures and inputs/movement
+  // 2. Apply inputs/movement
   for (const input of stepData.inputs) {
-    if (input.kind === "departure") {
-      if (forfeitPlayer(players[input.playerId], stats, nextMatchTimeMs)) important = true;
-    } else if (input.kind === "move") {
+    if (input.kind === "move") {
       const p = players[input.playerId];
       if (!p || p.eliminated) {
         inputResults.push({
@@ -1072,7 +1023,7 @@ export function stepMatch(
     const openCells: { x: number; y: number }[] = [];
     for (let y = 1; y < state.map.rows - 1; y++) {
       for (let x = 1; x < state.map.columns - 1; x++) {
-        if (isWall(x, y, state.map.columns, state.map.rows) || isReservedCornerCellForMap(x, y, state.map.columns, state.map.rows)) continue;
+        if (isWall(x, y, state.map.columns, state.map.rows) || isReservedCornerCell(x, y, state.map.columns, state.map.rows)) continue;
         if (Object.values(blocks).some((block) => block.x === x && block.y === y)) continue;
         if (Object.values(bombs).some((bomb) => Math.floor(bomb.x) === x && Math.floor(bomb.y) === y)) continue;
         if (Object.values(warnings).some((warning) => warning.x === x && warning.y === y)) continue;

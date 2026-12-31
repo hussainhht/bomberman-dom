@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   BASE_SPEED_TILES_PER_SECOND,
   bodyOverlapsCell,
-  getPathCells,
-  grantBombExit,
   occupiedCell,
   occupiesCell,
   travelFacing,
@@ -21,12 +18,6 @@ import {
   type MovementCollision,
   type MovementState,
 } from "../../src/game/movement.js";
-import {
-  buildPlayerMovementSnapshot,
-  isMovementInputExpired,
-  MOVEMENT_INPUT_EXPIRY_MS,
-  type PlayerMovementSnapshot,
-} from "../../src/game/movementSnapshot.js";
 
 const STEP_MS = 1000 / 60;
 const NEAR = 1e-9;
@@ -168,10 +159,7 @@ test("an intact block stops the body flush against its edge", () => {
   const collision = gridCollision(["#######", "#..x..#", "#######"]);
   const result = movePlayer({ movement: at(1.5, 1.5), direction: "right", speed: 3, elapsedMs: 5000, collision });
   near(result.movement.x, 3 - 0.35);
-  assert.deepEqual(getPathCells(result.path), [
-    { x: 1, y: 1 },
-    { x: 2, y: 1 },
-  ]);
+  assert.ok(result.path.every(({ to }) => to.x <= result.movement.x));
 });
 
 test("the map bounds stop the body when the lookup treats outside cells as solid", () => {
@@ -406,11 +394,6 @@ test("single-body terrain movement evaluates two paths independently", () => {
 
   assert.equal(a.movement.x, 5.5);
   assert.equal(b.movement.x, 1.5);
-  const shared = getPathCells(a.path).filter((cell) =>
-    getPathCells(b.path).some((other) => other.x === cell.x && other.y === cell.y),
-  );
-  assert.ok(shared.length > 0, "their paths overlap");
-
   // This terrain-only call accepts any valid starting point on the clear grid.
   const together = at(3.5, 2.5);
   assert.equal(movePlayer({ movement: together, direction: "right", speed: 3, elapsedMs: 100, collision }).movement.x, 3.8);
@@ -418,8 +401,7 @@ test("single-body terrain movement evaluates two paths independently", () => {
 
 test("bomb rule: the placer may walk out of a fresh bomb, then it blocks them", () => {
   const collision = gridCollision(["#########", "#B......#", "#.......#", "#########"]);
-  const placer = grantBombExit(at(1.5, 1.5), { x: 1, y: 1 });
-  assert.deepEqual(placer.bombExitCells, [{ x: 1, y: 1 }]);
+  const placer = at(1.5, 1.5, [{ x: 1, y: 1 }]);
 
   // Still overlapping the bomb cell after 0.3 tile: the allowance remains.
   const stepped = movePlayer({ movement: placer, direction: "right", speed: 3, elapsedMs: 100, collision });
@@ -438,7 +420,7 @@ test("bomb rule: the placer may walk out of a fresh bomb, then it blocks them", 
 
 test("bomb rule: a player still partly inside may step back until fully clear", () => {
   const collision = gridCollision(["#########", "#B......#", "#.......#", "#########"]);
-  const placer = grantBombExit(at(1.5, 1.5), { x: 1, y: 1 });
+  const placer = at(1.5, 1.5, [{ x: 1, y: 1 }]);
 
   const half = movePlayer({ movement: placer, direction: "right", speed: 1, elapsedMs: 500, collision });
   near(half.movement.x, 2.0);
@@ -457,7 +439,7 @@ test("bomb rule: other players cannot enter a bomb cell and bombs ahead block", 
 
   // An allowance covers only its own cell, not a neighbouring bomb.
   const twoBombs = gridCollision(["#########", "#BB.....#", "#.......#", "#########"]);
-  const placer = grantBombExit(at(1.5, 1.5), { x: 1, y: 1 });
+  const placer = at(1.5, 1.5, [{ x: 1, y: 1 }]);
   const blocked = movePlayer({ movement: placer, direction: "right", speed: 3, elapsedMs: 5000, collision: twoBombs });
   near(blocked.movement.x, 2 - 0.35);
 
@@ -467,17 +449,11 @@ test("bomb rule: other players cannot enter a bomb cell and bombs ahead block", 
   assert.deepEqual(down.movement.bombExitCells, []);
 });
 
-test("bomb rule: only a body that overlaps the placement cell gets an allowance", () => {
-  const apart = grantBombExit(at(3.5, 1.5), { x: 1, y: 1 });
-  assert.deepEqual(apart.bombExitCells, []);
-
+test("a body overlaps a cell only once it is past the edge", () => {
   // A body centred at 1.5 touches column 2 only when x > 1.65.
   assert.equal(bodyOverlapsCell({ x: 1.5, y: 1.5 }, { x: 2, y: 1 }), false);
   assert.equal(bodyOverlapsCell({ x: 1.7, y: 1.5 }, { x: 2, y: 1 }), true);
   assert.equal(bodyOverlapsCell({ x: 1.65, y: 1.5 }, { x: 2, y: 1 }), false);
-
-  const once = grantBombExit(at(1.5, 1.5), { x: 1, y: 1 });
-  assert.deepEqual(grantBombExit(once, { x: 1, y: 1 }).bombExitCells, [{ x: 1, y: 1 }]);
 });
 
 test("a player is in exactly one cell: the one under the centre of the body", () => {
@@ -566,104 +542,4 @@ test("a diagonal slides past another player instead of sticking to them", () => 
     assert.ok(Math.abs(mover.x - other.x) >= 0.7 - 1e-6 || Math.abs(mover.y - other.y) >= 0.7 - 1e-6);
   }
   assert.ok(mover.y > 3.1, JSON.stringify(mover));
-});
-
-test("path lists exactly the traversed cells, including a blocked stop", () => {
-  const collision = gridCollision(ROOM);
-
-  const clear = movePlayer({ movement: at(1.5, 1.5), direction: "right", speed: 3, elapsedMs: 1000, collision });
-  assert.deepEqual(getPathCells(clear.path), [
-    { x: 1, y: 1 },
-    { x: 2, y: 1 },
-    { x: 3, y: 1 },
-    { x: 4, y: 1 },
-  ]);
-
-  // Stopping flush at the wall must not report the wall cell.
-  const flush = movePlayer({ movement: at(1.5, 1.5), direction: "right", speed: 3, elapsedMs: 10_000, collision });
-  assert.deepEqual(
-    getPathCells(flush.path).map((c) => c.x),
-    [1, 2, 3, 4, 5, 6, 7],
-  );
-
-  // No movement, no cells.
-  assert.deepEqual(getPathCells(movePlayer({ movement: at(1.5, 1.5), direction: "none", speed: 3, elapsedMs: 100, collision }).path), []);
-
-  // Corner assistance traces its alignment cells too.
-  const assisted = movePlayer({ movement: at(3.1, 1.5), direction: "down", speed: 3, elapsedMs: 200, collision: gridCollision(PILLARS) });
-  assert.deepEqual(getPathCells(assisted.path), [
-    { x: 2, y: 1 },
-    { x: 3, y: 1 },
-    { x: 3, y: 2 },
-  ]);
-});
-
-const fixtureUrl = new URL("../fixtures/movement-snapshot.json", import.meta.url);
-
-test("movement snapshot fixture follows the worked example and round-trips through JSON", () => {
-  const collision = gridCollision(ROOM);
-  const moved = movePlayer({
-    movement: at(1.5, 1.5),
-    direction: "right",
-    speed: BASE_SPEED_TILES_PER_SECOND,
-    elapsedMs: 100,
-    collision,
-  });
-  assert.equal(moved.movement.x, 1.8);
-  assert.equal(moved.movement.y, 1.5);
-
-  const snapshot = buildPlayerMovementSnapshot({
-    position: moved.movement,
-    facing: "down",
-    direction: "right",
-    settledInputSeq: 1,
-    acceptedInputSeq: 1,
-    appliedAtMatchTimeMs: 100,
-    acceptedAtServerTimeMs: 100,
-  });
-
-  const fixture = JSON.parse(readFileSync(fixtureUrl, "utf8")) as PlayerMovementSnapshot;
-  assert.deepEqual(snapshot, fixture);
-  assert.deepEqual(JSON.parse(JSON.stringify(snapshot)), snapshot);
-  assert.deepEqual(JSON.parse(JSON.stringify(fixture)), fixture);
-
-  assert.equal(fixture.x, 1.8);
-  assert.equal(fixture.y, 1.5);
-  assert.equal(fixture.facing, "right");
-  assert.equal(fixture.movement.appliedAtMatchTimeMs, 100);
-  assert.equal(fixture.movement.expiresAtServerTimeMs, 600);
-});
-
-test("snapshot keeps match time and server-clock time in separate domains", () => {
-  const snapshot = buildPlayerMovementSnapshot({
-    position: { x: 1.8, y: 1.5 },
-    facing: "down",
-    direction: "right",
-    settledInputSeq: 1,
-    acceptedInputSeq: 1,
-    appliedAtMatchTimeMs: 100,
-    acceptedAtServerTimeMs: 1_000_100,
-  });
-
-  assert.equal(snapshot.movement.appliedAtMatchTimeMs, 100);
-  assert.equal(snapshot.movement.expiresAtServerTimeMs, 1_000_100 + MOVEMENT_INPUT_EXPIRY_MS);
-  assert.equal(MOVEMENT_INPUT_EXPIRY_MS, 500);
-});
-
-test("input expiry is exclusive before and inclusive at the 500 ms deadline; stopping keeps facing", () => {
-  assert.equal(isMovementInputExpired(600, 599.9), false);
-  assert.equal(isMovementInputExpired(600, 600), true);
-  assert.equal(isMovementInputExpired(600, 601), true);
-
-  const stopped = buildPlayerMovementSnapshot({
-    position: { x: 1.8, y: 1.5 },
-    facing: "right",
-    direction: "none",
-    settledInputSeq: 3,
-    acceptedInputSeq: 3,
-    appliedAtMatchTimeMs: 200,
-    acceptedAtServerTimeMs: 200,
-  });
-  assert.equal(stopped.facing, "right");
-  assert.equal(stopped.movement.direction, "none");
 });

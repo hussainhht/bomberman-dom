@@ -221,7 +221,7 @@ test("an occupied soft-alignment path leaves clear movement in the requested dir
   near(state.players.b!.y, 2.94);
 });
 
-test("damage elimination and forfeiture remove collision on subsequent movement", () => {
+test("damage elimination removes collision on subsequent movement", () => {
   const positions = { a: { x: 2.8, y: 1.5 }, b: { x: 3.5, y: 1.5 }, c: { x: 5.5, y: 3.5 } };
   let damaged = createScenario(positions);
   damaged.players.b!.lives = 1;
@@ -232,11 +232,6 @@ test("damage elimination and forfeiture remove collision on subsequent movement"
   near(damaged.players.a!.x, 2.8);
   for (let tick = 2; tick <= 20; tick++) damaged = advance(damaged);
   assert.ok(damaged.players.a!.x > damaged.players.b!.x);
-
-  let forfeited = createScenario(positions);
-  forfeited = advance(forfeited, move("a", "right"), { kind: "departure", playerId: "b" });
-  assert.equal(forfeited.players.b!.eliminated, true);
-  near(forfeited.players.a!.x, 2.851);
 });
 
 test("an unexpected overlap does not deepen, teleport a player, or prevent a normal exit", () => {

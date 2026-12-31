@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   createConnection,
-  type BrowserConnection,
   type ConnectionNotification,
 } from "../../src/client/network/connection.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";

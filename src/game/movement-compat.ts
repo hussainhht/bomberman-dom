@@ -2,7 +2,7 @@
 // server paths use the same swept movement rules in movement.ts.
 import {
   movePlayer as moveCanonicalPlayer, movePlayers as moveCanonicalPlayers,
-  bodyOverlapsCell, playerBodiesOverlap, CORNER_ASSIST_MAX_OFFSET, BODY_SIZE as MOVEMENT_BODY_SIZE, BODY_HALF_SIZE,
+  playerBodiesOverlap, BODY_HALF_SIZE,
   type Direction, type Heading, type MovePlayerInput, type MovePlayerResult as CanonicalMovePlayerResult,
 } from "./movement.js";
 
@@ -48,12 +48,8 @@ export interface MovePlayerResult {
   path: Point[];
 }
 
-export const BASE_SPEED_TILES_PER_SEC = 3.0;
-export const BODY_SIZE = MOVEMENT_BODY_SIZE;
-export const HALF_BODY = BODY_HALF_SIZE;
-export const CORNER_ASSIST_THRESHOLD = CORNER_ASSIST_MAX_OFFSET;
-export const DEFAULT_MAP_WIDTH = 13;
-export const DEFAULT_MAP_HEIGHT = 11;
+const DEFAULT_MAP_WIDTH = 13;
+const DEFAULT_MAP_HEIGHT = 11;
 const EPSILON = 1e-7;
 
 export function checkCollision(
@@ -65,10 +61,10 @@ export function checkCollision(
   const mapWidth = collision.mapWidth ?? DEFAULT_MAP_WIDTH;
   const mapHeight = collision.mapHeight ?? DEFAULT_MAP_HEIGHT;
 
-  const minX = x - HALF_BODY;
-  const maxX = x + HALF_BODY;
-  const minY = y - HALF_BODY;
-  const maxY = y + HALF_BODY;
+  const minX = x - BODY_HALF_SIZE;
+  const maxX = x + BODY_HALF_SIZE;
+  const minY = y - BODY_HALF_SIZE;
+  const maxY = y + BODY_HALF_SIZE;
 
   // Map boundary check:
   if (minX < 0 || maxX > mapWidth || minY < 0 || maxY > mapHeight) {
@@ -98,10 +94,6 @@ export function checkCollision(
   }
 
   return collision.playerBodies?.some(body => playerBodiesOverlap({ x, y }, body)) ?? false;
-}
-
-export function overlapsCell(x: number, y: number, col: number, row: number): boolean {
-  return bodyOverlapsCell({ x, y }, { x: col, y: row });
 }
 
 export function movePlayer(input: MovePlayerParams): MovePlayerResult {

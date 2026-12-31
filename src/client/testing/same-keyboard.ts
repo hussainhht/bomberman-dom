@@ -3,6 +3,7 @@
 
 import { PROTOCOL_VERSION, type CommonMessage } from "../../shared/protocol/common.js";
 import { createLobbyMove } from "../../shared/protocol/lobby-movement.js";
+import { isRoomCode, normalizeRoomCode } from "../../shared/room-code.js";
 import { createConnection, type BrowserConnection } from "../network/connection.js";
 import {
   createIntentionCommandDestination,
@@ -15,14 +16,11 @@ import {
   type InputController,
 } from "../input/controller.js";
 import type { KeyboardPartnerView } from "../state.js";
-import { defaultSettings, gameplayKeyMap } from "../input/settings.js";
 import { createPauseClient } from "../arena/pause-client.js";
 
 export const TESTING_DISCLAIMER = "Same-keyboard mode is for local development testing only.";
 export const PARTNER_KEY_LINE = "Second player on this PC: Arrow keys move, Enter bomb, / ability";
 export const PARTNER_IDLE_DETAIL = "Arrow keys also move you until the second player is added.";
-
-export const localTestKeys = gameplayKeyMap(defaultSettings(), true);
 
 export const partnerTestKeys: GameplayKeyMap = {
   physical: {
@@ -229,8 +227,8 @@ export function createKeyboardPartner(options: {
     },
     connect(roomCode: string) {
       if (status === "connecting" || status === "joined" || status === "in_match") return;
-      const code = roomCode.trim().toUpperCase();
-      if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code)) {
+      const code = normalizeRoomCode(roomCode);
+      if (!isRoomCode(code)) {
         status = "failed";
         detail = "Room code is not ready yet.";
         publish();

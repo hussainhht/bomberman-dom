@@ -113,7 +113,6 @@ const byCharacter = new Map(Object.values(ABILITIES).map(ability => [ability.cha
 export function abilityForCharacter(characterId: string): AbilityDefinition {
   return byCharacter.get(characterId) ?? ABILITIES.remote_reaction;
 }
-export const isAbilityId = (value: unknown): value is AbilityId => ABILITY_IDS.some(id => id === value);
 
 /** Ability timing on a player's record. Absent in Classic. All times are match time. */
 export interface PlayerAbilityState {

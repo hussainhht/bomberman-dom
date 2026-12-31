@@ -94,7 +94,7 @@ test("abilities stay locked for the opening, then a use starts the cooldown and 
 
 test("an eliminated player cannot use an ability", () => {
   const game = ready(["jesse_s1", "tuco", "mike"]);
-  game.step([{ kind: "departure", playerId: "p0" }]);
+  Object.assign(game.player("p0"), { lives: 0, eliminated: true });
   assert.equal(code(game.press("p0")), "PLAYER_NOT_ACTIVE");
 });
 

@@ -27,8 +27,8 @@ test("idle peers answer a token; only its matching pong schedules the next probe
   assert.equal(f.heartbeat.pong("a", "1"), false);
   assert.equal(f.heartbeat.pong("a", "2"), true);
   f.heartbeat.dispose();
-  assert.equal(f.heartbeat.size, 0);
-  assert.equal(f.heartbeat.nextDeadlineMs(), Infinity);
+  f.at(60_000); f.heartbeat.maintain();
+  assert.equal(f.probes.length, 3);
 });
 
 test("deadline is exclusive for pong, inclusive for expiry, and late input/close never depart twice", () => {
@@ -65,6 +65,6 @@ test("application traffic does not renew a probe, and removed peers have no time
   }
   f.heartbeat.remove("b");
   f.at(10_000); assert.equal(f.heartbeat.allow("a"), false);
-  assert.deepEqual(f.departed, ["a"]);
-  assert.equal(f.heartbeat.size, 0);
+  f.at(60_000); f.heartbeat.maintain();
+  assert.deepEqual([f.departed, f.probes.length], [["a"], 2]);
 });

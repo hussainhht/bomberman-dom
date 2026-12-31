@@ -1,6 +1,4 @@
-import type { Room } from "../../shared/types.js";
-
-export function departurePresentation(room: Pick<Room, "phase" | "deadlineMs">, serverNowMs: number | null) {
+export function departurePresentation(room: { phase: string; deadlineMs: number | null }, serverNowMs: number | null) {
   if (room.phase !== "countdown" || room.deadlineMs === null || serverNowMs === null)
     return { stage: "gathering" as const, boarding: 0, vehicle: 0 };
   const elapsed = serverNowMs - (room.deadlineMs - 3000);

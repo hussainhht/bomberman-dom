@@ -1,6 +1,6 @@
 import type { WebSocket } from "ws";
 import type { MatchInput } from "../game/match.js";
-import { movementExpiryServerTimeMs } from "../game/movementSnapshot.js";
+import { MOVEMENT_INPUT_EXPIRY_MS } from "../game/movement.js";
 import type { MoveDirection } from "../shared/protocol/game.js";
 
 type PendingRequest = { playerId: string; socket: WebSocket; requestId: string };
@@ -20,7 +20,7 @@ export class MatchInputs {
 
   move(playerId: string, direction: MoveDirection, inputSeq: number, receivedAtMs: number): void {
     if (inputSeq <= (this.admittedMovementSeq.get(playerId) ?? 0)) return;
-    const expiresAtServerTimeMs = movementExpiryServerTimeMs(receivedAtMs);
+    const expiresAtServerTimeMs = receivedAtMs + MOVEMENT_INPUT_EXPIRY_MS;
     if (this.queue({ kind: "move", playerId, direction, inputSeq, expiresAtServerTimeMs }, receivedAtMs)) {
       this.admittedMovementSeq.set(playerId, inputSeq);
     }

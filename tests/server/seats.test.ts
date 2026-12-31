@@ -112,7 +112,7 @@ test("leaving a match never ends it for the others, and the seat is really gone"
 });
 
 test("a seat that stays empty is flagged as left, and still opens again until the match ends", async t => {
-  const { room, guest, seat, back, drop, live } = await pair(t, { countdownDurationMs: 30, lobbyWaitMs: 0, seatHoldMs: 40 });
+  const { guest, seat, back, drop, live } = await pair(t, { countdownDurationMs: 30, lobbyWaitMs: 0, seatHoldMs: 40 });
   await guest.find(frame => frame.type === "game:start");
   await drop(guest);
   await until(() => live()!.match!.bots.includes(seat.playerId));

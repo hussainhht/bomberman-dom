@@ -17,9 +17,8 @@ import type {
 import {
   movePlayer,
   checkCollision,
-  BASE_SPEED_TILES_PER_SEC,
 } from "../../game/movement-compat.js";
-import { playerBodyPathBlocked, travelFacing } from "../../game/movement.js";
+import { BASE_SPEED_TILES_PER_SECOND, playerBodyPathBlocked, travelFacing } from "../../game/movement.js";
 
 export interface PendingMovementInput {
   inputSeq: number;
@@ -57,9 +56,7 @@ export const DEFAULT_REMOTE_BUFFER_MS = 50;
  */
 export class LocalMovementPredictor {
   private confirmedPosition: Point = { x: 0, y: 0 };
-  private confirmedTimeMs = 0;
-  private confirmedSpeed = BASE_SPEED_TILES_PER_SEC;
-  private lastAckSeq = 0;
+  private confirmedSpeed = BASE_SPEED_TILES_PER_SECOND;
   private bombExitAllowances: string[] = [];
   private steering: Pick<PlayerMovementState, "lastTravelDirection" | "lastRequestedDirection" | "turnBufferMs"> = {
     lastTravelDirection: "none", lastRequestedDirection: "none", turnBufferMs: 0,
@@ -103,9 +100,7 @@ export class LocalMovementPredictor {
     turnBufferMs?: number | undefined;
   }): void {
     this.confirmedPosition = { x: initial.x, y: initial.y };
-    this.confirmedTimeMs = initial.matchTimeMs ?? 0;
-    this.confirmedSpeed = initial.speed ?? BASE_SPEED_TILES_PER_SEC;
-    this.lastAckSeq = 0;
+    this.confirmedSpeed = initial.speed ?? BASE_SPEED_TILES_PER_SECOND;
     this.bombExitAllowances = [...(initial.bombExitAllowances ?? [])];
     this.steering = { lastTravelDirection: initial.lastTravelDirection ?? "none",
       lastRequestedDirection: initial.lastRequestedDirection ?? "none", turnBufferMs: initial.turnBufferMs ?? 0 };
@@ -213,9 +208,7 @@ export class LocalMovementPredictor {
     if (this.isEliminated) return;
 
     this.confirmedPosition = { x: snapshot.x, y: snapshot.y };
-    this.confirmedTimeMs = snapshot.matchTimeMs;
     this.confirmedSpeed = snapshot.speed;
-    this.lastAckSeq = snapshot.ackSeq;
     this.projectedTimeBeyondAuthorityMs = 0; // Fresh authority resets the 150ms horizon
     this.bombExitAllowances = [...(snapshot.bombExitAllowances ?? [])];
     this.steering = { lastTravelDirection: snapshot.lastTravelDirection ?? "none",

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createApp, createActionSchema, type ActionSchema } from "Rel3c";
+import { createApp, createActionSchema } from "Rel3c";
 import { MatchRecorder } from "../../src/client/replay/recorder.js";
 import { ReplayPlayer } from "../../src/client/replay/player.js";
 import { replayStore } from "../../src/client/replay/store.js";
-import { RECORDING_POLICY, type StoredReplay } from "../../src/client/replay/types.js";
+import type { StoredReplay } from "../../src/client/replay/types.js";
 
 interface TestState {
   tick: number;
@@ -37,7 +37,7 @@ function makeTestApp() {
 }
 
 test("MatchRecorder captures session actions and exports valid canonical recording", () => {
-  const { app, schema } = makeTestApp();
+  const { app } = makeTestApp();
   replayStore.clearAll();
   try {
     const recorder = new MatchRecorder(app, { matchId: "match-1" });
@@ -75,7 +75,7 @@ test("MatchRecorder captures session actions and exports valid canonical recordi
 });
 
 test("MatchRecorder marks incomplete on missing final or limit reached", () => {
-  const { app, schema } = makeTestApp();
+  const { app } = makeTestApp();
   replayStore.clearAll();
   try {
     // 1. Missing final outcome

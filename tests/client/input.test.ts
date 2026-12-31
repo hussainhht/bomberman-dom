@@ -396,7 +396,7 @@ test("focus loss increments sequence on stop; regaining focus continues without 
 });
 
 test("retireContext cleans up context counter", () => {
-  const { input, sent, destination } = fixture();
+  const { input, sent } = fixture();
   input.handle(key("KeyW"));
   assert.deepEqual(sent, ["A:up:1"]);
   input.reset();

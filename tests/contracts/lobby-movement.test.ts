@@ -1,19 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { createPlayAgainRequest, isPlayAgainRequest, isRoomExpiredMessage, createRoomExpiredMessage } from "../../src/shared/protocol/lifecycle.js";
 import { createLobbyMove, isLobbyMove, readLobbyPositions } from "../../src/shared/protocol/lobby-movement.js";
 const roomId = "room_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const me = "11111111-1111-4111-8111-111111111111";
-test("rematch and lobby intentions reject authority claims, invalid counters, directions and context", () => {
-  const rematch = createPlayAgainRequest(roomId, "req_1"); assert.equal(isPlayAgainRequest(rematch), true);
-  for (const key of ["playerId", "nickname", "destinationRoomId", "mapId", "lives", "roomId"])
-    assert.equal(isPlayAgainRequest({ ...rematch, payload: { [key]: key === "lives" ? 99 : roomId } }), false);
+test("lobby intentions reject authority claims, invalid counters, directions and context", () => {
   const move = createLobbyMove(roomId, 1, "right", "req_2"); assert.equal(isLobbyMove(move), true);
   for (const change of [{ inputSeq: 0 }, { inputSeq: NaN }, { direction: "diagonal" }, { x: 42 }, { playerId: me }])
     assert.equal(isLobbyMove({ ...move, payload: { ...move.payload, ...change } }), false);
-  assert.equal(isRoomExpiredMessage(createRoomExpiredMessage(roomId)), true);
-  assert.equal(isRoomExpiredMessage({ ...createRoomExpiredMessage(roomId), roomId: "bad" }), false);
 });
 test("lobby position decoding copies only supported data and requires the current exact roster", () => {
   const value = { columns: 12, rows: 8, positions: { [me]: { x: 1.5, y: 3.5, direction: "none", settledInputSeq: 2, private: "drop" } } };

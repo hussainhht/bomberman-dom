@@ -3,10 +3,6 @@ import test from "node:test";
 import {
   LocalMovementPredictor,
   RemotePlayerInterpolator,
-  DEFAULT_MAX_CORRECTION_DISTANCE,
-  DEFAULT_MAX_BLEND_DURATION_MS,
-  DEFAULT_MAX_PROJECTION_HORIZON_MS,
-  DEFAULT_REMOTE_BUFFER_MS,
 } from "../../src/client/arena/movement-sync.js";
 import type { MovementCollision } from "../../src/game/movement-compat.js";
 import { movePlayer } from "../../src/game/movement-compat.js";
@@ -17,17 +13,6 @@ function createEmptyMap(): MovementCollision {
     mapHeight: 11,
     isBlocked(col: number, row: number) {
       return col === 0 || col === 12 || row === 0 || row === 10;
-    },
-  };
-}
-
-function createMapWithWall(col: number, row: number): MovementCollision {
-  return {
-    mapWidth: 13,
-    mapHeight: 11,
-    isBlocked(c: number, r: number) {
-      if (c === 0 || c === 12 || r === 0 || r === 10) return true;
-      return c === col && r === row;
     },
   };
 }

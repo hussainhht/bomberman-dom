@@ -398,7 +398,6 @@ export const authoritativeMatchSchema = createActionSchema<AuthoritativeMatchSta
   }),
 );
 
-export type AuthoritativeMatchSchema = typeof authoritativeMatchSchema;
 
 export interface AuthoritativeMatchActions {
   startMatch: (payload: StartMatchActionPayload) => void;

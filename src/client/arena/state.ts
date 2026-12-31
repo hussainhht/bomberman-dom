@@ -1,7 +1,7 @@
 import { gusIdleSheet, type GusIdlePose } from "./gus-parade-idle.js";
 import { WALTER_PURITY_SHEET, type WalterIdlePose } from "./walter-purity-idle.js";
 import { createActionSchema, type ActionSchema, type ViewContext } from "Rel3c";
-import { createFixture, samplePlayers, type FixtureScene, type FixtureMode, type FixtureEntity } from "./fixture.js";
+import { createFixture, samplePlayers, type FixtureScene, type FixtureMode } from "./fixture.js";
 import { fixtureEntities, type CombatStage } from "./combat-fixture.js";
 import { fixtureMatchData, initialMatchPreview, isFixtureMatchExample, matchSampleEntities, TIME_SAMPLES, type FixtureMatchExample, type FixtureMatchPreview } from "./match-fixture.js";
 import { artSheet, type ArtFrame, type ArtReview } from "./art-review.js";
@@ -233,12 +233,6 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
       draft.input.last = `Input target ${value.destination} → bomb`;
     }
   }),
-  syncSceneEntities: action(
-    (value: unknown): value is FixtureEntity[] => Array.isArray(value),
-    (draft, entities) => {
-      draft.scene.entities = entities.map(e => ({ ...e }));
-    },
-  ),
   requestRematch: action(draft => {
     if (draft.postMatch.rematchStatus === "pending") return;
     draft.postMatch.rematchStatus = "pending";
@@ -252,10 +246,6 @@ export const fixtureSchema = createActionSchema<FixtureState>()(({ action }) => 
   rematchFailed: action((value: unknown): value is string => typeof value === "string", (draft, reason) => {
     draft.postMatch.rematchStatus = "failed";
     draft.postMatch.rematchError = reason;
-  }),
-  resetRematch: action(draft => {
-    draft.postMatch.rematchStatus = "idle";
-    draft.postMatch.rematchError = null;
   }),
   leaveMatch: action(draft => {
     draft.postMatch.leftMatch = true;

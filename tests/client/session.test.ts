@@ -1,18 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  ClientSessionController,
-  type ClientSessionState,
-} from "../../src/client/session/lifecycle.js";
+import { ClientSessionController } from "../../src/client/session/lifecycle.js";
 import {
   createConnection,
-  type BrowserConnection,
 } from "../../src/client/network/connection.js";
 import { createInputController } from "../../src/client/input/controller.js";
 import { LocalMovementPredictor, RemotePlayerInterpolator } from "../../src/client/arena/movement-sync.js";
 import { AuthoritativeMatchConsumer } from "../../src/client/arena/match-consumer.js";
 import type { CommonMessage } from "../../src/shared/protocol/common.js";
-import { createRoomExpiredMessage } from "../../src/shared/protocol/lifecycle.js";
 
 // Mock WebSocket implementation for connection tests
 class MockWebSocket {
@@ -39,7 +34,7 @@ class MockWebSocket {
     this.onmessage?.({ data });
   }
 
-  simulateClose(code = 1000) {
+  simulateClose() {
     this.readyState = 3;
     this.onclose?.();
   }
@@ -248,7 +243,6 @@ test("changing screens preserves healthy connection without reconnecting", () =>
   ws.simulateOpen();
   assert.equal(connection.getStatus(), "open");
 
-  let retiredContext: string | null = null;
   const mockScheduler = { after: () => () => {} };
   const inputController = createInputController({
     destination: createMockDestination("room-1"),
@@ -541,7 +535,7 @@ test("leaving a match and manualRecovery transition to entry and preserve prefil
 
 });
 
-test("stale terminal packets and room expiry cannot move the wrong screen or close the results socket", t => {
+test("stale terminal packets cannot move the wrong screen", t => {
   const connection = createMockConnection();
   const controller = new ClientSessionController({ connection });
   t.after(() => { controller.dispose(); connection.dispose(); });
@@ -555,17 +549,10 @@ test("stale terminal packets and room expiry cannot move the wrong screen or clo
   const terminal = { protocolVersion: 1, type: "game:end", seq: 2, tick: 1, matchTimeMs: 1000 / 60, payload: {} };
   socket.simulateMessage(JSON.stringify({ ...terminal, roomId, matchId: "old-match" }));
   socket.simulateMessage(JSON.stringify({ ...terminal, roomId: previousRoom, matchId }));
-  socket.simulateMessage(JSON.stringify(createRoomExpiredMessage(roomId)));
   assert.equal(controller.getState().screen, "arena");
   assert.equal(controller.getState().roomId, roomId);
 
   controller.transitionScreen("results", { roomId, matchId });
-  socket.simulateMessage(JSON.stringify(createRoomExpiredMessage(previousRoom)));
-  assert.equal(controller.getState().roomId, roomId);
-  socket.simulateMessage(JSON.stringify(createRoomExpiredMessage(roomId)));
-  assert.equal(controller.getState().screen, "results");
-  assert.equal(controller.getState().matchId, matchId);
-  assert.equal(controller.getState().roomId, null);
   assert.equal(controller.getState().connectionStatus, "open");
   controller.leaveRoom();
   assert.equal(controller.getState().screen, "entry");
