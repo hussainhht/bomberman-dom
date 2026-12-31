@@ -1,5 +1,8 @@
 # 07 · Performance, original against migrated
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 **The game keeps its timing. The server starts about 0.35 s later, does a little more work per
 page request, and with normal settings uses about 15–20% more CPU at 25 players and less at 50.**
 Eleven of the 48 limits I had fixed in advance failed. Four are that startup time. The other

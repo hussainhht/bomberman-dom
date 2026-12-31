@@ -1,5 +1,8 @@
 # 08 · Stability over 15 minutes
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 **No leak found in either version.** Original (`beb2931`) and migrated (`049510a`) ran side by side for
 15.1 minutes on the machine described in [07](07_PERFORMANCE_COMPARISON.md), with nothing else running.
 

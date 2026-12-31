@@ -1,5 +1,8 @@
 # 11 · Issues and fixes
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 Review findings are tracked in [06_FINDINGS_TRACKER](opus/06_FINDINGS_TRACKER.md).
 This page tells what went wrong and what was done, including my own mistakes.
 

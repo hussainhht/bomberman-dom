@@ -1,5 +1,8 @@
 # Extra Independent Review · Express Backend Migration
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../../session-2-cleanup/11_FINAL_REPORT.md).
+
 | | |
 | --- | --- |
 | Reviewer model | Gemini Neon (High), `gemini-4-neon` (independent review task; did not write this code) |

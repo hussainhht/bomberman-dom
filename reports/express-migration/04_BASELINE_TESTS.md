@@ -1,5 +1,8 @@
 # 04 · Baseline tests
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 The starting branch was clean local `main`, tracking origin/main. No push or
 deployment was performed. From the migration branch we ran
 `git worktree add --detach ../bb-express-before beb2931b02f8725788c304f4e3fcab5e4c7ea137`.

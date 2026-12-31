@@ -1,5 +1,8 @@
 # 02 · Dependency audit
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 ## Original lock and execution model
 
 At `beb2931b`, lockfile v3 contains 74 package entries excluding the project

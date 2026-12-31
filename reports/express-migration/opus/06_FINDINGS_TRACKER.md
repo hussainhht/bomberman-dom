@@ -1,5 +1,8 @@
 # Findings tracker
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../../session-2-cleanup/11_FINAL_REPORT.md).
+
 Every finding from the independent reviews: the required ones by Opus 5.6 and an extra one
 by Gemini Neon. "Fixed" means the lead changed it
 and saw the check pass. "Confirmed" means a later reviewer checked it again.

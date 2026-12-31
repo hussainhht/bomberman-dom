@@ -1,5 +1,8 @@
 # 06 · Original and migrated server compared
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 `scripts/perf/express-differential.mjs` runs both versions with the same IDs, seeds,
 clock and timers, sends both the same input and compares every reply. Nothing is
 masked except the `Date` header.

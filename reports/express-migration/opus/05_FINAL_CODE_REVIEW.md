@@ -1,5 +1,8 @@
 # Review 5 · Final code review
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../../session-2-cleanup/11_FINAL_REPORT.md).
+
 - **Reviewer:** `claude-opus-5-6`, working alone, without subagents
 - **Date:** 2026-12-31
 - **Reviewed:** `db511ef6d2d486b4786e633689d202c4026b2e8a`, compared with the original `beb2931`

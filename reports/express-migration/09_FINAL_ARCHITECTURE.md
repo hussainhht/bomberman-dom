@@ -1,5 +1,8 @@
 # 09 · Server architecture after the migration
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 Compare with the [original](01_CURRENT_ARCHITECTURE.md). The diagrams below were
 drawn from the imports and calls in `src/server/`. The
 [room](01_CURRENT_ARCHITECTURE.md#room-lifecycle) and

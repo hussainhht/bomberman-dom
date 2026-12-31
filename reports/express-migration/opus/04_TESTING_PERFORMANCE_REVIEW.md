@@ -1,5 +1,8 @@
 # Review 4 · Testing and performance
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../../session-2-cleanup/11_FINAL_REPORT.md).
+
 - **Reviewer:** `claude-opus-5-6`, working alone, without the author's conversation
 - **Date:** 2026-12-31
 - **Reviewed:** `871c558f492a130b028cdd4340c1d3d4df7c8258`, compared with the original `beb2931`

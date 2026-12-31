@@ -1,5 +1,8 @@
 # 12 · Rollback guide
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 The branch `refactor/express-backend-migration` is local. Nothing was pushed or deployed,
 and there is no stored data to convert, so going back means running older code.
 

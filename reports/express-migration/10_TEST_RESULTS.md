@@ -1,5 +1,8 @@
 # 10 · Test results
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 Windows 11, Node 24.21.0, npm 11.16.0. "Original" is `beb2931`.
 
 ## Automated tests

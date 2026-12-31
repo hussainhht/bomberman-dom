@@ -1,5 +1,8 @@
 # 13 · Express migration: final report
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 **Status: PARTIALLY VERIFIED.** The backend runs on Express 5.3.0 and everything that can be
 checked on this machine was checked. Still open:
 

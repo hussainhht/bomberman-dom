@@ -1,5 +1,8 @@
 # 05 · Native server performance
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 Windows 10.0.26300, AMD Ryzen 7 5700U, 16 logical processors, 16,473,051,136 bytes
 physical memory. See [raw observations](evidence/before-load.jsonl) and
 [server timing](evidence/before-timing.json). Run on the migration checkout

@@ -1,5 +1,8 @@
 # Express migration checkpoints
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 Resume here after an interruption. Order follows the accepted part of
 [Review 1](opus/01_ARCHITECTURE_REVIEW.md).
 

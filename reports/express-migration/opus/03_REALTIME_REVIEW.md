@@ -1,5 +1,8 @@
 # Review 3 · Real-time systems
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../../session-2-cleanup/11_FINAL_REPORT.md).
+
 | | |
 | --- | --- |
 | Reviewer model | Claude Opus 5.6, `claude-opus-5-6` (independent review task; did not write this code) |

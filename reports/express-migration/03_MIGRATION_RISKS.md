@@ -1,5 +1,8 @@
 # 03 · Migration risks and checks
 
+> **Historical.** Written for Session 1. The first server was removed afterwards; the current
+> state is in [Session 2](../session-2-cleanup/11_FINAL_REPORT.md).
+
 The requested HTTP migration authorizes Express. It leaves the project's
 [decision statuses](../../docs/planning/OPEN_DECISIONS.md) and
 [R01–R14 acceptance criteria](../../docs/product/PRD.md) intact. These are
